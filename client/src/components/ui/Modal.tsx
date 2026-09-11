@@ -1,0 +1,60 @@
+import { X } from 'lucide-react'
+import { useEffect, type ReactNode } from 'react'
+
+interface ModalProps {
+  title: ReactNode
+  subtitle?: string
+  headerActions?: ReactNode
+  onClose: () => void
+  children: ReactNode
+  widthClassName?: string
+}
+
+export const Modal = ({
+  title,
+  subtitle,
+  headerActions,
+  onClose,
+  children,
+  widthClassName = 'max-w-lg',
+}: ModalProps) => {
+  useEffect(() => {
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') onClose()
+    }
+    document.addEventListener('keydown', onKeyDown)
+    return () => document.removeEventListener('keydown', onKeyDown)
+  }, [onClose])
+
+  return (
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
+      <div className="absolute inset-0 bg-black/40" onClick={onClose} aria-hidden="true" />
+      <div
+        className={`relative flex max-h-[90vh] w-full ${widthClassName} flex-col overflow-hidden rounded-xl border border-border-base bg-surface shadow-xl`}
+        role="dialog"
+        aria-modal="true"
+      >
+        <div className="flex items-start justify-between gap-2 border-b border-border-base px-5 py-3">
+          <div>
+            <h2 className="text-base font-bold text-on-surface">{title}</h2>
+            {subtitle && <p className="mt-0.5 text-sm text-on-surface-variant">{subtitle}</p>}
+          </div>
+          <div className="flex shrink-0 items-center gap-1">
+            {headerActions}
+            <button
+              type="button"
+              onClick={onClose}
+              className="rounded-lg p-1.5 text-on-surface-variant transition hover:bg-surface-container-low hover:text-on-surface"
+              aria-label="Close"
+            >
+              <X size={18} />
+            </button>
+          </div>
+        </div>
+        <div className="overflow-y-auto px-5 py-4">{children}</div>
+      </div>
+    </div>
+  )
+}
+
+export default Modal

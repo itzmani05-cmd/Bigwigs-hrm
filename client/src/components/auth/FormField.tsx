@@ -1,0 +1,54 @@
+import { forwardRef, type InputHTMLAttributes, type ReactNode } from 'react'
+
+interface FormFieldProps extends InputHTMLAttributes<HTMLInputElement> {
+  label: string
+  required?: boolean
+  icon: ReactNode
+  error?: string
+  hint?: string
+  labelRight?: ReactNode
+  rightElement?: ReactNode
+}
+
+const FormField = forwardRef<HTMLInputElement, FormFieldProps>(
+  ({ label, required, icon, error, hint, labelRight, rightElement, className, id, ...props }, ref) => {
+    return (
+      <div>
+        <div className="flex items-center justify-between gap-3">
+          <label htmlFor={id} className="flex items-center gap-1 text-sm font-semibold text-on-surface">
+            {label}
+            {required && (
+              <span className="block h-1 w-1 rounded-full bg-primary" title="Required" aria-hidden="true" />
+            )}
+          </label>
+          {labelRight}
+        </div>
+        <div className="relative mt-1.5">
+          <span className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-outline">
+            {icon}
+          </span>
+          <input
+            id={id}
+            ref={ref}
+            {...props}
+            className={`w-full rounded border border-border-base bg-surface py-2 pl-10 ${
+              rightElement ? 'pr-10' : 'pr-3'
+            } text-sm text-on-surface placeholder:text-on-surface-variant transition-colors focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary ${
+              className ?? ''
+            }`}
+          />
+          {rightElement && <span className="absolute right-3 top-1/2 -translate-y-1/2">{rightElement}</span>}
+        </div>
+        {error ? (
+          <p className="mt-1.5 text-xs text-danger">{error}</p>
+        ) : hint ? (
+          <p className="mt-1.5 text-xs text-on-surface-variant">{hint}</p>
+        ) : null}
+      </div>
+    )
+  },
+)
+
+FormField.displayName = 'FormField'
+
+export default FormField

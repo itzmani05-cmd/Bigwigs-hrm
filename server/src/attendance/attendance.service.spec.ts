@@ -1,0 +1,142 @@
+import { BadRequestException, ConflictException } from '@nestjs/common';
+import { AttendanceService } from './attendance.service';
+
+describe('AttendanceService', () => {
+  const employeeFindUnique = jest.fn();
+  const attendanceFindUnique = jest.fn();
+  const attendanceCreate = jest.fn();
+  const attendanceUpdate = jest.fn();
+  const workSessionFindMany = jest.fn();
+  const workSessionUpdate = jest.fn();
+  const transaction = jest.fn((arg: unknown) =>
+    typeof arg === 'function' ? (arg as (tx: unknown) => unknown)(prisma) : Promise.all(arg as Promise<unknown>[]),
+  );
+
+  const prisma = {
+    employee: { findUnique: employeeFindUnique },
+    attendance: {
+      findUnique: attendanceFindUnique,
+      create: attendanceCreate,
+      update: attendanceUpdate,
+    },
+    workSession: { findMany: workSessionFindMany, update: workSessionUpdate },
+    $transaction: transaction,
+  } as any;
+
+  const access = {
+    requireEmployeeId: jest.fn().mockResolvedValue('emp-1'),
+  } as any;
+
+  let service: AttendanceService;
+  const originalTimeZone = process.env.COMPANY_TIMEZONE;
+
+  beforeEach(() => {
+    jest.clearAllMocks();
+    access.requireEmployeeId.mockResolvedValue('emp-1');
+    process.env.COMPANY_TIMEZONE = 'UTC';
+    service = new AttendanceService(prisma, access);
+  });
+
+  afterAll(() => {
+    process.env.COMPANY_TIMEZONE = originalTimeZone;
+    jest.useRealTimers();
+  });
+
+  describe('checkIn', () => {
+    it('creates a new attendance record marked PRESENT when there is no shift', async () => {
+      employeeFindUnique.mockResolvedValue({ id: 'emp-1', shift: null });
+      attendanceFindUnique.mockResolvedValue(null);
+      attendanceCreate.mockResolvedValue({ id: 'att-1', status: 'PRESENT' });
+
+      await service.checkIn('user-1');
+
+      expect(attendanceCreate).toHaveBeenCalledTimes(1);
+      const data = attendanceCreate.mock.calls[0][0].data;
+      expect(data.employeeId).toBe('emp-1');
+      expect(data.status).toBe('PRESENT');
+      expect(data.lateMinutes).toBe(0);
+      expect(data.checkInAt).toBeInstanceOf(Date);
+    });
+
+    it('rejects a second check-in on the same day', async () => {
+      employeeFindUnique.mockResolvedValue({ id: 'emp-1', shift: null });
+      attendanceFindUnique.mockResolvedValue({
+        id: 'att-1',
+        checkInAt: new Date(),
+      });
+
+      await expect(service.checkIn('user-1')).rejects.toBeInstanceOf(
+        ConflictException,
+      );
+      expect(attendanceCreate).not.toHaveBeenCalled();
+      expect(attendanceUpdate).not.toHaveBeenCalled();
+    });
+
+    it('marks LATE and computes lateMinutes against the shift start + grace period', async () => {
+      jest.useFakeTimers().setSystemTime(new Date('2026-03-05T10:30:00.000Z'));
+      employeeFindUnique.mockResolvedValue({
+        id: 'emp-1',
+        shift: {
+          startTime: new Date('1970-01-01T09:00:00.000Z'),
+          endTime: new Date('1970-01-01T18:00:00.000Z'),
+          lateGraceMinutes: 10,
+        },
+      });
+      attendanceFindUnique.mockResolvedValue(null);
+      attendanceCreate.mockResolvedValue({ id: 'att-1', status: 'LATE' });
+
+      await service.checkIn('user-1');
+
+      const data = attendanceCreate.mock.calls[0][0].data;
+      expect(data.status).toBe('LATE');
+      expect(data.lateMinutes).toBe(90);
+      jest.useRealTimers();
+    });
+  });
+
+  describe('checkOut', () => {
+    it('rejects checking out without a check-in', async () => {
+      attendanceFindUnique.mockResolvedValue(null);
+      await expect(service.checkOut('user-1')).rejects.toBeInstanceOf(
+        BadRequestException,
+      );
+    });
+
+    it('rejects a second check-out on the same day', async () => {
+      attendanceFindUnique.mockResolvedValue({
+        id: 'att-1',
+        checkInAt: new Date('2026-03-05T09:00:00.000Z'),
+        checkOutAt: new Date('2026-03-05T18:00:00.000Z'),
+      });
+      await expect(service.checkOut('user-1')).rejects.toBeInstanceOf(
+        ConflictException,
+      );
+    });
+
+    it('closes any active work session and sums durations into totalWorkMinutes', async () => {
+      employeeFindUnique.mockResolvedValue({ id: 'emp-1', shift: null });
+      attendanceFindUnique.mockResolvedValue({
+        id: 'att-1',
+        checkInAt: new Date('2026-03-05T09:00:00.000Z'),
+        checkOutAt: null,
+        status: 'PRESENT',
+      });
+      workSessionFindMany
+        .mockResolvedValueOnce([
+          { id: 'ws-1', startedAt: new Date('2026-03-05T09:00:00.000Z') },
+        ])
+        .mockResolvedValueOnce([{ durationMinutes: 60 }]);
+      attendanceUpdate.mockResolvedValue({ id: 'att-1', totalWorkMinutes: 60 });
+
+      await service.checkOut('user-1');
+
+      expect(workSessionUpdate).toHaveBeenCalledWith(
+        expect.objectContaining({ where: { id: 'ws-1' } }),
+      );
+      const data = attendanceUpdate.mock.calls[0][0].data;
+      expect(data.totalWorkMinutes).toBe(60);
+      expect(data.status).toBe('PRESENT');
+      expect(data.checkOutAt).toBeInstanceOf(Date);
+    });
+  });
+});

@@ -1,0 +1,83 @@
+import { zodResolver } from '@hookform/resolvers/zod'
+import { useForm } from 'react-hook-form'
+import { Link, useNavigate } from 'react-router-dom'
+import { z } from 'zod'
+import AuthLayout from '../components/auth/AuthLayout'
+import FormField from '../components/auth/FormField'
+import { useAuth } from '../context/AuthContext'
+import { toastApiError } from '../lib/api'
+
+const loginSchema = z.object({
+  email: z.string().min(1, 'Email is required').email('Enter a valid email address'),
+  password: z.string().min(1, 'Password is required'),
+})
+
+type LoginFormValues = z.infer<typeof loginSchema>
+
+const LoginPage = () => {
+  const { login } = useAuth()
+  const navigate = useNavigate()
+  const {
+    register,
+    handleSubmit,
+    formState: { errors, isSubmitting },
+  } = useForm<LoginFormValues>({ resolver: zodResolver(loginSchema) })
+
+  const onSubmit = async (values: LoginFormValues) => {
+    try {
+      await login(values)
+      navigate('/dashboard', { replace: true })
+    } catch (error) {
+      toastApiError(error, 'Invalid email or password.')
+    }
+  }
+
+  return (
+    <AuthLayout title="Welcome back" subtitle="Enter your details to access your enterprise workspace.">
+      <form className="w-full space-y-4" onSubmit={handleSubmit(onSubmit)} noValidate>
+        <FormField
+          id="email"
+          label="Email"
+          required
+          type="email"
+          placeholder="name@company.com"
+          icon={<span className="material-symbols-outlined text-[20px]">mail</span>}
+          error={errors.email?.message}
+          {...register('email')}
+        />
+        <FormField
+          id="password"
+          label="Password"
+          required
+          type="password"
+          placeholder="••••••••"
+          icon={<span className="material-symbols-outlined text-[20px]">lock</span>}
+          error={errors.password?.message}
+          labelRight={
+            <Link to="/forgot-password" className="text-xs text-primary transition-colors hover:text-primary-container">
+              Forgot Password?
+            </Link>
+          }
+          {...register('password')}
+        />
+        <button
+          type="submit"
+          disabled={isSubmitting}
+          className="mt-6 flex w-full items-center justify-center gap-2 rounded bg-primary px-4 py-2.5 text-sm font-semibold text-on-primary transition-colors hover:bg-primary-container disabled:opacity-60"
+        >
+          Login
+          <span className="material-symbols-outlined text-[18px]">arrow_forward</span>
+        </button>
+      </form>
+
+      <div className="mt-8 text-center text-sm text-on-surface-variant">
+        Don&apos;t have an account?{' '}
+        <Link to="/signup" className="font-semibold text-primary transition-colors hover:text-primary-container">
+          Sign Up
+        </Link>
+      </div>
+    </AuthLayout>
+  )
+}
+
+export default LoginPage

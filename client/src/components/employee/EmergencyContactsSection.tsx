@@ -1,0 +1,180 @@
+import { zodResolver } from '@hookform/resolvers/zod'
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { Plus, Star, Trash2 } from 'lucide-react'
+import { useState } from 'react'
+import { useForm } from 'react-hook-form'
+import { toast } from 'sonner'
+import { z } from 'zod'
+import { useAuth } from '../../context/AuthContext'
+import { api, getApiErrorMessage, toastApiError } from '../../lib/api'
+import type { EmergencyContact } from '../../types/api'
+import { Card, CardHeader } from '../ui/Card'
+import { EmptyState, ErrorState, Spinner } from '../ui/States'
+
+const schema = z.object({
+  name: z.string().min(1, 'Name is required'),
+  relationship: z.string().min(1, 'Relationship is required'),
+  phone: z.string().min(1, 'Phone is required'),
+  alternatePhone: z.string().optional(),
+  address: z.string().optional(),
+  isPrimary: z.boolean().optional(),
+})
+
+type FormValues = z.infer<typeof schema>
+
+const inputClass =
+  'w-full rounded-lg border border-border-base bg-surface-container-lowest px-3 py-2 text-sm text-on-surface focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20'
+
+const EmergencyContactsSection = ({ employeeId }: { employeeId: string }) => {
+  const queryClient = useQueryClient()
+  const { hasPermission } = useAuth()
+  const [showForm, setShowForm] = useState(false)
+
+  const canView = hasPermission('employee-emergency-contacts:read')
+  const canCreate = hasPermission('employee-emergency-contacts:create')
+  const canDelete = hasPermission('employee-emergency-contacts:delete')
+
+  const queryKey = ['emergency-contacts', employeeId]
+
+  const { data, isLoading, error } = useQuery({
+    queryKey,
+    queryFn: async () => {
+      const { data } = await api.get<EmergencyContact[]>(`/employees/${employeeId}/emergency-contacts`)
+      return data
+    },
+    enabled: canView,
+  })
+
+  const {
+    register,
+    handleSubmit,
+    reset,
+    formState: { errors },
+  } = useForm<FormValues>({ resolver: zodResolver(schema) })
+
+  const createMutation = useMutation({
+    mutationFn: async (values: FormValues) => {
+      const { data } = await api.post(`/employees/${employeeId}/emergency-contacts`, values)
+      return data
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey })
+      reset()
+      setShowForm(false)
+      toast.success('Emergency contact added')
+    },
+    onError: (error) => toastApiError(error, 'Could not add contact.'),
+  })
+
+  const deleteMutation = useMutation({
+    mutationFn: (contactId: string) =>
+      api.delete(`/employees/${employeeId}/emergency-contacts/${contactId}`),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey })
+      toast.success('Emergency contact deleted')
+    },
+    onError: (error) => toastApiError(error, 'Could not delete contact.'),
+  })
+
+  if (!canView) return null
+
+  return (
+    <Card>
+      <CardHeader
+        title="Emergency Contacts"
+        subtitle="People to reach in case of an emergency."
+        action={
+          canCreate && (
+            <button
+              type="button"
+              onClick={() => setShowForm((prev) => !prev)}
+              className="flex items-center gap-1.5 rounded-lg border border-border-base px-3 py-1.5 text-sm font-semibold text-primary hover:bg-primary/5"
+            >
+              <Plus size={16} /> Add Contact
+            </button>
+          )
+        }
+      />
+
+      {showForm && (
+        <form
+          className="mb-5 grid grid-cols-1 gap-3 rounded-lg border border-border-base p-4 sm:grid-cols-2"
+          onSubmit={handleSubmit((values) => createMutation.mutate(values))}
+        >
+          <input className={inputClass} placeholder="Full name" {...register('name')} />
+          <input className={inputClass} placeholder="Relationship" {...register('relationship')} />
+          <input className={inputClass} placeholder="Phone" {...register('phone')} />
+          <input className={inputClass} placeholder="Alternate phone (optional)" {...register('alternatePhone')} />
+          <input
+            className={`${inputClass} sm:col-span-2`}
+            placeholder="Address (optional)"
+            {...register('address')}
+          />
+          <label className="flex items-center gap-2 text-sm text-on-surface-variant sm:col-span-2">
+            <input type="checkbox" {...register('isPrimary')} />
+            Set as primary contact
+          </label>
+          {(errors.name || errors.relationship || errors.phone) && (
+            <p className="text-sm text-danger sm:col-span-2">
+              {errors.name?.message || errors.relationship?.message || errors.phone?.message}
+            </p>
+          )}
+          <div className="flex gap-2 sm:col-span-2">
+            <button
+              type="submit"
+              disabled={createMutation.isPending}
+              className="rounded-lg bg-primary px-4 py-2 text-sm font-bold text-white hover:bg-primary-container disabled:opacity-60"
+            >
+              {createMutation.isPending ? 'Saving...' : 'Save Contact'}
+            </button>
+            <button
+              type="button"
+              onClick={() => setShowForm(false)}
+              className="rounded-lg px-4 py-2 text-sm font-semibold text-on-surface-variant hover:bg-surface-container-low"
+            >
+              Cancel
+            </button>
+          </div>
+        </form>
+      )}
+
+      {isLoading ? (
+        <Spinner label="Loading contacts..." />
+      ) : error ? (
+        <ErrorState message={getApiErrorMessage(error, 'Could not load emergency contacts.')} />
+      ) : !data || data.length === 0 ? (
+        <EmptyState message="No emergency contacts added yet." />
+      ) : (
+        <ul className="divide-y divide-border-base">
+          {data.map((contact) => (
+            <li key={contact.id} className="flex items-center justify-between gap-3 py-3">
+              <div>
+                <p className="flex items-center gap-1.5 text-sm font-semibold text-on-surface">
+                  {contact.name}
+                  {contact.isPrimary && <Star size={14} className="fill-warning text-warning" />}
+                </p>
+                <p className="text-sm text-on-surface-variant">
+                  {contact.relationship} &middot; {contact.phone}
+                  {contact.alternatePhone ? ` / ${contact.alternatePhone}` : ''}
+                </p>
+                {contact.address && <p className="text-xs text-on-surface-variant">{contact.address}</p>}
+              </div>
+              {canDelete && (
+                <button
+                  type="button"
+                  onClick={() => deleteMutation.mutate(contact.id)}
+                  className="rounded-lg p-2 text-on-surface-variant hover:bg-danger/10 hover:text-danger"
+                  aria-label="Delete contact"
+                >
+                  <Trash2 size={16} />
+                </button>
+              )}
+            </li>
+          ))}
+        </ul>
+      )}
+    </Card>
+  )
+}
+
+export default EmergencyContactsSection

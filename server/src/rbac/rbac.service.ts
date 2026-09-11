@@ -1,0 +1,202 @@
+import {
+  ConflictException,
+  Injectable,
+  NotFoundException,
+} from '@nestjs/common';
+import { PrismaService } from '../prisma/prisma.service';
+import type { CreateRoleDto } from './dto/create-role.dto';
+import type { UpdateRoleDto } from './dto/update-role.dto';
+
+/**
+ * Every protected endpoint resolves the caller's permissions at least twice
+ * (once in PermissionsGuard, again in per-module access checks), each a
+ * round trip to the DB. Permissions rarely change mid-session, so a short
+ * TTL cache turns most of those into in-memory hits instead of network hops.
+ */
+const PERMISSION_CACHE_TTL_MS = 60_000;
+
+@Injectable()
+export class RbacService {
+  private readonly permissionCache = new Map<
+    string,
+    { keys: Set<string>; expiresAt: number }
+  >();
+
+  constructor(private readonly prisma: PrismaService) {}
+
+  async getUserPermissionKeys(userId: string): Promise<Set<string>> {
+    const cached = this.permissionCache.get(userId);
+    if (cached && cached.expiresAt > Date.now()) {
+      return cached.keys;
+    }
+
+    const userRoles = await this.prisma.userRole.findMany({
+      where: { userId, revokedAt: null },
+      include: {
+        role: {
+          include: { rolePermissions: { include: { permission: true } } },
+        },
+      },
+    });
+
+    const keys = new Set<string>();
+    for (const userRole of userRoles) {
+      for (const rolePermission of userRole.role.rolePermissions) {
+        keys.add(
+          `${rolePermission.permission.module}:${rolePermission.permission.action}`,
+        );
+      }
+    }
+    this.permissionCache.set(userId, {
+      keys,
+      expiresAt: Date.now() + PERMISSION_CACHE_TTL_MS,
+    });
+    return keys;
+  }
+
+  getUserRoles(userId: string) {
+    return this.prisma.userRole.findMany({
+      where: { userId, revokedAt: null },
+      include: { role: true },
+      orderBy: { assignedAt: 'desc' },
+    });
+  }
+
+  private invalidatePermissionCache(userId?: string) {
+    if (userId) {
+      this.permissionCache.delete(userId);
+    } else {
+      this.permissionCache.clear();
+    }
+  }
+
+  listRoles() {
+    return this.prisma.role.findMany({
+      include: { rolePermissions: { include: { permission: true } } },
+      orderBy: { name: 'asc' },
+    });
+  }
+
+  async getRole(id: string) {
+    const role = await this.prisma.role.findUnique({
+      where: { id },
+      include: { rolePermissions: { include: { permission: true } } },
+    });
+    if (!role) {
+      throw new NotFoundException('Role not found');
+    }
+    return role;
+  }
+
+  async createRole(dto: CreateRoleDto) {
+    const existing = await this.prisma.role.findUnique({
+      where: { name: dto.name },
+    });
+    if (existing) {
+      throw new ConflictException('A role with this name already exists');
+    }
+
+    return this.prisma.role.create({
+      data: {
+        name: dto.name,
+        description: dto.description,
+        rolePermissions: dto.permissionIds
+          ? {
+              create: dto.permissionIds.map((permissionId) => ({
+                permissionId,
+              })),
+            }
+          : undefined,
+      },
+      include: { rolePermissions: { include: { permission: true } } },
+    });
+  }
+
+  async updateRole(id: string, dto: UpdateRoleDto) {
+    await this.getRole(id);
+
+    if (dto.permissionIds) {
+      await this.prisma.rolePermission.deleteMany({ where: { roleId: id } });
+    }
+    this.invalidatePermissionCache();
+
+    return this.prisma.role.update({
+      where: { id },
+      data: {
+        name: dto.name,
+        description: dto.description,
+        isActive: dto.isActive,
+        rolePermissions: dto.permissionIds
+          ? {
+              create: dto.permissionIds.map((permissionId) => ({
+                permissionId,
+              })),
+            }
+          : undefined,
+      },
+      include: { rolePermissions: { include: { permission: true } } },
+    });
+  }
+
+  async deleteRole(id: string) {
+    await this.getRole(id);
+    await this.prisma.role.delete({ where: { id } });
+    this.invalidatePermissionCache();
+  }
+
+  listPermissions() {
+    return this.prisma.permission.findMany({
+      orderBy: [{ module: 'asc' }, { action: 'asc' }],
+    });
+  }
+
+  async assignRole(userId: string, roleId: string, assignedBy: string) {
+    const [user, role] = await Promise.all([
+      this.prisma.user.findUnique({ where: { id: userId } }),
+      this.prisma.role.findUnique({ where: { id: roleId } }),
+    ]);
+    if (!user) {
+      throw new NotFoundException('User not found');
+    }
+    if (!role) {
+      throw new NotFoundException('Role not found');
+    }
+
+    const existing = await this.prisma.userRole.findUnique({
+      where: { userId_roleId: { userId, roleId } },
+    });
+
+    if (existing && !existing.revokedAt) {
+      throw new ConflictException('User already has this role');
+    }
+
+    this.invalidatePermissionCache(userId);
+
+    if (existing) {
+      return this.prisma.userRole.update({
+        where: { id: existing.id },
+        data: { revokedAt: null, assignedBy, assignedAt: new Date() },
+      });
+    }
+
+    return this.prisma.userRole.create({
+      data: { userId, roleId, assignedBy, assignedAt: new Date() },
+    });
+  }
+
+  async removeRole(userId: string, roleId: string) {
+    const existing = await this.prisma.userRole.findUnique({
+      where: { userId_roleId: { userId, roleId } },
+    });
+    if (!existing || existing.revokedAt) {
+      throw new NotFoundException('User does not have this role');
+    }
+
+    this.invalidatePermissionCache(userId);
+
+    return this.prisma.userRole.update({
+      where: { id: existing.id },
+      data: { revokedAt: new Date() },
+    });
+  }
+}

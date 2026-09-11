@@ -1,0 +1,182 @@
+import { zodResolver } from '@hookform/resolvers/zod'
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { useEffect } from 'react'
+import { useForm } from 'react-hook-form'
+import { toast } from 'sonner'
+import { z } from 'zod'
+import { useAuth } from '../../context/AuthContext'
+import { api, getApiErrorMessage, toastApiError } from '../../lib/api'
+import type { PersonalInfo } from '../../types/api'
+import { Card, CardHeader } from '../ui/Card'
+import { ErrorState, Spinner } from '../ui/States'
+
+const schema = z.object({
+  dateOfBirth: z.string().optional(),
+  gender: z.string().optional(),
+  maritalStatus: z.string().optional(),
+  personalEmail: z
+    .string()
+    .optional()
+    .refine((value) => !value || z.string().email().safeParse(value).success, {
+      message: 'Enter a valid email address',
+    }),
+  phone: z.string().optional(),
+  alternatePhone: z.string().optional(),
+  addressLine1: z.string().optional(),
+  addressLine2: z.string().optional(),
+  city: z.string().optional(),
+  state: z.string().optional(),
+  country: z.string().optional(),
+  postalCode: z.string().optional(),
+})
+
+type FormValues = z.infer<typeof schema>
+
+const inputClass =
+  'w-full rounded-lg border border-border-base bg-surface-container-lowest px-3 py-2 text-sm text-on-surface focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20'
+
+const Field = ({
+  label,
+  children,
+}: {
+  label: string
+  children: React.ReactNode
+}) => (
+  <label className="block">
+    <span className="mb-1 block text-sm font-semibold text-on-surface">{label}</span>
+    {children}
+  </label>
+)
+
+const PersonalInfoSection = ({ employeeId, canEdit }: { employeeId: string; canEdit: boolean }) => {
+  const queryClient = useQueryClient()
+  const { hasPermission } = useAuth()
+
+  const canView = hasPermission('employee-personal-info:read')
+
+  const { data, isLoading, error } = useQuery({
+    queryKey: ['personal-info', employeeId],
+    queryFn: async () => {
+      const { data } = await api.get<PersonalInfo | null>(`/employees/${employeeId}/personal-info`)
+      return data
+    },
+    enabled: canView,
+  })
+
+  const { register, handleSubmit, reset } = useForm<FormValues>({
+    resolver: zodResolver(schema),
+    defaultValues: {},
+  })
+
+  useEffect(() => {
+    if (data) {
+      reset({
+        dateOfBirth: data.dateOfBirth?.slice(0, 10) ?? '',
+        gender: data.gender ?? '',
+        maritalStatus: data.maritalStatus ?? '',
+        personalEmail: data.personalEmail ?? '',
+        phone: data.phone ?? '',
+        alternatePhone: data.alternatePhone ?? '',
+        addressLine1: data.addressLine1 ?? '',
+        addressLine2: data.addressLine2 ?? '',
+        city: data.city ?? '',
+        state: data.state ?? '',
+        country: data.country ?? '',
+        postalCode: data.postalCode ?? '',
+      })
+    }
+  }, [data, reset])
+
+  const mutation = useMutation({
+    mutationFn: async (values: FormValues) => {
+      const payload = Object.fromEntries(
+        Object.entries(values).map(([key, value]) => [key, value === '' ? undefined : value]),
+      )
+      const { data } = await api.put<PersonalInfo>(`/employees/${employeeId}/personal-info`, payload)
+      return data
+    },
+    onSuccess: (data) => {
+      queryClient.setQueryData(['personal-info', employeeId], data)
+      toast.success('Personal information saved')
+    },
+    onError: (error) => toastApiError(error, 'Could not save personal information.'),
+  })
+
+  if (!canView) return null
+  if (isLoading) return <Spinner label="Loading personal information..." />
+  if (error) return <ErrorState message={getApiErrorMessage(error, 'Could not load personal information.')} />
+
+  return (
+    <Card>
+      <CardHeader
+        title="Personal Information"
+        subtitle="Contact details, address and personal identifiers."
+      />
+      <form
+        className="grid grid-cols-1 gap-4 sm:grid-cols-2"
+        onSubmit={handleSubmit((values) => mutation.mutate(values))}
+      >
+        <Field label="Date of Birth">
+          <input type="date" className={inputClass} disabled={!canEdit} {...register('dateOfBirth')} />
+        </Field>
+        <Field label="Gender">
+          <select className={inputClass} disabled={!canEdit} {...register('gender')}>
+            <option value="">Select</option>
+            <option value="MALE">Male</option>
+            <option value="FEMALE">Female</option>
+            <option value="OTHER">Other</option>
+          </select>
+        </Field>
+        <Field label="Marital Status">
+          <select className={inputClass} disabled={!canEdit} {...register('maritalStatus')}>
+            <option value="">Select</option>
+            <option value="SINGLE">Single</option>
+            <option value="MARRIED">Married</option>
+            <option value="OTHER">Other</option>
+          </select>
+        </Field>
+        <Field label="Personal Email">
+          <input type="email" className={inputClass} disabled={!canEdit} {...register('personalEmail')} />
+        </Field>
+        <Field label="Phone">
+          <input type="tel" className={inputClass} disabled={!canEdit} {...register('phone')} />
+        </Field>
+        <Field label="Alternate Phone">
+          <input type="tel" className={inputClass} disabled={!canEdit} {...register('alternatePhone')} />
+        </Field>
+        <Field label="Address Line 1">
+          <input className={inputClass} disabled={!canEdit} {...register('addressLine1')} />
+        </Field>
+        <Field label="Address Line 2">
+          <input className={inputClass} disabled={!canEdit} {...register('addressLine2')} />
+        </Field>
+        <Field label="City">
+          <input className={inputClass} disabled={!canEdit} {...register('city')} />
+        </Field>
+        <Field label="State">
+          <input className={inputClass} disabled={!canEdit} {...register('state')} />
+        </Field>
+        <Field label="Country">
+          <input className={inputClass} disabled={!canEdit} {...register('country')} />
+        </Field>
+        <Field label="Postal Code">
+          <input className={inputClass} disabled={!canEdit} {...register('postalCode')} />
+        </Field>
+
+        {canEdit && (
+          <div className="sm:col-span-2">
+            <button
+              type="submit"
+              disabled={mutation.isPending}
+              className="rounded-lg bg-primary px-5 py-2.5 text-sm font-bold text-white transition hover:bg-primary-container disabled:opacity-60"
+            >
+              {mutation.isPending ? 'Saving...' : 'Save Changes'}
+            </button>
+          </div>
+        )}
+      </form>
+    </Card>
+  )
+}
+
+export default PersonalInfoSection

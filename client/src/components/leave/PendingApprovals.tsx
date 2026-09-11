@@ -1,0 +1,104 @@
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { useState } from 'react'
+import { toast } from 'sonner'
+import { api, getApiErrorMessage, toastApiError } from '../../lib/api'
+import type { LeaveRequest } from '../../types/api'
+import Badge from '../ui/Badge'
+import { EmptyState, ErrorState, Spinner } from '../ui/States'
+import { leaveInputClass } from './leaveTypeIcons'
+
+const employeeLabel = (request: LeaveRequest) =>
+  request.employee.displayName ||
+  [request.employee.firstName, request.employee.lastName].filter(Boolean).join(' ')
+
+const PendingApprovals = () => {
+  const queryClient = useQueryClient()
+  const [comments, setComments] = useState<Record<string, string>>({})
+
+  const { data, isLoading, error } = useQuery({
+    queryKey: ['leave-requests-pending'],
+    queryFn: async () => {
+      const { data } = await api.get<LeaveRequest[]>('/leave-requests/pending-approvals')
+      return data
+    },
+  })
+
+  const decide = useMutation({
+    mutationFn: ({ id, action }: { id: string; action: 'approve' | 'reject' | 'send-back' }) =>
+      api.post(`/leave-requests/${id}/${action}`, { comments: comments[id] || undefined }),
+    onSuccess: (_data, { action }) => {
+      queryClient.invalidateQueries({ queryKey: ['leave-requests-pending'] })
+      const label = action === 'approve' ? 'approved' : action === 'reject' ? 'rejected' : 'sent back'
+      toast.success(`Leave request ${label}`)
+    },
+    onError: (error) => toastApiError(error, 'Could not update leave request.'),
+  })
+
+  return (
+    <div className="rounded-xl border border-border-base bg-surface-container-lowest p-6">
+      <h3 className="mb-1 text-section-heading text-on-surface">Team Approvals</h3>
+      <p className="mb-4 text-caption text-on-surface-variant">Leave requests from your team awaiting a decision.</p>
+      {isLoading ? (
+        <Spinner label="Loading approvals..." />
+      ) : error ? (
+        <ErrorState message={getApiErrorMessage(error, 'Could not load pending approvals.')} />
+      ) : !data || data.length === 0 ? (
+        <EmptyState message="No pending approvals." />
+      ) : (
+        <ul className="grid grid-cols-1 gap-4 md:grid-cols-2">
+          {data.map((request) => (
+            <li key={request.id} className="rounded-lg border border-border-base p-4">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <div>
+                  <p className="text-body-semibold text-on-surface">
+                    {employeeLabel(request)} · {request.leaveType.name}
+                  </p>
+                  <p className="text-caption text-on-surface-variant">
+                    {new Date(request.startDate).toLocaleDateString()} –{' '}
+                    {new Date(request.endDate).toLocaleDateString()} · {Number(request.durationDays)} day(s)
+                  </p>
+                  {request.reason && <p className="mt-1 text-sm text-on-surface-variant">"{request.reason}"</p>}
+                </div>
+                <Badge status={request.status} />
+              </div>
+              <input
+                className={`${leaveInputClass} mt-3`}
+                placeholder="Optional comments"
+                value={comments[request.id] ?? ''}
+                onChange={(event) => setComments((prev) => ({ ...prev, [request.id]: event.target.value }))}
+              />
+              <div className="mt-3 flex gap-2">
+                <button
+                  type="button"
+                  onClick={() => decide.mutate({ id: request.id, action: 'approve' })}
+                  disabled={decide.isPending}
+                  className="rounded-md bg-success px-3 py-1.5 text-xs font-bold text-white hover:opacity-90 disabled:opacity-60"
+                >
+                  Approve
+                </button>
+                <button
+                  type="button"
+                  onClick={() => decide.mutate({ id: request.id, action: 'reject' })}
+                  disabled={decide.isPending}
+                  className="rounded-md bg-danger px-3 py-1.5 text-xs font-bold text-white hover:opacity-90 disabled:opacity-60"
+                >
+                  Reject
+                </button>
+                <button
+                  type="button"
+                  onClick={() => decide.mutate({ id: request.id, action: 'send-back' })}
+                  disabled={decide.isPending}
+                  className="rounded-md border border-border-base px-3 py-1.5 text-xs font-semibold text-on-surface hover:bg-surface-container-low disabled:opacity-60"
+                >
+                  Send Back
+                </button>
+              </div>
+            </li>
+          ))}
+        </ul>
+      )}
+    </div>
+  )
+}
+
+export default PendingApprovals

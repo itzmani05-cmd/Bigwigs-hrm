@@ -1,0 +1,83 @@
+import { useQuery, useQueryClient } from '@tanstack/react-query'
+import { createContext, useContext, useMemo, type ReactNode } from 'react'
+import { api } from '../lib/api'
+import type { CurrentUserProfile } from '../types/api'
+
+interface LoginPayload {
+  email: string
+  password: string
+}
+
+interface RegisterPayload {
+  fullName: string
+  email: string
+  password: string
+}
+
+interface AuthContextValue {
+  profile: CurrentUserProfile | null
+  isLoading: boolean
+  isAuthenticated: boolean
+  hasPermission: (permission: string) => boolean
+  login: (payload: LoginPayload) => Promise<CurrentUserProfile>
+  register: (payload: RegisterPayload) => Promise<CurrentUserProfile>
+  logout: () => Promise<void>
+  refresh: () => Promise<unknown>
+}
+
+const AuthContext = createContext<AuthContextValue | undefined>(undefined)
+
+export const ME_QUERY_KEY = ['auth', 'me'] as const
+
+export const AuthProvider = ({ children }: { children: ReactNode }) => {
+  const queryClient = useQueryClient()
+
+  const { data, isLoading } = useQuery({
+    queryKey: ME_QUERY_KEY,
+    queryFn: async () => {
+      const { data } = await api.get<CurrentUserProfile>('/auth/me')
+      return data
+    },
+    retry: false,
+    staleTime: 5 * 60 * 1000,
+  })
+
+  const profile = data ?? null
+
+  const value = useMemo<AuthContextValue>(
+    () => ({
+      profile,
+      isLoading,
+      isAuthenticated: Boolean(profile),
+      hasPermission: (permission: string) =>
+        profile?.permissions.includes(permission) ?? false,
+      login: async ({ email, password }) => {
+        await api.post('/auth/login', { email, password })
+        const { data: me } = await api.get<CurrentUserProfile>('/auth/me')
+        queryClient.setQueryData(ME_QUERY_KEY, me)
+        return me
+      },
+      register: async ({ fullName, email, password }) => {
+        await api.post('/auth/register', { fullName, email, password })
+        const { data: me } = await api.get<CurrentUserProfile>('/auth/me')
+        queryClient.setQueryData(ME_QUERY_KEY, me)
+        return me
+      },
+      logout: async () => {
+        await api.post('/auth/logout')
+        queryClient.setQueryData(ME_QUERY_KEY, null)
+        await queryClient.invalidateQueries()
+      },
+      refresh: () => queryClient.invalidateQueries({ queryKey: ME_QUERY_KEY }),
+    }),
+    [profile, isLoading, queryClient],
+  )
+
+  return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>
+}
+
+export const useAuth = () => {
+  const ctx = useContext(AuthContext)
+  if (!ctx) throw new Error('useAuth must be used within an AuthProvider')
+  return ctx
+}

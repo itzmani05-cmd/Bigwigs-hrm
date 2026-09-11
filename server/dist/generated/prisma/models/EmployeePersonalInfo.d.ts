@@ -1,0 +1,850 @@
+import type * as runtime from "@prisma/client/runtime/client";
+import type * as Prisma from "../internal/prismaNamespace.js";
+export type EmployeePersonalInfoModel = runtime.Types.Result.DefaultSelection<Prisma.$EmployeePersonalInfoPayload>;
+export type AggregateEmployeePersonalInfo = {
+    _count: EmployeePersonalInfoCountAggregateOutputType | null;
+    _min: EmployeePersonalInfoMinAggregateOutputType | null;
+    _max: EmployeePersonalInfoMaxAggregateOutputType | null;
+};
+export type EmployeePersonalInfoMinAggregateOutputType = {
+    id: string | null;
+    employeeId: string | null;
+    dateOfBirth: Date | null;
+    gender: string | null;
+    maritalStatus: string | null;
+    personalEmail: string | null;
+    phone: string | null;
+    alternatePhone: string | null;
+    addressLine1: string | null;
+    addressLine2: string | null;
+    city: string | null;
+    state: string | null;
+    country: string | null;
+    postalCode: string | null;
+    createdAt: Date | null;
+    updatedAt: Date | null;
+};
+export type EmployeePersonalInfoMaxAggregateOutputType = {
+    id: string | null;
+    employeeId: string | null;
+    dateOfBirth: Date | null;
+    gender: string | null;
+    maritalStatus: string | null;
+    personalEmail: string | null;
+    phone: string | null;
+    alternatePhone: string | null;
+    addressLine1: string | null;
+    addressLine2: string | null;
+    city: string | null;
+    state: string | null;
+    country: string | null;
+    postalCode: string | null;
+    createdAt: Date | null;
+    updatedAt: Date | null;
+};
+export type EmployeePersonalInfoCountAggregateOutputType = {
+    id: number;
+    employeeId: number;
+    dateOfBirth: number;
+    gender: number;
+    maritalStatus: number;
+    personalEmail: number;
+    phone: number;
+    alternatePhone: number;
+    addressLine1: number;
+    addressLine2: number;
+    city: number;
+    state: number;
+    country: number;
+    postalCode: number;
+    createdAt: number;
+    updatedAt: number;
+    _all: number;
+};
+export type EmployeePersonalInfoMinAggregateInputType = {
+    id?: true;
+    employeeId?: true;
+    dateOfBirth?: true;
+    gender?: true;
+    maritalStatus?: true;
+    personalEmail?: true;
+    phone?: true;
+    alternatePhone?: true;
+    addressLine1?: true;
+    addressLine2?: true;
+    city?: true;
+    state?: true;
+    country?: true;
+    postalCode?: true;
+    createdAt?: true;
+    updatedAt?: true;
+};
+export type EmployeePersonalInfoMaxAggregateInputType = {
+    id?: true;
+    employeeId?: true;
+    dateOfBirth?: true;
+    gender?: true;
+    maritalStatus?: true;
+    personalEmail?: true;
+    phone?: true;
+    alternatePhone?: true;
+    addressLine1?: true;
+    addressLine2?: true;
+    city?: true;
+    state?: true;
+    country?: true;
+    postalCode?: true;
+    createdAt?: true;
+    updatedAt?: true;
+};
+export type EmployeePersonalInfoCountAggregateInputType = {
+    id?: true;
+    employeeId?: true;
+    dateOfBirth?: true;
+    gender?: true;
+    maritalStatus?: true;
+    personalEmail?: true;
+    phone?: true;
+    alternatePhone?: true;
+    addressLine1?: true;
+    addressLine2?: true;
+    city?: true;
+    state?: true;
+    country?: true;
+    postalCode?: true;
+    createdAt?: true;
+    updatedAt?: true;
+    _all?: true;
+};
+export type EmployeePersonalInfoAggregateArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+    where?: Prisma.EmployeePersonalInfoWhereInput;
+    orderBy?: Prisma.EmployeePersonalInfoOrderByWithRelationInput | Prisma.EmployeePersonalInfoOrderByWithRelationInput[];
+    cursor?: Prisma.EmployeePersonalInfoWhereUniqueInput;
+    take?: number;
+    skip?: number;
+    _count?: true | EmployeePersonalInfoCountAggregateInputType;
+    _min?: EmployeePersonalInfoMinAggregateInputType;
+    _max?: EmployeePersonalInfoMaxAggregateInputType;
+};
+export type GetEmployeePersonalInfoAggregateType<T extends EmployeePersonalInfoAggregateArgs> = {
+    [P in keyof T & keyof AggregateEmployeePersonalInfo]: P extends '_count' | 'count' ? T[P] extends true ? number : Prisma.GetScalarType<T[P], AggregateEmployeePersonalInfo[P]> : Prisma.GetScalarType<T[P], AggregateEmployeePersonalInfo[P]>;
+};
+export type EmployeePersonalInfoGroupByArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+    where?: Prisma.EmployeePersonalInfoWhereInput;
+    orderBy?: Prisma.EmployeePersonalInfoOrderByWithAggregationInput | Prisma.EmployeePersonalInfoOrderByWithAggregationInput[];
+    by: Prisma.EmployeePersonalInfoScalarFieldEnum[] | Prisma.EmployeePersonalInfoScalarFieldEnum;
+    having?: Prisma.EmployeePersonalInfoScalarWhereWithAggregatesInput;
+    take?: number;
+    skip?: number;
+    _count?: EmployeePersonalInfoCountAggregateInputType | true;
+    _min?: EmployeePersonalInfoMinAggregateInputType;
+    _max?: EmployeePersonalInfoMaxAggregateInputType;
+};
+export type EmployeePersonalInfoGroupByOutputType = {
+    id: string;
+    employeeId: string;
+    dateOfBirth: Date | null;
+    gender: string | null;
+    maritalStatus: string | null;
+    personalEmail: string | null;
+    phone: string | null;
+    alternatePhone: string | null;
+    addressLine1: string | null;
+    addressLine2: string | null;
+    city: string | null;
+    state: string | null;
+    country: string | null;
+    postalCode: string | null;
+    createdAt: Date;
+    updatedAt: Date;
+    _count: EmployeePersonalInfoCountAggregateOutputType | null;
+    _min: EmployeePersonalInfoMinAggregateOutputType | null;
+    _max: EmployeePersonalInfoMaxAggregateOutputType | null;
+};
+export type GetEmployeePersonalInfoGroupByPayload<T extends EmployeePersonalInfoGroupByArgs> = Prisma.PrismaPromise<Array<Prisma.PickEnumerable<EmployeePersonalInfoGroupByOutputType, T['by']> & {
+    [P in ((keyof T) & (keyof EmployeePersonalInfoGroupByOutputType))]: P extends '_count' ? T[P] extends boolean ? number : Prisma.GetScalarType<T[P], EmployeePersonalInfoGroupByOutputType[P]> : Prisma.GetScalarType<T[P], EmployeePersonalInfoGroupByOutputType[P]>;
+}>>;
+export type EmployeePersonalInfoWhereInput = {
+    AND?: Prisma.EmployeePersonalInfoWhereInput | Prisma.EmployeePersonalInfoWhereInput[];
+    OR?: Prisma.EmployeePersonalInfoWhereInput[];
+    NOT?: Prisma.EmployeePersonalInfoWhereInput | Prisma.EmployeePersonalInfoWhereInput[];
+    id?: Prisma.UuidFilter<"EmployeePersonalInfo"> | string;
+    employeeId?: Prisma.UuidFilter<"EmployeePersonalInfo"> | string;
+    dateOfBirth?: Prisma.DateTimeNullableFilter<"EmployeePersonalInfo"> | Date | string | null;
+    gender?: Prisma.StringNullableFilter<"EmployeePersonalInfo"> | string | null;
+    maritalStatus?: Prisma.StringNullableFilter<"EmployeePersonalInfo"> | string | null;
+    personalEmail?: Prisma.StringNullableFilter<"EmployeePersonalInfo"> | string | null;
+    phone?: Prisma.StringNullableFilter<"EmployeePersonalInfo"> | string | null;
+    alternatePhone?: Prisma.StringNullableFilter<"EmployeePersonalInfo"> | string | null;
+    addressLine1?: Prisma.StringNullableFilter<"EmployeePersonalInfo"> | string | null;
+    addressLine2?: Prisma.StringNullableFilter<"EmployeePersonalInfo"> | string | null;
+    city?: Prisma.StringNullableFilter<"EmployeePersonalInfo"> | string | null;
+    state?: Prisma.StringNullableFilter<"EmployeePersonalInfo"> | string | null;
+    country?: Prisma.StringNullableFilter<"EmployeePersonalInfo"> | string | null;
+    postalCode?: Prisma.StringNullableFilter<"EmployeePersonalInfo"> | string | null;
+    createdAt?: Prisma.DateTimeFilter<"EmployeePersonalInfo"> | Date | string;
+    updatedAt?: Prisma.DateTimeFilter<"EmployeePersonalInfo"> | Date | string;
+    employee?: Prisma.XOR<Prisma.EmployeeScalarRelationFilter, Prisma.EmployeeWhereInput>;
+};
+export type EmployeePersonalInfoOrderByWithRelationInput = {
+    id?: Prisma.SortOrder;
+    employeeId?: Prisma.SortOrder;
+    dateOfBirth?: Prisma.SortOrderInput | Prisma.SortOrder;
+    gender?: Prisma.SortOrderInput | Prisma.SortOrder;
+    maritalStatus?: Prisma.SortOrderInput | Prisma.SortOrder;
+    personalEmail?: Prisma.SortOrderInput | Prisma.SortOrder;
+    phone?: Prisma.SortOrderInput | Prisma.SortOrder;
+    alternatePhone?: Prisma.SortOrderInput | Prisma.SortOrder;
+    addressLine1?: Prisma.SortOrderInput | Prisma.SortOrder;
+    addressLine2?: Prisma.SortOrderInput | Prisma.SortOrder;
+    city?: Prisma.SortOrderInput | Prisma.SortOrder;
+    state?: Prisma.SortOrderInput | Prisma.SortOrder;
+    country?: Prisma.SortOrderInput | Prisma.SortOrder;
+    postalCode?: Prisma.SortOrderInput | Prisma.SortOrder;
+    createdAt?: Prisma.SortOrder;
+    updatedAt?: Prisma.SortOrder;
+    employee?: Prisma.EmployeeOrderByWithRelationInput;
+};
+export type EmployeePersonalInfoWhereUniqueInput = Prisma.AtLeast<{
+    id?: string;
+    employeeId?: string;
+    AND?: Prisma.EmployeePersonalInfoWhereInput | Prisma.EmployeePersonalInfoWhereInput[];
+    OR?: Prisma.EmployeePersonalInfoWhereInput[];
+    NOT?: Prisma.EmployeePersonalInfoWhereInput | Prisma.EmployeePersonalInfoWhereInput[];
+    dateOfBirth?: Prisma.DateTimeNullableFilter<"EmployeePersonalInfo"> | Date | string | null;
+    gender?: Prisma.StringNullableFilter<"EmployeePersonalInfo"> | string | null;
+    maritalStatus?: Prisma.StringNullableFilter<"EmployeePersonalInfo"> | string | null;
+    personalEmail?: Prisma.StringNullableFilter<"EmployeePersonalInfo"> | string | null;
+    phone?: Prisma.StringNullableFilter<"EmployeePersonalInfo"> | string | null;
+    alternatePhone?: Prisma.StringNullableFilter<"EmployeePersonalInfo"> | string | null;
+    addressLine1?: Prisma.StringNullableFilter<"EmployeePersonalInfo"> | string | null;
+    addressLine2?: Prisma.StringNullableFilter<"EmployeePersonalInfo"> | string | null;
+    city?: Prisma.StringNullableFilter<"EmployeePersonalInfo"> | string | null;
+    state?: Prisma.StringNullableFilter<"EmployeePersonalInfo"> | string | null;
+    country?: Prisma.StringNullableFilter<"EmployeePersonalInfo"> | string | null;
+    postalCode?: Prisma.StringNullableFilter<"EmployeePersonalInfo"> | string | null;
+    createdAt?: Prisma.DateTimeFilter<"EmployeePersonalInfo"> | Date | string;
+    updatedAt?: Prisma.DateTimeFilter<"EmployeePersonalInfo"> | Date | string;
+    employee?: Prisma.XOR<Prisma.EmployeeScalarRelationFilter, Prisma.EmployeeWhereInput>;
+}, "id" | "employeeId">;
+export type EmployeePersonalInfoOrderByWithAggregationInput = {
+    id?: Prisma.SortOrder;
+    employeeId?: Prisma.SortOrder;
+    dateOfBirth?: Prisma.SortOrderInput | Prisma.SortOrder;
+    gender?: Prisma.SortOrderInput | Prisma.SortOrder;
+    maritalStatus?: Prisma.SortOrderInput | Prisma.SortOrder;
+    personalEmail?: Prisma.SortOrderInput | Prisma.SortOrder;
+    phone?: Prisma.SortOrderInput | Prisma.SortOrder;
+    alternatePhone?: Prisma.SortOrderInput | Prisma.SortOrder;
+    addressLine1?: Prisma.SortOrderInput | Prisma.SortOrder;
+    addressLine2?: Prisma.SortOrderInput | Prisma.SortOrder;
+    city?: Prisma.SortOrderInput | Prisma.SortOrder;
+    state?: Prisma.SortOrderInput | Prisma.SortOrder;
+    country?: Prisma.SortOrderInput | Prisma.SortOrder;
+    postalCode?: Prisma.SortOrderInput | Prisma.SortOrder;
+    createdAt?: Prisma.SortOrder;
+    updatedAt?: Prisma.SortOrder;
+    _count?: Prisma.EmployeePersonalInfoCountOrderByAggregateInput;
+    _max?: Prisma.EmployeePersonalInfoMaxOrderByAggregateInput;
+    _min?: Prisma.EmployeePersonalInfoMinOrderByAggregateInput;
+};
+export type EmployeePersonalInfoScalarWhereWithAggregatesInput = {
+    AND?: Prisma.EmployeePersonalInfoScalarWhereWithAggregatesInput | Prisma.EmployeePersonalInfoScalarWhereWithAggregatesInput[];
+    OR?: Prisma.EmployeePersonalInfoScalarWhereWithAggregatesInput[];
+    NOT?: Prisma.EmployeePersonalInfoScalarWhereWithAggregatesInput | Prisma.EmployeePersonalInfoScalarWhereWithAggregatesInput[];
+    id?: Prisma.UuidWithAggregatesFilter<"EmployeePersonalInfo"> | string;
+    employeeId?: Prisma.UuidWithAggregatesFilter<"EmployeePersonalInfo"> | string;
+    dateOfBirth?: Prisma.DateTimeNullableWithAggregatesFilter<"EmployeePersonalInfo"> | Date | string | null;
+    gender?: Prisma.StringNullableWithAggregatesFilter<"EmployeePersonalInfo"> | string | null;
+    maritalStatus?: Prisma.StringNullableWithAggregatesFilter<"EmployeePersonalInfo"> | string | null;
+    personalEmail?: Prisma.StringNullableWithAggregatesFilter<"EmployeePersonalInfo"> | string | null;
+    phone?: Prisma.StringNullableWithAggregatesFilter<"EmployeePersonalInfo"> | string | null;
+    alternatePhone?: Prisma.StringNullableWithAggregatesFilter<"EmployeePersonalInfo"> | string | null;
+    addressLine1?: Prisma.StringNullableWithAggregatesFilter<"EmployeePersonalInfo"> | string | null;
+    addressLine2?: Prisma.StringNullableWithAggregatesFilter<"EmployeePersonalInfo"> | string | null;
+    city?: Prisma.StringNullableWithAggregatesFilter<"EmployeePersonalInfo"> | string | null;
+    state?: Prisma.StringNullableWithAggregatesFilter<"EmployeePersonalInfo"> | string | null;
+    country?: Prisma.StringNullableWithAggregatesFilter<"EmployeePersonalInfo"> | string | null;
+    postalCode?: Prisma.StringNullableWithAggregatesFilter<"EmployeePersonalInfo"> | string | null;
+    createdAt?: Prisma.DateTimeWithAggregatesFilter<"EmployeePersonalInfo"> | Date | string;
+    updatedAt?: Prisma.DateTimeWithAggregatesFilter<"EmployeePersonalInfo"> | Date | string;
+};
+export type EmployeePersonalInfoCreateInput = {
+    id?: string;
+    dateOfBirth?: Date | string | null;
+    gender?: string | null;
+    maritalStatus?: string | null;
+    personalEmail?: string | null;
+    phone?: string | null;
+    alternatePhone?: string | null;
+    addressLine1?: string | null;
+    addressLine2?: string | null;
+    city?: string | null;
+    state?: string | null;
+    country?: string | null;
+    postalCode?: string | null;
+    createdAt?: Date | string;
+    updatedAt?: Date | string;
+    employee: Prisma.EmployeeCreateNestedOneWithoutPersonalInfoInput;
+};
+export type EmployeePersonalInfoUncheckedCreateInput = {
+    id?: string;
+    employeeId: string;
+    dateOfBirth?: Date | string | null;
+    gender?: string | null;
+    maritalStatus?: string | null;
+    personalEmail?: string | null;
+    phone?: string | null;
+    alternatePhone?: string | null;
+    addressLine1?: string | null;
+    addressLine2?: string | null;
+    city?: string | null;
+    state?: string | null;
+    country?: string | null;
+    postalCode?: string | null;
+    createdAt?: Date | string;
+    updatedAt?: Date | string;
+};
+export type EmployeePersonalInfoUpdateInput = {
+    id?: Prisma.StringFieldUpdateOperationsInput | string;
+    dateOfBirth?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null;
+    gender?: Prisma.NullableStringFieldUpdateOperationsInput | string | null;
+    maritalStatus?: Prisma.NullableStringFieldUpdateOperationsInput | string | null;
+    personalEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null;
+    phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null;
+    alternatePhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null;
+    addressLine1?: Prisma.NullableStringFieldUpdateOperationsInput | string | null;
+    addressLine2?: Prisma.NullableStringFieldUpdateOperationsInput | string | null;
+    city?: Prisma.NullableStringFieldUpdateOperationsInput | string | null;
+    state?: Prisma.NullableStringFieldUpdateOperationsInput | string | null;
+    country?: Prisma.NullableStringFieldUpdateOperationsInput | string | null;
+    postalCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null;
+    createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string;
+    updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string;
+    employee?: Prisma.EmployeeUpdateOneRequiredWithoutPersonalInfoNestedInput;
+};
+export type EmployeePersonalInfoUncheckedUpdateInput = {
+    id?: Prisma.StringFieldUpdateOperationsInput | string;
+    employeeId?: Prisma.StringFieldUpdateOperationsInput | string;
+    dateOfBirth?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null;
+    gender?: Prisma.NullableStringFieldUpdateOperationsInput | string | null;
+    maritalStatus?: Prisma.NullableStringFieldUpdateOperationsInput | string | null;
+    personalEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null;
+    phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null;
+    alternatePhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null;
+    addressLine1?: Prisma.NullableStringFieldUpdateOperationsInput | string | null;
+    addressLine2?: Prisma.NullableStringFieldUpdateOperationsInput | string | null;
+    city?: Prisma.NullableStringFieldUpdateOperationsInput | string | null;
+    state?: Prisma.NullableStringFieldUpdateOperationsInput | string | null;
+    country?: Prisma.NullableStringFieldUpdateOperationsInput | string | null;
+    postalCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null;
+    createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string;
+    updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string;
+};
+export type EmployeePersonalInfoCreateManyInput = {
+    id?: string;
+    employeeId: string;
+    dateOfBirth?: Date | string | null;
+    gender?: string | null;
+    maritalStatus?: string | null;
+    personalEmail?: string | null;
+    phone?: string | null;
+    alternatePhone?: string | null;
+    addressLine1?: string | null;
+    addressLine2?: string | null;
+    city?: string | null;
+    state?: string | null;
+    country?: string | null;
+    postalCode?: string | null;
+    createdAt?: Date | string;
+    updatedAt?: Date | string;
+};
+export type EmployeePersonalInfoUpdateManyMutationInput = {
+    id?: Prisma.StringFieldUpdateOperationsInput | string;
+    dateOfBirth?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null;
+    gender?: Prisma.NullableStringFieldUpdateOperationsInput | string | null;
+    maritalStatus?: Prisma.NullableStringFieldUpdateOperationsInput | string | null;
+    personalEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null;
+    phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null;
+    alternatePhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null;
+    addressLine1?: Prisma.NullableStringFieldUpdateOperationsInput | string | null;
+    addressLine2?: Prisma.NullableStringFieldUpdateOperationsInput | string | null;
+    city?: Prisma.NullableStringFieldUpdateOperationsInput | string | null;
+    state?: Prisma.NullableStringFieldUpdateOperationsInput | string | null;
+    country?: Prisma.NullableStringFieldUpdateOperationsInput | string | null;
+    postalCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null;
+    createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string;
+    updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string;
+};
+export type EmployeePersonalInfoUncheckedUpdateManyInput = {
+    id?: Prisma.StringFieldUpdateOperationsInput | string;
+    employeeId?: Prisma.StringFieldUpdateOperationsInput | string;
+    dateOfBirth?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null;
+    gender?: Prisma.NullableStringFieldUpdateOperationsInput | string | null;
+    maritalStatus?: Prisma.NullableStringFieldUpdateOperationsInput | string | null;
+    personalEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null;
+    phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null;
+    alternatePhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null;
+    addressLine1?: Prisma.NullableStringFieldUpdateOperationsInput | string | null;
+    addressLine2?: Prisma.NullableStringFieldUpdateOperationsInput | string | null;
+    city?: Prisma.NullableStringFieldUpdateOperationsInput | string | null;
+    state?: Prisma.NullableStringFieldUpdateOperationsInput | string | null;
+    country?: Prisma.NullableStringFieldUpdateOperationsInput | string | null;
+    postalCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null;
+    createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string;
+    updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string;
+};
+export type EmployeePersonalInfoNullableScalarRelationFilter = {
+    is?: Prisma.EmployeePersonalInfoWhereInput | null;
+    isNot?: Prisma.EmployeePersonalInfoWhereInput | null;
+};
+export type EmployeePersonalInfoCountOrderByAggregateInput = {
+    id?: Prisma.SortOrder;
+    employeeId?: Prisma.SortOrder;
+    dateOfBirth?: Prisma.SortOrder;
+    gender?: Prisma.SortOrder;
+    maritalStatus?: Prisma.SortOrder;
+    personalEmail?: Prisma.SortOrder;
+    phone?: Prisma.SortOrder;
+    alternatePhone?: Prisma.SortOrder;
+    addressLine1?: Prisma.SortOrder;
+    addressLine2?: Prisma.SortOrder;
+    city?: Prisma.SortOrder;
+    state?: Prisma.SortOrder;
+    country?: Prisma.SortOrder;
+    postalCode?: Prisma.SortOrder;
+    createdAt?: Prisma.SortOrder;
+    updatedAt?: Prisma.SortOrder;
+};
+export type EmployeePersonalInfoMaxOrderByAggregateInput = {
+    id?: Prisma.SortOrder;
+    employeeId?: Prisma.SortOrder;
+    dateOfBirth?: Prisma.SortOrder;
+    gender?: Prisma.SortOrder;
+    maritalStatus?: Prisma.SortOrder;
+    personalEmail?: Prisma.SortOrder;
+    phone?: Prisma.SortOrder;
+    alternatePhone?: Prisma.SortOrder;
+    addressLine1?: Prisma.SortOrder;
+    addressLine2?: Prisma.SortOrder;
+    city?: Prisma.SortOrder;
+    state?: Prisma.SortOrder;
+    country?: Prisma.SortOrder;
+    postalCode?: Prisma.SortOrder;
+    createdAt?: Prisma.SortOrder;
+    updatedAt?: Prisma.SortOrder;
+};
+export type EmployeePersonalInfoMinOrderByAggregateInput = {
+    id?: Prisma.SortOrder;
+    employeeId?: Prisma.SortOrder;
+    dateOfBirth?: Prisma.SortOrder;
+    gender?: Prisma.SortOrder;
+    maritalStatus?: Prisma.SortOrder;
+    personalEmail?: Prisma.SortOrder;
+    phone?: Prisma.SortOrder;
+    alternatePhone?: Prisma.SortOrder;
+    addressLine1?: Prisma.SortOrder;
+    addressLine2?: Prisma.SortOrder;
+    city?: Prisma.SortOrder;
+    state?: Prisma.SortOrder;
+    country?: Prisma.SortOrder;
+    postalCode?: Prisma.SortOrder;
+    createdAt?: Prisma.SortOrder;
+    updatedAt?: Prisma.SortOrder;
+};
+export type EmployeePersonalInfoCreateNestedOneWithoutEmployeeInput = {
+    create?: Prisma.XOR<Prisma.EmployeePersonalInfoCreateWithoutEmployeeInput, Prisma.EmployeePersonalInfoUncheckedCreateWithoutEmployeeInput>;
+    connectOrCreate?: Prisma.EmployeePersonalInfoCreateOrConnectWithoutEmployeeInput;
+    connect?: Prisma.EmployeePersonalInfoWhereUniqueInput;
+};
+export type EmployeePersonalInfoUncheckedCreateNestedOneWithoutEmployeeInput = {
+    create?: Prisma.XOR<Prisma.EmployeePersonalInfoCreateWithoutEmployeeInput, Prisma.EmployeePersonalInfoUncheckedCreateWithoutEmployeeInput>;
+    connectOrCreate?: Prisma.EmployeePersonalInfoCreateOrConnectWithoutEmployeeInput;
+    connect?: Prisma.EmployeePersonalInfoWhereUniqueInput;
+};
+export type EmployeePersonalInfoUpdateOneWithoutEmployeeNestedInput = {
+    create?: Prisma.XOR<Prisma.EmployeePersonalInfoCreateWithoutEmployeeInput, Prisma.EmployeePersonalInfoUncheckedCreateWithoutEmployeeInput>;
+    connectOrCreate?: Prisma.EmployeePersonalInfoCreateOrConnectWithoutEmployeeInput;
+    upsert?: Prisma.EmployeePersonalInfoUpsertWithoutEmployeeInput;
+    disconnect?: Prisma.EmployeePersonalInfoWhereInput | boolean;
+    delete?: Prisma.EmployeePersonalInfoWhereInput | boolean;
+    connect?: Prisma.EmployeePersonalInfoWhereUniqueInput;
+    update?: Prisma.XOR<Prisma.XOR<Prisma.EmployeePersonalInfoUpdateToOneWithWhereWithoutEmployeeInput, Prisma.EmployeePersonalInfoUpdateWithoutEmployeeInput>, Prisma.EmployeePersonalInfoUncheckedUpdateWithoutEmployeeInput>;
+};
+export type EmployeePersonalInfoUncheckedUpdateOneWithoutEmployeeNestedInput = {
+    create?: Prisma.XOR<Prisma.EmployeePersonalInfoCreateWithoutEmployeeInput, Prisma.EmployeePersonalInfoUncheckedCreateWithoutEmployeeInput>;
+    connectOrCreate?: Prisma.EmployeePersonalInfoCreateOrConnectWithoutEmployeeInput;
+    upsert?: Prisma.EmployeePersonalInfoUpsertWithoutEmployeeInput;
+    disconnect?: Prisma.EmployeePersonalInfoWhereInput | boolean;
+    delete?: Prisma.EmployeePersonalInfoWhereInput | boolean;
+    connect?: Prisma.EmployeePersonalInfoWhereUniqueInput;
+    update?: Prisma.XOR<Prisma.XOR<Prisma.EmployeePersonalInfoUpdateToOneWithWhereWithoutEmployeeInput, Prisma.EmployeePersonalInfoUpdateWithoutEmployeeInput>, Prisma.EmployeePersonalInfoUncheckedUpdateWithoutEmployeeInput>;
+};
+export type EmployeePersonalInfoCreateWithoutEmployeeInput = {
+    id?: string;
+    dateOfBirth?: Date | string | null;
+    gender?: string | null;
+    maritalStatus?: string | null;
+    personalEmail?: string | null;
+    phone?: string | null;
+    alternatePhone?: string | null;
+    addressLine1?: string | null;
+    addressLine2?: string | null;
+    city?: string | null;
+    state?: string | null;
+    country?: string | null;
+    postalCode?: string | null;
+    createdAt?: Date | string;
+    updatedAt?: Date | string;
+};
+export type EmployeePersonalInfoUncheckedCreateWithoutEmployeeInput = {
+    id?: string;
+    dateOfBirth?: Date | string | null;
+    gender?: string | null;
+    maritalStatus?: string | null;
+    personalEmail?: string | null;
+    phone?: string | null;
+    alternatePhone?: string | null;
+    addressLine1?: string | null;
+    addressLine2?: string | null;
+    city?: string | null;
+    state?: string | null;
+    country?: string | null;
+    postalCode?: string | null;
+    createdAt?: Date | string;
+    updatedAt?: Date | string;
+};
+export type EmployeePersonalInfoCreateOrConnectWithoutEmployeeInput = {
+    where: Prisma.EmployeePersonalInfoWhereUniqueInput;
+    create: Prisma.XOR<Prisma.EmployeePersonalInfoCreateWithoutEmployeeInput, Prisma.EmployeePersonalInfoUncheckedCreateWithoutEmployeeInput>;
+};
+export type EmployeePersonalInfoUpsertWithoutEmployeeInput = {
+    update: Prisma.XOR<Prisma.EmployeePersonalInfoUpdateWithoutEmployeeInput, Prisma.EmployeePersonalInfoUncheckedUpdateWithoutEmployeeInput>;
+    create: Prisma.XOR<Prisma.EmployeePersonalInfoCreateWithoutEmployeeInput, Prisma.EmployeePersonalInfoUncheckedCreateWithoutEmployeeInput>;
+    where?: Prisma.EmployeePersonalInfoWhereInput;
+};
+export type EmployeePersonalInfoUpdateToOneWithWhereWithoutEmployeeInput = {
+    where?: Prisma.EmployeePersonalInfoWhereInput;
+    data: Prisma.XOR<Prisma.EmployeePersonalInfoUpdateWithoutEmployeeInput, Prisma.EmployeePersonalInfoUncheckedUpdateWithoutEmployeeInput>;
+};
+export type EmployeePersonalInfoUpdateWithoutEmployeeInput = {
+    id?: Prisma.StringFieldUpdateOperationsInput | string;
+    dateOfBirth?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null;
+    gender?: Prisma.NullableStringFieldUpdateOperationsInput | string | null;
+    maritalStatus?: Prisma.NullableStringFieldUpdateOperationsInput | string | null;
+    personalEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null;
+    phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null;
+    alternatePhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null;
+    addressLine1?: Prisma.NullableStringFieldUpdateOperationsInput | string | null;
+    addressLine2?: Prisma.NullableStringFieldUpdateOperationsInput | string | null;
+    city?: Prisma.NullableStringFieldUpdateOperationsInput | string | null;
+    state?: Prisma.NullableStringFieldUpdateOperationsInput | string | null;
+    country?: Prisma.NullableStringFieldUpdateOperationsInput | string | null;
+    postalCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null;
+    createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string;
+    updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string;
+};
+export type EmployeePersonalInfoUncheckedUpdateWithoutEmployeeInput = {
+    id?: Prisma.StringFieldUpdateOperationsInput | string;
+    dateOfBirth?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null;
+    gender?: Prisma.NullableStringFieldUpdateOperationsInput | string | null;
+    maritalStatus?: Prisma.NullableStringFieldUpdateOperationsInput | string | null;
+    personalEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null;
+    phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null;
+    alternatePhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null;
+    addressLine1?: Prisma.NullableStringFieldUpdateOperationsInput | string | null;
+    addressLine2?: Prisma.NullableStringFieldUpdateOperationsInput | string | null;
+    city?: Prisma.NullableStringFieldUpdateOperationsInput | string | null;
+    state?: Prisma.NullableStringFieldUpdateOperationsInput | string | null;
+    country?: Prisma.NullableStringFieldUpdateOperationsInput | string | null;
+    postalCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null;
+    createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string;
+    updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string;
+};
+export type EmployeePersonalInfoSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
+    id?: boolean;
+    employeeId?: boolean;
+    dateOfBirth?: boolean;
+    gender?: boolean;
+    maritalStatus?: boolean;
+    personalEmail?: boolean;
+    phone?: boolean;
+    alternatePhone?: boolean;
+    addressLine1?: boolean;
+    addressLine2?: boolean;
+    city?: boolean;
+    state?: boolean;
+    country?: boolean;
+    postalCode?: boolean;
+    createdAt?: boolean;
+    updatedAt?: boolean;
+    employee?: boolean | Prisma.EmployeeDefaultArgs<ExtArgs>;
+}, ExtArgs["result"]["employeePersonalInfo"]>;
+export type EmployeePersonalInfoSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
+    id?: boolean;
+    employeeId?: boolean;
+    dateOfBirth?: boolean;
+    gender?: boolean;
+    maritalStatus?: boolean;
+    personalEmail?: boolean;
+    phone?: boolean;
+    alternatePhone?: boolean;
+    addressLine1?: boolean;
+    addressLine2?: boolean;
+    city?: boolean;
+    state?: boolean;
+    country?: boolean;
+    postalCode?: boolean;
+    createdAt?: boolean;
+    updatedAt?: boolean;
+    employee?: boolean | Prisma.EmployeeDefaultArgs<ExtArgs>;
+}, ExtArgs["result"]["employeePersonalInfo"]>;
+export type EmployeePersonalInfoSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
+    id?: boolean;
+    employeeId?: boolean;
+    dateOfBirth?: boolean;
+    gender?: boolean;
+    maritalStatus?: boolean;
+    personalEmail?: boolean;
+    phone?: boolean;
+    alternatePhone?: boolean;
+    addressLine1?: boolean;
+    addressLine2?: boolean;
+    city?: boolean;
+    state?: boolean;
+    country?: boolean;
+    postalCode?: boolean;
+    createdAt?: boolean;
+    updatedAt?: boolean;
+    employee?: boolean | Prisma.EmployeeDefaultArgs<ExtArgs>;
+}, ExtArgs["result"]["employeePersonalInfo"]>;
+export type EmployeePersonalInfoSelectScalar = {
+    id?: boolean;
+    employeeId?: boolean;
+    dateOfBirth?: boolean;
+    gender?: boolean;
+    maritalStatus?: boolean;
+    personalEmail?: boolean;
+    phone?: boolean;
+    alternatePhone?: boolean;
+    addressLine1?: boolean;
+    addressLine2?: boolean;
+    city?: boolean;
+    state?: boolean;
+    country?: boolean;
+    postalCode?: boolean;
+    createdAt?: boolean;
+    updatedAt?: boolean;
+};
+export type EmployeePersonalInfoOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "employeeId" | "dateOfBirth" | "gender" | "maritalStatus" | "personalEmail" | "phone" | "alternatePhone" | "addressLine1" | "addressLine2" | "city" | "state" | "country" | "postalCode" | "createdAt" | "updatedAt", ExtArgs["result"]["employeePersonalInfo"]>;
+export type EmployeePersonalInfoInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+    employee?: boolean | Prisma.EmployeeDefaultArgs<ExtArgs>;
+};
+export type EmployeePersonalInfoIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+    employee?: boolean | Prisma.EmployeeDefaultArgs<ExtArgs>;
+};
+export type EmployeePersonalInfoIncludeUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+    employee?: boolean | Prisma.EmployeeDefaultArgs<ExtArgs>;
+};
+export type $EmployeePersonalInfoPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+    name: "EmployeePersonalInfo";
+    objects: {
+        employee: Prisma.$EmployeePayload<ExtArgs>;
+    };
+    scalars: runtime.Types.Extensions.GetPayloadResult<{
+        id: string;
+        employeeId: string;
+        dateOfBirth: Date | null;
+        gender: string | null;
+        maritalStatus: string | null;
+        personalEmail: string | null;
+        phone: string | null;
+        alternatePhone: string | null;
+        addressLine1: string | null;
+        addressLine2: string | null;
+        city: string | null;
+        state: string | null;
+        country: string | null;
+        postalCode: string | null;
+        createdAt: Date;
+        updatedAt: Date;
+    }, ExtArgs["result"]["employeePersonalInfo"]>;
+    composites: {};
+};
+export type EmployeePersonalInfoGetPayload<S extends boolean | null | undefined | EmployeePersonalInfoDefaultArgs> = runtime.Types.Result.GetResult<Prisma.$EmployeePersonalInfoPayload, S>;
+export type EmployeePersonalInfoCountArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = Omit<EmployeePersonalInfoFindManyArgs, 'select' | 'include' | 'distinct' | 'omit'> & {
+    select?: EmployeePersonalInfoCountAggregateInputType | true;
+};
+export interface EmployeePersonalInfoDelegate<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs, GlobalOmitOptions = {}> {
+    [K: symbol]: {
+        types: Prisma.TypeMap<ExtArgs>['model']['EmployeePersonalInfo'];
+        meta: {
+            name: 'EmployeePersonalInfo';
+        };
+    };
+    findUnique<T extends EmployeePersonalInfoFindUniqueArgs>(args: Prisma.SelectSubset<T, EmployeePersonalInfoFindUniqueArgs<ExtArgs>>): Prisma.Prisma__EmployeePersonalInfoClient<runtime.Types.Result.GetResult<Prisma.$EmployeePersonalInfoPayload<ExtArgs>, T, "findUnique", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>;
+    findUniqueOrThrow<T extends EmployeePersonalInfoFindUniqueOrThrowArgs>(args: Prisma.SelectSubset<T, EmployeePersonalInfoFindUniqueOrThrowArgs<ExtArgs>>): Prisma.Prisma__EmployeePersonalInfoClient<runtime.Types.Result.GetResult<Prisma.$EmployeePersonalInfoPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>;
+    findFirst<T extends EmployeePersonalInfoFindFirstArgs>(args?: Prisma.SelectSubset<T, EmployeePersonalInfoFindFirstArgs<ExtArgs>>): Prisma.Prisma__EmployeePersonalInfoClient<runtime.Types.Result.GetResult<Prisma.$EmployeePersonalInfoPayload<ExtArgs>, T, "findFirst", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>;
+    findFirstOrThrow<T extends EmployeePersonalInfoFindFirstOrThrowArgs>(args?: Prisma.SelectSubset<T, EmployeePersonalInfoFindFirstOrThrowArgs<ExtArgs>>): Prisma.Prisma__EmployeePersonalInfoClient<runtime.Types.Result.GetResult<Prisma.$EmployeePersonalInfoPayload<ExtArgs>, T, "findFirstOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>;
+    findMany<T extends EmployeePersonalInfoFindManyArgs>(args?: Prisma.SelectSubset<T, EmployeePersonalInfoFindManyArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$EmployeePersonalInfoPayload<ExtArgs>, T, "findMany", GlobalOmitOptions>>;
+    create<T extends EmployeePersonalInfoCreateArgs>(args: Prisma.SelectSubset<T, EmployeePersonalInfoCreateArgs<ExtArgs>>): Prisma.Prisma__EmployeePersonalInfoClient<runtime.Types.Result.GetResult<Prisma.$EmployeePersonalInfoPayload<ExtArgs>, T, "create", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>;
+    createMany<T extends EmployeePersonalInfoCreateManyArgs>(args?: Prisma.SelectSubset<T, EmployeePersonalInfoCreateManyArgs<ExtArgs>>): Prisma.PrismaPromise<Prisma.BatchPayload>;
+    createManyAndReturn<T extends EmployeePersonalInfoCreateManyAndReturnArgs>(args?: Prisma.SelectSubset<T, EmployeePersonalInfoCreateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$EmployeePersonalInfoPayload<ExtArgs>, T, "createManyAndReturn", GlobalOmitOptions>>;
+    delete<T extends EmployeePersonalInfoDeleteArgs>(args: Prisma.SelectSubset<T, EmployeePersonalInfoDeleteArgs<ExtArgs>>): Prisma.Prisma__EmployeePersonalInfoClient<runtime.Types.Result.GetResult<Prisma.$EmployeePersonalInfoPayload<ExtArgs>, T, "delete", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>;
+    update<T extends EmployeePersonalInfoUpdateArgs>(args: Prisma.SelectSubset<T, EmployeePersonalInfoUpdateArgs<ExtArgs>>): Prisma.Prisma__EmployeePersonalInfoClient<runtime.Types.Result.GetResult<Prisma.$EmployeePersonalInfoPayload<ExtArgs>, T, "update", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>;
+    deleteMany<T extends EmployeePersonalInfoDeleteManyArgs>(args?: Prisma.SelectSubset<T, EmployeePersonalInfoDeleteManyArgs<ExtArgs>>): Prisma.PrismaPromise<Prisma.BatchPayload>;
+    updateMany<T extends EmployeePersonalInfoUpdateManyArgs>(args: Prisma.SelectSubset<T, EmployeePersonalInfoUpdateManyArgs<ExtArgs>>): Prisma.PrismaPromise<Prisma.BatchPayload>;
+    updateManyAndReturn<T extends EmployeePersonalInfoUpdateManyAndReturnArgs>(args: Prisma.SelectSubset<T, EmployeePersonalInfoUpdateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$EmployeePersonalInfoPayload<ExtArgs>, T, "updateManyAndReturn", GlobalOmitOptions>>;
+    upsert<T extends EmployeePersonalInfoUpsertArgs>(args: Prisma.SelectSubset<T, EmployeePersonalInfoUpsertArgs<ExtArgs>>): Prisma.Prisma__EmployeePersonalInfoClient<runtime.Types.Result.GetResult<Prisma.$EmployeePersonalInfoPayload<ExtArgs>, T, "upsert", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>;
+    count<T extends EmployeePersonalInfoCountArgs>(args?: Prisma.Subset<T, EmployeePersonalInfoCountArgs>): Prisma.PrismaPromise<T extends runtime.Types.Utils.Record<'select', any> ? T['select'] extends true ? number : Prisma.GetScalarType<T['select'], EmployeePersonalInfoCountAggregateOutputType> : number>;
+    aggregate<T extends EmployeePersonalInfoAggregateArgs>(args: Prisma.Subset<T, EmployeePersonalInfoAggregateArgs>): Prisma.PrismaPromise<GetEmployeePersonalInfoAggregateType<T>>;
+    groupBy<T extends EmployeePersonalInfoGroupByArgs, HasSelectOrTake extends Prisma.Or<Prisma.Extends<'skip', Prisma.Keys<T>>, Prisma.Extends<'take', Prisma.Keys<T>>>, OrderByArg extends Prisma.True extends HasSelectOrTake ? {
+        orderBy: EmployeePersonalInfoGroupByArgs['orderBy'];
+    } : {
+        orderBy?: EmployeePersonalInfoGroupByArgs['orderBy'];
+    }, OrderFields extends Prisma.ExcludeUnderscoreKeys<Prisma.Keys<Prisma.MaybeTupleToUnion<T['orderBy']>>>, ByFields extends Prisma.MaybeTupleToUnion<T['by']>, ByValid extends Prisma.Has<ByFields, OrderFields>, HavingFields extends Prisma.GetHavingFields<T['having']>, HavingValid extends Prisma.Has<ByFields, HavingFields>, ByEmpty extends T['by'] extends never[] ? Prisma.True : Prisma.False, InputErrors extends ByEmpty extends Prisma.True ? `Error: "by" must not be empty.` : HavingValid extends Prisma.False ? {
+        [P in HavingFields]: P extends ByFields ? never : P extends string ? `Error: Field "${P}" used in "having" needs to be provided in "by".` : [
+            Error,
+            'Field ',
+            P,
+            ` in "having" needs to be provided in "by"`
+        ];
+    }[HavingFields] : 'take' extends Prisma.Keys<T> ? 'orderBy' extends Prisma.Keys<T> ? ByValid extends Prisma.True ? {} : {
+        [P in OrderFields]: P extends ByFields ? never : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`;
+    }[OrderFields] : 'Error: If you provide "take", you also need to provide "orderBy"' : 'skip' extends Prisma.Keys<T> ? 'orderBy' extends Prisma.Keys<T> ? ByValid extends Prisma.True ? {} : {
+        [P in OrderFields]: P extends ByFields ? never : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`;
+    }[OrderFields] : 'Error: If you provide "skip", you also need to provide "orderBy"' : ByValid extends Prisma.True ? {} : {
+        [P in OrderFields]: P extends ByFields ? never : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`;
+    }[OrderFields]>(args: Prisma.SubsetIntersection<T, EmployeePersonalInfoGroupByArgs, OrderByArg> & InputErrors): {} extends InputErrors ? GetEmployeePersonalInfoGroupByPayload<T> : Prisma.PrismaPromise<InputErrors>;
+    readonly fields: EmployeePersonalInfoFieldRefs;
+}
+export interface Prisma__EmployeePersonalInfoClient<T, Null = never, ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
+    readonly [Symbol.toStringTag]: "PrismaPromise";
+    employee<T extends Prisma.EmployeeDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.EmployeeDefaultArgs<ExtArgs>>): Prisma.Prisma__EmployeeClient<runtime.Types.Result.GetResult<Prisma.$EmployeePayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>;
+    then<TResult1 = T, TResult2 = never>(onfulfilled?: ((value: T) => TResult1 | PromiseLike<TResult1>) | undefined | null, onrejected?: ((reason: any) => TResult2 | PromiseLike<TResult2>) | undefined | null): runtime.Types.Utils.JsPromise<TResult1 | TResult2>;
+    catch<TResult = never>(onrejected?: ((reason: any) => TResult | PromiseLike<TResult>) | undefined | null): runtime.Types.Utils.JsPromise<T | TResult>;
+    finally(onfinally?: (() => void) | undefined | null): runtime.Types.Utils.JsPromise<T>;
+}
+export interface EmployeePersonalInfoFieldRefs {
+    readonly id: Prisma.FieldRef<"EmployeePersonalInfo", 'String'>;
+    readonly employeeId: Prisma.FieldRef<"EmployeePersonalInfo", 'String'>;
+    readonly dateOfBirth: Prisma.FieldRef<"EmployeePersonalInfo", 'DateTime'>;
+    readonly gender: Prisma.FieldRef<"EmployeePersonalInfo", 'String'>;
+    readonly maritalStatus: Prisma.FieldRef<"EmployeePersonalInfo", 'String'>;
+    readonly personalEmail: Prisma.FieldRef<"EmployeePersonalInfo", 'String'>;
+    readonly phone: Prisma.FieldRef<"EmployeePersonalInfo", 'String'>;
+    readonly alternatePhone: Prisma.FieldRef<"EmployeePersonalInfo", 'String'>;
+    readonly addressLine1: Prisma.FieldRef<"EmployeePersonalInfo", 'String'>;
+    readonly addressLine2: Prisma.FieldRef<"EmployeePersonalInfo", 'String'>;
+    readonly city: Prisma.FieldRef<"EmployeePersonalInfo", 'String'>;
+    readonly state: Prisma.FieldRef<"EmployeePersonalInfo", 'String'>;
+    readonly country: Prisma.FieldRef<"EmployeePersonalInfo", 'String'>;
+    readonly postalCode: Prisma.FieldRef<"EmployeePersonalInfo", 'String'>;
+    readonly createdAt: Prisma.FieldRef<"EmployeePersonalInfo", 'DateTime'>;
+    readonly updatedAt: Prisma.FieldRef<"EmployeePersonalInfo", 'DateTime'>;
+}
+export type EmployeePersonalInfoFindUniqueArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+    select?: Prisma.EmployeePersonalInfoSelect<ExtArgs> | null;
+    omit?: Prisma.EmployeePersonalInfoOmit<ExtArgs> | null;
+    include?: Prisma.EmployeePersonalInfoInclude<ExtArgs> | null;
+    where: Prisma.EmployeePersonalInfoWhereUniqueInput;
+};
+export type EmployeePersonalInfoFindUniqueOrThrowArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+    select?: Prisma.EmployeePersonalInfoSelect<ExtArgs> | null;
+    omit?: Prisma.EmployeePersonalInfoOmit<ExtArgs> | null;
+    include?: Prisma.EmployeePersonalInfoInclude<ExtArgs> | null;
+    where: Prisma.EmployeePersonalInfoWhereUniqueInput;
+};
+export type EmployeePersonalInfoFindFirstArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+    select?: Prisma.EmployeePersonalInfoSelect<ExtArgs> | null;
+    omit?: Prisma.EmployeePersonalInfoOmit<ExtArgs> | null;
+    include?: Prisma.EmployeePersonalInfoInclude<ExtArgs> | null;
+    where?: Prisma.EmployeePersonalInfoWhereInput;
+    orderBy?: Prisma.EmployeePersonalInfoOrderByWithRelationInput | Prisma.EmployeePersonalInfoOrderByWithRelationInput[];
+    cursor?: Prisma.EmployeePersonalInfoWhereUniqueInput;
+    take?: number;
+    skip?: number;
+    distinct?: Prisma.EmployeePersonalInfoScalarFieldEnum | Prisma.EmployeePersonalInfoScalarFieldEnum[];
+};
+export type EmployeePersonalInfoFindFirstOrThrowArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+    select?: Prisma.EmployeePersonalInfoSelect<ExtArgs> | null;
+    omit?: Prisma.EmployeePersonalInfoOmit<ExtArgs> | null;
+    include?: Prisma.EmployeePersonalInfoInclude<ExtArgs> | null;
+    where?: Prisma.EmployeePersonalInfoWhereInput;
+    orderBy?: Prisma.EmployeePersonalInfoOrderByWithRelationInput | Prisma.EmployeePersonalInfoOrderByWithRelationInput[];
+    cursor?: Prisma.EmployeePersonalInfoWhereUniqueInput;
+    take?: number;
+    skip?: number;
+    distinct?: Prisma.EmployeePersonalInfoScalarFieldEnum | Prisma.EmployeePersonalInfoScalarFieldEnum[];
+};
+export type EmployeePersonalInfoFindManyArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+    select?: Prisma.EmployeePersonalInfoSelect<ExtArgs> | null;
+    omit?: Prisma.EmployeePersonalInfoOmit<ExtArgs> | null;
+    include?: Prisma.EmployeePersonalInfoInclude<ExtArgs> | null;
+    where?: Prisma.EmployeePersonalInfoWhereInput;
+    orderBy?: Prisma.EmployeePersonalInfoOrderByWithRelationInput | Prisma.EmployeePersonalInfoOrderByWithRelationInput[];
+    cursor?: Prisma.EmployeePersonalInfoWhereUniqueInput;
+    take?: number;
+    skip?: number;
+    distinct?: Prisma.EmployeePersonalInfoScalarFieldEnum | Prisma.EmployeePersonalInfoScalarFieldEnum[];
+};
+export type EmployeePersonalInfoCreateArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+    select?: Prisma.EmployeePersonalInfoSelect<ExtArgs> | null;
+    omit?: Prisma.EmployeePersonalInfoOmit<ExtArgs> | null;
+    include?: Prisma.EmployeePersonalInfoInclude<ExtArgs> | null;
+    data: Prisma.XOR<Prisma.EmployeePersonalInfoCreateInput, Prisma.EmployeePersonalInfoUncheckedCreateInput>;
+};
+export type EmployeePersonalInfoCreateManyArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+    data: Prisma.EmployeePersonalInfoCreateManyInput | Prisma.EmployeePersonalInfoCreateManyInput[];
+    skipDuplicates?: boolean;
+};
+export type EmployeePersonalInfoCreateManyAndReturnArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+    select?: Prisma.EmployeePersonalInfoSelectCreateManyAndReturn<ExtArgs> | null;
+    omit?: Prisma.EmployeePersonalInfoOmit<ExtArgs> | null;
+    data: Prisma.EmployeePersonalInfoCreateManyInput | Prisma.EmployeePersonalInfoCreateManyInput[];
+    skipDuplicates?: boolean;
+    include?: Prisma.EmployeePersonalInfoIncludeCreateManyAndReturn<ExtArgs> | null;
+};
+export type EmployeePersonalInfoUpdateArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+    select?: Prisma.EmployeePersonalInfoSelect<ExtArgs> | null;
+    omit?: Prisma.EmployeePersonalInfoOmit<ExtArgs> | null;
+    include?: Prisma.EmployeePersonalInfoInclude<ExtArgs> | null;
+    data: Prisma.XOR<Prisma.EmployeePersonalInfoUpdateInput, Prisma.EmployeePersonalInfoUncheckedUpdateInput>;
+    where: Prisma.EmployeePersonalInfoWhereUniqueInput;
+};
+export type EmployeePersonalInfoUpdateManyArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+    data: Prisma.XOR<Prisma.EmployeePersonalInfoUpdateManyMutationInput, Prisma.EmployeePersonalInfoUncheckedUpdateManyInput>;
+    where?: Prisma.EmployeePersonalInfoWhereInput;
+    limit?: number;
+};
+export type EmployeePersonalInfoUpdateManyAndReturnArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+    select?: Prisma.EmployeePersonalInfoSelectUpdateManyAndReturn<ExtArgs> | null;
+    omit?: Prisma.EmployeePersonalInfoOmit<ExtArgs> | null;
+    data: Prisma.XOR<Prisma.EmployeePersonalInfoUpdateManyMutationInput, Prisma.EmployeePersonalInfoUncheckedUpdateManyInput>;
+    where?: Prisma.EmployeePersonalInfoWhereInput;
+    limit?: number;
+    include?: Prisma.EmployeePersonalInfoIncludeUpdateManyAndReturn<ExtArgs> | null;
+};
+export type EmployeePersonalInfoUpsertArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+    select?: Prisma.EmployeePersonalInfoSelect<ExtArgs> | null;
+    omit?: Prisma.EmployeePersonalInfoOmit<ExtArgs> | null;
+    include?: Prisma.EmployeePersonalInfoInclude<ExtArgs> | null;
+    where: Prisma.EmployeePersonalInfoWhereUniqueInput;
+    create: Prisma.XOR<Prisma.EmployeePersonalInfoCreateInput, Prisma.EmployeePersonalInfoUncheckedCreateInput>;
+    update: Prisma.XOR<Prisma.EmployeePersonalInfoUpdateInput, Prisma.EmployeePersonalInfoUncheckedUpdateInput>;
+};
+export type EmployeePersonalInfoDeleteArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+    select?: Prisma.EmployeePersonalInfoSelect<ExtArgs> | null;
+    omit?: Prisma.EmployeePersonalInfoOmit<ExtArgs> | null;
+    include?: Prisma.EmployeePersonalInfoInclude<ExtArgs> | null;
+    where: Prisma.EmployeePersonalInfoWhereUniqueInput;
+};
+export type EmployeePersonalInfoDeleteManyArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+    where?: Prisma.EmployeePersonalInfoWhereInput;
+    limit?: number;
+};
+export type EmployeePersonalInfoDefaultArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+    select?: Prisma.EmployeePersonalInfoSelect<ExtArgs> | null;
+    omit?: Prisma.EmployeePersonalInfoOmit<ExtArgs> | null;
+    include?: Prisma.EmployeePersonalInfoInclude<ExtArgs> | null;
+};

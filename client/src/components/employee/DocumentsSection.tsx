@@ -1,0 +1,232 @@
+import { zodResolver } from '@hookform/resolvers/zod'
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { CheckCircle2, FileText, Plus, ShieldCheck, Trash2 } from 'lucide-react'
+import { useState } from 'react'
+import { useForm } from 'react-hook-form'
+import { toast } from 'sonner'
+import { z } from 'zod'
+import { useAuth } from '../../context/AuthContext'
+import { api, getApiErrorMessage, toastApiError } from '../../lib/api'
+import type { EmployeeDocument } from '../../types/api'
+import { Card, CardHeader } from '../ui/Card'
+import { EmptyState, ErrorState, Spinner } from '../ui/States'
+
+const schema = z.object({
+  documentType: z.string().min(1, 'Document type is required'),
+  documentName: z.string().min(1, 'Document name is required'),
+  storagePath: z.string().min(1, 'File URL is required'),
+  mimeType: z.string().optional(),
+  expiresAt: z.string().optional(),
+})
+
+type FormValues = z.infer<typeof schema>
+
+const inputClass =
+  'w-full rounded-lg border border-border-base bg-surface-container-lowest px-3 py-2 text-sm text-on-surface focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20'
+
+const documentTypeOptions = [
+  { value: '10TH_CERTIFICATE', label: '10th Certificate' },
+  { value: '12TH_CERTIFICATE', label: '12th Certificate' },
+  { value: 'DEGREE_CERTIFICATE', label: 'College Degree Certificate' },
+  { value: 'AADHAR_CARD', label: 'Aadhar Card' },
+  { value: 'PAN_CARD', label: 'PAN Card' },
+]
+
+const DocumentsSection = ({ employeeId }: { employeeId: string }) => {
+  const queryClient = useQueryClient()
+  const { hasPermission } = useAuth()
+  const [showForm, setShowForm] = useState(false)
+
+  const canView = hasPermission('employee-documents:read')
+  const canCreate = hasPermission('employee-documents:create')
+  const canVerify = hasPermission('employee-documents:verify')
+  const canDelete = hasPermission('employee-documents:delete')
+
+  const queryKey = ['documents', employeeId]
+
+  const { data, isLoading, error } = useQuery({
+    queryKey,
+    queryFn: async () => {
+      const { data } = await api.get<EmployeeDocument[]>(`/employees/${employeeId}/documents`)
+      return data
+    },
+    enabled: canView,
+  })
+
+  const {
+    register,
+    handleSubmit,
+    reset,
+    formState: { errors },
+  } = useForm<FormValues>({ resolver: zodResolver(schema) })
+
+  const createMutation = useMutation({
+    mutationFn: async (values: FormValues) => {
+      const { data } = await api.post(`/employees/${employeeId}/documents`, {
+        ...values,
+        expiresAt: values.expiresAt || undefined,
+      })
+      return data
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey })
+      reset()
+      setShowForm(false)
+      toast.success('Document added')
+    },
+    onError: (error) => toastApiError(error, 'Could not add document.'),
+  })
+
+  const verifyMutation = useMutation({
+    mutationFn: (documentId: string) =>
+      api.patch(`/employees/${employeeId}/documents/${documentId}/verify`),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey })
+      toast.success('Document verified')
+    },
+    onError: (error) => toastApiError(error, 'Could not verify document.'),
+  })
+
+  const deleteMutation = useMutation({
+    mutationFn: (documentId: string) => api.delete(`/employees/${employeeId}/documents/${documentId}`),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey })
+      toast.success('Document deleted')
+    },
+    onError: (error) => toastApiError(error, 'Could not delete document.'),
+  })
+
+  if (!canView) return null
+
+  return (
+    <Card>
+      <CardHeader
+        title="Documents"
+        subtitle="Identity, compliance and other employee documents."
+        action={
+          canCreate && (
+            <button
+              type="button"
+              onClick={() => setShowForm((prev) => !prev)}
+              className="flex items-center gap-1.5 rounded-lg border border-border-base px-3 py-1.5 text-sm font-semibold text-primary hover:bg-primary/5"
+            >
+              <Plus size={16} /> Add Document
+            </button>
+          )
+        }
+      />
+
+      {showForm && (
+        <form
+          className="mb-5 grid grid-cols-1 gap-3 rounded-lg border border-border-base p-4 sm:grid-cols-2"
+          onSubmit={handleSubmit((values) => createMutation.mutate(values))}
+        >
+          <select className={inputClass} defaultValue="" {...register('documentType')}>
+            <option value="" disabled>
+              Select document type
+            </option>
+            {documentTypeOptions.map((option) => (
+              <option key={option.value} value={option.value}>
+                {option.label}
+              </option>
+            ))}
+          </select>
+          <input className={inputClass} placeholder="Document name" {...register('documentName')} />
+          <input
+            className={`${inputClass} sm:col-span-2`}
+            placeholder="File URL (storage path)"
+            {...register('storagePath')}
+          />
+          <input className={inputClass} placeholder="MIME type (optional)" {...register('mimeType')} />
+          <label className="block">
+            <span className="mb-1 block text-xs text-on-surface-variant">Expires on (optional)</span>
+            <input type="date" className={inputClass} {...register('expiresAt')} />
+          </label>
+          {(errors.documentType || errors.documentName || errors.storagePath) && (
+            <p className="text-sm text-danger sm:col-span-2">
+              {errors.documentType?.message || errors.documentName?.message || errors.storagePath?.message}
+            </p>
+          )}
+          <div className="flex gap-2 sm:col-span-2">
+            <button
+              type="submit"
+              disabled={createMutation.isPending}
+              className="rounded-lg bg-primary px-4 py-2 text-sm font-bold text-white hover:bg-primary-container disabled:opacity-60"
+            >
+              {createMutation.isPending ? 'Saving...' : 'Save Document'}
+            </button>
+            <button
+              type="button"
+              onClick={() => setShowForm(false)}
+              className="rounded-lg px-4 py-2 text-sm font-semibold text-on-surface-variant hover:bg-surface-container-low"
+            >
+              Cancel
+            </button>
+          </div>
+        </form>
+      )}
+
+      {isLoading ? (
+        <Spinner label="Loading documents..." />
+      ) : error ? (
+        <ErrorState message={getApiErrorMessage(error, 'Could not load documents.')} />
+      ) : !data || data.length === 0 ? (
+        <EmptyState message="No documents uploaded yet." />
+      ) : (
+        <ul className="divide-y divide-border-base">
+          {data.map((doc) => (
+            <li key={doc.id} className="flex items-center justify-between gap-3 py-3">
+              <div className="flex items-start gap-3">
+                <FileText size={18} className="mt-0.5 text-on-surface-variant" />
+                <div>
+                  <a
+                    href={doc.storagePath}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="text-sm font-semibold text-on-surface hover:underline"
+                  >
+                    {doc.documentName}
+                  </a>
+                  <p className="text-xs text-on-surface-variant">
+                    {documentTypeOptions.find((option) => option.value === doc.documentType)?.label ??
+                      doc.documentType}
+                    {doc.expiresAt ? ` · Expires ${doc.expiresAt.slice(0, 10)}` : ''}
+                  </p>
+                </div>
+              </div>
+              <div className="flex items-center gap-2">
+                {doc.isVerified ? (
+                  <span className="flex items-center gap-1 text-xs font-semibold text-success">
+                    <ShieldCheck size={14} /> Verified
+                  </span>
+                ) : (
+                  canVerify && (
+                    <button
+                      type="button"
+                      onClick={() => verifyMutation.mutate(doc.id)}
+                      className="flex items-center gap-1 rounded-lg border border-border-base px-2.5 py-1 text-xs font-semibold text-primary hover:bg-primary/5"
+                    >
+                      <CheckCircle2 size={14} /> Verify
+                    </button>
+                  )
+                )}
+                {canDelete && (
+                  <button
+                    type="button"
+                    onClick={() => deleteMutation.mutate(doc.id)}
+                    className="rounded-lg p-2 text-on-surface-variant hover:bg-danger/10 hover:text-danger"
+                    aria-label="Delete document"
+                  >
+                    <Trash2 size={16} />
+                  </button>
+                )}
+              </div>
+            </li>
+          ))}
+        </ul>
+      )}
+    </Card>
+  )
+}
+
+export default DocumentsSection

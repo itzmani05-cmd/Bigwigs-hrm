@@ -1,0 +1,1071 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model Role {
+  id String @id @default(uuid()) @db.Uuid
+
+  name        String  @unique @db.VarChar(50)
+  description String?
+
+  isActive Boolean @default(true) @map("is_active")
+
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt DateTime @updatedAt @map("updated_at") @db.Timestamptz
+
+  userRoles       UserRole[]
+  rolePermissions RolePermission[]
+
+  @@map("roles")
+}
+
+model Permission {
+  id String @id @default(uuid()) @db.Uuid
+
+  name        String  @unique @db.VarChar(100)
+  module      String  @db.VarChar(50)
+  action      String  @db.VarChar(50)
+  description String?
+
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt DateTime @updatedAt @map("updated_at") @db.Timestamptz
+
+  rolePermissions RolePermission[]
+
+  @@index([module])
+  @@index([action])
+  @@map("permissions")
+}
+
+model User {
+  id String @id @default(uuid()) @db.Uuid
+
+  email        String  @unique @db.VarChar(255)
+  passwordHash String  @map("password_hash")
+  fullName     String? @map("full_name") @db.VarChar(200)
+
+  isActive    Boolean   @default(true) @map("is_active")
+  isVerified  Boolean   @default(false) @map("is_verified")
+  lastLoginAt DateTime? @map("last_login_at") @db.Timestamptz
+
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt DateTime @updatedAt @map("updated_at") @db.Timestamptz
+
+  userRoles         UserRole[] @relation("UserRoleUser")
+  assignedUserRoles UserRole[] @relation("UserRoleAssignedBy")
+
+  authSessions        AuthSession[]
+  passwordResetTokens PasswordResetToken[]
+
+  employee Employee?
+
+  createdEmployees Employee[] @relation("EmployeeCreatedBy")
+  updatedEmployees Employee[] @relation("EmployeeUpdatedBy")
+
+  uploadedDocuments EmployeeDocument[] @relation("DocumentUploadedBy")
+  verifiedDocuments EmployeeDocument[] @relation("DocumentVerifiedBy")
+
+  correctedAttendances Attendance[] @relation("AttendanceCorrectedBy")
+
+  activitySessions UserSession[]
+  pageVisits       PageVisit[]
+
+  createdHolidays Holiday[]
+  createdEvents   Event[]
+  auditLogs       AuditLog[]
+
+  @@index([isActive])
+  @@map("users")
+}
+
+model UserRole {
+  id String @id @default(uuid()) @db.Uuid
+
+  userId String @map("user_id") @db.Uuid
+  roleId String @map("role_id") @db.Uuid
+
+  assignedBy String?   @map("assigned_by") @db.Uuid
+  assignedAt DateTime  @map("assigned_at") @db.Timestamptz
+  revokedAt  DateTime? @map("revoked_at") @db.Timestamptz
+
+  user           User  @relation("UserRoleUser", fields: [userId], references: [id])
+  role           Role  @relation(fields: [roleId], references: [id])
+  assignedByUser User? @relation("UserRoleAssignedBy", fields: [assignedBy], references: [id])
+
+  @@unique([userId, roleId])
+  @@index([userId])
+  @@index([roleId])
+  @@map("user_roles")
+}
+
+model RolePermission {
+  id String @id @default(uuid()) @db.Uuid
+
+  roleId       String @map("role_id") @db.Uuid
+  permissionId String @map("permission_id") @db.Uuid
+
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz
+
+  role       Role       @relation(fields: [roleId], references: [id])
+  permission Permission @relation(fields: [permissionId], references: [id])
+
+  @@unique([roleId, permissionId])
+  @@index([roleId])
+  @@index([permissionId])
+  @@map("role_permissions")
+}
+
+model AuthSession {
+  id String @id @default(uuid()) @db.Uuid
+
+  userId String @map("user_id") @db.Uuid
+
+  tokenHash String @unique @map("token_hash")
+
+  ipAddress String? @map("ip_address") @db.VarChar(50)
+  userAgent String? @map("user_agent")
+
+  expiresAt DateTime  @map("expires_at") @db.Timestamptz
+  revokedAt DateTime? @map("revoked_at") @db.Timestamptz
+
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz
+
+  user User @relation(fields: [userId], references: [id])
+
+  @@index([userId])
+  @@index([expiresAt])
+  @@index([revokedAt])
+  @@map("auth_sessions")
+}
+
+model PasswordResetToken {
+  id String @id @default(uuid()) @db.Uuid
+
+  userId String @map("user_id") @db.Uuid
+
+  tokenHash String @unique @map("token_hash")
+
+  expiresAt DateTime  @map("expires_at") @db.Timestamptz
+  usedAt    DateTime? @map("used_at") @db.Timestamptz
+
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz
+
+  user User @relation(fields: [userId], references: [id])
+
+  @@index([userId])
+  @@index([expiresAt])
+  @@map("password_reset_tokens")
+}
+
+model Department {
+  id String @id @default(uuid()) @db.Uuid
+
+  name        String  @unique @db.VarChar(100)
+  code        String  @unique @db.VarChar(30)
+  description String?
+
+  isActive Boolean @default(true) @map("is_active")
+
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt DateTime @updatedAt @map("updated_at") @db.Timestamptz
+
+  employees      Employee[]
+  teams          Team[]
+  leaveWorkflows LeaveWorkflow[]
+
+  @@map("departments")
+}
+
+model Designation {
+  id String @id @default(uuid()) @db.Uuid
+
+  name        String  @db.VarChar(100)
+  code        String  @unique @db.VarChar(30)
+  description String?
+
+  isActive Boolean @default(true) @map("is_active")
+
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt DateTime @updatedAt @map("updated_at") @db.Timestamptz
+
+  employees Employee[]
+
+  @@map("designations")
+}
+
+model Shift {
+  id String @id @default(uuid()) @db.Uuid
+
+  name String @db.VarChar(100)
+  code String @unique @db.VarChar(30)
+
+  startTime DateTime @map("start_time") @db.Time
+  endTime   DateTime @map("end_time") @db.Time
+
+  breakDurationMinutes Int @default(0) @map("break_duration_minutes")
+  lateGraceMinutes     Int @default(0) @map("late_grace_minutes")
+
+  isOvernight Boolean @default(false) @map("is_overnight")
+  isActive    Boolean @default(true) @map("is_active")
+
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt DateTime @updatedAt @map("updated_at") @db.Timestamptz
+
+  employees Employee[]
+
+  @@map("shifts")
+}
+
+model Employee {
+  id String @id @default(uuid()) @db.Uuid
+
+  userId String @unique @map("user_id") @db.Uuid
+
+  employeeCode String @unique @map("employee_code") @db.VarChar(50)
+
+  firstName   String  @map("first_name") @db.VarChar(100)
+  lastName    String? @map("last_name") @db.VarChar(100)
+  displayName String? @map("display_name") @db.VarChar(200)
+
+  profilePhotoUrl String? @map("profile_photo_url")
+
+  departmentId  String? @map("department_id") @db.Uuid
+  designationId String? @map("designation_id") @db.Uuid
+  shiftId       String? @map("shift_id") @db.Uuid
+
+  employmentType   String? @map("employment_type") @db.VarChar(50)
+  employmentStatus String  @default("ACTIVE") @map("employment_status") @db.VarChar(30)
+
+  joiningDate DateTime  @map("joining_date") @db.Date
+  exitDate    DateTime? @map("exit_date") @db.Date
+
+  reportingManagerId String? @map("reporting_manager_id") @db.Uuid
+
+  workLocation String? @map("work_location") @db.VarChar(150)
+
+  createdBy String? @map("created_by") @db.Uuid
+  updatedBy String? @map("updated_by") @db.Uuid
+
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt DateTime @updatedAt @map("updated_at") @db.Timestamptz
+
+  user             User         @relation(fields: [userId], references: [id])
+  department       Department?  @relation(fields: [departmentId], references: [id])
+  designation      Designation? @relation(fields: [designationId], references: [id])
+  shift            Shift?       @relation(fields: [shiftId], references: [id])
+  reportingManager Employee?    @relation("EmployeeManager", fields: [reportingManagerId], references: [id])
+  subordinates     Employee[]   @relation("EmployeeManager")
+  createdByUser    User?        @relation("EmployeeCreatedBy", fields: [createdBy], references: [id])
+  updatedByUser    User?        @relation("EmployeeUpdatedBy", fields: [updatedBy], references: [id])
+
+  ledTeams          Team[]                     @relation("TeamLeader")
+  teamMemberships   TeamMember[]
+  personalInfo      EmployeePersonalInfo?
+  emergencyContacts EmployeeEmergencyContact[]
+  documents         EmployeeDocument[]
+  attendances       Attendance[]
+  workSessions      WorkSession[]
+  breaks            Break[]
+  leaveBalances     LeaveBalance[]
+  leaveRequests     LeaveRequest[]
+  leaveApprovals    LeaveApproval[]            @relation("LeaveApprover")
+  eventAttendances  EventAttendee[]
+
+  ownedProjects      Project[]
+  projectMemberships ProjectMember[]
+  taskAssignments    TaskAssignee[]
+  taskComments       TaskComment[]
+  taskAttachments    TaskAttachment[]
+
+  @@index([departmentId])
+  @@index([designationId])
+  @@index([shiftId])
+  @@index([employmentStatus])
+  @@index([joiningDate])
+  @@index([reportingManagerId])
+  @@map("employees")
+}
+
+model Team {
+  id String @id @default(uuid()) @db.Uuid
+
+  departmentId String? @map("department_id") @db.Uuid
+
+  name        String  @db.VarChar(100)
+  code        String  @unique @db.VarChar(30)
+  description String?
+
+  teamLeaderId String? @map("team_leader_id") @db.Uuid
+
+  isActive Boolean @default(true) @map("is_active")
+
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt DateTime @updatedAt @map("updated_at") @db.Timestamptz
+
+  department Department?  @relation(fields: [departmentId], references: [id])
+  teamLeader Employee?    @relation("TeamLeader", fields: [teamLeaderId], references: [id])
+  members    TeamMember[]
+
+  @@index([departmentId])
+  @@index([teamLeaderId])
+  @@index([isActive])
+  @@map("teams")
+}
+
+model TeamMember {
+  id String @id @default(uuid()) @db.Uuid
+
+  teamId     String @map("team_id") @db.Uuid
+  employeeId String @map("employee_id") @db.Uuid
+
+  joinedAt DateTime  @map("joined_at") @db.Date
+  leftAt   DateTime? @map("left_at") @db.Date
+
+  isActive Boolean @default(true) @map("is_active")
+
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt DateTime @updatedAt @map("updated_at") @db.Timestamptz
+
+  team     Team     @relation(fields: [teamId], references: [id])
+  employee Employee @relation(fields: [employeeId], references: [id])
+
+  @@unique([teamId, employeeId])
+  @@index([teamId])
+  @@index([employeeId])
+  @@index([isActive])
+  @@map("team_members")
+}
+
+model EmployeePersonalInfo {
+  id String @id @default(uuid()) @db.Uuid
+
+  employeeId String @unique @map("employee_id") @db.Uuid
+
+  dateOfBirth   DateTime? @map("date_of_birth") @db.Date
+  gender        String?   @db.VarChar(30)
+  maritalStatus String?   @map("marital_status") @db.VarChar(30)
+
+  personalEmail  String? @map("personal_email") @db.VarChar(255)
+  phone          String? @db.VarChar(30)
+  alternatePhone String? @map("alternate_phone") @db.VarChar(30)
+
+  addressLine1 String? @map("address_line1")
+  addressLine2 String? @map("address_line2")
+  city         String? @db.VarChar(100)
+  state        String? @db.VarChar(100)
+  country      String? @db.VarChar(100)
+  postalCode   String? @map("postal_code") @db.VarChar(20)
+
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt DateTime @updatedAt @map("updated_at") @db.Timestamptz
+
+  employee Employee @relation(fields: [employeeId], references: [id])
+
+  @@map("employee_personal_info")
+}
+
+model EmployeeEmergencyContact {
+  id String @id @default(uuid()) @db.Uuid
+
+  employeeId String @map("employee_id") @db.Uuid
+
+  name         String @db.VarChar(150)
+  relationship String @db.VarChar(50)
+
+  phone          String  @db.VarChar(30)
+  alternatePhone String? @map("alternate_phone") @db.VarChar(30)
+
+  address String?
+
+  isPrimary Boolean @default(false) @map("is_primary")
+
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt DateTime @updatedAt @map("updated_at") @db.Timestamptz
+
+  employee Employee @relation(fields: [employeeId], references: [id])
+
+  @@index([employeeId])
+  @@index([isPrimary])
+  @@map("employee_emergency_contacts")
+}
+
+model EmployeeDocument {
+  id String @id @default(uuid()) @db.Uuid
+
+  employeeId String @map("employee_id") @db.Uuid
+
+  documentType String @map("document_type") @db.VarChar(100)
+  documentName String @map("document_name") @db.VarChar(255)
+
+  storagePath String @map("storage_path")
+
+  fileSize BigInt? @map("file_size")
+  mimeType String? @map("mime_type") @db.VarChar(100)
+
+  uploadedBy String   @map("uploaded_by") @db.Uuid
+  uploadedAt DateTime @map("uploaded_at") @db.Timestamptz
+
+  expiresAt DateTime? @map("expires_at") @db.Date
+
+  isVerified Boolean @default(false) @map("is_verified")
+
+  verifiedBy String?   @map("verified_by") @db.Uuid
+  verifiedAt DateTime? @map("verified_at") @db.Timestamptz
+
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt DateTime @updatedAt @map("updated_at") @db.Timestamptz
+
+  employee       Employee       @relation(fields: [employeeId], references: [id])
+  uploadedByUser User           @relation("DocumentUploadedBy", fields: [uploadedBy], references: [id])
+  verifiedByUser User?          @relation("DocumentVerifiedBy", fields: [verifiedBy], references: [id])
+  leaveRequests  LeaveRequest[]
+
+  @@index([employeeId])
+  @@index([documentType])
+  @@index([expiresAt])
+  @@map("employee_documents")
+}
+
+model Attendance {
+  id String @id @default(uuid()) @db.Uuid
+
+  employeeId String @map("employee_id") @db.Uuid
+
+  attendanceDate DateTime @map("attendance_date") @db.Date
+
+  checkInAt  DateTime? @map("check_in_at") @db.Timestamptz
+  checkOutAt DateTime? @map("check_out_at") @db.Timestamptz
+
+  status String @db.VarChar(30)
+
+  lateMinutes Int @default(0) @map("late_minutes")
+
+  totalWorkMinutes  Int @default(0) @map("total_work_minutes")
+  totalBreakMinutes Int @default(0) @map("total_break_minutes")
+
+  source String @default("WEB") @db.VarChar(30)
+
+  correctionReason String? @map("correction_reason")
+
+  correctedBy String?   @map("corrected_by") @db.Uuid
+  correctedAt DateTime? @map("corrected_at") @db.Timestamptz
+
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt DateTime @updatedAt @map("updated_at") @db.Timestamptz
+
+  employee        Employee      @relation(fields: [employeeId], references: [id])
+  correctedByUser User?         @relation("AttendanceCorrectedBy", fields: [correctedBy], references: [id])
+  workSessions    WorkSession[]
+  breaks          Break[]
+
+  @@unique([employeeId, attendanceDate])
+  @@index([employeeId])
+  @@index([attendanceDate])
+  @@index([status])
+  @@map("attendance")
+}
+
+model WorkSession {
+  id String @id @default(uuid()) @db.Uuid
+
+  employeeId   String @map("employee_id") @db.Uuid
+  attendanceId String @map("attendance_id") @db.Uuid
+
+  startedAt DateTime  @map("started_at") @db.Timestamptz
+  endedAt   DateTime? @map("ended_at") @db.Timestamptz
+
+  durationMinutes Int? @map("duration_minutes")
+
+  source String @default("WEB") @db.VarChar(30)
+
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt DateTime @updatedAt @map("updated_at") @db.Timestamptz
+
+  employee   Employee   @relation(fields: [employeeId], references: [id])
+  attendance Attendance @relation(fields: [attendanceId], references: [id])
+  breaks     Break[]
+
+  @@index([employeeId])
+  @@index([attendanceId])
+  @@index([startedAt])
+  @@map("work_sessions")
+}
+
+model Break {
+  id String @id @default(uuid()) @db.Uuid
+
+  employeeId    String  @map("employee_id") @db.Uuid
+  attendanceId  String  @map("attendance_id") @db.Uuid
+  workSessionId String? @map("work_session_id") @db.Uuid
+
+  startedAt DateTime  @map("started_at") @db.Timestamptz
+  endedAt   DateTime? @map("ended_at") @db.Timestamptz
+
+  durationMinutes Int? @map("duration_minutes")
+
+  breakType String? @map("break_type") @db.VarChar(50)
+
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt DateTime @updatedAt @map("updated_at") @db.Timestamptz
+
+  employee    Employee     @relation(fields: [employeeId], references: [id])
+  attendance  Attendance   @relation(fields: [attendanceId], references: [id])
+  workSession WorkSession? @relation(fields: [workSessionId], references: [id])
+
+  @@index([employeeId])
+  @@index([attendanceId])
+  @@index([workSessionId])
+  @@index([startedAt])
+  @@map("breaks")
+}
+
+model UserSession {
+  id String @id @default(uuid()) @db.Uuid
+
+  userId String @map("user_id") @db.Uuid
+
+  startedAt    DateTime  @map("started_at") @db.Timestamptz
+  lastActiveAt DateTime  @map("last_active_at") @db.Timestamptz
+  endedAt      DateTime? @map("ended_at") @db.Timestamptz
+
+  currentPath String? @map("current_path")
+
+  status String @default("ACTIVE") @db.VarChar(20)
+
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt DateTime @updatedAt @map("updated_at") @db.Timestamptz
+
+  user       User        @relation(fields: [userId], references: [id])
+  pageVisits PageVisit[]
+
+  @@index([userId])
+  @@index([lastActiveAt])
+  @@index([status])
+  @@map("user_sessions")
+}
+
+model PageVisit {
+  id String @id @default(uuid()) @db.Uuid
+
+  userId    String @map("user_id") @db.Uuid
+  sessionId String @map("session_id") @db.Uuid
+
+  url      String  @db.VarChar(500)
+  pageName String? @map("page_name") @db.VarChar(150)
+
+  visitedAt DateTime  @map("visited_at") @db.Timestamptz
+  leftAt    DateTime? @map("left_at") @db.Timestamptz
+
+  durationSeconds Int? @map("duration_seconds")
+
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz
+
+  user    User        @relation(fields: [userId], references: [id])
+  session UserSession @relation(fields: [sessionId], references: [id])
+
+  @@index([userId])
+  @@index([sessionId])
+  @@index([visitedAt])
+  @@map("page_visits")
+}
+
+model LeaveType {
+  id String @id @default(uuid()) @db.Uuid
+
+  name        String  @db.VarChar(100)
+  code        String  @unique @db.VarChar(30)
+  description String?
+
+  defaultDaysPerYear Decimal @default(0) @map("default_days_per_year") @db.Decimal(5, 2)
+
+  isPaid             Boolean @default(true) @map("is_paid")
+  allowHalfDay       Boolean @default(true) @map("allow_half_day")
+  requiresAttachment Boolean @default(false) @map("requires_attachment")
+
+  isActive Boolean @default(true) @map("is_active")
+
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt DateTime @updatedAt @map("updated_at") @db.Timestamptz
+
+  leaveBalances LeaveBalance[]
+  leaveRequests LeaveRequest[]
+
+  @@index([isActive])
+  @@map("leave_types")
+}
+
+model LeaveBalance {
+  id String @id @default(uuid()) @db.Uuid
+
+  employeeId  String @map("employee_id") @db.Uuid
+  leaveTypeId String @map("leave_type_id") @db.Uuid
+
+  year Int
+
+  allocatedDays      Decimal @default(0) @map("allocated_days") @db.Decimal(5, 2)
+  carriedForwardDays Decimal @default(0) @map("carried_forward_days") @db.Decimal(5, 2)
+
+  usedDays      Decimal @default(0) @map("used_days") @db.Decimal(5, 2)
+  pendingDays   Decimal @default(0) @map("pending_days") @db.Decimal(5, 2)
+  remainingDays Decimal @default(0) @map("remaining_days") @db.Decimal(5, 2)
+
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt DateTime @updatedAt @map("updated_at") @db.Timestamptz
+
+  employee  Employee  @relation(fields: [employeeId], references: [id])
+  leaveType LeaveType @relation(fields: [leaveTypeId], references: [id])
+
+  @@unique([employeeId, leaveTypeId, year])
+  @@index([employeeId])
+  @@index([leaveTypeId])
+  @@index([year])
+  @@map("leave_balances")
+}
+
+model LeaveWorkflow {
+  id String @id @default(uuid()) @db.Uuid
+
+  name String @db.VarChar(100)
+
+  departmentId String? @map("department_id") @db.Uuid
+
+  isActive Boolean @default(true) @map("is_active")
+
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt DateTime @updatedAt @map("updated_at") @db.Timestamptz
+
+  department    Department?         @relation(fields: [departmentId], references: [id])
+  steps         LeaveWorkflowStep[]
+  leaveRequests LeaveRequest[]
+
+  @@index([departmentId])
+  @@index([isActive])
+  @@map("leave_workflows")
+}
+
+model LeaveWorkflowStep {
+  id String @id @default(uuid()) @db.Uuid
+
+  workflowId String @map("workflow_id") @db.Uuid
+
+  stepOrder Int @map("step_order")
+
+  approverRole String @map("approver_role") @db.VarChar(50)
+
+  isRequired Boolean @default(true) @map("is_required")
+
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz
+
+  workflow LeaveWorkflow @relation(fields: [workflowId], references: [id])
+
+  @@unique([workflowId, stepOrder])
+  @@index([workflowId])
+  @@map("leave_workflow_steps")
+}
+
+model LeaveRequest {
+  id String @id @default(uuid()) @db.Uuid
+
+  employeeId  String @map("employee_id") @db.Uuid
+  leaveTypeId String @map("leave_type_id") @db.Uuid
+
+  startDate DateTime @map("start_date") @db.Date
+  endDate   DateTime @map("end_date") @db.Date
+
+  durationDays Decimal @map("duration_days") @db.Decimal(5, 2)
+
+  isHalfDay   Boolean @default(false) @map("is_half_day")
+  halfDayType String? @map("half_day_type") @db.VarChar(20)
+
+  reason String?
+
+  attachmentId String? @map("attachment_id") @db.Uuid
+
+  status String @default("PENDING") @db.VarChar(30)
+
+  workflowId           String? @map("workflow_id") @db.Uuid
+  currentApprovalLevel Int?    @map("current_approval_level")
+
+  appliedAt DateTime @map("applied_at") @db.Timestamptz
+
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt DateTime @updatedAt @map("updated_at") @db.Timestamptz
+
+  employee   Employee          @relation(fields: [employeeId], references: [id])
+  leaveType  LeaveType         @relation(fields: [leaveTypeId], references: [id])
+  attachment EmployeeDocument? @relation(fields: [attachmentId], references: [id])
+  workflow   LeaveWorkflow?    @relation(fields: [workflowId], references: [id])
+  approvals  LeaveApproval[]
+
+  @@index([employeeId])
+  @@index([leaveTypeId])
+  @@index([startDate])
+  @@index([endDate])
+  @@index([status])
+  @@index([workflowId])
+  @@map("leave_requests")
+}
+
+model LeaveApproval {
+  id String @id @default(uuid()) @db.Uuid
+
+  leaveRequestId String @map("leave_request_id") @db.Uuid
+
+  approverId String @map("approver_id") @db.Uuid
+
+  approvalLevel Int @map("approval_level")
+
+  status String @db.VarChar(30)
+
+  actionedAt DateTime? @map("actioned_at") @db.Timestamptz
+
+  comments String?
+
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt DateTime @updatedAt @map("updated_at") @db.Timestamptz
+
+  leaveRequest LeaveRequest @relation(fields: [leaveRequestId], references: [id])
+  approver     Employee     @relation("LeaveApprover", fields: [approverId], references: [id])
+
+  @@unique([leaveRequestId, approvalLevel])
+  @@index([approverId])
+  @@index([status])
+  @@map("leave_approvals")
+}
+
+model Holiday {
+  id String @id @default(uuid()) @db.Uuid
+
+  name        String  @db.VarChar(150)
+  description String?
+
+  holidayDate DateTime @map("holiday_date") @db.Date
+
+  holidayType String @map("holiday_type") @db.VarChar(30)
+
+  isOptional Boolean @default(false) @map("is_optional")
+  isActive   Boolean @default(true) @map("is_active")
+
+  createdBy String @map("created_by") @db.Uuid
+
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt DateTime @updatedAt @map("updated_at") @db.Timestamptz
+
+  createdByUser User @relation(fields: [createdBy], references: [id])
+
+  @@index([holidayDate])
+  @@index([holidayType])
+  @@index([isActive])
+  @@map("holidays")
+}
+
+model Event {
+  id String @id @default(uuid()) @db.Uuid
+
+  title       String  @db.VarChar(200)
+  description String?
+
+  startAt  DateTime  @map("start_at") @db.Timestamptz
+  endAt    DateTime? @map("end_at") @db.Timestamptz
+  location String?   @db.VarChar(200)
+
+  isActive Boolean @default(true) @map("is_active")
+
+  createdBy String @map("created_by") @db.Uuid
+
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt DateTime @updatedAt @map("updated_at") @db.Timestamptz
+
+  createdByUser User            @relation(fields: [createdBy], references: [id])
+  attendees     EventAttendee[]
+
+  @@index([startAt])
+  @@index([isActive])
+  @@map("events")
+}
+
+model EventAttendee {
+  id String @id @default(uuid()) @db.Uuid
+
+  eventId    String @map("event_id") @db.Uuid
+  employeeId String @map("employee_id") @db.Uuid
+
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz
+
+  event    Event    @relation(fields: [eventId], references: [id])
+  employee Employee @relation(fields: [employeeId], references: [id])
+
+  @@unique([eventId, employeeId])
+  @@index([eventId])
+  @@index([employeeId])
+  @@map("event_attendees")
+}
+
+model AuditLog {
+  id String @id @default(uuid()) @db.Uuid
+
+  actorId String? @map("actor_id") @db.Uuid
+
+  action     String  @db.VarChar(100)
+  entityType String  @map("entity_type") @db.VarChar(100)
+  entityId   String? @map("entity_id") @db.Uuid
+
+  metadata Json?
+
+  ipAddress String? @map("ip_address") @db.VarChar(50)
+  userAgent String? @map("user_agent")
+
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz
+
+  actor User? @relation(fields: [actorId], references: [id])
+
+  @@index([actorId])
+  @@index([entityType, entityId])
+  @@index([createdAt])
+  @@map("audit_logs")
+}
+
+model Project {
+  id String @id @default(uuid()) @db.Uuid
+
+  name        String  @db.VarChar(200)
+  description String?
+
+  projectCode String @unique @map("project_code") @db.VarChar(30)
+
+  status   String @default("PLANNING") @db.VarChar(30)
+  priority String @default("MEDIUM") @db.VarChar(20)
+
+  startDate DateTime? @map("start_date") @db.Date
+  endDate   DateTime? @map("end_date") @db.Date
+
+  ownerId String? @map("owner_id") @db.Uuid
+
+  isArchived Boolean @default(false) @map("is_archived")
+
+  createdBy String  @map("created_by") @db.Uuid
+  updatedBy String? @map("updated_by") @db.Uuid
+
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt DateTime @updatedAt @map("updated_at") @db.Timestamptz
+
+  owner   Employee?       @relation(fields: [ownerId], references: [id])
+  members ProjectMember[]
+  targets ProjectTarget[]
+  boards  Board[]
+  tasks   Task[]
+
+  @@index([status])
+  @@index([priority])
+  @@index([ownerId])
+  @@index([isArchived])
+  @@map("projects")
+}
+
+model ProjectMember {
+  id String @id @default(uuid()) @db.Uuid
+
+  projectId  String @map("project_id") @db.Uuid
+  employeeId String @map("employee_id") @db.Uuid
+
+  role String @default("MEMBER") @db.VarChar(20)
+
+  joinedAt DateTime  @map("joined_at") @db.Date
+  leftAt   DateTime? @map("left_at") @db.Date
+
+  isActive Boolean @default(true) @map("is_active")
+
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt DateTime @updatedAt @map("updated_at") @db.Timestamptz
+
+  project  Project  @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  employee Employee @relation(fields: [employeeId], references: [id])
+
+  @@unique([projectId, employeeId])
+  @@index([projectId])
+  @@index([employeeId])
+  @@index([isActive])
+  @@map("project_members")
+}
+
+model ProjectTarget {
+  id String @id @default(uuid()) @db.Uuid
+
+  projectId String @map("project_id") @db.Uuid
+
+  title       String  @db.VarChar(200)
+  description String?
+
+  targetValue  Decimal @map("target_value") @db.Decimal(12, 2)
+  currentValue Decimal @default(0) @map("current_value") @db.Decimal(12, 2)
+  unit         String? @db.VarChar(50)
+
+  startDate DateTime? @map("start_date") @db.Date
+  dueDate   DateTime? @map("due_date") @db.Date
+
+  status String @default("IN_PROGRESS") @db.VarChar(20)
+
+  createdBy String @map("created_by") @db.Uuid
+
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt DateTime @updatedAt @map("updated_at") @db.Timestamptz
+
+  project Project @relation(fields: [projectId], references: [id], onDelete: Cascade)
+
+  @@index([projectId])
+  @@index([status])
+  @@map("project_targets")
+}
+
+model Board {
+  id String @id @default(uuid()) @db.Uuid
+
+  projectId String @map("project_id") @db.Uuid
+
+  name        String  @db.VarChar(150)
+  description String?
+  boardType   String? @map("board_type") @db.VarChar(50)
+
+  position Int @default(0)
+
+  isArchived Boolean @default(false) @map("is_archived")
+
+  createdBy String @map("created_by") @db.Uuid
+
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt DateTime @updatedAt @map("updated_at") @db.Timestamptz
+
+  project Project      @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  groups  BoardGroup[]
+  tasks   Task[]
+
+  @@index([projectId])
+  @@index([position])
+  @@map("boards")
+}
+
+model BoardGroup {
+  id String @id @default(uuid()) @db.Uuid
+
+  boardId String @map("board_id") @db.Uuid
+
+  name     String  @db.VarChar(100)
+  position Int     @default(0)
+  color    String? @db.VarChar(20)
+  isDone   Boolean @default(false) @map("is_done")
+
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt DateTime @updatedAt @map("updated_at") @db.Timestamptz
+
+  board Board  @relation(fields: [boardId], references: [id], onDelete: Cascade)
+  tasks Task[]
+
+  @@index([boardId])
+  @@index([position])
+  @@map("board_groups")
+}
+
+model Task {
+  id String @id @default(uuid()) @db.Uuid
+
+  projectId String @map("project_id") @db.Uuid
+  boardId   String @map("board_id") @db.Uuid
+  groupId   String @map("group_id") @db.Uuid
+
+  title       String  @db.VarChar(255)
+  description String?
+
+  priority String @default("MEDIUM") @db.VarChar(20)
+
+  startDate DateTime? @map("start_date") @db.Date
+  dueDate   DateTime? @map("due_date") @db.Date
+
+  position Int @default(0)
+
+  isArchived  Boolean   @default(false) @map("is_archived")
+  completedAt DateTime? @map("completed_at") @db.Timestamptz
+
+  createdBy String @map("created_by") @db.Uuid
+
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt DateTime @updatedAt @map("updated_at") @db.Timestamptz
+
+  project Project    @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  board   Board      @relation(fields: [boardId], references: [id], onDelete: Cascade)
+  group   BoardGroup @relation(fields: [groupId], references: [id], onDelete: Cascade)
+
+  assignees   TaskAssignee[]
+  comments    TaskComment[]
+  attachments TaskAttachment[]
+
+  @@index([projectId])
+  @@index([boardId])
+  @@index([groupId])
+  @@index([priority])
+  @@index([dueDate])
+  @@index([position])
+  @@map("tasks")
+}
+
+model TaskAssignee {
+  id String @id @default(uuid()) @db.Uuid
+
+  taskId     String @map("task_id") @db.Uuid
+  employeeId String @map("employee_id") @db.Uuid
+
+  assignedBy String?  @map("assigned_by") @db.Uuid
+  assignedAt DateTime @default(now()) @map("assigned_at") @db.Timestamptz
+
+  task     Task     @relation(fields: [taskId], references: [id], onDelete: Cascade)
+  employee Employee @relation(fields: [employeeId], references: [id])
+
+  @@unique([taskId, employeeId])
+  @@index([taskId])
+  @@index([employeeId])
+  @@map("task_assignees")
+}
+
+model TaskComment {
+  id String @id @default(uuid()) @db.Uuid
+
+  taskId   String @map("task_id") @db.Uuid
+  authorId String @map("author_id") @db.Uuid
+
+  content String
+
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt DateTime @updatedAt @map("updated_at") @db.Timestamptz
+
+  task   Task     @relation(fields: [taskId], references: [id], onDelete: Cascade)
+  author Employee @relation(fields: [authorId], references: [id])
+
+  @@index([taskId])
+  @@index([authorId])
+  @@map("task_comments")
+}
+
+model TaskAttachment {
+  id String @id @default(uuid()) @db.Uuid
+
+  taskId     String @map("task_id") @db.Uuid
+  uploadedBy String @map("uploaded_by") @db.Uuid
+
+  fileName   String @map("file_name") @db.VarChar(255)
+  storageKey String @map("storage_key")
+
+  mimeType String? @map("mime_type") @db.VarChar(100)
+  fileSize BigInt? @map("file_size")
+
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz
+
+  task     Task     @relation(fields: [taskId], references: [id], onDelete: Cascade)
+  uploader Employee @relation(fields: [uploadedBy], references: [id])
+
+  @@index([taskId])
+  @@map("task_attachments")
+}

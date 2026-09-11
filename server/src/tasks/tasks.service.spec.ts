@@ -1,0 +1,173 @@
+import { BadRequestException, NotFoundException } from '@nestjs/common';
+import { TasksService } from './tasks.service';
+
+describe('TasksService position reindexing', () => {
+  const taskFindUnique = jest.fn();
+  const taskFindMany = jest.fn();
+  const taskUpdate = jest.fn();
+  const boardGroupFindUnique = jest.fn();
+  const transaction = jest.fn((ops: Promise<unknown>[]) => Promise.all(ops));
+
+  const prisma = {
+    task: {
+      findUnique: taskFindUnique,
+      findMany: taskFindMany,
+      update: taskUpdate,
+    },
+    boardGroup: { findUnique: boardGroupFindUnique },
+    $transaction: transaction,
+  } as any;
+
+  const access = {
+    projectIdForTask: jest.fn().mockResolvedValue('p1'),
+    projectIdForBoard: jest.fn().mockResolvedValue('p1'),
+    assertMember: jest
+      .fn()
+      .mockResolvedValue({ employeeId: 'emp-1', isElevated: false }),
+  } as any;
+
+  let service: TasksService;
+
+  beforeEach(() => {
+    jest.clearAllMocks();
+    access.projectIdForTask.mockResolvedValue('p1');
+    access.assertMember.mockResolvedValue({
+      employeeId: 'emp-1',
+      isElevated: false,
+    });
+    transaction.mockImplementation((ops: Promise<unknown>[]) =>
+      Promise.all(ops),
+    );
+    taskUpdate.mockResolvedValue({});
+    // TasksService.get(), called at the end of move/reorder, re-fetches the task.
+    taskFindUnique.mockImplementation(() =>
+      Promise.resolve({ id: 'task-a', boardId: 'board-1' }),
+    );
+    service = new TasksService(prisma, access);
+  });
+
+  describe('move', () => {
+    it('inserts the task at the requested index and renumbers every sibling', async () => {
+      taskFindUnique.mockResolvedValueOnce({
+        id: 'task-a',
+        boardId: 'board-1',
+        completedAt: null,
+      });
+      boardGroupFindUnique.mockResolvedValue({
+        id: 'group-target',
+        boardId: 'board-1',
+        isDone: false,
+      });
+      taskFindMany.mockResolvedValue([
+        { id: 'task-b' },
+        { id: 'task-c' },
+        { id: 'task-d' },
+      ]);
+
+      await service.move(
+        'task-a',
+        { groupId: 'group-target', position: 1 },
+        'user-1',
+      );
+
+      const calls = taskUpdate.mock.calls.map((call) => call[0]);
+      expect(calls).toEqual([
+        { where: { id: 'task-b' }, data: { position: 0 } },
+        {
+          where: { id: 'task-a' },
+          data: { position: 1, groupId: 'group-target', completedAt: null },
+        },
+        { where: { id: 'task-c' }, data: { position: 2 } },
+        { where: { id: 'task-d' }, data: { position: 3 } },
+      ]);
+    });
+
+    it('sets completedAt when the task lands in a "done" group and it had none yet', async () => {
+      taskFindUnique.mockResolvedValueOnce({
+        id: 'task-a',
+        boardId: 'board-1',
+        completedAt: null,
+      });
+      boardGroupFindUnique.mockResolvedValue({
+        id: 'group-done',
+        boardId: 'board-1',
+        isDone: true,
+      });
+      taskFindMany.mockResolvedValue([]);
+
+      await service.move('task-a', { groupId: 'group-done' }, 'user-1');
+
+      const activeCall = taskUpdate.mock.calls.find(
+        (call) => call[0].where.id === 'task-a',
+      );
+      expect(activeCall?.[0].data.completedAt).toBeInstanceOf(Date);
+    });
+
+    it('clears completedAt when the task is moved out of a "done" group', async () => {
+      taskFindUnique.mockResolvedValueOnce({
+        id: 'task-a',
+        boardId: 'board-1',
+        completedAt: new Date('2026-01-01'),
+      });
+      boardGroupFindUnique.mockResolvedValue({
+        id: 'group-todo',
+        boardId: 'board-1',
+        isDone: false,
+      });
+      taskFindMany.mockResolvedValue([]);
+
+      await service.move('task-a', { groupId: 'group-todo' }, 'user-1');
+
+      const activeCall = taskUpdate.mock.calls.find(
+        (call) => call[0].where.id === 'task-a',
+      );
+      expect(activeCall?.[0].data.completedAt).toBeNull();
+    });
+
+    it('rejects moving into a group that belongs to a different board', async () => {
+      taskFindUnique.mockResolvedValueOnce({
+        id: 'task-a',
+        boardId: 'board-1',
+        completedAt: null,
+      });
+      boardGroupFindUnique.mockResolvedValue({
+        id: 'group-x',
+        boardId: 'other-board',
+        isDone: false,
+      });
+
+      await expect(
+        service.move('task-a', { groupId: 'group-x' } as any, 'user-1'),
+      ).rejects.toBeInstanceOf(BadRequestException);
+      expect(transaction).not.toHaveBeenCalled();
+    });
+
+    it('404s when the task itself does not exist', async () => {
+      taskFindUnique.mockResolvedValueOnce(null);
+      await expect(
+        service.move('missing', { groupId: 'group-1' } as any, 'user-1'),
+      ).rejects.toBeInstanceOf(NotFoundException);
+    });
+  });
+
+  describe('reorder', () => {
+    it('renumbers siblings within the same group without touching groupId', async () => {
+      taskFindUnique.mockResolvedValueOnce({
+        id: 'task-a',
+        boardId: 'board-1',
+        groupId: 'group-1',
+        completedAt: null,
+      });
+      taskFindMany.mockResolvedValue([{ id: 'task-b' }, { id: 'task-c' }]);
+
+      await service.reorder('task-a', { position: 0 }, 'user-1');
+
+      const calls = taskUpdate.mock.calls.map((call) => call[0]);
+      expect(calls).toEqual([
+        { where: { id: 'task-a' }, data: { position: 0 } },
+        { where: { id: 'task-b' }, data: { position: 1 } },
+        { where: { id: 'task-c' }, data: { position: 2 } },
+      ]);
+    });
+  });
+});

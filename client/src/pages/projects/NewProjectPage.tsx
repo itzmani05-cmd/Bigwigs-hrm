@@ -1,0 +1,141 @@
+import { zodResolver } from '@hookform/resolvers/zod'
+import { useMutation } from '@tanstack/react-query'
+import { useForm } from 'react-hook-form'
+import { useNavigate } from 'react-router-dom'
+import { toast } from 'sonner'
+import { z } from 'zod'
+import RequirePermission from '../../components/layout/RequirePermission'
+import { Card, CardHeader } from '../../components/ui/Card'
+import { api, toastApiError } from '../../lib/api'
+import type { Project } from '../../types/api'
+
+const STATUSES = ['PLANNING', 'ACTIVE', 'ON_HOLD', 'COMPLETED', 'CANCELLED'] as const
+const PRIORITIES = ['LOW', 'MEDIUM', 'HIGH', 'URGENT'] as const
+
+const schema = z.object({
+  name: z.string().min(2, 'Name is required'),
+  projectCode: z.string().min(2, 'Project code is required'),
+  description: z.string().optional(),
+  status: z.enum(STATUSES).optional(),
+  priority: z.enum(PRIORITIES).optional(),
+  startDate: z.string().optional(),
+  endDate: z.string().optional(),
+})
+
+type FormValues = z.infer<typeof schema>
+
+const inputClass =
+  'w-full rounded-lg border border-border-base bg-surface-container-lowest px-3 py-2 text-sm text-on-surface focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20'
+
+const Field = ({
+  label,
+  required,
+  error,
+  children,
+}: {
+  label: string
+  required?: boolean
+  error?: string
+  children: React.ReactNode
+}) => (
+  <label className="block">
+    <span className="mb-1 block text-body-semibold text-on-surface">
+      {label}
+      {required && <span className="text-danger"> *</span>}
+    </span>
+    {children}
+    {error && <span className="mt-1 block text-caption text-danger">{error}</span>}
+  </label>
+)
+
+const NewProjectPageContent = () => {
+  const navigate = useNavigate()
+  const {
+    register,
+    handleSubmit,
+    formState: { errors, isSubmitting },
+  } = useForm<FormValues>({ resolver: zodResolver(schema) })
+
+  const createMutation = useMutation({
+    mutationFn: async (values: FormValues) =>
+      (
+        await api.post<Project>('/projects', {
+          ...values,
+          startDate: values.startDate || undefined,
+          endDate: values.endDate || undefined,
+        })
+      ).data,
+    onSuccess: (project) => {
+      toast.success('Project created')
+      navigate(`/projects/${project.id}`)
+    },
+    onError: (error) => toastApiError(error, 'Could not create the project.'),
+  })
+
+  return (
+    <div className="mx-auto max-w-2xl">
+      <Card>
+        <CardHeader title="New Project" subtitle="Set up a project to organize boards, tasks and targets." />
+        <form className="space-y-4" onSubmit={handleSubmit((values) => createMutation.mutate(values))}>
+          <Field label="Project name" required error={errors.name?.message}>
+            <input {...register('name')} className={inputClass} placeholder="HRM Product Development" />
+          </Field>
+
+          <Field label="Project code" required error={errors.projectCode?.message}>
+            <input {...register('projectCode')} className={inputClass} placeholder="HRM-PD" />
+          </Field>
+
+          <Field label="Description" error={errors.description?.message}>
+            <textarea {...register('description')} rows={3} className={inputClass} />
+          </Field>
+
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+            <Field label="Status">
+              <select {...register('status')} className={inputClass} defaultValue="PLANNING">
+                {STATUSES.map((status) => (
+                  <option key={status} value={status}>
+                    {status.replace(/_/g, ' ')}
+                  </option>
+                ))}
+              </select>
+            </Field>
+            <Field label="Priority">
+              <select {...register('priority')} className={inputClass} defaultValue="MEDIUM">
+                {PRIORITIES.map((priority) => (
+                  <option key={priority} value={priority}>
+                    {priority}
+                  </option>
+                ))}
+              </select>
+            </Field>
+          </div>
+
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+            <Field label="Start date" error={errors.startDate?.message}>
+              <input type="date" {...register('startDate')} className={inputClass} />
+            </Field>
+            <Field label="End date" error={errors.endDate?.message}>
+              <input type="date" {...register('endDate')} className={inputClass} />
+            </Field>
+          </div>
+
+          <button
+            type="submit"
+            disabled={isSubmitting}
+            className="w-full rounded-lg bg-primary px-4 py-2 text-sm font-bold text-white transition hover:bg-primary-container disabled:opacity-60"
+          >
+            {isSubmitting ? 'Creating...' : 'Create Project'}
+          </button>
+        </form>
+      </Card>
+    </div>
+  )
+}
+
+const NewProjectPage = () => (
+  <RequirePermission permission="projects:create">
+    <NewProjectPageContent />
+  </RequirePermission>
+)
+
+export default NewProjectPage
