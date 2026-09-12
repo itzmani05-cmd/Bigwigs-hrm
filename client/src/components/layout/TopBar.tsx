@@ -1,15 +1,10 @@
-import { Link, useNavigate } from 'react-router-dom'
+import { AlarmClock, Bell, Calendar, Menu, Search, StickyNote, Sun } from 'lucide-react'
+import { Link } from 'react-router-dom'
 import logo from '../../assets/logo.png'
 import { useAuth } from '../../context/AuthContext'
 
-const TopBar = () => {
-  const { profile, logout } = useAuth()
-  const navigate = useNavigate()
-
-  const handleLogout = async () => {
-    await logout()
-    navigate('/login', { replace: true })
-  }
+const TopBar = ({ onMenuClick }: { onMenuClick?: () => void }) => {
+  const { profile } = useAuth()
 
   const initials = profile?.user.fullName
     ? profile.user.fullName
@@ -22,20 +17,29 @@ const TopBar = () => {
 
   return (
     <header className="sticky top-0 z-10 flex h-14 items-center justify-between gap-4 border-b border-border-base bg-surface px-4 md:px-margin-page">
-      <div className="flex items-center gap-6">
+      <div className="flex items-center gap-3 md:gap-6">
+        <button
+          type="button"
+          onClick={onMenuClick}
+          className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg text-on-surface-variant transition-all hover:bg-surface-container active:scale-95 md:hidden"
+          aria-label="Open navigation"
+          title="Open navigation"
+        >
+          <Menu size={20} strokeWidth={1.75} />
+        </button>
         <div className="flex items-center gap-1.5">
           <img src={logo} alt="Bigwigs WorkOS" title="Bigwigs WorkOS" className="h-8 w-auto object-contain" />
           <h1 className="hidden text-section-heading text-on-surface sm:block">Bigwigs Workos</h1>
         </div>
-
-        
       </div>
 
-      <div className="flex items-center gap-4">
+      <div className="flex items-center gap-2 md:gap-4">
         <div className="relative hidden items-center md:flex">
-          <span className="material-symbols-outlined pointer-events-none absolute left-3 text-[18px] text-on-surface-variant">
-            search
-          </span>
+          <Search
+            size={16}
+            strokeWidth={1.75}
+            className="pointer-events-none absolute left-3 text-on-surface-variant"
+          />
           <input
             type="text"
             placeholder="Search for anything..."
@@ -44,35 +48,35 @@ const TopBar = () => {
         </div>
         <button
           type="button"
-          className="flex h-8 w-8 items-center justify-center rounded-xl text-on-surface-variant transition-all hover:bg-surface-container active:scale-95"
+          className="hidden h-8 w-8 items-center justify-center rounded-xl text-on-surface-variant transition-all hover:bg-surface-container active:scale-95 sm:flex"
           aria-label="Toggle theme"
           title="Toggle theme"
         >
-          <span className="material-symbols-outlined">light_mode</span>
+          <Sun size={18} strokeWidth={1.75} />
         </button>
         <Link
           to="/calendar"
-          className="flex h-8 w-8 items-center justify-center rounded-xl text-on-surface-variant transition-all hover:bg-surface-container active:scale-95"
+          className="hidden h-8 w-8 items-center justify-center rounded-xl text-on-surface-variant transition-all hover:bg-surface-container active:scale-95 sm:flex"
           aria-label="Calendar"
           title="Calendar"
         >
-          <span className="material-symbols-outlined">calendar_month</span>
+          <Calendar size={18} strokeWidth={1.75} />
         </Link>
         <button
           type="button"
-          className="flex h-8 w-8 items-center justify-center rounded-xl text-on-surface-variant transition-all hover:bg-surface-container active:scale-95"
+          className="hidden h-8 w-8 items-center justify-center rounded-xl text-on-surface-variant transition-all hover:bg-surface-container active:scale-95 sm:flex"
           aria-label="Reminders"
           title="Reminders"
         >
-          <span className="material-symbols-outlined">alarm</span>
+          <AlarmClock size={18} strokeWidth={1.75} />
         </button>
         <button
           type="button"
-          className="flex h-8 w-8 items-center justify-center rounded-xl text-on-surface-variant transition-all hover:bg-surface-container active:scale-95"
+          className="hidden h-8 w-8 items-center justify-center rounded-xl text-on-surface-variant transition-all hover:bg-surface-container active:scale-95 sm:flex"
           aria-label="Sticky notes"
           title="Sticky notes"
         >
-          <span className="material-symbols-outlined">sticky_note_2</span>
+          <StickyNote size={18} strokeWidth={1.75} />
         </button>
         <button
           type="button"
@@ -80,23 +84,14 @@ const TopBar = () => {
           aria-label="Notifications"
           title="Notifications"
         >
-          <span className="material-symbols-outlined">notifications</span>
+          <Bell size={18} strokeWidth={1.75} />
         </button>
         <div
-          className="flex h-8 w-8 items-center justify-center overflow-hidden rounded-full border border-border-base bg-primary-container text-xs font-bold text-on-primary"
+          className="flex h-8 w-8 shrink-0 items-center justify-center overflow-hidden rounded-full border border-border-base bg-primary-container text-xs font-bold text-on-primary"
           title={profile?.user.fullName ?? profile?.user.email}
         >
           {initials}
         </div>
-        <button
-          type="button"
-          onClick={handleLogout}
-          className="rounded-lg p-2 text-on-surface-variant hover:bg-surface-container-low md:hidden"
-          aria-label="Log out"
-          title="Log out"
-        >
-          <span className="material-symbols-outlined text-[20px]">logout</span>
-        </button>
       </div>
     </header>
   )

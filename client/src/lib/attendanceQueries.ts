@@ -84,3 +84,33 @@ export async function fetchAttendanceHistory(query: AttendanceHistoryQuery): Pro
   })
   return data
 }
+
+export interface TeamAttendanceQuery {
+  month: Date
+  page: number
+  limit: number
+  employeeId?: string
+  departmentId?: string
+  status?: string
+}
+
+/**
+ * Hits the bare /attendance list, which the server scopes to every employee's
+ * records for callers holding attendance:read-all (Admin/HR/Super Admin) —
+ * unlike fetchAttendanceHistory above, this is meant only for that elevated view.
+ */
+export async function fetchTeamAttendance(query: TeamAttendanceQuery): Promise<PaginatedResult<Attendance>> {
+  const { fromDate, toDate } = monthRange(query.month)
+  const { data } = await api.get<PaginatedResult<Attendance>>('/attendance', {
+    params: {
+      fromDate,
+      toDate,
+      page: query.page,
+      limit: query.limit,
+      status: query.status,
+      employeeId: query.employeeId,
+      departmentId: query.departmentId,
+    },
+  })
+  return data
+}

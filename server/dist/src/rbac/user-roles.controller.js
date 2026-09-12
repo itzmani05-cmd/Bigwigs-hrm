@@ -29,6 +29,9 @@ let UserRolesController = class UserRolesController {
         this.rbacService = rbacService;
         this.auditService = auditService;
     }
+    list(userId) {
+        return this.rbacService.getUserRoles(userId);
+    }
     async assign(userId, dto, currentUser) {
         const userRole = await this.rbacService.assignRole(userId, dto.roleId, currentUser.id);
         await this.auditService.log({
@@ -53,6 +56,14 @@ let UserRolesController = class UserRolesController {
     }
 };
 exports.UserRolesController = UserRolesController;
+__decorate([
+    (0, common_1.Get)(),
+    (0, require_permissions_decorator_1.RequirePermissions)('user-roles:assign'),
+    __param(0, (0, common_1.Param)('userId')),
+    __metadata("design:type", Function),
+    __metadata("design:paramtypes", [String]),
+    __metadata("design:returntype", void 0)
+], UserRolesController.prototype, "list", null);
 __decorate([
     (0, common_1.Post)(),
     (0, require_permissions_decorator_1.RequirePermissions)('user-roles:assign'),

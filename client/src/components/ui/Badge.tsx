@@ -13,6 +13,10 @@ const STATUS_STYLES: Record<string, string> = {
   PLANNING: 'bg-outline/10 text-outline',
   ON_HOLD: 'bg-warning/10 text-warning',
   COMPLETED: 'bg-primary/10 text-primary',
+  OPEN: 'bg-info/10 text-info',
+  UNDER_REVIEW: 'bg-warning/10 text-warning',
+  RESOLVED: 'bg-success/10 text-success',
+  DISMISSED: 'bg-on-surface-variant/10 text-on-surface-variant',
 }
 
 const Badge = ({ status, label }: { status: string; label?: string }) => (

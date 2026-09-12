@@ -2,6 +2,8 @@ import { Navigate, Route, Routes } from 'react-router-dom'
 import AppShell from './components/layout/AppShell'
 import ProtectedRoute from './components/layout/ProtectedRoute'
 import AttendancePage from './pages/attendance/AttendancePage'
+import TeamAttendancePage from './pages/attendance/TeamAttendancePage'
+import AuditFlagsPage from './pages/auditFlags/AuditFlagsPage'
 import HolidaysEventsPage from './pages/calendar/HolidaysEventsPage'
 import SuperAdminDashboardPage from './pages/dashboard/SuperAdminDashboardPage'
 import EmployeeDetailPage from './pages/employees/EmployeeDetailPage'
@@ -33,6 +35,7 @@ const App = () => {
 
       <Route path="/dashboard" element={withShell(<SuperAdminDashboardPage />)} />
       <Route path="/attendance" element={withShell(<AttendancePage />)} />
+      <Route path="/attendance/team" element={withShell(<TeamAttendancePage />)} />
       <Route path="/employees" element={withShell(<EmployeesPage />)} />
       <Route path="/employees/new" element={withShell(<NewEmployeePage />)} />
       <Route path="/employees/:employeeId" element={withShell(<EmployeeDetailPage />)} />
@@ -44,6 +47,7 @@ const App = () => {
       <Route path="/projects/:projectId/boards/:boardId" element={withShell(<BoardPage />)} />
       <Route path="/settings" element={withShell(<UserProfileSettingsPage />)} />
       <Route path="/roles" element={withShell(<RolesPermissionsPage />)} />
+      <Route path="/audit-flags" element={withShell(<AuditFlagsPage />)} />
 
       <Route path="*" element={<Navigate to="/dashboard" replace />} />
     </Routes>

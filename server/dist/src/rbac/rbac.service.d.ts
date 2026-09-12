@@ -6,6 +6,23 @@ export declare class RbacService {
     private readonly permissionCache;
     constructor(prisma: PrismaService);
     getUserPermissionKeys(userId: string): Promise<Set<string>>;
+    getUserRoles(userId: string): import("../../generated/prisma/internal/prismaNamespace").PrismaPromise<({
+        role: {
+            id: string;
+            name: string;
+            description: string | null;
+            isActive: boolean;
+            createdAt: Date;
+            updatedAt: Date;
+        };
+    } & {
+        id: string;
+        userId: string;
+        roleId: string;
+        assignedBy: string | null;
+        assignedAt: Date;
+        revokedAt: Date | null;
+    })[]>;
     private invalidatePermissionCache;
     listRoles(): import("../../generated/prisma/internal/prismaNamespace").PrismaPromise<({
         rolePermissions: ({

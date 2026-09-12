@@ -44,6 +44,13 @@ let RbacService = class RbacService {
         });
         return keys;
     }
+    getUserRoles(userId) {
+        return this.prisma.userRole.findMany({
+            where: { userId, revokedAt: null },
+            include: { role: true },
+            orderBy: { assignedAt: 'desc' },
+        });
+    }
     invalidatePermissionCache(userId) {
         if (userId) {
             this.permissionCache.delete(userId);

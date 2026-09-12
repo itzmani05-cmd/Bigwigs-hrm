@@ -31,7 +31,7 @@ const EmployeesPageContent = () => {
     <div className="space-y-6">
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <h1 className="text-2xl font-bold text-on-surface">Employees</h1>
+          <h1 className="text-page-title text-on-surface">Employees</h1>
           <p className="text-sm text-on-surface-variant">Browse and manage employee profiles.</p>
         </div>
         <div className="flex w-full flex-col gap-3 sm:w-auto sm:flex-row sm:items-center">
