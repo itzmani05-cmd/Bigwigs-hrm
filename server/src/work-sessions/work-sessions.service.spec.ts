@@ -1,4 +1,8 @@
-import { BadRequestException, ConflictException, ForbiddenException } from '@nestjs/common';
+import {
+  BadRequestException,
+  ConflictException,
+  ForbiddenException,
+} from '@nestjs/common';
 import { WorkSessionsService } from './work-sessions.service';
 
 describe('WorkSessionsService', () => {
@@ -10,7 +14,9 @@ describe('WorkSessionsService', () => {
   const workSessionCreate = jest.fn();
   const workSessionUpdate = jest.fn();
   const transaction = jest.fn((arg: unknown) =>
-    typeof arg === 'function' ? (arg as (tx: unknown) => unknown)(prisma) : Promise.all(arg as Promise<unknown>[]),
+    typeof arg === 'function'
+      ? (arg as (tx: unknown) => unknown)(prisma)
+      : Promise.all(arg as Promise<unknown>[]),
   );
 
   const prisma = {
@@ -53,7 +59,10 @@ describe('WorkSessionsService', () => {
 
       expect(workSessionCreate).toHaveBeenCalledWith(
         expect.objectContaining({
-          data: expect.objectContaining({ attendanceId: 'att-1', employeeId: 'emp-1' }),
+          data: expect.objectContaining({
+            attendanceId: 'att-1',
+            employeeId: 'emp-1',
+          }),
         }),
       );
     });
@@ -65,7 +74,10 @@ describe('WorkSessionsService', () => {
         checkInAt: new Date(),
         checkOutAt: null,
       });
-      workSessionFindFirst.mockResolvedValue({ id: 'ws-existing', endedAt: null });
+      workSessionFindFirst.mockResolvedValue({
+        id: 'ws-existing',
+        endedAt: null,
+      });
 
       await expect(service.start('att-1', 'user-1')).rejects.toBeInstanceOf(
         ConflictException,
@@ -151,7 +163,10 @@ describe('WorkSessionsService', () => {
       await expect(
         service.update(
           'ws-1',
-          { startedAt: '2026-03-05T10:00:00.000Z', endedAt: '2026-03-05T09:30:00.000Z' },
+          {
+            startedAt: '2026-03-05T10:00:00.000Z',
+            endedAt: '2026-03-05T09:30:00.000Z',
+          },
           'user-1',
         ),
       ).rejects.toBeInstanceOf(BadRequestException);

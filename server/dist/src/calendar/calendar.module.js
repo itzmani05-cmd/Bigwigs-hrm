@@ -9,6 +9,7 @@ Object.defineProperty(exports, "__esModule", { value: true });
 exports.CalendarModule = void 0;
 const common_1 = require("@nestjs/common");
 const calendar_controller_1 = require("./calendar.controller");
+const calendar_pdf_service_1 = require("./calendar-pdf.service");
 const calendar_service_1 = require("./calendar.service");
 const events_controller_1 = require("./events.controller");
 const events_service_1 = require("./events.service");
@@ -20,7 +21,12 @@ exports.CalendarModule = CalendarModule;
 exports.CalendarModule = CalendarModule = __decorate([
     (0, common_1.Module)({
         controllers: [holidays_controller_1.HolidaysController, events_controller_1.EventsController, calendar_controller_1.CalendarController],
-        providers: [holidays_service_1.HolidaysService, events_service_1.EventsService, calendar_service_1.CalendarService],
+        providers: [
+            holidays_service_1.HolidaysService,
+            events_service_1.EventsService,
+            calendar_service_1.CalendarService,
+            calendar_pdf_service_1.CalendarPdfService,
+        ],
     })
 ], CalendarModule);
 //# sourceMappingURL=calendar.module.js.map

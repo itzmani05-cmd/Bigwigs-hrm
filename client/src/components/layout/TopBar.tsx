@@ -4,7 +4,7 @@ import logo from '../../assets/logo.png'
 import { useAuth } from '../../context/AuthContext'
 
 const TopBar = ({ onMenuClick }: { onMenuClick?: () => void }) => {
-  const { profile } = useAuth()
+  const { profile, hasPermission } = useAuth()
 
   const initials = profile?.user.fullName
     ? profile.user.fullName
@@ -54,14 +54,16 @@ const TopBar = ({ onMenuClick }: { onMenuClick?: () => void }) => {
         >
           <Sun size={18} strokeWidth={1.75} />
         </button>
-        <Link
-          to="/calendar"
-          className="hidden h-8 w-8 items-center justify-center rounded-xl text-on-surface-variant transition-all hover:bg-surface-container active:scale-95 sm:flex"
-          aria-label="Calendar"
-          title="Calendar"
-        >
-          <Calendar size={18} strokeWidth={1.75} />
-        </Link>
+        {hasPermission('calendar:read') && (
+          <Link
+            to="/calendar"
+            className="hidden h-8 w-8 items-center justify-center rounded-xl text-on-surface-variant transition-all hover:bg-surface-container active:scale-95 sm:flex"
+            aria-label="Calendar"
+            title="Calendar"
+          >
+            <Calendar size={18} strokeWidth={1.75} />
+          </Link>
+        )}
         <button
           type="button"
           className="hidden h-8 w-8 items-center justify-center rounded-xl text-on-surface-variant transition-all hover:bg-surface-container active:scale-95 sm:flex"

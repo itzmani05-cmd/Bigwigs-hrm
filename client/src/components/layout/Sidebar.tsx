@@ -59,11 +59,7 @@ const Sidebar = ({ mobileOpen = false, onClose }: { mobileOpen?: boolean; onClos
       to: '/calendar',
       label: 'Calendar',
       icon: CalendarDays,
-      // "roles:create" is granted only via the Super Admin role's wildcard permission
-      // set (see server/prisma/seed.ts rolePermissionMap) — every other seeded role
-      // (Admin, HR, Project Manager, Employee) explicitly omits it, so it's a reliable
-      // Super-Admin-only check without a dedicated role field on the profile.
-      show: hasPermission('roles:create'),
+      show: hasPermission('calendar:read'),
     },
     {
       to: '/roles',

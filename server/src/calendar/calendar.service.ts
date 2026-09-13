@@ -4,6 +4,14 @@ import { PrismaService } from '../prisma/prisma.service';
 interface Range {
   from?: string;
   to?: string;
+  year?: number;
+}
+
+export function yearDateRange(year: number) {
+  return {
+    gte: new Date(Date.UTC(year, 0, 1)),
+    lte: new Date(Date.UTC(year, 11, 31, 23, 59, 59, 999)),
+  };
 }
 
 @Injectable()
@@ -59,6 +67,9 @@ export class CalendarService {
   }
 
   private buildDateFilter(range: Range) {
+    if (range.year) {
+      return yearDateRange(range.year);
+    }
     if (!range.from && !range.to) {
       return undefined;
     }

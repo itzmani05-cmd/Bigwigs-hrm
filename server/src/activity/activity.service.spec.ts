@@ -51,7 +51,10 @@ describe('ActivityService', () => {
         lastActiveAt: new Date(),
       });
 
-      await service.heartbeat('user-1', { sessionId, currentPath: '/dashboard' });
+      await service.heartbeat('user-1', {
+        sessionId,
+        currentPath: '/dashboard',
+      });
 
       expect(userSessionCreate).toHaveBeenCalledWith(
         expect.objectContaining({
@@ -71,21 +74,33 @@ describe('ActivityService', () => {
         userId: 'user-1',
         currentPath: '/dashboard',
       });
-      userSessionUpdate.mockResolvedValue({ id: sessionId, lastActiveAt: new Date() });
+      userSessionUpdate.mockResolvedValue({
+        id: sessionId,
+        lastActiveAt: new Date(),
+      });
 
-      await service.heartbeat('user-1', { sessionId, currentPath: '/projects' });
+      await service.heartbeat('user-1', {
+        sessionId,
+        currentPath: '/projects',
+      });
 
       expect(userSessionUpdate).toHaveBeenCalledWith(
         expect.objectContaining({
           where: { id: sessionId },
-          data: expect.objectContaining({ currentPath: '/projects', status: 'ACTIVE' }),
+          data: expect.objectContaining({
+            currentPath: '/projects',
+            status: 'ACTIVE',
+          }),
         }),
       );
     });
 
     it('throttles heartbeats arriving faster than the minimum interval', async () => {
       userSessionFindUnique.mockResolvedValue(null);
-      userSessionCreate.mockResolvedValue({ id: sessionId, lastActiveAt: new Date() });
+      userSessionCreate.mockResolvedValue({
+        id: sessionId,
+        lastActiveAt: new Date(),
+      });
 
       await service.heartbeat('user-1', { sessionId });
       const result = await service.heartbeat('user-1', { sessionId });
@@ -96,7 +111,10 @@ describe('ActivityService', () => {
     });
 
     it('rejects a heartbeat for a session owned by a different user', async () => {
-      userSessionFindUnique.mockResolvedValue({ id: sessionId, userId: 'user-2' });
+      userSessionFindUnique.mockResolvedValue({
+        id: sessionId,
+        userId: 'user-2',
+      });
 
       await expect(
         service.heartbeat('user-1', { sessionId }),
@@ -140,7 +158,10 @@ describe('ActivityService', () => {
     });
 
     it('computes durationSeconds when leaving a page', async () => {
-      userSessionFindUnique.mockResolvedValue({ id: sessionId, userId: 'user-1' });
+      userSessionFindUnique.mockResolvedValue({
+        id: sessionId,
+        userId: 'user-1',
+      });
       pageVisitFindFirst.mockResolvedValue({
         id: 'pv-1',
         visitedAt: new Date(Date.now() - 45_000),
@@ -154,11 +175,17 @@ describe('ActivityService', () => {
     });
 
     it('no-ops when there is no open page visit to close', async () => {
-      userSessionFindUnique.mockResolvedValue({ id: sessionId, userId: 'user-1' });
+      userSessionFindUnique.mockResolvedValue({
+        id: sessionId,
+        userId: 'user-1',
+      });
       pageVisitFindFirst.mockResolvedValue(null);
 
       const result = await service.pageLeave('user-1', { sessionId });
-      expect(result).toEqual({ ok: true, message: 'No active page visit to close' });
+      expect(result).toEqual({
+        ok: true,
+        message: 'No active page visit to close',
+      });
     });
 
     it('rejects page-leave for an unknown session', async () => {
@@ -217,9 +244,7 @@ describe('ActivityService', () => {
       userSessionFindFirst.mockResolvedValue(null);
       pageVisitFindMany.mockResolvedValue([]);
 
-      await expect(
-        service.userActivity('user-hr', 'user-2'),
-      ).resolves.toEqual(
+      await expect(service.userActivity('user-hr', 'user-2')).resolves.toEqual(
         expect.objectContaining({ userId: 'user-2', status: 'OFFLINE' }),
       );
     });

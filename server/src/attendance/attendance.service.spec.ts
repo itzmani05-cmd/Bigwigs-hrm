@@ -9,7 +9,9 @@ describe('AttendanceService', () => {
   const workSessionFindMany = jest.fn();
   const workSessionUpdate = jest.fn();
   const transaction = jest.fn((arg: unknown) =>
-    typeof arg === 'function' ? (arg as (tx: unknown) => unknown)(prisma) : Promise.all(arg as Promise<unknown>[]),
+    typeof arg === 'function'
+      ? (arg as (tx: unknown) => unknown)(prisma)
+      : Promise.all(arg as Promise<unknown>[]),
   );
 
   const prisma = {

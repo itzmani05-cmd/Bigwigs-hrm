@@ -1,8 +1,12 @@
+import type { Response } from 'express';
+import { CalendarPdfService } from './calendar-pdf.service';
 import { CalendarService } from './calendar.service';
+import { CalendarDownloadQueryDto } from './dto/calendar-download-query.dto';
 import { CalendarQueryDto } from './dto/calendar-query.dto';
 export declare class CalendarController {
     private readonly calendarService;
-    constructor(calendarService: CalendarService);
+    private readonly calendarPdfService;
+    constructor(calendarService: CalendarService, calendarPdfService: CalendarPdfService);
     getCombined(query: CalendarQueryDto): Promise<{
         holidays: {
             id: string;
@@ -141,4 +145,6 @@ export declare class CalendarController {
             location: string | null;
         }[];
     }>;
+    downloadMonth(query: CalendarDownloadQueryDto, res: Response): Promise<void>;
+    downloadYear(query: CalendarDownloadQueryDto, res: Response): Promise<void>;
 }

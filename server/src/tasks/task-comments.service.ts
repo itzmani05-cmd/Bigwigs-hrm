@@ -77,7 +77,8 @@ export class TaskCommentsService {
     const comment = await this.getComment(commentId);
     const projectId = await this.access.projectIdForComment(commentId);
     const { employeeId } = await this.access.assertMember(projectId, userId);
-    const effectiveEmployeeId = employeeId ?? (await this.findEmployeeId(userId));
+    const effectiveEmployeeId =
+      employeeId ?? (await this.findEmployeeId(userId));
 
     if (comment.authorId !== effectiveEmployeeId) {
       const permissions = await this.rbacService.getUserPermissionKeys(userId);

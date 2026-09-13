@@ -2,7 +2,12 @@ import { PrismaService } from '../prisma/prisma.service';
 interface Range {
     from?: string;
     to?: string;
+    year?: number;
 }
+export declare function yearDateRange(year: number): {
+    gte: Date;
+    lte: Date;
+};
 export declare class CalendarService {
     private readonly prisma;
     constructor(prisma: PrismaService);

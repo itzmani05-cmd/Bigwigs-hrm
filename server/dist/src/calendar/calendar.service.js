@@ -10,8 +10,15 @@ var __metadata = (this && this.__metadata) || function (k, v) {
 };
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.CalendarService = void 0;
+exports.yearDateRange = yearDateRange;
 const common_1 = require("@nestjs/common");
 const prisma_service_1 = require("../prisma/prisma.service");
+function yearDateRange(year) {
+    return {
+        gte: new Date(Date.UTC(year, 0, 1)),
+        lte: new Date(Date.UTC(year, 11, 31, 23, 59, 59, 999)),
+    };
+}
 let CalendarService = class CalendarService {
     prisma;
     constructor(prisma) {
@@ -60,6 +67,9 @@ let CalendarService = class CalendarService {
         return { holidays, leaves, events };
     }
     buildDateFilter(range) {
+        if (range.year) {
+            return yearDateRange(range.year);
+        }
         if (!range.from && !range.to) {
             return undefined;
         }
