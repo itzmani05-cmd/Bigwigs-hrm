@@ -17,24 +17,24 @@ export type LeaveWorkflowStepSumAggregateOutputType = {
 export type LeaveWorkflowStepMinAggregateOutputType = {
     id: string | null;
     workflowId: string | null;
+    approverRoleId: string | null;
     stepOrder: number | null;
-    approverRole: string | null;
     isRequired: boolean | null;
     createdAt: Date | null;
 };
 export type LeaveWorkflowStepMaxAggregateOutputType = {
     id: string | null;
     workflowId: string | null;
+    approverRoleId: string | null;
     stepOrder: number | null;
-    approverRole: string | null;
     isRequired: boolean | null;
     createdAt: Date | null;
 };
 export type LeaveWorkflowStepCountAggregateOutputType = {
     id: number;
     workflowId: number;
+    approverRoleId: number;
     stepOrder: number;
-    approverRole: number;
     isRequired: number;
     createdAt: number;
     _all: number;
@@ -48,24 +48,24 @@ export type LeaveWorkflowStepSumAggregateInputType = {
 export type LeaveWorkflowStepMinAggregateInputType = {
     id?: true;
     workflowId?: true;
+    approverRoleId?: true;
     stepOrder?: true;
-    approverRole?: true;
     isRequired?: true;
     createdAt?: true;
 };
 export type LeaveWorkflowStepMaxAggregateInputType = {
     id?: true;
     workflowId?: true;
+    approverRoleId?: true;
     stepOrder?: true;
-    approverRole?: true;
     isRequired?: true;
     createdAt?: true;
 };
 export type LeaveWorkflowStepCountAggregateInputType = {
     id?: true;
     workflowId?: true;
+    approverRoleId?: true;
     stepOrder?: true;
-    approverRole?: true;
     isRequired?: true;
     createdAt?: true;
     _all?: true;
@@ -101,8 +101,8 @@ export type LeaveWorkflowStepGroupByArgs<ExtArgs extends runtime.Types.Extension
 export type LeaveWorkflowStepGroupByOutputType = {
     id: string;
     workflowId: string;
+    approverRoleId: string;
     stepOrder: number;
-    approverRole: string;
     isRequired: boolean;
     createdAt: Date;
     _count: LeaveWorkflowStepCountAggregateOutputType | null;
@@ -120,20 +120,22 @@ export type LeaveWorkflowStepWhereInput = {
     NOT?: Prisma.LeaveWorkflowStepWhereInput | Prisma.LeaveWorkflowStepWhereInput[];
     id?: Prisma.UuidFilter<"LeaveWorkflowStep"> | string;
     workflowId?: Prisma.UuidFilter<"LeaveWorkflowStep"> | string;
+    approverRoleId?: Prisma.UuidFilter<"LeaveWorkflowStep"> | string;
     stepOrder?: Prisma.IntFilter<"LeaveWorkflowStep"> | number;
-    approverRole?: Prisma.StringFilter<"LeaveWorkflowStep"> | string;
     isRequired?: Prisma.BoolFilter<"LeaveWorkflowStep"> | boolean;
     createdAt?: Prisma.DateTimeFilter<"LeaveWorkflowStep"> | Date | string;
     workflow?: Prisma.XOR<Prisma.LeaveWorkflowScalarRelationFilter, Prisma.LeaveWorkflowWhereInput>;
+    approverRole?: Prisma.XOR<Prisma.RoleScalarRelationFilter, Prisma.RoleWhereInput>;
 };
 export type LeaveWorkflowStepOrderByWithRelationInput = {
     id?: Prisma.SortOrder;
     workflowId?: Prisma.SortOrder;
+    approverRoleId?: Prisma.SortOrder;
     stepOrder?: Prisma.SortOrder;
-    approverRole?: Prisma.SortOrder;
     isRequired?: Prisma.SortOrder;
     createdAt?: Prisma.SortOrder;
     workflow?: Prisma.LeaveWorkflowOrderByWithRelationInput;
+    approverRole?: Prisma.RoleOrderByWithRelationInput;
 };
 export type LeaveWorkflowStepWhereUniqueInput = Prisma.AtLeast<{
     id?: string;
@@ -142,17 +144,18 @@ export type LeaveWorkflowStepWhereUniqueInput = Prisma.AtLeast<{
     OR?: Prisma.LeaveWorkflowStepWhereInput[];
     NOT?: Prisma.LeaveWorkflowStepWhereInput | Prisma.LeaveWorkflowStepWhereInput[];
     workflowId?: Prisma.UuidFilter<"LeaveWorkflowStep"> | string;
+    approverRoleId?: Prisma.UuidFilter<"LeaveWorkflowStep"> | string;
     stepOrder?: Prisma.IntFilter<"LeaveWorkflowStep"> | number;
-    approverRole?: Prisma.StringFilter<"LeaveWorkflowStep"> | string;
     isRequired?: Prisma.BoolFilter<"LeaveWorkflowStep"> | boolean;
     createdAt?: Prisma.DateTimeFilter<"LeaveWorkflowStep"> | Date | string;
     workflow?: Prisma.XOR<Prisma.LeaveWorkflowScalarRelationFilter, Prisma.LeaveWorkflowWhereInput>;
+    approverRole?: Prisma.XOR<Prisma.RoleScalarRelationFilter, Prisma.RoleWhereInput>;
 }, "id" | "workflowId_stepOrder">;
 export type LeaveWorkflowStepOrderByWithAggregationInput = {
     id?: Prisma.SortOrder;
     workflowId?: Prisma.SortOrder;
+    approverRoleId?: Prisma.SortOrder;
     stepOrder?: Prisma.SortOrder;
-    approverRole?: Prisma.SortOrder;
     isRequired?: Prisma.SortOrder;
     createdAt?: Prisma.SortOrder;
     _count?: Prisma.LeaveWorkflowStepCountOrderByAggregateInput;
@@ -167,63 +170,62 @@ export type LeaveWorkflowStepScalarWhereWithAggregatesInput = {
     NOT?: Prisma.LeaveWorkflowStepScalarWhereWithAggregatesInput | Prisma.LeaveWorkflowStepScalarWhereWithAggregatesInput[];
     id?: Prisma.UuidWithAggregatesFilter<"LeaveWorkflowStep"> | string;
     workflowId?: Prisma.UuidWithAggregatesFilter<"LeaveWorkflowStep"> | string;
+    approverRoleId?: Prisma.UuidWithAggregatesFilter<"LeaveWorkflowStep"> | string;
     stepOrder?: Prisma.IntWithAggregatesFilter<"LeaveWorkflowStep"> | number;
-    approverRole?: Prisma.StringWithAggregatesFilter<"LeaveWorkflowStep"> | string;
     isRequired?: Prisma.BoolWithAggregatesFilter<"LeaveWorkflowStep"> | boolean;
     createdAt?: Prisma.DateTimeWithAggregatesFilter<"LeaveWorkflowStep"> | Date | string;
 };
 export type LeaveWorkflowStepCreateInput = {
     id?: string;
     stepOrder: number;
-    approverRole: string;
     isRequired?: boolean;
     createdAt?: Date | string;
     workflow: Prisma.LeaveWorkflowCreateNestedOneWithoutStepsInput;
+    approverRole: Prisma.RoleCreateNestedOneWithoutLeaveWorkflowStepsInput;
 };
 export type LeaveWorkflowStepUncheckedCreateInput = {
     id?: string;
     workflowId: string;
+    approverRoleId: string;
     stepOrder: number;
-    approverRole: string;
     isRequired?: boolean;
     createdAt?: Date | string;
 };
 export type LeaveWorkflowStepUpdateInput = {
     id?: Prisma.StringFieldUpdateOperationsInput | string;
     stepOrder?: Prisma.IntFieldUpdateOperationsInput | number;
-    approverRole?: Prisma.StringFieldUpdateOperationsInput | string;
     isRequired?: Prisma.BoolFieldUpdateOperationsInput | boolean;
     createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string;
     workflow?: Prisma.LeaveWorkflowUpdateOneRequiredWithoutStepsNestedInput;
+    approverRole?: Prisma.RoleUpdateOneRequiredWithoutLeaveWorkflowStepsNestedInput;
 };
 export type LeaveWorkflowStepUncheckedUpdateInput = {
     id?: Prisma.StringFieldUpdateOperationsInput | string;
     workflowId?: Prisma.StringFieldUpdateOperationsInput | string;
+    approverRoleId?: Prisma.StringFieldUpdateOperationsInput | string;
     stepOrder?: Prisma.IntFieldUpdateOperationsInput | number;
-    approverRole?: Prisma.StringFieldUpdateOperationsInput | string;
     isRequired?: Prisma.BoolFieldUpdateOperationsInput | boolean;
     createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string;
 };
 export type LeaveWorkflowStepCreateManyInput = {
     id?: string;
     workflowId: string;
+    approverRoleId: string;
     stepOrder: number;
-    approverRole: string;
     isRequired?: boolean;
     createdAt?: Date | string;
 };
 export type LeaveWorkflowStepUpdateManyMutationInput = {
     id?: Prisma.StringFieldUpdateOperationsInput | string;
     stepOrder?: Prisma.IntFieldUpdateOperationsInput | number;
-    approverRole?: Prisma.StringFieldUpdateOperationsInput | string;
     isRequired?: Prisma.BoolFieldUpdateOperationsInput | boolean;
     createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string;
 };
 export type LeaveWorkflowStepUncheckedUpdateManyInput = {
     id?: Prisma.StringFieldUpdateOperationsInput | string;
     workflowId?: Prisma.StringFieldUpdateOperationsInput | string;
+    approverRoleId?: Prisma.StringFieldUpdateOperationsInput | string;
     stepOrder?: Prisma.IntFieldUpdateOperationsInput | number;
-    approverRole?: Prisma.StringFieldUpdateOperationsInput | string;
     isRequired?: Prisma.BoolFieldUpdateOperationsInput | boolean;
     createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string;
 };
@@ -242,8 +244,8 @@ export type LeaveWorkflowStepWorkflowIdStepOrderCompoundUniqueInput = {
 export type LeaveWorkflowStepCountOrderByAggregateInput = {
     id?: Prisma.SortOrder;
     workflowId?: Prisma.SortOrder;
+    approverRoleId?: Prisma.SortOrder;
     stepOrder?: Prisma.SortOrder;
-    approverRole?: Prisma.SortOrder;
     isRequired?: Prisma.SortOrder;
     createdAt?: Prisma.SortOrder;
 };
@@ -253,21 +255,59 @@ export type LeaveWorkflowStepAvgOrderByAggregateInput = {
 export type LeaveWorkflowStepMaxOrderByAggregateInput = {
     id?: Prisma.SortOrder;
     workflowId?: Prisma.SortOrder;
+    approverRoleId?: Prisma.SortOrder;
     stepOrder?: Prisma.SortOrder;
-    approverRole?: Prisma.SortOrder;
     isRequired?: Prisma.SortOrder;
     createdAt?: Prisma.SortOrder;
 };
 export type LeaveWorkflowStepMinOrderByAggregateInput = {
     id?: Prisma.SortOrder;
     workflowId?: Prisma.SortOrder;
+    approverRoleId?: Prisma.SortOrder;
     stepOrder?: Prisma.SortOrder;
-    approverRole?: Prisma.SortOrder;
     isRequired?: Prisma.SortOrder;
     createdAt?: Prisma.SortOrder;
 };
 export type LeaveWorkflowStepSumOrderByAggregateInput = {
     stepOrder?: Prisma.SortOrder;
+};
+export type LeaveWorkflowStepCreateNestedManyWithoutApproverRoleInput = {
+    create?: Prisma.XOR<Prisma.LeaveWorkflowStepCreateWithoutApproverRoleInput, Prisma.LeaveWorkflowStepUncheckedCreateWithoutApproverRoleInput> | Prisma.LeaveWorkflowStepCreateWithoutApproverRoleInput[] | Prisma.LeaveWorkflowStepUncheckedCreateWithoutApproverRoleInput[];
+    connectOrCreate?: Prisma.LeaveWorkflowStepCreateOrConnectWithoutApproverRoleInput | Prisma.LeaveWorkflowStepCreateOrConnectWithoutApproverRoleInput[];
+    createMany?: Prisma.LeaveWorkflowStepCreateManyApproverRoleInputEnvelope;
+    connect?: Prisma.LeaveWorkflowStepWhereUniqueInput | Prisma.LeaveWorkflowStepWhereUniqueInput[];
+};
+export type LeaveWorkflowStepUncheckedCreateNestedManyWithoutApproverRoleInput = {
+    create?: Prisma.XOR<Prisma.LeaveWorkflowStepCreateWithoutApproverRoleInput, Prisma.LeaveWorkflowStepUncheckedCreateWithoutApproverRoleInput> | Prisma.LeaveWorkflowStepCreateWithoutApproverRoleInput[] | Prisma.LeaveWorkflowStepUncheckedCreateWithoutApproverRoleInput[];
+    connectOrCreate?: Prisma.LeaveWorkflowStepCreateOrConnectWithoutApproverRoleInput | Prisma.LeaveWorkflowStepCreateOrConnectWithoutApproverRoleInput[];
+    createMany?: Prisma.LeaveWorkflowStepCreateManyApproverRoleInputEnvelope;
+    connect?: Prisma.LeaveWorkflowStepWhereUniqueInput | Prisma.LeaveWorkflowStepWhereUniqueInput[];
+};
+export type LeaveWorkflowStepUpdateManyWithoutApproverRoleNestedInput = {
+    create?: Prisma.XOR<Prisma.LeaveWorkflowStepCreateWithoutApproverRoleInput, Prisma.LeaveWorkflowStepUncheckedCreateWithoutApproverRoleInput> | Prisma.LeaveWorkflowStepCreateWithoutApproverRoleInput[] | Prisma.LeaveWorkflowStepUncheckedCreateWithoutApproverRoleInput[];
+    connectOrCreate?: Prisma.LeaveWorkflowStepCreateOrConnectWithoutApproverRoleInput | Prisma.LeaveWorkflowStepCreateOrConnectWithoutApproverRoleInput[];
+    upsert?: Prisma.LeaveWorkflowStepUpsertWithWhereUniqueWithoutApproverRoleInput | Prisma.LeaveWorkflowStepUpsertWithWhereUniqueWithoutApproverRoleInput[];
+    createMany?: Prisma.LeaveWorkflowStepCreateManyApproverRoleInputEnvelope;
+    set?: Prisma.LeaveWorkflowStepWhereUniqueInput | Prisma.LeaveWorkflowStepWhereUniqueInput[];
+    disconnect?: Prisma.LeaveWorkflowStepWhereUniqueInput | Prisma.LeaveWorkflowStepWhereUniqueInput[];
+    delete?: Prisma.LeaveWorkflowStepWhereUniqueInput | Prisma.LeaveWorkflowStepWhereUniqueInput[];
+    connect?: Prisma.LeaveWorkflowStepWhereUniqueInput | Prisma.LeaveWorkflowStepWhereUniqueInput[];
+    update?: Prisma.LeaveWorkflowStepUpdateWithWhereUniqueWithoutApproverRoleInput | Prisma.LeaveWorkflowStepUpdateWithWhereUniqueWithoutApproverRoleInput[];
+    updateMany?: Prisma.LeaveWorkflowStepUpdateManyWithWhereWithoutApproverRoleInput | Prisma.LeaveWorkflowStepUpdateManyWithWhereWithoutApproverRoleInput[];
+    deleteMany?: Prisma.LeaveWorkflowStepScalarWhereInput | Prisma.LeaveWorkflowStepScalarWhereInput[];
+};
+export type LeaveWorkflowStepUncheckedUpdateManyWithoutApproverRoleNestedInput = {
+    create?: Prisma.XOR<Prisma.LeaveWorkflowStepCreateWithoutApproverRoleInput, Prisma.LeaveWorkflowStepUncheckedCreateWithoutApproverRoleInput> | Prisma.LeaveWorkflowStepCreateWithoutApproverRoleInput[] | Prisma.LeaveWorkflowStepUncheckedCreateWithoutApproverRoleInput[];
+    connectOrCreate?: Prisma.LeaveWorkflowStepCreateOrConnectWithoutApproverRoleInput | Prisma.LeaveWorkflowStepCreateOrConnectWithoutApproverRoleInput[];
+    upsert?: Prisma.LeaveWorkflowStepUpsertWithWhereUniqueWithoutApproverRoleInput | Prisma.LeaveWorkflowStepUpsertWithWhereUniqueWithoutApproverRoleInput[];
+    createMany?: Prisma.LeaveWorkflowStepCreateManyApproverRoleInputEnvelope;
+    set?: Prisma.LeaveWorkflowStepWhereUniqueInput | Prisma.LeaveWorkflowStepWhereUniqueInput[];
+    disconnect?: Prisma.LeaveWorkflowStepWhereUniqueInput | Prisma.LeaveWorkflowStepWhereUniqueInput[];
+    delete?: Prisma.LeaveWorkflowStepWhereUniqueInput | Prisma.LeaveWorkflowStepWhereUniqueInput[];
+    connect?: Prisma.LeaveWorkflowStepWhereUniqueInput | Prisma.LeaveWorkflowStepWhereUniqueInput[];
+    update?: Prisma.LeaveWorkflowStepUpdateWithWhereUniqueWithoutApproverRoleInput | Prisma.LeaveWorkflowStepUpdateWithWhereUniqueWithoutApproverRoleInput[];
+    updateMany?: Prisma.LeaveWorkflowStepUpdateManyWithWhereWithoutApproverRoleInput | Prisma.LeaveWorkflowStepUpdateManyWithWhereWithoutApproverRoleInput[];
+    deleteMany?: Prisma.LeaveWorkflowStepScalarWhereInput | Prisma.LeaveWorkflowStepScalarWhereInput[];
 };
 export type LeaveWorkflowStepCreateNestedManyWithoutWorkflowInput = {
     create?: Prisma.XOR<Prisma.LeaveWorkflowStepCreateWithoutWorkflowInput, Prisma.LeaveWorkflowStepUncheckedCreateWithoutWorkflowInput> | Prisma.LeaveWorkflowStepCreateWithoutWorkflowInput[] | Prisma.LeaveWorkflowStepUncheckedCreateWithoutWorkflowInput[];
@@ -307,17 +347,63 @@ export type LeaveWorkflowStepUncheckedUpdateManyWithoutWorkflowNestedInput = {
     updateMany?: Prisma.LeaveWorkflowStepUpdateManyWithWhereWithoutWorkflowInput | Prisma.LeaveWorkflowStepUpdateManyWithWhereWithoutWorkflowInput[];
     deleteMany?: Prisma.LeaveWorkflowStepScalarWhereInput | Prisma.LeaveWorkflowStepScalarWhereInput[];
 };
-export type LeaveWorkflowStepCreateWithoutWorkflowInput = {
+export type LeaveWorkflowStepCreateWithoutApproverRoleInput = {
     id?: string;
     stepOrder: number;
-    approverRole: string;
+    isRequired?: boolean;
+    createdAt?: Date | string;
+    workflow: Prisma.LeaveWorkflowCreateNestedOneWithoutStepsInput;
+};
+export type LeaveWorkflowStepUncheckedCreateWithoutApproverRoleInput = {
+    id?: string;
+    workflowId: string;
+    stepOrder: number;
     isRequired?: boolean;
     createdAt?: Date | string;
 };
-export type LeaveWorkflowStepUncheckedCreateWithoutWorkflowInput = {
+export type LeaveWorkflowStepCreateOrConnectWithoutApproverRoleInput = {
+    where: Prisma.LeaveWorkflowStepWhereUniqueInput;
+    create: Prisma.XOR<Prisma.LeaveWorkflowStepCreateWithoutApproverRoleInput, Prisma.LeaveWorkflowStepUncheckedCreateWithoutApproverRoleInput>;
+};
+export type LeaveWorkflowStepCreateManyApproverRoleInputEnvelope = {
+    data: Prisma.LeaveWorkflowStepCreateManyApproverRoleInput | Prisma.LeaveWorkflowStepCreateManyApproverRoleInput[];
+    skipDuplicates?: boolean;
+};
+export type LeaveWorkflowStepUpsertWithWhereUniqueWithoutApproverRoleInput = {
+    where: Prisma.LeaveWorkflowStepWhereUniqueInput;
+    update: Prisma.XOR<Prisma.LeaveWorkflowStepUpdateWithoutApproverRoleInput, Prisma.LeaveWorkflowStepUncheckedUpdateWithoutApproverRoleInput>;
+    create: Prisma.XOR<Prisma.LeaveWorkflowStepCreateWithoutApproverRoleInput, Prisma.LeaveWorkflowStepUncheckedCreateWithoutApproverRoleInput>;
+};
+export type LeaveWorkflowStepUpdateWithWhereUniqueWithoutApproverRoleInput = {
+    where: Prisma.LeaveWorkflowStepWhereUniqueInput;
+    data: Prisma.XOR<Prisma.LeaveWorkflowStepUpdateWithoutApproverRoleInput, Prisma.LeaveWorkflowStepUncheckedUpdateWithoutApproverRoleInput>;
+};
+export type LeaveWorkflowStepUpdateManyWithWhereWithoutApproverRoleInput = {
+    where: Prisma.LeaveWorkflowStepScalarWhereInput;
+    data: Prisma.XOR<Prisma.LeaveWorkflowStepUpdateManyMutationInput, Prisma.LeaveWorkflowStepUncheckedUpdateManyWithoutApproverRoleInput>;
+};
+export type LeaveWorkflowStepScalarWhereInput = {
+    AND?: Prisma.LeaveWorkflowStepScalarWhereInput | Prisma.LeaveWorkflowStepScalarWhereInput[];
+    OR?: Prisma.LeaveWorkflowStepScalarWhereInput[];
+    NOT?: Prisma.LeaveWorkflowStepScalarWhereInput | Prisma.LeaveWorkflowStepScalarWhereInput[];
+    id?: Prisma.UuidFilter<"LeaveWorkflowStep"> | string;
+    workflowId?: Prisma.UuidFilter<"LeaveWorkflowStep"> | string;
+    approverRoleId?: Prisma.UuidFilter<"LeaveWorkflowStep"> | string;
+    stepOrder?: Prisma.IntFilter<"LeaveWorkflowStep"> | number;
+    isRequired?: Prisma.BoolFilter<"LeaveWorkflowStep"> | boolean;
+    createdAt?: Prisma.DateTimeFilter<"LeaveWorkflowStep"> | Date | string;
+};
+export type LeaveWorkflowStepCreateWithoutWorkflowInput = {
     id?: string;
     stepOrder: number;
-    approverRole: string;
+    isRequired?: boolean;
+    createdAt?: Date | string;
+    approverRole: Prisma.RoleCreateNestedOneWithoutLeaveWorkflowStepsInput;
+};
+export type LeaveWorkflowStepUncheckedCreateWithoutWorkflowInput = {
+    id?: string;
+    approverRoleId: string;
+    stepOrder: number;
     isRequired?: boolean;
     createdAt?: Date | string;
 };
@@ -342,100 +428,124 @@ export type LeaveWorkflowStepUpdateManyWithWhereWithoutWorkflowInput = {
     where: Prisma.LeaveWorkflowStepScalarWhereInput;
     data: Prisma.XOR<Prisma.LeaveWorkflowStepUpdateManyMutationInput, Prisma.LeaveWorkflowStepUncheckedUpdateManyWithoutWorkflowInput>;
 };
-export type LeaveWorkflowStepScalarWhereInput = {
-    AND?: Prisma.LeaveWorkflowStepScalarWhereInput | Prisma.LeaveWorkflowStepScalarWhereInput[];
-    OR?: Prisma.LeaveWorkflowStepScalarWhereInput[];
-    NOT?: Prisma.LeaveWorkflowStepScalarWhereInput | Prisma.LeaveWorkflowStepScalarWhereInput[];
-    id?: Prisma.UuidFilter<"LeaveWorkflowStep"> | string;
-    workflowId?: Prisma.UuidFilter<"LeaveWorkflowStep"> | string;
-    stepOrder?: Prisma.IntFilter<"LeaveWorkflowStep"> | number;
-    approverRole?: Prisma.StringFilter<"LeaveWorkflowStep"> | string;
-    isRequired?: Prisma.BoolFilter<"LeaveWorkflowStep"> | boolean;
-    createdAt?: Prisma.DateTimeFilter<"LeaveWorkflowStep"> | Date | string;
+export type LeaveWorkflowStepCreateManyApproverRoleInput = {
+    id?: string;
+    workflowId: string;
+    stepOrder: number;
+    isRequired?: boolean;
+    createdAt?: Date | string;
+};
+export type LeaveWorkflowStepUpdateWithoutApproverRoleInput = {
+    id?: Prisma.StringFieldUpdateOperationsInput | string;
+    stepOrder?: Prisma.IntFieldUpdateOperationsInput | number;
+    isRequired?: Prisma.BoolFieldUpdateOperationsInput | boolean;
+    createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string;
+    workflow?: Prisma.LeaveWorkflowUpdateOneRequiredWithoutStepsNestedInput;
+};
+export type LeaveWorkflowStepUncheckedUpdateWithoutApproverRoleInput = {
+    id?: Prisma.StringFieldUpdateOperationsInput | string;
+    workflowId?: Prisma.StringFieldUpdateOperationsInput | string;
+    stepOrder?: Prisma.IntFieldUpdateOperationsInput | number;
+    isRequired?: Prisma.BoolFieldUpdateOperationsInput | boolean;
+    createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string;
+};
+export type LeaveWorkflowStepUncheckedUpdateManyWithoutApproverRoleInput = {
+    id?: Prisma.StringFieldUpdateOperationsInput | string;
+    workflowId?: Prisma.StringFieldUpdateOperationsInput | string;
+    stepOrder?: Prisma.IntFieldUpdateOperationsInput | number;
+    isRequired?: Prisma.BoolFieldUpdateOperationsInput | boolean;
+    createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string;
 };
 export type LeaveWorkflowStepCreateManyWorkflowInput = {
     id?: string;
+    approverRoleId: string;
     stepOrder: number;
-    approverRole: string;
     isRequired?: boolean;
     createdAt?: Date | string;
 };
 export type LeaveWorkflowStepUpdateWithoutWorkflowInput = {
     id?: Prisma.StringFieldUpdateOperationsInput | string;
     stepOrder?: Prisma.IntFieldUpdateOperationsInput | number;
-    approverRole?: Prisma.StringFieldUpdateOperationsInput | string;
     isRequired?: Prisma.BoolFieldUpdateOperationsInput | boolean;
     createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string;
+    approverRole?: Prisma.RoleUpdateOneRequiredWithoutLeaveWorkflowStepsNestedInput;
 };
 export type LeaveWorkflowStepUncheckedUpdateWithoutWorkflowInput = {
     id?: Prisma.StringFieldUpdateOperationsInput | string;
+    approverRoleId?: Prisma.StringFieldUpdateOperationsInput | string;
     stepOrder?: Prisma.IntFieldUpdateOperationsInput | number;
-    approverRole?: Prisma.StringFieldUpdateOperationsInput | string;
     isRequired?: Prisma.BoolFieldUpdateOperationsInput | boolean;
     createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string;
 };
 export type LeaveWorkflowStepUncheckedUpdateManyWithoutWorkflowInput = {
     id?: Prisma.StringFieldUpdateOperationsInput | string;
+    approverRoleId?: Prisma.StringFieldUpdateOperationsInput | string;
     stepOrder?: Prisma.IntFieldUpdateOperationsInput | number;
-    approverRole?: Prisma.StringFieldUpdateOperationsInput | string;
     isRequired?: Prisma.BoolFieldUpdateOperationsInput | boolean;
     createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string;
 };
 export type LeaveWorkflowStepSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
     id?: boolean;
     workflowId?: boolean;
+    approverRoleId?: boolean;
     stepOrder?: boolean;
-    approverRole?: boolean;
     isRequired?: boolean;
     createdAt?: boolean;
     workflow?: boolean | Prisma.LeaveWorkflowDefaultArgs<ExtArgs>;
+    approverRole?: boolean | Prisma.RoleDefaultArgs<ExtArgs>;
 }, ExtArgs["result"]["leaveWorkflowStep"]>;
 export type LeaveWorkflowStepSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
     id?: boolean;
     workflowId?: boolean;
+    approverRoleId?: boolean;
     stepOrder?: boolean;
-    approverRole?: boolean;
     isRequired?: boolean;
     createdAt?: boolean;
     workflow?: boolean | Prisma.LeaveWorkflowDefaultArgs<ExtArgs>;
+    approverRole?: boolean | Prisma.RoleDefaultArgs<ExtArgs>;
 }, ExtArgs["result"]["leaveWorkflowStep"]>;
 export type LeaveWorkflowStepSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
     id?: boolean;
     workflowId?: boolean;
+    approverRoleId?: boolean;
     stepOrder?: boolean;
-    approverRole?: boolean;
     isRequired?: boolean;
     createdAt?: boolean;
     workflow?: boolean | Prisma.LeaveWorkflowDefaultArgs<ExtArgs>;
+    approverRole?: boolean | Prisma.RoleDefaultArgs<ExtArgs>;
 }, ExtArgs["result"]["leaveWorkflowStep"]>;
 export type LeaveWorkflowStepSelectScalar = {
     id?: boolean;
     workflowId?: boolean;
+    approverRoleId?: boolean;
     stepOrder?: boolean;
-    approverRole?: boolean;
     isRequired?: boolean;
     createdAt?: boolean;
 };
-export type LeaveWorkflowStepOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "workflowId" | "stepOrder" | "approverRole" | "isRequired" | "createdAt", ExtArgs["result"]["leaveWorkflowStep"]>;
+export type LeaveWorkflowStepOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "workflowId" | "approverRoleId" | "stepOrder" | "isRequired" | "createdAt", ExtArgs["result"]["leaveWorkflowStep"]>;
 export type LeaveWorkflowStepInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
     workflow?: boolean | Prisma.LeaveWorkflowDefaultArgs<ExtArgs>;
+    approverRole?: boolean | Prisma.RoleDefaultArgs<ExtArgs>;
 };
 export type LeaveWorkflowStepIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
     workflow?: boolean | Prisma.LeaveWorkflowDefaultArgs<ExtArgs>;
+    approverRole?: boolean | Prisma.RoleDefaultArgs<ExtArgs>;
 };
 export type LeaveWorkflowStepIncludeUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
     workflow?: boolean | Prisma.LeaveWorkflowDefaultArgs<ExtArgs>;
+    approverRole?: boolean | Prisma.RoleDefaultArgs<ExtArgs>;
 };
 export type $LeaveWorkflowStepPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
     name: "LeaveWorkflowStep";
     objects: {
         workflow: Prisma.$LeaveWorkflowPayload<ExtArgs>;
+        approverRole: Prisma.$RolePayload<ExtArgs>;
     };
     scalars: runtime.Types.Extensions.GetPayloadResult<{
         id: string;
         workflowId: string;
+        approverRoleId: string;
         stepOrder: number;
-        approverRole: string;
         isRequired: boolean;
         createdAt: Date;
     }, ExtArgs["result"]["leaveWorkflowStep"]>;
@@ -491,6 +601,7 @@ export interface LeaveWorkflowStepDelegate<ExtArgs extends runtime.Types.Extensi
 export interface Prisma__LeaveWorkflowStepClient<T, Null = never, ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
     readonly [Symbol.toStringTag]: "PrismaPromise";
     workflow<T extends Prisma.LeaveWorkflowDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.LeaveWorkflowDefaultArgs<ExtArgs>>): Prisma.Prisma__LeaveWorkflowClient<runtime.Types.Result.GetResult<Prisma.$LeaveWorkflowPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>;
+    approverRole<T extends Prisma.RoleDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.RoleDefaultArgs<ExtArgs>>): Prisma.Prisma__RoleClient<runtime.Types.Result.GetResult<Prisma.$RolePayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>;
     then<TResult1 = T, TResult2 = never>(onfulfilled?: ((value: T) => TResult1 | PromiseLike<TResult1>) | undefined | null, onrejected?: ((reason: any) => TResult2 | PromiseLike<TResult2>) | undefined | null): runtime.Types.Utils.JsPromise<TResult1 | TResult2>;
     catch<TResult = never>(onrejected?: ((reason: any) => TResult | PromiseLike<TResult>) | undefined | null): runtime.Types.Utils.JsPromise<T | TResult>;
     finally(onfinally?: (() => void) | undefined | null): runtime.Types.Utils.JsPromise<T>;
@@ -498,8 +609,8 @@ export interface Prisma__LeaveWorkflowStepClient<T, Null = never, ExtArgs extend
 export interface LeaveWorkflowStepFieldRefs {
     readonly id: Prisma.FieldRef<"LeaveWorkflowStep", 'String'>;
     readonly workflowId: Prisma.FieldRef<"LeaveWorkflowStep", 'String'>;
+    readonly approverRoleId: Prisma.FieldRef<"LeaveWorkflowStep", 'String'>;
     readonly stepOrder: Prisma.FieldRef<"LeaveWorkflowStep", 'Int'>;
-    readonly approverRole: Prisma.FieldRef<"LeaveWorkflowStep", 'String'>;
     readonly isRequired: Prisma.FieldRef<"LeaveWorkflowStep", 'Boolean'>;
     readonly createdAt: Prisma.FieldRef<"LeaveWorkflowStep", 'DateTime'>;
 }

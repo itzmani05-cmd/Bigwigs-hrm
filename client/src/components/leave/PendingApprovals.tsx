@@ -6,6 +6,7 @@ import type { LeaveRequest } from '../../types/api'
 import Badge from '../ui/Badge'
 import { EmptyState, ErrorState, Spinner } from '../ui/States'
 import { leaveInputClass } from './leaveTypeIcons'
+import { formatDate } from '../../lib/format'
 
 const employeeLabel = (request: LeaveRequest) =>
   request.employee.displayName ||
@@ -35,9 +36,7 @@ const PendingApprovals = () => {
   })
 
   return (
-    <div className="rounded-xl border border-border-base bg-surface-container-lowest p-6">
-      <h3 className="mb-1 text-section-heading text-on-surface">Team Approvals</h3>
-      <p className="mb-4 text-caption text-on-surface-variant">Leave requests from your team awaiting a decision.</p>
+    <div className="rounded-xl border border-border-base bg-surface-container-lowest p-5 shadow-sm">
       {isLoading ? (
         <Spinner label="Loading approvals..." />
       ) : error ? (
@@ -54,8 +53,8 @@ const PendingApprovals = () => {
                     {employeeLabel(request)} · {request.leaveType.name}
                   </p>
                   <p className="text-caption text-on-surface-variant">
-                    {new Date(request.startDate).toLocaleDateString()} –{' '}
-                    {new Date(request.endDate).toLocaleDateString()} · {Number(request.durationDays)} day(s)
+                    {formatDate(request.startDate)} –{' '}
+                    {formatDate(request.endDate)} · {Number(request.durationDays)} day(s)
                   </p>
                   {request.reason && <p className="mt-1 text-sm text-on-surface-variant">"{request.reason}"</p>}
                 </div>
@@ -72,7 +71,7 @@ const PendingApprovals = () => {
                   type="button"
                   onClick={() => decide.mutate({ id: request.id, action: 'approve' })}
                   disabled={decide.isPending}
-                  className="rounded-md bg-success px-3 py-1.5 text-xs font-bold text-white hover:opacity-90 disabled:opacity-60"
+                  className="rounded-md bg-success-text px-3 py-1.5 text-xs font-bold text-on-primary hover:opacity-90 disabled:opacity-60"
                 >
                   Approve
                 </button>
@@ -80,7 +79,7 @@ const PendingApprovals = () => {
                   type="button"
                   onClick={() => decide.mutate({ id: request.id, action: 'reject' })}
                   disabled={decide.isPending}
-                  className="rounded-md bg-danger px-3 py-1.5 text-xs font-bold text-white hover:opacity-90 disabled:opacity-60"
+                  className="rounded-md bg-danger-text px-3 py-1.5 text-xs font-bold text-on-primary hover:opacity-90 disabled:opacity-60"
                 >
                   Reject
                 </button>

@@ -1,3 +1,4 @@
+import { EmploymentType } from '../../../generated/prisma/client';
 export declare class CreateEmployeeDto {
     email: string;
     password: string;
@@ -8,8 +9,9 @@ export declare class CreateEmployeeDto {
     departmentId?: string;
     designationId?: string;
     shiftId?: string;
-    employmentType?: string;
+    employmentType?: EmploymentType;
     joiningDate: string;
     reportingManagerId?: string;
     workLocation?: string;
+    roleId?: string;
 }

@@ -102,7 +102,7 @@ const EditProjectTargetModal = ({
           <button
             type="submit"
             disabled={updateMutation.isPending || !title.trim() || !targetValue}
-            className="rounded-lg bg-primary px-4 py-2 text-sm font-bold text-white transition hover:bg-primary-container disabled:opacity-60"
+            className="rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-on-primary transition hover:bg-primary-container disabled:opacity-60"
           >
             {updateMutation.isPending ? 'Saving...' : 'Save changes'}
           </button>

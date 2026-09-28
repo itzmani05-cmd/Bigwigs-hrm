@@ -1,5 +1,5 @@
-export declare const PROJECT_MEMBER_ROLES: readonly ["OWNER", "MANAGER", "MEMBER", "VIEWER"];
+import { ProjectMemberRole } from '../../../generated/prisma/client';
 export declare class AddProjectMemberDto {
     employeeId: string;
-    role?: string;
+    role?: ProjectMemberRole;
 }

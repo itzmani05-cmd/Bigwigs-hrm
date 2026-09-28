@@ -137,7 +137,6 @@ export type TeamMemberOrderByWithRelationInput = {
 };
 export type TeamMemberWhereUniqueInput = Prisma.AtLeast<{
     id?: string;
-    teamId_employeeId?: Prisma.TeamMemberTeamIdEmployeeIdCompoundUniqueInput;
     AND?: Prisma.TeamMemberWhereInput | Prisma.TeamMemberWhereInput[];
     OR?: Prisma.TeamMemberWhereInput[];
     NOT?: Prisma.TeamMemberWhereInput | Prisma.TeamMemberWhereInput[];
@@ -150,7 +149,7 @@ export type TeamMemberWhereUniqueInput = Prisma.AtLeast<{
     updatedAt?: Prisma.DateTimeFilter<"TeamMember"> | Date | string;
     team?: Prisma.XOR<Prisma.TeamScalarRelationFilter, Prisma.TeamWhereInput>;
     employee?: Prisma.XOR<Prisma.EmployeeScalarRelationFilter, Prisma.EmployeeWhereInput>;
-}, "id" | "teamId_employeeId">;
+}, "id">;
 export type TeamMemberOrderByWithAggregationInput = {
     id?: Prisma.SortOrder;
     teamId?: Prisma.SortOrder;
@@ -252,10 +251,6 @@ export type TeamMemberListRelationFilter = {
 };
 export type TeamMemberOrderByRelationAggregateInput = {
     _count?: Prisma.SortOrder;
-};
-export type TeamMemberTeamIdEmployeeIdCompoundUniqueInput = {
-    teamId: string;
-    employeeId: string;
 };
 export type TeamMemberCountOrderByAggregateInput = {
     id?: Prisma.SortOrder;

@@ -106,6 +106,7 @@ export type RoleWhereInput = {
     updatedAt?: Prisma.DateTimeFilter<"Role"> | Date | string;
     userRoles?: Prisma.UserRoleListRelationFilter;
     rolePermissions?: Prisma.RolePermissionListRelationFilter;
+    leaveWorkflowSteps?: Prisma.LeaveWorkflowStepListRelationFilter;
 };
 export type RoleOrderByWithRelationInput = {
     id?: Prisma.SortOrder;
@@ -116,6 +117,7 @@ export type RoleOrderByWithRelationInput = {
     updatedAt?: Prisma.SortOrder;
     userRoles?: Prisma.UserRoleOrderByRelationAggregateInput;
     rolePermissions?: Prisma.RolePermissionOrderByRelationAggregateInput;
+    leaveWorkflowSteps?: Prisma.LeaveWorkflowStepOrderByRelationAggregateInput;
 };
 export type RoleWhereUniqueInput = Prisma.AtLeast<{
     id?: string;
@@ -129,6 +131,7 @@ export type RoleWhereUniqueInput = Prisma.AtLeast<{
     updatedAt?: Prisma.DateTimeFilter<"Role"> | Date | string;
     userRoles?: Prisma.UserRoleListRelationFilter;
     rolePermissions?: Prisma.RolePermissionListRelationFilter;
+    leaveWorkflowSteps?: Prisma.LeaveWorkflowStepListRelationFilter;
 }, "id" | "name">;
 export type RoleOrderByWithAggregationInput = {
     id?: Prisma.SortOrder;
@@ -161,6 +164,7 @@ export type RoleCreateInput = {
     updatedAt?: Date | string;
     userRoles?: Prisma.UserRoleCreateNestedManyWithoutRoleInput;
     rolePermissions?: Prisma.RolePermissionCreateNestedManyWithoutRoleInput;
+    leaveWorkflowSteps?: Prisma.LeaveWorkflowStepCreateNestedManyWithoutApproverRoleInput;
 };
 export type RoleUncheckedCreateInput = {
     id?: string;
@@ -171,6 +175,7 @@ export type RoleUncheckedCreateInput = {
     updatedAt?: Date | string;
     userRoles?: Prisma.UserRoleUncheckedCreateNestedManyWithoutRoleInput;
     rolePermissions?: Prisma.RolePermissionUncheckedCreateNestedManyWithoutRoleInput;
+    leaveWorkflowSteps?: Prisma.LeaveWorkflowStepUncheckedCreateNestedManyWithoutApproverRoleInput;
 };
 export type RoleUpdateInput = {
     id?: Prisma.StringFieldUpdateOperationsInput | string;
@@ -181,6 +186,7 @@ export type RoleUpdateInput = {
     updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string;
     userRoles?: Prisma.UserRoleUpdateManyWithoutRoleNestedInput;
     rolePermissions?: Prisma.RolePermissionUpdateManyWithoutRoleNestedInput;
+    leaveWorkflowSteps?: Prisma.LeaveWorkflowStepUpdateManyWithoutApproverRoleNestedInput;
 };
 export type RoleUncheckedUpdateInput = {
     id?: Prisma.StringFieldUpdateOperationsInput | string;
@@ -191,6 +197,7 @@ export type RoleUncheckedUpdateInput = {
     updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string;
     userRoles?: Prisma.UserRoleUncheckedUpdateManyWithoutRoleNestedInput;
     rolePermissions?: Prisma.RolePermissionUncheckedUpdateManyWithoutRoleNestedInput;
+    leaveWorkflowSteps?: Prisma.LeaveWorkflowStepUncheckedUpdateManyWithoutApproverRoleNestedInput;
 };
 export type RoleCreateManyInput = {
     id?: string;
@@ -280,6 +287,18 @@ export type RoleUpdateOneRequiredWithoutRolePermissionsNestedInput = {
     connect?: Prisma.RoleWhereUniqueInput;
     update?: Prisma.XOR<Prisma.XOR<Prisma.RoleUpdateToOneWithWhereWithoutRolePermissionsInput, Prisma.RoleUpdateWithoutRolePermissionsInput>, Prisma.RoleUncheckedUpdateWithoutRolePermissionsInput>;
 };
+export type RoleCreateNestedOneWithoutLeaveWorkflowStepsInput = {
+    create?: Prisma.XOR<Prisma.RoleCreateWithoutLeaveWorkflowStepsInput, Prisma.RoleUncheckedCreateWithoutLeaveWorkflowStepsInput>;
+    connectOrCreate?: Prisma.RoleCreateOrConnectWithoutLeaveWorkflowStepsInput;
+    connect?: Prisma.RoleWhereUniqueInput;
+};
+export type RoleUpdateOneRequiredWithoutLeaveWorkflowStepsNestedInput = {
+    create?: Prisma.XOR<Prisma.RoleCreateWithoutLeaveWorkflowStepsInput, Prisma.RoleUncheckedCreateWithoutLeaveWorkflowStepsInput>;
+    connectOrCreate?: Prisma.RoleCreateOrConnectWithoutLeaveWorkflowStepsInput;
+    upsert?: Prisma.RoleUpsertWithoutLeaveWorkflowStepsInput;
+    connect?: Prisma.RoleWhereUniqueInput;
+    update?: Prisma.XOR<Prisma.XOR<Prisma.RoleUpdateToOneWithWhereWithoutLeaveWorkflowStepsInput, Prisma.RoleUpdateWithoutLeaveWorkflowStepsInput>, Prisma.RoleUncheckedUpdateWithoutLeaveWorkflowStepsInput>;
+};
 export type RoleCreateWithoutUserRolesInput = {
     id?: string;
     name: string;
@@ -288,6 +307,7 @@ export type RoleCreateWithoutUserRolesInput = {
     createdAt?: Date | string;
     updatedAt?: Date | string;
     rolePermissions?: Prisma.RolePermissionCreateNestedManyWithoutRoleInput;
+    leaveWorkflowSteps?: Prisma.LeaveWorkflowStepCreateNestedManyWithoutApproverRoleInput;
 };
 export type RoleUncheckedCreateWithoutUserRolesInput = {
     id?: string;
@@ -297,6 +317,7 @@ export type RoleUncheckedCreateWithoutUserRolesInput = {
     createdAt?: Date | string;
     updatedAt?: Date | string;
     rolePermissions?: Prisma.RolePermissionUncheckedCreateNestedManyWithoutRoleInput;
+    leaveWorkflowSteps?: Prisma.LeaveWorkflowStepUncheckedCreateNestedManyWithoutApproverRoleInput;
 };
 export type RoleCreateOrConnectWithoutUserRolesInput = {
     where: Prisma.RoleWhereUniqueInput;
@@ -319,6 +340,7 @@ export type RoleUpdateWithoutUserRolesInput = {
     createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string;
     updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string;
     rolePermissions?: Prisma.RolePermissionUpdateManyWithoutRoleNestedInput;
+    leaveWorkflowSteps?: Prisma.LeaveWorkflowStepUpdateManyWithoutApproverRoleNestedInput;
 };
 export type RoleUncheckedUpdateWithoutUserRolesInput = {
     id?: Prisma.StringFieldUpdateOperationsInput | string;
@@ -328,6 +350,7 @@ export type RoleUncheckedUpdateWithoutUserRolesInput = {
     createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string;
     updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string;
     rolePermissions?: Prisma.RolePermissionUncheckedUpdateManyWithoutRoleNestedInput;
+    leaveWorkflowSteps?: Prisma.LeaveWorkflowStepUncheckedUpdateManyWithoutApproverRoleNestedInput;
 };
 export type RoleCreateWithoutRolePermissionsInput = {
     id?: string;
@@ -337,6 +360,7 @@ export type RoleCreateWithoutRolePermissionsInput = {
     createdAt?: Date | string;
     updatedAt?: Date | string;
     userRoles?: Prisma.UserRoleCreateNestedManyWithoutRoleInput;
+    leaveWorkflowSteps?: Prisma.LeaveWorkflowStepCreateNestedManyWithoutApproverRoleInput;
 };
 export type RoleUncheckedCreateWithoutRolePermissionsInput = {
     id?: string;
@@ -346,6 +370,7 @@ export type RoleUncheckedCreateWithoutRolePermissionsInput = {
     createdAt?: Date | string;
     updatedAt?: Date | string;
     userRoles?: Prisma.UserRoleUncheckedCreateNestedManyWithoutRoleInput;
+    leaveWorkflowSteps?: Prisma.LeaveWorkflowStepUncheckedCreateNestedManyWithoutApproverRoleInput;
 };
 export type RoleCreateOrConnectWithoutRolePermissionsInput = {
     where: Prisma.RoleWhereUniqueInput;
@@ -368,6 +393,7 @@ export type RoleUpdateWithoutRolePermissionsInput = {
     createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string;
     updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string;
     userRoles?: Prisma.UserRoleUpdateManyWithoutRoleNestedInput;
+    leaveWorkflowSteps?: Prisma.LeaveWorkflowStepUpdateManyWithoutApproverRoleNestedInput;
 };
 export type RoleUncheckedUpdateWithoutRolePermissionsInput = {
     id?: Prisma.StringFieldUpdateOperationsInput | string;
@@ -377,14 +403,70 @@ export type RoleUncheckedUpdateWithoutRolePermissionsInput = {
     createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string;
     updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string;
     userRoles?: Prisma.UserRoleUncheckedUpdateManyWithoutRoleNestedInput;
+    leaveWorkflowSteps?: Prisma.LeaveWorkflowStepUncheckedUpdateManyWithoutApproverRoleNestedInput;
+};
+export type RoleCreateWithoutLeaveWorkflowStepsInput = {
+    id?: string;
+    name: string;
+    description?: string | null;
+    isActive?: boolean;
+    createdAt?: Date | string;
+    updatedAt?: Date | string;
+    userRoles?: Prisma.UserRoleCreateNestedManyWithoutRoleInput;
+    rolePermissions?: Prisma.RolePermissionCreateNestedManyWithoutRoleInput;
+};
+export type RoleUncheckedCreateWithoutLeaveWorkflowStepsInput = {
+    id?: string;
+    name: string;
+    description?: string | null;
+    isActive?: boolean;
+    createdAt?: Date | string;
+    updatedAt?: Date | string;
+    userRoles?: Prisma.UserRoleUncheckedCreateNestedManyWithoutRoleInput;
+    rolePermissions?: Prisma.RolePermissionUncheckedCreateNestedManyWithoutRoleInput;
+};
+export type RoleCreateOrConnectWithoutLeaveWorkflowStepsInput = {
+    where: Prisma.RoleWhereUniqueInput;
+    create: Prisma.XOR<Prisma.RoleCreateWithoutLeaveWorkflowStepsInput, Prisma.RoleUncheckedCreateWithoutLeaveWorkflowStepsInput>;
+};
+export type RoleUpsertWithoutLeaveWorkflowStepsInput = {
+    update: Prisma.XOR<Prisma.RoleUpdateWithoutLeaveWorkflowStepsInput, Prisma.RoleUncheckedUpdateWithoutLeaveWorkflowStepsInput>;
+    create: Prisma.XOR<Prisma.RoleCreateWithoutLeaveWorkflowStepsInput, Prisma.RoleUncheckedCreateWithoutLeaveWorkflowStepsInput>;
+    where?: Prisma.RoleWhereInput;
+};
+export type RoleUpdateToOneWithWhereWithoutLeaveWorkflowStepsInput = {
+    where?: Prisma.RoleWhereInput;
+    data: Prisma.XOR<Prisma.RoleUpdateWithoutLeaveWorkflowStepsInput, Prisma.RoleUncheckedUpdateWithoutLeaveWorkflowStepsInput>;
+};
+export type RoleUpdateWithoutLeaveWorkflowStepsInput = {
+    id?: Prisma.StringFieldUpdateOperationsInput | string;
+    name?: Prisma.StringFieldUpdateOperationsInput | string;
+    description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null;
+    isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean;
+    createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string;
+    updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string;
+    userRoles?: Prisma.UserRoleUpdateManyWithoutRoleNestedInput;
+    rolePermissions?: Prisma.RolePermissionUpdateManyWithoutRoleNestedInput;
+};
+export type RoleUncheckedUpdateWithoutLeaveWorkflowStepsInput = {
+    id?: Prisma.StringFieldUpdateOperationsInput | string;
+    name?: Prisma.StringFieldUpdateOperationsInput | string;
+    description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null;
+    isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean;
+    createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string;
+    updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string;
+    userRoles?: Prisma.UserRoleUncheckedUpdateManyWithoutRoleNestedInput;
+    rolePermissions?: Prisma.RolePermissionUncheckedUpdateManyWithoutRoleNestedInput;
 };
 export type RoleCountOutputType = {
     userRoles: number;
     rolePermissions: number;
+    leaveWorkflowSteps: number;
 };
 export type RoleCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
     userRoles?: boolean | RoleCountOutputTypeCountUserRolesArgs;
     rolePermissions?: boolean | RoleCountOutputTypeCountRolePermissionsArgs;
+    leaveWorkflowSteps?: boolean | RoleCountOutputTypeCountLeaveWorkflowStepsArgs;
 };
 export type RoleCountOutputTypeDefaultArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
     select?: Prisma.RoleCountOutputTypeSelect<ExtArgs> | null;
@@ -395,6 +477,9 @@ export type RoleCountOutputTypeCountUserRolesArgs<ExtArgs extends runtime.Types.
 export type RoleCountOutputTypeCountRolePermissionsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
     where?: Prisma.RolePermissionWhereInput;
 };
+export type RoleCountOutputTypeCountLeaveWorkflowStepsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+    where?: Prisma.LeaveWorkflowStepWhereInput;
+};
 export type RoleSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
     id?: boolean;
     name?: boolean;
@@ -404,6 +489,7 @@ export type RoleSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = r
     updatedAt?: boolean;
     userRoles?: boolean | Prisma.Role$userRolesArgs<ExtArgs>;
     rolePermissions?: boolean | Prisma.Role$rolePermissionsArgs<ExtArgs>;
+    leaveWorkflowSteps?: boolean | Prisma.Role$leaveWorkflowStepsArgs<ExtArgs>;
     _count?: boolean | Prisma.RoleCountOutputTypeDefaultArgs<ExtArgs>;
 }, ExtArgs["result"]["role"]>;
 export type RoleSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
@@ -434,6 +520,7 @@ export type RoleOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = run
 export type RoleInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
     userRoles?: boolean | Prisma.Role$userRolesArgs<ExtArgs>;
     rolePermissions?: boolean | Prisma.Role$rolePermissionsArgs<ExtArgs>;
+    leaveWorkflowSteps?: boolean | Prisma.Role$leaveWorkflowStepsArgs<ExtArgs>;
     _count?: boolean | Prisma.RoleCountOutputTypeDefaultArgs<ExtArgs>;
 };
 export type RoleIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {};
@@ -443,6 +530,7 @@ export type $RolePayload<ExtArgs extends runtime.Types.Extensions.InternalArgs =
     objects: {
         userRoles: Prisma.$UserRolePayload<ExtArgs>[];
         rolePermissions: Prisma.$RolePermissionPayload<ExtArgs>[];
+        leaveWorkflowSteps: Prisma.$LeaveWorkflowStepPayload<ExtArgs>[];
     };
     scalars: runtime.Types.Extensions.GetPayloadResult<{
         id: string;
@@ -505,6 +593,7 @@ export interface Prisma__RoleClient<T, Null = never, ExtArgs extends runtime.Typ
     readonly [Symbol.toStringTag]: "PrismaPromise";
     userRoles<T extends Prisma.Role$userRolesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Role$userRolesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$UserRolePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>;
     rolePermissions<T extends Prisma.Role$rolePermissionsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Role$rolePermissionsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$RolePermissionPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>;
+    leaveWorkflowSteps<T extends Prisma.Role$leaveWorkflowStepsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Role$leaveWorkflowStepsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$LeaveWorkflowStepPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>;
     then<TResult1 = T, TResult2 = never>(onfulfilled?: ((value: T) => TResult1 | PromiseLike<TResult1>) | undefined | null, onrejected?: ((reason: any) => TResult2 | PromiseLike<TResult2>) | undefined | null): runtime.Types.Utils.JsPromise<TResult1 | TResult2>;
     catch<TResult = never>(onrejected?: ((reason: any) => TResult | PromiseLike<TResult>) | undefined | null): runtime.Types.Utils.JsPromise<T | TResult>;
     finally(onfinally?: (() => void) | undefined | null): runtime.Types.Utils.JsPromise<T>;
@@ -636,6 +725,17 @@ export type Role$rolePermissionsArgs<ExtArgs extends runtime.Types.Extensions.In
     take?: number;
     skip?: number;
     distinct?: Prisma.RolePermissionScalarFieldEnum | Prisma.RolePermissionScalarFieldEnum[];
+};
+export type Role$leaveWorkflowStepsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+    select?: Prisma.LeaveWorkflowStepSelect<ExtArgs> | null;
+    omit?: Prisma.LeaveWorkflowStepOmit<ExtArgs> | null;
+    include?: Prisma.LeaveWorkflowStepInclude<ExtArgs> | null;
+    where?: Prisma.LeaveWorkflowStepWhereInput;
+    orderBy?: Prisma.LeaveWorkflowStepOrderByWithRelationInput | Prisma.LeaveWorkflowStepOrderByWithRelationInput[];
+    cursor?: Prisma.LeaveWorkflowStepWhereUniqueInput;
+    take?: number;
+    skip?: number;
+    distinct?: Prisma.LeaveWorkflowStepScalarFieldEnum | Prisma.LeaveWorkflowStepScalarFieldEnum[];
 };
 export type RoleDefaultArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
     select?: Prisma.RoleSelect<ExtArgs> | null;

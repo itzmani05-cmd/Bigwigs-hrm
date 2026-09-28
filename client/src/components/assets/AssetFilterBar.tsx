@@ -1,0 +1,67 @@
+import { RefreshCw, Search } from 'lucide-react'
+import { CATEGORIES, selectClass } from './constants'
+
+interface AssetFilterBarProps {
+  search: string
+  category: string
+  department: string
+  departments: string[]
+  hasFilters: boolean
+  onSearchChange: (value: string) => void
+  onCategoryChange: (value: string) => void
+  onDepartmentChange: (value: string) => void
+  onReset: () => void
+}
+
+const AssetFilterBar = ({
+  search,
+  category,
+  department,
+  departments,
+  hasFilters,
+  onSearchChange,
+  onCategoryChange,
+  onDepartmentChange,
+  onReset,
+}: AssetFilterBarProps) => (
+  <div className="flex flex-col gap-3 rounded-xl border border-border-base bg-surface-container-lowest p-3.5 lg:flex-row lg:flex-wrap lg:items-center lg:justify-between">
+    <div className="flex flex-1 flex-col gap-3 lg:flex-row lg:flex-wrap lg:items-center">
+      <div className="relative w-full lg:w-64">
+        <Search size={16} className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-on-surface-variant" />
+        <input
+          value={search}
+          onChange={(e) => onSearchChange(e.target.value)}
+          placeholder="Search by asset name, ID, employee..."
+          className="w-full rounded-lg border border-border-base bg-surface py-2 pl-9 pr-3 text-sm focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20"
+        />
+      </div>
+      <select value={category} onChange={(e) => onCategoryChange(e.target.value)} className={selectClass}>
+        <option value="">All Categories</option>
+        {CATEGORIES.map((c) => (
+          <option key={c} value={c}>
+            {c}
+          </option>
+        ))}
+      </select>
+      <select value={department} onChange={(e) => onDepartmentChange(e.target.value)} className={selectClass}>
+        <option value="">All Departments</option>
+        {departments.map((d) => (
+          <option key={d} value={d}>
+            {d}
+          </option>
+        ))}
+      </select>
+    </div>
+    <button
+      type="button"
+      onClick={onReset}
+      disabled={!hasFilters}
+      className="flex shrink-0 items-center gap-1.5 self-end rounded-lg border border-border-base px-3 py-2 text-sm font-semibold text-on-surface-variant transition hover:bg-surface-container-low disabled:cursor-not-allowed disabled:opacity-50 lg:self-auto"
+    >
+      <RefreshCw size={14} />
+      Reset
+    </button>
+  </div>
+)
+
+export default AssetFilterBar

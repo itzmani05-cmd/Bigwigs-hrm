@@ -1,4 +1,5 @@
 import type * as runtime from "@prisma/client/runtime/client";
+import type * as $Enums from "../enums.js";
 import type * as Prisma from "../internal/prismaNamespace.js";
 export type HolidayModel = runtime.Types.Result.DefaultSelection<Prisma.$HolidayPayload>;
 export type AggregateHoliday = {
@@ -11,7 +12,7 @@ export type HolidayMinAggregateOutputType = {
     name: string | null;
     description: string | null;
     holidayDate: Date | null;
-    holidayType: string | null;
+    holidayType: $Enums.HolidayType | null;
     isOptional: boolean | null;
     isActive: boolean | null;
     createdBy: string | null;
@@ -23,7 +24,7 @@ export type HolidayMaxAggregateOutputType = {
     name: string | null;
     description: string | null;
     holidayDate: Date | null;
-    holidayType: string | null;
+    holidayType: $Enums.HolidayType | null;
     isOptional: boolean | null;
     isActive: boolean | null;
     createdBy: string | null;
@@ -109,7 +110,7 @@ export type HolidayGroupByOutputType = {
     name: string;
     description: string | null;
     holidayDate: Date;
-    holidayType: string;
+    holidayType: $Enums.HolidayType;
     isOptional: boolean;
     isActive: boolean;
     createdBy: string;
@@ -130,7 +131,7 @@ export type HolidayWhereInput = {
     name?: Prisma.StringFilter<"Holiday"> | string;
     description?: Prisma.StringNullableFilter<"Holiday"> | string | null;
     holidayDate?: Prisma.DateTimeFilter<"Holiday"> | Date | string;
-    holidayType?: Prisma.StringFilter<"Holiday"> | string;
+    holidayType?: Prisma.EnumHolidayTypeFilter<"Holiday"> | $Enums.HolidayType;
     isOptional?: Prisma.BoolFilter<"Holiday"> | boolean;
     isActive?: Prisma.BoolFilter<"Holiday"> | boolean;
     createdBy?: Prisma.UuidFilter<"Holiday"> | string;
@@ -159,7 +160,7 @@ export type HolidayWhereUniqueInput = Prisma.AtLeast<{
     name?: Prisma.StringFilter<"Holiday"> | string;
     description?: Prisma.StringNullableFilter<"Holiday"> | string | null;
     holidayDate?: Prisma.DateTimeFilter<"Holiday"> | Date | string;
-    holidayType?: Prisma.StringFilter<"Holiday"> | string;
+    holidayType?: Prisma.EnumHolidayTypeFilter<"Holiday"> | $Enums.HolidayType;
     isOptional?: Prisma.BoolFilter<"Holiday"> | boolean;
     isActive?: Prisma.BoolFilter<"Holiday"> | boolean;
     createdBy?: Prisma.UuidFilter<"Holiday"> | string;
@@ -190,7 +191,7 @@ export type HolidayScalarWhereWithAggregatesInput = {
     name?: Prisma.StringWithAggregatesFilter<"Holiday"> | string;
     description?: Prisma.StringNullableWithAggregatesFilter<"Holiday"> | string | null;
     holidayDate?: Prisma.DateTimeWithAggregatesFilter<"Holiday"> | Date | string;
-    holidayType?: Prisma.StringWithAggregatesFilter<"Holiday"> | string;
+    holidayType?: Prisma.EnumHolidayTypeWithAggregatesFilter<"Holiday"> | $Enums.HolidayType;
     isOptional?: Prisma.BoolWithAggregatesFilter<"Holiday"> | boolean;
     isActive?: Prisma.BoolWithAggregatesFilter<"Holiday"> | boolean;
     createdBy?: Prisma.UuidWithAggregatesFilter<"Holiday"> | string;
@@ -202,7 +203,7 @@ export type HolidayCreateInput = {
     name: string;
     description?: string | null;
     holidayDate: Date | string;
-    holidayType: string;
+    holidayType: $Enums.HolidayType;
     isOptional?: boolean;
     isActive?: boolean;
     createdAt?: Date | string;
@@ -214,7 +215,7 @@ export type HolidayUncheckedCreateInput = {
     name: string;
     description?: string | null;
     holidayDate: Date | string;
-    holidayType: string;
+    holidayType: $Enums.HolidayType;
     isOptional?: boolean;
     isActive?: boolean;
     createdBy: string;
@@ -226,7 +227,7 @@ export type HolidayUpdateInput = {
     name?: Prisma.StringFieldUpdateOperationsInput | string;
     description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null;
     holidayDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string;
-    holidayType?: Prisma.StringFieldUpdateOperationsInput | string;
+    holidayType?: Prisma.EnumHolidayTypeFieldUpdateOperationsInput | $Enums.HolidayType;
     isOptional?: Prisma.BoolFieldUpdateOperationsInput | boolean;
     isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean;
     createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string;
@@ -238,7 +239,7 @@ export type HolidayUncheckedUpdateInput = {
     name?: Prisma.StringFieldUpdateOperationsInput | string;
     description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null;
     holidayDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string;
-    holidayType?: Prisma.StringFieldUpdateOperationsInput | string;
+    holidayType?: Prisma.EnumHolidayTypeFieldUpdateOperationsInput | $Enums.HolidayType;
     isOptional?: Prisma.BoolFieldUpdateOperationsInput | boolean;
     isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean;
     createdBy?: Prisma.StringFieldUpdateOperationsInput | string;
@@ -250,7 +251,7 @@ export type HolidayCreateManyInput = {
     name: string;
     description?: string | null;
     holidayDate: Date | string;
-    holidayType: string;
+    holidayType: $Enums.HolidayType;
     isOptional?: boolean;
     isActive?: boolean;
     createdBy: string;
@@ -262,7 +263,7 @@ export type HolidayUpdateManyMutationInput = {
     name?: Prisma.StringFieldUpdateOperationsInput | string;
     description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null;
     holidayDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string;
-    holidayType?: Prisma.StringFieldUpdateOperationsInput | string;
+    holidayType?: Prisma.EnumHolidayTypeFieldUpdateOperationsInput | $Enums.HolidayType;
     isOptional?: Prisma.BoolFieldUpdateOperationsInput | boolean;
     isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean;
     createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string;
@@ -273,7 +274,7 @@ export type HolidayUncheckedUpdateManyInput = {
     name?: Prisma.StringFieldUpdateOperationsInput | string;
     description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null;
     holidayDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string;
-    holidayType?: Prisma.StringFieldUpdateOperationsInput | string;
+    holidayType?: Prisma.EnumHolidayTypeFieldUpdateOperationsInput | $Enums.HolidayType;
     isOptional?: Prisma.BoolFieldUpdateOperationsInput | boolean;
     isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean;
     createdBy?: Prisma.StringFieldUpdateOperationsInput | string;
@@ -362,12 +363,15 @@ export type HolidayUncheckedUpdateManyWithoutCreatedByUserNestedInput = {
     updateMany?: Prisma.HolidayUpdateManyWithWhereWithoutCreatedByUserInput | Prisma.HolidayUpdateManyWithWhereWithoutCreatedByUserInput[];
     deleteMany?: Prisma.HolidayScalarWhereInput | Prisma.HolidayScalarWhereInput[];
 };
+export type EnumHolidayTypeFieldUpdateOperationsInput = {
+    set?: $Enums.HolidayType;
+};
 export type HolidayCreateWithoutCreatedByUserInput = {
     id?: string;
     name: string;
     description?: string | null;
     holidayDate: Date | string;
-    holidayType: string;
+    holidayType: $Enums.HolidayType;
     isOptional?: boolean;
     isActive?: boolean;
     createdAt?: Date | string;
@@ -378,7 +382,7 @@ export type HolidayUncheckedCreateWithoutCreatedByUserInput = {
     name: string;
     description?: string | null;
     holidayDate: Date | string;
-    holidayType: string;
+    holidayType: $Enums.HolidayType;
     isOptional?: boolean;
     isActive?: boolean;
     createdAt?: Date | string;
@@ -413,7 +417,7 @@ export type HolidayScalarWhereInput = {
     name?: Prisma.StringFilter<"Holiday"> | string;
     description?: Prisma.StringNullableFilter<"Holiday"> | string | null;
     holidayDate?: Prisma.DateTimeFilter<"Holiday"> | Date | string;
-    holidayType?: Prisma.StringFilter<"Holiday"> | string;
+    holidayType?: Prisma.EnumHolidayTypeFilter<"Holiday"> | $Enums.HolidayType;
     isOptional?: Prisma.BoolFilter<"Holiday"> | boolean;
     isActive?: Prisma.BoolFilter<"Holiday"> | boolean;
     createdBy?: Prisma.UuidFilter<"Holiday"> | string;
@@ -425,7 +429,7 @@ export type HolidayCreateManyCreatedByUserInput = {
     name: string;
     description?: string | null;
     holidayDate: Date | string;
-    holidayType: string;
+    holidayType: $Enums.HolidayType;
     isOptional?: boolean;
     isActive?: boolean;
     createdAt?: Date | string;
@@ -436,7 +440,7 @@ export type HolidayUpdateWithoutCreatedByUserInput = {
     name?: Prisma.StringFieldUpdateOperationsInput | string;
     description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null;
     holidayDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string;
-    holidayType?: Prisma.StringFieldUpdateOperationsInput | string;
+    holidayType?: Prisma.EnumHolidayTypeFieldUpdateOperationsInput | $Enums.HolidayType;
     isOptional?: Prisma.BoolFieldUpdateOperationsInput | boolean;
     isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean;
     createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string;
@@ -447,7 +451,7 @@ export type HolidayUncheckedUpdateWithoutCreatedByUserInput = {
     name?: Prisma.StringFieldUpdateOperationsInput | string;
     description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null;
     holidayDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string;
-    holidayType?: Prisma.StringFieldUpdateOperationsInput | string;
+    holidayType?: Prisma.EnumHolidayTypeFieldUpdateOperationsInput | $Enums.HolidayType;
     isOptional?: Prisma.BoolFieldUpdateOperationsInput | boolean;
     isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean;
     createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string;
@@ -458,7 +462,7 @@ export type HolidayUncheckedUpdateManyWithoutCreatedByUserInput = {
     name?: Prisma.StringFieldUpdateOperationsInput | string;
     description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null;
     holidayDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string;
-    holidayType?: Prisma.StringFieldUpdateOperationsInput | string;
+    holidayType?: Prisma.EnumHolidayTypeFieldUpdateOperationsInput | $Enums.HolidayType;
     isOptional?: Prisma.BoolFieldUpdateOperationsInput | boolean;
     isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean;
     createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string;
@@ -535,7 +539,7 @@ export type $HolidayPayload<ExtArgs extends runtime.Types.Extensions.InternalArg
         name: string;
         description: string | null;
         holidayDate: Date;
-        holidayType: string;
+        holidayType: $Enums.HolidayType;
         isOptional: boolean;
         isActive: boolean;
         createdBy: string;
@@ -603,7 +607,7 @@ export interface HolidayFieldRefs {
     readonly name: Prisma.FieldRef<"Holiday", 'String'>;
     readonly description: Prisma.FieldRef<"Holiday", 'String'>;
     readonly holidayDate: Prisma.FieldRef<"Holiday", 'DateTime'>;
-    readonly holidayType: Prisma.FieldRef<"Holiday", 'String'>;
+    readonly holidayType: Prisma.FieldRef<"Holiday", 'HolidayType'>;
     readonly isOptional: Prisma.FieldRef<"Holiday", 'Boolean'>;
     readonly isActive: Prisma.FieldRef<"Holiday", 'Boolean'>;
     readonly createdBy: Prisma.FieldRef<"Holiday", 'String'>;

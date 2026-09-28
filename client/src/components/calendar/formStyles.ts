@@ -1,0 +1,2 @@
+export const inputClass =
+  'w-full px-3 py-2 bg-bg-subtle font-body text-body text-on-surface rounded-lg focus:outline-none focus:bg-surface-container transition-colors'

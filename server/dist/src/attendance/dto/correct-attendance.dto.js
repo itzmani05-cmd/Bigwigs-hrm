@@ -9,14 +9,9 @@ var __metadata = (this && this.__metadata) || function (k, v) {
     if (typeof Reflect === "object" && typeof Reflect.metadata === "function") return Reflect.metadata(k, v);
 };
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.CorrectAttendanceDto = exports.ATTENDANCE_STATUSES = void 0;
+exports.CorrectAttendanceDto = void 0;
 const class_validator_1 = require("class-validator");
-exports.ATTENDANCE_STATUSES = [
-    'PRESENT',
-    'LATE',
-    'EARLY_CHECKOUT',
-    'ABSENT',
-];
+const client_1 = require("../../../generated/prisma/client");
 class CorrectAttendanceDto {
     checkInAt;
     checkOutAt;
@@ -36,7 +31,7 @@ __decorate([
 ], CorrectAttendanceDto.prototype, "checkOutAt", void 0);
 __decorate([
     (0, class_validator_1.IsOptional)(),
-    (0, class_validator_1.IsIn)(exports.ATTENDANCE_STATUSES),
+    (0, class_validator_1.IsEnum)(client_1.AttendanceStatus),
     __metadata("design:type", String)
 ], CorrectAttendanceDto.prototype, "status", void 0);
 __decorate([

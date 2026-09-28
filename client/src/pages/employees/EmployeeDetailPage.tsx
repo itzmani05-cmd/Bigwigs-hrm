@@ -4,12 +4,16 @@ import { Link, useParams } from 'react-router-dom'
 import { toast } from 'sonner'
 import DocumentsSection from '../../components/employee/DocumentsSection'
 import EmergencyContactsSection from '../../components/employee/EmergencyContactsSection'
+import LeaveBalancesSection from '../../components/employee/LeaveBalancesSection'
 import PersonalInfoSection from '../../components/employee/PersonalInfoSection'
 import RequirePermission from '../../components/layout/RequirePermission'
+import EmployeeOverview from '../../components/employee/EmployeeOverview'
 import { ErrorState, Spinner } from '../../components/ui/States'
+import Tabs from '../../components/ui/Tabs'
 import { useAuth } from '../../context/AuthContext'
 import { api, getApiErrorMessage, toastApiError } from '../../lib/api'
 import type { Employee, PaginatedResult, PersonalInfo } from '../../types/api'
+import { formatDate } from '../../lib/format'
 
 const employeeName = (employee: { displayName: string | null; firstName: string; lastName: string | null }) =>
   employee.displayName || [employee.firstName, employee.lastName].filter(Boolean).join(' ')
@@ -24,7 +28,7 @@ const InfoRow = ({ icon, label, value }: { icon: string; label: string; value: s
   </div>
 )
 
-const TABS = ['Overview', 'Personal Info', 'Emergency Contacts', 'Documents'] as const
+const TABS = ['Overview', 'Personal Info', 'Emergency Contacts', 'Leave', 'Documents'] as const
 type Tab = (typeof TABS)[number]
 
 const EmployeeDetailContent = ({ employeeId }: { employeeId: string }) => {
@@ -91,7 +95,7 @@ const EmployeeDetailContent = ({ employeeId }: { employeeId: string }) => {
         {/* Left column */}
         <div className="flex w-full flex-col gap-6 xl:w-1/3">
           {/* Profile header */}
-          <div className="flex flex-col items-center rounded-lg border border-border-base bg-surface p-6 text-center">
+          <div className="flex flex-col items-center rounded-xl border border-border-base bg-surface-container-lowest p-5 shadow-sm text-center">
             <div className="relative mb-4">
               <div className="flex h-32 w-32 items-center justify-center overflow-hidden rounded-full border-4 border-surface bg-primary-container text-3xl font-bold text-on-primary shadow-sm">
                 {initials}
@@ -103,7 +107,7 @@ const EmployeeDetailContent = ({ employeeId }: { employeeId: string }) => {
                 title={isActive ? 'Active' : 'Inactive'}
               />
             </div>
-            <h2 className="text-page-title mb-1 text-on-surface">{employeeName(employee)}</h2>
+            <h1 className="text-page-title mb-1 text-on-surface">{employeeName(employee)}</h1>
             <p className="mb-3 font-medium text-primary">{employee.designation?.name ?? 'No designation'}</p>
             <div className="mb-6 flex items-center gap-2">
               <span className="text-caption rounded border border-border-base bg-surface-container-high px-2 py-0.5 text-on-surface-variant">
@@ -111,7 +115,7 @@ const EmployeeDetailContent = ({ employeeId }: { employeeId: string }) => {
               </span>
               <span
                 className={`text-caption rounded border px-2 py-0.5 ${
-                  isActive ? 'border-success/20 bg-success/10 text-success' : 'border-outline/20 bg-outline/10 text-outline'
+                  isActive ? 'border-success/20 bg-success/10 text-success-text' : 'border-outline/20 bg-outline/10 text-outline'
                 }`}
               >
                 {isActive ? 'Active' : 'Inactive'}
@@ -120,9 +124,21 @@ const EmployeeDetailContent = ({ employeeId }: { employeeId: string }) => {
             {hasPermission(isActive ? 'employees:deactivate' : 'employees:activate') && (
               <button
                 type="button"
-                onClick={() => statusMutation.mutate(!isActive)}
+                onClick={() => {
+                  // Deactivating blocks the person's login, so confirm first.
+                  if (
+                    isActive &&
+                    !window.confirm(`Deactivate ${employeeName(employee)}? They will no longer be able to log in.`)
+                  )
+                    return
+                  statusMutation.mutate(!isActive)
+                }}
                 disabled={statusMutation.isPending}
-                className="text-body-semibold flex w-full items-center justify-center gap-2 rounded border border-border-base bg-surface-container-high py-2 text-on-surface transition-colors hover:bg-surface-variant disabled:opacity-60"
+                className={`text-body-semibold flex w-full items-center justify-center gap-2 rounded-lg border py-2 transition-colors disabled:opacity-60 ${
+                  isActive
+                    ? 'border-danger/40 text-danger-text hover:bg-danger/10'
+                    : 'border-success/40 text-success-text hover:bg-success/10'
+                }`}
               >
                 <span className="material-symbols-outlined text-sm">power_settings_new</span>
                 {isActive ? 'Deactivate' : 'Activate'}
@@ -131,7 +147,7 @@ const EmployeeDetailContent = ({ employeeId }: { employeeId: string }) => {
           </div>
 
           {/* Core information */}
-          <div className="rounded-lg border border-border-base bg-surface p-6">
+          <div className="rounded-xl border border-border-base bg-surface-container-lowest p-5 shadow-sm">
             <h3 className="mb-4 text-section-heading text-on-surface">Core Information</h3>
             <div className="space-y-4">
               <InfoRow icon="mail" label="EMAIL" value={employee.user.email} />
@@ -140,11 +156,7 @@ const EmployeeDetailContent = ({ employeeId }: { employeeId: string }) => {
               <InfoRow
                 icon="calendar_today"
                 label="JOINING DATE"
-                value={new Date(employee.joiningDate).toLocaleDateString(undefined, {
-                  month: 'short',
-                  day: 'numeric',
-                  year: 'numeric',
-                })}
+                value={formatDate(employee.joiningDate)}
               />
               {employee.workLocation && <InfoRow icon="location_on" label="WORK LOCATION" value={employee.workLocation} />}
             </div>
@@ -152,7 +164,7 @@ const EmployeeDetailContent = ({ employeeId }: { employeeId: string }) => {
 
           {/* Hierarchy */}
           {(employee.reportingManager || directReports.length > 0) && (
-            <div className="rounded-lg border border-border-base bg-surface p-6">
+            <div className="rounded-xl border border-border-base bg-surface-container-lowest p-5 shadow-sm">
               <h3 className="mb-4 text-section-heading text-on-surface">Hierarchy</h3>
               {employee.reportingManager && (
                 <div className="mb-4">
@@ -206,47 +218,19 @@ const EmployeeDetailContent = ({ employeeId }: { employeeId: string }) => {
 
         {/* Right column: tabs */}
         <div className="flex w-full flex-col xl:w-2/3">
-          <div className="mb-6 overflow-x-auto border-b border-border-base">
-            <nav className="flex min-w-max gap-6 px-2">
-              {TABS.map((item) => (
-                <button
-                  key={item}
-                  type="button"
-                  onClick={() => setTab(item)}
-                  className={`text-body py-3 transition-colors ${
-                    tab === item
-                      ? 'text-body-semibold border-b-2 border-primary text-primary'
-                      : 'text-on-surface-variant hover:text-on-surface'
-                  }`}
-                >
-                  {item}
-                </button>
-              ))}
-            </nav>
-          </div>
+          <Tabs
+            tabs={TABS.map((item) => ({ id: item, label: item }))}
+            value={tab}
+            onChange={setTab}
+            className="mb-6"
+          />
 
-          {tab === 'Overview' && (
-            <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-              <div className="flex flex-col justify-between rounded-lg border border-border-base bg-surface p-5">
-                <div className="mb-2 flex items-center justify-between">
-                  <span className="text-label-caps text-outline">EMPLOYMENT TYPE</span>
-                  <span className="material-symbols-outlined text-sm text-info">work</span>
-                </div>
-                <span className="text-page-title text-on-surface">{employee.employmentType ?? '—'}</span>
-              </div>
-              <div className="flex flex-col justify-between rounded-lg border border-border-base bg-surface p-5">
-                <div className="mb-2 flex items-center justify-between">
-                  <span className="text-label-caps text-outline">SHIFT</span>
-                  <span className="material-symbols-outlined text-sm text-warning">schedule</span>
-                </div>
-                <span className="text-page-title text-on-surface">{employee.shift?.name ?? '—'}</span>
-              </div>
-            </div>
-          )}
+          {tab === 'Overview' && <EmployeeOverview employee={employee} />}
           {tab === 'Personal Info' && (
             <PersonalInfoSection employeeId={employeeId} canEdit={hasPermission('employee-personal-info:update')} />
           )}
           {tab === 'Emergency Contacts' && <EmergencyContactsSection employeeId={employeeId} />}
+          {tab === 'Leave' && <LeaveBalancesSection employeeId={employeeId} />}
           {tab === 'Documents' && <DocumentsSection employeeId={employeeId} />}
         </div>
       </div>

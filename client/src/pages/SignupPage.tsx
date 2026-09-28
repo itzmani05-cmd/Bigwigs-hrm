@@ -11,7 +11,7 @@ import { toastApiError } from '../lib/api'
 const signupSchema = z.object({
   fullName: z.string().min(1, 'Full name is required'),
   email: z.string().min(1, 'Work email is required').email('Enter a valid email address'),
-  password: z.string().min(8, 'Must be at least 8 characters long.'),
+  password: z.string().min(8, 'Must be at least 8 characters.'),
   agree: z.boolean().refine((value) => value === true, {
     message: 'You must agree to the Terms of Service and Privacy Policy',
   }),
@@ -114,13 +114,13 @@ const SignupPage = () => {
             .
           </label>
         </div>
-        {errors.agree && <p className="-mt-3 text-xs text-danger">{errors.agree.message}</p>}
+        {errors.agree && <p className="-mt-3 text-xs text-danger-text">{errors.agree.message}</p>}
 
         <div className="pt-2">
           <button
             type="submit"
             disabled={isSubmitting}
-            className="flex w-full items-center justify-center rounded-lg border border-transparent bg-primary px-4 py-2.5 text-sm font-semibold text-on-primary shadow-sm transition-colors duration-200 hover:bg-surface-tint focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2 disabled:opacity-60"
+            className="flex w-full items-center justify-center rounded-lg border border-transparent bg-primary px-4 py-2 text-sm font-semibold text-on-primary shadow-sm transition-colors duration-200 hover:bg-surface-tint focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2 disabled:opacity-60"
           >
             Sign Up
           </button>

@@ -1,4 +1,5 @@
 import type * as runtime from "@prisma/client/runtime/client";
+import type * as $Enums from "../enums.js";
 import type * as Prisma from "../internal/prismaNamespace.js";
 export type TaskModel = runtime.Types.Result.DefaultSelection<Prisma.$TaskPayload>;
 export type AggregateTask = {
@@ -16,12 +17,10 @@ export type TaskSumAggregateOutputType = {
 };
 export type TaskMinAggregateOutputType = {
     id: string | null;
-    projectId: string | null;
-    boardId: string | null;
     groupId: string | null;
     title: string | null;
     description: string | null;
-    priority: string | null;
+    priority: $Enums.Priority | null;
     startDate: Date | null;
     dueDate: Date | null;
     position: number | null;
@@ -33,12 +32,10 @@ export type TaskMinAggregateOutputType = {
 };
 export type TaskMaxAggregateOutputType = {
     id: string | null;
-    projectId: string | null;
-    boardId: string | null;
     groupId: string | null;
     title: string | null;
     description: string | null;
-    priority: string | null;
+    priority: $Enums.Priority | null;
     startDate: Date | null;
     dueDate: Date | null;
     position: number | null;
@@ -50,8 +47,6 @@ export type TaskMaxAggregateOutputType = {
 };
 export type TaskCountAggregateOutputType = {
     id: number;
-    projectId: number;
-    boardId: number;
     groupId: number;
     title: number;
     description: number;
@@ -74,8 +69,6 @@ export type TaskSumAggregateInputType = {
 };
 export type TaskMinAggregateInputType = {
     id?: true;
-    projectId?: true;
-    boardId?: true;
     groupId?: true;
     title?: true;
     description?: true;
@@ -91,8 +84,6 @@ export type TaskMinAggregateInputType = {
 };
 export type TaskMaxAggregateInputType = {
     id?: true;
-    projectId?: true;
-    boardId?: true;
     groupId?: true;
     title?: true;
     description?: true;
@@ -108,8 +99,6 @@ export type TaskMaxAggregateInputType = {
 };
 export type TaskCountAggregateInputType = {
     id?: true;
-    projectId?: true;
-    boardId?: true;
     groupId?: true;
     title?: true;
     description?: true;
@@ -154,12 +143,10 @@ export type TaskGroupByArgs<ExtArgs extends runtime.Types.Extensions.InternalArg
 };
 export type TaskGroupByOutputType = {
     id: string;
-    projectId: string;
-    boardId: string;
     groupId: string;
     title: string;
     description: string | null;
-    priority: string;
+    priority: $Enums.Priority;
     startDate: Date | null;
     dueDate: Date | null;
     position: number;
@@ -182,12 +169,10 @@ export type TaskWhereInput = {
     OR?: Prisma.TaskWhereInput[];
     NOT?: Prisma.TaskWhereInput | Prisma.TaskWhereInput[];
     id?: Prisma.UuidFilter<"Task"> | string;
-    projectId?: Prisma.UuidFilter<"Task"> | string;
-    boardId?: Prisma.UuidFilter<"Task"> | string;
     groupId?: Prisma.UuidFilter<"Task"> | string;
     title?: Prisma.StringFilter<"Task"> | string;
     description?: Prisma.StringNullableFilter<"Task"> | string | null;
-    priority?: Prisma.StringFilter<"Task"> | string;
+    priority?: Prisma.EnumPriorityFilter<"Task"> | $Enums.Priority;
     startDate?: Prisma.DateTimeNullableFilter<"Task"> | Date | string | null;
     dueDate?: Prisma.DateTimeNullableFilter<"Task"> | Date | string | null;
     position?: Prisma.IntFilter<"Task"> | number;
@@ -196,8 +181,6 @@ export type TaskWhereInput = {
     createdBy?: Prisma.UuidFilter<"Task"> | string;
     createdAt?: Prisma.DateTimeFilter<"Task"> | Date | string;
     updatedAt?: Prisma.DateTimeFilter<"Task"> | Date | string;
-    project?: Prisma.XOR<Prisma.ProjectScalarRelationFilter, Prisma.ProjectWhereInput>;
-    board?: Prisma.XOR<Prisma.BoardScalarRelationFilter, Prisma.BoardWhereInput>;
     group?: Prisma.XOR<Prisma.BoardGroupScalarRelationFilter, Prisma.BoardGroupWhereInput>;
     assignees?: Prisma.TaskAssigneeListRelationFilter;
     comments?: Prisma.TaskCommentListRelationFilter;
@@ -205,8 +188,6 @@ export type TaskWhereInput = {
 };
 export type TaskOrderByWithRelationInput = {
     id?: Prisma.SortOrder;
-    projectId?: Prisma.SortOrder;
-    boardId?: Prisma.SortOrder;
     groupId?: Prisma.SortOrder;
     title?: Prisma.SortOrder;
     description?: Prisma.SortOrderInput | Prisma.SortOrder;
@@ -219,8 +200,6 @@ export type TaskOrderByWithRelationInput = {
     createdBy?: Prisma.SortOrder;
     createdAt?: Prisma.SortOrder;
     updatedAt?: Prisma.SortOrder;
-    project?: Prisma.ProjectOrderByWithRelationInput;
-    board?: Prisma.BoardOrderByWithRelationInput;
     group?: Prisma.BoardGroupOrderByWithRelationInput;
     assignees?: Prisma.TaskAssigneeOrderByRelationAggregateInput;
     comments?: Prisma.TaskCommentOrderByRelationAggregateInput;
@@ -231,12 +210,10 @@ export type TaskWhereUniqueInput = Prisma.AtLeast<{
     AND?: Prisma.TaskWhereInput | Prisma.TaskWhereInput[];
     OR?: Prisma.TaskWhereInput[];
     NOT?: Prisma.TaskWhereInput | Prisma.TaskWhereInput[];
-    projectId?: Prisma.UuidFilter<"Task"> | string;
-    boardId?: Prisma.UuidFilter<"Task"> | string;
     groupId?: Prisma.UuidFilter<"Task"> | string;
     title?: Prisma.StringFilter<"Task"> | string;
     description?: Prisma.StringNullableFilter<"Task"> | string | null;
-    priority?: Prisma.StringFilter<"Task"> | string;
+    priority?: Prisma.EnumPriorityFilter<"Task"> | $Enums.Priority;
     startDate?: Prisma.DateTimeNullableFilter<"Task"> | Date | string | null;
     dueDate?: Prisma.DateTimeNullableFilter<"Task"> | Date | string | null;
     position?: Prisma.IntFilter<"Task"> | number;
@@ -245,8 +222,6 @@ export type TaskWhereUniqueInput = Prisma.AtLeast<{
     createdBy?: Prisma.UuidFilter<"Task"> | string;
     createdAt?: Prisma.DateTimeFilter<"Task"> | Date | string;
     updatedAt?: Prisma.DateTimeFilter<"Task"> | Date | string;
-    project?: Prisma.XOR<Prisma.ProjectScalarRelationFilter, Prisma.ProjectWhereInput>;
-    board?: Prisma.XOR<Prisma.BoardScalarRelationFilter, Prisma.BoardWhereInput>;
     group?: Prisma.XOR<Prisma.BoardGroupScalarRelationFilter, Prisma.BoardGroupWhereInput>;
     assignees?: Prisma.TaskAssigneeListRelationFilter;
     comments?: Prisma.TaskCommentListRelationFilter;
@@ -254,8 +229,6 @@ export type TaskWhereUniqueInput = Prisma.AtLeast<{
 }, "id">;
 export type TaskOrderByWithAggregationInput = {
     id?: Prisma.SortOrder;
-    projectId?: Prisma.SortOrder;
-    boardId?: Prisma.SortOrder;
     groupId?: Prisma.SortOrder;
     title?: Prisma.SortOrder;
     description?: Prisma.SortOrderInput | Prisma.SortOrder;
@@ -279,12 +252,10 @@ export type TaskScalarWhereWithAggregatesInput = {
     OR?: Prisma.TaskScalarWhereWithAggregatesInput[];
     NOT?: Prisma.TaskScalarWhereWithAggregatesInput | Prisma.TaskScalarWhereWithAggregatesInput[];
     id?: Prisma.UuidWithAggregatesFilter<"Task"> | string;
-    projectId?: Prisma.UuidWithAggregatesFilter<"Task"> | string;
-    boardId?: Prisma.UuidWithAggregatesFilter<"Task"> | string;
     groupId?: Prisma.UuidWithAggregatesFilter<"Task"> | string;
     title?: Prisma.StringWithAggregatesFilter<"Task"> | string;
     description?: Prisma.StringNullableWithAggregatesFilter<"Task"> | string | null;
-    priority?: Prisma.StringWithAggregatesFilter<"Task"> | string;
+    priority?: Prisma.EnumPriorityWithAggregatesFilter<"Task"> | $Enums.Priority;
     startDate?: Prisma.DateTimeNullableWithAggregatesFilter<"Task"> | Date | string | null;
     dueDate?: Prisma.DateTimeNullableWithAggregatesFilter<"Task"> | Date | string | null;
     position?: Prisma.IntWithAggregatesFilter<"Task"> | number;
@@ -298,7 +269,7 @@ export type TaskCreateInput = {
     id?: string;
     title: string;
     description?: string | null;
-    priority?: string;
+    priority?: $Enums.Priority;
     startDate?: Date | string | null;
     dueDate?: Date | string | null;
     position?: number;
@@ -307,8 +278,6 @@ export type TaskCreateInput = {
     createdBy: string;
     createdAt?: Date | string;
     updatedAt?: Date | string;
-    project: Prisma.ProjectCreateNestedOneWithoutTasksInput;
-    board: Prisma.BoardCreateNestedOneWithoutTasksInput;
     group: Prisma.BoardGroupCreateNestedOneWithoutTasksInput;
     assignees?: Prisma.TaskAssigneeCreateNestedManyWithoutTaskInput;
     comments?: Prisma.TaskCommentCreateNestedManyWithoutTaskInput;
@@ -316,12 +285,10 @@ export type TaskCreateInput = {
 };
 export type TaskUncheckedCreateInput = {
     id?: string;
-    projectId: string;
-    boardId: string;
     groupId: string;
     title: string;
     description?: string | null;
-    priority?: string;
+    priority?: $Enums.Priority;
     startDate?: Date | string | null;
     dueDate?: Date | string | null;
     position?: number;
@@ -338,7 +305,7 @@ export type TaskUpdateInput = {
     id?: Prisma.StringFieldUpdateOperationsInput | string;
     title?: Prisma.StringFieldUpdateOperationsInput | string;
     description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null;
-    priority?: Prisma.StringFieldUpdateOperationsInput | string;
+    priority?: Prisma.EnumPriorityFieldUpdateOperationsInput | $Enums.Priority;
     startDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null;
     dueDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null;
     position?: Prisma.IntFieldUpdateOperationsInput | number;
@@ -347,8 +314,6 @@ export type TaskUpdateInput = {
     createdBy?: Prisma.StringFieldUpdateOperationsInput | string;
     createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string;
     updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string;
-    project?: Prisma.ProjectUpdateOneRequiredWithoutTasksNestedInput;
-    board?: Prisma.BoardUpdateOneRequiredWithoutTasksNestedInput;
     group?: Prisma.BoardGroupUpdateOneRequiredWithoutTasksNestedInput;
     assignees?: Prisma.TaskAssigneeUpdateManyWithoutTaskNestedInput;
     comments?: Prisma.TaskCommentUpdateManyWithoutTaskNestedInput;
@@ -356,12 +321,10 @@ export type TaskUpdateInput = {
 };
 export type TaskUncheckedUpdateInput = {
     id?: Prisma.StringFieldUpdateOperationsInput | string;
-    projectId?: Prisma.StringFieldUpdateOperationsInput | string;
-    boardId?: Prisma.StringFieldUpdateOperationsInput | string;
     groupId?: Prisma.StringFieldUpdateOperationsInput | string;
     title?: Prisma.StringFieldUpdateOperationsInput | string;
     description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null;
-    priority?: Prisma.StringFieldUpdateOperationsInput | string;
+    priority?: Prisma.EnumPriorityFieldUpdateOperationsInput | $Enums.Priority;
     startDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null;
     dueDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null;
     position?: Prisma.IntFieldUpdateOperationsInput | number;
@@ -376,12 +339,10 @@ export type TaskUncheckedUpdateInput = {
 };
 export type TaskCreateManyInput = {
     id?: string;
-    projectId: string;
-    boardId: string;
     groupId: string;
     title: string;
     description?: string | null;
-    priority?: string;
+    priority?: $Enums.Priority;
     startDate?: Date | string | null;
     dueDate?: Date | string | null;
     position?: number;
@@ -395,7 +356,7 @@ export type TaskUpdateManyMutationInput = {
     id?: Prisma.StringFieldUpdateOperationsInput | string;
     title?: Prisma.StringFieldUpdateOperationsInput | string;
     description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null;
-    priority?: Prisma.StringFieldUpdateOperationsInput | string;
+    priority?: Prisma.EnumPriorityFieldUpdateOperationsInput | $Enums.Priority;
     startDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null;
     dueDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null;
     position?: Prisma.IntFieldUpdateOperationsInput | number;
@@ -407,12 +368,10 @@ export type TaskUpdateManyMutationInput = {
 };
 export type TaskUncheckedUpdateManyInput = {
     id?: Prisma.StringFieldUpdateOperationsInput | string;
-    projectId?: Prisma.StringFieldUpdateOperationsInput | string;
-    boardId?: Prisma.StringFieldUpdateOperationsInput | string;
     groupId?: Prisma.StringFieldUpdateOperationsInput | string;
     title?: Prisma.StringFieldUpdateOperationsInput | string;
     description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null;
-    priority?: Prisma.StringFieldUpdateOperationsInput | string;
+    priority?: Prisma.EnumPriorityFieldUpdateOperationsInput | $Enums.Priority;
     startDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null;
     dueDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null;
     position?: Prisma.IntFieldUpdateOperationsInput | number;
@@ -432,8 +391,6 @@ export type TaskOrderByRelationAggregateInput = {
 };
 export type TaskCountOrderByAggregateInput = {
     id?: Prisma.SortOrder;
-    projectId?: Prisma.SortOrder;
-    boardId?: Prisma.SortOrder;
     groupId?: Prisma.SortOrder;
     title?: Prisma.SortOrder;
     description?: Prisma.SortOrder;
@@ -452,8 +409,6 @@ export type TaskAvgOrderByAggregateInput = {
 };
 export type TaskMaxOrderByAggregateInput = {
     id?: Prisma.SortOrder;
-    projectId?: Prisma.SortOrder;
-    boardId?: Prisma.SortOrder;
     groupId?: Prisma.SortOrder;
     title?: Prisma.SortOrder;
     description?: Prisma.SortOrder;
@@ -469,8 +424,6 @@ export type TaskMaxOrderByAggregateInput = {
 };
 export type TaskMinOrderByAggregateInput = {
     id?: Prisma.SortOrder;
-    projectId?: Prisma.SortOrder;
-    boardId?: Prisma.SortOrder;
     groupId?: Prisma.SortOrder;
     title?: Prisma.SortOrder;
     description?: Prisma.SortOrder;
@@ -490,82 +443,6 @@ export type TaskSumOrderByAggregateInput = {
 export type TaskScalarRelationFilter = {
     is?: Prisma.TaskWhereInput;
     isNot?: Prisma.TaskWhereInput;
-};
-export type TaskCreateNestedManyWithoutProjectInput = {
-    create?: Prisma.XOR<Prisma.TaskCreateWithoutProjectInput, Prisma.TaskUncheckedCreateWithoutProjectInput> | Prisma.TaskCreateWithoutProjectInput[] | Prisma.TaskUncheckedCreateWithoutProjectInput[];
-    connectOrCreate?: Prisma.TaskCreateOrConnectWithoutProjectInput | Prisma.TaskCreateOrConnectWithoutProjectInput[];
-    createMany?: Prisma.TaskCreateManyProjectInputEnvelope;
-    connect?: Prisma.TaskWhereUniqueInput | Prisma.TaskWhereUniqueInput[];
-};
-export type TaskUncheckedCreateNestedManyWithoutProjectInput = {
-    create?: Prisma.XOR<Prisma.TaskCreateWithoutProjectInput, Prisma.TaskUncheckedCreateWithoutProjectInput> | Prisma.TaskCreateWithoutProjectInput[] | Prisma.TaskUncheckedCreateWithoutProjectInput[];
-    connectOrCreate?: Prisma.TaskCreateOrConnectWithoutProjectInput | Prisma.TaskCreateOrConnectWithoutProjectInput[];
-    createMany?: Prisma.TaskCreateManyProjectInputEnvelope;
-    connect?: Prisma.TaskWhereUniqueInput | Prisma.TaskWhereUniqueInput[];
-};
-export type TaskUpdateManyWithoutProjectNestedInput = {
-    create?: Prisma.XOR<Prisma.TaskCreateWithoutProjectInput, Prisma.TaskUncheckedCreateWithoutProjectInput> | Prisma.TaskCreateWithoutProjectInput[] | Prisma.TaskUncheckedCreateWithoutProjectInput[];
-    connectOrCreate?: Prisma.TaskCreateOrConnectWithoutProjectInput | Prisma.TaskCreateOrConnectWithoutProjectInput[];
-    upsert?: Prisma.TaskUpsertWithWhereUniqueWithoutProjectInput | Prisma.TaskUpsertWithWhereUniqueWithoutProjectInput[];
-    createMany?: Prisma.TaskCreateManyProjectInputEnvelope;
-    set?: Prisma.TaskWhereUniqueInput | Prisma.TaskWhereUniqueInput[];
-    disconnect?: Prisma.TaskWhereUniqueInput | Prisma.TaskWhereUniqueInput[];
-    delete?: Prisma.TaskWhereUniqueInput | Prisma.TaskWhereUniqueInput[];
-    connect?: Prisma.TaskWhereUniqueInput | Prisma.TaskWhereUniqueInput[];
-    update?: Prisma.TaskUpdateWithWhereUniqueWithoutProjectInput | Prisma.TaskUpdateWithWhereUniqueWithoutProjectInput[];
-    updateMany?: Prisma.TaskUpdateManyWithWhereWithoutProjectInput | Prisma.TaskUpdateManyWithWhereWithoutProjectInput[];
-    deleteMany?: Prisma.TaskScalarWhereInput | Prisma.TaskScalarWhereInput[];
-};
-export type TaskUncheckedUpdateManyWithoutProjectNestedInput = {
-    create?: Prisma.XOR<Prisma.TaskCreateWithoutProjectInput, Prisma.TaskUncheckedCreateWithoutProjectInput> | Prisma.TaskCreateWithoutProjectInput[] | Prisma.TaskUncheckedCreateWithoutProjectInput[];
-    connectOrCreate?: Prisma.TaskCreateOrConnectWithoutProjectInput | Prisma.TaskCreateOrConnectWithoutProjectInput[];
-    upsert?: Prisma.TaskUpsertWithWhereUniqueWithoutProjectInput | Prisma.TaskUpsertWithWhereUniqueWithoutProjectInput[];
-    createMany?: Prisma.TaskCreateManyProjectInputEnvelope;
-    set?: Prisma.TaskWhereUniqueInput | Prisma.TaskWhereUniqueInput[];
-    disconnect?: Prisma.TaskWhereUniqueInput | Prisma.TaskWhereUniqueInput[];
-    delete?: Prisma.TaskWhereUniqueInput | Prisma.TaskWhereUniqueInput[];
-    connect?: Prisma.TaskWhereUniqueInput | Prisma.TaskWhereUniqueInput[];
-    update?: Prisma.TaskUpdateWithWhereUniqueWithoutProjectInput | Prisma.TaskUpdateWithWhereUniqueWithoutProjectInput[];
-    updateMany?: Prisma.TaskUpdateManyWithWhereWithoutProjectInput | Prisma.TaskUpdateManyWithWhereWithoutProjectInput[];
-    deleteMany?: Prisma.TaskScalarWhereInput | Prisma.TaskScalarWhereInput[];
-};
-export type TaskCreateNestedManyWithoutBoardInput = {
-    create?: Prisma.XOR<Prisma.TaskCreateWithoutBoardInput, Prisma.TaskUncheckedCreateWithoutBoardInput> | Prisma.TaskCreateWithoutBoardInput[] | Prisma.TaskUncheckedCreateWithoutBoardInput[];
-    connectOrCreate?: Prisma.TaskCreateOrConnectWithoutBoardInput | Prisma.TaskCreateOrConnectWithoutBoardInput[];
-    createMany?: Prisma.TaskCreateManyBoardInputEnvelope;
-    connect?: Prisma.TaskWhereUniqueInput | Prisma.TaskWhereUniqueInput[];
-};
-export type TaskUncheckedCreateNestedManyWithoutBoardInput = {
-    create?: Prisma.XOR<Prisma.TaskCreateWithoutBoardInput, Prisma.TaskUncheckedCreateWithoutBoardInput> | Prisma.TaskCreateWithoutBoardInput[] | Prisma.TaskUncheckedCreateWithoutBoardInput[];
-    connectOrCreate?: Prisma.TaskCreateOrConnectWithoutBoardInput | Prisma.TaskCreateOrConnectWithoutBoardInput[];
-    createMany?: Prisma.TaskCreateManyBoardInputEnvelope;
-    connect?: Prisma.TaskWhereUniqueInput | Prisma.TaskWhereUniqueInput[];
-};
-export type TaskUpdateManyWithoutBoardNestedInput = {
-    create?: Prisma.XOR<Prisma.TaskCreateWithoutBoardInput, Prisma.TaskUncheckedCreateWithoutBoardInput> | Prisma.TaskCreateWithoutBoardInput[] | Prisma.TaskUncheckedCreateWithoutBoardInput[];
-    connectOrCreate?: Prisma.TaskCreateOrConnectWithoutBoardInput | Prisma.TaskCreateOrConnectWithoutBoardInput[];
-    upsert?: Prisma.TaskUpsertWithWhereUniqueWithoutBoardInput | Prisma.TaskUpsertWithWhereUniqueWithoutBoardInput[];
-    createMany?: Prisma.TaskCreateManyBoardInputEnvelope;
-    set?: Prisma.TaskWhereUniqueInput | Prisma.TaskWhereUniqueInput[];
-    disconnect?: Prisma.TaskWhereUniqueInput | Prisma.TaskWhereUniqueInput[];
-    delete?: Prisma.TaskWhereUniqueInput | Prisma.TaskWhereUniqueInput[];
-    connect?: Prisma.TaskWhereUniqueInput | Prisma.TaskWhereUniqueInput[];
-    update?: Prisma.TaskUpdateWithWhereUniqueWithoutBoardInput | Prisma.TaskUpdateWithWhereUniqueWithoutBoardInput[];
-    updateMany?: Prisma.TaskUpdateManyWithWhereWithoutBoardInput | Prisma.TaskUpdateManyWithWhereWithoutBoardInput[];
-    deleteMany?: Prisma.TaskScalarWhereInput | Prisma.TaskScalarWhereInput[];
-};
-export type TaskUncheckedUpdateManyWithoutBoardNestedInput = {
-    create?: Prisma.XOR<Prisma.TaskCreateWithoutBoardInput, Prisma.TaskUncheckedCreateWithoutBoardInput> | Prisma.TaskCreateWithoutBoardInput[] | Prisma.TaskUncheckedCreateWithoutBoardInput[];
-    connectOrCreate?: Prisma.TaskCreateOrConnectWithoutBoardInput | Prisma.TaskCreateOrConnectWithoutBoardInput[];
-    upsert?: Prisma.TaskUpsertWithWhereUniqueWithoutBoardInput | Prisma.TaskUpsertWithWhereUniqueWithoutBoardInput[];
-    createMany?: Prisma.TaskCreateManyBoardInputEnvelope;
-    set?: Prisma.TaskWhereUniqueInput | Prisma.TaskWhereUniqueInput[];
-    disconnect?: Prisma.TaskWhereUniqueInput | Prisma.TaskWhereUniqueInput[];
-    delete?: Prisma.TaskWhereUniqueInput | Prisma.TaskWhereUniqueInput[];
-    connect?: Prisma.TaskWhereUniqueInput | Prisma.TaskWhereUniqueInput[];
-    update?: Prisma.TaskUpdateWithWhereUniqueWithoutBoardInput | Prisma.TaskUpdateWithWhereUniqueWithoutBoardInput[];
-    updateMany?: Prisma.TaskUpdateManyWithWhereWithoutBoardInput | Prisma.TaskUpdateManyWithWhereWithoutBoardInput[];
-    deleteMany?: Prisma.TaskScalarWhereInput | Prisma.TaskScalarWhereInput[];
 };
 export type TaskCreateNestedManyWithoutGroupInput = {
     create?: Prisma.XOR<Prisma.TaskCreateWithoutGroupInput, Prisma.TaskUncheckedCreateWithoutGroupInput> | Prisma.TaskCreateWithoutGroupInput[] | Prisma.TaskUncheckedCreateWithoutGroupInput[];
@@ -641,149 +518,11 @@ export type TaskUpdateOneRequiredWithoutAttachmentsNestedInput = {
     connect?: Prisma.TaskWhereUniqueInput;
     update?: Prisma.XOR<Prisma.XOR<Prisma.TaskUpdateToOneWithWhereWithoutAttachmentsInput, Prisma.TaskUpdateWithoutAttachmentsInput>, Prisma.TaskUncheckedUpdateWithoutAttachmentsInput>;
 };
-export type TaskCreateWithoutProjectInput = {
-    id?: string;
-    title: string;
-    description?: string | null;
-    priority?: string;
-    startDate?: Date | string | null;
-    dueDate?: Date | string | null;
-    position?: number;
-    isArchived?: boolean;
-    completedAt?: Date | string | null;
-    createdBy: string;
-    createdAt?: Date | string;
-    updatedAt?: Date | string;
-    board: Prisma.BoardCreateNestedOneWithoutTasksInput;
-    group: Prisma.BoardGroupCreateNestedOneWithoutTasksInput;
-    assignees?: Prisma.TaskAssigneeCreateNestedManyWithoutTaskInput;
-    comments?: Prisma.TaskCommentCreateNestedManyWithoutTaskInput;
-    attachments?: Prisma.TaskAttachmentCreateNestedManyWithoutTaskInput;
-};
-export type TaskUncheckedCreateWithoutProjectInput = {
-    id?: string;
-    boardId: string;
-    groupId: string;
-    title: string;
-    description?: string | null;
-    priority?: string;
-    startDate?: Date | string | null;
-    dueDate?: Date | string | null;
-    position?: number;
-    isArchived?: boolean;
-    completedAt?: Date | string | null;
-    createdBy: string;
-    createdAt?: Date | string;
-    updatedAt?: Date | string;
-    assignees?: Prisma.TaskAssigneeUncheckedCreateNestedManyWithoutTaskInput;
-    comments?: Prisma.TaskCommentUncheckedCreateNestedManyWithoutTaskInput;
-    attachments?: Prisma.TaskAttachmentUncheckedCreateNestedManyWithoutTaskInput;
-};
-export type TaskCreateOrConnectWithoutProjectInput = {
-    where: Prisma.TaskWhereUniqueInput;
-    create: Prisma.XOR<Prisma.TaskCreateWithoutProjectInput, Prisma.TaskUncheckedCreateWithoutProjectInput>;
-};
-export type TaskCreateManyProjectInputEnvelope = {
-    data: Prisma.TaskCreateManyProjectInput | Prisma.TaskCreateManyProjectInput[];
-    skipDuplicates?: boolean;
-};
-export type TaskUpsertWithWhereUniqueWithoutProjectInput = {
-    where: Prisma.TaskWhereUniqueInput;
-    update: Prisma.XOR<Prisma.TaskUpdateWithoutProjectInput, Prisma.TaskUncheckedUpdateWithoutProjectInput>;
-    create: Prisma.XOR<Prisma.TaskCreateWithoutProjectInput, Prisma.TaskUncheckedCreateWithoutProjectInput>;
-};
-export type TaskUpdateWithWhereUniqueWithoutProjectInput = {
-    where: Prisma.TaskWhereUniqueInput;
-    data: Prisma.XOR<Prisma.TaskUpdateWithoutProjectInput, Prisma.TaskUncheckedUpdateWithoutProjectInput>;
-};
-export type TaskUpdateManyWithWhereWithoutProjectInput = {
-    where: Prisma.TaskScalarWhereInput;
-    data: Prisma.XOR<Prisma.TaskUpdateManyMutationInput, Prisma.TaskUncheckedUpdateManyWithoutProjectInput>;
-};
-export type TaskScalarWhereInput = {
-    AND?: Prisma.TaskScalarWhereInput | Prisma.TaskScalarWhereInput[];
-    OR?: Prisma.TaskScalarWhereInput[];
-    NOT?: Prisma.TaskScalarWhereInput | Prisma.TaskScalarWhereInput[];
-    id?: Prisma.UuidFilter<"Task"> | string;
-    projectId?: Prisma.UuidFilter<"Task"> | string;
-    boardId?: Prisma.UuidFilter<"Task"> | string;
-    groupId?: Prisma.UuidFilter<"Task"> | string;
-    title?: Prisma.StringFilter<"Task"> | string;
-    description?: Prisma.StringNullableFilter<"Task"> | string | null;
-    priority?: Prisma.StringFilter<"Task"> | string;
-    startDate?: Prisma.DateTimeNullableFilter<"Task"> | Date | string | null;
-    dueDate?: Prisma.DateTimeNullableFilter<"Task"> | Date | string | null;
-    position?: Prisma.IntFilter<"Task"> | number;
-    isArchived?: Prisma.BoolFilter<"Task"> | boolean;
-    completedAt?: Prisma.DateTimeNullableFilter<"Task"> | Date | string | null;
-    createdBy?: Prisma.UuidFilter<"Task"> | string;
-    createdAt?: Prisma.DateTimeFilter<"Task"> | Date | string;
-    updatedAt?: Prisma.DateTimeFilter<"Task"> | Date | string;
-};
-export type TaskCreateWithoutBoardInput = {
-    id?: string;
-    title: string;
-    description?: string | null;
-    priority?: string;
-    startDate?: Date | string | null;
-    dueDate?: Date | string | null;
-    position?: number;
-    isArchived?: boolean;
-    completedAt?: Date | string | null;
-    createdBy: string;
-    createdAt?: Date | string;
-    updatedAt?: Date | string;
-    project: Prisma.ProjectCreateNestedOneWithoutTasksInput;
-    group: Prisma.BoardGroupCreateNestedOneWithoutTasksInput;
-    assignees?: Prisma.TaskAssigneeCreateNestedManyWithoutTaskInput;
-    comments?: Prisma.TaskCommentCreateNestedManyWithoutTaskInput;
-    attachments?: Prisma.TaskAttachmentCreateNestedManyWithoutTaskInput;
-};
-export type TaskUncheckedCreateWithoutBoardInput = {
-    id?: string;
-    projectId: string;
-    groupId: string;
-    title: string;
-    description?: string | null;
-    priority?: string;
-    startDate?: Date | string | null;
-    dueDate?: Date | string | null;
-    position?: number;
-    isArchived?: boolean;
-    completedAt?: Date | string | null;
-    createdBy: string;
-    createdAt?: Date | string;
-    updatedAt?: Date | string;
-    assignees?: Prisma.TaskAssigneeUncheckedCreateNestedManyWithoutTaskInput;
-    comments?: Prisma.TaskCommentUncheckedCreateNestedManyWithoutTaskInput;
-    attachments?: Prisma.TaskAttachmentUncheckedCreateNestedManyWithoutTaskInput;
-};
-export type TaskCreateOrConnectWithoutBoardInput = {
-    where: Prisma.TaskWhereUniqueInput;
-    create: Prisma.XOR<Prisma.TaskCreateWithoutBoardInput, Prisma.TaskUncheckedCreateWithoutBoardInput>;
-};
-export type TaskCreateManyBoardInputEnvelope = {
-    data: Prisma.TaskCreateManyBoardInput | Prisma.TaskCreateManyBoardInput[];
-    skipDuplicates?: boolean;
-};
-export type TaskUpsertWithWhereUniqueWithoutBoardInput = {
-    where: Prisma.TaskWhereUniqueInput;
-    update: Prisma.XOR<Prisma.TaskUpdateWithoutBoardInput, Prisma.TaskUncheckedUpdateWithoutBoardInput>;
-    create: Prisma.XOR<Prisma.TaskCreateWithoutBoardInput, Prisma.TaskUncheckedCreateWithoutBoardInput>;
-};
-export type TaskUpdateWithWhereUniqueWithoutBoardInput = {
-    where: Prisma.TaskWhereUniqueInput;
-    data: Prisma.XOR<Prisma.TaskUpdateWithoutBoardInput, Prisma.TaskUncheckedUpdateWithoutBoardInput>;
-};
-export type TaskUpdateManyWithWhereWithoutBoardInput = {
-    where: Prisma.TaskScalarWhereInput;
-    data: Prisma.XOR<Prisma.TaskUpdateManyMutationInput, Prisma.TaskUncheckedUpdateManyWithoutBoardInput>;
-};
 export type TaskCreateWithoutGroupInput = {
     id?: string;
     title: string;
     description?: string | null;
-    priority?: string;
+    priority?: $Enums.Priority;
     startDate?: Date | string | null;
     dueDate?: Date | string | null;
     position?: number;
@@ -792,19 +531,15 @@ export type TaskCreateWithoutGroupInput = {
     createdBy: string;
     createdAt?: Date | string;
     updatedAt?: Date | string;
-    project: Prisma.ProjectCreateNestedOneWithoutTasksInput;
-    board: Prisma.BoardCreateNestedOneWithoutTasksInput;
     assignees?: Prisma.TaskAssigneeCreateNestedManyWithoutTaskInput;
     comments?: Prisma.TaskCommentCreateNestedManyWithoutTaskInput;
     attachments?: Prisma.TaskAttachmentCreateNestedManyWithoutTaskInput;
 };
 export type TaskUncheckedCreateWithoutGroupInput = {
     id?: string;
-    projectId: string;
-    boardId: string;
     title: string;
     description?: string | null;
-    priority?: string;
+    priority?: $Enums.Priority;
     startDate?: Date | string | null;
     dueDate?: Date | string | null;
     position?: number;
@@ -838,11 +573,29 @@ export type TaskUpdateManyWithWhereWithoutGroupInput = {
     where: Prisma.TaskScalarWhereInput;
     data: Prisma.XOR<Prisma.TaskUpdateManyMutationInput, Prisma.TaskUncheckedUpdateManyWithoutGroupInput>;
 };
+export type TaskScalarWhereInput = {
+    AND?: Prisma.TaskScalarWhereInput | Prisma.TaskScalarWhereInput[];
+    OR?: Prisma.TaskScalarWhereInput[];
+    NOT?: Prisma.TaskScalarWhereInput | Prisma.TaskScalarWhereInput[];
+    id?: Prisma.UuidFilter<"Task"> | string;
+    groupId?: Prisma.UuidFilter<"Task"> | string;
+    title?: Prisma.StringFilter<"Task"> | string;
+    description?: Prisma.StringNullableFilter<"Task"> | string | null;
+    priority?: Prisma.EnumPriorityFilter<"Task"> | $Enums.Priority;
+    startDate?: Prisma.DateTimeNullableFilter<"Task"> | Date | string | null;
+    dueDate?: Prisma.DateTimeNullableFilter<"Task"> | Date | string | null;
+    position?: Prisma.IntFilter<"Task"> | number;
+    isArchived?: Prisma.BoolFilter<"Task"> | boolean;
+    completedAt?: Prisma.DateTimeNullableFilter<"Task"> | Date | string | null;
+    createdBy?: Prisma.UuidFilter<"Task"> | string;
+    createdAt?: Prisma.DateTimeFilter<"Task"> | Date | string;
+    updatedAt?: Prisma.DateTimeFilter<"Task"> | Date | string;
+};
 export type TaskCreateWithoutAssigneesInput = {
     id?: string;
     title: string;
     description?: string | null;
-    priority?: string;
+    priority?: $Enums.Priority;
     startDate?: Date | string | null;
     dueDate?: Date | string | null;
     position?: number;
@@ -851,20 +604,16 @@ export type TaskCreateWithoutAssigneesInput = {
     createdBy: string;
     createdAt?: Date | string;
     updatedAt?: Date | string;
-    project: Prisma.ProjectCreateNestedOneWithoutTasksInput;
-    board: Prisma.BoardCreateNestedOneWithoutTasksInput;
     group: Prisma.BoardGroupCreateNestedOneWithoutTasksInput;
     comments?: Prisma.TaskCommentCreateNestedManyWithoutTaskInput;
     attachments?: Prisma.TaskAttachmentCreateNestedManyWithoutTaskInput;
 };
 export type TaskUncheckedCreateWithoutAssigneesInput = {
     id?: string;
-    projectId: string;
-    boardId: string;
     groupId: string;
     title: string;
     description?: string | null;
-    priority?: string;
+    priority?: $Enums.Priority;
     startDate?: Date | string | null;
     dueDate?: Date | string | null;
     position?: number;
@@ -893,7 +642,7 @@ export type TaskUpdateWithoutAssigneesInput = {
     id?: Prisma.StringFieldUpdateOperationsInput | string;
     title?: Prisma.StringFieldUpdateOperationsInput | string;
     description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null;
-    priority?: Prisma.StringFieldUpdateOperationsInput | string;
+    priority?: Prisma.EnumPriorityFieldUpdateOperationsInput | $Enums.Priority;
     startDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null;
     dueDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null;
     position?: Prisma.IntFieldUpdateOperationsInput | number;
@@ -902,20 +651,16 @@ export type TaskUpdateWithoutAssigneesInput = {
     createdBy?: Prisma.StringFieldUpdateOperationsInput | string;
     createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string;
     updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string;
-    project?: Prisma.ProjectUpdateOneRequiredWithoutTasksNestedInput;
-    board?: Prisma.BoardUpdateOneRequiredWithoutTasksNestedInput;
     group?: Prisma.BoardGroupUpdateOneRequiredWithoutTasksNestedInput;
     comments?: Prisma.TaskCommentUpdateManyWithoutTaskNestedInput;
     attachments?: Prisma.TaskAttachmentUpdateManyWithoutTaskNestedInput;
 };
 export type TaskUncheckedUpdateWithoutAssigneesInput = {
     id?: Prisma.StringFieldUpdateOperationsInput | string;
-    projectId?: Prisma.StringFieldUpdateOperationsInput | string;
-    boardId?: Prisma.StringFieldUpdateOperationsInput | string;
     groupId?: Prisma.StringFieldUpdateOperationsInput | string;
     title?: Prisma.StringFieldUpdateOperationsInput | string;
     description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null;
-    priority?: Prisma.StringFieldUpdateOperationsInput | string;
+    priority?: Prisma.EnumPriorityFieldUpdateOperationsInput | $Enums.Priority;
     startDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null;
     dueDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null;
     position?: Prisma.IntFieldUpdateOperationsInput | number;
@@ -931,7 +676,7 @@ export type TaskCreateWithoutCommentsInput = {
     id?: string;
     title: string;
     description?: string | null;
-    priority?: string;
+    priority?: $Enums.Priority;
     startDate?: Date | string | null;
     dueDate?: Date | string | null;
     position?: number;
@@ -940,20 +685,16 @@ export type TaskCreateWithoutCommentsInput = {
     createdBy: string;
     createdAt?: Date | string;
     updatedAt?: Date | string;
-    project: Prisma.ProjectCreateNestedOneWithoutTasksInput;
-    board: Prisma.BoardCreateNestedOneWithoutTasksInput;
     group: Prisma.BoardGroupCreateNestedOneWithoutTasksInput;
     assignees?: Prisma.TaskAssigneeCreateNestedManyWithoutTaskInput;
     attachments?: Prisma.TaskAttachmentCreateNestedManyWithoutTaskInput;
 };
 export type TaskUncheckedCreateWithoutCommentsInput = {
     id?: string;
-    projectId: string;
-    boardId: string;
     groupId: string;
     title: string;
     description?: string | null;
-    priority?: string;
+    priority?: $Enums.Priority;
     startDate?: Date | string | null;
     dueDate?: Date | string | null;
     position?: number;
@@ -982,7 +723,7 @@ export type TaskUpdateWithoutCommentsInput = {
     id?: Prisma.StringFieldUpdateOperationsInput | string;
     title?: Prisma.StringFieldUpdateOperationsInput | string;
     description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null;
-    priority?: Prisma.StringFieldUpdateOperationsInput | string;
+    priority?: Prisma.EnumPriorityFieldUpdateOperationsInput | $Enums.Priority;
     startDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null;
     dueDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null;
     position?: Prisma.IntFieldUpdateOperationsInput | number;
@@ -991,20 +732,16 @@ export type TaskUpdateWithoutCommentsInput = {
     createdBy?: Prisma.StringFieldUpdateOperationsInput | string;
     createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string;
     updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string;
-    project?: Prisma.ProjectUpdateOneRequiredWithoutTasksNestedInput;
-    board?: Prisma.BoardUpdateOneRequiredWithoutTasksNestedInput;
     group?: Prisma.BoardGroupUpdateOneRequiredWithoutTasksNestedInput;
     assignees?: Prisma.TaskAssigneeUpdateManyWithoutTaskNestedInput;
     attachments?: Prisma.TaskAttachmentUpdateManyWithoutTaskNestedInput;
 };
 export type TaskUncheckedUpdateWithoutCommentsInput = {
     id?: Prisma.StringFieldUpdateOperationsInput | string;
-    projectId?: Prisma.StringFieldUpdateOperationsInput | string;
-    boardId?: Prisma.StringFieldUpdateOperationsInput | string;
     groupId?: Prisma.StringFieldUpdateOperationsInput | string;
     title?: Prisma.StringFieldUpdateOperationsInput | string;
     description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null;
-    priority?: Prisma.StringFieldUpdateOperationsInput | string;
+    priority?: Prisma.EnumPriorityFieldUpdateOperationsInput | $Enums.Priority;
     startDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null;
     dueDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null;
     position?: Prisma.IntFieldUpdateOperationsInput | number;
@@ -1020,7 +757,7 @@ export type TaskCreateWithoutAttachmentsInput = {
     id?: string;
     title: string;
     description?: string | null;
-    priority?: string;
+    priority?: $Enums.Priority;
     startDate?: Date | string | null;
     dueDate?: Date | string | null;
     position?: number;
@@ -1029,20 +766,16 @@ export type TaskCreateWithoutAttachmentsInput = {
     createdBy: string;
     createdAt?: Date | string;
     updatedAt?: Date | string;
-    project: Prisma.ProjectCreateNestedOneWithoutTasksInput;
-    board: Prisma.BoardCreateNestedOneWithoutTasksInput;
     group: Prisma.BoardGroupCreateNestedOneWithoutTasksInput;
     assignees?: Prisma.TaskAssigneeCreateNestedManyWithoutTaskInput;
     comments?: Prisma.TaskCommentCreateNestedManyWithoutTaskInput;
 };
 export type TaskUncheckedCreateWithoutAttachmentsInput = {
     id?: string;
-    projectId: string;
-    boardId: string;
     groupId: string;
     title: string;
     description?: string | null;
-    priority?: string;
+    priority?: $Enums.Priority;
     startDate?: Date | string | null;
     dueDate?: Date | string | null;
     position?: number;
@@ -1071,7 +804,7 @@ export type TaskUpdateWithoutAttachmentsInput = {
     id?: Prisma.StringFieldUpdateOperationsInput | string;
     title?: Prisma.StringFieldUpdateOperationsInput | string;
     description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null;
-    priority?: Prisma.StringFieldUpdateOperationsInput | string;
+    priority?: Prisma.EnumPriorityFieldUpdateOperationsInput | $Enums.Priority;
     startDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null;
     dueDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null;
     position?: Prisma.IntFieldUpdateOperationsInput | number;
@@ -1080,20 +813,16 @@ export type TaskUpdateWithoutAttachmentsInput = {
     createdBy?: Prisma.StringFieldUpdateOperationsInput | string;
     createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string;
     updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string;
-    project?: Prisma.ProjectUpdateOneRequiredWithoutTasksNestedInput;
-    board?: Prisma.BoardUpdateOneRequiredWithoutTasksNestedInput;
     group?: Prisma.BoardGroupUpdateOneRequiredWithoutTasksNestedInput;
     assignees?: Prisma.TaskAssigneeUpdateManyWithoutTaskNestedInput;
     comments?: Prisma.TaskCommentUpdateManyWithoutTaskNestedInput;
 };
 export type TaskUncheckedUpdateWithoutAttachmentsInput = {
     id?: Prisma.StringFieldUpdateOperationsInput | string;
-    projectId?: Prisma.StringFieldUpdateOperationsInput | string;
-    boardId?: Prisma.StringFieldUpdateOperationsInput | string;
     groupId?: Prisma.StringFieldUpdateOperationsInput | string;
     title?: Prisma.StringFieldUpdateOperationsInput | string;
     description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null;
-    priority?: Prisma.StringFieldUpdateOperationsInput | string;
+    priority?: Prisma.EnumPriorityFieldUpdateOperationsInput | $Enums.Priority;
     startDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null;
     dueDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null;
     position?: Prisma.IntFieldUpdateOperationsInput | number;
@@ -1104,154 +833,12 @@ export type TaskUncheckedUpdateWithoutAttachmentsInput = {
     updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string;
     assignees?: Prisma.TaskAssigneeUncheckedUpdateManyWithoutTaskNestedInput;
     comments?: Prisma.TaskCommentUncheckedUpdateManyWithoutTaskNestedInput;
-};
-export type TaskCreateManyProjectInput = {
-    id?: string;
-    boardId: string;
-    groupId: string;
-    title: string;
-    description?: string | null;
-    priority?: string;
-    startDate?: Date | string | null;
-    dueDate?: Date | string | null;
-    position?: number;
-    isArchived?: boolean;
-    completedAt?: Date | string | null;
-    createdBy: string;
-    createdAt?: Date | string;
-    updatedAt?: Date | string;
-};
-export type TaskUpdateWithoutProjectInput = {
-    id?: Prisma.StringFieldUpdateOperationsInput | string;
-    title?: Prisma.StringFieldUpdateOperationsInput | string;
-    description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null;
-    priority?: Prisma.StringFieldUpdateOperationsInput | string;
-    startDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null;
-    dueDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null;
-    position?: Prisma.IntFieldUpdateOperationsInput | number;
-    isArchived?: Prisma.BoolFieldUpdateOperationsInput | boolean;
-    completedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null;
-    createdBy?: Prisma.StringFieldUpdateOperationsInput | string;
-    createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string;
-    updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string;
-    board?: Prisma.BoardUpdateOneRequiredWithoutTasksNestedInput;
-    group?: Prisma.BoardGroupUpdateOneRequiredWithoutTasksNestedInput;
-    assignees?: Prisma.TaskAssigneeUpdateManyWithoutTaskNestedInput;
-    comments?: Prisma.TaskCommentUpdateManyWithoutTaskNestedInput;
-    attachments?: Prisma.TaskAttachmentUpdateManyWithoutTaskNestedInput;
-};
-export type TaskUncheckedUpdateWithoutProjectInput = {
-    id?: Prisma.StringFieldUpdateOperationsInput | string;
-    boardId?: Prisma.StringFieldUpdateOperationsInput | string;
-    groupId?: Prisma.StringFieldUpdateOperationsInput | string;
-    title?: Prisma.StringFieldUpdateOperationsInput | string;
-    description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null;
-    priority?: Prisma.StringFieldUpdateOperationsInput | string;
-    startDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null;
-    dueDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null;
-    position?: Prisma.IntFieldUpdateOperationsInput | number;
-    isArchived?: Prisma.BoolFieldUpdateOperationsInput | boolean;
-    completedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null;
-    createdBy?: Prisma.StringFieldUpdateOperationsInput | string;
-    createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string;
-    updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string;
-    assignees?: Prisma.TaskAssigneeUncheckedUpdateManyWithoutTaskNestedInput;
-    comments?: Prisma.TaskCommentUncheckedUpdateManyWithoutTaskNestedInput;
-    attachments?: Prisma.TaskAttachmentUncheckedUpdateManyWithoutTaskNestedInput;
-};
-export type TaskUncheckedUpdateManyWithoutProjectInput = {
-    id?: Prisma.StringFieldUpdateOperationsInput | string;
-    boardId?: Prisma.StringFieldUpdateOperationsInput | string;
-    groupId?: Prisma.StringFieldUpdateOperationsInput | string;
-    title?: Prisma.StringFieldUpdateOperationsInput | string;
-    description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null;
-    priority?: Prisma.StringFieldUpdateOperationsInput | string;
-    startDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null;
-    dueDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null;
-    position?: Prisma.IntFieldUpdateOperationsInput | number;
-    isArchived?: Prisma.BoolFieldUpdateOperationsInput | boolean;
-    completedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null;
-    createdBy?: Prisma.StringFieldUpdateOperationsInput | string;
-    createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string;
-    updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string;
-};
-export type TaskCreateManyBoardInput = {
-    id?: string;
-    projectId: string;
-    groupId: string;
-    title: string;
-    description?: string | null;
-    priority?: string;
-    startDate?: Date | string | null;
-    dueDate?: Date | string | null;
-    position?: number;
-    isArchived?: boolean;
-    completedAt?: Date | string | null;
-    createdBy: string;
-    createdAt?: Date | string;
-    updatedAt?: Date | string;
-};
-export type TaskUpdateWithoutBoardInput = {
-    id?: Prisma.StringFieldUpdateOperationsInput | string;
-    title?: Prisma.StringFieldUpdateOperationsInput | string;
-    description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null;
-    priority?: Prisma.StringFieldUpdateOperationsInput | string;
-    startDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null;
-    dueDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null;
-    position?: Prisma.IntFieldUpdateOperationsInput | number;
-    isArchived?: Prisma.BoolFieldUpdateOperationsInput | boolean;
-    completedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null;
-    createdBy?: Prisma.StringFieldUpdateOperationsInput | string;
-    createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string;
-    updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string;
-    project?: Prisma.ProjectUpdateOneRequiredWithoutTasksNestedInput;
-    group?: Prisma.BoardGroupUpdateOneRequiredWithoutTasksNestedInput;
-    assignees?: Prisma.TaskAssigneeUpdateManyWithoutTaskNestedInput;
-    comments?: Prisma.TaskCommentUpdateManyWithoutTaskNestedInput;
-    attachments?: Prisma.TaskAttachmentUpdateManyWithoutTaskNestedInput;
-};
-export type TaskUncheckedUpdateWithoutBoardInput = {
-    id?: Prisma.StringFieldUpdateOperationsInput | string;
-    projectId?: Prisma.StringFieldUpdateOperationsInput | string;
-    groupId?: Prisma.StringFieldUpdateOperationsInput | string;
-    title?: Prisma.StringFieldUpdateOperationsInput | string;
-    description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null;
-    priority?: Prisma.StringFieldUpdateOperationsInput | string;
-    startDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null;
-    dueDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null;
-    position?: Prisma.IntFieldUpdateOperationsInput | number;
-    isArchived?: Prisma.BoolFieldUpdateOperationsInput | boolean;
-    completedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null;
-    createdBy?: Prisma.StringFieldUpdateOperationsInput | string;
-    createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string;
-    updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string;
-    assignees?: Prisma.TaskAssigneeUncheckedUpdateManyWithoutTaskNestedInput;
-    comments?: Prisma.TaskCommentUncheckedUpdateManyWithoutTaskNestedInput;
-    attachments?: Prisma.TaskAttachmentUncheckedUpdateManyWithoutTaskNestedInput;
-};
-export type TaskUncheckedUpdateManyWithoutBoardInput = {
-    id?: Prisma.StringFieldUpdateOperationsInput | string;
-    projectId?: Prisma.StringFieldUpdateOperationsInput | string;
-    groupId?: Prisma.StringFieldUpdateOperationsInput | string;
-    title?: Prisma.StringFieldUpdateOperationsInput | string;
-    description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null;
-    priority?: Prisma.StringFieldUpdateOperationsInput | string;
-    startDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null;
-    dueDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null;
-    position?: Prisma.IntFieldUpdateOperationsInput | number;
-    isArchived?: Prisma.BoolFieldUpdateOperationsInput | boolean;
-    completedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null;
-    createdBy?: Prisma.StringFieldUpdateOperationsInput | string;
-    createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string;
-    updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string;
 };
 export type TaskCreateManyGroupInput = {
     id?: string;
-    projectId: string;
-    boardId: string;
     title: string;
     description?: string | null;
-    priority?: string;
+    priority?: $Enums.Priority;
     startDate?: Date | string | null;
     dueDate?: Date | string | null;
     position?: number;
@@ -1265,7 +852,7 @@ export type TaskUpdateWithoutGroupInput = {
     id?: Prisma.StringFieldUpdateOperationsInput | string;
     title?: Prisma.StringFieldUpdateOperationsInput | string;
     description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null;
-    priority?: Prisma.StringFieldUpdateOperationsInput | string;
+    priority?: Prisma.EnumPriorityFieldUpdateOperationsInput | $Enums.Priority;
     startDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null;
     dueDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null;
     position?: Prisma.IntFieldUpdateOperationsInput | number;
@@ -1274,19 +861,15 @@ export type TaskUpdateWithoutGroupInput = {
     createdBy?: Prisma.StringFieldUpdateOperationsInput | string;
     createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string;
     updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string;
-    project?: Prisma.ProjectUpdateOneRequiredWithoutTasksNestedInput;
-    board?: Prisma.BoardUpdateOneRequiredWithoutTasksNestedInput;
     assignees?: Prisma.TaskAssigneeUpdateManyWithoutTaskNestedInput;
     comments?: Prisma.TaskCommentUpdateManyWithoutTaskNestedInput;
     attachments?: Prisma.TaskAttachmentUpdateManyWithoutTaskNestedInput;
 };
 export type TaskUncheckedUpdateWithoutGroupInput = {
     id?: Prisma.StringFieldUpdateOperationsInput | string;
-    projectId?: Prisma.StringFieldUpdateOperationsInput | string;
-    boardId?: Prisma.StringFieldUpdateOperationsInput | string;
     title?: Prisma.StringFieldUpdateOperationsInput | string;
     description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null;
-    priority?: Prisma.StringFieldUpdateOperationsInput | string;
+    priority?: Prisma.EnumPriorityFieldUpdateOperationsInput | $Enums.Priority;
     startDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null;
     dueDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null;
     position?: Prisma.IntFieldUpdateOperationsInput | number;
@@ -1301,11 +884,9 @@ export type TaskUncheckedUpdateWithoutGroupInput = {
 };
 export type TaskUncheckedUpdateManyWithoutGroupInput = {
     id?: Prisma.StringFieldUpdateOperationsInput | string;
-    projectId?: Prisma.StringFieldUpdateOperationsInput | string;
-    boardId?: Prisma.StringFieldUpdateOperationsInput | string;
     title?: Prisma.StringFieldUpdateOperationsInput | string;
     description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null;
-    priority?: Prisma.StringFieldUpdateOperationsInput | string;
+    priority?: Prisma.EnumPriorityFieldUpdateOperationsInput | $Enums.Priority;
     startDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null;
     dueDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null;
     position?: Prisma.IntFieldUpdateOperationsInput | number;
@@ -1339,8 +920,6 @@ export type TaskCountOutputTypeCountAttachmentsArgs<ExtArgs extends runtime.Type
 };
 export type TaskSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
     id?: boolean;
-    projectId?: boolean;
-    boardId?: boolean;
     groupId?: boolean;
     title?: boolean;
     description?: boolean;
@@ -1353,8 +932,6 @@ export type TaskSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = r
     createdBy?: boolean;
     createdAt?: boolean;
     updatedAt?: boolean;
-    project?: boolean | Prisma.ProjectDefaultArgs<ExtArgs>;
-    board?: boolean | Prisma.BoardDefaultArgs<ExtArgs>;
     group?: boolean | Prisma.BoardGroupDefaultArgs<ExtArgs>;
     assignees?: boolean | Prisma.Task$assigneesArgs<ExtArgs>;
     comments?: boolean | Prisma.Task$commentsArgs<ExtArgs>;
@@ -1363,8 +940,6 @@ export type TaskSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = r
 }, ExtArgs["result"]["task"]>;
 export type TaskSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
     id?: boolean;
-    projectId?: boolean;
-    boardId?: boolean;
     groupId?: boolean;
     title?: boolean;
     description?: boolean;
@@ -1377,14 +952,10 @@ export type TaskSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensio
     createdBy?: boolean;
     createdAt?: boolean;
     updatedAt?: boolean;
-    project?: boolean | Prisma.ProjectDefaultArgs<ExtArgs>;
-    board?: boolean | Prisma.BoardDefaultArgs<ExtArgs>;
     group?: boolean | Prisma.BoardGroupDefaultArgs<ExtArgs>;
 }, ExtArgs["result"]["task"]>;
 export type TaskSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
     id?: boolean;
-    projectId?: boolean;
-    boardId?: boolean;
     groupId?: boolean;
     title?: boolean;
     description?: boolean;
@@ -1397,14 +968,10 @@ export type TaskSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensio
     createdBy?: boolean;
     createdAt?: boolean;
     updatedAt?: boolean;
-    project?: boolean | Prisma.ProjectDefaultArgs<ExtArgs>;
-    board?: boolean | Prisma.BoardDefaultArgs<ExtArgs>;
     group?: boolean | Prisma.BoardGroupDefaultArgs<ExtArgs>;
 }, ExtArgs["result"]["task"]>;
 export type TaskSelectScalar = {
     id?: boolean;
-    projectId?: boolean;
-    boardId?: boolean;
     groupId?: boolean;
     title?: boolean;
     description?: boolean;
@@ -1418,10 +985,8 @@ export type TaskSelectScalar = {
     createdAt?: boolean;
     updatedAt?: boolean;
 };
-export type TaskOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "projectId" | "boardId" | "groupId" | "title" | "description" | "priority" | "startDate" | "dueDate" | "position" | "isArchived" | "completedAt" | "createdBy" | "createdAt" | "updatedAt", ExtArgs["result"]["task"]>;
+export type TaskOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "groupId" | "title" | "description" | "priority" | "startDate" | "dueDate" | "position" | "isArchived" | "completedAt" | "createdBy" | "createdAt" | "updatedAt", ExtArgs["result"]["task"]>;
 export type TaskInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
-    project?: boolean | Prisma.ProjectDefaultArgs<ExtArgs>;
-    board?: boolean | Prisma.BoardDefaultArgs<ExtArgs>;
     group?: boolean | Prisma.BoardGroupDefaultArgs<ExtArgs>;
     assignees?: boolean | Prisma.Task$assigneesArgs<ExtArgs>;
     comments?: boolean | Prisma.Task$commentsArgs<ExtArgs>;
@@ -1429,20 +994,14 @@ export type TaskInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = 
     _count?: boolean | Prisma.TaskCountOutputTypeDefaultArgs<ExtArgs>;
 };
 export type TaskIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
-    project?: boolean | Prisma.ProjectDefaultArgs<ExtArgs>;
-    board?: boolean | Prisma.BoardDefaultArgs<ExtArgs>;
     group?: boolean | Prisma.BoardGroupDefaultArgs<ExtArgs>;
 };
 export type TaskIncludeUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
-    project?: boolean | Prisma.ProjectDefaultArgs<ExtArgs>;
-    board?: boolean | Prisma.BoardDefaultArgs<ExtArgs>;
     group?: boolean | Prisma.BoardGroupDefaultArgs<ExtArgs>;
 };
 export type $TaskPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
     name: "Task";
     objects: {
-        project: Prisma.$ProjectPayload<ExtArgs>;
-        board: Prisma.$BoardPayload<ExtArgs>;
         group: Prisma.$BoardGroupPayload<ExtArgs>;
         assignees: Prisma.$TaskAssigneePayload<ExtArgs>[];
         comments: Prisma.$TaskCommentPayload<ExtArgs>[];
@@ -1450,12 +1009,10 @@ export type $TaskPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs =
     };
     scalars: runtime.Types.Extensions.GetPayloadResult<{
         id: string;
-        projectId: string;
-        boardId: string;
         groupId: string;
         title: string;
         description: string | null;
-        priority: string;
+        priority: $Enums.Priority;
         startDate: Date | null;
         dueDate: Date | null;
         position: number;
@@ -1516,8 +1073,6 @@ export interface TaskDelegate<ExtArgs extends runtime.Types.Extensions.InternalA
 }
 export interface Prisma__TaskClient<T, Null = never, ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
     readonly [Symbol.toStringTag]: "PrismaPromise";
-    project<T extends Prisma.ProjectDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.ProjectDefaultArgs<ExtArgs>>): Prisma.Prisma__ProjectClient<runtime.Types.Result.GetResult<Prisma.$ProjectPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>;
-    board<T extends Prisma.BoardDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.BoardDefaultArgs<ExtArgs>>): Prisma.Prisma__BoardClient<runtime.Types.Result.GetResult<Prisma.$BoardPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>;
     group<T extends Prisma.BoardGroupDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.BoardGroupDefaultArgs<ExtArgs>>): Prisma.Prisma__BoardGroupClient<runtime.Types.Result.GetResult<Prisma.$BoardGroupPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>;
     assignees<T extends Prisma.Task$assigneesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Task$assigneesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$TaskAssigneePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>;
     comments<T extends Prisma.Task$commentsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Task$commentsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$TaskCommentPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>;
@@ -1528,12 +1083,10 @@ export interface Prisma__TaskClient<T, Null = never, ExtArgs extends runtime.Typ
 }
 export interface TaskFieldRefs {
     readonly id: Prisma.FieldRef<"Task", 'String'>;
-    readonly projectId: Prisma.FieldRef<"Task", 'String'>;
-    readonly boardId: Prisma.FieldRef<"Task", 'String'>;
     readonly groupId: Prisma.FieldRef<"Task", 'String'>;
     readonly title: Prisma.FieldRef<"Task", 'String'>;
     readonly description: Prisma.FieldRef<"Task", 'String'>;
-    readonly priority: Prisma.FieldRef<"Task", 'String'>;
+    readonly priority: Prisma.FieldRef<"Task", 'Priority'>;
     readonly startDate: Prisma.FieldRef<"Task", 'DateTime'>;
     readonly dueDate: Prisma.FieldRef<"Task", 'DateTime'>;
     readonly position: Prisma.FieldRef<"Task", 'Int'>;

@@ -34,7 +34,7 @@ var __importStar = (this && this.__importStar) || (function () {
 })();
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.AuditLogScalarFieldEnum = exports.EventAttendeeScalarFieldEnum = exports.EventScalarFieldEnum = exports.HolidayScalarFieldEnum = exports.LeaveApprovalScalarFieldEnum = exports.LeaveRequestScalarFieldEnum = exports.LeaveWorkflowStepScalarFieldEnum = exports.LeaveWorkflowScalarFieldEnum = exports.LeaveBalanceScalarFieldEnum = exports.LeaveTypeScalarFieldEnum = exports.PageVisitScalarFieldEnum = exports.UserSessionScalarFieldEnum = exports.BreakScalarFieldEnum = exports.WorkSessionScalarFieldEnum = exports.AttendanceScalarFieldEnum = exports.EmployeeDocumentScalarFieldEnum = exports.EmployeeEmergencyContactScalarFieldEnum = exports.EmployeePersonalInfoScalarFieldEnum = exports.TeamMemberScalarFieldEnum = exports.TeamScalarFieldEnum = exports.EmployeeScalarFieldEnum = exports.ShiftScalarFieldEnum = exports.DesignationScalarFieldEnum = exports.DepartmentScalarFieldEnum = exports.PasswordResetTokenScalarFieldEnum = exports.AuthSessionScalarFieldEnum = exports.RolePermissionScalarFieldEnum = exports.UserRoleScalarFieldEnum = exports.UserScalarFieldEnum = exports.PermissionScalarFieldEnum = exports.RoleScalarFieldEnum = exports.TransactionIsolationLevel = exports.ModelName = exports.AnyNull = exports.JsonNull = exports.DbNull = exports.NullTypes = exports.prismaVersion = exports.getExtensionContext = exports.Decimal = exports.Sql = exports.raw = exports.join = exports.empty = exports.sql = exports.PrismaClientValidationError = exports.PrismaClientInitializationError = exports.PrismaClientRustPanicError = exports.PrismaClientUnknownRequestError = exports.PrismaClientKnownRequestError = void 0;
-exports.defineExtension = exports.JsonNullValueFilter = exports.NullsOrder = exports.QueryMode = exports.NullableJsonNullValueInput = exports.SortOrder = exports.TaskAttachmentScalarFieldEnum = exports.TaskCommentScalarFieldEnum = exports.TaskAssigneeScalarFieldEnum = exports.TaskScalarFieldEnum = exports.BoardGroupScalarFieldEnum = exports.BoardScalarFieldEnum = exports.ProjectTargetScalarFieldEnum = exports.ProjectMemberScalarFieldEnum = exports.ProjectScalarFieldEnum = void 0;
+exports.defineExtension = exports.JsonNullValueFilter = exports.NullsOrder = exports.QueryMode = exports.NullableJsonNullValueInput = exports.SortOrder = exports.PaymentAllocationScalarFieldEnum = exports.PaymentScalarFieldEnum = exports.InvoiceItemScalarFieldEnum = exports.InvoiceScalarFieldEnum = exports.ClientScalarFieldEnum = exports.ClientIndustryScalarFieldEnum = exports.AssetDocumentScalarFieldEnum = exports.AssetRequestScalarFieldEnum = exports.AssetMaintenanceScalarFieldEnum = exports.AssetAssignmentScalarFieldEnum = exports.AssetScalarFieldEnum = exports.AssetVendorScalarFieldEnum = exports.AssetLocationScalarFieldEnum = exports.AssetCategoryScalarFieldEnum = exports.PayrollPaymentScalarFieldEnum = exports.PayrollOvertimeScalarFieldEnum = exports.PayslipScalarFieldEnum = exports.PayrollStatutoryRuleScalarFieldEnum = exports.ProfessionalTaxRuleScalarFieldEnum = exports.PayrollTdsScalarFieldEnum = exports.TaxComputationScalarFieldEnum = exports.TaxDeclarationScalarFieldEnum = exports.StatutoryContributionScalarFieldEnum = exports.PayrollAdjustmentScalarFieldEnum = exports.PayrollLOPScalarFieldEnum = exports.PayrollLineScalarFieldEnum = exports.PayrollItemScalarFieldEnum = exports.PayrollRunScalarFieldEnum = exports.EmployeeSalaryComponentScalarFieldEnum = exports.EmployeeSalaryScalarFieldEnum = exports.SalaryStructureComponentScalarFieldEnum = exports.SalaryStructureScalarFieldEnum = exports.SalaryComponentScalarFieldEnum = exports.TaskAttachmentScalarFieldEnum = exports.TaskCommentScalarFieldEnum = exports.TaskAssigneeScalarFieldEnum = exports.TaskScalarFieldEnum = exports.BoardGroupScalarFieldEnum = exports.BoardScalarFieldEnum = exports.ProjectTargetScalarFieldEnum = exports.ProjectMemberScalarFieldEnum = exports.ProjectScalarFieldEnum = void 0;
 const runtime = __importStar(require("@prisma/client/runtime/client"));
 exports.PrismaClientKnownRequestError = runtime.PrismaClientKnownRequestError;
 exports.PrismaClientUnknownRequestError = runtime.PrismaClientUnknownRequestError;
@@ -100,7 +100,40 @@ exports.ModelName = {
     Task: 'Task',
     TaskAssignee: 'TaskAssignee',
     TaskComment: 'TaskComment',
-    TaskAttachment: 'TaskAttachment'
+    TaskAttachment: 'TaskAttachment',
+    SalaryComponent: 'SalaryComponent',
+    SalaryStructure: 'SalaryStructure',
+    SalaryStructureComponent: 'SalaryStructureComponent',
+    EmployeeSalary: 'EmployeeSalary',
+    EmployeeSalaryComponent: 'EmployeeSalaryComponent',
+    PayrollRun: 'PayrollRun',
+    PayrollItem: 'PayrollItem',
+    PayrollLine: 'PayrollLine',
+    PayrollLOP: 'PayrollLOP',
+    PayrollAdjustment: 'PayrollAdjustment',
+    StatutoryContribution: 'StatutoryContribution',
+    TaxDeclaration: 'TaxDeclaration',
+    TaxComputation: 'TaxComputation',
+    PayrollTds: 'PayrollTds',
+    ProfessionalTaxRule: 'ProfessionalTaxRule',
+    PayrollStatutoryRule: 'PayrollStatutoryRule',
+    Payslip: 'Payslip',
+    PayrollOvertime: 'PayrollOvertime',
+    PayrollPayment: 'PayrollPayment',
+    AssetCategory: 'AssetCategory',
+    AssetLocation: 'AssetLocation',
+    AssetVendor: 'AssetVendor',
+    Asset: 'Asset',
+    AssetAssignment: 'AssetAssignment',
+    AssetMaintenance: 'AssetMaintenance',
+    AssetRequest: 'AssetRequest',
+    AssetDocument: 'AssetDocument',
+    ClientIndustry: 'ClientIndustry',
+    Client: 'Client',
+    Invoice: 'Invoice',
+    InvoiceItem: 'InvoiceItem',
+    Payment: 'Payment',
+    PaymentAllocation: 'PaymentAllocation'
 };
 exports.TransactionIsolationLevel = runtime.makeStrictEnum({
     ReadUncommitted: 'ReadUncommitted',
@@ -314,12 +347,12 @@ exports.WorkSessionScalarFieldEnum = {
     endedAt: 'endedAt',
     durationMinutes: 'durationMinutes',
     source: 'source',
+    activeEmployeeId: 'activeEmployeeId',
     createdAt: 'createdAt',
     updatedAt: 'updatedAt'
 };
 exports.BreakScalarFieldEnum = {
     id: 'id',
-    employeeId: 'employeeId',
     attendanceId: 'attendanceId',
     workSessionId: 'workSessionId',
     startedAt: 'startedAt',
@@ -388,8 +421,8 @@ exports.LeaveWorkflowScalarFieldEnum = {
 exports.LeaveWorkflowStepScalarFieldEnum = {
     id: 'id',
     workflowId: 'workflowId',
+    approverRoleId: 'approverRoleId',
     stepOrder: 'stepOrder',
-    approverRole: 'approverRole',
     isRequired: 'isRequired',
     createdAt: 'createdAt'
 };
@@ -473,6 +506,7 @@ exports.ProjectScalarFieldEnum = {
     startDate: 'startDate',
     endDate: 'endDate',
     ownerId: 'ownerId',
+    clientId: 'clientId',
     isArchived: 'isArchived',
     createdBy: 'createdBy',
     updatedBy: 'updatedBy',
@@ -529,8 +563,6 @@ exports.BoardGroupScalarFieldEnum = {
 };
 exports.TaskScalarFieldEnum = {
     id: 'id',
-    projectId: 'projectId',
-    boardId: 'boardId',
     groupId: 'groupId',
     title: 'title',
     description: 'description',
@@ -567,6 +599,490 @@ exports.TaskAttachmentScalarFieldEnum = {
     storageKey: 'storageKey',
     mimeType: 'mimeType',
     fileSize: 'fileSize',
+    createdAt: 'createdAt'
+};
+exports.SalaryComponentScalarFieldEnum = {
+    id: 'id',
+    code: 'code',
+    name: 'name',
+    type: 'type',
+    taxable: 'taxable',
+    pfApplicable: 'pfApplicable',
+    esiApplicable: 'esiApplicable',
+    professionalTaxable: 'professionalTaxable',
+    tdsApplicable: 'tdsApplicable',
+    lopApplicable: 'lopApplicable',
+    isRecurring: 'isRecurring',
+    isActive: 'isActive',
+    description: 'description',
+    createdAt: 'createdAt',
+    updatedAt: 'updatedAt'
+};
+exports.SalaryStructureScalarFieldEnum = {
+    id: 'id',
+    name: 'name',
+    code: 'code',
+    description: 'description',
+    isActive: 'isActive',
+    effectiveFrom: 'effectiveFrom',
+    effectiveTo: 'effectiveTo',
+    createdAt: 'createdAt',
+    updatedAt: 'updatedAt'
+};
+exports.SalaryStructureComponentScalarFieldEnum = {
+    id: 'id',
+    salaryStructureId: 'salaryStructureId',
+    componentId: 'componentId',
+    calculation: 'calculation',
+    baseComponentId: 'baseComponentId',
+    fixedAmount: 'fixedAmount',
+    percentage: 'percentage',
+    displayOrder: 'displayOrder',
+    isActive: 'isActive',
+    createdAt: 'createdAt',
+    updatedAt: 'updatedAt'
+};
+exports.EmployeeSalaryScalarFieldEnum = {
+    id: 'id',
+    employeeId: 'employeeId',
+    salaryStructureId: 'salaryStructureId',
+    monthlyGross: 'monthlyGross',
+    annualGross: 'annualGross',
+    monthlyCtc: 'monthlyCtc',
+    annualCtc: 'annualCtc',
+    effectiveFrom: 'effectiveFrom',
+    effectiveTo: 'effectiveTo',
+    reason: 'reason',
+    isActive: 'isActive',
+    createdAt: 'createdAt',
+    updatedAt: 'updatedAt'
+};
+exports.EmployeeSalaryComponentScalarFieldEnum = {
+    id: 'id',
+    employeeSalaryId: 'employeeSalaryId',
+    componentId: 'componentId',
+    calculation: 'calculation',
+    baseComponentId: 'baseComponentId',
+    fixedAmount: 'fixedAmount',
+    percentage: 'percentage',
+    displayOrder: 'displayOrder',
+    isActive: 'isActive',
+    createdAt: 'createdAt',
+    updatedAt: 'updatedAt'
+};
+exports.PayrollRunScalarFieldEnum = {
+    id: 'id',
+    payrollMonth: 'payrollMonth',
+    payrollYear: 'payrollYear',
+    periodStart: 'periodStart',
+    periodEnd: 'periodEnd',
+    payDate: 'payDate',
+    status: 'status',
+    lopCalculationMethod: 'lopCalculationMethod',
+    statutoryRuleVersion: 'statutoryRuleVersion',
+    calculatedAt: 'calculatedAt',
+    approvedAt: 'approvedAt',
+    finalizedAt: 'finalizedAt',
+    notes: 'notes',
+    createdAt: 'createdAt',
+    updatedAt: 'updatedAt'
+};
+exports.PayrollItemScalarFieldEnum = {
+    id: 'id',
+    payrollRunId: 'payrollRunId',
+    employeeId: 'employeeId',
+    status: 'status',
+    monthlyGross: 'monthlyGross',
+    monthlyCtc: 'monthlyCtc',
+    calendarDays: 'calendarDays',
+    workingDays: 'workingDays',
+    paidDays: 'paidDays',
+    presentDays: 'presentDays',
+    absentDays: 'absentDays',
+    paidLeaveDays: 'paidLeaveDays',
+    unpaidLeaveDays: 'unpaidLeaveDays',
+    halfDays: 'halfDays',
+    lopDays: 'lopDays',
+    lopBaseAmount: 'lopBaseAmount',
+    lopDailyRate: 'lopDailyRate',
+    lopAmount: 'lopAmount',
+    grossEarnings: 'grossEarnings',
+    totalEarnings: 'totalEarnings',
+    totalDeductions: 'totalDeductions',
+    totalEmployerContributions: 'totalEmployerContributions',
+    netSalary: 'netSalary',
+    employerCost: 'employerCost',
+    pfWage: 'pfWage',
+    esiWage: 'esiWage',
+    taxableIncome: 'taxableIncome',
+    createdAt: 'createdAt',
+    updatedAt: 'updatedAt'
+};
+exports.PayrollLineScalarFieldEnum = {
+    id: 'id',
+    payrollItemId: 'payrollItemId',
+    componentId: 'componentId',
+    type: 'type',
+    quantity: 'quantity',
+    rate: 'rate',
+    baseAmount: 'baseAmount',
+    amount: 'amount',
+    calculationDescription: 'calculationDescription',
+    displayOrder: 'displayOrder',
+    createdAt: 'createdAt'
+};
+exports.PayrollLOPScalarFieldEnum = {
+    id: 'id',
+    payrollItemId: 'payrollItemId',
+    date: 'date',
+    days: 'days',
+    source: 'source',
+    attendanceId: 'attendanceId',
+    leaveRequestId: 'leaveRequestId',
+    reason: 'reason',
+    baseAmount: 'baseAmount',
+    dailyRate: 'dailyRate',
+    amount: 'amount',
+    createdAt: 'createdAt'
+};
+exports.PayrollAdjustmentScalarFieldEnum = {
+    id: 'id',
+    payrollItemId: 'payrollItemId',
+    type: 'type',
+    name: 'name',
+    amount: 'amount',
+    isEarning: 'isEarning',
+    taxable: 'taxable',
+    status: 'status',
+    reason: 'reason',
+    approvedAt: 'approvedAt',
+    createdAt: 'createdAt',
+    updatedAt: 'updatedAt'
+};
+exports.StatutoryContributionScalarFieldEnum = {
+    id: 'id',
+    payrollItemId: 'payrollItemId',
+    type: 'type',
+    side: 'side',
+    wageBase: 'wageBase',
+    rate: 'rate',
+    amount: 'amount',
+    subType: 'subType',
+    ruleVersion: 'ruleVersion',
+    calculationDescription: 'calculationDescription',
+    createdAt: 'createdAt'
+};
+exports.TaxDeclarationScalarFieldEnum = {
+    id: 'id',
+    employeeId: 'employeeId',
+    financialYear: 'financialYear',
+    taxRegime: 'taxRegime',
+    status: 'status',
+    rentPaid: 'rentPaid',
+    homeLoanInterest: 'homeLoanInterest',
+    investments: 'investments',
+    insurancePremium: 'insurancePremium',
+    medicalInsurance: 'medicalInsurance',
+    otherDeductions: 'otherDeductions',
+    otherExemptions: 'otherExemptions',
+    notes: 'notes',
+    submittedAt: 'submittedAt',
+    verifiedAt: 'verifiedAt',
+    createdAt: 'createdAt',
+    updatedAt: 'updatedAt'
+};
+exports.TaxComputationScalarFieldEnum = {
+    id: 'id',
+    employeeId: 'employeeId',
+    taxDeclarationId: 'taxDeclarationId',
+    financialYear: 'financialYear',
+    regime: 'regime',
+    annualGross: 'annualGross',
+    exemptions: 'exemptions',
+    deductions: 'deductions',
+    taxableIncome: 'taxableIncome',
+    taxBeforeRebate: 'taxBeforeRebate',
+    rebate: 'rebate',
+    surcharge: 'surcharge',
+    cess: 'cess',
+    totalTax: 'totalTax',
+    taxAlreadyDeducted: 'taxAlreadyDeducted',
+    remainingTax: 'remainingTax',
+    monthlyTds: 'monthlyTds',
+    status: 'status',
+    ruleVersion: 'ruleVersion',
+    calculatedAt: 'calculatedAt',
+    createdAt: 'createdAt',
+    updatedAt: 'updatedAt'
+};
+exports.PayrollTdsScalarFieldEnum = {
+    id: 'id',
+    payrollItemId: 'payrollItemId',
+    taxComputationId: 'taxComputationId',
+    financialYear: 'financialYear',
+    taxableIncomeYtd: 'taxableIncomeYtd',
+    taxDeductedYtd: 'taxDeductedYtd',
+    amount: 'amount',
+    calculationDescription: 'calculationDescription',
+    createdAt: 'createdAt'
+};
+exports.ProfessionalTaxRuleScalarFieldEnum = {
+    id: 'id',
+    stateCode: 'stateCode',
+    authorityName: 'authorityName',
+    effectiveFrom: 'effectiveFrom',
+    effectiveTo: 'effectiveTo',
+    minimumSalary: 'minimumSalary',
+    maximumSalary: 'maximumSalary',
+    taxAmount: 'taxAmount',
+    frequency: 'frequency',
+    isActive: 'isActive',
+    createdAt: 'createdAt',
+    updatedAt: 'updatedAt'
+};
+exports.PayrollStatutoryRuleScalarFieldEnum = {
+    id: 'id',
+    type: 'type',
+    name: 'name',
+    ruleVersion: 'ruleVersion',
+    effectiveFrom: 'effectiveFrom',
+    effectiveTo: 'effectiveTo',
+    employeeRate: 'employeeRate',
+    employerRate: 'employerRate',
+    wageCeiling: 'wageCeiling',
+    isActive: 'isActive',
+    notes: 'notes',
+    createdAt: 'createdAt',
+    updatedAt: 'updatedAt'
+};
+exports.PayslipScalarFieldEnum = {
+    id: 'id',
+    payrollItemId: 'payrollItemId',
+    payslipNumber: 'payslipNumber',
+    status: 'status',
+    generatedAt: 'generatedAt',
+    publishedAt: 'publishedAt',
+    filePath: 'filePath',
+    createdAt: 'createdAt',
+    updatedAt: 'updatedAt'
+};
+exports.PayrollOvertimeScalarFieldEnum = {
+    id: 'id',
+    employeeId: 'employeeId',
+    payrollItemId: 'payrollItemId',
+    overtimeDate: 'overtimeDate',
+    hours: 'hours',
+    ratePerHour: 'ratePerHour',
+    amount: 'amount',
+    isApproved: 'isApproved',
+    reason: 'reason',
+    createdAt: 'createdAt',
+    updatedAt: 'updatedAt'
+};
+exports.PayrollPaymentScalarFieldEnum = {
+    id: 'id',
+    payrollItemId: 'payrollItemId',
+    amount: 'amount',
+    method: 'method',
+    status: 'status',
+    bankAccountLast4: 'bankAccountLast4',
+    transactionRef: 'transactionRef',
+    paidAt: 'paidAt',
+    failedAt: 'failedAt',
+    failureReason: 'failureReason',
+    createdAt: 'createdAt',
+    updatedAt: 'updatedAt'
+};
+exports.AssetCategoryScalarFieldEnum = {
+    id: 'id',
+    name: 'name',
+    code: 'code',
+    description: 'description',
+    isActive: 'isActive',
+    createdAt: 'createdAt',
+    updatedAt: 'updatedAt'
+};
+exports.AssetLocationScalarFieldEnum = {
+    id: 'id',
+    name: 'name',
+    address: 'address',
+    isActive: 'isActive',
+    createdAt: 'createdAt',
+    updatedAt: 'updatedAt'
+};
+exports.AssetVendorScalarFieldEnum = {
+    id: 'id',
+    name: 'name',
+    contactEmail: 'contactEmail',
+    contactPhone: 'contactPhone',
+    address: 'address',
+    isActive: 'isActive',
+    createdAt: 'createdAt',
+    updatedAt: 'updatedAt'
+};
+exports.AssetScalarFieldEnum = {
+    id: 'id',
+    assetTag: 'assetTag',
+    name: 'name',
+    categoryId: 'categoryId',
+    brand: 'brand',
+    model: 'model',
+    serialNumber: 'serialNumber',
+    specification: 'specification',
+    status: 'status',
+    condition: 'condition',
+    purchaseDate: 'purchaseDate',
+    purchaseCost: 'purchaseCost',
+    purchaseVendorId: 'purchaseVendorId',
+    warrantyExpiresAt: 'warrantyExpiresAt',
+    currentLocationId: 'currentLocationId',
+    isArchived: 'isArchived',
+    createdBy: 'createdBy',
+    updatedBy: 'updatedBy',
+    createdAt: 'createdAt',
+    updatedAt: 'updatedAt'
+};
+exports.AssetAssignmentScalarFieldEnum = {
+    id: 'id',
+    assetId: 'assetId',
+    employeeId: 'employeeId',
+    locationId: 'locationId',
+    assignedDate: 'assignedDate',
+    returnedDate: 'returnedDate',
+    assignedBy: 'assignedBy',
+    returnedBy: 'returnedBy',
+    notes: 'notes',
+    isActive: 'isActive',
+    createdAt: 'createdAt',
+    updatedAt: 'updatedAt'
+};
+exports.AssetMaintenanceScalarFieldEnum = {
+    id: 'id',
+    assetId: 'assetId',
+    originRequestId: 'originRequestId',
+    reportedByEmployeeId: 'reportedByEmployeeId',
+    issueDescription: 'issueDescription',
+    status: 'status',
+    vendorId: 'vendorId',
+    serviceCost: 'serviceCost',
+    reportedAt: 'reportedAt',
+    resolvedAt: 'resolvedAt',
+    resolutionNotes: 'resolutionNotes',
+    loggedBy: 'loggedBy',
+    resolvedBy: 'resolvedBy',
+    createdAt: 'createdAt',
+    updatedAt: 'updatedAt'
+};
+exports.AssetRequestScalarFieldEnum = {
+    id: 'id',
+    employeeId: 'employeeId',
+    requestType: 'requestType',
+    assetId: 'assetId',
+    categoryId: 'categoryId',
+    reason: 'reason',
+    urgency: 'urgency',
+    status: 'status',
+    requestedAt: 'requestedAt',
+    reviewedBy: 'reviewedBy',
+    reviewedAt: 'reviewedAt',
+    reviewComments: 'reviewComments',
+    createdAt: 'createdAt',
+    updatedAt: 'updatedAt'
+};
+exports.AssetDocumentScalarFieldEnum = {
+    id: 'id',
+    assetId: 'assetId',
+    documentType: 'documentType',
+    documentName: 'documentName',
+    storagePath: 'storagePath',
+    fileSize: 'fileSize',
+    mimeType: 'mimeType',
+    uploadedBy: 'uploadedBy',
+    uploadedAt: 'uploadedAt',
+    createdAt: 'createdAt'
+};
+exports.ClientIndustryScalarFieldEnum = {
+    id: 'id',
+    name: 'name',
+    label: 'label',
+    isActive: 'isActive',
+    createdAt: 'createdAt',
+    updatedAt: 'updatedAt'
+};
+exports.ClientScalarFieldEnum = {
+    id: 'id',
+    name: 'name',
+    contactPerson: 'contactPerson',
+    contactRole: 'contactRole',
+    email: 'email',
+    phone: 'phone',
+    website: 'website',
+    gstin: 'gstin',
+    industryId: 'industryId',
+    status: 'status',
+    billingAddressLine1: 'billingAddressLine1',
+    billingAddressLine2: 'billingAddressLine2',
+    billingCity: 'billingCity',
+    billingState: 'billingState',
+    billingCountry: 'billingCountry',
+    billingPostalCode: 'billingPostalCode',
+    notes: 'notes',
+    createdBy: 'createdBy',
+    updatedBy: 'updatedBy',
+    createdAt: 'createdAt',
+    updatedAt: 'updatedAt'
+};
+exports.InvoiceScalarFieldEnum = {
+    id: 'id',
+    invoiceNo: 'invoiceNo',
+    clientId: 'clientId',
+    status: 'status',
+    invoiceDate: 'invoiceDate',
+    dueDate: 'dueDate',
+    subtotal: 'subtotal',
+    discountTotal: 'discountTotal',
+    taxTotal: 'taxTotal',
+    grandTotal: 'grandTotal',
+    notes: 'notes',
+    createdBy: 'createdBy',
+    updatedBy: 'updatedBy',
+    createdAt: 'createdAt',
+    updatedAt: 'updatedAt'
+};
+exports.InvoiceItemScalarFieldEnum = {
+    id: 'id',
+    invoiceId: 'invoiceId',
+    projectId: 'projectId',
+    description: 'description',
+    quantity: 'quantity',
+    unitRate: 'unitRate',
+    taxRate: 'taxRate',
+    lineSubtotal: 'lineSubtotal',
+    lineTax: 'lineTax',
+    lineTotal: 'lineTotal',
+    displayOrder: 'displayOrder',
+    createdAt: 'createdAt',
+    updatedAt: 'updatedAt'
+};
+exports.PaymentScalarFieldEnum = {
+    id: 'id',
+    paymentNo: 'paymentNo',
+    clientId: 'clientId',
+    paymentDate: 'paymentDate',
+    amount: 'amount',
+    method: 'method',
+    status: 'status',
+    referenceNo: 'referenceNo',
+    notes: 'notes',
+    receivedBy: 'receivedBy',
+    createdAt: 'createdAt',
+    updatedAt: 'updatedAt'
+};
+exports.PaymentAllocationScalarFieldEnum = {
+    id: 'id',
+    paymentId: 'paymentId',
+    invoiceId: 'invoiceId',
+    amountApplied: 'amountApplied',
     createdAt: 'createdAt'
 };
 exports.SortOrder = {

@@ -1,69 +1,42 @@
+import { useState } from 'react'
 import DocumentsSection from '../../components/employee/DocumentsSection'
 import EmergencyContactsSection from '../../components/employee/EmergencyContactsSection'
 import PersonalInfoSection from '../../components/employee/PersonalInfoSection'
+import PageHeader from '../../components/ui/PageHeader'
+import Tabs from '../../components/ui/Tabs'
 import { useAuth } from '../../context/AuthContext'
+import NotFoundPage from '../NotFoundPage'
 
-const SETTINGS_NAV = [
-  { href: '#personal-info', label: 'Personal Info', icon: 'person' },
-  { href: '#emergency-contacts', label: 'Emergency Contacts', icon: 'emergency' },
-  { href: '#documents', label: 'Documents', icon: 'description' },
-]
+const SETTINGS_TABS = [
+  { id: 'personal-info', label: 'Personal info' },
+  { id: 'emergency-contacts', label: 'Emergency contacts' },
+  { id: 'documents', label: 'Documents' },
+] as const
+
+type SettingsTab = (typeof SETTINGS_TABS)[number]['id']
 
 const UserProfileSettingsPage = () => {
   const { profile, hasPermission } = useAuth()
+  const [tab, setTab] = useState<SettingsTab>('personal-info')
 
   if (!profile?.employeeId) {
-    return (
-      <div className="rounded-xl border border-border-base bg-surface-container-lowest p-6 text-sm text-on-surface-variant">
-        There is no employee record linked to this account yet, so personal settings aren&apos;t available.
-      </div>
-    )
+    // Accounts with no linked employee record (e.g. Super Admin) have nothing
+    // to manage here — personal info, emergency contacts and documents are
+    // all employee-scoped, so route them to a plain not-found page instead.
+    return <NotFoundPage />
   }
 
   return (
-    <div className="mx-auto max-w-container-max">
-      <div className="mb-8">
-        <h2 className="text-page-title text-on-surface">Settings</h2>
-        <p className="mt-1 text-body text-on-surface-variant">
-          Manage your personal information, emergency contacts and documents.
-        </p>
-      </div>
+    <div className="flex flex-col gap-6">
+      <PageHeader title="Profile & Settings" subtitle="Manage your personal information, emergency contacts and documents." />
 
-      <div className="flex flex-col gap-8 md:flex-row">
-        <aside className="w-full shrink-0 md:w-64">
-          <nav className="hide-scrollbar flex flex-row gap-1 overflow-x-auto pb-4 md:flex-col md:pb-0">
-            {SETTINGS_NAV.map((item, index) => (
-              <a
-                key={item.href}
-                href={item.href}
-                className={`text-body flex items-center gap-2 whitespace-nowrap rounded-md px-4 py-2.5 transition-colors ${
-                  index === 0
-                    ? 'text-body-semibold bg-surface-container-low text-primary'
-                    : 'text-on-surface-variant hover:bg-surface-container-lowest'
-                }`}
-              >
-                <span className="material-symbols-outlined text-[18px]">{item.icon}</span>
-                {item.label}
-              </a>
-            ))}
-          </nav>
-        </aside>
+      <Tabs tabs={SETTINGS_TABS} value={tab} onChange={setTab} />
 
-        <div className="flex-1 space-y-8">
-          <section id="personal-info" className="scroll-mt-20">
-            <PersonalInfoSection
-              employeeId={profile.employeeId}
-              canEdit={hasPermission('employee-personal-info:update')}
-            />
-          </section>
-          <section id="emergency-contacts" className="scroll-mt-20">
-            <EmergencyContactsSection employeeId={profile.employeeId} />
-          </section>
-          <section id="documents" className="scroll-mt-20">
-            <DocumentsSection employeeId={profile.employeeId} />
-          </section>
-        </div>
-      </div>
+      {tab === 'personal-info' && (
+        <PersonalInfoSection employeeId={profile.employeeId} canEdit={hasPermission('employee-personal-info:update')} />
+      )}
+      {tab === 'emergency-contacts' && <EmergencyContactsSection employeeId={profile.employeeId} />}
+      {tab === 'documents' && <DocumentsSection employeeId={profile.employeeId} />}
     </div>
   )
 }

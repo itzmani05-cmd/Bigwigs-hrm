@@ -1,21 +1,32 @@
 import {
+  Box,
   CalendarCheck2,
-  CalendarDays,
+  ChevronDown,
   ClipboardCheck,
-  Fingerprint,
+  ClipboardList,
+  CalendarDays,
   Flag,
+  ShieldCheck,
+  Building2,
+  Fingerprint,
   FolderKanban,
   LayoutDashboard,
   LogOut,
-  Settings,
-  ShieldCheck,
+  PackageCheck,
+  Receipt,
   UserCircle2,
+  UsersRound,
   Users,
+  Wallet,
   X,
   type LucideIcon,
 } from 'lucide-react'
-import { NavLink, useNavigate } from 'react-router-dom'
+import { useState } from 'react'
+import { NavLink, useLocation, useNavigate } from 'react-router-dom'
+import logo from '../../assets/logo.png'
 import { useAuth } from '../../context/AuthContext'
+import { canManageAssets, canUseBilling, canUseCompanySetup } from '../../lib/access'
+import { useRoleView } from '../../lib/roleView'
 
 interface NavItem {
   to: string
@@ -24,9 +35,117 @@ interface NavItem {
   show?: boolean
 }
 
+interface PayrollNavItem {
+  to: string
+  label: string
+  end?: boolean
+  show?: boolean
+}
+
+const payrollNavItems: PayrollNavItem[] = [
+  { to: '/payroll', label: 'Overview', end: true },
+  { to: '/payroll/runs', label: 'Payroll Runs' },
+  { to: '/payroll/employees', label: 'Employees' },
+  { to: '/payroll/salary-structures', label: 'Salary Structures' },
+  { to: '/payroll/components', label: 'Components' },
+  { to: '/payroll/statutory-rules', label: 'Statutory Rules' },
+  { to: '/payroll/tax-declarations', label: 'Tax Declarations' },
+  { to: '/payroll/reports', label: 'Reports' },
+]
+
+const invoiceBillingNavItems: PayrollNavItem[] = [
+  { to: '/invoice-billing', label: 'Overview', end: true },
+  { to: '/invoice-billing/clients', label: 'Clients' },
+  { to: '/invoice-billing/invoices', label: 'Invoices' },
+  { to: '/invoice-billing/payments', label: 'Payments' },
+  { to: '/invoice-billing/reports', label: 'Reports' },
+]
+
+const topLevelClass = (active: boolean) =>
+  `flex h-10 items-center gap-3 rounded-r-md border-l-[3px] pl-3.5 pr-3 text-sm transition-colors duration-150 ease-in-out ${
+    active
+      ? 'border-primary bg-primary-container/10 text-body-semibold text-primary'
+      : 'border-transparent text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface'
+  }`
+
+interface NavGroupProps {
+  label: string
+  icon: LucideIcon
+  items: PayrollNavItem[]
+  active: boolean
+  open: boolean
+  onToggle: () => void
+  onNavigate?: () => void
+}
+
+/** Collapsible top-level entry (Payroll, Invoice & Billing) with a compact sub-menu. */
+const NavGroup = ({ label, icon: Icon, items, active, open, onToggle, onNavigate }: NavGroupProps) => (
+  <div className="flex flex-col">
+    <button type="button" onClick={onToggle} aria-expanded={open} className={topLevelClass(active)}>
+      <Icon size={18} strokeWidth={active ? 2.25 : 1.75} className="shrink-0" />
+      <span className="flex-1 truncate text-left">{label}</span>
+      <ChevronDown
+        size={15}
+        className={`shrink-0 transition-transform duration-150 ${open ? 'rotate-180' : ''}`}
+      />
+    </button>
+    <div
+      className={`grid transition-[grid-template-rows] duration-200 ease-in-out ${
+        open ? 'grid-rows-[1fr]' : 'grid-rows-[0fr]'
+      }`}
+    >
+      <div className="overflow-hidden">
+        {/* Guide line sits under the parent icon so the sub-items read as its children. */}
+        <div className="ml-[26px] mt-0.5 mb-1 flex flex-col border-l border-border-base pl-2">
+          {items
+            .filter((item) => item.show !== false)
+            .map((item) => (
+              <NavLink
+                key={item.to}
+                to={item.to}
+                end={item.end}
+                onClick={onNavigate}
+                tabIndex={open ? undefined : -1}
+                className={({ isActive }) =>
+                  `block h-8 truncate rounded-md px-2.5 text-[13px] leading-8 transition-colors duration-150 ease-in-out ${
+                    isActive
+                      ? 'bg-primary-container/10 font-semibold text-primary'
+                      : 'text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface'
+                  }`
+                }
+              >
+                {item.label}
+              </NavLink>
+            ))}
+        </div>
+      </div>
+    </div>
+  </div>
+)
+
 const Sidebar = ({ mobileOpen = false, onClose }: { mobileOpen?: boolean; onClose?: () => void }) => {
-  const { logout, hasPermission } = useAuth()
+  const { logout, hasPermission, profile } = useAuth()
   const navigate = useNavigate()
+  const location = useLocation()
+  const payrollActive = location.pathname.startsWith('/payroll')
+  const [payrollOpen, setPayrollOpen] = useState(payrollActive)
+  const [wasPayrollActive, setWasPayrollActive] = useState(payrollActive)
+
+  const invoiceBillingActive = location.pathname.startsWith('/invoice-billing')
+  const [invoiceBillingOpen, setInvoiceBillingOpen] = useState(invoiceBillingActive)
+  const [wasInvoiceBillingActive, setWasInvoiceBillingActive] = useState(invoiceBillingActive)
+
+  if (payrollActive !== wasPayrollActive) {
+    setWasPayrollActive(payrollActive)
+    if (payrollActive) setPayrollOpen(true)
+  }
+  if (invoiceBillingActive !== wasInvoiceBillingActive) {
+    setWasInvoiceBillingActive(invoiceBillingActive)
+    if (invoiceBillingActive) setInvoiceBillingOpen(true)
+  }
+
+  const isSuperAdmin = hasPermission('roles:create')
+  const roleView = useRoleView()
 
   const navItems: NavItem[] = [
     { to: '/dashboard', label: 'Dashboard', icon: LayoutDashboard },
@@ -34,13 +153,19 @@ const Sidebar = ({ mobileOpen = false, onClose }: { mobileOpen?: boolean; onClos
       to: '/attendance',
       label: 'Attendance',
       icon: Fingerprint,
-      show: hasPermission('attendance:read'),
+      show: hasPermission('attendance:read') && !isSuperAdmin,
     },
     {
       to: '/attendance/team',
       label: 'Team Attendance',
       icon: ClipboardCheck,
       show: hasPermission('attendance:read-all'),
+    },
+    {
+      to: '/my-team',
+      label: 'My Team',
+      icon: UsersRound,
+      show: roleView === 'project-manager' || roleView === 'team-leader',
     },
     {
       to: '/employees',
@@ -54,34 +179,40 @@ const Sidebar = ({ mobileOpen = false, onClose }: { mobileOpen?: boolean; onClos
       icon: FolderKanban,
       show: hasPermission('projects:read'),
     },
-    { to: '/leave', label: 'Leave', icon: CalendarCheck2 },
+    { to: '/assets', label: 'Assets', icon: Box, show: canManageAssets(hasPermission) },
+    { to: '/my-assets', label: 'My Assets', icon: PackageCheck, show: Boolean(profile?.employeeId) },
+    {
+      to: '/leave',
+      label: 'Leave',
+      icon: CalendarCheck2,
+      show: hasPermission('leave-requests:apply') || hasPermission('leave-balances:read'),
+    },
+    {
+      to: '/leave/approvals',
+      label: 'Team Approvals',
+      icon: ClipboardList,
+      show: hasPermission('leave-requests:approve'),
+    },
+    {
+      to: '/payroll',
+      label: 'Payroll',
+      icon: Wallet,
+      show: hasPermission('payroll-reports:read') && !hasPermission('payroll-reports:read-all'),
+    },
     {
       to: '/calendar',
-      label: 'Calendar',
+      label: 'Holidays & Events',
       icon: CalendarDays,
-      // "roles:create" is granted only via the Super Admin role's wildcard permission
-      // set (see server/prisma/seed.ts rolePermissionMap) — every other seeded role
-      // (Admin, HR, Project Manager, Employee) explicitly omits it, so it's a reliable
-      // Super-Admin-only check without a dedicated role field on the profile.
-      show: hasPermission('roles:create'),
+      show: hasPermission('holidays:read') || hasPermission('events:read'),
     },
-    {
-      to: '/roles',
-      label: 'Roles',
-      icon: ShieldCheck,
-      // Same reasoning as Calendar above — "roles:read" is only seeded onto Super Admin.
-      show: hasPermission('roles:read'),
-    },
-    {
-      to: '/audit-flags',
-      label: 'Audit Flags',
-      icon: Flag,
-      // No dedicated permission exists server-side yet — gated on the same
-      // attendance:read-all bypass as Team Attendance until one is added.
-      show: hasPermission('attendance:read-all'),
-    },
-    { to: '/settings', label: 'Settings', icon: Settings },
   ]
+
+  // Administration tools, shown below the modules.
+  const adminItems: NavItem[] = [
+    { to: '/company-setup', label: 'Company Setup', icon: Building2, show: canUseCompanySetup(profile) },
+    { to: '/audit-flags', label: 'Audit Flags', icon: Flag, show: hasPermission('attendance:read-all') },
+    { to: '/roles', label: 'Roles & Permissions', icon: ShieldCheck, show: hasPermission('roles:read') },
+  ].filter((item) => item.show)
 
   const visibleItems = navItems.filter((item) => item.show !== false)
 
@@ -95,67 +226,111 @@ const Sidebar = ({ mobileOpen = false, onClose }: { mobileOpen?: boolean; onClos
     <>
       {mobileOpen && (
         <div
-          className="fixed inset-0 z-30 bg-inverse-surface/40 md:hidden"
+          className="fixed inset-0 z-30 bg-scrim/50 md:hidden"
           onClick={onClose}
           aria-hidden="true"
         />
       )}
       <aside
-        className={`fixed inset-y-0 left-0 z-40 flex w-64 max-w-[80vw] -translate-x-full flex-col border-r border-border-base bg-surface py-2 transition-transform duration-200 ease-in-out md:static md:z-auto md:w-sidebar-expanded md:translate-x-0 md:flex ${
+        className={`fixed inset-y-0 left-0 z-40 flex w-64 max-w-[calc(var(--app-vw)*80)] min-h-0 -translate-x-full flex-col bg-surface transition-transform duration-200 ease-in-out md:static md:z-auto md:w-sidebar-expanded md:translate-x-0 md:flex ${
           mobileOpen ? 'translate-x-0' : ''
         }`}
       >
-        <div className="flex items-center justify-end px-2 md:hidden">
+        <div className="flex h-16 shrink-0 items-center justify-between gap-2 px-2">
+          <img src={logo} alt="Bigwigs WorkOS" title="Bigwigs WorkOS" className="app-logo ml-3 h-13 w-auto object-contain" />
           <button
             type="button"
             onClick={onClose}
             aria-label="Close navigation"
-            className="flex h-9 w-9 items-center justify-center rounded-lg text-on-surface-variant hover:bg-surface-container-high"
+            className="flex h-9 w-9 items-center justify-center rounded-lg text-on-surface-variant hover:bg-surface-container-high md:hidden"
           >
             <X size={18} />
           </button>
         </div>
-        <nav className="flex flex-1 flex-col gap-1 overflow-y-auto px-2">
-          {visibleItems.map((item) => (
-            <NavLink
-              key={item.to}
-              to={item.to}
-              end={item.to === '/attendance'}
-              onClick={onClose}
-              className={({ isActive }) =>
-                `flex items-center gap-3 border-l-2 px-4 py-2 text-caption transition-colors duration-200 ease-in-out ${
-                  isActive
-                    ? 'border-primary bg-surface-container-low text-body-semibold text-primary'
-                    : 'border-transparent text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface'
-                }`
-              }
+        <div className="flex min-h-0 flex-1 flex-col border-r border-border-base">
+          <nav className="flex flex-1 flex-col gap-0.5 overflow-y-auto px-3 py-3">
+            {visibleItems.map((item) => (
+              <NavLink
+                key={item.to}
+                to={item.to}
+                end={item.to === '/attendance' || item.to === '/leave'}
+                onClick={onClose}
+                className={({ isActive }) => topLevelClass(isActive)}
+              >
+                {({ isActive }) => (
+                  <>
+                    <item.icon size={18} strokeWidth={isActive ? 2.25 : 1.75} className="shrink-0" />
+                    <span className="truncate">{item.label}</span>
+                  </>
+                )}
+              </NavLink>
+            ))}
+
+            {hasPermission('payroll-reports:read-all') && (
+              <NavGroup
+                label="Payroll"
+                icon={Wallet}
+                items={payrollNavItems}
+                active={payrollActive}
+                open={payrollOpen}
+                onToggle={() => setPayrollOpen((open) => !open)}
+                onNavigate={onClose}
+              />
+            )}
+
+            {canUseBilling(profile) && (
+              <NavGroup
+                label="Invoice & Billing"
+                icon={Receipt}
+                items={invoiceBillingNavItems}
+                active={invoiceBillingActive}
+                open={invoiceBillingOpen}
+                onToggle={() => setInvoiceBillingOpen((open) => !open)}
+                onNavigate={onClose}
+              />
+            )}
+
+            {adminItems.length > 0 && (
+              <div className="mt-3 flex flex-col gap-0.5 border-t border-border-base pt-3">
+                <p className="px-3.5 pb-1 text-[11px] font-semibold uppercase tracking-wide text-outline">Administration</p>
+                {adminItems.map((item) => (
+                  <NavLink
+                    key={item.to}
+                    to={item.to}
+                    onClick={onClose}
+                    className={({ isActive }) => topLevelClass(isActive)}
+                  >
+                    {({ isActive }) => (
+                      <>
+                        <item.icon size={18} strokeWidth={isActive ? 2.25 : 1.75} className="shrink-0" />
+                        <span className="truncate">{item.label}</span>
+                      </>
+                    )}
+                  </NavLink>
+                ))}
+              </div>
+            )}
+          </nav>
+          <div className="flex shrink-0 flex-col gap-0.5 border-t border-border-base px-3 py-3">
+            {profile?.employeeId && (
+              <NavLink
+                to="/settings"
+                onClick={onClose}
+                className="flex h-10 items-center gap-3 rounded-md pl-3.5 pr-3 text-sm text-on-surface-variant transition-colors duration-150 ease-in-out hover:bg-surface-container-high hover:text-on-surface"
+              >
+                <UserCircle2 size={18} strokeWidth={1.75} className="shrink-0" />
+                Profile
+              </NavLink>
+            )}
+            <button
+              type="button"
+              onClick={handleLogout}
+              className="flex h-10 items-center gap-3 rounded-md pl-3.5 pr-3 text-left text-sm text-on-surface-variant transition-colors duration-150 ease-in-out hover:bg-surface-container-high hover:text-on-surface"
             >
-              {({ isActive }) => (
-                <>
-                  <item.icon size={18} strokeWidth={isActive ? 2.25 : 1.75} className="shrink-0" />
-                  {item.label}
-                </>
-              )}
-            </NavLink>
-          ))}
-        </nav>
-        <div className="mt-auto flex flex-col gap-1 border-t border-border-base px-2 pt-4">
-          <NavLink
-            to="/settings"
-            onClick={onClose}
-            className="flex items-center gap-3 rounded px-4 py-2 text-caption text-on-surface-variant transition-colors duration-200 ease-in-out hover:bg-surface-container-high hover:text-on-surface"
-          >
-            <UserCircle2 size={18} strokeWidth={1.75} className="shrink-0" />
-            Profile
-          </NavLink>
-          <button
-            type="button"
-            onClick={handleLogout}
-            className="flex items-center gap-3 rounded px-4 py-2 text-left text-caption text-on-surface-variant transition-colors duration-200 ease-in-out hover:bg-surface-container-high hover:text-on-surface"
-          >
-            <LogOut size={18} strokeWidth={1.75} className="shrink-0" />
-            Logout
-          </button>
+              <LogOut size={18} strokeWidth={1.75} className="shrink-0" />
+              Logout
+            </button>
+          </div>
         </div>
       </aside>
     </>

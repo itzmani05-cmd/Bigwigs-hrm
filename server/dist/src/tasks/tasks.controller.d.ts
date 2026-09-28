@@ -39,12 +39,10 @@ export declare class TasksController {
         createdBy: string;
         startDate: Date | null;
         title: string;
-        priority: string;
+        priority: import("../../generated/prisma/enums").Priority;
         isArchived: boolean;
-        projectId: string;
         dueDate: Date | null;
         position: number;
-        boardId: string;
         groupId: string;
         completedAt: Date | null;
     })[]>;
@@ -77,26 +75,25 @@ export declare class TasksController {
         createdBy: string;
         startDate: Date | null;
         title: string;
-        priority: string;
+        priority: import("../../generated/prisma/enums").Priority;
         isArchived: boolean;
-        projectId: string;
         dueDate: Date | null;
         position: number;
-        boardId: string;
         groupId: string;
         completedAt: Date | null;
     }>;
-    get(taskId: string, currentUser: User): Promise<{
+    get(taskId: string, currentUser: User): Promise<Omit<{
         _count: {
             comments: number;
             attachments: number;
         };
-        board: {
-            id: string;
-            name: string;
-            projectId: string;
-        };
         group: {
+            board: {
+                id: string;
+                name: string;
+                projectId: string;
+            };
+        } & {
             id: string;
             name: string;
             createdAt: Date;
@@ -130,26 +127,30 @@ export declare class TasksController {
         createdBy: string;
         startDate: Date | null;
         title: string;
-        priority: string;
+        priority: import("../../generated/prisma/enums").Priority;
         isArchived: boolean;
-        projectId: string;
         dueDate: Date | null;
         position: number;
-        boardId: string;
         groupId: string;
         completedAt: Date | null;
+    }, "group"> & {
+        group: {
+            [x: string]: unknown;
+        };
+        board: unknown;
     }>;
-    update(taskId: string, dto: UpdateTaskDto, currentUser: User): Promise<{
+    update(taskId: string, dto: UpdateTaskDto, currentUser: User): Promise<Omit<{
         _count: {
             comments: number;
             attachments: number;
         };
-        board: {
-            id: string;
-            name: string;
-            projectId: string;
-        };
         group: {
+            board: {
+                id: string;
+                name: string;
+                projectId: string;
+            };
+        } & {
             id: string;
             name: string;
             createdAt: Date;
@@ -183,29 +184,33 @@ export declare class TasksController {
         createdBy: string;
         startDate: Date | null;
         title: string;
-        priority: string;
+        priority: import("../../generated/prisma/enums").Priority;
         isArchived: boolean;
-        projectId: string;
         dueDate: Date | null;
         position: number;
-        boardId: string;
         groupId: string;
         completedAt: Date | null;
+    }, "group"> & {
+        group: {
+            [x: string]: unknown;
+        };
+        board: unknown;
     }>;
     remove(taskId: string, currentUser: User): Promise<{
         message: string;
     }>;
-    move(taskId: string, dto: MoveTaskDto, currentUser: User): Promise<{
+    move(taskId: string, dto: MoveTaskDto, currentUser: User): Promise<Omit<{
         _count: {
             comments: number;
             attachments: number;
         };
-        board: {
-            id: string;
-            name: string;
-            projectId: string;
-        };
         group: {
+            board: {
+                id: string;
+                name: string;
+                projectId: string;
+            };
+        } & {
             id: string;
             name: string;
             createdAt: Date;
@@ -239,26 +244,30 @@ export declare class TasksController {
         createdBy: string;
         startDate: Date | null;
         title: string;
-        priority: string;
+        priority: import("../../generated/prisma/enums").Priority;
         isArchived: boolean;
-        projectId: string;
         dueDate: Date | null;
         position: number;
-        boardId: string;
         groupId: string;
         completedAt: Date | null;
+    }, "group"> & {
+        group: {
+            [x: string]: unknown;
+        };
+        board: unknown;
     }>;
-    reorder(taskId: string, dto: ReorderTaskDto, currentUser: User): Promise<{
+    reorder(taskId: string, dto: ReorderTaskDto, currentUser: User): Promise<Omit<{
         _count: {
             comments: number;
             attachments: number;
         };
-        board: {
-            id: string;
-            name: string;
-            projectId: string;
-        };
         group: {
+            board: {
+                id: string;
+                name: string;
+                projectId: string;
+            };
+        } & {
             id: string;
             name: string;
             createdAt: Date;
@@ -292,13 +301,16 @@ export declare class TasksController {
         createdBy: string;
         startDate: Date | null;
         title: string;
-        priority: string;
+        priority: import("../../generated/prisma/enums").Priority;
         isArchived: boolean;
-        projectId: string;
         dueDate: Date | null;
         position: number;
-        boardId: string;
         groupId: string;
         completedAt: Date | null;
+    }, "group"> & {
+        group: {
+            [x: string]: unknown;
+        };
+        board: unknown;
     }>;
 }

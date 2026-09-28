@@ -4,6 +4,7 @@ import { ProjectMembersService } from './project-members.service';
 describe('ProjectMembersService', () => {
   const employeeFindUnique = jest.fn();
   const memberFindUnique = jest.fn();
+  const memberFindFirst = jest.fn();
   const memberFindMany = jest.fn();
   const memberCreate = jest.fn();
   const memberUpdate = jest.fn();
@@ -13,6 +14,7 @@ describe('ProjectMembersService', () => {
     employee: { findUnique: employeeFindUnique },
     projectMember: {
       findUnique: memberFindUnique,
+      findFirst: memberFindFirst,
       findMany: memberFindMany,
       create: memberCreate,
       update: memberUpdate,
@@ -38,7 +40,7 @@ describe('ProjectMembersService', () => {
 
   it('rejects adding an employee who is already an active member', async () => {
     employeeFindUnique.mockResolvedValue({ id: 'emp-2' });
-    memberFindUnique.mockResolvedValue({
+    memberFindFirst.mockResolvedValue({
       id: 'm1',
       isActive: true,
       role: 'MEMBER',
@@ -58,32 +60,30 @@ describe('ProjectMembersService', () => {
     ).rejects.toBeInstanceOf(NotFoundException);
   });
 
-  it('re-activates a previously-removed member instead of erroring', async () => {
+  it('creates a new membership row when a previous (inactive) membership exists', async () => {
     employeeFindUnique.mockResolvedValue({ id: 'emp-2' });
-    memberFindUnique.mockResolvedValue({
-      id: 'm1',
-      isActive: false,
-      role: 'MEMBER',
-    });
-    memberUpdate.mockResolvedValue({
-      id: 'm1',
+    // The active-only lookup finds nothing even though an old inactive row
+    // exists — a partial unique index allows a second, fresh row.
+    memberFindFirst.mockResolvedValue(null);
+    memberCreate.mockResolvedValue({
+      id: 'm2',
       isActive: true,
       role: 'MEMBER',
     });
 
     await service.add('p1', { employeeId: 'emp-2' }, 'user-1');
 
-    expect(memberUpdate).toHaveBeenCalledWith(
+    expect(memberUpdate).not.toHaveBeenCalled();
+    expect(memberCreate).toHaveBeenCalledWith(
       expect.objectContaining({
-        data: expect.objectContaining({ isActive: true, leftAt: null }),
+        data: expect.objectContaining({ role: 'MEMBER' }),
       }),
     );
-    expect(memberCreate).not.toHaveBeenCalled();
   });
 
   it('creates a brand-new membership when none existed before', async () => {
     employeeFindUnique.mockResolvedValue({ id: 'emp-2' });
-    memberFindUnique.mockResolvedValue(null);
+    memberFindFirst.mockResolvedValue(null);
     memberCreate.mockResolvedValue({
       id: 'm2',
       isActive: true,

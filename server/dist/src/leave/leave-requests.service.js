@@ -12,6 +12,7 @@ Object.defineProperty(exports, "__esModule", { value: true });
 exports.LeaveRequestsService = void 0;
 const common_1 = require("@nestjs/common");
 const prisma_service_1 = require("../prisma/prisma.service");
+const client_1 = require("../../generated/prisma/client");
 const REQUEST_INCLUDE = {
     employee: true,
     leaveType: true,
@@ -98,7 +99,7 @@ let LeaveRequestsService = class LeaveRequestsService {
         return this.list(employee.id);
     }
     pendingApprovals() {
-        return this.list(undefined, 'PENDING');
+        return this.list(undefined, client_1.LeaveStatus.PENDING);
     }
     async get(id) {
         const leaveRequest = await this.prisma.leaveRequest.findUnique({

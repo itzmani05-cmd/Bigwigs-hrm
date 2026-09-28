@@ -4,9 +4,14 @@ interface CardProps extends HTMLAttributes<HTMLDivElement> {
   children: ReactNode
 }
 
-export const Card = ({ children, className, ...props }: CardProps) => (
+// Tailwind can't decide between two padding utilities on one element (the
+// later one in the stylesheet wins, not the later one in the class string),
+// so the default padding is only added when the caller didn't pass its own.
+const HAS_PADDING = /(^|\s)p[xytrbl]?-/
+
+export const Card = ({ children, className = '', ...props }: CardProps) => (
   <div
-    className={`rounded-xl border border-border-base bg-surface-container-lowest p-5 shadow-sm ${className ?? ''}`}
+    className={`rounded-xl border border-border-base bg-surface-container-lowest shadow-sm ${HAS_PADDING.test(className) ? '' : 'p-5'} ${className}`}
     {...props}
   >
     {children}

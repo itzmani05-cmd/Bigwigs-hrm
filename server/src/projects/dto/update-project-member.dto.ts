@@ -1,7 +1,7 @@
-import { IsIn } from 'class-validator';
-import { PROJECT_MEMBER_ROLES } from './add-project-member.dto';
+import { IsEnum } from 'class-validator';
+import { ProjectMemberRole } from '../../../generated/prisma/client';
 
 export class UpdateProjectMemberDto {
-  @IsIn(PROJECT_MEMBER_ROLES)
-  role: string;
+  @IsEnum(ProjectMemberRole)
+  role: ProjectMemberRole;
 }

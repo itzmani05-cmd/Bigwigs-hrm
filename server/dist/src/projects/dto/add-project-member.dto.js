@@ -9,14 +9,9 @@ var __metadata = (this && this.__metadata) || function (k, v) {
     if (typeof Reflect === "object" && typeof Reflect.metadata === "function") return Reflect.metadata(k, v);
 };
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.AddProjectMemberDto = exports.PROJECT_MEMBER_ROLES = void 0;
+exports.AddProjectMemberDto = void 0;
 const class_validator_1 = require("class-validator");
-exports.PROJECT_MEMBER_ROLES = [
-    'OWNER',
-    'MANAGER',
-    'MEMBER',
-    'VIEWER',
-];
+const client_1 = require("../../../generated/prisma/client");
 class AddProjectMemberDto {
     employeeId;
     role;
@@ -28,7 +23,7 @@ __decorate([
 ], AddProjectMemberDto.prototype, "employeeId", void 0);
 __decorate([
     (0, class_validator_1.IsOptional)(),
-    (0, class_validator_1.IsIn)(exports.PROJECT_MEMBER_ROLES),
+    (0, class_validator_1.IsEnum)(client_1.ProjectMemberRole),
     __metadata("design:type", String)
 ], AddProjectMemberDto.prototype, "role", void 0);
 //# sourceMappingURL=add-project-member.dto.js.map

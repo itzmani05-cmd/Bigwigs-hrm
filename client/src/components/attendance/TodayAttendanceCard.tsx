@@ -13,19 +13,23 @@ import { useNowTick } from '../../hooks/useNowTick'
 import type { Attendance } from '../../types/api'
 import { Card } from '../ui/Card'
 import { ErrorState, Spinner } from '../ui/States'
+import { formatTime } from '../../lib/format'
+
+// The action you can take right now is the solid button; the other is outlined.
+const PRIMARY_BUTTON = 'bg-primary text-on-primary hover:enabled:opacity-90'
+const SECONDARY_BUTTON =
+  'border border-border-base bg-surface-container-lowest text-on-surface-variant hover:enabled:bg-surface-container-low'
 
 const FULL_DAY_MINUTES = 8 * 60
 const RING_RADIUS = 52
 const RING_CIRCUMFERENCE = 2 * Math.PI * RING_RADIUS
 
 const STATUS_META: Record<string, { label: string; dot: string; pill: string }> = {
-  PRESENT: { label: 'Present', dot: 'bg-success', pill: 'bg-success/10 text-success' },
-  LATE: { label: 'Late', dot: 'bg-warning', pill: 'bg-warning/10 text-warning' },
-  EARLY_CHECKOUT: { label: 'Early checkout', dot: 'bg-warning', pill: 'bg-warning/10 text-warning' },
-  ABSENT: { label: 'Absent', dot: 'bg-danger', pill: 'bg-danger/10 text-danger' },
+  PRESENT: { label: 'Present', dot: 'bg-success', pill: 'bg-success/10 text-success-text' },
+  LATE: { label: 'Late', dot: 'bg-warning', pill: 'bg-warning/10 text-warning-text' },
+  EARLY_CHECKOUT: { label: 'Early checkout', dot: 'bg-warning', pill: 'bg-warning/10 text-warning-text' },
+  ABSENT: { label: 'Absent', dot: 'bg-danger', pill: 'bg-danger/10 text-danger-text' },
 }
-
-const formatTime = (iso: string) => new Date(iso).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
 
 const InfoRow = ({
   icon,
@@ -115,7 +119,7 @@ const TodayAttendanceCard = () => {
       : '--:--'
 
   return (
-    <Card className="flex flex-col gap-5">
+    <Card className="flex h-full flex-col gap-5">
       <div className="flex items-start justify-between gap-3">
         <div>
           <h3 className="text-base font-bold text-on-surface">Today's Attendance</h3>
@@ -131,7 +135,7 @@ const TodayAttendanceCard = () => {
         )}
       </div>
 
-      <div className="flex flex-col items-center gap-5 sm:flex-row sm:items-stretch">
+      <div className="flex flex-1 flex-col items-center justify-center gap-5 sm:flex-row sm:items-center">
         <div className="relative flex h-40 w-40 shrink-0 items-center justify-center self-center">
           <svg viewBox="0 0 120 120" className="h-full w-full -rotate-90">
             <circle cx="60" cy="60" r={RING_RADIUS} strokeWidth="10" className="fill-none stroke-surface-container-high" />
@@ -147,24 +151,24 @@ const TodayAttendanceCard = () => {
             />
           </svg>
           <div className="absolute flex flex-col items-center">
-            <span className="mb-1.5 flex h-9 w-9 items-center justify-center rounded-full bg-success/10 text-success">
+            <span className="mb-1.5 flex h-9 w-9 items-center justify-center rounded-full bg-success/10 text-success-text">
               <span className="material-symbols-outlined text-[20px]">work</span>
             </span>
             <span className="text-base font-bold text-on-surface">{ringTime}</span>
-            <span className="text-caption font-semibold text-success">{ringLabel}</span>
+            <span className="text-caption font-semibold text-success-text">{ringLabel}</span>
           </div>
         </div>
 
         <div className="flex flex-1 flex-col justify-center gap-2">
           <InfoRow
             icon="login"
-            iconClass="bg-info/10 text-info"
+            iconClass="bg-info/10 text-info-text"
             label="Check In"
             value={today?.checkInAt ? formatTime(today.checkInAt) : '--:--'}
           />
           <InfoRow
             icon="logout"
-            iconClass="bg-danger/10 text-danger"
+            iconClass="bg-danger/10 text-danger-text"
             label="Check Out"
             value={today?.checkOutAt ? formatTime(today.checkOutAt) : '--:--'}
           />
@@ -182,7 +186,9 @@ const TodayAttendanceCard = () => {
           type="button"
           onClick={() => checkInMutation.mutate()}
           disabled={Boolean(today?.checkInAt) || checkInMutation.isPending}
-          className="flex flex-1 items-center justify-center gap-2 rounded-lg border border-border-base bg-bg-subtle px-4 py-2.5 text-body-semibold text-on-surface-variant transition-colors hover:enabled:bg-surface-container-low disabled:cursor-not-allowed disabled:opacity-60"
+          className={`flex flex-1 items-center justify-center gap-2 rounded-lg px-4 py-2.5 text-body-semibold transition disabled:cursor-not-allowed disabled:opacity-50 ${
+            today?.checkInAt ? SECONDARY_BUTTON : PRIMARY_BUTTON
+          }`}
         >
           <span className="material-symbols-outlined text-[18px]">play_circle</span>
           Check In
@@ -191,7 +197,9 @@ const TodayAttendanceCard = () => {
           type="button"
           onClick={() => checkOutMutation.mutate()}
           disabled={!today?.checkInAt || Boolean(today?.checkOutAt) || checkOutMutation.isPending}
-          className="flex flex-1 items-center justify-center gap-2 rounded-lg bg-primary px-4 py-2.5 text-body-semibold text-on-primary transition-opacity hover:enabled:opacity-90 disabled:cursor-not-allowed disabled:opacity-40"
+          className={`flex flex-1 items-center justify-center gap-2 rounded-lg px-4 py-2.5 text-body-semibold transition disabled:cursor-not-allowed disabled:opacity-50 ${
+            today?.checkInAt && !today?.checkOutAt ? PRIMARY_BUTTON : SECONDARY_BUTTON
+          }`}
         >
           <span className="material-symbols-outlined text-[18px]">stop_circle</span>
           Check Out

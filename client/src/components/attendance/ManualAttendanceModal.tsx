@@ -1,0 +1,188 @@
+import { useMutation, useQueryClient } from '@tanstack/react-query'
+import { useState } from 'react'
+import { toast } from 'sonner'
+import { api, toastApiError } from '../../lib/api'
+import { companyZonedIso, timeInCompanyZone, todayKeyInCompanyZone } from '../../lib/attendanceQueries'
+import type { Attendance, Employee } from '../../types/api'
+import { Modal } from '../ui/Modal'
+import { formatDate } from '../../lib/format'
+
+const inputClass =
+  'w-full rounded-lg border border-border-base bg-surface px-3 py-2 text-sm text-on-surface focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20 disabled:opacity-60'
+
+const labelClass = 'mb-1 block text-xs font-semibold text-on-surface-variant'
+
+const employeeName = (employee: { firstName: string; lastName: string | null; displayName?: string | null }) =>
+  employee.displayName || [employee.firstName, employee.lastName].filter(Boolean).join(' ')
+
+interface ManualAttendanceModalProps {
+  /** Existing record to correct / check out. Omit to mark a new day. */
+  record?: Attendance
+  /** Employees to choose from when marking a new day. */
+  employees?: Employee[]
+  /** Pre-selected date (YYYY-MM-DD) when marking a new day; defaults to today. */
+  defaultDate?: string
+  /** Pre-selected employee when marking a new day (e.g. from the not-checked-in list). */
+  defaultEmployeeId?: string
+  onClose: () => void
+}
+
+/**
+ * Lets HR record a check-in and/or check-out on an employee's behalf when they
+ * forgot. Times are entered as company-timezone wall-clock times.
+ */
+const ManualAttendanceModal = ({ record, employees, defaultDate, defaultEmployeeId, onClose }: ManualAttendanceModalProps) => {
+  const queryClient = useQueryClient()
+  const isEdit = Boolean(record)
+
+  const [employeeId, setEmployeeId] = useState(record?.employeeId ?? defaultEmployeeId ?? '')
+  const [date, setDate] = useState(record ? record.attendanceDate.slice(0, 10) : (defaultDate ?? todayKeyInCompanyZone()))
+  const [checkIn, setCheckIn] = useState(record?.checkInAt ? timeInCompanyZone(record.checkInAt) : '')
+  const [checkOut, setCheckOut] = useState(record?.checkOutAt ? timeInCompanyZone(record.checkOutAt) : '')
+  const [reason, setReason] = useState('')
+
+  const mutation = useMutation({
+    mutationFn: async () => {
+      const checkInAt = checkIn ? companyZonedIso(date, checkIn) : undefined
+      const checkOutAt = checkOut ? companyZonedIso(date, checkOut) : undefined
+      if (record) {
+        return api.post<Attendance>(`/attendance/${record.id}/correct`, {
+          checkInAt,
+          checkOutAt,
+          reason: reason.trim(),
+        })
+      }
+      return api.post<Attendance>('/attendance/manual', {
+        employeeId,
+        checkInAt,
+        checkOutAt,
+        reason: reason.trim(),
+      })
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['attendance'] })
+      queryClient.invalidateQueries({ queryKey: ['work-sessions'] })
+      toast.success(isEdit ? 'Attendance updated' : 'Attendance marked')
+      onClose()
+    },
+    onError: (err) => toastApiError(err, isEdit ? 'Could not update attendance.' : 'Could not mark attendance.'),
+  })
+
+  const checkOutBeforeIn = Boolean(checkIn && checkOut && checkOut <= checkIn)
+  const canSubmit =
+    Boolean(employeeId && date && checkIn) && reason.trim().length >= 3 && !checkOutBeforeIn && !mutation.isPending
+
+  const title = !record ? 'Mark Attendance' : record.checkInAt && !record.checkOutAt ? 'Check Out Employee' : 'Edit Attendance'
+  const subtitle = record?.employee
+    ? `${employeeName(record.employee)} · ${formatDate(record.attendanceDate)}`
+    : 'Record attendance for an employee who forgot to check in.'
+
+  return (
+    <Modal title={title} subtitle={subtitle} onClose={onClose}>
+      <form
+        className="space-y-3"
+        onSubmit={(event) => {
+          event.preventDefault()
+          if (canSubmit) mutation.mutate()
+        }}
+      >
+        {!isEdit && (
+          <>
+            <div>
+              <label htmlFor="manual-att-employee" className={labelClass}>
+                Employee
+              </label>
+              <select
+                id="manual-att-employee"
+                value={employeeId}
+                onChange={(event) => setEmployeeId(event.target.value)}
+                className={inputClass}
+              >
+                <option value="">Select an employee</option>
+                {employees?.map((employee) => (
+                  <option key={employee.id} value={employee.id}>
+                    {employeeName(employee)} ({employee.employeeCode})
+                  </option>
+                ))}
+              </select>
+            </div>
+            <div>
+              <label htmlFor="manual-att-date" className={labelClass}>
+                Date
+              </label>
+              <input
+                id="manual-att-date"
+                type="date"
+                value={date}
+                max={todayKeyInCompanyZone()}
+                onChange={(event) => setDate(event.target.value)}
+                className={inputClass}
+              />
+            </div>
+          </>
+        )}
+
+        <div className="grid grid-cols-2 gap-3">
+          <div>
+            <label htmlFor="manual-att-in" className={labelClass}>
+              Check-in time
+            </label>
+            <input
+              id="manual-att-in"
+              type="time"
+              value={checkIn}
+              onChange={(event) => setCheckIn(event.target.value)}
+              className={inputClass}
+            />
+          </div>
+          <div>
+            <label htmlFor="manual-att-out" className={labelClass}>
+              Check-out time <span className="font-normal">(optional)</span>
+            </label>
+            <input
+              id="manual-att-out"
+              type="time"
+              value={checkOut}
+              onChange={(event) => setCheckOut(event.target.value)}
+              className={inputClass}
+            />
+          </div>
+        </div>
+        {checkOutBeforeIn && <p className="text-xs text-danger-text">Check-out must be after check-in.</p>}
+
+        <div>
+          <label htmlFor="manual-att-reason" className={labelClass}>
+            Reason
+          </label>
+          <textarea
+            id="manual-att-reason"
+            value={reason}
+            onChange={(event) => setReason(event.target.value)}
+            rows={2}
+            placeholder="e.g. Employee forgot to check out"
+            className={inputClass}
+          />
+        </div>
+
+        <div className="flex justify-end gap-2 pt-2">
+          <button
+            type="button"
+            onClick={onClose}
+            className="rounded-lg px-4 py-2 text-sm font-semibold text-on-surface-variant transition hover:bg-surface-container-low"
+          >
+            Cancel
+          </button>
+          <button
+            type="submit"
+            disabled={!canSubmit}
+            className="rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-on-primary transition hover:bg-primary-container disabled:cursor-not-allowed disabled:opacity-50"
+          >
+            {mutation.isPending ? 'Saving...' : 'Save'}
+          </button>
+        </div>
+      </form>
+    </Modal>
+  )
+}
+
+export default ManualAttendanceModal

@@ -9,16 +9,9 @@ var __metadata = (this && this.__metadata) || function (k, v) {
     if (typeof Reflect === "object" && typeof Reflect.metadata === "function") return Reflect.metadata(k, v);
 };
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.CreateProjectDto = exports.PROJECT_PRIORITIES = exports.PROJECT_STATUSES = void 0;
+exports.CreateProjectDto = void 0;
 const class_validator_1 = require("class-validator");
-exports.PROJECT_STATUSES = [
-    'PLANNING',
-    'ACTIVE',
-    'ON_HOLD',
-    'COMPLETED',
-    'CANCELLED',
-];
-exports.PROJECT_PRIORITIES = ['LOW', 'MEDIUM', 'HIGH', 'URGENT'];
+const client_1 = require("../../../generated/prisma/client");
 class CreateProjectDto {
     name;
     description;
@@ -47,12 +40,12 @@ __decorate([
 ], CreateProjectDto.prototype, "projectCode", void 0);
 __decorate([
     (0, class_validator_1.IsOptional)(),
-    (0, class_validator_1.IsIn)(exports.PROJECT_STATUSES),
+    (0, class_validator_1.IsEnum)(client_1.ProjectStatus),
     __metadata("design:type", String)
 ], CreateProjectDto.prototype, "status", void 0);
 __decorate([
     (0, class_validator_1.IsOptional)(),
-    (0, class_validator_1.IsIn)(exports.PROJECT_PRIORITIES),
+    (0, class_validator_1.IsEnum)(client_1.Priority),
     __metadata("design:type", String)
 ], CreateProjectDto.prototype, "priority", void 0);
 __decorate([

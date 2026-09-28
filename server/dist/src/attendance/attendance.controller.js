@@ -22,6 +22,7 @@ const permissions_guard_1 = require("../rbac/permissions.guard");
 const require_permissions_decorator_1 = require("../rbac/require-permissions.decorator");
 const attendance_service_1 = require("./attendance.service");
 const correct_attendance_dto_1 = require("./dto/correct-attendance.dto");
+const mark_attendance_dto_1 = require("./dto/mark-attendance.dto");
 const query_attendance_dto_1 = require("./dto/query-attendance.dto");
 let AttendanceController = class AttendanceController {
     attendanceService;
@@ -50,6 +51,23 @@ let AttendanceController = class AttendanceController {
             action: 'ATTENDANCE_CHECKED_OUT',
             entityType: 'Attendance',
             entityId: attendance.id,
+        });
+        return attendance;
+    }
+    async markForEmployee(dto, currentUser) {
+        const attendance = await this.attendanceService.markForEmployee(dto, currentUser.id);
+        await this.auditService.log({
+            actorId: currentUser.id,
+            action: 'ATTENDANCE_MARKED',
+            entityType: 'Attendance',
+            entityId: attendance.id,
+            metadata: {
+                reason: dto.reason,
+                employeeId: dto.employeeId,
+                checkInAt: attendance.checkInAt,
+                checkOutAt: attendance.checkOutAt,
+                status: attendance.status,
+            },
         });
         return attendance;
     }
@@ -115,6 +133,15 @@ __decorate([
     __metadata("design:paramtypes", [Object]),
     __metadata("design:returntype", Promise)
 ], AttendanceController.prototype, "checkOut", null);
+__decorate([
+    (0, common_1.Post)('manual'),
+    (0, require_permissions_decorator_1.RequirePermissions)('attendance:correct'),
+    __param(0, (0, common_1.Body)()),
+    __param(1, (0, current_user_decorator_1.CurrentUser)()),
+    __metadata("design:type", Function),
+    __metadata("design:paramtypes", [mark_attendance_dto_1.MarkAttendanceDto, Object]),
+    __metadata("design:returntype", Promise)
+], AttendanceController.prototype, "markForEmployee", null);
 __decorate([
     (0, common_1.Get)(':attendanceId'),
     (0, require_permissions_decorator_1.RequirePermissions)('attendance:read'),

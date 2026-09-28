@@ -12,6 +12,7 @@ Object.defineProperty(exports, "__esModule", { value: true });
 exports.QueryEmployeesDto = void 0;
 const class_validator_1 = require("class-validator");
 const pagination_query_dto_1 = require("../../common/dto/pagination-query.dto");
+const client_1 = require("../../../generated/prisma/client");
 class QueryEmployeesDto extends pagination_query_dto_1.PaginationQueryDto {
     departmentId;
     designationId;
@@ -30,7 +31,7 @@ __decorate([
 ], QueryEmployeesDto.prototype, "designationId", void 0);
 __decorate([
     (0, class_validator_1.IsOptional)(),
-    (0, class_validator_1.IsString)(),
+    (0, class_validator_1.IsEnum)(client_1.EmploymentStatus),
     __metadata("design:type", String)
 ], QueryEmployeesDto.prototype, "employmentStatus", void 0);
 //# sourceMappingURL=query-employees.dto.js.map

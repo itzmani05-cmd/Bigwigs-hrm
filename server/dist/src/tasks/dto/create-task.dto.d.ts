@@ -1,9 +1,9 @@
-export declare const TASK_PRIORITIES: readonly ["LOW", "MEDIUM", "HIGH", "URGENT"];
+import { Priority } from '../../../generated/prisma/client';
 export declare class CreateTaskDto {
     title: string;
     description?: string;
     groupId?: string;
-    priority?: string;
+    priority?: Priority;
     startDate?: string;
     dueDate?: string;
 }

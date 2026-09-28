@@ -1,13 +1,12 @@
 import {
   IsDateString,
-  IsIn,
+  IsEnum,
   IsOptional,
   IsString,
   IsUUID,
   MinLength,
 } from 'class-validator';
-
-export const TASK_PRIORITIES = ['LOW', 'MEDIUM', 'HIGH', 'URGENT'] as const;
+import { Priority } from '../../../generated/prisma/client';
 
 export class CreateTaskDto {
   @IsString()
@@ -23,8 +22,8 @@ export class CreateTaskDto {
   groupId?: string;
 
   @IsOptional()
-  @IsIn(TASK_PRIORITIES)
-  priority?: string;
+  @IsEnum(Priority)
+  priority?: Priority;
 
   @IsOptional()
   @IsDateString()

@@ -1,5 +1,5 @@
-import { IsIn, IsOptional, IsString, IsUUID } from 'class-validator';
-import { TASK_PRIORITIES } from './create-task.dto';
+import { IsEnum, IsOptional, IsString, IsUUID } from 'class-validator';
+import { Priority } from '../../../generated/prisma/client';
 
 export class QueryTasksDto {
   @IsOptional()
@@ -7,8 +7,8 @@ export class QueryTasksDto {
   search?: string;
 
   @IsOptional()
-  @IsIn(TASK_PRIORITIES)
-  priority?: string;
+  @IsEnum(Priority)
+  priority?: Priority;
 
   @IsOptional()
   @IsUUID('4')

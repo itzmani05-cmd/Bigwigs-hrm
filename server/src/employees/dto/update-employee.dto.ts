@@ -1,4 +1,11 @@
-import { IsDateString, IsOptional, IsString, IsUUID } from 'class-validator';
+import {
+  IsDateString,
+  IsEnum,
+  IsOptional,
+  IsString,
+  IsUUID,
+} from 'class-validator';
+import { EmploymentType } from '../../../generated/prisma/client';
 
 export class UpdateEmployeeDto {
   @IsOptional()
@@ -30,8 +37,8 @@ export class UpdateEmployeeDto {
   shiftId?: string;
 
   @IsOptional()
-  @IsString()
-  employmentType?: string;
+  @IsEnum(EmploymentType)
+  employmentType?: EmploymentType;
 
   @IsOptional()
   @IsDateString()

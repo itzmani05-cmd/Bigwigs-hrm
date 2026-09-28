@@ -1,6 +1,6 @@
-import { IsDateString, IsIn, IsOptional, IsUUID } from 'class-validator';
+import { IsDateString, IsEnum, IsOptional, IsUUID } from 'class-validator';
 import { PaginationQueryDto } from '../../common/dto/pagination-query.dto';
-import { ATTENDANCE_STATUSES } from './correct-attendance.dto';
+import { AttendanceStatus } from '../../../generated/prisma/client';
 
 export class QueryAttendanceDto extends PaginationQueryDto {
   @IsOptional()
@@ -16,8 +16,8 @@ export class QueryAttendanceDto extends PaginationQueryDto {
   teamId?: string;
 
   @IsOptional()
-  @IsIn(ATTENDANCE_STATUSES)
-  status?: string;
+  @IsEnum(AttendanceStatus)
+  status?: AttendanceStatus;
 
   @IsOptional()
   @IsDateString()

@@ -12,7 +12,7 @@ Object.defineProperty(exports, "__esModule", { value: true });
 exports.QueryAttendanceDto = void 0;
 const class_validator_1 = require("class-validator");
 const pagination_query_dto_1 = require("../../common/dto/pagination-query.dto");
-const correct_attendance_dto_1 = require("./correct-attendance.dto");
+const client_1 = require("../../../generated/prisma/client");
 class QueryAttendanceDto extends pagination_query_dto_1.PaginationQueryDto {
     employeeId;
     departmentId;
@@ -39,7 +39,7 @@ __decorate([
 ], QueryAttendanceDto.prototype, "teamId", void 0);
 __decorate([
     (0, class_validator_1.IsOptional)(),
-    (0, class_validator_1.IsIn)(correct_attendance_dto_1.ATTENDANCE_STATUSES),
+    (0, class_validator_1.IsEnum)(client_1.AttendanceStatus),
     __metadata("design:type", String)
 ], QueryAttendanceDto.prototype, "status", void 0);
 __decorate([

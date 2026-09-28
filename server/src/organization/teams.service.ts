@@ -63,30 +63,27 @@ export class TeamsService {
   async addMember(teamId: string, dto: AddTeamMemberDto) {
     await this.get(teamId);
 
-    const existing = await this.prisma.teamMember.findUnique({
-      where: { teamId_employeeId: { teamId, employeeId: dto.employeeId } },
+    const active = await this.prisma.teamMember.findFirst({
+      where: { teamId, employeeId: dto.employeeId, isActive: true },
     });
-    if (existing && existing.isActive) {
+    if (active) {
       throw new ConflictException('Employee is already a member of this team');
     }
 
-    if (existing) {
-      return this.prisma.teamMember.update({
-        where: { id: existing.id },
-        data: { isActive: true, joinedAt: new Date(), leftAt: null },
-      });
-    }
-
+    // Always insert a new row (rather than reactivating an old one) so each
+    // join/leave stint is preserved as its own history row. A partial unique
+    // index on (team_id, employee_id) WHERE is_active keeps at most one
+    // active row per pair.
     return this.prisma.teamMember.create({
       data: { teamId, employeeId: dto.employeeId, joinedAt: new Date() },
     });
   }
 
   async removeMember(teamId: string, employeeId: string) {
-    const existing = await this.prisma.teamMember.findUnique({
-      where: { teamId_employeeId: { teamId, employeeId } },
+    const existing = await this.prisma.teamMember.findFirst({
+      where: { teamId, employeeId, isActive: true },
     });
-    if (!existing || !existing.isActive) {
+    if (!existing) {
       throw new NotFoundException(
         'This employee is not an active member of the team',
       );

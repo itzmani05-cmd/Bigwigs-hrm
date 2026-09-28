@@ -39,8 +39,8 @@ export class ProjectAccessService {
   }
 
   private async getMembership(projectId: string, employeeId: string) {
-    return this.prisma.projectMember.findUnique({
-      where: { projectId_employeeId: { projectId, employeeId } },
+    return this.prisma.projectMember.findFirst({
+      where: { projectId, employeeId, isActive: true },
     });
   }
 
@@ -130,33 +130,41 @@ export class ProjectAccessService {
   async projectIdForTask(taskId: string): Promise<string> {
     const task = await this.prisma.task.findUnique({
       where: { id: taskId },
-      select: { projectId: true },
+      select: { group: { select: { board: { select: { projectId: true } } } } },
     });
     if (!task) {
       throw new NotFoundException('Task not found');
     }
-    return task.projectId;
+    return task.group.board.projectId;
   }
 
   async projectIdForComment(commentId: string): Promise<string> {
     const comment = await this.prisma.taskComment.findUnique({
       where: { id: commentId },
-      select: { task: { select: { projectId: true } } },
+      select: {
+        task: {
+          select: { group: { select: { board: { select: { projectId: true } } } } },
+        },
+      },
     });
     if (!comment) {
       throw new NotFoundException('Comment not found');
     }
-    return comment.task.projectId;
+    return comment.task.group.board.projectId;
   }
 
   async projectIdForAttachment(attachmentId: string): Promise<string> {
     const attachment = await this.prisma.taskAttachment.findUnique({
       where: { id: attachmentId },
-      select: { task: { select: { projectId: true } } },
+      select: {
+        task: {
+          select: { group: { select: { board: { select: { projectId: true } } } } },
+        },
+      },
     });
     if (!attachment) {
       throw new NotFoundException('Attachment not found');
     }
-    return attachment.task.projectId;
+    return attachment.task.group.board.projectId;
   }
 }

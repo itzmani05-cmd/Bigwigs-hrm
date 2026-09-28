@@ -34,6 +34,9 @@ let ProjectsController = class ProjectsController {
     list(query, currentUser) {
         return this.projectsService.list(query, currentUser.id);
     }
+    summary(id, currentUser) {
+        return this.projectsService.summary(id, currentUser.id);
+    }
     get(id, currentUser) {
         return this.projectsService.get(id, currentUser.id);
     }
@@ -78,6 +81,15 @@ __decorate([
     __metadata("design:paramtypes", [query_projects_dto_1.QueryProjectsDto, Object]),
     __metadata("design:returntype", void 0)
 ], ProjectsController.prototype, "list", null);
+__decorate([
+    (0, common_1.Get)(':id/summary'),
+    (0, require_permissions_decorator_1.RequirePermissions)('projects:read'),
+    __param(0, (0, common_1.Param)('id')),
+    __param(1, (0, current_user_decorator_1.CurrentUser)()),
+    __metadata("design:type", Function),
+    __metadata("design:paramtypes", [String, Object]),
+    __metadata("design:returntype", void 0)
+], ProjectsController.prototype, "summary", null);
 __decorate([
     (0, common_1.Get)(':id'),
     (0, require_permissions_decorator_1.RequirePermissions)('projects:read'),

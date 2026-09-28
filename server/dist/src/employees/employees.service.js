@@ -42,22 +42,77 @@ var __metadata = (this && this.__metadata) || function (k, v) {
     if (typeof Reflect === "object" && typeof Reflect.metadata === "function") return Reflect.metadata(k, v);
 };
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.EmployeesService = void 0;
+exports.EmployeesService = exports.DEFAULT_EMPLOYEE_ROLE = void 0;
 const common_1 = require("@nestjs/common");
 const bcrypt = __importStar(require("bcryptjs"));
 const prisma_service_1 = require("../prisma/prisma.service");
+const rbac_service_1 = require("../rbac/rbac.service");
 const PASSWORD_SALT_ROUNDS = 10;
+exports.DEFAULT_EMPLOYEE_ROLE = 'Employee';
+const ONBOARDING_ROLES = [
+    exports.DEFAULT_EMPLOYEE_ROLE,
+    'Team Leader',
+    'Project Manager',
+];
+const SUPER_ADMIN_ROLE = 'Super Admin';
 const EMPLOYEE_INCLUDE = {
     department: true,
     designation: true,
     shift: true,
     reportingManager: true,
-    user: { select: { id: true, email: true, isActive: true } },
+    user: {
+        select: {
+            id: true,
+            email: true,
+            isActive: true,
+            userRoles: {
+                where: { revokedAt: null },
+                select: { role: { select: { name: true } } },
+            },
+        },
+    },
 };
 let EmployeesService = class EmployeesService {
     prisma;
-    constructor(prisma) {
+    rbacService;
+    constructor(prisma, rbacService) {
         this.prisma = prisma;
+        this.rbacService = rbacService;
+    }
+    async listAssignableRoles(actorUserId) {
+        const [roles, keys] = await Promise.all([
+            this.prisma.role.findMany({
+                where: { isActive: true },
+                select: { id: true, name: true, description: true },
+                orderBy: { name: 'asc' },
+            }),
+            this.rbacService.getUserPermissionKeys(actorUserId),
+        ]);
+        return roles.filter((role) => this.canGrantRole(role.name, keys));
+    }
+    canGrantRole(roleName, actorKeys) {
+        if (ONBOARDING_ROLES.includes(roleName))
+            return true;
+        if (roleName === SUPER_ADMIN_ROLE)
+            return actorKeys.has('roles:create');
+        return actorKeys.has('user-roles:assign');
+    }
+    async resolveRoleForNewEmployee(roleId, actorUserId) {
+        const role = roleId
+            ? await this.prisma.role.findUnique({ where: { id: roleId } })
+            : await this.prisma.role.findUnique({
+                where: { name: exports.DEFAULT_EMPLOYEE_ROLE },
+            });
+        if (!role || !role.isActive) {
+            throw roleId
+                ? new common_1.BadRequestException('Selected role does not exist or is inactive')
+                : new common_1.BadRequestException(`The default "${exports.DEFAULT_EMPLOYEE_ROLE}" role is missing — run the seed or pick a role`);
+        }
+        const keys = await this.rbacService.getUserPermissionKeys(actorUserId);
+        if (!this.canGrantRole(role.name, keys)) {
+            throw new common_1.ForbiddenException(`You are not allowed to grant the "${role.name}" role`);
+        }
+        return role;
     }
     async list(query) {
         const page = query.page ?? 1;
@@ -94,7 +149,7 @@ let EmployeesService = class EmployeesService {
                 ]
                 : undefined,
         };
-        const [items, total] = await this.prisma.$transaction([
+        const [items, total] = await Promise.all([
             this.prisma.employee.findMany({
                 where,
                 include: EMPLOYEE_INCLUDE,
@@ -129,28 +184,39 @@ let EmployeesService = class EmployeesService {
         if (existingCode) {
             throw new common_1.ConflictException('An employee with this code already exists');
         }
+        const role = await this.resolveRoleForNewEmployee(dto.roleId, createdBy);
         const passwordHash = await bcrypt.hash(dto.password, PASSWORD_SALT_ROUNDS);
-        const user = await this.prisma.user.create({
-            data: { email: dto.email, passwordHash },
-        });
-        return this.prisma.employee.create({
-            data: {
-                userId: user.id,
-                employeeCode: dto.employeeCode,
-                firstName: dto.firstName,
-                lastName: dto.lastName,
-                displayName: dto.displayName,
-                departmentId: dto.departmentId,
-                designationId: dto.designationId,
-                shiftId: dto.shiftId,
-                employmentType: dto.employmentType,
-                joiningDate: new Date(dto.joiningDate),
-                reportingManagerId: dto.reportingManagerId,
-                workLocation: dto.workLocation,
-                createdBy,
-                updatedBy: createdBy,
-            },
-            include: EMPLOYEE_INCLUDE,
+        return this.prisma.$transaction(async (tx) => {
+            const user = await tx.user.create({
+                data: { email: dto.email, passwordHash },
+            });
+            await tx.userRole.create({
+                data: {
+                    userId: user.id,
+                    roleId: role.id,
+                    assignedBy: createdBy,
+                    assignedAt: new Date(),
+                },
+            });
+            return tx.employee.create({
+                data: {
+                    userId: user.id,
+                    employeeCode: dto.employeeCode,
+                    firstName: dto.firstName,
+                    lastName: dto.lastName,
+                    displayName: dto.displayName,
+                    departmentId: dto.departmentId,
+                    designationId: dto.designationId,
+                    shiftId: dto.shiftId,
+                    employmentType: dto.employmentType,
+                    joiningDate: new Date(dto.joiningDate),
+                    reportingManagerId: dto.reportingManagerId,
+                    workLocation: dto.workLocation,
+                    createdBy,
+                    updatedBy: createdBy,
+                },
+                include: EMPLOYEE_INCLUDE,
+            });
         });
     }
     async update(id, dto, updatedBy) {
@@ -183,6 +249,7 @@ let EmployeesService = class EmployeesService {
 exports.EmployeesService = EmployeesService;
 exports.EmployeesService = EmployeesService = __decorate([
     (0, common_1.Injectable)(),
-    __metadata("design:paramtypes", [prisma_service_1.PrismaService])
+    __metadata("design:paramtypes", [prisma_service_1.PrismaService,
+        rbac_service_1.RbacService])
 ], EmployeesService);
 //# sourceMappingURL=employees.service.js.map

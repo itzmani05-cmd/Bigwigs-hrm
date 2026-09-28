@@ -7,12 +7,12 @@ import Drawer from '../ui/Drawer'
 import DismissFlagModal from './DismissFlagModal'
 import PriorityIndicator from './PriorityIndicator'
 import ResolveFlagModal from './ResolveFlagModal'
+import { formatDateTime, formatTime } from '../../lib/format'
 
-const dateTime = (value: string) =>
-  new Date(value).toLocaleString(undefined, { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' })
+const dateTime = (value: string) => formatDateTime(value)
 
 const time = (value: string | null) =>
-  value ? new Date(value).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : '—'
+  value ? formatTime(value) : '—'
 
 const SectionLabel = ({ children }: { children: string }) => (
   <h3 className="text-label-caps mb-2 uppercase text-on-surface-variant">{children}</h3>
@@ -87,7 +87,7 @@ const AuditFlagDetailDrawer = ({
               <button
                 type="button"
                 onClick={() => setResolving(true)}
-                className="rounded-lg bg-primary px-3 py-2 text-sm font-semibold text-on-primary transition hover:bg-primary-container"
+                className="rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-on-primary transition hover:bg-primary-container"
               >
                 Resolve Flag
               </button>

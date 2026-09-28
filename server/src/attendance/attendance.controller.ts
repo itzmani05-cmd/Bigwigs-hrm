@@ -19,6 +19,7 @@ import { PermissionsGuard } from '../rbac/permissions.guard';
 import { RequirePermissions } from '../rbac/require-permissions.decorator';
 import { AttendanceService } from './attendance.service';
 import { CorrectAttendanceDto } from './dto/correct-attendance.dto';
+import { MarkAttendanceDto } from './dto/mark-attendance.dto';
 import { QueryAttendanceDto } from './dto/query-attendance.dto';
 
 @ApiTags('attendance')
@@ -60,6 +61,32 @@ export class AttendanceController {
       action: 'ATTENDANCE_CHECKED_OUT',
       entityType: 'Attendance',
       entityId: attendance.id,
+    });
+    return attendance;
+  }
+
+  @Post('manual')
+  @RequirePermissions('attendance:correct')
+  async markForEmployee(
+    @Body() dto: MarkAttendanceDto,
+    @CurrentUser() currentUser: User,
+  ) {
+    const attendance = await this.attendanceService.markForEmployee(
+      dto,
+      currentUser.id,
+    );
+    await this.auditService.log({
+      actorId: currentUser.id,
+      action: 'ATTENDANCE_MARKED',
+      entityType: 'Attendance',
+      entityId: attendance.id,
+      metadata: {
+        reason: dto.reason,
+        employeeId: dto.employeeId,
+        checkInAt: attendance.checkInAt,
+        checkOutAt: attendance.checkOutAt,
+        status: attendance.status,
+      },
     });
     return attendance;
   }

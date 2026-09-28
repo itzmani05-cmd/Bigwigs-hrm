@@ -143,7 +143,7 @@ const DocumentsSection = ({ employeeId }: { employeeId: string }) => {
             <input type="date" className={inputClass} {...register('expiresAt')} />
           </label>
           {(errors.documentType || errors.documentName || errors.storagePath) && (
-            <p className="text-sm text-danger sm:col-span-2">
+            <p className="text-sm text-danger-text sm:col-span-2">
               {errors.documentType?.message || errors.documentName?.message || errors.storagePath?.message}
             </p>
           )}
@@ -151,7 +151,7 @@ const DocumentsSection = ({ employeeId }: { employeeId: string }) => {
             <button
               type="submit"
               disabled={createMutation.isPending}
-              className="rounded-lg bg-primary px-4 py-2 text-sm font-bold text-white hover:bg-primary-container disabled:opacity-60"
+              className="rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-on-primary hover:bg-primary-container disabled:opacity-60"
             >
               {createMutation.isPending ? 'Saving...' : 'Save Document'}
             </button>
@@ -196,7 +196,7 @@ const DocumentsSection = ({ employeeId }: { employeeId: string }) => {
               </div>
               <div className="flex items-center gap-2">
                 {doc.isVerified ? (
-                  <span className="flex items-center gap-1 text-xs font-semibold text-success">
+                  <span className="flex items-center gap-1 text-xs font-semibold text-success-text">
                     <ShieldCheck size={14} /> Verified
                   </span>
                 ) : (
@@ -214,7 +214,7 @@ const DocumentsSection = ({ employeeId }: { employeeId: string }) => {
                   <button
                     type="button"
                     onClick={() => deleteMutation.mutate(doc.id)}
-                    className="rounded-lg p-2 text-on-surface-variant hover:bg-danger/10 hover:text-danger"
+                    className="rounded-lg p-2 text-on-surface-variant hover:bg-danger/10 hover:text-danger-text"
                     aria-label="Delete document"
                   >
                     <Trash2 size={16} />

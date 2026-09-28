@@ -1,17 +1,11 @@
 import {
   IsDateString,
-  IsIn,
+  IsEnum,
   IsOptional,
   IsString,
   MinLength,
 } from 'class-validator';
-
-export const ATTENDANCE_STATUSES = [
-  'PRESENT',
-  'LATE',
-  'EARLY_CHECKOUT',
-  'ABSENT',
-] as const;
+import { AttendanceStatus } from '../../../generated/prisma/client';
 
 export class CorrectAttendanceDto {
   @IsOptional()
@@ -23,8 +17,8 @@ export class CorrectAttendanceDto {
   checkOutAt?: string;
 
   @IsOptional()
-  @IsIn(ATTENDANCE_STATUSES)
-  status?: string;
+  @IsEnum(AttendanceStatus)
+  status?: AttendanceStatus;
 
   @IsString()
   @MinLength(3)

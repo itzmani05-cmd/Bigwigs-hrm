@@ -41,10 +41,10 @@ const Field = ({
   <label className="block">
     <span className="mb-1 block text-body-semibold text-on-surface">
       {label}
-      {required && <span className="text-danger"> *</span>}
+      {required && <span className="text-danger-text"> *</span>}
     </span>
     {children}
-    {error && <span className="mt-1 block text-caption text-danger">{error}</span>}
+    {error && <span className="mt-1 block text-caption text-danger-text">{error}</span>}
   </label>
 )
 
@@ -122,7 +122,7 @@ const NewProjectPageContent = () => {
           <button
             type="submit"
             disabled={isSubmitting}
-            className="w-full rounded-lg bg-primary px-4 py-2 text-sm font-bold text-white transition hover:bg-primary-container disabled:opacity-60"
+            className="w-full rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-on-primary transition hover:bg-primary-container disabled:opacity-60"
           >
             {isSubmitting ? 'Creating...' : 'Create Project'}
           </button>

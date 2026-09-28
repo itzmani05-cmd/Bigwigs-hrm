@@ -1,5 +1,5 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query'
-import { Lock, Trash2 } from 'lucide-react'
+import { Lock, Search, Trash2 } from 'lucide-react'
 import { useState } from 'react'
 import { toast } from 'sonner'
 import { api, toastApiError } from '../../lib/api'
@@ -39,6 +39,15 @@ const RolePermissionsPanel = ({
     return acc
   }, {})
   const modules = Object.keys(grouped).sort()
+  const [filter, setFilter] = useState('')
+  const query = filter.trim().toLowerCase()
+  // A module matches on its own name, or on any of its actions.
+  const visibleModules = modules.filter(
+    (module) =>
+      !query ||
+      moduleLabel(module).includes(query) ||
+      grouped[module].some((permission) => permission.action.toLowerCase().includes(query)),
+  )
 
   const togglePermission = (id: string) => {
     setSelectedIds((prev) => {
@@ -100,7 +109,7 @@ const RolePermissionsPanel = ({
                 }
               }}
               disabled={deleteMutation.isPending}
-              className="rounded-lg p-2 text-on-surface-variant transition hover:bg-danger/10 hover:text-danger disabled:opacity-60"
+              className="rounded-lg p-2 text-on-surface-variant transition hover:bg-danger/10 hover:text-danger-text disabled:opacity-60"
               aria-label="Delete role"
             >
               <Trash2 size={16} />
@@ -140,53 +149,77 @@ const RolePermissionsPanel = ({
           Super Admin always holds every permission — it can&apos;t be narrowed.
         </div>
       ) : (
-        <div className="flex flex-col gap-4">
-          <h4 className="text-body-semibold text-on-surface">Permissions</h4>
-          {modules.map((module) => {
-            const permissions = grouped[module]
-            const allChecked = permissions.every((permission) => selectedIds.has(permission.id))
-            const someChecked = permissions.some((permission) => selectedIds.has(permission.id))
-            return (
-              <div key={module} className="rounded-lg border border-border-base p-3">
-                <label className="mb-2 flex items-center gap-2 border-b border-border-base pb-2">
-                  <input
-                    type="checkbox"
-                    checked={allChecked}
-                    ref={(el) => {
-                      if (el) el.indeterminate = !allChecked && someChecked
-                    }}
-                    onChange={(event) => toggleModule(module, event.target.checked)}
-                    className="h-4 w-4 rounded border-border-base"
-                  />
-                  <span className="text-caption font-bold uppercase tracking-widest text-on-surface-variant">
-                    {moduleLabel(module)}
-                  </span>
-                </label>
-                <div className="grid grid-cols-1 gap-x-4 gap-y-1.5 sm:grid-cols-2">
-                  {permissions.map((permission) => (
-                    <label key={permission.id} className="flex items-center gap-2 text-sm text-on-surface">
-                      <input
-                        type="checkbox"
-                        checked={selectedIds.has(permission.id)}
-                        onChange={() => togglePermission(permission.id)}
-                        className="h-4 w-4 rounded border-border-base"
-                      />
-                      <span title={permission.description ?? undefined}>{permission.action}</span>
-                    </label>
-                  ))}
+        <div className="flex flex-col gap-3">
+          <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+            <h4 className="text-body-semibold text-on-surface">
+              Permissions{' '}
+              <span className="font-normal text-on-surface-variant">
+                ({selectedIds.size} of {allPermissions.length} selected)
+              </span>
+            </h4>
+            <label className="relative block sm:w-60">
+              <Search size={15} className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-outline" />
+              <input
+                value={filter}
+                onChange={(event) => setFilter(event.target.value)}
+                placeholder="Filter modules or actions"
+                aria-label="Filter permissions"
+                className={`${inputClass} pl-9`}
+              />
+            </label>
+          </div>
+          {/* Modules in a grid instead of one long column — keeps the page a sensible height. */}
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 2xl:grid-cols-3">
+            {visibleModules.length === 0 && (
+              <p className="text-sm text-on-surface-variant sm:col-span-2">No modules match “{filter}”.</p>
+            )}
+            {visibleModules.map((module) => {
+              const permissions = grouped[module]
+              const allChecked = permissions.every((permission) => selectedIds.has(permission.id))
+              const someChecked = permissions.some((permission) => selectedIds.has(permission.id))
+              return (
+                <div key={module} className="rounded-lg border border-border-base p-3">
+                  <label className="mb-2 flex items-center gap-2 border-b border-border-base pb-2">
+                    <input
+                      type="checkbox"
+                      checked={allChecked}
+                      ref={(el) => {
+                        if (el) el.indeterminate = !allChecked && someChecked
+                      }}
+                      onChange={(event) => toggleModule(module, event.target.checked)}
+                      className="h-4 w-4 rounded border-border-base"
+                    />
+                    <span className="text-caption font-bold uppercase tracking-widest text-on-surface-variant">
+                      {moduleLabel(module)}
+                    </span>
+                  </label>
+                  <div className="grid grid-cols-1 gap-x-4 gap-y-1.5 sm:grid-cols-2">
+                    {permissions.map((permission) => (
+                      <label key={permission.id} className="flex items-center gap-2 text-sm text-on-surface">
+                        <input
+                          type="checkbox"
+                          checked={selectedIds.has(permission.id)}
+                          onChange={() => togglePermission(permission.id)}
+                          className="h-4 w-4 rounded border-border-base"
+                        />
+                        <span title={permission.description ?? undefined}>{permission.action}</span>
+                      </label>
+                    ))}
+                  </div>
                 </div>
-              </div>
-            )
-          })}
+              )
+            })}
+          </div>
         </div>
       )}
 
-      <div className="flex justify-end">
+      {/* Pinned so Save is reachable without scrolling past every module. */}
+      <div className="sticky bottom-0 -mx-5 -mb-5 flex items-center justify-end gap-3 rounded-b-xl border-t border-border-base bg-surface-container-lowest px-5 py-3">
         <button
           type="button"
           onClick={() => saveMutation.mutate()}
           disabled={saveMutation.isPending || !name.trim()}
-          className="rounded-lg bg-primary px-5 py-2.5 text-sm font-bold text-white transition hover:bg-primary-container disabled:opacity-60"
+          className="rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-on-primary transition hover:bg-primary-container disabled:opacity-60"
         >
           {saveMutation.isPending ? 'Saving...' : 'Save Role'}
         </button>

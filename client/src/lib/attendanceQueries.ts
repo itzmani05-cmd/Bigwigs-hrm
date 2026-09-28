@@ -23,6 +23,51 @@ const dateKeyInCompanyZone = (instant: Date): string =>
     day: '2-digit',
   }).format(instant)
 
+/** Today's YYYY-MM-DD in the company timezone. */
+export const todayKeyInCompanyZone = (): string => dateKeyInCompanyZone(new Date())
+
+/** "HH:mm" wall-clock time of `iso` in the company timezone. */
+export const timeInCompanyZone = (iso: string): string =>
+  new Intl.DateTimeFormat('en-GB', {
+    timeZone: COMPANY_TIME_ZONE,
+    hour: '2-digit',
+    minute: '2-digit',
+    hourCycle: 'h23',
+  }).format(new Date(iso))
+
+/**
+ * Converts a company-local date ("YYYY-MM-DD") + wall-clock time ("HH:mm") into a
+ * UTC ISO instant — the client-side twin of the server's combineDateAndTimeInZone,
+ * so HR enters times as the office sees them regardless of their own browser zone.
+ */
+export const companyZonedIso = (dateKey: string, time: string): string => {
+  const naiveUtc = new Date(`${dateKey}T${time}:00.000Z`)
+  const parts = Object.fromEntries(
+    new Intl.DateTimeFormat('en-US', {
+      timeZone: COMPANY_TIME_ZONE,
+      hourCycle: 'h23',
+      year: 'numeric',
+      month: '2-digit',
+      day: '2-digit',
+      hour: '2-digit',
+      minute: '2-digit',
+      second: '2-digit',
+    })
+      .formatToParts(naiveUtc)
+      .map((part) => [part.type, part.value]),
+  )
+  const zonedAsUtc = Date.UTC(
+    Number(parts.year),
+    Number(parts.month) - 1,
+    Number(parts.day),
+    Number(parts.hour),
+    Number(parts.minute),
+    Number(parts.second),
+  )
+  const offsetMs = zonedAsUtc - naiveUtc.getTime()
+  return new Date(naiveUtc.getTime() - offsetMs).toISOString()
+}
+
 /**
  * `attendanceDate` is always serialized as UTC midnight of the correct company-local
  * calendar day, so its UTC date part already *is* that day's key — no zone conversion
@@ -86,7 +131,7 @@ export async function fetchAttendanceHistory(query: AttendanceHistoryQuery): Pro
 }
 
 export interface TeamAttendanceQuery {
-  month: Date
+  range: MonthRange
   page: number
   limit: number
   employeeId?: string
@@ -100,7 +145,7 @@ export interface TeamAttendanceQuery {
  * unlike fetchAttendanceHistory above, this is meant only for that elevated view.
  */
 export async function fetchTeamAttendance(query: TeamAttendanceQuery): Promise<PaginatedResult<Attendance>> {
-  const { fromDate, toDate } = monthRange(query.month)
+  const { fromDate, toDate } = query.range
   const { data } = await api.get<PaginatedResult<Attendance>>('/attendance', {
     params: {
       fromDate,

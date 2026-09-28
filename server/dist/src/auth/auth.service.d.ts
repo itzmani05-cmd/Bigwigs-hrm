@@ -12,6 +12,8 @@ export interface CurrentUserProfile {
     user: SafeUser;
     employeeId: string | null;
     permissions: string[];
+    roles: string[];
+    displayName: string | null;
 }
 interface RequestMeta {
     ipAddress?: string;

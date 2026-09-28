@@ -13,6 +13,7 @@ import { AuditService } from '../audit/audit.service';
 import { CurrentUser } from '../auth/current-user.decorator';
 import { JwtAuthGuard } from '../auth/jwt-auth.guard';
 import type { User } from '../../generated/prisma/client';
+import { LeaveStatus } from '../../generated/prisma/client';
 import { PermissionsGuard } from '../rbac/permissions.guard';
 import { RequirePermissions } from '../rbac/require-permissions.decorator';
 import { ApplyLeaveDto } from './dto/apply-leave.dto';
@@ -48,7 +49,7 @@ export class LeaveRequestsController {
   @RequirePermissions('leave-requests:read')
   list(
     @Query('employeeId') employeeId?: string,
-    @Query('status') status?: string,
+    @Query('status') status?: LeaveStatus,
   ) {
     return this.leaveRequestsService.list(employeeId, status);
   }

@@ -1,4 +1,5 @@
 import { BadRequestException, ConflictException } from '@nestjs/common';
+import { Prisma } from '../../generated/prisma/client';
 import { AttendanceService } from './attendance.service';
 
 describe('AttendanceService', () => {
@@ -9,7 +10,9 @@ describe('AttendanceService', () => {
   const workSessionFindMany = jest.fn();
   const workSessionUpdate = jest.fn();
   const transaction = jest.fn((arg: unknown) =>
-    typeof arg === 'function' ? (arg as (tx: unknown) => unknown)(prisma) : Promise.all(arg as Promise<unknown>[]),
+    typeof arg === 'function'
+      ? (arg as (tx: unknown) => unknown)(prisma)
+      : Promise.all(arg as Promise<unknown>[]),
   );
 
   const prisma = {
@@ -70,6 +73,21 @@ describe('AttendanceService', () => {
       );
       expect(attendanceCreate).not.toHaveBeenCalled();
       expect(attendanceUpdate).not.toHaveBeenCalled();
+    });
+
+    it('converts a concurrent duplicate check-in (DB unique violation) into a ConflictException', async () => {
+      employeeFindUnique.mockResolvedValue({ id: 'emp-1', shift: null });
+      attendanceFindUnique.mockResolvedValue(null);
+      attendanceCreate.mockRejectedValue(
+        new Prisma.PrismaClientKnownRequestError('Unique constraint failed', {
+          code: 'P2002',
+          clientVersion: '7.10.0',
+        }),
+      );
+
+      await expect(service.checkIn('user-1')).rejects.toBeInstanceOf(
+        ConflictException,
+      );
     });
 
     it('marks LATE and computes lateMinutes against the shift start + grace period', async () => {
@@ -133,10 +151,134 @@ describe('AttendanceService', () => {
       expect(workSessionUpdate).toHaveBeenCalledWith(
         expect.objectContaining({ where: { id: 'ws-1' } }),
       );
+      expect(
+        workSessionUpdate.mock.calls[0][0].data.activeEmployeeId,
+      ).toBeNull();
       const data = attendanceUpdate.mock.calls[0][0].data;
       expect(data.totalWorkMinutes).toBe(60);
       expect(data.status).toBe('PRESENT');
       expect(data.checkOutAt).toBeInstanceOf(Date);
+    });
+  });
+
+  describe('markForEmployee', () => {
+    const shift = {
+      startTime: new Date('1970-01-01T09:00:00.000Z'),
+      endTime: new Date('1970-01-01T18:00:00.000Z'),
+      lateGraceMinutes: 10,
+    };
+
+    it('creates a record for the employee, deriving LATE from the shift', async () => {
+      employeeFindUnique.mockResolvedValue({ id: 'emp-2', shift });
+      attendanceFindUnique.mockResolvedValue(null);
+      attendanceCreate.mockResolvedValue({ id: 'att-2' });
+
+      await service.markForEmployee(
+        {
+          employeeId: 'emp-2',
+          checkInAt: '2026-03-05T09:30:00.000Z',
+          checkOutAt: '2026-03-05T18:30:00.000Z',
+          reason: 'Forgot to check in',
+        },
+        'hr-user',
+      );
+
+      const data = attendanceCreate.mock.calls[0][0].data;
+      expect(data.employeeId).toBe('emp-2');
+      expect(data.attendanceDate).toEqual(new Date('2026-03-05T00:00:00.000Z'));
+      expect(data.status).toBe('LATE');
+      expect(data.lateMinutes).toBe(30);
+      expect(data.totalWorkMinutes).toBe(540);
+      expect(data.correctedBy).toBe('hr-user');
+    });
+
+    it('marks EARLY_CHECKOUT when checked out before the shift end', async () => {
+      employeeFindUnique.mockResolvedValue({ id: 'emp-2', shift });
+      attendanceFindUnique.mockResolvedValue(null);
+      attendanceCreate.mockResolvedValue({ id: 'att-2' });
+
+      await service.markForEmployee(
+        {
+          employeeId: 'emp-2',
+          checkInAt: '2026-03-05T09:00:00.000Z',
+          checkOutAt: '2026-03-05T16:00:00.000Z',
+          reason: 'Forgot to check in',
+        },
+        'hr-user',
+      );
+
+      expect(attendanceCreate.mock.calls[0][0].data.status).toBe(
+        'EARLY_CHECKOUT',
+      );
+    });
+
+    it('rejects when the employee already checked in that day', async () => {
+      employeeFindUnique.mockResolvedValue({ id: 'emp-2', shift: null });
+      attendanceFindUnique.mockResolvedValue({
+        id: 'att-2',
+        checkInAt: new Date('2026-03-05T09:00:00.000Z'),
+      });
+
+      await expect(
+        service.markForEmployee(
+          {
+            employeeId: 'emp-2',
+            checkInAt: '2026-03-05T09:00:00.000Z',
+            reason: 'Forgot to check in',
+          },
+          'hr-user',
+        ),
+      ).rejects.toBeInstanceOf(ConflictException);
+    });
+
+    it('rejects times in the future', async () => {
+      employeeFindUnique.mockResolvedValue({ id: 'emp-2', shift: null });
+
+      await expect(
+        service.markForEmployee(
+          {
+            employeeId: 'emp-2',
+            checkInAt: new Date(Date.now() + 3_600_000).toISOString(),
+            reason: 'Forgot to check in',
+          },
+          'hr-user',
+        ),
+      ).rejects.toBeInstanceOf(BadRequestException);
+    });
+  });
+
+  describe('correct', () => {
+    it('closes open work sessions at the corrected check-out time', async () => {
+      attendanceFindUnique.mockResolvedValue({
+        id: 'att-1',
+        attendanceDate: new Date('2026-03-05T00:00:00.000Z'),
+        checkInAt: new Date('2026-03-05T09:00:00.000Z'),
+        checkOutAt: null,
+        totalBreakMinutes: 0,
+        totalWorkMinutes: 0,
+        employee: { shift: null },
+      });
+      workSessionFindMany.mockResolvedValueOnce([
+        { id: 'ws-1', startedAt: new Date('2026-03-05T09:00:00.000Z') },
+      ]);
+      attendanceUpdate.mockResolvedValue({ id: 'att-1' });
+
+      await service.correct(
+        'att-1',
+        {
+          checkOutAt: '2026-03-05T18:00:00.000Z',
+          reason: 'Forgot to check out',
+        },
+        'hr-user',
+      );
+
+      const sessionData = workSessionUpdate.mock.calls[0][0].data;
+      expect(sessionData.endedAt).toEqual(new Date('2026-03-05T18:00:00.000Z'));
+      expect(sessionData.durationMinutes).toBe(540);
+      expect(sessionData.activeEmployeeId).toBeNull();
+      const data = attendanceUpdate.mock.calls[0][0].data;
+      expect(data.totalWorkMinutes).toBe(540);
+      expect(data.status).toBe('PRESENT');
     });
   });
 });

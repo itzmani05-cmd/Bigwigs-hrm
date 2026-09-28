@@ -7,7 +7,7 @@ const ProtectedRoute = ({ children }: { children: ReactNode }) => {
 
   if (isLoading) {
     return (
-      <div className="flex h-svh items-center justify-center bg-surface text-sm text-on-surface-variant">
+      <div className="flex h-full items-center justify-center bg-surface text-sm text-on-surface-variant">
         Loading...
       </div>
     )

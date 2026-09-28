@@ -1,11 +1,13 @@
 import {
   IsDateString,
   IsEmail,
+  IsEnum,
   IsOptional,
   IsString,
   IsUUID,
   MinLength,
 } from 'class-validator';
+import { EmploymentType } from '../../../generated/prisma/client';
 
 export class CreateEmployeeDto {
   @IsEmail()
@@ -44,8 +46,8 @@ export class CreateEmployeeDto {
   shiftId?: string;
 
   @IsOptional()
-  @IsString()
-  employmentType?: string;
+  @IsEnum(EmploymentType)
+  employmentType?: EmploymentType;
 
   @IsDateString()
   joiningDate: string;
@@ -57,4 +59,12 @@ export class CreateEmployeeDto {
   @IsOptional()
   @IsString()
   workLocation?: string;
+
+  /**
+   * Role to grant the new account (e.g. Project Manager, Team Leader, HR).
+   * Defaults to the "Employee" role when omitted.
+   */
+  @IsOptional()
+  @IsUUID('4')
+  roleId?: string;
 }

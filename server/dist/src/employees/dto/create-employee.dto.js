@@ -11,6 +11,7 @@ var __metadata = (this && this.__metadata) || function (k, v) {
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.CreateEmployeeDto = void 0;
 const class_validator_1 = require("class-validator");
+const client_1 = require("../../../generated/prisma/client");
 class CreateEmployeeDto {
     email;
     password;
@@ -25,6 +26,7 @@ class CreateEmployeeDto {
     joiningDate;
     reportingManagerId;
     workLocation;
+    roleId;
 }
 exports.CreateEmployeeDto = CreateEmployeeDto;
 __decorate([
@@ -73,7 +75,7 @@ __decorate([
 ], CreateEmployeeDto.prototype, "shiftId", void 0);
 __decorate([
     (0, class_validator_1.IsOptional)(),
-    (0, class_validator_1.IsString)(),
+    (0, class_validator_1.IsEnum)(client_1.EmploymentType),
     __metadata("design:type", String)
 ], CreateEmployeeDto.prototype, "employmentType", void 0);
 __decorate([
@@ -90,4 +92,9 @@ __decorate([
     (0, class_validator_1.IsString)(),
     __metadata("design:type", String)
 ], CreateEmployeeDto.prototype, "workLocation", void 0);
+__decorate([
+    (0, class_validator_1.IsOptional)(),
+    (0, class_validator_1.IsUUID)('4'),
+    __metadata("design:type", String)
+], CreateEmployeeDto.prototype, "roleId", void 0);
 //# sourceMappingURL=create-employee.dto.js.map

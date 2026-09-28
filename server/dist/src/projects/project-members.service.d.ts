@@ -36,7 +36,7 @@ export declare class ProjectMembersService {
         joinedAt: Date;
         leftAt: Date | null;
         projectId: string;
-        role: string;
+        role: import("../../generated/prisma/enums").ProjectMemberRole;
     })[]>;
     add(projectId: string, dto: AddProjectMemberDto, userId: string): Promise<{
         employee: {
@@ -68,7 +68,7 @@ export declare class ProjectMembersService {
         joinedAt: Date;
         leftAt: Date | null;
         projectId: string;
-        role: string;
+        role: import("../../generated/prisma/enums").ProjectMemberRole;
     }>;
     updateRole(projectId: string, memberId: string, dto: UpdateProjectMemberDto, userId: string): Promise<{
         employee: {
@@ -100,7 +100,7 @@ export declare class ProjectMembersService {
         joinedAt: Date;
         leftAt: Date | null;
         projectId: string;
-        role: string;
+        role: import("../../generated/prisma/enums").ProjectMemberRole;
     }>;
     remove(projectId: string, memberId: string, userId: string): Promise<void>;
     private getOwned;

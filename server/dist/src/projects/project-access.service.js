@@ -36,8 +36,8 @@ let ProjectAccessService = class ProjectAccessService {
         return keys.has(exports.PROJECT_READ_ALL_PERMISSION);
     }
     async getMembership(projectId, employeeId) {
-        return this.prisma.projectMember.findUnique({
-            where: { projectId_employeeId: { projectId, employeeId } },
+        return this.prisma.projectMember.findFirst({
+            where: { projectId, employeeId, isActive: true },
         });
     }
     async assertProjectExists(projectId) {
@@ -103,32 +103,40 @@ let ProjectAccessService = class ProjectAccessService {
     async projectIdForTask(taskId) {
         const task = await this.prisma.task.findUnique({
             where: { id: taskId },
-            select: { projectId: true },
+            select: { group: { select: { board: { select: { projectId: true } } } } },
         });
         if (!task) {
             throw new common_1.NotFoundException('Task not found');
         }
-        return task.projectId;
+        return task.group.board.projectId;
     }
     async projectIdForComment(commentId) {
         const comment = await this.prisma.taskComment.findUnique({
             where: { id: commentId },
-            select: { task: { select: { projectId: true } } },
+            select: {
+                task: {
+                    select: { group: { select: { board: { select: { projectId: true } } } } },
+                },
+            },
         });
         if (!comment) {
             throw new common_1.NotFoundException('Comment not found');
         }
-        return comment.task.projectId;
+        return comment.task.group.board.projectId;
     }
     async projectIdForAttachment(attachmentId) {
         const attachment = await this.prisma.taskAttachment.findUnique({
             where: { id: attachmentId },
-            select: { task: { select: { projectId: true } } },
+            select: {
+                task: {
+                    select: { group: { select: { board: { select: { projectId: true } } } } },
+                },
+            },
         });
         if (!attachment) {
             throw new common_1.NotFoundException('Attachment not found');
         }
-        return attachment.task.projectId;
+        return attachment.task.group.board.projectId;
     }
 };
 exports.ProjectAccessService = ProjectAccessService;

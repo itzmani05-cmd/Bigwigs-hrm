@@ -35,6 +35,12 @@ export class EmployeesController {
     return this.employeesService.list(query);
   }
 
+  @Get('assignable-roles')
+  @RequirePermissions('employees:create')
+  listAssignableRoles(@CurrentUser() currentUser: User) {
+    return this.employeesService.listAssignableRoles(currentUser.id);
+  }
+
   @Get(':employeeId')
   @RequirePermissions('employees:read')
   get(@Param('employeeId') employeeId: string) {
@@ -53,6 +59,7 @@ export class EmployeesController {
       action: 'EMPLOYEE_CREATED',
       entityType: 'Employee',
       entityId: employee.id,
+      metadata: { roleId: dto.roleId ?? null },
     });
     return employee;
   }

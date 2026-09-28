@@ -51,25 +51,11 @@ let ProjectMembersService = class ProjectMembersService {
         if (!employee) {
             throw new common_1.NotFoundException('Employee not found');
         }
-        const existing = await this.prisma.projectMember.findUnique({
-            where: {
-                projectId_employeeId: { projectId, employeeId: dto.employeeId },
-            },
+        const active = await this.prisma.projectMember.findFirst({
+            where: { projectId, employeeId: dto.employeeId, isActive: true },
         });
-        if (existing && existing.isActive) {
+        if (active) {
             throw new common_1.ConflictException('This employee is already a project member');
-        }
-        if (existing) {
-            return this.prisma.projectMember.update({
-                where: { id: existing.id },
-                data: {
-                    isActive: true,
-                    role: dto.role ?? existing.role,
-                    joinedAt: new Date(),
-                    leftAt: null,
-                },
-                include: MEMBER_INCLUDE,
-            });
         }
         return this.prisma.projectMember.create({
             data: {

@@ -31,7 +31,7 @@ export const Drawer = ({
 
   return (
     <div className="fixed inset-0 z-50 flex justify-end">
-      <div className="absolute inset-0 bg-inverse-surface/40" onClick={onClose} aria-hidden="true" />
+      <div className="absolute inset-0 bg-scrim/50" onClick={onClose} aria-hidden="true" />
       <div
         className={`relative flex h-full w-full ${widthClassName} flex-col border-l border-border-base bg-surface shadow-xl`}
         role="dialog"

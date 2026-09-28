@@ -1,4 +1,5 @@
 import type * as runtime from "@prisma/client/runtime/client";
+import type * as $Enums from "../enums.js";
 import type * as Prisma from "../internal/prismaNamespace.js";
 export type ProjectModel = runtime.Types.Result.DefaultSelection<Prisma.$ProjectPayload>;
 export type AggregateProject = {
@@ -11,11 +12,12 @@ export type ProjectMinAggregateOutputType = {
     name: string | null;
     description: string | null;
     projectCode: string | null;
-    status: string | null;
-    priority: string | null;
+    status: $Enums.ProjectStatus | null;
+    priority: $Enums.Priority | null;
     startDate: Date | null;
     endDate: Date | null;
     ownerId: string | null;
+    clientId: string | null;
     isArchived: boolean | null;
     createdBy: string | null;
     updatedBy: string | null;
@@ -27,11 +29,12 @@ export type ProjectMaxAggregateOutputType = {
     name: string | null;
     description: string | null;
     projectCode: string | null;
-    status: string | null;
-    priority: string | null;
+    status: $Enums.ProjectStatus | null;
+    priority: $Enums.Priority | null;
     startDate: Date | null;
     endDate: Date | null;
     ownerId: string | null;
+    clientId: string | null;
     isArchived: boolean | null;
     createdBy: string | null;
     updatedBy: string | null;
@@ -48,6 +51,7 @@ export type ProjectCountAggregateOutputType = {
     startDate: number;
     endDate: number;
     ownerId: number;
+    clientId: number;
     isArchived: number;
     createdBy: number;
     updatedBy: number;
@@ -65,6 +69,7 @@ export type ProjectMinAggregateInputType = {
     startDate?: true;
     endDate?: true;
     ownerId?: true;
+    clientId?: true;
     isArchived?: true;
     createdBy?: true;
     updatedBy?: true;
@@ -81,6 +86,7 @@ export type ProjectMaxAggregateInputType = {
     startDate?: true;
     endDate?: true;
     ownerId?: true;
+    clientId?: true;
     isArchived?: true;
     createdBy?: true;
     updatedBy?: true;
@@ -97,6 +103,7 @@ export type ProjectCountAggregateInputType = {
     startDate?: true;
     endDate?: true;
     ownerId?: true;
+    clientId?: true;
     isArchived?: true;
     createdBy?: true;
     updatedBy?: true;
@@ -133,11 +140,12 @@ export type ProjectGroupByOutputType = {
     name: string;
     description: string | null;
     projectCode: string;
-    status: string;
-    priority: string;
+    status: $Enums.ProjectStatus;
+    priority: $Enums.Priority;
     startDate: Date | null;
     endDate: Date | null;
     ownerId: string | null;
+    clientId: string | null;
     isArchived: boolean;
     createdBy: string;
     updatedBy: string | null;
@@ -158,21 +166,23 @@ export type ProjectWhereInput = {
     name?: Prisma.StringFilter<"Project"> | string;
     description?: Prisma.StringNullableFilter<"Project"> | string | null;
     projectCode?: Prisma.StringFilter<"Project"> | string;
-    status?: Prisma.StringFilter<"Project"> | string;
-    priority?: Prisma.StringFilter<"Project"> | string;
+    status?: Prisma.EnumProjectStatusFilter<"Project"> | $Enums.ProjectStatus;
+    priority?: Prisma.EnumPriorityFilter<"Project"> | $Enums.Priority;
     startDate?: Prisma.DateTimeNullableFilter<"Project"> | Date | string | null;
     endDate?: Prisma.DateTimeNullableFilter<"Project"> | Date | string | null;
     ownerId?: Prisma.UuidNullableFilter<"Project"> | string | null;
+    clientId?: Prisma.UuidNullableFilter<"Project"> | string | null;
     isArchived?: Prisma.BoolFilter<"Project"> | boolean;
     createdBy?: Prisma.UuidFilter<"Project"> | string;
     updatedBy?: Prisma.UuidNullableFilter<"Project"> | string | null;
     createdAt?: Prisma.DateTimeFilter<"Project"> | Date | string;
     updatedAt?: Prisma.DateTimeFilter<"Project"> | Date | string;
     owner?: Prisma.XOR<Prisma.EmployeeNullableScalarRelationFilter, Prisma.EmployeeWhereInput> | null;
+    client?: Prisma.XOR<Prisma.ClientNullableScalarRelationFilter, Prisma.ClientWhereInput> | null;
     members?: Prisma.ProjectMemberListRelationFilter;
     targets?: Prisma.ProjectTargetListRelationFilter;
     boards?: Prisma.BoardListRelationFilter;
-    tasks?: Prisma.TaskListRelationFilter;
+    invoiceItems?: Prisma.InvoiceItemListRelationFilter;
 };
 export type ProjectOrderByWithRelationInput = {
     id?: Prisma.SortOrder;
@@ -184,16 +194,18 @@ export type ProjectOrderByWithRelationInput = {
     startDate?: Prisma.SortOrderInput | Prisma.SortOrder;
     endDate?: Prisma.SortOrderInput | Prisma.SortOrder;
     ownerId?: Prisma.SortOrderInput | Prisma.SortOrder;
+    clientId?: Prisma.SortOrderInput | Prisma.SortOrder;
     isArchived?: Prisma.SortOrder;
     createdBy?: Prisma.SortOrder;
     updatedBy?: Prisma.SortOrderInput | Prisma.SortOrder;
     createdAt?: Prisma.SortOrder;
     updatedAt?: Prisma.SortOrder;
     owner?: Prisma.EmployeeOrderByWithRelationInput;
+    client?: Prisma.ClientOrderByWithRelationInput;
     members?: Prisma.ProjectMemberOrderByRelationAggregateInput;
     targets?: Prisma.ProjectTargetOrderByRelationAggregateInput;
     boards?: Prisma.BoardOrderByRelationAggregateInput;
-    tasks?: Prisma.TaskOrderByRelationAggregateInput;
+    invoiceItems?: Prisma.InvoiceItemOrderByRelationAggregateInput;
 };
 export type ProjectWhereUniqueInput = Prisma.AtLeast<{
     id?: string;
@@ -203,21 +215,23 @@ export type ProjectWhereUniqueInput = Prisma.AtLeast<{
     NOT?: Prisma.ProjectWhereInput | Prisma.ProjectWhereInput[];
     name?: Prisma.StringFilter<"Project"> | string;
     description?: Prisma.StringNullableFilter<"Project"> | string | null;
-    status?: Prisma.StringFilter<"Project"> | string;
-    priority?: Prisma.StringFilter<"Project"> | string;
+    status?: Prisma.EnumProjectStatusFilter<"Project"> | $Enums.ProjectStatus;
+    priority?: Prisma.EnumPriorityFilter<"Project"> | $Enums.Priority;
     startDate?: Prisma.DateTimeNullableFilter<"Project"> | Date | string | null;
     endDate?: Prisma.DateTimeNullableFilter<"Project"> | Date | string | null;
     ownerId?: Prisma.UuidNullableFilter<"Project"> | string | null;
+    clientId?: Prisma.UuidNullableFilter<"Project"> | string | null;
     isArchived?: Prisma.BoolFilter<"Project"> | boolean;
     createdBy?: Prisma.UuidFilter<"Project"> | string;
     updatedBy?: Prisma.UuidNullableFilter<"Project"> | string | null;
     createdAt?: Prisma.DateTimeFilter<"Project"> | Date | string;
     updatedAt?: Prisma.DateTimeFilter<"Project"> | Date | string;
     owner?: Prisma.XOR<Prisma.EmployeeNullableScalarRelationFilter, Prisma.EmployeeWhereInput> | null;
+    client?: Prisma.XOR<Prisma.ClientNullableScalarRelationFilter, Prisma.ClientWhereInput> | null;
     members?: Prisma.ProjectMemberListRelationFilter;
     targets?: Prisma.ProjectTargetListRelationFilter;
     boards?: Prisma.BoardListRelationFilter;
-    tasks?: Prisma.TaskListRelationFilter;
+    invoiceItems?: Prisma.InvoiceItemListRelationFilter;
 }, "id" | "projectCode">;
 export type ProjectOrderByWithAggregationInput = {
     id?: Prisma.SortOrder;
@@ -229,6 +243,7 @@ export type ProjectOrderByWithAggregationInput = {
     startDate?: Prisma.SortOrderInput | Prisma.SortOrder;
     endDate?: Prisma.SortOrderInput | Prisma.SortOrder;
     ownerId?: Prisma.SortOrderInput | Prisma.SortOrder;
+    clientId?: Prisma.SortOrderInput | Prisma.SortOrder;
     isArchived?: Prisma.SortOrder;
     createdBy?: Prisma.SortOrder;
     updatedBy?: Prisma.SortOrderInput | Prisma.SortOrder;
@@ -246,11 +261,12 @@ export type ProjectScalarWhereWithAggregatesInput = {
     name?: Prisma.StringWithAggregatesFilter<"Project"> | string;
     description?: Prisma.StringNullableWithAggregatesFilter<"Project"> | string | null;
     projectCode?: Prisma.StringWithAggregatesFilter<"Project"> | string;
-    status?: Prisma.StringWithAggregatesFilter<"Project"> | string;
-    priority?: Prisma.StringWithAggregatesFilter<"Project"> | string;
+    status?: Prisma.EnumProjectStatusWithAggregatesFilter<"Project"> | $Enums.ProjectStatus;
+    priority?: Prisma.EnumPriorityWithAggregatesFilter<"Project"> | $Enums.Priority;
     startDate?: Prisma.DateTimeNullableWithAggregatesFilter<"Project"> | Date | string | null;
     endDate?: Prisma.DateTimeNullableWithAggregatesFilter<"Project"> | Date | string | null;
     ownerId?: Prisma.UuidNullableWithAggregatesFilter<"Project"> | string | null;
+    clientId?: Prisma.UuidNullableWithAggregatesFilter<"Project"> | string | null;
     isArchived?: Prisma.BoolWithAggregatesFilter<"Project"> | boolean;
     createdBy?: Prisma.UuidWithAggregatesFilter<"Project"> | string;
     updatedBy?: Prisma.UuidNullableWithAggregatesFilter<"Project"> | string | null;
@@ -262,8 +278,8 @@ export type ProjectCreateInput = {
     name: string;
     description?: string | null;
     projectCode: string;
-    status?: string;
-    priority?: string;
+    status?: $Enums.ProjectStatus;
+    priority?: $Enums.Priority;
     startDate?: Date | string | null;
     endDate?: Date | string | null;
     isArchived?: boolean;
@@ -272,21 +288,23 @@ export type ProjectCreateInput = {
     createdAt?: Date | string;
     updatedAt?: Date | string;
     owner?: Prisma.EmployeeCreateNestedOneWithoutOwnedProjectsInput;
+    client?: Prisma.ClientCreateNestedOneWithoutProjectsInput;
     members?: Prisma.ProjectMemberCreateNestedManyWithoutProjectInput;
     targets?: Prisma.ProjectTargetCreateNestedManyWithoutProjectInput;
     boards?: Prisma.BoardCreateNestedManyWithoutProjectInput;
-    tasks?: Prisma.TaskCreateNestedManyWithoutProjectInput;
+    invoiceItems?: Prisma.InvoiceItemCreateNestedManyWithoutProjectInput;
 };
 export type ProjectUncheckedCreateInput = {
     id?: string;
     name: string;
     description?: string | null;
     projectCode: string;
-    status?: string;
-    priority?: string;
+    status?: $Enums.ProjectStatus;
+    priority?: $Enums.Priority;
     startDate?: Date | string | null;
     endDate?: Date | string | null;
     ownerId?: string | null;
+    clientId?: string | null;
     isArchived?: boolean;
     createdBy: string;
     updatedBy?: string | null;
@@ -295,15 +313,15 @@ export type ProjectUncheckedCreateInput = {
     members?: Prisma.ProjectMemberUncheckedCreateNestedManyWithoutProjectInput;
     targets?: Prisma.ProjectTargetUncheckedCreateNestedManyWithoutProjectInput;
     boards?: Prisma.BoardUncheckedCreateNestedManyWithoutProjectInput;
-    tasks?: Prisma.TaskUncheckedCreateNestedManyWithoutProjectInput;
+    invoiceItems?: Prisma.InvoiceItemUncheckedCreateNestedManyWithoutProjectInput;
 };
 export type ProjectUpdateInput = {
     id?: Prisma.StringFieldUpdateOperationsInput | string;
     name?: Prisma.StringFieldUpdateOperationsInput | string;
     description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null;
     projectCode?: Prisma.StringFieldUpdateOperationsInput | string;
-    status?: Prisma.StringFieldUpdateOperationsInput | string;
-    priority?: Prisma.StringFieldUpdateOperationsInput | string;
+    status?: Prisma.EnumProjectStatusFieldUpdateOperationsInput | $Enums.ProjectStatus;
+    priority?: Prisma.EnumPriorityFieldUpdateOperationsInput | $Enums.Priority;
     startDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null;
     endDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null;
     isArchived?: Prisma.BoolFieldUpdateOperationsInput | boolean;
@@ -312,21 +330,23 @@ export type ProjectUpdateInput = {
     createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string;
     updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string;
     owner?: Prisma.EmployeeUpdateOneWithoutOwnedProjectsNestedInput;
+    client?: Prisma.ClientUpdateOneWithoutProjectsNestedInput;
     members?: Prisma.ProjectMemberUpdateManyWithoutProjectNestedInput;
     targets?: Prisma.ProjectTargetUpdateManyWithoutProjectNestedInput;
     boards?: Prisma.BoardUpdateManyWithoutProjectNestedInput;
-    tasks?: Prisma.TaskUpdateManyWithoutProjectNestedInput;
+    invoiceItems?: Prisma.InvoiceItemUpdateManyWithoutProjectNestedInput;
 };
 export type ProjectUncheckedUpdateInput = {
     id?: Prisma.StringFieldUpdateOperationsInput | string;
     name?: Prisma.StringFieldUpdateOperationsInput | string;
     description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null;
     projectCode?: Prisma.StringFieldUpdateOperationsInput | string;
-    status?: Prisma.StringFieldUpdateOperationsInput | string;
-    priority?: Prisma.StringFieldUpdateOperationsInput | string;
+    status?: Prisma.EnumProjectStatusFieldUpdateOperationsInput | $Enums.ProjectStatus;
+    priority?: Prisma.EnumPriorityFieldUpdateOperationsInput | $Enums.Priority;
     startDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null;
     endDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null;
     ownerId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null;
+    clientId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null;
     isArchived?: Prisma.BoolFieldUpdateOperationsInput | boolean;
     createdBy?: Prisma.StringFieldUpdateOperationsInput | string;
     updatedBy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null;
@@ -335,18 +355,19 @@ export type ProjectUncheckedUpdateInput = {
     members?: Prisma.ProjectMemberUncheckedUpdateManyWithoutProjectNestedInput;
     targets?: Prisma.ProjectTargetUncheckedUpdateManyWithoutProjectNestedInput;
     boards?: Prisma.BoardUncheckedUpdateManyWithoutProjectNestedInput;
-    tasks?: Prisma.TaskUncheckedUpdateManyWithoutProjectNestedInput;
+    invoiceItems?: Prisma.InvoiceItemUncheckedUpdateManyWithoutProjectNestedInput;
 };
 export type ProjectCreateManyInput = {
     id?: string;
     name: string;
     description?: string | null;
     projectCode: string;
-    status?: string;
-    priority?: string;
+    status?: $Enums.ProjectStatus;
+    priority?: $Enums.Priority;
     startDate?: Date | string | null;
     endDate?: Date | string | null;
     ownerId?: string | null;
+    clientId?: string | null;
     isArchived?: boolean;
     createdBy: string;
     updatedBy?: string | null;
@@ -358,8 +379,8 @@ export type ProjectUpdateManyMutationInput = {
     name?: Prisma.StringFieldUpdateOperationsInput | string;
     description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null;
     projectCode?: Prisma.StringFieldUpdateOperationsInput | string;
-    status?: Prisma.StringFieldUpdateOperationsInput | string;
-    priority?: Prisma.StringFieldUpdateOperationsInput | string;
+    status?: Prisma.EnumProjectStatusFieldUpdateOperationsInput | $Enums.ProjectStatus;
+    priority?: Prisma.EnumPriorityFieldUpdateOperationsInput | $Enums.Priority;
     startDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null;
     endDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null;
     isArchived?: Prisma.BoolFieldUpdateOperationsInput | boolean;
@@ -373,11 +394,12 @@ export type ProjectUncheckedUpdateManyInput = {
     name?: Prisma.StringFieldUpdateOperationsInput | string;
     description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null;
     projectCode?: Prisma.StringFieldUpdateOperationsInput | string;
-    status?: Prisma.StringFieldUpdateOperationsInput | string;
-    priority?: Prisma.StringFieldUpdateOperationsInput | string;
+    status?: Prisma.EnumProjectStatusFieldUpdateOperationsInput | $Enums.ProjectStatus;
+    priority?: Prisma.EnumPriorityFieldUpdateOperationsInput | $Enums.Priority;
     startDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null;
     endDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null;
     ownerId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null;
+    clientId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null;
     isArchived?: Prisma.BoolFieldUpdateOperationsInput | boolean;
     createdBy?: Prisma.StringFieldUpdateOperationsInput | string;
     updatedBy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null;
@@ -402,6 +424,7 @@ export type ProjectCountOrderByAggregateInput = {
     startDate?: Prisma.SortOrder;
     endDate?: Prisma.SortOrder;
     ownerId?: Prisma.SortOrder;
+    clientId?: Prisma.SortOrder;
     isArchived?: Prisma.SortOrder;
     createdBy?: Prisma.SortOrder;
     updatedBy?: Prisma.SortOrder;
@@ -418,6 +441,7 @@ export type ProjectMaxOrderByAggregateInput = {
     startDate?: Prisma.SortOrder;
     endDate?: Prisma.SortOrder;
     ownerId?: Prisma.SortOrder;
+    clientId?: Prisma.SortOrder;
     isArchived?: Prisma.SortOrder;
     createdBy?: Prisma.SortOrder;
     updatedBy?: Prisma.SortOrder;
@@ -434,6 +458,7 @@ export type ProjectMinOrderByAggregateInput = {
     startDate?: Prisma.SortOrder;
     endDate?: Prisma.SortOrder;
     ownerId?: Prisma.SortOrder;
+    clientId?: Prisma.SortOrder;
     isArchived?: Prisma.SortOrder;
     createdBy?: Prisma.SortOrder;
     updatedBy?: Prisma.SortOrder;
@@ -443,6 +468,10 @@ export type ProjectMinOrderByAggregateInput = {
 export type ProjectScalarRelationFilter = {
     is?: Prisma.ProjectWhereInput;
     isNot?: Prisma.ProjectWhereInput;
+};
+export type ProjectNullableScalarRelationFilter = {
+    is?: Prisma.ProjectWhereInput | null;
+    isNot?: Prisma.ProjectWhereInput | null;
 };
 export type ProjectCreateNestedManyWithoutOwnerInput = {
     create?: Prisma.XOR<Prisma.ProjectCreateWithoutOwnerInput, Prisma.ProjectUncheckedCreateWithoutOwnerInput> | Prisma.ProjectCreateWithoutOwnerInput[] | Prisma.ProjectUncheckedCreateWithoutOwnerInput[];
@@ -482,6 +511,12 @@ export type ProjectUncheckedUpdateManyWithoutOwnerNestedInput = {
     updateMany?: Prisma.ProjectUpdateManyWithWhereWithoutOwnerInput | Prisma.ProjectUpdateManyWithWhereWithoutOwnerInput[];
     deleteMany?: Prisma.ProjectScalarWhereInput | Prisma.ProjectScalarWhereInput[];
 };
+export type EnumProjectStatusFieldUpdateOperationsInput = {
+    set?: $Enums.ProjectStatus;
+};
+export type EnumPriorityFieldUpdateOperationsInput = {
+    set?: $Enums.Priority;
+};
 export type ProjectCreateNestedOneWithoutMembersInput = {
     create?: Prisma.XOR<Prisma.ProjectCreateWithoutMembersInput, Prisma.ProjectUncheckedCreateWithoutMembersInput>;
     connectOrCreate?: Prisma.ProjectCreateOrConnectWithoutMembersInput;
@@ -518,25 +553,65 @@ export type ProjectUpdateOneRequiredWithoutBoardsNestedInput = {
     connect?: Prisma.ProjectWhereUniqueInput;
     update?: Prisma.XOR<Prisma.XOR<Prisma.ProjectUpdateToOneWithWhereWithoutBoardsInput, Prisma.ProjectUpdateWithoutBoardsInput>, Prisma.ProjectUncheckedUpdateWithoutBoardsInput>;
 };
-export type ProjectCreateNestedOneWithoutTasksInput = {
-    create?: Prisma.XOR<Prisma.ProjectCreateWithoutTasksInput, Prisma.ProjectUncheckedCreateWithoutTasksInput>;
-    connectOrCreate?: Prisma.ProjectCreateOrConnectWithoutTasksInput;
+export type ProjectCreateNestedManyWithoutClientInput = {
+    create?: Prisma.XOR<Prisma.ProjectCreateWithoutClientInput, Prisma.ProjectUncheckedCreateWithoutClientInput> | Prisma.ProjectCreateWithoutClientInput[] | Prisma.ProjectUncheckedCreateWithoutClientInput[];
+    connectOrCreate?: Prisma.ProjectCreateOrConnectWithoutClientInput | Prisma.ProjectCreateOrConnectWithoutClientInput[];
+    createMany?: Prisma.ProjectCreateManyClientInputEnvelope;
+    connect?: Prisma.ProjectWhereUniqueInput | Prisma.ProjectWhereUniqueInput[];
+};
+export type ProjectUncheckedCreateNestedManyWithoutClientInput = {
+    create?: Prisma.XOR<Prisma.ProjectCreateWithoutClientInput, Prisma.ProjectUncheckedCreateWithoutClientInput> | Prisma.ProjectCreateWithoutClientInput[] | Prisma.ProjectUncheckedCreateWithoutClientInput[];
+    connectOrCreate?: Prisma.ProjectCreateOrConnectWithoutClientInput | Prisma.ProjectCreateOrConnectWithoutClientInput[];
+    createMany?: Prisma.ProjectCreateManyClientInputEnvelope;
+    connect?: Prisma.ProjectWhereUniqueInput | Prisma.ProjectWhereUniqueInput[];
+};
+export type ProjectUpdateManyWithoutClientNestedInput = {
+    create?: Prisma.XOR<Prisma.ProjectCreateWithoutClientInput, Prisma.ProjectUncheckedCreateWithoutClientInput> | Prisma.ProjectCreateWithoutClientInput[] | Prisma.ProjectUncheckedCreateWithoutClientInput[];
+    connectOrCreate?: Prisma.ProjectCreateOrConnectWithoutClientInput | Prisma.ProjectCreateOrConnectWithoutClientInput[];
+    upsert?: Prisma.ProjectUpsertWithWhereUniqueWithoutClientInput | Prisma.ProjectUpsertWithWhereUniqueWithoutClientInput[];
+    createMany?: Prisma.ProjectCreateManyClientInputEnvelope;
+    set?: Prisma.ProjectWhereUniqueInput | Prisma.ProjectWhereUniqueInput[];
+    disconnect?: Prisma.ProjectWhereUniqueInput | Prisma.ProjectWhereUniqueInput[];
+    delete?: Prisma.ProjectWhereUniqueInput | Prisma.ProjectWhereUniqueInput[];
+    connect?: Prisma.ProjectWhereUniqueInput | Prisma.ProjectWhereUniqueInput[];
+    update?: Prisma.ProjectUpdateWithWhereUniqueWithoutClientInput | Prisma.ProjectUpdateWithWhereUniqueWithoutClientInput[];
+    updateMany?: Prisma.ProjectUpdateManyWithWhereWithoutClientInput | Prisma.ProjectUpdateManyWithWhereWithoutClientInput[];
+    deleteMany?: Prisma.ProjectScalarWhereInput | Prisma.ProjectScalarWhereInput[];
+};
+export type ProjectUncheckedUpdateManyWithoutClientNestedInput = {
+    create?: Prisma.XOR<Prisma.ProjectCreateWithoutClientInput, Prisma.ProjectUncheckedCreateWithoutClientInput> | Prisma.ProjectCreateWithoutClientInput[] | Prisma.ProjectUncheckedCreateWithoutClientInput[];
+    connectOrCreate?: Prisma.ProjectCreateOrConnectWithoutClientInput | Prisma.ProjectCreateOrConnectWithoutClientInput[];
+    upsert?: Prisma.ProjectUpsertWithWhereUniqueWithoutClientInput | Prisma.ProjectUpsertWithWhereUniqueWithoutClientInput[];
+    createMany?: Prisma.ProjectCreateManyClientInputEnvelope;
+    set?: Prisma.ProjectWhereUniqueInput | Prisma.ProjectWhereUniqueInput[];
+    disconnect?: Prisma.ProjectWhereUniqueInput | Prisma.ProjectWhereUniqueInput[];
+    delete?: Prisma.ProjectWhereUniqueInput | Prisma.ProjectWhereUniqueInput[];
+    connect?: Prisma.ProjectWhereUniqueInput | Prisma.ProjectWhereUniqueInput[];
+    update?: Prisma.ProjectUpdateWithWhereUniqueWithoutClientInput | Prisma.ProjectUpdateWithWhereUniqueWithoutClientInput[];
+    updateMany?: Prisma.ProjectUpdateManyWithWhereWithoutClientInput | Prisma.ProjectUpdateManyWithWhereWithoutClientInput[];
+    deleteMany?: Prisma.ProjectScalarWhereInput | Prisma.ProjectScalarWhereInput[];
+};
+export type ProjectCreateNestedOneWithoutInvoiceItemsInput = {
+    create?: Prisma.XOR<Prisma.ProjectCreateWithoutInvoiceItemsInput, Prisma.ProjectUncheckedCreateWithoutInvoiceItemsInput>;
+    connectOrCreate?: Prisma.ProjectCreateOrConnectWithoutInvoiceItemsInput;
     connect?: Prisma.ProjectWhereUniqueInput;
 };
-export type ProjectUpdateOneRequiredWithoutTasksNestedInput = {
-    create?: Prisma.XOR<Prisma.ProjectCreateWithoutTasksInput, Prisma.ProjectUncheckedCreateWithoutTasksInput>;
-    connectOrCreate?: Prisma.ProjectCreateOrConnectWithoutTasksInput;
-    upsert?: Prisma.ProjectUpsertWithoutTasksInput;
+export type ProjectUpdateOneWithoutInvoiceItemsNestedInput = {
+    create?: Prisma.XOR<Prisma.ProjectCreateWithoutInvoiceItemsInput, Prisma.ProjectUncheckedCreateWithoutInvoiceItemsInput>;
+    connectOrCreate?: Prisma.ProjectCreateOrConnectWithoutInvoiceItemsInput;
+    upsert?: Prisma.ProjectUpsertWithoutInvoiceItemsInput;
+    disconnect?: Prisma.ProjectWhereInput | boolean;
+    delete?: Prisma.ProjectWhereInput | boolean;
     connect?: Prisma.ProjectWhereUniqueInput;
-    update?: Prisma.XOR<Prisma.XOR<Prisma.ProjectUpdateToOneWithWhereWithoutTasksInput, Prisma.ProjectUpdateWithoutTasksInput>, Prisma.ProjectUncheckedUpdateWithoutTasksInput>;
+    update?: Prisma.XOR<Prisma.XOR<Prisma.ProjectUpdateToOneWithWhereWithoutInvoiceItemsInput, Prisma.ProjectUpdateWithoutInvoiceItemsInput>, Prisma.ProjectUncheckedUpdateWithoutInvoiceItemsInput>;
 };
 export type ProjectCreateWithoutOwnerInput = {
     id?: string;
     name: string;
     description?: string | null;
     projectCode: string;
-    status?: string;
-    priority?: string;
+    status?: $Enums.ProjectStatus;
+    priority?: $Enums.Priority;
     startDate?: Date | string | null;
     endDate?: Date | string | null;
     isArchived?: boolean;
@@ -544,20 +619,22 @@ export type ProjectCreateWithoutOwnerInput = {
     updatedBy?: string | null;
     createdAt?: Date | string;
     updatedAt?: Date | string;
+    client?: Prisma.ClientCreateNestedOneWithoutProjectsInput;
     members?: Prisma.ProjectMemberCreateNestedManyWithoutProjectInput;
     targets?: Prisma.ProjectTargetCreateNestedManyWithoutProjectInput;
     boards?: Prisma.BoardCreateNestedManyWithoutProjectInput;
-    tasks?: Prisma.TaskCreateNestedManyWithoutProjectInput;
+    invoiceItems?: Prisma.InvoiceItemCreateNestedManyWithoutProjectInput;
 };
 export type ProjectUncheckedCreateWithoutOwnerInput = {
     id?: string;
     name: string;
     description?: string | null;
     projectCode: string;
-    status?: string;
-    priority?: string;
+    status?: $Enums.ProjectStatus;
+    priority?: $Enums.Priority;
     startDate?: Date | string | null;
     endDate?: Date | string | null;
+    clientId?: string | null;
     isArchived?: boolean;
     createdBy: string;
     updatedBy?: string | null;
@@ -566,7 +643,7 @@ export type ProjectUncheckedCreateWithoutOwnerInput = {
     members?: Prisma.ProjectMemberUncheckedCreateNestedManyWithoutProjectInput;
     targets?: Prisma.ProjectTargetUncheckedCreateNestedManyWithoutProjectInput;
     boards?: Prisma.BoardUncheckedCreateNestedManyWithoutProjectInput;
-    tasks?: Prisma.TaskUncheckedCreateNestedManyWithoutProjectInput;
+    invoiceItems?: Prisma.InvoiceItemUncheckedCreateNestedManyWithoutProjectInput;
 };
 export type ProjectCreateOrConnectWithoutOwnerInput = {
     where: Prisma.ProjectWhereUniqueInput;
@@ -597,11 +674,12 @@ export type ProjectScalarWhereInput = {
     name?: Prisma.StringFilter<"Project"> | string;
     description?: Prisma.StringNullableFilter<"Project"> | string | null;
     projectCode?: Prisma.StringFilter<"Project"> | string;
-    status?: Prisma.StringFilter<"Project"> | string;
-    priority?: Prisma.StringFilter<"Project"> | string;
+    status?: Prisma.EnumProjectStatusFilter<"Project"> | $Enums.ProjectStatus;
+    priority?: Prisma.EnumPriorityFilter<"Project"> | $Enums.Priority;
     startDate?: Prisma.DateTimeNullableFilter<"Project"> | Date | string | null;
     endDate?: Prisma.DateTimeNullableFilter<"Project"> | Date | string | null;
     ownerId?: Prisma.UuidNullableFilter<"Project"> | string | null;
+    clientId?: Prisma.UuidNullableFilter<"Project"> | string | null;
     isArchived?: Prisma.BoolFilter<"Project"> | boolean;
     createdBy?: Prisma.UuidFilter<"Project"> | string;
     updatedBy?: Prisma.UuidNullableFilter<"Project"> | string | null;
@@ -613,8 +691,8 @@ export type ProjectCreateWithoutMembersInput = {
     name: string;
     description?: string | null;
     projectCode: string;
-    status?: string;
-    priority?: string;
+    status?: $Enums.ProjectStatus;
+    priority?: $Enums.Priority;
     startDate?: Date | string | null;
     endDate?: Date | string | null;
     isArchived?: boolean;
@@ -623,20 +701,22 @@ export type ProjectCreateWithoutMembersInput = {
     createdAt?: Date | string;
     updatedAt?: Date | string;
     owner?: Prisma.EmployeeCreateNestedOneWithoutOwnedProjectsInput;
+    client?: Prisma.ClientCreateNestedOneWithoutProjectsInput;
     targets?: Prisma.ProjectTargetCreateNestedManyWithoutProjectInput;
     boards?: Prisma.BoardCreateNestedManyWithoutProjectInput;
-    tasks?: Prisma.TaskCreateNestedManyWithoutProjectInput;
+    invoiceItems?: Prisma.InvoiceItemCreateNestedManyWithoutProjectInput;
 };
 export type ProjectUncheckedCreateWithoutMembersInput = {
     id?: string;
     name: string;
     description?: string | null;
     projectCode: string;
-    status?: string;
-    priority?: string;
+    status?: $Enums.ProjectStatus;
+    priority?: $Enums.Priority;
     startDate?: Date | string | null;
     endDate?: Date | string | null;
     ownerId?: string | null;
+    clientId?: string | null;
     isArchived?: boolean;
     createdBy: string;
     updatedBy?: string | null;
@@ -644,7 +724,7 @@ export type ProjectUncheckedCreateWithoutMembersInput = {
     updatedAt?: Date | string;
     targets?: Prisma.ProjectTargetUncheckedCreateNestedManyWithoutProjectInput;
     boards?: Prisma.BoardUncheckedCreateNestedManyWithoutProjectInput;
-    tasks?: Prisma.TaskUncheckedCreateNestedManyWithoutProjectInput;
+    invoiceItems?: Prisma.InvoiceItemUncheckedCreateNestedManyWithoutProjectInput;
 };
 export type ProjectCreateOrConnectWithoutMembersInput = {
     where: Prisma.ProjectWhereUniqueInput;
@@ -664,8 +744,8 @@ export type ProjectUpdateWithoutMembersInput = {
     name?: Prisma.StringFieldUpdateOperationsInput | string;
     description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null;
     projectCode?: Prisma.StringFieldUpdateOperationsInput | string;
-    status?: Prisma.StringFieldUpdateOperationsInput | string;
-    priority?: Prisma.StringFieldUpdateOperationsInput | string;
+    status?: Prisma.EnumProjectStatusFieldUpdateOperationsInput | $Enums.ProjectStatus;
+    priority?: Prisma.EnumPriorityFieldUpdateOperationsInput | $Enums.Priority;
     startDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null;
     endDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null;
     isArchived?: Prisma.BoolFieldUpdateOperationsInput | boolean;
@@ -674,20 +754,22 @@ export type ProjectUpdateWithoutMembersInput = {
     createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string;
     updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string;
     owner?: Prisma.EmployeeUpdateOneWithoutOwnedProjectsNestedInput;
+    client?: Prisma.ClientUpdateOneWithoutProjectsNestedInput;
     targets?: Prisma.ProjectTargetUpdateManyWithoutProjectNestedInput;
     boards?: Prisma.BoardUpdateManyWithoutProjectNestedInput;
-    tasks?: Prisma.TaskUpdateManyWithoutProjectNestedInput;
+    invoiceItems?: Prisma.InvoiceItemUpdateManyWithoutProjectNestedInput;
 };
 export type ProjectUncheckedUpdateWithoutMembersInput = {
     id?: Prisma.StringFieldUpdateOperationsInput | string;
     name?: Prisma.StringFieldUpdateOperationsInput | string;
     description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null;
     projectCode?: Prisma.StringFieldUpdateOperationsInput | string;
-    status?: Prisma.StringFieldUpdateOperationsInput | string;
-    priority?: Prisma.StringFieldUpdateOperationsInput | string;
+    status?: Prisma.EnumProjectStatusFieldUpdateOperationsInput | $Enums.ProjectStatus;
+    priority?: Prisma.EnumPriorityFieldUpdateOperationsInput | $Enums.Priority;
     startDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null;
     endDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null;
     ownerId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null;
+    clientId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null;
     isArchived?: Prisma.BoolFieldUpdateOperationsInput | boolean;
     createdBy?: Prisma.StringFieldUpdateOperationsInput | string;
     updatedBy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null;
@@ -695,15 +777,15 @@ export type ProjectUncheckedUpdateWithoutMembersInput = {
     updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string;
     targets?: Prisma.ProjectTargetUncheckedUpdateManyWithoutProjectNestedInput;
     boards?: Prisma.BoardUncheckedUpdateManyWithoutProjectNestedInput;
-    tasks?: Prisma.TaskUncheckedUpdateManyWithoutProjectNestedInput;
+    invoiceItems?: Prisma.InvoiceItemUncheckedUpdateManyWithoutProjectNestedInput;
 };
 export type ProjectCreateWithoutTargetsInput = {
     id?: string;
     name: string;
     description?: string | null;
     projectCode: string;
-    status?: string;
-    priority?: string;
+    status?: $Enums.ProjectStatus;
+    priority?: $Enums.Priority;
     startDate?: Date | string | null;
     endDate?: Date | string | null;
     isArchived?: boolean;
@@ -712,20 +794,22 @@ export type ProjectCreateWithoutTargetsInput = {
     createdAt?: Date | string;
     updatedAt?: Date | string;
     owner?: Prisma.EmployeeCreateNestedOneWithoutOwnedProjectsInput;
+    client?: Prisma.ClientCreateNestedOneWithoutProjectsInput;
     members?: Prisma.ProjectMemberCreateNestedManyWithoutProjectInput;
     boards?: Prisma.BoardCreateNestedManyWithoutProjectInput;
-    tasks?: Prisma.TaskCreateNestedManyWithoutProjectInput;
+    invoiceItems?: Prisma.InvoiceItemCreateNestedManyWithoutProjectInput;
 };
 export type ProjectUncheckedCreateWithoutTargetsInput = {
     id?: string;
     name: string;
     description?: string | null;
     projectCode: string;
-    status?: string;
-    priority?: string;
+    status?: $Enums.ProjectStatus;
+    priority?: $Enums.Priority;
     startDate?: Date | string | null;
     endDate?: Date | string | null;
     ownerId?: string | null;
+    clientId?: string | null;
     isArchived?: boolean;
     createdBy: string;
     updatedBy?: string | null;
@@ -733,7 +817,7 @@ export type ProjectUncheckedCreateWithoutTargetsInput = {
     updatedAt?: Date | string;
     members?: Prisma.ProjectMemberUncheckedCreateNestedManyWithoutProjectInput;
     boards?: Prisma.BoardUncheckedCreateNestedManyWithoutProjectInput;
-    tasks?: Prisma.TaskUncheckedCreateNestedManyWithoutProjectInput;
+    invoiceItems?: Prisma.InvoiceItemUncheckedCreateNestedManyWithoutProjectInput;
 };
 export type ProjectCreateOrConnectWithoutTargetsInput = {
     where: Prisma.ProjectWhereUniqueInput;
@@ -753,8 +837,8 @@ export type ProjectUpdateWithoutTargetsInput = {
     name?: Prisma.StringFieldUpdateOperationsInput | string;
     description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null;
     projectCode?: Prisma.StringFieldUpdateOperationsInput | string;
-    status?: Prisma.StringFieldUpdateOperationsInput | string;
-    priority?: Prisma.StringFieldUpdateOperationsInput | string;
+    status?: Prisma.EnumProjectStatusFieldUpdateOperationsInput | $Enums.ProjectStatus;
+    priority?: Prisma.EnumPriorityFieldUpdateOperationsInput | $Enums.Priority;
     startDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null;
     endDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null;
     isArchived?: Prisma.BoolFieldUpdateOperationsInput | boolean;
@@ -763,20 +847,22 @@ export type ProjectUpdateWithoutTargetsInput = {
     createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string;
     updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string;
     owner?: Prisma.EmployeeUpdateOneWithoutOwnedProjectsNestedInput;
+    client?: Prisma.ClientUpdateOneWithoutProjectsNestedInput;
     members?: Prisma.ProjectMemberUpdateManyWithoutProjectNestedInput;
     boards?: Prisma.BoardUpdateManyWithoutProjectNestedInput;
-    tasks?: Prisma.TaskUpdateManyWithoutProjectNestedInput;
+    invoiceItems?: Prisma.InvoiceItemUpdateManyWithoutProjectNestedInput;
 };
 export type ProjectUncheckedUpdateWithoutTargetsInput = {
     id?: Prisma.StringFieldUpdateOperationsInput | string;
     name?: Prisma.StringFieldUpdateOperationsInput | string;
     description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null;
     projectCode?: Prisma.StringFieldUpdateOperationsInput | string;
-    status?: Prisma.StringFieldUpdateOperationsInput | string;
-    priority?: Prisma.StringFieldUpdateOperationsInput | string;
+    status?: Prisma.EnumProjectStatusFieldUpdateOperationsInput | $Enums.ProjectStatus;
+    priority?: Prisma.EnumPriorityFieldUpdateOperationsInput | $Enums.Priority;
     startDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null;
     endDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null;
     ownerId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null;
+    clientId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null;
     isArchived?: Prisma.BoolFieldUpdateOperationsInput | boolean;
     createdBy?: Prisma.StringFieldUpdateOperationsInput | string;
     updatedBy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null;
@@ -784,15 +870,15 @@ export type ProjectUncheckedUpdateWithoutTargetsInput = {
     updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string;
     members?: Prisma.ProjectMemberUncheckedUpdateManyWithoutProjectNestedInput;
     boards?: Prisma.BoardUncheckedUpdateManyWithoutProjectNestedInput;
-    tasks?: Prisma.TaskUncheckedUpdateManyWithoutProjectNestedInput;
+    invoiceItems?: Prisma.InvoiceItemUncheckedUpdateManyWithoutProjectNestedInput;
 };
 export type ProjectCreateWithoutBoardsInput = {
     id?: string;
     name: string;
     description?: string | null;
     projectCode: string;
-    status?: string;
-    priority?: string;
+    status?: $Enums.ProjectStatus;
+    priority?: $Enums.Priority;
     startDate?: Date | string | null;
     endDate?: Date | string | null;
     isArchived?: boolean;
@@ -801,20 +887,22 @@ export type ProjectCreateWithoutBoardsInput = {
     createdAt?: Date | string;
     updatedAt?: Date | string;
     owner?: Prisma.EmployeeCreateNestedOneWithoutOwnedProjectsInput;
+    client?: Prisma.ClientCreateNestedOneWithoutProjectsInput;
     members?: Prisma.ProjectMemberCreateNestedManyWithoutProjectInput;
     targets?: Prisma.ProjectTargetCreateNestedManyWithoutProjectInput;
-    tasks?: Prisma.TaskCreateNestedManyWithoutProjectInput;
+    invoiceItems?: Prisma.InvoiceItemCreateNestedManyWithoutProjectInput;
 };
 export type ProjectUncheckedCreateWithoutBoardsInput = {
     id?: string;
     name: string;
     description?: string | null;
     projectCode: string;
-    status?: string;
-    priority?: string;
+    status?: $Enums.ProjectStatus;
+    priority?: $Enums.Priority;
     startDate?: Date | string | null;
     endDate?: Date | string | null;
     ownerId?: string | null;
+    clientId?: string | null;
     isArchived?: boolean;
     createdBy: string;
     updatedBy?: string | null;
@@ -822,7 +910,7 @@ export type ProjectUncheckedCreateWithoutBoardsInput = {
     updatedAt?: Date | string;
     members?: Prisma.ProjectMemberUncheckedCreateNestedManyWithoutProjectInput;
     targets?: Prisma.ProjectTargetUncheckedCreateNestedManyWithoutProjectInput;
-    tasks?: Prisma.TaskUncheckedCreateNestedManyWithoutProjectInput;
+    invoiceItems?: Prisma.InvoiceItemUncheckedCreateNestedManyWithoutProjectInput;
 };
 export type ProjectCreateOrConnectWithoutBoardsInput = {
     where: Prisma.ProjectWhereUniqueInput;
@@ -842,8 +930,8 @@ export type ProjectUpdateWithoutBoardsInput = {
     name?: Prisma.StringFieldUpdateOperationsInput | string;
     description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null;
     projectCode?: Prisma.StringFieldUpdateOperationsInput | string;
-    status?: Prisma.StringFieldUpdateOperationsInput | string;
-    priority?: Prisma.StringFieldUpdateOperationsInput | string;
+    status?: Prisma.EnumProjectStatusFieldUpdateOperationsInput | $Enums.ProjectStatus;
+    priority?: Prisma.EnumPriorityFieldUpdateOperationsInput | $Enums.Priority;
     startDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null;
     endDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null;
     isArchived?: Prisma.BoolFieldUpdateOperationsInput | boolean;
@@ -852,20 +940,22 @@ export type ProjectUpdateWithoutBoardsInput = {
     createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string;
     updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string;
     owner?: Prisma.EmployeeUpdateOneWithoutOwnedProjectsNestedInput;
+    client?: Prisma.ClientUpdateOneWithoutProjectsNestedInput;
     members?: Prisma.ProjectMemberUpdateManyWithoutProjectNestedInput;
     targets?: Prisma.ProjectTargetUpdateManyWithoutProjectNestedInput;
-    tasks?: Prisma.TaskUpdateManyWithoutProjectNestedInput;
+    invoiceItems?: Prisma.InvoiceItemUpdateManyWithoutProjectNestedInput;
 };
 export type ProjectUncheckedUpdateWithoutBoardsInput = {
     id?: Prisma.StringFieldUpdateOperationsInput | string;
     name?: Prisma.StringFieldUpdateOperationsInput | string;
     description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null;
     projectCode?: Prisma.StringFieldUpdateOperationsInput | string;
-    status?: Prisma.StringFieldUpdateOperationsInput | string;
-    priority?: Prisma.StringFieldUpdateOperationsInput | string;
+    status?: Prisma.EnumProjectStatusFieldUpdateOperationsInput | $Enums.ProjectStatus;
+    priority?: Prisma.EnumPriorityFieldUpdateOperationsInput | $Enums.Priority;
     startDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null;
     endDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null;
     ownerId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null;
+    clientId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null;
     isArchived?: Prisma.BoolFieldUpdateOperationsInput | boolean;
     createdBy?: Prisma.StringFieldUpdateOperationsInput | string;
     updatedBy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null;
@@ -873,15 +963,15 @@ export type ProjectUncheckedUpdateWithoutBoardsInput = {
     updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string;
     members?: Prisma.ProjectMemberUncheckedUpdateManyWithoutProjectNestedInput;
     targets?: Prisma.ProjectTargetUncheckedUpdateManyWithoutProjectNestedInput;
-    tasks?: Prisma.TaskUncheckedUpdateManyWithoutProjectNestedInput;
+    invoiceItems?: Prisma.InvoiceItemUncheckedUpdateManyWithoutProjectNestedInput;
 };
-export type ProjectCreateWithoutTasksInput = {
+export type ProjectCreateWithoutClientInput = {
     id?: string;
     name: string;
     description?: string | null;
     projectCode: string;
-    status?: string;
-    priority?: string;
+    status?: $Enums.ProjectStatus;
+    priority?: $Enums.Priority;
     startDate?: Date | string | null;
     endDate?: Date | string | null;
     isArchived?: boolean;
@@ -893,14 +983,15 @@ export type ProjectCreateWithoutTasksInput = {
     members?: Prisma.ProjectMemberCreateNestedManyWithoutProjectInput;
     targets?: Prisma.ProjectTargetCreateNestedManyWithoutProjectInput;
     boards?: Prisma.BoardCreateNestedManyWithoutProjectInput;
+    invoiceItems?: Prisma.InvoiceItemCreateNestedManyWithoutProjectInput;
 };
-export type ProjectUncheckedCreateWithoutTasksInput = {
+export type ProjectUncheckedCreateWithoutClientInput = {
     id?: string;
     name: string;
     description?: string | null;
     projectCode: string;
-    status?: string;
-    priority?: string;
+    status?: $Enums.ProjectStatus;
+    priority?: $Enums.Priority;
     startDate?: Date | string | null;
     endDate?: Date | string | null;
     ownerId?: string | null;
@@ -912,27 +1003,89 @@ export type ProjectUncheckedCreateWithoutTasksInput = {
     members?: Prisma.ProjectMemberUncheckedCreateNestedManyWithoutProjectInput;
     targets?: Prisma.ProjectTargetUncheckedCreateNestedManyWithoutProjectInput;
     boards?: Prisma.BoardUncheckedCreateNestedManyWithoutProjectInput;
+    invoiceItems?: Prisma.InvoiceItemUncheckedCreateNestedManyWithoutProjectInput;
 };
-export type ProjectCreateOrConnectWithoutTasksInput = {
+export type ProjectCreateOrConnectWithoutClientInput = {
     where: Prisma.ProjectWhereUniqueInput;
-    create: Prisma.XOR<Prisma.ProjectCreateWithoutTasksInput, Prisma.ProjectUncheckedCreateWithoutTasksInput>;
+    create: Prisma.XOR<Prisma.ProjectCreateWithoutClientInput, Prisma.ProjectUncheckedCreateWithoutClientInput>;
 };
-export type ProjectUpsertWithoutTasksInput = {
-    update: Prisma.XOR<Prisma.ProjectUpdateWithoutTasksInput, Prisma.ProjectUncheckedUpdateWithoutTasksInput>;
-    create: Prisma.XOR<Prisma.ProjectCreateWithoutTasksInput, Prisma.ProjectUncheckedCreateWithoutTasksInput>;
+export type ProjectCreateManyClientInputEnvelope = {
+    data: Prisma.ProjectCreateManyClientInput | Prisma.ProjectCreateManyClientInput[];
+    skipDuplicates?: boolean;
+};
+export type ProjectUpsertWithWhereUniqueWithoutClientInput = {
+    where: Prisma.ProjectWhereUniqueInput;
+    update: Prisma.XOR<Prisma.ProjectUpdateWithoutClientInput, Prisma.ProjectUncheckedUpdateWithoutClientInput>;
+    create: Prisma.XOR<Prisma.ProjectCreateWithoutClientInput, Prisma.ProjectUncheckedCreateWithoutClientInput>;
+};
+export type ProjectUpdateWithWhereUniqueWithoutClientInput = {
+    where: Prisma.ProjectWhereUniqueInput;
+    data: Prisma.XOR<Prisma.ProjectUpdateWithoutClientInput, Prisma.ProjectUncheckedUpdateWithoutClientInput>;
+};
+export type ProjectUpdateManyWithWhereWithoutClientInput = {
+    where: Prisma.ProjectScalarWhereInput;
+    data: Prisma.XOR<Prisma.ProjectUpdateManyMutationInput, Prisma.ProjectUncheckedUpdateManyWithoutClientInput>;
+};
+export type ProjectCreateWithoutInvoiceItemsInput = {
+    id?: string;
+    name: string;
+    description?: string | null;
+    projectCode: string;
+    status?: $Enums.ProjectStatus;
+    priority?: $Enums.Priority;
+    startDate?: Date | string | null;
+    endDate?: Date | string | null;
+    isArchived?: boolean;
+    createdBy: string;
+    updatedBy?: string | null;
+    createdAt?: Date | string;
+    updatedAt?: Date | string;
+    owner?: Prisma.EmployeeCreateNestedOneWithoutOwnedProjectsInput;
+    client?: Prisma.ClientCreateNestedOneWithoutProjectsInput;
+    members?: Prisma.ProjectMemberCreateNestedManyWithoutProjectInput;
+    targets?: Prisma.ProjectTargetCreateNestedManyWithoutProjectInput;
+    boards?: Prisma.BoardCreateNestedManyWithoutProjectInput;
+};
+export type ProjectUncheckedCreateWithoutInvoiceItemsInput = {
+    id?: string;
+    name: string;
+    description?: string | null;
+    projectCode: string;
+    status?: $Enums.ProjectStatus;
+    priority?: $Enums.Priority;
+    startDate?: Date | string | null;
+    endDate?: Date | string | null;
+    ownerId?: string | null;
+    clientId?: string | null;
+    isArchived?: boolean;
+    createdBy: string;
+    updatedBy?: string | null;
+    createdAt?: Date | string;
+    updatedAt?: Date | string;
+    members?: Prisma.ProjectMemberUncheckedCreateNestedManyWithoutProjectInput;
+    targets?: Prisma.ProjectTargetUncheckedCreateNestedManyWithoutProjectInput;
+    boards?: Prisma.BoardUncheckedCreateNestedManyWithoutProjectInput;
+};
+export type ProjectCreateOrConnectWithoutInvoiceItemsInput = {
+    where: Prisma.ProjectWhereUniqueInput;
+    create: Prisma.XOR<Prisma.ProjectCreateWithoutInvoiceItemsInput, Prisma.ProjectUncheckedCreateWithoutInvoiceItemsInput>;
+};
+export type ProjectUpsertWithoutInvoiceItemsInput = {
+    update: Prisma.XOR<Prisma.ProjectUpdateWithoutInvoiceItemsInput, Prisma.ProjectUncheckedUpdateWithoutInvoiceItemsInput>;
+    create: Prisma.XOR<Prisma.ProjectCreateWithoutInvoiceItemsInput, Prisma.ProjectUncheckedCreateWithoutInvoiceItemsInput>;
     where?: Prisma.ProjectWhereInput;
 };
-export type ProjectUpdateToOneWithWhereWithoutTasksInput = {
+export type ProjectUpdateToOneWithWhereWithoutInvoiceItemsInput = {
     where?: Prisma.ProjectWhereInput;
-    data: Prisma.XOR<Prisma.ProjectUpdateWithoutTasksInput, Prisma.ProjectUncheckedUpdateWithoutTasksInput>;
+    data: Prisma.XOR<Prisma.ProjectUpdateWithoutInvoiceItemsInput, Prisma.ProjectUncheckedUpdateWithoutInvoiceItemsInput>;
 };
-export type ProjectUpdateWithoutTasksInput = {
+export type ProjectUpdateWithoutInvoiceItemsInput = {
     id?: Prisma.StringFieldUpdateOperationsInput | string;
     name?: Prisma.StringFieldUpdateOperationsInput | string;
     description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null;
     projectCode?: Prisma.StringFieldUpdateOperationsInput | string;
-    status?: Prisma.StringFieldUpdateOperationsInput | string;
-    priority?: Prisma.StringFieldUpdateOperationsInput | string;
+    status?: Prisma.EnumProjectStatusFieldUpdateOperationsInput | $Enums.ProjectStatus;
+    priority?: Prisma.EnumPriorityFieldUpdateOperationsInput | $Enums.Priority;
     startDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null;
     endDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null;
     isArchived?: Prisma.BoolFieldUpdateOperationsInput | boolean;
@@ -941,20 +1094,22 @@ export type ProjectUpdateWithoutTasksInput = {
     createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string;
     updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string;
     owner?: Prisma.EmployeeUpdateOneWithoutOwnedProjectsNestedInput;
+    client?: Prisma.ClientUpdateOneWithoutProjectsNestedInput;
     members?: Prisma.ProjectMemberUpdateManyWithoutProjectNestedInput;
     targets?: Prisma.ProjectTargetUpdateManyWithoutProjectNestedInput;
     boards?: Prisma.BoardUpdateManyWithoutProjectNestedInput;
 };
-export type ProjectUncheckedUpdateWithoutTasksInput = {
+export type ProjectUncheckedUpdateWithoutInvoiceItemsInput = {
     id?: Prisma.StringFieldUpdateOperationsInput | string;
     name?: Prisma.StringFieldUpdateOperationsInput | string;
     description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null;
     projectCode?: Prisma.StringFieldUpdateOperationsInput | string;
-    status?: Prisma.StringFieldUpdateOperationsInput | string;
-    priority?: Prisma.StringFieldUpdateOperationsInput | string;
+    status?: Prisma.EnumProjectStatusFieldUpdateOperationsInput | $Enums.ProjectStatus;
+    priority?: Prisma.EnumPriorityFieldUpdateOperationsInput | $Enums.Priority;
     startDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null;
     endDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null;
     ownerId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null;
+    clientId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null;
     isArchived?: Prisma.BoolFieldUpdateOperationsInput | boolean;
     createdBy?: Prisma.StringFieldUpdateOperationsInput | string;
     updatedBy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null;
@@ -969,10 +1124,11 @@ export type ProjectCreateManyOwnerInput = {
     name: string;
     description?: string | null;
     projectCode: string;
-    status?: string;
-    priority?: string;
+    status?: $Enums.ProjectStatus;
+    priority?: $Enums.Priority;
     startDate?: Date | string | null;
     endDate?: Date | string | null;
+    clientId?: string | null;
     isArchived?: boolean;
     createdBy: string;
     updatedBy?: string | null;
@@ -984,8 +1140,8 @@ export type ProjectUpdateWithoutOwnerInput = {
     name?: Prisma.StringFieldUpdateOperationsInput | string;
     description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null;
     projectCode?: Prisma.StringFieldUpdateOperationsInput | string;
-    status?: Prisma.StringFieldUpdateOperationsInput | string;
-    priority?: Prisma.StringFieldUpdateOperationsInput | string;
+    status?: Prisma.EnumProjectStatusFieldUpdateOperationsInput | $Enums.ProjectStatus;
+    priority?: Prisma.EnumPriorityFieldUpdateOperationsInput | $Enums.Priority;
     startDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null;
     endDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null;
     isArchived?: Prisma.BoolFieldUpdateOperationsInput | boolean;
@@ -993,20 +1149,22 @@ export type ProjectUpdateWithoutOwnerInput = {
     updatedBy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null;
     createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string;
     updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string;
+    client?: Prisma.ClientUpdateOneWithoutProjectsNestedInput;
     members?: Prisma.ProjectMemberUpdateManyWithoutProjectNestedInput;
     targets?: Prisma.ProjectTargetUpdateManyWithoutProjectNestedInput;
     boards?: Prisma.BoardUpdateManyWithoutProjectNestedInput;
-    tasks?: Prisma.TaskUpdateManyWithoutProjectNestedInput;
+    invoiceItems?: Prisma.InvoiceItemUpdateManyWithoutProjectNestedInput;
 };
 export type ProjectUncheckedUpdateWithoutOwnerInput = {
     id?: Prisma.StringFieldUpdateOperationsInput | string;
     name?: Prisma.StringFieldUpdateOperationsInput | string;
     description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null;
     projectCode?: Prisma.StringFieldUpdateOperationsInput | string;
-    status?: Prisma.StringFieldUpdateOperationsInput | string;
-    priority?: Prisma.StringFieldUpdateOperationsInput | string;
+    status?: Prisma.EnumProjectStatusFieldUpdateOperationsInput | $Enums.ProjectStatus;
+    priority?: Prisma.EnumPriorityFieldUpdateOperationsInput | $Enums.Priority;
     startDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null;
     endDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null;
+    clientId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null;
     isArchived?: Prisma.BoolFieldUpdateOperationsInput | boolean;
     createdBy?: Prisma.StringFieldUpdateOperationsInput | string;
     updatedBy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null;
@@ -1015,17 +1173,90 @@ export type ProjectUncheckedUpdateWithoutOwnerInput = {
     members?: Prisma.ProjectMemberUncheckedUpdateManyWithoutProjectNestedInput;
     targets?: Prisma.ProjectTargetUncheckedUpdateManyWithoutProjectNestedInput;
     boards?: Prisma.BoardUncheckedUpdateManyWithoutProjectNestedInput;
-    tasks?: Prisma.TaskUncheckedUpdateManyWithoutProjectNestedInput;
+    invoiceItems?: Prisma.InvoiceItemUncheckedUpdateManyWithoutProjectNestedInput;
 };
 export type ProjectUncheckedUpdateManyWithoutOwnerInput = {
     id?: Prisma.StringFieldUpdateOperationsInput | string;
     name?: Prisma.StringFieldUpdateOperationsInput | string;
     description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null;
     projectCode?: Prisma.StringFieldUpdateOperationsInput | string;
-    status?: Prisma.StringFieldUpdateOperationsInput | string;
-    priority?: Prisma.StringFieldUpdateOperationsInput | string;
+    status?: Prisma.EnumProjectStatusFieldUpdateOperationsInput | $Enums.ProjectStatus;
+    priority?: Prisma.EnumPriorityFieldUpdateOperationsInput | $Enums.Priority;
     startDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null;
     endDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null;
+    clientId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null;
+    isArchived?: Prisma.BoolFieldUpdateOperationsInput | boolean;
+    createdBy?: Prisma.StringFieldUpdateOperationsInput | string;
+    updatedBy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null;
+    createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string;
+    updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string;
+};
+export type ProjectCreateManyClientInput = {
+    id?: string;
+    name: string;
+    description?: string | null;
+    projectCode: string;
+    status?: $Enums.ProjectStatus;
+    priority?: $Enums.Priority;
+    startDate?: Date | string | null;
+    endDate?: Date | string | null;
+    ownerId?: string | null;
+    isArchived?: boolean;
+    createdBy: string;
+    updatedBy?: string | null;
+    createdAt?: Date | string;
+    updatedAt?: Date | string;
+};
+export type ProjectUpdateWithoutClientInput = {
+    id?: Prisma.StringFieldUpdateOperationsInput | string;
+    name?: Prisma.StringFieldUpdateOperationsInput | string;
+    description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null;
+    projectCode?: Prisma.StringFieldUpdateOperationsInput | string;
+    status?: Prisma.EnumProjectStatusFieldUpdateOperationsInput | $Enums.ProjectStatus;
+    priority?: Prisma.EnumPriorityFieldUpdateOperationsInput | $Enums.Priority;
+    startDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null;
+    endDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null;
+    isArchived?: Prisma.BoolFieldUpdateOperationsInput | boolean;
+    createdBy?: Prisma.StringFieldUpdateOperationsInput | string;
+    updatedBy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null;
+    createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string;
+    updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string;
+    owner?: Prisma.EmployeeUpdateOneWithoutOwnedProjectsNestedInput;
+    members?: Prisma.ProjectMemberUpdateManyWithoutProjectNestedInput;
+    targets?: Prisma.ProjectTargetUpdateManyWithoutProjectNestedInput;
+    boards?: Prisma.BoardUpdateManyWithoutProjectNestedInput;
+    invoiceItems?: Prisma.InvoiceItemUpdateManyWithoutProjectNestedInput;
+};
+export type ProjectUncheckedUpdateWithoutClientInput = {
+    id?: Prisma.StringFieldUpdateOperationsInput | string;
+    name?: Prisma.StringFieldUpdateOperationsInput | string;
+    description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null;
+    projectCode?: Prisma.StringFieldUpdateOperationsInput | string;
+    status?: Prisma.EnumProjectStatusFieldUpdateOperationsInput | $Enums.ProjectStatus;
+    priority?: Prisma.EnumPriorityFieldUpdateOperationsInput | $Enums.Priority;
+    startDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null;
+    endDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null;
+    ownerId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null;
+    isArchived?: Prisma.BoolFieldUpdateOperationsInput | boolean;
+    createdBy?: Prisma.StringFieldUpdateOperationsInput | string;
+    updatedBy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null;
+    createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string;
+    updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string;
+    members?: Prisma.ProjectMemberUncheckedUpdateManyWithoutProjectNestedInput;
+    targets?: Prisma.ProjectTargetUncheckedUpdateManyWithoutProjectNestedInput;
+    boards?: Prisma.BoardUncheckedUpdateManyWithoutProjectNestedInput;
+    invoiceItems?: Prisma.InvoiceItemUncheckedUpdateManyWithoutProjectNestedInput;
+};
+export type ProjectUncheckedUpdateManyWithoutClientInput = {
+    id?: Prisma.StringFieldUpdateOperationsInput | string;
+    name?: Prisma.StringFieldUpdateOperationsInput | string;
+    description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null;
+    projectCode?: Prisma.StringFieldUpdateOperationsInput | string;
+    status?: Prisma.EnumProjectStatusFieldUpdateOperationsInput | $Enums.ProjectStatus;
+    priority?: Prisma.EnumPriorityFieldUpdateOperationsInput | $Enums.Priority;
+    startDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null;
+    endDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null;
+    ownerId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null;
     isArchived?: Prisma.BoolFieldUpdateOperationsInput | boolean;
     createdBy?: Prisma.StringFieldUpdateOperationsInput | string;
     updatedBy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null;
@@ -1036,13 +1267,13 @@ export type ProjectCountOutputType = {
     members: number;
     targets: number;
     boards: number;
-    tasks: number;
+    invoiceItems: number;
 };
 export type ProjectCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
     members?: boolean | ProjectCountOutputTypeCountMembersArgs;
     targets?: boolean | ProjectCountOutputTypeCountTargetsArgs;
     boards?: boolean | ProjectCountOutputTypeCountBoardsArgs;
-    tasks?: boolean | ProjectCountOutputTypeCountTasksArgs;
+    invoiceItems?: boolean | ProjectCountOutputTypeCountInvoiceItemsArgs;
 };
 export type ProjectCountOutputTypeDefaultArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
     select?: Prisma.ProjectCountOutputTypeSelect<ExtArgs> | null;
@@ -1056,8 +1287,8 @@ export type ProjectCountOutputTypeCountTargetsArgs<ExtArgs extends runtime.Types
 export type ProjectCountOutputTypeCountBoardsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
     where?: Prisma.BoardWhereInput;
 };
-export type ProjectCountOutputTypeCountTasksArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
-    where?: Prisma.TaskWhereInput;
+export type ProjectCountOutputTypeCountInvoiceItemsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+    where?: Prisma.InvoiceItemWhereInput;
 };
 export type ProjectSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
     id?: boolean;
@@ -1069,16 +1300,18 @@ export type ProjectSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs 
     startDate?: boolean;
     endDate?: boolean;
     ownerId?: boolean;
+    clientId?: boolean;
     isArchived?: boolean;
     createdBy?: boolean;
     updatedBy?: boolean;
     createdAt?: boolean;
     updatedAt?: boolean;
     owner?: boolean | Prisma.Project$ownerArgs<ExtArgs>;
+    client?: boolean | Prisma.Project$clientArgs<ExtArgs>;
     members?: boolean | Prisma.Project$membersArgs<ExtArgs>;
     targets?: boolean | Prisma.Project$targetsArgs<ExtArgs>;
     boards?: boolean | Prisma.Project$boardsArgs<ExtArgs>;
-    tasks?: boolean | Prisma.Project$tasksArgs<ExtArgs>;
+    invoiceItems?: boolean | Prisma.Project$invoiceItemsArgs<ExtArgs>;
     _count?: boolean | Prisma.ProjectCountOutputTypeDefaultArgs<ExtArgs>;
 }, ExtArgs["result"]["project"]>;
 export type ProjectSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
@@ -1091,12 +1324,14 @@ export type ProjectSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Exten
     startDate?: boolean;
     endDate?: boolean;
     ownerId?: boolean;
+    clientId?: boolean;
     isArchived?: boolean;
     createdBy?: boolean;
     updatedBy?: boolean;
     createdAt?: boolean;
     updatedAt?: boolean;
     owner?: boolean | Prisma.Project$ownerArgs<ExtArgs>;
+    client?: boolean | Prisma.Project$clientArgs<ExtArgs>;
 }, ExtArgs["result"]["project"]>;
 export type ProjectSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
     id?: boolean;
@@ -1108,12 +1343,14 @@ export type ProjectSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Exten
     startDate?: boolean;
     endDate?: boolean;
     ownerId?: boolean;
+    clientId?: boolean;
     isArchived?: boolean;
     createdBy?: boolean;
     updatedBy?: boolean;
     createdAt?: boolean;
     updatedAt?: boolean;
     owner?: boolean | Prisma.Project$ownerArgs<ExtArgs>;
+    client?: boolean | Prisma.Project$clientArgs<ExtArgs>;
 }, ExtArgs["result"]["project"]>;
 export type ProjectSelectScalar = {
     id?: boolean;
@@ -1125,46 +1362,52 @@ export type ProjectSelectScalar = {
     startDate?: boolean;
     endDate?: boolean;
     ownerId?: boolean;
+    clientId?: boolean;
     isArchived?: boolean;
     createdBy?: boolean;
     updatedBy?: boolean;
     createdAt?: boolean;
     updatedAt?: boolean;
 };
-export type ProjectOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "name" | "description" | "projectCode" | "status" | "priority" | "startDate" | "endDate" | "ownerId" | "isArchived" | "createdBy" | "updatedBy" | "createdAt" | "updatedAt", ExtArgs["result"]["project"]>;
+export type ProjectOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "name" | "description" | "projectCode" | "status" | "priority" | "startDate" | "endDate" | "ownerId" | "clientId" | "isArchived" | "createdBy" | "updatedBy" | "createdAt" | "updatedAt", ExtArgs["result"]["project"]>;
 export type ProjectInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
     owner?: boolean | Prisma.Project$ownerArgs<ExtArgs>;
+    client?: boolean | Prisma.Project$clientArgs<ExtArgs>;
     members?: boolean | Prisma.Project$membersArgs<ExtArgs>;
     targets?: boolean | Prisma.Project$targetsArgs<ExtArgs>;
     boards?: boolean | Prisma.Project$boardsArgs<ExtArgs>;
-    tasks?: boolean | Prisma.Project$tasksArgs<ExtArgs>;
+    invoiceItems?: boolean | Prisma.Project$invoiceItemsArgs<ExtArgs>;
     _count?: boolean | Prisma.ProjectCountOutputTypeDefaultArgs<ExtArgs>;
 };
 export type ProjectIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
     owner?: boolean | Prisma.Project$ownerArgs<ExtArgs>;
+    client?: boolean | Prisma.Project$clientArgs<ExtArgs>;
 };
 export type ProjectIncludeUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
     owner?: boolean | Prisma.Project$ownerArgs<ExtArgs>;
+    client?: boolean | Prisma.Project$clientArgs<ExtArgs>;
 };
 export type $ProjectPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
     name: "Project";
     objects: {
         owner: Prisma.$EmployeePayload<ExtArgs> | null;
+        client: Prisma.$ClientPayload<ExtArgs> | null;
         members: Prisma.$ProjectMemberPayload<ExtArgs>[];
         targets: Prisma.$ProjectTargetPayload<ExtArgs>[];
         boards: Prisma.$BoardPayload<ExtArgs>[];
-        tasks: Prisma.$TaskPayload<ExtArgs>[];
+        invoiceItems: Prisma.$InvoiceItemPayload<ExtArgs>[];
     };
     scalars: runtime.Types.Extensions.GetPayloadResult<{
         id: string;
         name: string;
         description: string | null;
         projectCode: string;
-        status: string;
-        priority: string;
+        status: $Enums.ProjectStatus;
+        priority: $Enums.Priority;
         startDate: Date | null;
         endDate: Date | null;
         ownerId: string | null;
+        clientId: string | null;
         isArchived: boolean;
         createdBy: string;
         updatedBy: string | null;
@@ -1223,10 +1466,11 @@ export interface ProjectDelegate<ExtArgs extends runtime.Types.Extensions.Intern
 export interface Prisma__ProjectClient<T, Null = never, ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
     readonly [Symbol.toStringTag]: "PrismaPromise";
     owner<T extends Prisma.Project$ownerArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Project$ownerArgs<ExtArgs>>): Prisma.Prisma__EmployeeClient<runtime.Types.Result.GetResult<Prisma.$EmployeePayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>;
+    client<T extends Prisma.Project$clientArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Project$clientArgs<ExtArgs>>): Prisma.Prisma__ClientClient<runtime.Types.Result.GetResult<Prisma.$ClientPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>;
     members<T extends Prisma.Project$membersArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Project$membersArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ProjectMemberPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>;
     targets<T extends Prisma.Project$targetsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Project$targetsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ProjectTargetPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>;
     boards<T extends Prisma.Project$boardsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Project$boardsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$BoardPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>;
-    tasks<T extends Prisma.Project$tasksArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Project$tasksArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$TaskPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>;
+    invoiceItems<T extends Prisma.Project$invoiceItemsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Project$invoiceItemsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$InvoiceItemPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>;
     then<TResult1 = T, TResult2 = never>(onfulfilled?: ((value: T) => TResult1 | PromiseLike<TResult1>) | undefined | null, onrejected?: ((reason: any) => TResult2 | PromiseLike<TResult2>) | undefined | null): runtime.Types.Utils.JsPromise<TResult1 | TResult2>;
     catch<TResult = never>(onrejected?: ((reason: any) => TResult | PromiseLike<TResult>) | undefined | null): runtime.Types.Utils.JsPromise<T | TResult>;
     finally(onfinally?: (() => void) | undefined | null): runtime.Types.Utils.JsPromise<T>;
@@ -1236,11 +1480,12 @@ export interface ProjectFieldRefs {
     readonly name: Prisma.FieldRef<"Project", 'String'>;
     readonly description: Prisma.FieldRef<"Project", 'String'>;
     readonly projectCode: Prisma.FieldRef<"Project", 'String'>;
-    readonly status: Prisma.FieldRef<"Project", 'String'>;
-    readonly priority: Prisma.FieldRef<"Project", 'String'>;
+    readonly status: Prisma.FieldRef<"Project", 'ProjectStatus'>;
+    readonly priority: Prisma.FieldRef<"Project", 'Priority'>;
     readonly startDate: Prisma.FieldRef<"Project", 'DateTime'>;
     readonly endDate: Prisma.FieldRef<"Project", 'DateTime'>;
     readonly ownerId: Prisma.FieldRef<"Project", 'String'>;
+    readonly clientId: Prisma.FieldRef<"Project", 'String'>;
     readonly isArchived: Prisma.FieldRef<"Project", 'Boolean'>;
     readonly createdBy: Prisma.FieldRef<"Project", 'String'>;
     readonly updatedBy: Prisma.FieldRef<"Project", 'String'>;
@@ -1353,6 +1598,12 @@ export type Project$ownerArgs<ExtArgs extends runtime.Types.Extensions.InternalA
     include?: Prisma.EmployeeInclude<ExtArgs> | null;
     where?: Prisma.EmployeeWhereInput;
 };
+export type Project$clientArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+    select?: Prisma.ClientSelect<ExtArgs> | null;
+    omit?: Prisma.ClientOmit<ExtArgs> | null;
+    include?: Prisma.ClientInclude<ExtArgs> | null;
+    where?: Prisma.ClientWhereInput;
+};
 export type Project$membersArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
     select?: Prisma.ProjectMemberSelect<ExtArgs> | null;
     omit?: Prisma.ProjectMemberOmit<ExtArgs> | null;
@@ -1386,16 +1637,16 @@ export type Project$boardsArgs<ExtArgs extends runtime.Types.Extensions.Internal
     skip?: number;
     distinct?: Prisma.BoardScalarFieldEnum | Prisma.BoardScalarFieldEnum[];
 };
-export type Project$tasksArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
-    select?: Prisma.TaskSelect<ExtArgs> | null;
-    omit?: Prisma.TaskOmit<ExtArgs> | null;
-    include?: Prisma.TaskInclude<ExtArgs> | null;
-    where?: Prisma.TaskWhereInput;
-    orderBy?: Prisma.TaskOrderByWithRelationInput | Prisma.TaskOrderByWithRelationInput[];
-    cursor?: Prisma.TaskWhereUniqueInput;
+export type Project$invoiceItemsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+    select?: Prisma.InvoiceItemSelect<ExtArgs> | null;
+    omit?: Prisma.InvoiceItemOmit<ExtArgs> | null;
+    include?: Prisma.InvoiceItemInclude<ExtArgs> | null;
+    where?: Prisma.InvoiceItemWhereInput;
+    orderBy?: Prisma.InvoiceItemOrderByWithRelationInput | Prisma.InvoiceItemOrderByWithRelationInput[];
+    cursor?: Prisma.InvoiceItemWhereUniqueInput;
     take?: number;
     skip?: number;
-    distinct?: Prisma.TaskScalarFieldEnum | Prisma.TaskScalarFieldEnum[];
+    distinct?: Prisma.InvoiceItemScalarFieldEnum | Prisma.InvoiceItemScalarFieldEnum[];
 };
 export type ProjectDefaultArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
     select?: Prisma.ProjectSelect<ExtArgs> | null;

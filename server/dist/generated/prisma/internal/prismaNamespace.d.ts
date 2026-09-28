@@ -200,6 +200,39 @@ export declare const ModelName: {
     readonly TaskAssignee: "TaskAssignee";
     readonly TaskComment: "TaskComment";
     readonly TaskAttachment: "TaskAttachment";
+    readonly SalaryComponent: "SalaryComponent";
+    readonly SalaryStructure: "SalaryStructure";
+    readonly SalaryStructureComponent: "SalaryStructureComponent";
+    readonly EmployeeSalary: "EmployeeSalary";
+    readonly EmployeeSalaryComponent: "EmployeeSalaryComponent";
+    readonly PayrollRun: "PayrollRun";
+    readonly PayrollItem: "PayrollItem";
+    readonly PayrollLine: "PayrollLine";
+    readonly PayrollLOP: "PayrollLOP";
+    readonly PayrollAdjustment: "PayrollAdjustment";
+    readonly StatutoryContribution: "StatutoryContribution";
+    readonly TaxDeclaration: "TaxDeclaration";
+    readonly TaxComputation: "TaxComputation";
+    readonly PayrollTds: "PayrollTds";
+    readonly ProfessionalTaxRule: "ProfessionalTaxRule";
+    readonly PayrollStatutoryRule: "PayrollStatutoryRule";
+    readonly Payslip: "Payslip";
+    readonly PayrollOvertime: "PayrollOvertime";
+    readonly PayrollPayment: "PayrollPayment";
+    readonly AssetCategory: "AssetCategory";
+    readonly AssetLocation: "AssetLocation";
+    readonly AssetVendor: "AssetVendor";
+    readonly Asset: "Asset";
+    readonly AssetAssignment: "AssetAssignment";
+    readonly AssetMaintenance: "AssetMaintenance";
+    readonly AssetRequest: "AssetRequest";
+    readonly AssetDocument: "AssetDocument";
+    readonly ClientIndustry: "ClientIndustry";
+    readonly Client: "Client";
+    readonly Invoice: "Invoice";
+    readonly InvoiceItem: "InvoiceItem";
+    readonly Payment: "Payment";
+    readonly PaymentAllocation: "PaymentAllocation";
 };
 export type ModelName = (typeof ModelName)[keyof typeof ModelName];
 export interface TypeMapCb<GlobalOmitOptions = {}> extends runtime.Types.Utils.Fn<{
@@ -212,7 +245,7 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         omit: GlobalOmitOptions;
     };
     meta: {
-        modelProps: "role" | "permission" | "user" | "userRole" | "rolePermission" | "authSession" | "passwordResetToken" | "department" | "designation" | "shift" | "employee" | "team" | "teamMember" | "employeePersonalInfo" | "employeeEmergencyContact" | "employeeDocument" | "attendance" | "workSession" | "break" | "userSession" | "pageVisit" | "leaveType" | "leaveBalance" | "leaveWorkflow" | "leaveWorkflowStep" | "leaveRequest" | "leaveApproval" | "holiday" | "event" | "eventAttendee" | "auditLog" | "project" | "projectMember" | "projectTarget" | "board" | "boardGroup" | "task" | "taskAssignee" | "taskComment" | "taskAttachment";
+        modelProps: "role" | "permission" | "user" | "userRole" | "rolePermission" | "authSession" | "passwordResetToken" | "department" | "designation" | "shift" | "employee" | "team" | "teamMember" | "employeePersonalInfo" | "employeeEmergencyContact" | "employeeDocument" | "attendance" | "workSession" | "break" | "userSession" | "pageVisit" | "leaveType" | "leaveBalance" | "leaveWorkflow" | "leaveWorkflowStep" | "leaveRequest" | "leaveApproval" | "holiday" | "event" | "eventAttendee" | "auditLog" | "project" | "projectMember" | "projectTarget" | "board" | "boardGroup" | "task" | "taskAssignee" | "taskComment" | "taskAttachment" | "salaryComponent" | "salaryStructure" | "salaryStructureComponent" | "employeeSalary" | "employeeSalaryComponent" | "payrollRun" | "payrollItem" | "payrollLine" | "payrollLOP" | "payrollAdjustment" | "statutoryContribution" | "taxDeclaration" | "taxComputation" | "payrollTds" | "professionalTaxRule" | "payrollStatutoryRule" | "payslip" | "payrollOvertime" | "payrollPayment" | "assetCategory" | "assetLocation" | "assetVendor" | "asset" | "assetAssignment" | "assetMaintenance" | "assetRequest" | "assetDocument" | "clientIndustry" | "client" | "invoice" | "invoiceItem" | "payment" | "paymentAllocation";
         txIsolationLevel: TransactionIsolationLevel;
     };
     model: {
@@ -3176,6 +3209,2448 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
                 };
             };
         };
+        SalaryComponent: {
+            payload: Prisma.$SalaryComponentPayload<ExtArgs>;
+            fields: Prisma.SalaryComponentFieldRefs;
+            operations: {
+                findUnique: {
+                    args: Prisma.SalaryComponentFindUniqueArgs<ExtArgs>;
+                    result: runtime.Types.Utils.PayloadToResult<Prisma.$SalaryComponentPayload> | null;
+                };
+                findUniqueOrThrow: {
+                    args: Prisma.SalaryComponentFindUniqueOrThrowArgs<ExtArgs>;
+                    result: runtime.Types.Utils.PayloadToResult<Prisma.$SalaryComponentPayload>;
+                };
+                findFirst: {
+                    args: Prisma.SalaryComponentFindFirstArgs<ExtArgs>;
+                    result: runtime.Types.Utils.PayloadToResult<Prisma.$SalaryComponentPayload> | null;
+                };
+                findFirstOrThrow: {
+                    args: Prisma.SalaryComponentFindFirstOrThrowArgs<ExtArgs>;
+                    result: runtime.Types.Utils.PayloadToResult<Prisma.$SalaryComponentPayload>;
+                };
+                findMany: {
+                    args: Prisma.SalaryComponentFindManyArgs<ExtArgs>;
+                    result: runtime.Types.Utils.PayloadToResult<Prisma.$SalaryComponentPayload>[];
+                };
+                create: {
+                    args: Prisma.SalaryComponentCreateArgs<ExtArgs>;
+                    result: runtime.Types.Utils.PayloadToResult<Prisma.$SalaryComponentPayload>;
+                };
+                createMany: {
+                    args: Prisma.SalaryComponentCreateManyArgs<ExtArgs>;
+                    result: BatchPayload;
+                };
+                createManyAndReturn: {
+                    args: Prisma.SalaryComponentCreateManyAndReturnArgs<ExtArgs>;
+                    result: runtime.Types.Utils.PayloadToResult<Prisma.$SalaryComponentPayload>[];
+                };
+                delete: {
+                    args: Prisma.SalaryComponentDeleteArgs<ExtArgs>;
+                    result: runtime.Types.Utils.PayloadToResult<Prisma.$SalaryComponentPayload>;
+                };
+                update: {
+                    args: Prisma.SalaryComponentUpdateArgs<ExtArgs>;
+                    result: runtime.Types.Utils.PayloadToResult<Prisma.$SalaryComponentPayload>;
+                };
+                deleteMany: {
+                    args: Prisma.SalaryComponentDeleteManyArgs<ExtArgs>;
+                    result: BatchPayload;
+                };
+                updateMany: {
+                    args: Prisma.SalaryComponentUpdateManyArgs<ExtArgs>;
+                    result: BatchPayload;
+                };
+                updateManyAndReturn: {
+                    args: Prisma.SalaryComponentUpdateManyAndReturnArgs<ExtArgs>;
+                    result: runtime.Types.Utils.PayloadToResult<Prisma.$SalaryComponentPayload>[];
+                };
+                upsert: {
+                    args: Prisma.SalaryComponentUpsertArgs<ExtArgs>;
+                    result: runtime.Types.Utils.PayloadToResult<Prisma.$SalaryComponentPayload>;
+                };
+                aggregate: {
+                    args: Prisma.SalaryComponentAggregateArgs<ExtArgs>;
+                    result: runtime.Types.Utils.Optional<Prisma.AggregateSalaryComponent>;
+                };
+                groupBy: {
+                    args: Prisma.SalaryComponentGroupByArgs<ExtArgs>;
+                    result: runtime.Types.Utils.Optional<Prisma.SalaryComponentGroupByOutputType>[];
+                };
+                count: {
+                    args: Prisma.SalaryComponentCountArgs<ExtArgs>;
+                    result: runtime.Types.Utils.Optional<Prisma.SalaryComponentCountAggregateOutputType> | number;
+                };
+            };
+        };
+        SalaryStructure: {
+            payload: Prisma.$SalaryStructurePayload<ExtArgs>;
+            fields: Prisma.SalaryStructureFieldRefs;
+            operations: {
+                findUnique: {
+                    args: Prisma.SalaryStructureFindUniqueArgs<ExtArgs>;
+                    result: runtime.Types.Utils.PayloadToResult<Prisma.$SalaryStructurePayload> | null;
+                };
+                findUniqueOrThrow: {
+                    args: Prisma.SalaryStructureFindUniqueOrThrowArgs<ExtArgs>;
+                    result: runtime.Types.Utils.PayloadToResult<Prisma.$SalaryStructurePayload>;
+                };
+                findFirst: {
+                    args: Prisma.SalaryStructureFindFirstArgs<ExtArgs>;
+                    result: runtime.Types.Utils.PayloadToResult<Prisma.$SalaryStructurePayload> | null;
+                };
+                findFirstOrThrow: {
+                    args: Prisma.SalaryStructureFindFirstOrThrowArgs<ExtArgs>;
+                    result: runtime.Types.Utils.PayloadToResult<Prisma.$SalaryStructurePayload>;
+                };
+                findMany: {
+                    args: Prisma.SalaryStructureFindManyArgs<ExtArgs>;
+                    result: runtime.Types.Utils.PayloadToResult<Prisma.$SalaryStructurePayload>[];
+                };
+                create: {
+                    args: Prisma.SalaryStructureCreateArgs<ExtArgs>;
+                    result: runtime.Types.Utils.PayloadToResult<Prisma.$SalaryStructurePayload>;
+                };
+                createMany: {
+                    args: Prisma.SalaryStructureCreateManyArgs<ExtArgs>;
+                    result: BatchPayload;
+                };
+                createManyAndReturn: {
+                    args: Prisma.SalaryStructureCreateManyAndReturnArgs<ExtArgs>;
+                    result: runtime.Types.Utils.PayloadToResult<Prisma.$SalaryStructurePayload>[];
+                };
+                delete: {
+                    args: Prisma.SalaryStructureDeleteArgs<ExtArgs>;
+                    result: runtime.Types.Utils.PayloadToResult<Prisma.$SalaryStructurePayload>;
+                };
+                update: {
+                    args: Prisma.SalaryStructureUpdateArgs<ExtArgs>;
+                    result: runtime.Types.Utils.PayloadToResult<Prisma.$SalaryStructurePayload>;
+                };
+                deleteMany: {
+                    args: Prisma.SalaryStructureDeleteManyArgs<ExtArgs>;
+                    result: BatchPayload;
+                };
+                updateMany: {
+                    args: Prisma.SalaryStructureUpdateManyArgs<ExtArgs>;
+                    result: BatchPayload;
+                };
+                updateManyAndReturn: {
+                    args: Prisma.SalaryStructureUpdateManyAndReturnArgs<ExtArgs>;
+                    result: runtime.Types.Utils.PayloadToResult<Prisma.$SalaryStructurePayload>[];
+                };
+                upsert: {
+                    args: Prisma.SalaryStructureUpsertArgs<ExtArgs>;
+                    result: runtime.Types.Utils.PayloadToResult<Prisma.$SalaryStructurePayload>;
+                };
+                aggregate: {
+                    args: Prisma.SalaryStructureAggregateArgs<ExtArgs>;
+                    result: runtime.Types.Utils.Optional<Prisma.AggregateSalaryStructure>;
+                };
+                groupBy: {
+                    args: Prisma.SalaryStructureGroupByArgs<ExtArgs>;
+                    result: runtime.Types.Utils.Optional<Prisma.SalaryStructureGroupByOutputType>[];
+                };
+                count: {
+                    args: Prisma.SalaryStructureCountArgs<ExtArgs>;
+                    result: runtime.Types.Utils.Optional<Prisma.SalaryStructureCountAggregateOutputType> | number;
+                };
+            };
+        };
+        SalaryStructureComponent: {
+            payload: Prisma.$SalaryStructureComponentPayload<ExtArgs>;
+            fields: Prisma.SalaryStructureComponentFieldRefs;
+            operations: {
+                findUnique: {
+                    args: Prisma.SalaryStructureComponentFindUniqueArgs<ExtArgs>;
+                    result: runtime.Types.Utils.PayloadToResult<Prisma.$SalaryStructureComponentPayload> | null;
+                };
+                findUniqueOrThrow: {
+                    args: Prisma.SalaryStructureComponentFindUniqueOrThrowArgs<ExtArgs>;
+                    result: runtime.Types.Utils.PayloadToResult<Prisma.$SalaryStructureComponentPayload>;
+                };
+                findFirst: {
+                    args: Prisma.SalaryStructureComponentFindFirstArgs<ExtArgs>;
+                    result: runtime.Types.Utils.PayloadToResult<Prisma.$SalaryStructureComponentPayload> | null;
+                };
+                findFirstOrThrow: {
+                    args: Prisma.SalaryStructureComponentFindFirstOrThrowArgs<ExtArgs>;
+                    result: runtime.Types.Utils.PayloadToResult<Prisma.$SalaryStructureComponentPayload>;
+                };
+                findMany: {
+                    args: Prisma.SalaryStructureComponentFindManyArgs<ExtArgs>;
+                    result: runtime.Types.Utils.PayloadToResult<Prisma.$SalaryStructureComponentPayload>[];
+                };
+                create: {
+                    args: Prisma.SalaryStructureComponentCreateArgs<ExtArgs>;
+                    result: runtime.Types.Utils.PayloadToResult<Prisma.$SalaryStructureComponentPayload>;
+                };
+                createMany: {
+                    args: Prisma.SalaryStructureComponentCreateManyArgs<ExtArgs>;
+                    result: BatchPayload;
+                };
+                createManyAndReturn: {
+                    args: Prisma.SalaryStructureComponentCreateManyAndReturnArgs<ExtArgs>;
+                    result: runtime.Types.Utils.PayloadToResult<Prisma.$SalaryStructureComponentPayload>[];
+                };
+                delete: {
+                    args: Prisma.SalaryStructureComponentDeleteArgs<ExtArgs>;
+                    result: runtime.Types.Utils.PayloadToResult<Prisma.$SalaryStructureComponentPayload>;
+                };
+                update: {
+                    args: Prisma.SalaryStructureComponentUpdateArgs<ExtArgs>;
+                    result: runtime.Types.Utils.PayloadToResult<Prisma.$SalaryStructureComponentPayload>;
+                };
+                deleteMany: {
+                    args: Prisma.SalaryStructureComponentDeleteManyArgs<ExtArgs>;
+                    result: BatchPayload;
+                };
+                updateMany: {
+                    args: Prisma.SalaryStructureComponentUpdateManyArgs<ExtArgs>;
+                    result: BatchPayload;
+                };
+                updateManyAndReturn: {
+                    args: Prisma.SalaryStructureComponentUpdateManyAndReturnArgs<ExtArgs>;
+                    result: runtime.Types.Utils.PayloadToResult<Prisma.$SalaryStructureComponentPayload>[];
+                };
+                upsert: {
+                    args: Prisma.SalaryStructureComponentUpsertArgs<ExtArgs>;
+                    result: runtime.Types.Utils.PayloadToResult<Prisma.$SalaryStructureComponentPayload>;
+                };
+                aggregate: {
+                    args: Prisma.SalaryStructureComponentAggregateArgs<ExtArgs>;
+                    result: runtime.Types.Utils.Optional<Prisma.AggregateSalaryStructureComponent>;
+                };
+                groupBy: {
+                    args: Prisma.SalaryStructureComponentGroupByArgs<ExtArgs>;
+                    result: runtime.Types.Utils.Optional<Prisma.SalaryStructureComponentGroupByOutputType>[];
+                };
+                count: {
+                    args: Prisma.SalaryStructureComponentCountArgs<ExtArgs>;
+                    result: runtime.Types.Utils.Optional<Prisma.SalaryStructureComponentCountAggregateOutputType> | number;
+                };
+            };
+        };
+        EmployeeSalary: {
+            payload: Prisma.$EmployeeSalaryPayload<ExtArgs>;
+            fields: Prisma.EmployeeSalaryFieldRefs;
+            operations: {
+                findUnique: {
+                    args: Prisma.EmployeeSalaryFindUniqueArgs<ExtArgs>;
+                    result: runtime.Types.Utils.PayloadToResult<Prisma.$EmployeeSalaryPayload> | null;
+                };
+                findUniqueOrThrow: {
+                    args: Prisma.EmployeeSalaryFindUniqueOrThrowArgs<ExtArgs>;
+                    result: runtime.Types.Utils.PayloadToResult<Prisma.$EmployeeSalaryPayload>;
+                };
+                findFirst: {
+                    args: Prisma.EmployeeSalaryFindFirstArgs<ExtArgs>;
+                    result: runtime.Types.Utils.PayloadToResult<Prisma.$EmployeeSalaryPayload> | null;
+                };
+                findFirstOrThrow: {
+                    args: Prisma.EmployeeSalaryFindFirstOrThrowArgs<ExtArgs>;
+                    result: runtime.Types.Utils.PayloadToResult<Prisma.$EmployeeSalaryPayload>;
+                };
+                findMany: {
+                    args: Prisma.EmployeeSalaryFindManyArgs<ExtArgs>;
+                    result: runtime.Types.Utils.PayloadToResult<Prisma.$EmployeeSalaryPayload>[];
+                };
+                create: {
+                    args: Prisma.EmployeeSalaryCreateArgs<ExtArgs>;
+                    result: runtime.Types.Utils.PayloadToResult<Prisma.$EmployeeSalaryPayload>;
+                };
+                createMany: {
+                    args: Prisma.EmployeeSalaryCreateManyArgs<ExtArgs>;
+                    result: BatchPayload;
+                };
+                createManyAndReturn: {
+                    args: Prisma.EmployeeSalaryCreateManyAndReturnArgs<ExtArgs>;
+                    result: runtime.Types.Utils.PayloadToResult<Prisma.$EmployeeSalaryPayload>[];
+                };
+                delete: {
+                    args: Prisma.EmployeeSalaryDeleteArgs<ExtArgs>;
+                    result: runtime.Types.Utils.PayloadToResult<Prisma.$EmployeeSalaryPayload>;
+                };
+                update: {
+                    args: Prisma.EmployeeSalaryUpdateArgs<ExtArgs>;
+                    result: runtime.Types.Utils.PayloadToResult<Prisma.$EmployeeSalaryPayload>;
+                };
+                deleteMany: {
+                    args: Prisma.EmployeeSalaryDeleteManyArgs<ExtArgs>;
+                    result: BatchPayload;
+                };
+                updateMany: {
+                    args: Prisma.EmployeeSalaryUpdateManyArgs<ExtArgs>;
+                    result: BatchPayload;
+                };
+                updateManyAndReturn: {
+                    args: Prisma.EmployeeSalaryUpdateManyAndReturnArgs<ExtArgs>;
+                    result: runtime.Types.Utils.PayloadToResult<Prisma.$EmployeeSalaryPayload>[];
+                };
+                upsert: {
+                    args: Prisma.EmployeeSalaryUpsertArgs<ExtArgs>;
+                    result: runtime.Types.Utils.PayloadToResult<Prisma.$EmployeeSalaryPayload>;
+                };
+                aggregate: {
+                    args: Prisma.EmployeeSalaryAggregateArgs<ExtArgs>;
+                    result: runtime.Types.Utils.Optional<Prisma.AggregateEmployeeSalary>;
+                };
+                groupBy: {
+                    args: Prisma.EmployeeSalaryGroupByArgs<ExtArgs>;
+                    result: runtime.Types.Utils.Optional<Prisma.EmployeeSalaryGroupByOutputType>[];
+                };
+                count: {
+                    args: Prisma.EmployeeSalaryCountArgs<ExtArgs>;
+                    result: runtime.Types.Utils.Optional<Prisma.EmployeeSalaryCountAggregateOutputType> | number;
+                };
+            };
+        };
+        EmployeeSalaryComponent: {
+            payload: Prisma.$EmployeeSalaryComponentPayload<ExtArgs>;
+            fields: Prisma.EmployeeSalaryComponentFieldRefs;
+            operations: {
+                findUnique: {
+                    args: Prisma.EmployeeSalaryComponentFindUniqueArgs<ExtArgs>;
+                    result: runtime.Types.Utils.PayloadToResult<Prisma.$EmployeeSalaryComponentPayload> | null;
+                };
+                findUniqueOrThrow: {
+                    args: Prisma.EmployeeSalaryComponentFindUniqueOrThrowArgs<ExtArgs>;
+                    result: runtime.Types.Utils.PayloadToResult<Prisma.$EmployeeSalaryComponentPayload>;
+                };
+                findFirst: {
+                    args: Prisma.EmployeeSalaryComponentFindFirstArgs<ExtArgs>;
+                    result: runtime.Types.Utils.PayloadToResult<Prisma.$EmployeeSalaryComponentPayload> | null;
+                };
+                findFirstOrThrow: {
+                    args: Prisma.EmployeeSalaryComponentFindFirstOrThrowArgs<ExtArgs>;
+                    result: runtime.Types.Utils.PayloadToResult<Prisma.$EmployeeSalaryComponentPayload>;
+                };
+                findMany: {
+                    args: Prisma.EmployeeSalaryComponentFindManyArgs<ExtArgs>;
+                    result: runtime.Types.Utils.PayloadToResult<Prisma.$EmployeeSalaryComponentPayload>[];
+                };
+                create: {
+                    args: Prisma.EmployeeSalaryComponentCreateArgs<ExtArgs>;
+                    result: runtime.Types.Utils.PayloadToResult<Prisma.$EmployeeSalaryComponentPayload>;
+                };
+                createMany: {
+                    args: Prisma.EmployeeSalaryComponentCreateManyArgs<ExtArgs>;
+                    result: BatchPayload;
+                };
+                createManyAndReturn: {
+                    args: Prisma.EmployeeSalaryComponentCreateManyAndReturnArgs<ExtArgs>;
+                    result: runtime.Types.Utils.PayloadToResult<Prisma.$EmployeeSalaryComponentPayload>[];
+                };
+                delete: {
+                    args: Prisma.EmployeeSalaryComponentDeleteArgs<ExtArgs>;
+                    result: runtime.Types.Utils.PayloadToResult<Prisma.$EmployeeSalaryComponentPayload>;
+                };
+                update: {
+                    args: Prisma.EmployeeSalaryComponentUpdateArgs<ExtArgs>;
+                    result: runtime.Types.Utils.PayloadToResult<Prisma.$EmployeeSalaryComponentPayload>;
+                };
+                deleteMany: {
+                    args: Prisma.EmployeeSalaryComponentDeleteManyArgs<ExtArgs>;
+                    result: BatchPayload;
+                };
+                updateMany: {
+                    args: Prisma.EmployeeSalaryComponentUpdateManyArgs<ExtArgs>;
+                    result: BatchPayload;
+                };
+                updateManyAndReturn: {
+                    args: Prisma.EmployeeSalaryComponentUpdateManyAndReturnArgs<ExtArgs>;
+                    result: runtime.Types.Utils.PayloadToResult<Prisma.$EmployeeSalaryComponentPayload>[];
+                };
+                upsert: {
+                    args: Prisma.EmployeeSalaryComponentUpsertArgs<ExtArgs>;
+                    result: runtime.Types.Utils.PayloadToResult<Prisma.$EmployeeSalaryComponentPayload>;
+                };
+                aggregate: {
+                    args: Prisma.EmployeeSalaryComponentAggregateArgs<ExtArgs>;
+                    result: runtime.Types.Utils.Optional<Prisma.AggregateEmployeeSalaryComponent>;
+                };
+                groupBy: {
+                    args: Prisma.EmployeeSalaryComponentGroupByArgs<ExtArgs>;
+                    result: runtime.Types.Utils.Optional<Prisma.EmployeeSalaryComponentGroupByOutputType>[];
+                };
+                count: {
+                    args: Prisma.EmployeeSalaryComponentCountArgs<ExtArgs>;
+                    result: runtime.Types.Utils.Optional<Prisma.EmployeeSalaryComponentCountAggregateOutputType> | number;
+                };
+            };
+        };
+        PayrollRun: {
+            payload: Prisma.$PayrollRunPayload<ExtArgs>;
+            fields: Prisma.PayrollRunFieldRefs;
+            operations: {
+                findUnique: {
+                    args: Prisma.PayrollRunFindUniqueArgs<ExtArgs>;
+                    result: runtime.Types.Utils.PayloadToResult<Prisma.$PayrollRunPayload> | null;
+                };
+                findUniqueOrThrow: {
+                    args: Prisma.PayrollRunFindUniqueOrThrowArgs<ExtArgs>;
+                    result: runtime.Types.Utils.PayloadToResult<Prisma.$PayrollRunPayload>;
+                };
+                findFirst: {
+                    args: Prisma.PayrollRunFindFirstArgs<ExtArgs>;
+                    result: runtime.Types.Utils.PayloadToResult<Prisma.$PayrollRunPayload> | null;
+                };
+                findFirstOrThrow: {
+                    args: Prisma.PayrollRunFindFirstOrThrowArgs<ExtArgs>;
+                    result: runtime.Types.Utils.PayloadToResult<Prisma.$PayrollRunPayload>;
+                };
+                findMany: {
+                    args: Prisma.PayrollRunFindManyArgs<ExtArgs>;
+                    result: runtime.Types.Utils.PayloadToResult<Prisma.$PayrollRunPayload>[];
+                };
+                create: {
+                    args: Prisma.PayrollRunCreateArgs<ExtArgs>;
+                    result: runtime.Types.Utils.PayloadToResult<Prisma.$PayrollRunPayload>;
+                };
+                createMany: {
+                    args: Prisma.PayrollRunCreateManyArgs<ExtArgs>;
+                    result: BatchPayload;
+                };
+                createManyAndReturn: {
+                    args: Prisma.PayrollRunCreateManyAndReturnArgs<ExtArgs>;
+                    result: runtime.Types.Utils.PayloadToResult<Prisma.$PayrollRunPayload>[];
+                };
+                delete: {
+                    args: Prisma.PayrollRunDeleteArgs<ExtArgs>;
+                    result: runtime.Types.Utils.PayloadToResult<Prisma.$PayrollRunPayload>;
+                };
+                update: {
+                    args: Prisma.PayrollRunUpdateArgs<ExtArgs>;
+                    result: runtime.Types.Utils.PayloadToResult<Prisma.$PayrollRunPayload>;
+                };
+                deleteMany: {
+                    args: Prisma.PayrollRunDeleteManyArgs<ExtArgs>;
+                    result: BatchPayload;
+                };
+                updateMany: {
+                    args: Prisma.PayrollRunUpdateManyArgs<ExtArgs>;
+                    result: BatchPayload;
+                };
+                updateManyAndReturn: {
+                    args: Prisma.PayrollRunUpdateManyAndReturnArgs<ExtArgs>;
+                    result: runtime.Types.Utils.PayloadToResult<Prisma.$PayrollRunPayload>[];
+                };
+                upsert: {
+                    args: Prisma.PayrollRunUpsertArgs<ExtArgs>;
+                    result: runtime.Types.Utils.PayloadToResult<Prisma.$PayrollRunPayload>;
+                };
+                aggregate: {
+                    args: Prisma.PayrollRunAggregateArgs<ExtArgs>;
+                    result: runtime.Types.Utils.Optional<Prisma.AggregatePayrollRun>;
+                };
+                groupBy: {
+                    args: Prisma.PayrollRunGroupByArgs<ExtArgs>;
+                    result: runtime.Types.Utils.Optional<Prisma.PayrollRunGroupByOutputType>[];
+                };
+                count: {
+                    args: Prisma.PayrollRunCountArgs<ExtArgs>;
+                    result: runtime.Types.Utils.Optional<Prisma.PayrollRunCountAggregateOutputType> | number;
+                };
+            };
+        };
+        PayrollItem: {
+            payload: Prisma.$PayrollItemPayload<ExtArgs>;
+            fields: Prisma.PayrollItemFieldRefs;
+            operations: {
+                findUnique: {
+                    args: Prisma.PayrollItemFindUniqueArgs<ExtArgs>;
+                    result: runtime.Types.Utils.PayloadToResult<Prisma.$PayrollItemPayload> | null;
+                };
+                findUniqueOrThrow: {
+                    args: Prisma.PayrollItemFindUniqueOrThrowArgs<ExtArgs>;
+                    result: runtime.Types.Utils.PayloadToResult<Prisma.$PayrollItemPayload>;
+                };
+                findFirst: {
+                    args: Prisma.PayrollItemFindFirstArgs<ExtArgs>;
+                    result: runtime.Types.Utils.PayloadToResult<Prisma.$PayrollItemPayload> | null;
+                };
+                findFirstOrThrow: {
+                    args: Prisma.PayrollItemFindFirstOrThrowArgs<ExtArgs>;
+                    result: runtime.Types.Utils.PayloadToResult<Prisma.$PayrollItemPayload>;
+                };
+                findMany: {
+                    args: Prisma.PayrollItemFindManyArgs<ExtArgs>;
+                    result: runtime.Types.Utils.PayloadToResult<Prisma.$PayrollItemPayload>[];
+                };
+                create: {
+                    args: Prisma.PayrollItemCreateArgs<ExtArgs>;
+                    result: runtime.Types.Utils.PayloadToResult<Prisma.$PayrollItemPayload>;
+                };
+                createMany: {
+                    args: Prisma.PayrollItemCreateManyArgs<ExtArgs>;
+                    result: BatchPayload;
+                };
+                createManyAndReturn: {
+                    args: Prisma.PayrollItemCreateManyAndReturnArgs<ExtArgs>;
+                    result: runtime.Types.Utils.PayloadToResult<Prisma.$PayrollItemPayload>[];
+                };
+                delete: {
+                    args: Prisma.PayrollItemDeleteArgs<ExtArgs>;
+                    result: runtime.Types.Utils.PayloadToResult<Prisma.$PayrollItemPayload>;
+                };
+                update: {
+                    args: Prisma.PayrollItemUpdateArgs<ExtArgs>;
+                    result: runtime.Types.Utils.PayloadToResult<Prisma.$PayrollItemPayload>;
+                };
+                deleteMany: {
+                    args: Prisma.PayrollItemDeleteManyArgs<ExtArgs>;
+                    result: BatchPayload;
+                };
+                updateMany: {
+                    args: Prisma.PayrollItemUpdateManyArgs<ExtArgs>;
+                    result: BatchPayload;
+                };
+                updateManyAndReturn: {
+                    args: Prisma.PayrollItemUpdateManyAndReturnArgs<ExtArgs>;
+                    result: runtime.Types.Utils.PayloadToResult<Prisma.$PayrollItemPayload>[];
+                };
+                upsert: {
+                    args: Prisma.PayrollItemUpsertArgs<ExtArgs>;
+                    result: runtime.Types.Utils.PayloadToResult<Prisma.$PayrollItemPayload>;
+                };
+                aggregate: {
+                    args: Prisma.PayrollItemAggregateArgs<ExtArgs>;
+                    result: runtime.Types.Utils.Optional<Prisma.AggregatePayrollItem>;
+                };
+                groupBy: {
+                    args: Prisma.PayrollItemGroupByArgs<ExtArgs>;
+                    result: runtime.Types.Utils.Optional<Prisma.PayrollItemGroupByOutputType>[];
+                };
+                count: {
+                    args: Prisma.PayrollItemCountArgs<ExtArgs>;
+                    result: runtime.Types.Utils.Optional<Prisma.PayrollItemCountAggregateOutputType> | number;
+                };
+            };
+        };
+        PayrollLine: {
+            payload: Prisma.$PayrollLinePayload<ExtArgs>;
+            fields: Prisma.PayrollLineFieldRefs;
+            operations: {
+                findUnique: {
+                    args: Prisma.PayrollLineFindUniqueArgs<ExtArgs>;
+                    result: runtime.Types.Utils.PayloadToResult<Prisma.$PayrollLinePayload> | null;
+                };
+                findUniqueOrThrow: {
+                    args: Prisma.PayrollLineFindUniqueOrThrowArgs<ExtArgs>;
+                    result: runtime.Types.Utils.PayloadToResult<Prisma.$PayrollLinePayload>;
+                };
+                findFirst: {
+                    args: Prisma.PayrollLineFindFirstArgs<ExtArgs>;
+                    result: runtime.Types.Utils.PayloadToResult<Prisma.$PayrollLinePayload> | null;
+                };
+                findFirstOrThrow: {
+                    args: Prisma.PayrollLineFindFirstOrThrowArgs<ExtArgs>;
+                    result: runtime.Types.Utils.PayloadToResult<Prisma.$PayrollLinePayload>;
+                };
+                findMany: {
+                    args: Prisma.PayrollLineFindManyArgs<ExtArgs>;
+                    result: runtime.Types.Utils.PayloadToResult<Prisma.$PayrollLinePayload>[];
+                };
+                create: {
+                    args: Prisma.PayrollLineCreateArgs<ExtArgs>;
+                    result: runtime.Types.Utils.PayloadToResult<Prisma.$PayrollLinePayload>;
+                };
+                createMany: {
+                    args: Prisma.PayrollLineCreateManyArgs<ExtArgs>;
+                    result: BatchPayload;
+                };
+                createManyAndReturn: {
+                    args: Prisma.PayrollLineCreateManyAndReturnArgs<ExtArgs>;
+                    result: runtime.Types.Utils.PayloadToResult<Prisma.$PayrollLinePayload>[];
+                };
+                delete: {
+                    args: Prisma.PayrollLineDeleteArgs<ExtArgs>;
+                    result: runtime.Types.Utils.PayloadToResult<Prisma.$PayrollLinePayload>;
+                };
+                update: {
+                    args: Prisma.PayrollLineUpdateArgs<ExtArgs>;
+                    result: runtime.Types.Utils.PayloadToResult<Prisma.$PayrollLinePayload>;
+                };
+                deleteMany: {
+                    args: Prisma.PayrollLineDeleteManyArgs<ExtArgs>;
+                    result: BatchPayload;
+                };
+                updateMany: {
+                    args: Prisma.PayrollLineUpdateManyArgs<ExtArgs>;
+                    result: BatchPayload;
+                };
+                updateManyAndReturn: {
+                    args: Prisma.PayrollLineUpdateManyAndReturnArgs<ExtArgs>;
+                    result: runtime.Types.Utils.PayloadToResult<Prisma.$PayrollLinePayload>[];
+                };
+                upsert: {
+                    args: Prisma.PayrollLineUpsertArgs<ExtArgs>;
+                    result: runtime.Types.Utils.PayloadToResult<Prisma.$PayrollLinePayload>;
+                };
+                aggregate: {
+                    args: Prisma.PayrollLineAggregateArgs<ExtArgs>;
+                    result: runtime.Types.Utils.Optional<Prisma.AggregatePayrollLine>;
+                };
+                groupBy: {
+                    args: Prisma.PayrollLineGroupByArgs<ExtArgs>;
+                    result: runtime.Types.Utils.Optional<Prisma.PayrollLineGroupByOutputType>[];
+                };
+                count: {
+                    args: Prisma.PayrollLineCountArgs<ExtArgs>;
+                    result: runtime.Types.Utils.Optional<Prisma.PayrollLineCountAggregateOutputType> | number;
+                };
+            };
+        };
+        PayrollLOP: {
+            payload: Prisma.$PayrollLOPPayload<ExtArgs>;
+            fields: Prisma.PayrollLOPFieldRefs;
+            operations: {
+                findUnique: {
+                    args: Prisma.PayrollLOPFindUniqueArgs<ExtArgs>;
+                    result: runtime.Types.Utils.PayloadToResult<Prisma.$PayrollLOPPayload> | null;
+                };
+                findUniqueOrThrow: {
+                    args: Prisma.PayrollLOPFindUniqueOrThrowArgs<ExtArgs>;
+                    result: runtime.Types.Utils.PayloadToResult<Prisma.$PayrollLOPPayload>;
+                };
+                findFirst: {
+                    args: Prisma.PayrollLOPFindFirstArgs<ExtArgs>;
+                    result: runtime.Types.Utils.PayloadToResult<Prisma.$PayrollLOPPayload> | null;
+                };
+                findFirstOrThrow: {
+                    args: Prisma.PayrollLOPFindFirstOrThrowArgs<ExtArgs>;
+                    result: runtime.Types.Utils.PayloadToResult<Prisma.$PayrollLOPPayload>;
+                };
+                findMany: {
+                    args: Prisma.PayrollLOPFindManyArgs<ExtArgs>;
+                    result: runtime.Types.Utils.PayloadToResult<Prisma.$PayrollLOPPayload>[];
+                };
+                create: {
+                    args: Prisma.PayrollLOPCreateArgs<ExtArgs>;
+                    result: runtime.Types.Utils.PayloadToResult<Prisma.$PayrollLOPPayload>;
+                };
+                createMany: {
+                    args: Prisma.PayrollLOPCreateManyArgs<ExtArgs>;
+                    result: BatchPayload;
+                };
+                createManyAndReturn: {
+                    args: Prisma.PayrollLOPCreateManyAndReturnArgs<ExtArgs>;
+                    result: runtime.Types.Utils.PayloadToResult<Prisma.$PayrollLOPPayload>[];
+                };
+                delete: {
+                    args: Prisma.PayrollLOPDeleteArgs<ExtArgs>;
+                    result: runtime.Types.Utils.PayloadToResult<Prisma.$PayrollLOPPayload>;
+                };
+                update: {
+                    args: Prisma.PayrollLOPUpdateArgs<ExtArgs>;
+                    result: runtime.Types.Utils.PayloadToResult<Prisma.$PayrollLOPPayload>;
+                };
+                deleteMany: {
+                    args: Prisma.PayrollLOPDeleteManyArgs<ExtArgs>;
+                    result: BatchPayload;
+                };
+                updateMany: {
+                    args: Prisma.PayrollLOPUpdateManyArgs<ExtArgs>;
+                    result: BatchPayload;
+                };
+                updateManyAndReturn: {
+                    args: Prisma.PayrollLOPUpdateManyAndReturnArgs<ExtArgs>;
+                    result: runtime.Types.Utils.PayloadToResult<Prisma.$PayrollLOPPayload>[];
+                };
+                upsert: {
+                    args: Prisma.PayrollLOPUpsertArgs<ExtArgs>;
+                    result: runtime.Types.Utils.PayloadToResult<Prisma.$PayrollLOPPayload>;
+                };
+                aggregate: {
+                    args: Prisma.PayrollLOPAggregateArgs<ExtArgs>;
+                    result: runtime.Types.Utils.Optional<Prisma.AggregatePayrollLOP>;
+                };
+                groupBy: {
+                    args: Prisma.PayrollLOPGroupByArgs<ExtArgs>;
+                    result: runtime.Types.Utils.Optional<Prisma.PayrollLOPGroupByOutputType>[];
+                };
+                count: {
+                    args: Prisma.PayrollLOPCountArgs<ExtArgs>;
+                    result: runtime.Types.Utils.Optional<Prisma.PayrollLOPCountAggregateOutputType> | number;
+                };
+            };
+        };
+        PayrollAdjustment: {
+            payload: Prisma.$PayrollAdjustmentPayload<ExtArgs>;
+            fields: Prisma.PayrollAdjustmentFieldRefs;
+            operations: {
+                findUnique: {
+                    args: Prisma.PayrollAdjustmentFindUniqueArgs<ExtArgs>;
+                    result: runtime.Types.Utils.PayloadToResult<Prisma.$PayrollAdjustmentPayload> | null;
+                };
+                findUniqueOrThrow: {
+                    args: Prisma.PayrollAdjustmentFindUniqueOrThrowArgs<ExtArgs>;
+                    result: runtime.Types.Utils.PayloadToResult<Prisma.$PayrollAdjustmentPayload>;
+                };
+                findFirst: {
+                    args: Prisma.PayrollAdjustmentFindFirstArgs<ExtArgs>;
+                    result: runtime.Types.Utils.PayloadToResult<Prisma.$PayrollAdjustmentPayload> | null;
+                };
+                findFirstOrThrow: {
+                    args: Prisma.PayrollAdjustmentFindFirstOrThrowArgs<ExtArgs>;
+                    result: runtime.Types.Utils.PayloadToResult<Prisma.$PayrollAdjustmentPayload>;
+                };
+                findMany: {
+                    args: Prisma.PayrollAdjustmentFindManyArgs<ExtArgs>;
+                    result: runtime.Types.Utils.PayloadToResult<Prisma.$PayrollAdjustmentPayload>[];
+                };
+                create: {
+                    args: Prisma.PayrollAdjustmentCreateArgs<ExtArgs>;
+                    result: runtime.Types.Utils.PayloadToResult<Prisma.$PayrollAdjustmentPayload>;
+                };
+                createMany: {
+                    args: Prisma.PayrollAdjustmentCreateManyArgs<ExtArgs>;
+                    result: BatchPayload;
+                };
+                createManyAndReturn: {
+                    args: Prisma.PayrollAdjustmentCreateManyAndReturnArgs<ExtArgs>;
+                    result: runtime.Types.Utils.PayloadToResult<Prisma.$PayrollAdjustmentPayload>[];
+                };
+                delete: {
+                    args: Prisma.PayrollAdjustmentDeleteArgs<ExtArgs>;
+                    result: runtime.Types.Utils.PayloadToResult<Prisma.$PayrollAdjustmentPayload>;
+                };
+                update: {
+                    args: Prisma.PayrollAdjustmentUpdateArgs<ExtArgs>;
+                    result: runtime.Types.Utils.PayloadToResult<Prisma.$PayrollAdjustmentPayload>;
+                };
+                deleteMany: {
+                    args: Prisma.PayrollAdjustmentDeleteManyArgs<ExtArgs>;
+                    result: BatchPayload;
+                };
+                updateMany: {
+                    args: Prisma.PayrollAdjustmentUpdateManyArgs<ExtArgs>;
+                    result: BatchPayload;
+                };
+                updateManyAndReturn: {
+                    args: Prisma.PayrollAdjustmentUpdateManyAndReturnArgs<ExtArgs>;
+                    result: runtime.Types.Utils.PayloadToResult<Prisma.$PayrollAdjustmentPayload>[];
+                };
+                upsert: {
+                    args: Prisma.PayrollAdjustmentUpsertArgs<ExtArgs>;
+                    result: runtime.Types.Utils.PayloadToResult<Prisma.$PayrollAdjustmentPayload>;
+                };
+                aggregate: {
+                    args: Prisma.PayrollAdjustmentAggregateArgs<ExtArgs>;
+                    result: runtime.Types.Utils.Optional<Prisma.AggregatePayrollAdjustment>;
+                };
+                groupBy: {
+                    args: Prisma.PayrollAdjustmentGroupByArgs<ExtArgs>;
+                    result: runtime.Types.Utils.Optional<Prisma.PayrollAdjustmentGroupByOutputType>[];
+                };
+                count: {
+                    args: Prisma.PayrollAdjustmentCountArgs<ExtArgs>;
+                    result: runtime.Types.Utils.Optional<Prisma.PayrollAdjustmentCountAggregateOutputType> | number;
+                };
+            };
+        };
+        StatutoryContribution: {
+            payload: Prisma.$StatutoryContributionPayload<ExtArgs>;
+            fields: Prisma.StatutoryContributionFieldRefs;
+            operations: {
+                findUnique: {
+                    args: Prisma.StatutoryContributionFindUniqueArgs<ExtArgs>;
+                    result: runtime.Types.Utils.PayloadToResult<Prisma.$StatutoryContributionPayload> | null;
+                };
+                findUniqueOrThrow: {
+                    args: Prisma.StatutoryContributionFindUniqueOrThrowArgs<ExtArgs>;
+                    result: runtime.Types.Utils.PayloadToResult<Prisma.$StatutoryContributionPayload>;
+                };
+                findFirst: {
+                    args: Prisma.StatutoryContributionFindFirstArgs<ExtArgs>;
+                    result: runtime.Types.Utils.PayloadToResult<Prisma.$StatutoryContributionPayload> | null;
+                };
+                findFirstOrThrow: {
+                    args: Prisma.StatutoryContributionFindFirstOrThrowArgs<ExtArgs>;
+                    result: runtime.Types.Utils.PayloadToResult<Prisma.$StatutoryContributionPayload>;
+                };
+                findMany: {
+                    args: Prisma.StatutoryContributionFindManyArgs<ExtArgs>;
+                    result: runtime.Types.Utils.PayloadToResult<Prisma.$StatutoryContributionPayload>[];
+                };
+                create: {
+                    args: Prisma.StatutoryContributionCreateArgs<ExtArgs>;
+                    result: runtime.Types.Utils.PayloadToResult<Prisma.$StatutoryContributionPayload>;
+                };
+                createMany: {
+                    args: Prisma.StatutoryContributionCreateManyArgs<ExtArgs>;
+                    result: BatchPayload;
+                };
+                createManyAndReturn: {
+                    args: Prisma.StatutoryContributionCreateManyAndReturnArgs<ExtArgs>;
+                    result: runtime.Types.Utils.PayloadToResult<Prisma.$StatutoryContributionPayload>[];
+                };
+                delete: {
+                    args: Prisma.StatutoryContributionDeleteArgs<ExtArgs>;
+                    result: runtime.Types.Utils.PayloadToResult<Prisma.$StatutoryContributionPayload>;
+                };
+                update: {
+                    args: Prisma.StatutoryContributionUpdateArgs<ExtArgs>;
+                    result: runtime.Types.Utils.PayloadToResult<Prisma.$StatutoryContributionPayload>;
+                };
+                deleteMany: {
+                    args: Prisma.StatutoryContributionDeleteManyArgs<ExtArgs>;
+                    result: BatchPayload;
+                };
+                updateMany: {
+                    args: Prisma.StatutoryContributionUpdateManyArgs<ExtArgs>;
+                    result: BatchPayload;
+                };
+                updateManyAndReturn: {
+                    args: Prisma.StatutoryContributionUpdateManyAndReturnArgs<ExtArgs>;
+                    result: runtime.Types.Utils.PayloadToResult<Prisma.$StatutoryContributionPayload>[];
+                };
+                upsert: {
+                    args: Prisma.StatutoryContributionUpsertArgs<ExtArgs>;
+                    result: runtime.Types.Utils.PayloadToResult<Prisma.$StatutoryContributionPayload>;
+                };
+                aggregate: {
+                    args: Prisma.StatutoryContributionAggregateArgs<ExtArgs>;
+                    result: runtime.Types.Utils.Optional<Prisma.AggregateStatutoryContribution>;
+                };
+                groupBy: {
+                    args: Prisma.StatutoryContributionGroupByArgs<ExtArgs>;
+                    result: runtime.Types.Utils.Optional<Prisma.StatutoryContributionGroupByOutputType>[];
+                };
+                count: {
+                    args: Prisma.StatutoryContributionCountArgs<ExtArgs>;
+                    result: runtime.Types.Utils.Optional<Prisma.StatutoryContributionCountAggregateOutputType> | number;
+                };
+            };
+        };
+        TaxDeclaration: {
+            payload: Prisma.$TaxDeclarationPayload<ExtArgs>;
+            fields: Prisma.TaxDeclarationFieldRefs;
+            operations: {
+                findUnique: {
+                    args: Prisma.TaxDeclarationFindUniqueArgs<ExtArgs>;
+                    result: runtime.Types.Utils.PayloadToResult<Prisma.$TaxDeclarationPayload> | null;
+                };
+                findUniqueOrThrow: {
+                    args: Prisma.TaxDeclarationFindUniqueOrThrowArgs<ExtArgs>;
+                    result: runtime.Types.Utils.PayloadToResult<Prisma.$TaxDeclarationPayload>;
+                };
+                findFirst: {
+                    args: Prisma.TaxDeclarationFindFirstArgs<ExtArgs>;
+                    result: runtime.Types.Utils.PayloadToResult<Prisma.$TaxDeclarationPayload> | null;
+                };
+                findFirstOrThrow: {
+                    args: Prisma.TaxDeclarationFindFirstOrThrowArgs<ExtArgs>;
+                    result: runtime.Types.Utils.PayloadToResult<Prisma.$TaxDeclarationPayload>;
+                };
+                findMany: {
+                    args: Prisma.TaxDeclarationFindManyArgs<ExtArgs>;
+                    result: runtime.Types.Utils.PayloadToResult<Prisma.$TaxDeclarationPayload>[];
+                };
+                create: {
+                    args: Prisma.TaxDeclarationCreateArgs<ExtArgs>;
+                    result: runtime.Types.Utils.PayloadToResult<Prisma.$TaxDeclarationPayload>;
+                };
+                createMany: {
+                    args: Prisma.TaxDeclarationCreateManyArgs<ExtArgs>;
+                    result: BatchPayload;
+                };
+                createManyAndReturn: {
+                    args: Prisma.TaxDeclarationCreateManyAndReturnArgs<ExtArgs>;
+                    result: runtime.Types.Utils.PayloadToResult<Prisma.$TaxDeclarationPayload>[];
+                };
+                delete: {
+                    args: Prisma.TaxDeclarationDeleteArgs<ExtArgs>;
+                    result: runtime.Types.Utils.PayloadToResult<Prisma.$TaxDeclarationPayload>;
+                };
+                update: {
+                    args: Prisma.TaxDeclarationUpdateArgs<ExtArgs>;
+                    result: runtime.Types.Utils.PayloadToResult<Prisma.$TaxDeclarationPayload>;
+                };
+                deleteMany: {
+                    args: Prisma.TaxDeclarationDeleteManyArgs<ExtArgs>;
+                    result: BatchPayload;
+                };
+                updateMany: {
+                    args: Prisma.TaxDeclarationUpdateManyArgs<ExtArgs>;
+                    result: BatchPayload;
+                };
+                updateManyAndReturn: {
+                    args: Prisma.TaxDeclarationUpdateManyAndReturnArgs<ExtArgs>;
+                    result: runtime.Types.Utils.PayloadToResult<Prisma.$TaxDeclarationPayload>[];
+                };
+                upsert: {
+                    args: Prisma.TaxDeclarationUpsertArgs<ExtArgs>;
+                    result: runtime.Types.Utils.PayloadToResult<Prisma.$TaxDeclarationPayload>;
+                };
+                aggregate: {
+                    args: Prisma.TaxDeclarationAggregateArgs<ExtArgs>;
+                    result: runtime.Types.Utils.Optional<Prisma.AggregateTaxDeclaration>;
+                };
+                groupBy: {
+                    args: Prisma.TaxDeclarationGroupByArgs<ExtArgs>;
+                    result: runtime.Types.Utils.Optional<Prisma.TaxDeclarationGroupByOutputType>[];
+                };
+                count: {
+                    args: Prisma.TaxDeclarationCountArgs<ExtArgs>;
+                    result: runtime.Types.Utils.Optional<Prisma.TaxDeclarationCountAggregateOutputType> | number;
+                };
+            };
+        };
+        TaxComputation: {
+            payload: Prisma.$TaxComputationPayload<ExtArgs>;
+            fields: Prisma.TaxComputationFieldRefs;
+            operations: {
+                findUnique: {
+                    args: Prisma.TaxComputationFindUniqueArgs<ExtArgs>;
+                    result: runtime.Types.Utils.PayloadToResult<Prisma.$TaxComputationPayload> | null;
+                };
+                findUniqueOrThrow: {
+                    args: Prisma.TaxComputationFindUniqueOrThrowArgs<ExtArgs>;
+                    result: runtime.Types.Utils.PayloadToResult<Prisma.$TaxComputationPayload>;
+                };
+                findFirst: {
+                    args: Prisma.TaxComputationFindFirstArgs<ExtArgs>;
+                    result: runtime.Types.Utils.PayloadToResult<Prisma.$TaxComputationPayload> | null;
+                };
+                findFirstOrThrow: {
+                    args: Prisma.TaxComputationFindFirstOrThrowArgs<ExtArgs>;
+                    result: runtime.Types.Utils.PayloadToResult<Prisma.$TaxComputationPayload>;
+                };
+                findMany: {
+                    args: Prisma.TaxComputationFindManyArgs<ExtArgs>;
+                    result: runtime.Types.Utils.PayloadToResult<Prisma.$TaxComputationPayload>[];
+                };
+                create: {
+                    args: Prisma.TaxComputationCreateArgs<ExtArgs>;
+                    result: runtime.Types.Utils.PayloadToResult<Prisma.$TaxComputationPayload>;
+                };
+                createMany: {
+                    args: Prisma.TaxComputationCreateManyArgs<ExtArgs>;
+                    result: BatchPayload;
+                };
+                createManyAndReturn: {
+                    args: Prisma.TaxComputationCreateManyAndReturnArgs<ExtArgs>;
+                    result: runtime.Types.Utils.PayloadToResult<Prisma.$TaxComputationPayload>[];
+                };
+                delete: {
+                    args: Prisma.TaxComputationDeleteArgs<ExtArgs>;
+                    result: runtime.Types.Utils.PayloadToResult<Prisma.$TaxComputationPayload>;
+                };
+                update: {
+                    args: Prisma.TaxComputationUpdateArgs<ExtArgs>;
+                    result: runtime.Types.Utils.PayloadToResult<Prisma.$TaxComputationPayload>;
+                };
+                deleteMany: {
+                    args: Prisma.TaxComputationDeleteManyArgs<ExtArgs>;
+                    result: BatchPayload;
+                };
+                updateMany: {
+                    args: Prisma.TaxComputationUpdateManyArgs<ExtArgs>;
+                    result: BatchPayload;
+                };
+                updateManyAndReturn: {
+                    args: Prisma.TaxComputationUpdateManyAndReturnArgs<ExtArgs>;
+                    result: runtime.Types.Utils.PayloadToResult<Prisma.$TaxComputationPayload>[];
+                };
+                upsert: {
+                    args: Prisma.TaxComputationUpsertArgs<ExtArgs>;
+                    result: runtime.Types.Utils.PayloadToResult<Prisma.$TaxComputationPayload>;
+                };
+                aggregate: {
+                    args: Prisma.TaxComputationAggregateArgs<ExtArgs>;
+                    result: runtime.Types.Utils.Optional<Prisma.AggregateTaxComputation>;
+                };
+                groupBy: {
+                    args: Prisma.TaxComputationGroupByArgs<ExtArgs>;
+                    result: runtime.Types.Utils.Optional<Prisma.TaxComputationGroupByOutputType>[];
+                };
+                count: {
+                    args: Prisma.TaxComputationCountArgs<ExtArgs>;
+                    result: runtime.Types.Utils.Optional<Prisma.TaxComputationCountAggregateOutputType> | number;
+                };
+            };
+        };
+        PayrollTds: {
+            payload: Prisma.$PayrollTdsPayload<ExtArgs>;
+            fields: Prisma.PayrollTdsFieldRefs;
+            operations: {
+                findUnique: {
+                    args: Prisma.PayrollTdsFindUniqueArgs<ExtArgs>;
+                    result: runtime.Types.Utils.PayloadToResult<Prisma.$PayrollTdsPayload> | null;
+                };
+                findUniqueOrThrow: {
+                    args: Prisma.PayrollTdsFindUniqueOrThrowArgs<ExtArgs>;
+                    result: runtime.Types.Utils.PayloadToResult<Prisma.$PayrollTdsPayload>;
+                };
+                findFirst: {
+                    args: Prisma.PayrollTdsFindFirstArgs<ExtArgs>;
+                    result: runtime.Types.Utils.PayloadToResult<Prisma.$PayrollTdsPayload> | null;
+                };
+                findFirstOrThrow: {
+                    args: Prisma.PayrollTdsFindFirstOrThrowArgs<ExtArgs>;
+                    result: runtime.Types.Utils.PayloadToResult<Prisma.$PayrollTdsPayload>;
+                };
+                findMany: {
+                    args: Prisma.PayrollTdsFindManyArgs<ExtArgs>;
+                    result: runtime.Types.Utils.PayloadToResult<Prisma.$PayrollTdsPayload>[];
+                };
+                create: {
+                    args: Prisma.PayrollTdsCreateArgs<ExtArgs>;
+                    result: runtime.Types.Utils.PayloadToResult<Prisma.$PayrollTdsPayload>;
+                };
+                createMany: {
+                    args: Prisma.PayrollTdsCreateManyArgs<ExtArgs>;
+                    result: BatchPayload;
+                };
+                createManyAndReturn: {
+                    args: Prisma.PayrollTdsCreateManyAndReturnArgs<ExtArgs>;
+                    result: runtime.Types.Utils.PayloadToResult<Prisma.$PayrollTdsPayload>[];
+                };
+                delete: {
+                    args: Prisma.PayrollTdsDeleteArgs<ExtArgs>;
+                    result: runtime.Types.Utils.PayloadToResult<Prisma.$PayrollTdsPayload>;
+                };
+                update: {
+                    args: Prisma.PayrollTdsUpdateArgs<ExtArgs>;
+                    result: runtime.Types.Utils.PayloadToResult<Prisma.$PayrollTdsPayload>;
+                };
+                deleteMany: {
+                    args: Prisma.PayrollTdsDeleteManyArgs<ExtArgs>;
+                    result: BatchPayload;
+                };
+                updateMany: {
+                    args: Prisma.PayrollTdsUpdateManyArgs<ExtArgs>;
+                    result: BatchPayload;
+                };
+                updateManyAndReturn: {
+                    args: Prisma.PayrollTdsUpdateManyAndReturnArgs<ExtArgs>;
+                    result: runtime.Types.Utils.PayloadToResult<Prisma.$PayrollTdsPayload>[];
+                };
+                upsert: {
+                    args: Prisma.PayrollTdsUpsertArgs<ExtArgs>;
+                    result: runtime.Types.Utils.PayloadToResult<Prisma.$PayrollTdsPayload>;
+                };
+                aggregate: {
+                    args: Prisma.PayrollTdsAggregateArgs<ExtArgs>;
+                    result: runtime.Types.Utils.Optional<Prisma.AggregatePayrollTds>;
+                };
+                groupBy: {
+                    args: Prisma.PayrollTdsGroupByArgs<ExtArgs>;
+                    result: runtime.Types.Utils.Optional<Prisma.PayrollTdsGroupByOutputType>[];
+                };
+                count: {
+                    args: Prisma.PayrollTdsCountArgs<ExtArgs>;
+                    result: runtime.Types.Utils.Optional<Prisma.PayrollTdsCountAggregateOutputType> | number;
+                };
+            };
+        };
+        ProfessionalTaxRule: {
+            payload: Prisma.$ProfessionalTaxRulePayload<ExtArgs>;
+            fields: Prisma.ProfessionalTaxRuleFieldRefs;
+            operations: {
+                findUnique: {
+                    args: Prisma.ProfessionalTaxRuleFindUniqueArgs<ExtArgs>;
+                    result: runtime.Types.Utils.PayloadToResult<Prisma.$ProfessionalTaxRulePayload> | null;
+                };
+                findUniqueOrThrow: {
+                    args: Prisma.ProfessionalTaxRuleFindUniqueOrThrowArgs<ExtArgs>;
+                    result: runtime.Types.Utils.PayloadToResult<Prisma.$ProfessionalTaxRulePayload>;
+                };
+                findFirst: {
+                    args: Prisma.ProfessionalTaxRuleFindFirstArgs<ExtArgs>;
+                    result: runtime.Types.Utils.PayloadToResult<Prisma.$ProfessionalTaxRulePayload> | null;
+                };
+                findFirstOrThrow: {
+                    args: Prisma.ProfessionalTaxRuleFindFirstOrThrowArgs<ExtArgs>;
+                    result: runtime.Types.Utils.PayloadToResult<Prisma.$ProfessionalTaxRulePayload>;
+                };
+                findMany: {
+                    args: Prisma.ProfessionalTaxRuleFindManyArgs<ExtArgs>;
+                    result: runtime.Types.Utils.PayloadToResult<Prisma.$ProfessionalTaxRulePayload>[];
+                };
+                create: {
+                    args: Prisma.ProfessionalTaxRuleCreateArgs<ExtArgs>;
+                    result: runtime.Types.Utils.PayloadToResult<Prisma.$ProfessionalTaxRulePayload>;
+                };
+                createMany: {
+                    args: Prisma.ProfessionalTaxRuleCreateManyArgs<ExtArgs>;
+                    result: BatchPayload;
+                };
+                createManyAndReturn: {
+                    args: Prisma.ProfessionalTaxRuleCreateManyAndReturnArgs<ExtArgs>;
+                    result: runtime.Types.Utils.PayloadToResult<Prisma.$ProfessionalTaxRulePayload>[];
+                };
+                delete: {
+                    args: Prisma.ProfessionalTaxRuleDeleteArgs<ExtArgs>;
+                    result: runtime.Types.Utils.PayloadToResult<Prisma.$ProfessionalTaxRulePayload>;
+                };
+                update: {
+                    args: Prisma.ProfessionalTaxRuleUpdateArgs<ExtArgs>;
+                    result: runtime.Types.Utils.PayloadToResult<Prisma.$ProfessionalTaxRulePayload>;
+                };
+                deleteMany: {
+                    args: Prisma.ProfessionalTaxRuleDeleteManyArgs<ExtArgs>;
+                    result: BatchPayload;
+                };
+                updateMany: {
+                    args: Prisma.ProfessionalTaxRuleUpdateManyArgs<ExtArgs>;
+                    result: BatchPayload;
+                };
+                updateManyAndReturn: {
+                    args: Prisma.ProfessionalTaxRuleUpdateManyAndReturnArgs<ExtArgs>;
+                    result: runtime.Types.Utils.PayloadToResult<Prisma.$ProfessionalTaxRulePayload>[];
+                };
+                upsert: {
+                    args: Prisma.ProfessionalTaxRuleUpsertArgs<ExtArgs>;
+                    result: runtime.Types.Utils.PayloadToResult<Prisma.$ProfessionalTaxRulePayload>;
+                };
+                aggregate: {
+                    args: Prisma.ProfessionalTaxRuleAggregateArgs<ExtArgs>;
+                    result: runtime.Types.Utils.Optional<Prisma.AggregateProfessionalTaxRule>;
+                };
+                groupBy: {
+                    args: Prisma.ProfessionalTaxRuleGroupByArgs<ExtArgs>;
+                    result: runtime.Types.Utils.Optional<Prisma.ProfessionalTaxRuleGroupByOutputType>[];
+                };
+                count: {
+                    args: Prisma.ProfessionalTaxRuleCountArgs<ExtArgs>;
+                    result: runtime.Types.Utils.Optional<Prisma.ProfessionalTaxRuleCountAggregateOutputType> | number;
+                };
+            };
+        };
+        PayrollStatutoryRule: {
+            payload: Prisma.$PayrollStatutoryRulePayload<ExtArgs>;
+            fields: Prisma.PayrollStatutoryRuleFieldRefs;
+            operations: {
+                findUnique: {
+                    args: Prisma.PayrollStatutoryRuleFindUniqueArgs<ExtArgs>;
+                    result: runtime.Types.Utils.PayloadToResult<Prisma.$PayrollStatutoryRulePayload> | null;
+                };
+                findUniqueOrThrow: {
+                    args: Prisma.PayrollStatutoryRuleFindUniqueOrThrowArgs<ExtArgs>;
+                    result: runtime.Types.Utils.PayloadToResult<Prisma.$PayrollStatutoryRulePayload>;
+                };
+                findFirst: {
+                    args: Prisma.PayrollStatutoryRuleFindFirstArgs<ExtArgs>;
+                    result: runtime.Types.Utils.PayloadToResult<Prisma.$PayrollStatutoryRulePayload> | null;
+                };
+                findFirstOrThrow: {
+                    args: Prisma.PayrollStatutoryRuleFindFirstOrThrowArgs<ExtArgs>;
+                    result: runtime.Types.Utils.PayloadToResult<Prisma.$PayrollStatutoryRulePayload>;
+                };
+                findMany: {
+                    args: Prisma.PayrollStatutoryRuleFindManyArgs<ExtArgs>;
+                    result: runtime.Types.Utils.PayloadToResult<Prisma.$PayrollStatutoryRulePayload>[];
+                };
+                create: {
+                    args: Prisma.PayrollStatutoryRuleCreateArgs<ExtArgs>;
+                    result: runtime.Types.Utils.PayloadToResult<Prisma.$PayrollStatutoryRulePayload>;
+                };
+                createMany: {
+                    args: Prisma.PayrollStatutoryRuleCreateManyArgs<ExtArgs>;
+                    result: BatchPayload;
+                };
+                createManyAndReturn: {
+                    args: Prisma.PayrollStatutoryRuleCreateManyAndReturnArgs<ExtArgs>;
+                    result: runtime.Types.Utils.PayloadToResult<Prisma.$PayrollStatutoryRulePayload>[];
+                };
+                delete: {
+                    args: Prisma.PayrollStatutoryRuleDeleteArgs<ExtArgs>;
+                    result: runtime.Types.Utils.PayloadToResult<Prisma.$PayrollStatutoryRulePayload>;
+                };
+                update: {
+                    args: Prisma.PayrollStatutoryRuleUpdateArgs<ExtArgs>;
+                    result: runtime.Types.Utils.PayloadToResult<Prisma.$PayrollStatutoryRulePayload>;
+                };
+                deleteMany: {
+                    args: Prisma.PayrollStatutoryRuleDeleteManyArgs<ExtArgs>;
+                    result: BatchPayload;
+                };
+                updateMany: {
+                    args: Prisma.PayrollStatutoryRuleUpdateManyArgs<ExtArgs>;
+                    result: BatchPayload;
+                };
+                updateManyAndReturn: {
+                    args: Prisma.PayrollStatutoryRuleUpdateManyAndReturnArgs<ExtArgs>;
+                    result: runtime.Types.Utils.PayloadToResult<Prisma.$PayrollStatutoryRulePayload>[];
+                };
+                upsert: {
+                    args: Prisma.PayrollStatutoryRuleUpsertArgs<ExtArgs>;
+                    result: runtime.Types.Utils.PayloadToResult<Prisma.$PayrollStatutoryRulePayload>;
+                };
+                aggregate: {
+                    args: Prisma.PayrollStatutoryRuleAggregateArgs<ExtArgs>;
+                    result: runtime.Types.Utils.Optional<Prisma.AggregatePayrollStatutoryRule>;
+                };
+                groupBy: {
+                    args: Prisma.PayrollStatutoryRuleGroupByArgs<ExtArgs>;
+                    result: runtime.Types.Utils.Optional<Prisma.PayrollStatutoryRuleGroupByOutputType>[];
+                };
+                count: {
+                    args: Prisma.PayrollStatutoryRuleCountArgs<ExtArgs>;
+                    result: runtime.Types.Utils.Optional<Prisma.PayrollStatutoryRuleCountAggregateOutputType> | number;
+                };
+            };
+        };
+        Payslip: {
+            payload: Prisma.$PayslipPayload<ExtArgs>;
+            fields: Prisma.PayslipFieldRefs;
+            operations: {
+                findUnique: {
+                    args: Prisma.PayslipFindUniqueArgs<ExtArgs>;
+                    result: runtime.Types.Utils.PayloadToResult<Prisma.$PayslipPayload> | null;
+                };
+                findUniqueOrThrow: {
+                    args: Prisma.PayslipFindUniqueOrThrowArgs<ExtArgs>;
+                    result: runtime.Types.Utils.PayloadToResult<Prisma.$PayslipPayload>;
+                };
+                findFirst: {
+                    args: Prisma.PayslipFindFirstArgs<ExtArgs>;
+                    result: runtime.Types.Utils.PayloadToResult<Prisma.$PayslipPayload> | null;
+                };
+                findFirstOrThrow: {
+                    args: Prisma.PayslipFindFirstOrThrowArgs<ExtArgs>;
+                    result: runtime.Types.Utils.PayloadToResult<Prisma.$PayslipPayload>;
+                };
+                findMany: {
+                    args: Prisma.PayslipFindManyArgs<ExtArgs>;
+                    result: runtime.Types.Utils.PayloadToResult<Prisma.$PayslipPayload>[];
+                };
+                create: {
+                    args: Prisma.PayslipCreateArgs<ExtArgs>;
+                    result: runtime.Types.Utils.PayloadToResult<Prisma.$PayslipPayload>;
+                };
+                createMany: {
+                    args: Prisma.PayslipCreateManyArgs<ExtArgs>;
+                    result: BatchPayload;
+                };
+                createManyAndReturn: {
+                    args: Prisma.PayslipCreateManyAndReturnArgs<ExtArgs>;
+                    result: runtime.Types.Utils.PayloadToResult<Prisma.$PayslipPayload>[];
+                };
+                delete: {
+                    args: Prisma.PayslipDeleteArgs<ExtArgs>;
+                    result: runtime.Types.Utils.PayloadToResult<Prisma.$PayslipPayload>;
+                };
+                update: {
+                    args: Prisma.PayslipUpdateArgs<ExtArgs>;
+                    result: runtime.Types.Utils.PayloadToResult<Prisma.$PayslipPayload>;
+                };
+                deleteMany: {
+                    args: Prisma.PayslipDeleteManyArgs<ExtArgs>;
+                    result: BatchPayload;
+                };
+                updateMany: {
+                    args: Prisma.PayslipUpdateManyArgs<ExtArgs>;
+                    result: BatchPayload;
+                };
+                updateManyAndReturn: {
+                    args: Prisma.PayslipUpdateManyAndReturnArgs<ExtArgs>;
+                    result: runtime.Types.Utils.PayloadToResult<Prisma.$PayslipPayload>[];
+                };
+                upsert: {
+                    args: Prisma.PayslipUpsertArgs<ExtArgs>;
+                    result: runtime.Types.Utils.PayloadToResult<Prisma.$PayslipPayload>;
+                };
+                aggregate: {
+                    args: Prisma.PayslipAggregateArgs<ExtArgs>;
+                    result: runtime.Types.Utils.Optional<Prisma.AggregatePayslip>;
+                };
+                groupBy: {
+                    args: Prisma.PayslipGroupByArgs<ExtArgs>;
+                    result: runtime.Types.Utils.Optional<Prisma.PayslipGroupByOutputType>[];
+                };
+                count: {
+                    args: Prisma.PayslipCountArgs<ExtArgs>;
+                    result: runtime.Types.Utils.Optional<Prisma.PayslipCountAggregateOutputType> | number;
+                };
+            };
+        };
+        PayrollOvertime: {
+            payload: Prisma.$PayrollOvertimePayload<ExtArgs>;
+            fields: Prisma.PayrollOvertimeFieldRefs;
+            operations: {
+                findUnique: {
+                    args: Prisma.PayrollOvertimeFindUniqueArgs<ExtArgs>;
+                    result: runtime.Types.Utils.PayloadToResult<Prisma.$PayrollOvertimePayload> | null;
+                };
+                findUniqueOrThrow: {
+                    args: Prisma.PayrollOvertimeFindUniqueOrThrowArgs<ExtArgs>;
+                    result: runtime.Types.Utils.PayloadToResult<Prisma.$PayrollOvertimePayload>;
+                };
+                findFirst: {
+                    args: Prisma.PayrollOvertimeFindFirstArgs<ExtArgs>;
+                    result: runtime.Types.Utils.PayloadToResult<Prisma.$PayrollOvertimePayload> | null;
+                };
+                findFirstOrThrow: {
+                    args: Prisma.PayrollOvertimeFindFirstOrThrowArgs<ExtArgs>;
+                    result: runtime.Types.Utils.PayloadToResult<Prisma.$PayrollOvertimePayload>;
+                };
+                findMany: {
+                    args: Prisma.PayrollOvertimeFindManyArgs<ExtArgs>;
+                    result: runtime.Types.Utils.PayloadToResult<Prisma.$PayrollOvertimePayload>[];
+                };
+                create: {
+                    args: Prisma.PayrollOvertimeCreateArgs<ExtArgs>;
+                    result: runtime.Types.Utils.PayloadToResult<Prisma.$PayrollOvertimePayload>;
+                };
+                createMany: {
+                    args: Prisma.PayrollOvertimeCreateManyArgs<ExtArgs>;
+                    result: BatchPayload;
+                };
+                createManyAndReturn: {
+                    args: Prisma.PayrollOvertimeCreateManyAndReturnArgs<ExtArgs>;
+                    result: runtime.Types.Utils.PayloadToResult<Prisma.$PayrollOvertimePayload>[];
+                };
+                delete: {
+                    args: Prisma.PayrollOvertimeDeleteArgs<ExtArgs>;
+                    result: runtime.Types.Utils.PayloadToResult<Prisma.$PayrollOvertimePayload>;
+                };
+                update: {
+                    args: Prisma.PayrollOvertimeUpdateArgs<ExtArgs>;
+                    result: runtime.Types.Utils.PayloadToResult<Prisma.$PayrollOvertimePayload>;
+                };
+                deleteMany: {
+                    args: Prisma.PayrollOvertimeDeleteManyArgs<ExtArgs>;
+                    result: BatchPayload;
+                };
+                updateMany: {
+                    args: Prisma.PayrollOvertimeUpdateManyArgs<ExtArgs>;
+                    result: BatchPayload;
+                };
+                updateManyAndReturn: {
+                    args: Prisma.PayrollOvertimeUpdateManyAndReturnArgs<ExtArgs>;
+                    result: runtime.Types.Utils.PayloadToResult<Prisma.$PayrollOvertimePayload>[];
+                };
+                upsert: {
+                    args: Prisma.PayrollOvertimeUpsertArgs<ExtArgs>;
+                    result: runtime.Types.Utils.PayloadToResult<Prisma.$PayrollOvertimePayload>;
+                };
+                aggregate: {
+                    args: Prisma.PayrollOvertimeAggregateArgs<ExtArgs>;
+                    result: runtime.Types.Utils.Optional<Prisma.AggregatePayrollOvertime>;
+                };
+                groupBy: {
+                    args: Prisma.PayrollOvertimeGroupByArgs<ExtArgs>;
+                    result: runtime.Types.Utils.Optional<Prisma.PayrollOvertimeGroupByOutputType>[];
+                };
+                count: {
+                    args: Prisma.PayrollOvertimeCountArgs<ExtArgs>;
+                    result: runtime.Types.Utils.Optional<Prisma.PayrollOvertimeCountAggregateOutputType> | number;
+                };
+            };
+        };
+        PayrollPayment: {
+            payload: Prisma.$PayrollPaymentPayload<ExtArgs>;
+            fields: Prisma.PayrollPaymentFieldRefs;
+            operations: {
+                findUnique: {
+                    args: Prisma.PayrollPaymentFindUniqueArgs<ExtArgs>;
+                    result: runtime.Types.Utils.PayloadToResult<Prisma.$PayrollPaymentPayload> | null;
+                };
+                findUniqueOrThrow: {
+                    args: Prisma.PayrollPaymentFindUniqueOrThrowArgs<ExtArgs>;
+                    result: runtime.Types.Utils.PayloadToResult<Prisma.$PayrollPaymentPayload>;
+                };
+                findFirst: {
+                    args: Prisma.PayrollPaymentFindFirstArgs<ExtArgs>;
+                    result: runtime.Types.Utils.PayloadToResult<Prisma.$PayrollPaymentPayload> | null;
+                };
+                findFirstOrThrow: {
+                    args: Prisma.PayrollPaymentFindFirstOrThrowArgs<ExtArgs>;
+                    result: runtime.Types.Utils.PayloadToResult<Prisma.$PayrollPaymentPayload>;
+                };
+                findMany: {
+                    args: Prisma.PayrollPaymentFindManyArgs<ExtArgs>;
+                    result: runtime.Types.Utils.PayloadToResult<Prisma.$PayrollPaymentPayload>[];
+                };
+                create: {
+                    args: Prisma.PayrollPaymentCreateArgs<ExtArgs>;
+                    result: runtime.Types.Utils.PayloadToResult<Prisma.$PayrollPaymentPayload>;
+                };
+                createMany: {
+                    args: Prisma.PayrollPaymentCreateManyArgs<ExtArgs>;
+                    result: BatchPayload;
+                };
+                createManyAndReturn: {
+                    args: Prisma.PayrollPaymentCreateManyAndReturnArgs<ExtArgs>;
+                    result: runtime.Types.Utils.PayloadToResult<Prisma.$PayrollPaymentPayload>[];
+                };
+                delete: {
+                    args: Prisma.PayrollPaymentDeleteArgs<ExtArgs>;
+                    result: runtime.Types.Utils.PayloadToResult<Prisma.$PayrollPaymentPayload>;
+                };
+                update: {
+                    args: Prisma.PayrollPaymentUpdateArgs<ExtArgs>;
+                    result: runtime.Types.Utils.PayloadToResult<Prisma.$PayrollPaymentPayload>;
+                };
+                deleteMany: {
+                    args: Prisma.PayrollPaymentDeleteManyArgs<ExtArgs>;
+                    result: BatchPayload;
+                };
+                updateMany: {
+                    args: Prisma.PayrollPaymentUpdateManyArgs<ExtArgs>;
+                    result: BatchPayload;
+                };
+                updateManyAndReturn: {
+                    args: Prisma.PayrollPaymentUpdateManyAndReturnArgs<ExtArgs>;
+                    result: runtime.Types.Utils.PayloadToResult<Prisma.$PayrollPaymentPayload>[];
+                };
+                upsert: {
+                    args: Prisma.PayrollPaymentUpsertArgs<ExtArgs>;
+                    result: runtime.Types.Utils.PayloadToResult<Prisma.$PayrollPaymentPayload>;
+                };
+                aggregate: {
+                    args: Prisma.PayrollPaymentAggregateArgs<ExtArgs>;
+                    result: runtime.Types.Utils.Optional<Prisma.AggregatePayrollPayment>;
+                };
+                groupBy: {
+                    args: Prisma.PayrollPaymentGroupByArgs<ExtArgs>;
+                    result: runtime.Types.Utils.Optional<Prisma.PayrollPaymentGroupByOutputType>[];
+                };
+                count: {
+                    args: Prisma.PayrollPaymentCountArgs<ExtArgs>;
+                    result: runtime.Types.Utils.Optional<Prisma.PayrollPaymentCountAggregateOutputType> | number;
+                };
+            };
+        };
+        AssetCategory: {
+            payload: Prisma.$AssetCategoryPayload<ExtArgs>;
+            fields: Prisma.AssetCategoryFieldRefs;
+            operations: {
+                findUnique: {
+                    args: Prisma.AssetCategoryFindUniqueArgs<ExtArgs>;
+                    result: runtime.Types.Utils.PayloadToResult<Prisma.$AssetCategoryPayload> | null;
+                };
+                findUniqueOrThrow: {
+                    args: Prisma.AssetCategoryFindUniqueOrThrowArgs<ExtArgs>;
+                    result: runtime.Types.Utils.PayloadToResult<Prisma.$AssetCategoryPayload>;
+                };
+                findFirst: {
+                    args: Prisma.AssetCategoryFindFirstArgs<ExtArgs>;
+                    result: runtime.Types.Utils.PayloadToResult<Prisma.$AssetCategoryPayload> | null;
+                };
+                findFirstOrThrow: {
+                    args: Prisma.AssetCategoryFindFirstOrThrowArgs<ExtArgs>;
+                    result: runtime.Types.Utils.PayloadToResult<Prisma.$AssetCategoryPayload>;
+                };
+                findMany: {
+                    args: Prisma.AssetCategoryFindManyArgs<ExtArgs>;
+                    result: runtime.Types.Utils.PayloadToResult<Prisma.$AssetCategoryPayload>[];
+                };
+                create: {
+                    args: Prisma.AssetCategoryCreateArgs<ExtArgs>;
+                    result: runtime.Types.Utils.PayloadToResult<Prisma.$AssetCategoryPayload>;
+                };
+                createMany: {
+                    args: Prisma.AssetCategoryCreateManyArgs<ExtArgs>;
+                    result: BatchPayload;
+                };
+                createManyAndReturn: {
+                    args: Prisma.AssetCategoryCreateManyAndReturnArgs<ExtArgs>;
+                    result: runtime.Types.Utils.PayloadToResult<Prisma.$AssetCategoryPayload>[];
+                };
+                delete: {
+                    args: Prisma.AssetCategoryDeleteArgs<ExtArgs>;
+                    result: runtime.Types.Utils.PayloadToResult<Prisma.$AssetCategoryPayload>;
+                };
+                update: {
+                    args: Prisma.AssetCategoryUpdateArgs<ExtArgs>;
+                    result: runtime.Types.Utils.PayloadToResult<Prisma.$AssetCategoryPayload>;
+                };
+                deleteMany: {
+                    args: Prisma.AssetCategoryDeleteManyArgs<ExtArgs>;
+                    result: BatchPayload;
+                };
+                updateMany: {
+                    args: Prisma.AssetCategoryUpdateManyArgs<ExtArgs>;
+                    result: BatchPayload;
+                };
+                updateManyAndReturn: {
+                    args: Prisma.AssetCategoryUpdateManyAndReturnArgs<ExtArgs>;
+                    result: runtime.Types.Utils.PayloadToResult<Prisma.$AssetCategoryPayload>[];
+                };
+                upsert: {
+                    args: Prisma.AssetCategoryUpsertArgs<ExtArgs>;
+                    result: runtime.Types.Utils.PayloadToResult<Prisma.$AssetCategoryPayload>;
+                };
+                aggregate: {
+                    args: Prisma.AssetCategoryAggregateArgs<ExtArgs>;
+                    result: runtime.Types.Utils.Optional<Prisma.AggregateAssetCategory>;
+                };
+                groupBy: {
+                    args: Prisma.AssetCategoryGroupByArgs<ExtArgs>;
+                    result: runtime.Types.Utils.Optional<Prisma.AssetCategoryGroupByOutputType>[];
+                };
+                count: {
+                    args: Prisma.AssetCategoryCountArgs<ExtArgs>;
+                    result: runtime.Types.Utils.Optional<Prisma.AssetCategoryCountAggregateOutputType> | number;
+                };
+            };
+        };
+        AssetLocation: {
+            payload: Prisma.$AssetLocationPayload<ExtArgs>;
+            fields: Prisma.AssetLocationFieldRefs;
+            operations: {
+                findUnique: {
+                    args: Prisma.AssetLocationFindUniqueArgs<ExtArgs>;
+                    result: runtime.Types.Utils.PayloadToResult<Prisma.$AssetLocationPayload> | null;
+                };
+                findUniqueOrThrow: {
+                    args: Prisma.AssetLocationFindUniqueOrThrowArgs<ExtArgs>;
+                    result: runtime.Types.Utils.PayloadToResult<Prisma.$AssetLocationPayload>;
+                };
+                findFirst: {
+                    args: Prisma.AssetLocationFindFirstArgs<ExtArgs>;
+                    result: runtime.Types.Utils.PayloadToResult<Prisma.$AssetLocationPayload> | null;
+                };
+                findFirstOrThrow: {
+                    args: Prisma.AssetLocationFindFirstOrThrowArgs<ExtArgs>;
+                    result: runtime.Types.Utils.PayloadToResult<Prisma.$AssetLocationPayload>;
+                };
+                findMany: {
+                    args: Prisma.AssetLocationFindManyArgs<ExtArgs>;
+                    result: runtime.Types.Utils.PayloadToResult<Prisma.$AssetLocationPayload>[];
+                };
+                create: {
+                    args: Prisma.AssetLocationCreateArgs<ExtArgs>;
+                    result: runtime.Types.Utils.PayloadToResult<Prisma.$AssetLocationPayload>;
+                };
+                createMany: {
+                    args: Prisma.AssetLocationCreateManyArgs<ExtArgs>;
+                    result: BatchPayload;
+                };
+                createManyAndReturn: {
+                    args: Prisma.AssetLocationCreateManyAndReturnArgs<ExtArgs>;
+                    result: runtime.Types.Utils.PayloadToResult<Prisma.$AssetLocationPayload>[];
+                };
+                delete: {
+                    args: Prisma.AssetLocationDeleteArgs<ExtArgs>;
+                    result: runtime.Types.Utils.PayloadToResult<Prisma.$AssetLocationPayload>;
+                };
+                update: {
+                    args: Prisma.AssetLocationUpdateArgs<ExtArgs>;
+                    result: runtime.Types.Utils.PayloadToResult<Prisma.$AssetLocationPayload>;
+                };
+                deleteMany: {
+                    args: Prisma.AssetLocationDeleteManyArgs<ExtArgs>;
+                    result: BatchPayload;
+                };
+                updateMany: {
+                    args: Prisma.AssetLocationUpdateManyArgs<ExtArgs>;
+                    result: BatchPayload;
+                };
+                updateManyAndReturn: {
+                    args: Prisma.AssetLocationUpdateManyAndReturnArgs<ExtArgs>;
+                    result: runtime.Types.Utils.PayloadToResult<Prisma.$AssetLocationPayload>[];
+                };
+                upsert: {
+                    args: Prisma.AssetLocationUpsertArgs<ExtArgs>;
+                    result: runtime.Types.Utils.PayloadToResult<Prisma.$AssetLocationPayload>;
+                };
+                aggregate: {
+                    args: Prisma.AssetLocationAggregateArgs<ExtArgs>;
+                    result: runtime.Types.Utils.Optional<Prisma.AggregateAssetLocation>;
+                };
+                groupBy: {
+                    args: Prisma.AssetLocationGroupByArgs<ExtArgs>;
+                    result: runtime.Types.Utils.Optional<Prisma.AssetLocationGroupByOutputType>[];
+                };
+                count: {
+                    args: Prisma.AssetLocationCountArgs<ExtArgs>;
+                    result: runtime.Types.Utils.Optional<Prisma.AssetLocationCountAggregateOutputType> | number;
+                };
+            };
+        };
+        AssetVendor: {
+            payload: Prisma.$AssetVendorPayload<ExtArgs>;
+            fields: Prisma.AssetVendorFieldRefs;
+            operations: {
+                findUnique: {
+                    args: Prisma.AssetVendorFindUniqueArgs<ExtArgs>;
+                    result: runtime.Types.Utils.PayloadToResult<Prisma.$AssetVendorPayload> | null;
+                };
+                findUniqueOrThrow: {
+                    args: Prisma.AssetVendorFindUniqueOrThrowArgs<ExtArgs>;
+                    result: runtime.Types.Utils.PayloadToResult<Prisma.$AssetVendorPayload>;
+                };
+                findFirst: {
+                    args: Prisma.AssetVendorFindFirstArgs<ExtArgs>;
+                    result: runtime.Types.Utils.PayloadToResult<Prisma.$AssetVendorPayload> | null;
+                };
+                findFirstOrThrow: {
+                    args: Prisma.AssetVendorFindFirstOrThrowArgs<ExtArgs>;
+                    result: runtime.Types.Utils.PayloadToResult<Prisma.$AssetVendorPayload>;
+                };
+                findMany: {
+                    args: Prisma.AssetVendorFindManyArgs<ExtArgs>;
+                    result: runtime.Types.Utils.PayloadToResult<Prisma.$AssetVendorPayload>[];
+                };
+                create: {
+                    args: Prisma.AssetVendorCreateArgs<ExtArgs>;
+                    result: runtime.Types.Utils.PayloadToResult<Prisma.$AssetVendorPayload>;
+                };
+                createMany: {
+                    args: Prisma.AssetVendorCreateManyArgs<ExtArgs>;
+                    result: BatchPayload;
+                };
+                createManyAndReturn: {
+                    args: Prisma.AssetVendorCreateManyAndReturnArgs<ExtArgs>;
+                    result: runtime.Types.Utils.PayloadToResult<Prisma.$AssetVendorPayload>[];
+                };
+                delete: {
+                    args: Prisma.AssetVendorDeleteArgs<ExtArgs>;
+                    result: runtime.Types.Utils.PayloadToResult<Prisma.$AssetVendorPayload>;
+                };
+                update: {
+                    args: Prisma.AssetVendorUpdateArgs<ExtArgs>;
+                    result: runtime.Types.Utils.PayloadToResult<Prisma.$AssetVendorPayload>;
+                };
+                deleteMany: {
+                    args: Prisma.AssetVendorDeleteManyArgs<ExtArgs>;
+                    result: BatchPayload;
+                };
+                updateMany: {
+                    args: Prisma.AssetVendorUpdateManyArgs<ExtArgs>;
+                    result: BatchPayload;
+                };
+                updateManyAndReturn: {
+                    args: Prisma.AssetVendorUpdateManyAndReturnArgs<ExtArgs>;
+                    result: runtime.Types.Utils.PayloadToResult<Prisma.$AssetVendorPayload>[];
+                };
+                upsert: {
+                    args: Prisma.AssetVendorUpsertArgs<ExtArgs>;
+                    result: runtime.Types.Utils.PayloadToResult<Prisma.$AssetVendorPayload>;
+                };
+                aggregate: {
+                    args: Prisma.AssetVendorAggregateArgs<ExtArgs>;
+                    result: runtime.Types.Utils.Optional<Prisma.AggregateAssetVendor>;
+                };
+                groupBy: {
+                    args: Prisma.AssetVendorGroupByArgs<ExtArgs>;
+                    result: runtime.Types.Utils.Optional<Prisma.AssetVendorGroupByOutputType>[];
+                };
+                count: {
+                    args: Prisma.AssetVendorCountArgs<ExtArgs>;
+                    result: runtime.Types.Utils.Optional<Prisma.AssetVendorCountAggregateOutputType> | number;
+                };
+            };
+        };
+        Asset: {
+            payload: Prisma.$AssetPayload<ExtArgs>;
+            fields: Prisma.AssetFieldRefs;
+            operations: {
+                findUnique: {
+                    args: Prisma.AssetFindUniqueArgs<ExtArgs>;
+                    result: runtime.Types.Utils.PayloadToResult<Prisma.$AssetPayload> | null;
+                };
+                findUniqueOrThrow: {
+                    args: Prisma.AssetFindUniqueOrThrowArgs<ExtArgs>;
+                    result: runtime.Types.Utils.PayloadToResult<Prisma.$AssetPayload>;
+                };
+                findFirst: {
+                    args: Prisma.AssetFindFirstArgs<ExtArgs>;
+                    result: runtime.Types.Utils.PayloadToResult<Prisma.$AssetPayload> | null;
+                };
+                findFirstOrThrow: {
+                    args: Prisma.AssetFindFirstOrThrowArgs<ExtArgs>;
+                    result: runtime.Types.Utils.PayloadToResult<Prisma.$AssetPayload>;
+                };
+                findMany: {
+                    args: Prisma.AssetFindManyArgs<ExtArgs>;
+                    result: runtime.Types.Utils.PayloadToResult<Prisma.$AssetPayload>[];
+                };
+                create: {
+                    args: Prisma.AssetCreateArgs<ExtArgs>;
+                    result: runtime.Types.Utils.PayloadToResult<Prisma.$AssetPayload>;
+                };
+                createMany: {
+                    args: Prisma.AssetCreateManyArgs<ExtArgs>;
+                    result: BatchPayload;
+                };
+                createManyAndReturn: {
+                    args: Prisma.AssetCreateManyAndReturnArgs<ExtArgs>;
+                    result: runtime.Types.Utils.PayloadToResult<Prisma.$AssetPayload>[];
+                };
+                delete: {
+                    args: Prisma.AssetDeleteArgs<ExtArgs>;
+                    result: runtime.Types.Utils.PayloadToResult<Prisma.$AssetPayload>;
+                };
+                update: {
+                    args: Prisma.AssetUpdateArgs<ExtArgs>;
+                    result: runtime.Types.Utils.PayloadToResult<Prisma.$AssetPayload>;
+                };
+                deleteMany: {
+                    args: Prisma.AssetDeleteManyArgs<ExtArgs>;
+                    result: BatchPayload;
+                };
+                updateMany: {
+                    args: Prisma.AssetUpdateManyArgs<ExtArgs>;
+                    result: BatchPayload;
+                };
+                updateManyAndReturn: {
+                    args: Prisma.AssetUpdateManyAndReturnArgs<ExtArgs>;
+                    result: runtime.Types.Utils.PayloadToResult<Prisma.$AssetPayload>[];
+                };
+                upsert: {
+                    args: Prisma.AssetUpsertArgs<ExtArgs>;
+                    result: runtime.Types.Utils.PayloadToResult<Prisma.$AssetPayload>;
+                };
+                aggregate: {
+                    args: Prisma.AssetAggregateArgs<ExtArgs>;
+                    result: runtime.Types.Utils.Optional<Prisma.AggregateAsset>;
+                };
+                groupBy: {
+                    args: Prisma.AssetGroupByArgs<ExtArgs>;
+                    result: runtime.Types.Utils.Optional<Prisma.AssetGroupByOutputType>[];
+                };
+                count: {
+                    args: Prisma.AssetCountArgs<ExtArgs>;
+                    result: runtime.Types.Utils.Optional<Prisma.AssetCountAggregateOutputType> | number;
+                };
+            };
+        };
+        AssetAssignment: {
+            payload: Prisma.$AssetAssignmentPayload<ExtArgs>;
+            fields: Prisma.AssetAssignmentFieldRefs;
+            operations: {
+                findUnique: {
+                    args: Prisma.AssetAssignmentFindUniqueArgs<ExtArgs>;
+                    result: runtime.Types.Utils.PayloadToResult<Prisma.$AssetAssignmentPayload> | null;
+                };
+                findUniqueOrThrow: {
+                    args: Prisma.AssetAssignmentFindUniqueOrThrowArgs<ExtArgs>;
+                    result: runtime.Types.Utils.PayloadToResult<Prisma.$AssetAssignmentPayload>;
+                };
+                findFirst: {
+                    args: Prisma.AssetAssignmentFindFirstArgs<ExtArgs>;
+                    result: runtime.Types.Utils.PayloadToResult<Prisma.$AssetAssignmentPayload> | null;
+                };
+                findFirstOrThrow: {
+                    args: Prisma.AssetAssignmentFindFirstOrThrowArgs<ExtArgs>;
+                    result: runtime.Types.Utils.PayloadToResult<Prisma.$AssetAssignmentPayload>;
+                };
+                findMany: {
+                    args: Prisma.AssetAssignmentFindManyArgs<ExtArgs>;
+                    result: runtime.Types.Utils.PayloadToResult<Prisma.$AssetAssignmentPayload>[];
+                };
+                create: {
+                    args: Prisma.AssetAssignmentCreateArgs<ExtArgs>;
+                    result: runtime.Types.Utils.PayloadToResult<Prisma.$AssetAssignmentPayload>;
+                };
+                createMany: {
+                    args: Prisma.AssetAssignmentCreateManyArgs<ExtArgs>;
+                    result: BatchPayload;
+                };
+                createManyAndReturn: {
+                    args: Prisma.AssetAssignmentCreateManyAndReturnArgs<ExtArgs>;
+                    result: runtime.Types.Utils.PayloadToResult<Prisma.$AssetAssignmentPayload>[];
+                };
+                delete: {
+                    args: Prisma.AssetAssignmentDeleteArgs<ExtArgs>;
+                    result: runtime.Types.Utils.PayloadToResult<Prisma.$AssetAssignmentPayload>;
+                };
+                update: {
+                    args: Prisma.AssetAssignmentUpdateArgs<ExtArgs>;
+                    result: runtime.Types.Utils.PayloadToResult<Prisma.$AssetAssignmentPayload>;
+                };
+                deleteMany: {
+                    args: Prisma.AssetAssignmentDeleteManyArgs<ExtArgs>;
+                    result: BatchPayload;
+                };
+                updateMany: {
+                    args: Prisma.AssetAssignmentUpdateManyArgs<ExtArgs>;
+                    result: BatchPayload;
+                };
+                updateManyAndReturn: {
+                    args: Prisma.AssetAssignmentUpdateManyAndReturnArgs<ExtArgs>;
+                    result: runtime.Types.Utils.PayloadToResult<Prisma.$AssetAssignmentPayload>[];
+                };
+                upsert: {
+                    args: Prisma.AssetAssignmentUpsertArgs<ExtArgs>;
+                    result: runtime.Types.Utils.PayloadToResult<Prisma.$AssetAssignmentPayload>;
+                };
+                aggregate: {
+                    args: Prisma.AssetAssignmentAggregateArgs<ExtArgs>;
+                    result: runtime.Types.Utils.Optional<Prisma.AggregateAssetAssignment>;
+                };
+                groupBy: {
+                    args: Prisma.AssetAssignmentGroupByArgs<ExtArgs>;
+                    result: runtime.Types.Utils.Optional<Prisma.AssetAssignmentGroupByOutputType>[];
+                };
+                count: {
+                    args: Prisma.AssetAssignmentCountArgs<ExtArgs>;
+                    result: runtime.Types.Utils.Optional<Prisma.AssetAssignmentCountAggregateOutputType> | number;
+                };
+            };
+        };
+        AssetMaintenance: {
+            payload: Prisma.$AssetMaintenancePayload<ExtArgs>;
+            fields: Prisma.AssetMaintenanceFieldRefs;
+            operations: {
+                findUnique: {
+                    args: Prisma.AssetMaintenanceFindUniqueArgs<ExtArgs>;
+                    result: runtime.Types.Utils.PayloadToResult<Prisma.$AssetMaintenancePayload> | null;
+                };
+                findUniqueOrThrow: {
+                    args: Prisma.AssetMaintenanceFindUniqueOrThrowArgs<ExtArgs>;
+                    result: runtime.Types.Utils.PayloadToResult<Prisma.$AssetMaintenancePayload>;
+                };
+                findFirst: {
+                    args: Prisma.AssetMaintenanceFindFirstArgs<ExtArgs>;
+                    result: runtime.Types.Utils.PayloadToResult<Prisma.$AssetMaintenancePayload> | null;
+                };
+                findFirstOrThrow: {
+                    args: Prisma.AssetMaintenanceFindFirstOrThrowArgs<ExtArgs>;
+                    result: runtime.Types.Utils.PayloadToResult<Prisma.$AssetMaintenancePayload>;
+                };
+                findMany: {
+                    args: Prisma.AssetMaintenanceFindManyArgs<ExtArgs>;
+                    result: runtime.Types.Utils.PayloadToResult<Prisma.$AssetMaintenancePayload>[];
+                };
+                create: {
+                    args: Prisma.AssetMaintenanceCreateArgs<ExtArgs>;
+                    result: runtime.Types.Utils.PayloadToResult<Prisma.$AssetMaintenancePayload>;
+                };
+                createMany: {
+                    args: Prisma.AssetMaintenanceCreateManyArgs<ExtArgs>;
+                    result: BatchPayload;
+                };
+                createManyAndReturn: {
+                    args: Prisma.AssetMaintenanceCreateManyAndReturnArgs<ExtArgs>;
+                    result: runtime.Types.Utils.PayloadToResult<Prisma.$AssetMaintenancePayload>[];
+                };
+                delete: {
+                    args: Prisma.AssetMaintenanceDeleteArgs<ExtArgs>;
+                    result: runtime.Types.Utils.PayloadToResult<Prisma.$AssetMaintenancePayload>;
+                };
+                update: {
+                    args: Prisma.AssetMaintenanceUpdateArgs<ExtArgs>;
+                    result: runtime.Types.Utils.PayloadToResult<Prisma.$AssetMaintenancePayload>;
+                };
+                deleteMany: {
+                    args: Prisma.AssetMaintenanceDeleteManyArgs<ExtArgs>;
+                    result: BatchPayload;
+                };
+                updateMany: {
+                    args: Prisma.AssetMaintenanceUpdateManyArgs<ExtArgs>;
+                    result: BatchPayload;
+                };
+                updateManyAndReturn: {
+                    args: Prisma.AssetMaintenanceUpdateManyAndReturnArgs<ExtArgs>;
+                    result: runtime.Types.Utils.PayloadToResult<Prisma.$AssetMaintenancePayload>[];
+                };
+                upsert: {
+                    args: Prisma.AssetMaintenanceUpsertArgs<ExtArgs>;
+                    result: runtime.Types.Utils.PayloadToResult<Prisma.$AssetMaintenancePayload>;
+                };
+                aggregate: {
+                    args: Prisma.AssetMaintenanceAggregateArgs<ExtArgs>;
+                    result: runtime.Types.Utils.Optional<Prisma.AggregateAssetMaintenance>;
+                };
+                groupBy: {
+                    args: Prisma.AssetMaintenanceGroupByArgs<ExtArgs>;
+                    result: runtime.Types.Utils.Optional<Prisma.AssetMaintenanceGroupByOutputType>[];
+                };
+                count: {
+                    args: Prisma.AssetMaintenanceCountArgs<ExtArgs>;
+                    result: runtime.Types.Utils.Optional<Prisma.AssetMaintenanceCountAggregateOutputType> | number;
+                };
+            };
+        };
+        AssetRequest: {
+            payload: Prisma.$AssetRequestPayload<ExtArgs>;
+            fields: Prisma.AssetRequestFieldRefs;
+            operations: {
+                findUnique: {
+                    args: Prisma.AssetRequestFindUniqueArgs<ExtArgs>;
+                    result: runtime.Types.Utils.PayloadToResult<Prisma.$AssetRequestPayload> | null;
+                };
+                findUniqueOrThrow: {
+                    args: Prisma.AssetRequestFindUniqueOrThrowArgs<ExtArgs>;
+                    result: runtime.Types.Utils.PayloadToResult<Prisma.$AssetRequestPayload>;
+                };
+                findFirst: {
+                    args: Prisma.AssetRequestFindFirstArgs<ExtArgs>;
+                    result: runtime.Types.Utils.PayloadToResult<Prisma.$AssetRequestPayload> | null;
+                };
+                findFirstOrThrow: {
+                    args: Prisma.AssetRequestFindFirstOrThrowArgs<ExtArgs>;
+                    result: runtime.Types.Utils.PayloadToResult<Prisma.$AssetRequestPayload>;
+                };
+                findMany: {
+                    args: Prisma.AssetRequestFindManyArgs<ExtArgs>;
+                    result: runtime.Types.Utils.PayloadToResult<Prisma.$AssetRequestPayload>[];
+                };
+                create: {
+                    args: Prisma.AssetRequestCreateArgs<ExtArgs>;
+                    result: runtime.Types.Utils.PayloadToResult<Prisma.$AssetRequestPayload>;
+                };
+                createMany: {
+                    args: Prisma.AssetRequestCreateManyArgs<ExtArgs>;
+                    result: BatchPayload;
+                };
+                createManyAndReturn: {
+                    args: Prisma.AssetRequestCreateManyAndReturnArgs<ExtArgs>;
+                    result: runtime.Types.Utils.PayloadToResult<Prisma.$AssetRequestPayload>[];
+                };
+                delete: {
+                    args: Prisma.AssetRequestDeleteArgs<ExtArgs>;
+                    result: runtime.Types.Utils.PayloadToResult<Prisma.$AssetRequestPayload>;
+                };
+                update: {
+                    args: Prisma.AssetRequestUpdateArgs<ExtArgs>;
+                    result: runtime.Types.Utils.PayloadToResult<Prisma.$AssetRequestPayload>;
+                };
+                deleteMany: {
+                    args: Prisma.AssetRequestDeleteManyArgs<ExtArgs>;
+                    result: BatchPayload;
+                };
+                updateMany: {
+                    args: Prisma.AssetRequestUpdateManyArgs<ExtArgs>;
+                    result: BatchPayload;
+                };
+                updateManyAndReturn: {
+                    args: Prisma.AssetRequestUpdateManyAndReturnArgs<ExtArgs>;
+                    result: runtime.Types.Utils.PayloadToResult<Prisma.$AssetRequestPayload>[];
+                };
+                upsert: {
+                    args: Prisma.AssetRequestUpsertArgs<ExtArgs>;
+                    result: runtime.Types.Utils.PayloadToResult<Prisma.$AssetRequestPayload>;
+                };
+                aggregate: {
+                    args: Prisma.AssetRequestAggregateArgs<ExtArgs>;
+                    result: runtime.Types.Utils.Optional<Prisma.AggregateAssetRequest>;
+                };
+                groupBy: {
+                    args: Prisma.AssetRequestGroupByArgs<ExtArgs>;
+                    result: runtime.Types.Utils.Optional<Prisma.AssetRequestGroupByOutputType>[];
+                };
+                count: {
+                    args: Prisma.AssetRequestCountArgs<ExtArgs>;
+                    result: runtime.Types.Utils.Optional<Prisma.AssetRequestCountAggregateOutputType> | number;
+                };
+            };
+        };
+        AssetDocument: {
+            payload: Prisma.$AssetDocumentPayload<ExtArgs>;
+            fields: Prisma.AssetDocumentFieldRefs;
+            operations: {
+                findUnique: {
+                    args: Prisma.AssetDocumentFindUniqueArgs<ExtArgs>;
+                    result: runtime.Types.Utils.PayloadToResult<Prisma.$AssetDocumentPayload> | null;
+                };
+                findUniqueOrThrow: {
+                    args: Prisma.AssetDocumentFindUniqueOrThrowArgs<ExtArgs>;
+                    result: runtime.Types.Utils.PayloadToResult<Prisma.$AssetDocumentPayload>;
+                };
+                findFirst: {
+                    args: Prisma.AssetDocumentFindFirstArgs<ExtArgs>;
+                    result: runtime.Types.Utils.PayloadToResult<Prisma.$AssetDocumentPayload> | null;
+                };
+                findFirstOrThrow: {
+                    args: Prisma.AssetDocumentFindFirstOrThrowArgs<ExtArgs>;
+                    result: runtime.Types.Utils.PayloadToResult<Prisma.$AssetDocumentPayload>;
+                };
+                findMany: {
+                    args: Prisma.AssetDocumentFindManyArgs<ExtArgs>;
+                    result: runtime.Types.Utils.PayloadToResult<Prisma.$AssetDocumentPayload>[];
+                };
+                create: {
+                    args: Prisma.AssetDocumentCreateArgs<ExtArgs>;
+                    result: runtime.Types.Utils.PayloadToResult<Prisma.$AssetDocumentPayload>;
+                };
+                createMany: {
+                    args: Prisma.AssetDocumentCreateManyArgs<ExtArgs>;
+                    result: BatchPayload;
+                };
+                createManyAndReturn: {
+                    args: Prisma.AssetDocumentCreateManyAndReturnArgs<ExtArgs>;
+                    result: runtime.Types.Utils.PayloadToResult<Prisma.$AssetDocumentPayload>[];
+                };
+                delete: {
+                    args: Prisma.AssetDocumentDeleteArgs<ExtArgs>;
+                    result: runtime.Types.Utils.PayloadToResult<Prisma.$AssetDocumentPayload>;
+                };
+                update: {
+                    args: Prisma.AssetDocumentUpdateArgs<ExtArgs>;
+                    result: runtime.Types.Utils.PayloadToResult<Prisma.$AssetDocumentPayload>;
+                };
+                deleteMany: {
+                    args: Prisma.AssetDocumentDeleteManyArgs<ExtArgs>;
+                    result: BatchPayload;
+                };
+                updateMany: {
+                    args: Prisma.AssetDocumentUpdateManyArgs<ExtArgs>;
+                    result: BatchPayload;
+                };
+                updateManyAndReturn: {
+                    args: Prisma.AssetDocumentUpdateManyAndReturnArgs<ExtArgs>;
+                    result: runtime.Types.Utils.PayloadToResult<Prisma.$AssetDocumentPayload>[];
+                };
+                upsert: {
+                    args: Prisma.AssetDocumentUpsertArgs<ExtArgs>;
+                    result: runtime.Types.Utils.PayloadToResult<Prisma.$AssetDocumentPayload>;
+                };
+                aggregate: {
+                    args: Prisma.AssetDocumentAggregateArgs<ExtArgs>;
+                    result: runtime.Types.Utils.Optional<Prisma.AggregateAssetDocument>;
+                };
+                groupBy: {
+                    args: Prisma.AssetDocumentGroupByArgs<ExtArgs>;
+                    result: runtime.Types.Utils.Optional<Prisma.AssetDocumentGroupByOutputType>[];
+                };
+                count: {
+                    args: Prisma.AssetDocumentCountArgs<ExtArgs>;
+                    result: runtime.Types.Utils.Optional<Prisma.AssetDocumentCountAggregateOutputType> | number;
+                };
+            };
+        };
+        ClientIndustry: {
+            payload: Prisma.$ClientIndustryPayload<ExtArgs>;
+            fields: Prisma.ClientIndustryFieldRefs;
+            operations: {
+                findUnique: {
+                    args: Prisma.ClientIndustryFindUniqueArgs<ExtArgs>;
+                    result: runtime.Types.Utils.PayloadToResult<Prisma.$ClientIndustryPayload> | null;
+                };
+                findUniqueOrThrow: {
+                    args: Prisma.ClientIndustryFindUniqueOrThrowArgs<ExtArgs>;
+                    result: runtime.Types.Utils.PayloadToResult<Prisma.$ClientIndustryPayload>;
+                };
+                findFirst: {
+                    args: Prisma.ClientIndustryFindFirstArgs<ExtArgs>;
+                    result: runtime.Types.Utils.PayloadToResult<Prisma.$ClientIndustryPayload> | null;
+                };
+                findFirstOrThrow: {
+                    args: Prisma.ClientIndustryFindFirstOrThrowArgs<ExtArgs>;
+                    result: runtime.Types.Utils.PayloadToResult<Prisma.$ClientIndustryPayload>;
+                };
+                findMany: {
+                    args: Prisma.ClientIndustryFindManyArgs<ExtArgs>;
+                    result: runtime.Types.Utils.PayloadToResult<Prisma.$ClientIndustryPayload>[];
+                };
+                create: {
+                    args: Prisma.ClientIndustryCreateArgs<ExtArgs>;
+                    result: runtime.Types.Utils.PayloadToResult<Prisma.$ClientIndustryPayload>;
+                };
+                createMany: {
+                    args: Prisma.ClientIndustryCreateManyArgs<ExtArgs>;
+                    result: BatchPayload;
+                };
+                createManyAndReturn: {
+                    args: Prisma.ClientIndustryCreateManyAndReturnArgs<ExtArgs>;
+                    result: runtime.Types.Utils.PayloadToResult<Prisma.$ClientIndustryPayload>[];
+                };
+                delete: {
+                    args: Prisma.ClientIndustryDeleteArgs<ExtArgs>;
+                    result: runtime.Types.Utils.PayloadToResult<Prisma.$ClientIndustryPayload>;
+                };
+                update: {
+                    args: Prisma.ClientIndustryUpdateArgs<ExtArgs>;
+                    result: runtime.Types.Utils.PayloadToResult<Prisma.$ClientIndustryPayload>;
+                };
+                deleteMany: {
+                    args: Prisma.ClientIndustryDeleteManyArgs<ExtArgs>;
+                    result: BatchPayload;
+                };
+                updateMany: {
+                    args: Prisma.ClientIndustryUpdateManyArgs<ExtArgs>;
+                    result: BatchPayload;
+                };
+                updateManyAndReturn: {
+                    args: Prisma.ClientIndustryUpdateManyAndReturnArgs<ExtArgs>;
+                    result: runtime.Types.Utils.PayloadToResult<Prisma.$ClientIndustryPayload>[];
+                };
+                upsert: {
+                    args: Prisma.ClientIndustryUpsertArgs<ExtArgs>;
+                    result: runtime.Types.Utils.PayloadToResult<Prisma.$ClientIndustryPayload>;
+                };
+                aggregate: {
+                    args: Prisma.ClientIndustryAggregateArgs<ExtArgs>;
+                    result: runtime.Types.Utils.Optional<Prisma.AggregateClientIndustry>;
+                };
+                groupBy: {
+                    args: Prisma.ClientIndustryGroupByArgs<ExtArgs>;
+                    result: runtime.Types.Utils.Optional<Prisma.ClientIndustryGroupByOutputType>[];
+                };
+                count: {
+                    args: Prisma.ClientIndustryCountArgs<ExtArgs>;
+                    result: runtime.Types.Utils.Optional<Prisma.ClientIndustryCountAggregateOutputType> | number;
+                };
+            };
+        };
+        Client: {
+            payload: Prisma.$ClientPayload<ExtArgs>;
+            fields: Prisma.ClientFieldRefs;
+            operations: {
+                findUnique: {
+                    args: Prisma.ClientFindUniqueArgs<ExtArgs>;
+                    result: runtime.Types.Utils.PayloadToResult<Prisma.$ClientPayload> | null;
+                };
+                findUniqueOrThrow: {
+                    args: Prisma.ClientFindUniqueOrThrowArgs<ExtArgs>;
+                    result: runtime.Types.Utils.PayloadToResult<Prisma.$ClientPayload>;
+                };
+                findFirst: {
+                    args: Prisma.ClientFindFirstArgs<ExtArgs>;
+                    result: runtime.Types.Utils.PayloadToResult<Prisma.$ClientPayload> | null;
+                };
+                findFirstOrThrow: {
+                    args: Prisma.ClientFindFirstOrThrowArgs<ExtArgs>;
+                    result: runtime.Types.Utils.PayloadToResult<Prisma.$ClientPayload>;
+                };
+                findMany: {
+                    args: Prisma.ClientFindManyArgs<ExtArgs>;
+                    result: runtime.Types.Utils.PayloadToResult<Prisma.$ClientPayload>[];
+                };
+                create: {
+                    args: Prisma.ClientCreateArgs<ExtArgs>;
+                    result: runtime.Types.Utils.PayloadToResult<Prisma.$ClientPayload>;
+                };
+                createMany: {
+                    args: Prisma.ClientCreateManyArgs<ExtArgs>;
+                    result: BatchPayload;
+                };
+                createManyAndReturn: {
+                    args: Prisma.ClientCreateManyAndReturnArgs<ExtArgs>;
+                    result: runtime.Types.Utils.PayloadToResult<Prisma.$ClientPayload>[];
+                };
+                delete: {
+                    args: Prisma.ClientDeleteArgs<ExtArgs>;
+                    result: runtime.Types.Utils.PayloadToResult<Prisma.$ClientPayload>;
+                };
+                update: {
+                    args: Prisma.ClientUpdateArgs<ExtArgs>;
+                    result: runtime.Types.Utils.PayloadToResult<Prisma.$ClientPayload>;
+                };
+                deleteMany: {
+                    args: Prisma.ClientDeleteManyArgs<ExtArgs>;
+                    result: BatchPayload;
+                };
+                updateMany: {
+                    args: Prisma.ClientUpdateManyArgs<ExtArgs>;
+                    result: BatchPayload;
+                };
+                updateManyAndReturn: {
+                    args: Prisma.ClientUpdateManyAndReturnArgs<ExtArgs>;
+                    result: runtime.Types.Utils.PayloadToResult<Prisma.$ClientPayload>[];
+                };
+                upsert: {
+                    args: Prisma.ClientUpsertArgs<ExtArgs>;
+                    result: runtime.Types.Utils.PayloadToResult<Prisma.$ClientPayload>;
+                };
+                aggregate: {
+                    args: Prisma.ClientAggregateArgs<ExtArgs>;
+                    result: runtime.Types.Utils.Optional<Prisma.AggregateClient>;
+                };
+                groupBy: {
+                    args: Prisma.ClientGroupByArgs<ExtArgs>;
+                    result: runtime.Types.Utils.Optional<Prisma.ClientGroupByOutputType>[];
+                };
+                count: {
+                    args: Prisma.ClientCountArgs<ExtArgs>;
+                    result: runtime.Types.Utils.Optional<Prisma.ClientCountAggregateOutputType> | number;
+                };
+            };
+        };
+        Invoice: {
+            payload: Prisma.$InvoicePayload<ExtArgs>;
+            fields: Prisma.InvoiceFieldRefs;
+            operations: {
+                findUnique: {
+                    args: Prisma.InvoiceFindUniqueArgs<ExtArgs>;
+                    result: runtime.Types.Utils.PayloadToResult<Prisma.$InvoicePayload> | null;
+                };
+                findUniqueOrThrow: {
+                    args: Prisma.InvoiceFindUniqueOrThrowArgs<ExtArgs>;
+                    result: runtime.Types.Utils.PayloadToResult<Prisma.$InvoicePayload>;
+                };
+                findFirst: {
+                    args: Prisma.InvoiceFindFirstArgs<ExtArgs>;
+                    result: runtime.Types.Utils.PayloadToResult<Prisma.$InvoicePayload> | null;
+                };
+                findFirstOrThrow: {
+                    args: Prisma.InvoiceFindFirstOrThrowArgs<ExtArgs>;
+                    result: runtime.Types.Utils.PayloadToResult<Prisma.$InvoicePayload>;
+                };
+                findMany: {
+                    args: Prisma.InvoiceFindManyArgs<ExtArgs>;
+                    result: runtime.Types.Utils.PayloadToResult<Prisma.$InvoicePayload>[];
+                };
+                create: {
+                    args: Prisma.InvoiceCreateArgs<ExtArgs>;
+                    result: runtime.Types.Utils.PayloadToResult<Prisma.$InvoicePayload>;
+                };
+                createMany: {
+                    args: Prisma.InvoiceCreateManyArgs<ExtArgs>;
+                    result: BatchPayload;
+                };
+                createManyAndReturn: {
+                    args: Prisma.InvoiceCreateManyAndReturnArgs<ExtArgs>;
+                    result: runtime.Types.Utils.PayloadToResult<Prisma.$InvoicePayload>[];
+                };
+                delete: {
+                    args: Prisma.InvoiceDeleteArgs<ExtArgs>;
+                    result: runtime.Types.Utils.PayloadToResult<Prisma.$InvoicePayload>;
+                };
+                update: {
+                    args: Prisma.InvoiceUpdateArgs<ExtArgs>;
+                    result: runtime.Types.Utils.PayloadToResult<Prisma.$InvoicePayload>;
+                };
+                deleteMany: {
+                    args: Prisma.InvoiceDeleteManyArgs<ExtArgs>;
+                    result: BatchPayload;
+                };
+                updateMany: {
+                    args: Prisma.InvoiceUpdateManyArgs<ExtArgs>;
+                    result: BatchPayload;
+                };
+                updateManyAndReturn: {
+                    args: Prisma.InvoiceUpdateManyAndReturnArgs<ExtArgs>;
+                    result: runtime.Types.Utils.PayloadToResult<Prisma.$InvoicePayload>[];
+                };
+                upsert: {
+                    args: Prisma.InvoiceUpsertArgs<ExtArgs>;
+                    result: runtime.Types.Utils.PayloadToResult<Prisma.$InvoicePayload>;
+                };
+                aggregate: {
+                    args: Prisma.InvoiceAggregateArgs<ExtArgs>;
+                    result: runtime.Types.Utils.Optional<Prisma.AggregateInvoice>;
+                };
+                groupBy: {
+                    args: Prisma.InvoiceGroupByArgs<ExtArgs>;
+                    result: runtime.Types.Utils.Optional<Prisma.InvoiceGroupByOutputType>[];
+                };
+                count: {
+                    args: Prisma.InvoiceCountArgs<ExtArgs>;
+                    result: runtime.Types.Utils.Optional<Prisma.InvoiceCountAggregateOutputType> | number;
+                };
+            };
+        };
+        InvoiceItem: {
+            payload: Prisma.$InvoiceItemPayload<ExtArgs>;
+            fields: Prisma.InvoiceItemFieldRefs;
+            operations: {
+                findUnique: {
+                    args: Prisma.InvoiceItemFindUniqueArgs<ExtArgs>;
+                    result: runtime.Types.Utils.PayloadToResult<Prisma.$InvoiceItemPayload> | null;
+                };
+                findUniqueOrThrow: {
+                    args: Prisma.InvoiceItemFindUniqueOrThrowArgs<ExtArgs>;
+                    result: runtime.Types.Utils.PayloadToResult<Prisma.$InvoiceItemPayload>;
+                };
+                findFirst: {
+                    args: Prisma.InvoiceItemFindFirstArgs<ExtArgs>;
+                    result: runtime.Types.Utils.PayloadToResult<Prisma.$InvoiceItemPayload> | null;
+                };
+                findFirstOrThrow: {
+                    args: Prisma.InvoiceItemFindFirstOrThrowArgs<ExtArgs>;
+                    result: runtime.Types.Utils.PayloadToResult<Prisma.$InvoiceItemPayload>;
+                };
+                findMany: {
+                    args: Prisma.InvoiceItemFindManyArgs<ExtArgs>;
+                    result: runtime.Types.Utils.PayloadToResult<Prisma.$InvoiceItemPayload>[];
+                };
+                create: {
+                    args: Prisma.InvoiceItemCreateArgs<ExtArgs>;
+                    result: runtime.Types.Utils.PayloadToResult<Prisma.$InvoiceItemPayload>;
+                };
+                createMany: {
+                    args: Prisma.InvoiceItemCreateManyArgs<ExtArgs>;
+                    result: BatchPayload;
+                };
+                createManyAndReturn: {
+                    args: Prisma.InvoiceItemCreateManyAndReturnArgs<ExtArgs>;
+                    result: runtime.Types.Utils.PayloadToResult<Prisma.$InvoiceItemPayload>[];
+                };
+                delete: {
+                    args: Prisma.InvoiceItemDeleteArgs<ExtArgs>;
+                    result: runtime.Types.Utils.PayloadToResult<Prisma.$InvoiceItemPayload>;
+                };
+                update: {
+                    args: Prisma.InvoiceItemUpdateArgs<ExtArgs>;
+                    result: runtime.Types.Utils.PayloadToResult<Prisma.$InvoiceItemPayload>;
+                };
+                deleteMany: {
+                    args: Prisma.InvoiceItemDeleteManyArgs<ExtArgs>;
+                    result: BatchPayload;
+                };
+                updateMany: {
+                    args: Prisma.InvoiceItemUpdateManyArgs<ExtArgs>;
+                    result: BatchPayload;
+                };
+                updateManyAndReturn: {
+                    args: Prisma.InvoiceItemUpdateManyAndReturnArgs<ExtArgs>;
+                    result: runtime.Types.Utils.PayloadToResult<Prisma.$InvoiceItemPayload>[];
+                };
+                upsert: {
+                    args: Prisma.InvoiceItemUpsertArgs<ExtArgs>;
+                    result: runtime.Types.Utils.PayloadToResult<Prisma.$InvoiceItemPayload>;
+                };
+                aggregate: {
+                    args: Prisma.InvoiceItemAggregateArgs<ExtArgs>;
+                    result: runtime.Types.Utils.Optional<Prisma.AggregateInvoiceItem>;
+                };
+                groupBy: {
+                    args: Prisma.InvoiceItemGroupByArgs<ExtArgs>;
+                    result: runtime.Types.Utils.Optional<Prisma.InvoiceItemGroupByOutputType>[];
+                };
+                count: {
+                    args: Prisma.InvoiceItemCountArgs<ExtArgs>;
+                    result: runtime.Types.Utils.Optional<Prisma.InvoiceItemCountAggregateOutputType> | number;
+                };
+            };
+        };
+        Payment: {
+            payload: Prisma.$PaymentPayload<ExtArgs>;
+            fields: Prisma.PaymentFieldRefs;
+            operations: {
+                findUnique: {
+                    args: Prisma.PaymentFindUniqueArgs<ExtArgs>;
+                    result: runtime.Types.Utils.PayloadToResult<Prisma.$PaymentPayload> | null;
+                };
+                findUniqueOrThrow: {
+                    args: Prisma.PaymentFindUniqueOrThrowArgs<ExtArgs>;
+                    result: runtime.Types.Utils.PayloadToResult<Prisma.$PaymentPayload>;
+                };
+                findFirst: {
+                    args: Prisma.PaymentFindFirstArgs<ExtArgs>;
+                    result: runtime.Types.Utils.PayloadToResult<Prisma.$PaymentPayload> | null;
+                };
+                findFirstOrThrow: {
+                    args: Prisma.PaymentFindFirstOrThrowArgs<ExtArgs>;
+                    result: runtime.Types.Utils.PayloadToResult<Prisma.$PaymentPayload>;
+                };
+                findMany: {
+                    args: Prisma.PaymentFindManyArgs<ExtArgs>;
+                    result: runtime.Types.Utils.PayloadToResult<Prisma.$PaymentPayload>[];
+                };
+                create: {
+                    args: Prisma.PaymentCreateArgs<ExtArgs>;
+                    result: runtime.Types.Utils.PayloadToResult<Prisma.$PaymentPayload>;
+                };
+                createMany: {
+                    args: Prisma.PaymentCreateManyArgs<ExtArgs>;
+                    result: BatchPayload;
+                };
+                createManyAndReturn: {
+                    args: Prisma.PaymentCreateManyAndReturnArgs<ExtArgs>;
+                    result: runtime.Types.Utils.PayloadToResult<Prisma.$PaymentPayload>[];
+                };
+                delete: {
+                    args: Prisma.PaymentDeleteArgs<ExtArgs>;
+                    result: runtime.Types.Utils.PayloadToResult<Prisma.$PaymentPayload>;
+                };
+                update: {
+                    args: Prisma.PaymentUpdateArgs<ExtArgs>;
+                    result: runtime.Types.Utils.PayloadToResult<Prisma.$PaymentPayload>;
+                };
+                deleteMany: {
+                    args: Prisma.PaymentDeleteManyArgs<ExtArgs>;
+                    result: BatchPayload;
+                };
+                updateMany: {
+                    args: Prisma.PaymentUpdateManyArgs<ExtArgs>;
+                    result: BatchPayload;
+                };
+                updateManyAndReturn: {
+                    args: Prisma.PaymentUpdateManyAndReturnArgs<ExtArgs>;
+                    result: runtime.Types.Utils.PayloadToResult<Prisma.$PaymentPayload>[];
+                };
+                upsert: {
+                    args: Prisma.PaymentUpsertArgs<ExtArgs>;
+                    result: runtime.Types.Utils.PayloadToResult<Prisma.$PaymentPayload>;
+                };
+                aggregate: {
+                    args: Prisma.PaymentAggregateArgs<ExtArgs>;
+                    result: runtime.Types.Utils.Optional<Prisma.AggregatePayment>;
+                };
+                groupBy: {
+                    args: Prisma.PaymentGroupByArgs<ExtArgs>;
+                    result: runtime.Types.Utils.Optional<Prisma.PaymentGroupByOutputType>[];
+                };
+                count: {
+                    args: Prisma.PaymentCountArgs<ExtArgs>;
+                    result: runtime.Types.Utils.Optional<Prisma.PaymentCountAggregateOutputType> | number;
+                };
+            };
+        };
+        PaymentAllocation: {
+            payload: Prisma.$PaymentAllocationPayload<ExtArgs>;
+            fields: Prisma.PaymentAllocationFieldRefs;
+            operations: {
+                findUnique: {
+                    args: Prisma.PaymentAllocationFindUniqueArgs<ExtArgs>;
+                    result: runtime.Types.Utils.PayloadToResult<Prisma.$PaymentAllocationPayload> | null;
+                };
+                findUniqueOrThrow: {
+                    args: Prisma.PaymentAllocationFindUniqueOrThrowArgs<ExtArgs>;
+                    result: runtime.Types.Utils.PayloadToResult<Prisma.$PaymentAllocationPayload>;
+                };
+                findFirst: {
+                    args: Prisma.PaymentAllocationFindFirstArgs<ExtArgs>;
+                    result: runtime.Types.Utils.PayloadToResult<Prisma.$PaymentAllocationPayload> | null;
+                };
+                findFirstOrThrow: {
+                    args: Prisma.PaymentAllocationFindFirstOrThrowArgs<ExtArgs>;
+                    result: runtime.Types.Utils.PayloadToResult<Prisma.$PaymentAllocationPayload>;
+                };
+                findMany: {
+                    args: Prisma.PaymentAllocationFindManyArgs<ExtArgs>;
+                    result: runtime.Types.Utils.PayloadToResult<Prisma.$PaymentAllocationPayload>[];
+                };
+                create: {
+                    args: Prisma.PaymentAllocationCreateArgs<ExtArgs>;
+                    result: runtime.Types.Utils.PayloadToResult<Prisma.$PaymentAllocationPayload>;
+                };
+                createMany: {
+                    args: Prisma.PaymentAllocationCreateManyArgs<ExtArgs>;
+                    result: BatchPayload;
+                };
+                createManyAndReturn: {
+                    args: Prisma.PaymentAllocationCreateManyAndReturnArgs<ExtArgs>;
+                    result: runtime.Types.Utils.PayloadToResult<Prisma.$PaymentAllocationPayload>[];
+                };
+                delete: {
+                    args: Prisma.PaymentAllocationDeleteArgs<ExtArgs>;
+                    result: runtime.Types.Utils.PayloadToResult<Prisma.$PaymentAllocationPayload>;
+                };
+                update: {
+                    args: Prisma.PaymentAllocationUpdateArgs<ExtArgs>;
+                    result: runtime.Types.Utils.PayloadToResult<Prisma.$PaymentAllocationPayload>;
+                };
+                deleteMany: {
+                    args: Prisma.PaymentAllocationDeleteManyArgs<ExtArgs>;
+                    result: BatchPayload;
+                };
+                updateMany: {
+                    args: Prisma.PaymentAllocationUpdateManyArgs<ExtArgs>;
+                    result: BatchPayload;
+                };
+                updateManyAndReturn: {
+                    args: Prisma.PaymentAllocationUpdateManyAndReturnArgs<ExtArgs>;
+                    result: runtime.Types.Utils.PayloadToResult<Prisma.$PaymentAllocationPayload>[];
+                };
+                upsert: {
+                    args: Prisma.PaymentAllocationUpsertArgs<ExtArgs>;
+                    result: runtime.Types.Utils.PayloadToResult<Prisma.$PaymentAllocationPayload>;
+                };
+                aggregate: {
+                    args: Prisma.PaymentAllocationAggregateArgs<ExtArgs>;
+                    result: runtime.Types.Utils.Optional<Prisma.AggregatePaymentAllocation>;
+                };
+                groupBy: {
+                    args: Prisma.PaymentAllocationGroupByArgs<ExtArgs>;
+                    result: runtime.Types.Utils.Optional<Prisma.PaymentAllocationGroupByOutputType>[];
+                };
+                count: {
+                    args: Prisma.PaymentAllocationCountArgs<ExtArgs>;
+                    result: runtime.Types.Utils.Optional<Prisma.PaymentAllocationCountAggregateOutputType> | number;
+                };
+            };
+        };
     };
 } & {
     other: {
@@ -3430,13 +5905,13 @@ export declare const WorkSessionScalarFieldEnum: {
     readonly endedAt: "endedAt";
     readonly durationMinutes: "durationMinutes";
     readonly source: "source";
+    readonly activeEmployeeId: "activeEmployeeId";
     readonly createdAt: "createdAt";
     readonly updatedAt: "updatedAt";
 };
 export type WorkSessionScalarFieldEnum = (typeof WorkSessionScalarFieldEnum)[keyof typeof WorkSessionScalarFieldEnum];
 export declare const BreakScalarFieldEnum: {
     readonly id: "id";
-    readonly employeeId: "employeeId";
     readonly attendanceId: "attendanceId";
     readonly workSessionId: "workSessionId";
     readonly startedAt: "startedAt";
@@ -3511,8 +5986,8 @@ export type LeaveWorkflowScalarFieldEnum = (typeof LeaveWorkflowScalarFieldEnum)
 export declare const LeaveWorkflowStepScalarFieldEnum: {
     readonly id: "id";
     readonly workflowId: "workflowId";
+    readonly approverRoleId: "approverRoleId";
     readonly stepOrder: "stepOrder";
-    readonly approverRole: "approverRole";
     readonly isRequired: "isRequired";
     readonly createdAt: "createdAt";
 };
@@ -3603,6 +6078,7 @@ export declare const ProjectScalarFieldEnum: {
     readonly startDate: "startDate";
     readonly endDate: "endDate";
     readonly ownerId: "ownerId";
+    readonly clientId: "clientId";
     readonly isArchived: "isArchived";
     readonly createdBy: "createdBy";
     readonly updatedBy: "updatedBy";
@@ -3664,8 +6140,6 @@ export declare const BoardGroupScalarFieldEnum: {
 export type BoardGroupScalarFieldEnum = (typeof BoardGroupScalarFieldEnum)[keyof typeof BoardGroupScalarFieldEnum];
 export declare const TaskScalarFieldEnum: {
     readonly id: "id";
-    readonly projectId: "projectId";
-    readonly boardId: "boardId";
     readonly groupId: "groupId";
     readonly title: "title";
     readonly description: "description";
@@ -3708,6 +6182,523 @@ export declare const TaskAttachmentScalarFieldEnum: {
     readonly createdAt: "createdAt";
 };
 export type TaskAttachmentScalarFieldEnum = (typeof TaskAttachmentScalarFieldEnum)[keyof typeof TaskAttachmentScalarFieldEnum];
+export declare const SalaryComponentScalarFieldEnum: {
+    readonly id: "id";
+    readonly code: "code";
+    readonly name: "name";
+    readonly type: "type";
+    readonly taxable: "taxable";
+    readonly pfApplicable: "pfApplicable";
+    readonly esiApplicable: "esiApplicable";
+    readonly professionalTaxable: "professionalTaxable";
+    readonly tdsApplicable: "tdsApplicable";
+    readonly lopApplicable: "lopApplicable";
+    readonly isRecurring: "isRecurring";
+    readonly isActive: "isActive";
+    readonly description: "description";
+    readonly createdAt: "createdAt";
+    readonly updatedAt: "updatedAt";
+};
+export type SalaryComponentScalarFieldEnum = (typeof SalaryComponentScalarFieldEnum)[keyof typeof SalaryComponentScalarFieldEnum];
+export declare const SalaryStructureScalarFieldEnum: {
+    readonly id: "id";
+    readonly name: "name";
+    readonly code: "code";
+    readonly description: "description";
+    readonly isActive: "isActive";
+    readonly effectiveFrom: "effectiveFrom";
+    readonly effectiveTo: "effectiveTo";
+    readonly createdAt: "createdAt";
+    readonly updatedAt: "updatedAt";
+};
+export type SalaryStructureScalarFieldEnum = (typeof SalaryStructureScalarFieldEnum)[keyof typeof SalaryStructureScalarFieldEnum];
+export declare const SalaryStructureComponentScalarFieldEnum: {
+    readonly id: "id";
+    readonly salaryStructureId: "salaryStructureId";
+    readonly componentId: "componentId";
+    readonly calculation: "calculation";
+    readonly baseComponentId: "baseComponentId";
+    readonly fixedAmount: "fixedAmount";
+    readonly percentage: "percentage";
+    readonly displayOrder: "displayOrder";
+    readonly isActive: "isActive";
+    readonly createdAt: "createdAt";
+    readonly updatedAt: "updatedAt";
+};
+export type SalaryStructureComponentScalarFieldEnum = (typeof SalaryStructureComponentScalarFieldEnum)[keyof typeof SalaryStructureComponentScalarFieldEnum];
+export declare const EmployeeSalaryScalarFieldEnum: {
+    readonly id: "id";
+    readonly employeeId: "employeeId";
+    readonly salaryStructureId: "salaryStructureId";
+    readonly monthlyGross: "monthlyGross";
+    readonly annualGross: "annualGross";
+    readonly monthlyCtc: "monthlyCtc";
+    readonly annualCtc: "annualCtc";
+    readonly effectiveFrom: "effectiveFrom";
+    readonly effectiveTo: "effectiveTo";
+    readonly reason: "reason";
+    readonly isActive: "isActive";
+    readonly createdAt: "createdAt";
+    readonly updatedAt: "updatedAt";
+};
+export type EmployeeSalaryScalarFieldEnum = (typeof EmployeeSalaryScalarFieldEnum)[keyof typeof EmployeeSalaryScalarFieldEnum];
+export declare const EmployeeSalaryComponentScalarFieldEnum: {
+    readonly id: "id";
+    readonly employeeSalaryId: "employeeSalaryId";
+    readonly componentId: "componentId";
+    readonly calculation: "calculation";
+    readonly baseComponentId: "baseComponentId";
+    readonly fixedAmount: "fixedAmount";
+    readonly percentage: "percentage";
+    readonly displayOrder: "displayOrder";
+    readonly isActive: "isActive";
+    readonly createdAt: "createdAt";
+    readonly updatedAt: "updatedAt";
+};
+export type EmployeeSalaryComponentScalarFieldEnum = (typeof EmployeeSalaryComponentScalarFieldEnum)[keyof typeof EmployeeSalaryComponentScalarFieldEnum];
+export declare const PayrollRunScalarFieldEnum: {
+    readonly id: "id";
+    readonly payrollMonth: "payrollMonth";
+    readonly payrollYear: "payrollYear";
+    readonly periodStart: "periodStart";
+    readonly periodEnd: "periodEnd";
+    readonly payDate: "payDate";
+    readonly status: "status";
+    readonly lopCalculationMethod: "lopCalculationMethod";
+    readonly statutoryRuleVersion: "statutoryRuleVersion";
+    readonly calculatedAt: "calculatedAt";
+    readonly approvedAt: "approvedAt";
+    readonly finalizedAt: "finalizedAt";
+    readonly notes: "notes";
+    readonly createdAt: "createdAt";
+    readonly updatedAt: "updatedAt";
+};
+export type PayrollRunScalarFieldEnum = (typeof PayrollRunScalarFieldEnum)[keyof typeof PayrollRunScalarFieldEnum];
+export declare const PayrollItemScalarFieldEnum: {
+    readonly id: "id";
+    readonly payrollRunId: "payrollRunId";
+    readonly employeeId: "employeeId";
+    readonly status: "status";
+    readonly monthlyGross: "monthlyGross";
+    readonly monthlyCtc: "monthlyCtc";
+    readonly calendarDays: "calendarDays";
+    readonly workingDays: "workingDays";
+    readonly paidDays: "paidDays";
+    readonly presentDays: "presentDays";
+    readonly absentDays: "absentDays";
+    readonly paidLeaveDays: "paidLeaveDays";
+    readonly unpaidLeaveDays: "unpaidLeaveDays";
+    readonly halfDays: "halfDays";
+    readonly lopDays: "lopDays";
+    readonly lopBaseAmount: "lopBaseAmount";
+    readonly lopDailyRate: "lopDailyRate";
+    readonly lopAmount: "lopAmount";
+    readonly grossEarnings: "grossEarnings";
+    readonly totalEarnings: "totalEarnings";
+    readonly totalDeductions: "totalDeductions";
+    readonly totalEmployerContributions: "totalEmployerContributions";
+    readonly netSalary: "netSalary";
+    readonly employerCost: "employerCost";
+    readonly pfWage: "pfWage";
+    readonly esiWage: "esiWage";
+    readonly taxableIncome: "taxableIncome";
+    readonly createdAt: "createdAt";
+    readonly updatedAt: "updatedAt";
+};
+export type PayrollItemScalarFieldEnum = (typeof PayrollItemScalarFieldEnum)[keyof typeof PayrollItemScalarFieldEnum];
+export declare const PayrollLineScalarFieldEnum: {
+    readonly id: "id";
+    readonly payrollItemId: "payrollItemId";
+    readonly componentId: "componentId";
+    readonly type: "type";
+    readonly quantity: "quantity";
+    readonly rate: "rate";
+    readonly baseAmount: "baseAmount";
+    readonly amount: "amount";
+    readonly calculationDescription: "calculationDescription";
+    readonly displayOrder: "displayOrder";
+    readonly createdAt: "createdAt";
+};
+export type PayrollLineScalarFieldEnum = (typeof PayrollLineScalarFieldEnum)[keyof typeof PayrollLineScalarFieldEnum];
+export declare const PayrollLOPScalarFieldEnum: {
+    readonly id: "id";
+    readonly payrollItemId: "payrollItemId";
+    readonly date: "date";
+    readonly days: "days";
+    readonly source: "source";
+    readonly attendanceId: "attendanceId";
+    readonly leaveRequestId: "leaveRequestId";
+    readonly reason: "reason";
+    readonly baseAmount: "baseAmount";
+    readonly dailyRate: "dailyRate";
+    readonly amount: "amount";
+    readonly createdAt: "createdAt";
+};
+export type PayrollLOPScalarFieldEnum = (typeof PayrollLOPScalarFieldEnum)[keyof typeof PayrollLOPScalarFieldEnum];
+export declare const PayrollAdjustmentScalarFieldEnum: {
+    readonly id: "id";
+    readonly payrollItemId: "payrollItemId";
+    readonly type: "type";
+    readonly name: "name";
+    readonly amount: "amount";
+    readonly isEarning: "isEarning";
+    readonly taxable: "taxable";
+    readonly status: "status";
+    readonly reason: "reason";
+    readonly approvedAt: "approvedAt";
+    readonly createdAt: "createdAt";
+    readonly updatedAt: "updatedAt";
+};
+export type PayrollAdjustmentScalarFieldEnum = (typeof PayrollAdjustmentScalarFieldEnum)[keyof typeof PayrollAdjustmentScalarFieldEnum];
+export declare const StatutoryContributionScalarFieldEnum: {
+    readonly id: "id";
+    readonly payrollItemId: "payrollItemId";
+    readonly type: "type";
+    readonly side: "side";
+    readonly wageBase: "wageBase";
+    readonly rate: "rate";
+    readonly amount: "amount";
+    readonly subType: "subType";
+    readonly ruleVersion: "ruleVersion";
+    readonly calculationDescription: "calculationDescription";
+    readonly createdAt: "createdAt";
+};
+export type StatutoryContributionScalarFieldEnum = (typeof StatutoryContributionScalarFieldEnum)[keyof typeof StatutoryContributionScalarFieldEnum];
+export declare const TaxDeclarationScalarFieldEnum: {
+    readonly id: "id";
+    readonly employeeId: "employeeId";
+    readonly financialYear: "financialYear";
+    readonly taxRegime: "taxRegime";
+    readonly status: "status";
+    readonly rentPaid: "rentPaid";
+    readonly homeLoanInterest: "homeLoanInterest";
+    readonly investments: "investments";
+    readonly insurancePremium: "insurancePremium";
+    readonly medicalInsurance: "medicalInsurance";
+    readonly otherDeductions: "otherDeductions";
+    readonly otherExemptions: "otherExemptions";
+    readonly notes: "notes";
+    readonly submittedAt: "submittedAt";
+    readonly verifiedAt: "verifiedAt";
+    readonly createdAt: "createdAt";
+    readonly updatedAt: "updatedAt";
+};
+export type TaxDeclarationScalarFieldEnum = (typeof TaxDeclarationScalarFieldEnum)[keyof typeof TaxDeclarationScalarFieldEnum];
+export declare const TaxComputationScalarFieldEnum: {
+    readonly id: "id";
+    readonly employeeId: "employeeId";
+    readonly taxDeclarationId: "taxDeclarationId";
+    readonly financialYear: "financialYear";
+    readonly regime: "regime";
+    readonly annualGross: "annualGross";
+    readonly exemptions: "exemptions";
+    readonly deductions: "deductions";
+    readonly taxableIncome: "taxableIncome";
+    readonly taxBeforeRebate: "taxBeforeRebate";
+    readonly rebate: "rebate";
+    readonly surcharge: "surcharge";
+    readonly cess: "cess";
+    readonly totalTax: "totalTax";
+    readonly taxAlreadyDeducted: "taxAlreadyDeducted";
+    readonly remainingTax: "remainingTax";
+    readonly monthlyTds: "monthlyTds";
+    readonly status: "status";
+    readonly ruleVersion: "ruleVersion";
+    readonly calculatedAt: "calculatedAt";
+    readonly createdAt: "createdAt";
+    readonly updatedAt: "updatedAt";
+};
+export type TaxComputationScalarFieldEnum = (typeof TaxComputationScalarFieldEnum)[keyof typeof TaxComputationScalarFieldEnum];
+export declare const PayrollTdsScalarFieldEnum: {
+    readonly id: "id";
+    readonly payrollItemId: "payrollItemId";
+    readonly taxComputationId: "taxComputationId";
+    readonly financialYear: "financialYear";
+    readonly taxableIncomeYtd: "taxableIncomeYtd";
+    readonly taxDeductedYtd: "taxDeductedYtd";
+    readonly amount: "amount";
+    readonly calculationDescription: "calculationDescription";
+    readonly createdAt: "createdAt";
+};
+export type PayrollTdsScalarFieldEnum = (typeof PayrollTdsScalarFieldEnum)[keyof typeof PayrollTdsScalarFieldEnum];
+export declare const ProfessionalTaxRuleScalarFieldEnum: {
+    readonly id: "id";
+    readonly stateCode: "stateCode";
+    readonly authorityName: "authorityName";
+    readonly effectiveFrom: "effectiveFrom";
+    readonly effectiveTo: "effectiveTo";
+    readonly minimumSalary: "minimumSalary";
+    readonly maximumSalary: "maximumSalary";
+    readonly taxAmount: "taxAmount";
+    readonly frequency: "frequency";
+    readonly isActive: "isActive";
+    readonly createdAt: "createdAt";
+    readonly updatedAt: "updatedAt";
+};
+export type ProfessionalTaxRuleScalarFieldEnum = (typeof ProfessionalTaxRuleScalarFieldEnum)[keyof typeof ProfessionalTaxRuleScalarFieldEnum];
+export declare const PayrollStatutoryRuleScalarFieldEnum: {
+    readonly id: "id";
+    readonly type: "type";
+    readonly name: "name";
+    readonly ruleVersion: "ruleVersion";
+    readonly effectiveFrom: "effectiveFrom";
+    readonly effectiveTo: "effectiveTo";
+    readonly employeeRate: "employeeRate";
+    readonly employerRate: "employerRate";
+    readonly wageCeiling: "wageCeiling";
+    readonly isActive: "isActive";
+    readonly notes: "notes";
+    readonly createdAt: "createdAt";
+    readonly updatedAt: "updatedAt";
+};
+export type PayrollStatutoryRuleScalarFieldEnum = (typeof PayrollStatutoryRuleScalarFieldEnum)[keyof typeof PayrollStatutoryRuleScalarFieldEnum];
+export declare const PayslipScalarFieldEnum: {
+    readonly id: "id";
+    readonly payrollItemId: "payrollItemId";
+    readonly payslipNumber: "payslipNumber";
+    readonly status: "status";
+    readonly generatedAt: "generatedAt";
+    readonly publishedAt: "publishedAt";
+    readonly filePath: "filePath";
+    readonly createdAt: "createdAt";
+    readonly updatedAt: "updatedAt";
+};
+export type PayslipScalarFieldEnum = (typeof PayslipScalarFieldEnum)[keyof typeof PayslipScalarFieldEnum];
+export declare const PayrollOvertimeScalarFieldEnum: {
+    readonly id: "id";
+    readonly employeeId: "employeeId";
+    readonly payrollItemId: "payrollItemId";
+    readonly overtimeDate: "overtimeDate";
+    readonly hours: "hours";
+    readonly ratePerHour: "ratePerHour";
+    readonly amount: "amount";
+    readonly isApproved: "isApproved";
+    readonly reason: "reason";
+    readonly createdAt: "createdAt";
+    readonly updatedAt: "updatedAt";
+};
+export type PayrollOvertimeScalarFieldEnum = (typeof PayrollOvertimeScalarFieldEnum)[keyof typeof PayrollOvertimeScalarFieldEnum];
+export declare const PayrollPaymentScalarFieldEnum: {
+    readonly id: "id";
+    readonly payrollItemId: "payrollItemId";
+    readonly amount: "amount";
+    readonly method: "method";
+    readonly status: "status";
+    readonly bankAccountLast4: "bankAccountLast4";
+    readonly transactionRef: "transactionRef";
+    readonly paidAt: "paidAt";
+    readonly failedAt: "failedAt";
+    readonly failureReason: "failureReason";
+    readonly createdAt: "createdAt";
+    readonly updatedAt: "updatedAt";
+};
+export type PayrollPaymentScalarFieldEnum = (typeof PayrollPaymentScalarFieldEnum)[keyof typeof PayrollPaymentScalarFieldEnum];
+export declare const AssetCategoryScalarFieldEnum: {
+    readonly id: "id";
+    readonly name: "name";
+    readonly code: "code";
+    readonly description: "description";
+    readonly isActive: "isActive";
+    readonly createdAt: "createdAt";
+    readonly updatedAt: "updatedAt";
+};
+export type AssetCategoryScalarFieldEnum = (typeof AssetCategoryScalarFieldEnum)[keyof typeof AssetCategoryScalarFieldEnum];
+export declare const AssetLocationScalarFieldEnum: {
+    readonly id: "id";
+    readonly name: "name";
+    readonly address: "address";
+    readonly isActive: "isActive";
+    readonly createdAt: "createdAt";
+    readonly updatedAt: "updatedAt";
+};
+export type AssetLocationScalarFieldEnum = (typeof AssetLocationScalarFieldEnum)[keyof typeof AssetLocationScalarFieldEnum];
+export declare const AssetVendorScalarFieldEnum: {
+    readonly id: "id";
+    readonly name: "name";
+    readonly contactEmail: "contactEmail";
+    readonly contactPhone: "contactPhone";
+    readonly address: "address";
+    readonly isActive: "isActive";
+    readonly createdAt: "createdAt";
+    readonly updatedAt: "updatedAt";
+};
+export type AssetVendorScalarFieldEnum = (typeof AssetVendorScalarFieldEnum)[keyof typeof AssetVendorScalarFieldEnum];
+export declare const AssetScalarFieldEnum: {
+    readonly id: "id";
+    readonly assetTag: "assetTag";
+    readonly name: "name";
+    readonly categoryId: "categoryId";
+    readonly brand: "brand";
+    readonly model: "model";
+    readonly serialNumber: "serialNumber";
+    readonly specification: "specification";
+    readonly status: "status";
+    readonly condition: "condition";
+    readonly purchaseDate: "purchaseDate";
+    readonly purchaseCost: "purchaseCost";
+    readonly purchaseVendorId: "purchaseVendorId";
+    readonly warrantyExpiresAt: "warrantyExpiresAt";
+    readonly currentLocationId: "currentLocationId";
+    readonly isArchived: "isArchived";
+    readonly createdBy: "createdBy";
+    readonly updatedBy: "updatedBy";
+    readonly createdAt: "createdAt";
+    readonly updatedAt: "updatedAt";
+};
+export type AssetScalarFieldEnum = (typeof AssetScalarFieldEnum)[keyof typeof AssetScalarFieldEnum];
+export declare const AssetAssignmentScalarFieldEnum: {
+    readonly id: "id";
+    readonly assetId: "assetId";
+    readonly employeeId: "employeeId";
+    readonly locationId: "locationId";
+    readonly assignedDate: "assignedDate";
+    readonly returnedDate: "returnedDate";
+    readonly assignedBy: "assignedBy";
+    readonly returnedBy: "returnedBy";
+    readonly notes: "notes";
+    readonly isActive: "isActive";
+    readonly createdAt: "createdAt";
+    readonly updatedAt: "updatedAt";
+};
+export type AssetAssignmentScalarFieldEnum = (typeof AssetAssignmentScalarFieldEnum)[keyof typeof AssetAssignmentScalarFieldEnum];
+export declare const AssetMaintenanceScalarFieldEnum: {
+    readonly id: "id";
+    readonly assetId: "assetId";
+    readonly originRequestId: "originRequestId";
+    readonly reportedByEmployeeId: "reportedByEmployeeId";
+    readonly issueDescription: "issueDescription";
+    readonly status: "status";
+    readonly vendorId: "vendorId";
+    readonly serviceCost: "serviceCost";
+    readonly reportedAt: "reportedAt";
+    readonly resolvedAt: "resolvedAt";
+    readonly resolutionNotes: "resolutionNotes";
+    readonly loggedBy: "loggedBy";
+    readonly resolvedBy: "resolvedBy";
+    readonly createdAt: "createdAt";
+    readonly updatedAt: "updatedAt";
+};
+export type AssetMaintenanceScalarFieldEnum = (typeof AssetMaintenanceScalarFieldEnum)[keyof typeof AssetMaintenanceScalarFieldEnum];
+export declare const AssetRequestScalarFieldEnum: {
+    readonly id: "id";
+    readonly employeeId: "employeeId";
+    readonly requestType: "requestType";
+    readonly assetId: "assetId";
+    readonly categoryId: "categoryId";
+    readonly reason: "reason";
+    readonly urgency: "urgency";
+    readonly status: "status";
+    readonly requestedAt: "requestedAt";
+    readonly reviewedBy: "reviewedBy";
+    readonly reviewedAt: "reviewedAt";
+    readonly reviewComments: "reviewComments";
+    readonly createdAt: "createdAt";
+    readonly updatedAt: "updatedAt";
+};
+export type AssetRequestScalarFieldEnum = (typeof AssetRequestScalarFieldEnum)[keyof typeof AssetRequestScalarFieldEnum];
+export declare const AssetDocumentScalarFieldEnum: {
+    readonly id: "id";
+    readonly assetId: "assetId";
+    readonly documentType: "documentType";
+    readonly documentName: "documentName";
+    readonly storagePath: "storagePath";
+    readonly fileSize: "fileSize";
+    readonly mimeType: "mimeType";
+    readonly uploadedBy: "uploadedBy";
+    readonly uploadedAt: "uploadedAt";
+    readonly createdAt: "createdAt";
+};
+export type AssetDocumentScalarFieldEnum = (typeof AssetDocumentScalarFieldEnum)[keyof typeof AssetDocumentScalarFieldEnum];
+export declare const ClientIndustryScalarFieldEnum: {
+    readonly id: "id";
+    readonly name: "name";
+    readonly label: "label";
+    readonly isActive: "isActive";
+    readonly createdAt: "createdAt";
+    readonly updatedAt: "updatedAt";
+};
+export type ClientIndustryScalarFieldEnum = (typeof ClientIndustryScalarFieldEnum)[keyof typeof ClientIndustryScalarFieldEnum];
+export declare const ClientScalarFieldEnum: {
+    readonly id: "id";
+    readonly name: "name";
+    readonly contactPerson: "contactPerson";
+    readonly contactRole: "contactRole";
+    readonly email: "email";
+    readonly phone: "phone";
+    readonly website: "website";
+    readonly gstin: "gstin";
+    readonly industryId: "industryId";
+    readonly status: "status";
+    readonly billingAddressLine1: "billingAddressLine1";
+    readonly billingAddressLine2: "billingAddressLine2";
+    readonly billingCity: "billingCity";
+    readonly billingState: "billingState";
+    readonly billingCountry: "billingCountry";
+    readonly billingPostalCode: "billingPostalCode";
+    readonly notes: "notes";
+    readonly createdBy: "createdBy";
+    readonly updatedBy: "updatedBy";
+    readonly createdAt: "createdAt";
+    readonly updatedAt: "updatedAt";
+};
+export type ClientScalarFieldEnum = (typeof ClientScalarFieldEnum)[keyof typeof ClientScalarFieldEnum];
+export declare const InvoiceScalarFieldEnum: {
+    readonly id: "id";
+    readonly invoiceNo: "invoiceNo";
+    readonly clientId: "clientId";
+    readonly status: "status";
+    readonly invoiceDate: "invoiceDate";
+    readonly dueDate: "dueDate";
+    readonly subtotal: "subtotal";
+    readonly discountTotal: "discountTotal";
+    readonly taxTotal: "taxTotal";
+    readonly grandTotal: "grandTotal";
+    readonly notes: "notes";
+    readonly createdBy: "createdBy";
+    readonly updatedBy: "updatedBy";
+    readonly createdAt: "createdAt";
+    readonly updatedAt: "updatedAt";
+};
+export type InvoiceScalarFieldEnum = (typeof InvoiceScalarFieldEnum)[keyof typeof InvoiceScalarFieldEnum];
+export declare const InvoiceItemScalarFieldEnum: {
+    readonly id: "id";
+    readonly invoiceId: "invoiceId";
+    readonly projectId: "projectId";
+    readonly description: "description";
+    readonly quantity: "quantity";
+    readonly unitRate: "unitRate";
+    readonly taxRate: "taxRate";
+    readonly lineSubtotal: "lineSubtotal";
+    readonly lineTax: "lineTax";
+    readonly lineTotal: "lineTotal";
+    readonly displayOrder: "displayOrder";
+    readonly createdAt: "createdAt";
+    readonly updatedAt: "updatedAt";
+};
+export type InvoiceItemScalarFieldEnum = (typeof InvoiceItemScalarFieldEnum)[keyof typeof InvoiceItemScalarFieldEnum];
+export declare const PaymentScalarFieldEnum: {
+    readonly id: "id";
+    readonly paymentNo: "paymentNo";
+    readonly clientId: "clientId";
+    readonly paymentDate: "paymentDate";
+    readonly amount: "amount";
+    readonly method: "method";
+    readonly status: "status";
+    readonly referenceNo: "referenceNo";
+    readonly notes: "notes";
+    readonly receivedBy: "receivedBy";
+    readonly createdAt: "createdAt";
+    readonly updatedAt: "updatedAt";
+};
+export type PaymentScalarFieldEnum = (typeof PaymentScalarFieldEnum)[keyof typeof PaymentScalarFieldEnum];
+export declare const PaymentAllocationScalarFieldEnum: {
+    readonly id: "id";
+    readonly paymentId: "paymentId";
+    readonly invoiceId: "invoiceId";
+    readonly amountApplied: "amountApplied";
+    readonly createdAt: "createdAt";
+};
+export type PaymentAllocationScalarFieldEnum = (typeof PaymentAllocationScalarFieldEnum)[keyof typeof PaymentAllocationScalarFieldEnum];
 export declare const SortOrder: {
     readonly asc: "asc";
     readonly desc: "desc";
@@ -3741,12 +6732,88 @@ export type DateTimeFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel
 export type ListDateTimeFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'DateTime[]'>;
 export type IntFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'Int'>;
 export type ListIntFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'Int[]'>;
+export type EnumEmploymentTypeFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'EmploymentType'>;
+export type ListEnumEmploymentTypeFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'EmploymentType[]'>;
+export type EnumEmploymentStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'EmploymentStatus'>;
+export type ListEnumEmploymentStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'EmploymentStatus[]'>;
 export type BigIntFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'BigInt'>;
 export type ListBigIntFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'BigInt[]'>;
+export type EnumAttendanceStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'AttendanceStatus'>;
+export type ListEnumAttendanceStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'AttendanceStatus[]'>;
+export type EnumAttendanceSourceFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'AttendanceSource'>;
+export type ListEnumAttendanceSourceFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'AttendanceSource[]'>;
+export type EnumUserSessionStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'UserSessionStatus'>;
+export type ListEnumUserSessionStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'UserSessionStatus[]'>;
 export type DecimalFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'Decimal'>;
 export type ListDecimalFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'Decimal[]'>;
+export type EnumHalfDayTypeFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'HalfDayType'>;
+export type ListEnumHalfDayTypeFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'HalfDayType[]'>;
+export type EnumLeaveStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'LeaveStatus'>;
+export type ListEnumLeaveStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'LeaveStatus[]'>;
+export type EnumHolidayTypeFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'HolidayType'>;
+export type ListEnumHolidayTypeFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'HolidayType[]'>;
 export type JsonFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'Json'>;
 export type EnumQueryModeFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'QueryMode'>;
+export type EnumProjectStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'ProjectStatus'>;
+export type ListEnumProjectStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'ProjectStatus[]'>;
+export type EnumPriorityFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'Priority'>;
+export type ListEnumPriorityFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'Priority[]'>;
+export type EnumProjectMemberRoleFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'ProjectMemberRole'>;
+export type ListEnumProjectMemberRoleFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'ProjectMemberRole[]'>;
+export type EnumProjectTargetStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'ProjectTargetStatus'>;
+export type ListEnumProjectTargetStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'ProjectTargetStatus[]'>;
+export type EnumSalaryComponentTypeFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'SalaryComponentType'>;
+export type ListEnumSalaryComponentTypeFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'SalaryComponentType[]'>;
+export type EnumSalaryCalculationTypeFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'SalaryCalculationType'>;
+export type ListEnumSalaryCalculationTypeFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'SalaryCalculationType[]'>;
+export type EnumPayrollRunStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'PayrollRunStatus'>;
+export type ListEnumPayrollRunStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'PayrollRunStatus[]'>;
+export type EnumLOPCalculationMethodFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'LOPCalculationMethod'>;
+export type ListEnumLOPCalculationMethodFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'LOPCalculationMethod[]'>;
+export type EnumPayrollItemStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'PayrollItemStatus'>;
+export type ListEnumPayrollItemStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'PayrollItemStatus[]'>;
+export type EnumPayrollLineTypeFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'PayrollLineType'>;
+export type ListEnumPayrollLineTypeFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'PayrollLineType[]'>;
+export type EnumLOPSourceFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'LOPSource'>;
+export type ListEnumLOPSourceFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'LOPSource[]'>;
+export type EnumPayrollAdjustmentTypeFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'PayrollAdjustmentType'>;
+export type ListEnumPayrollAdjustmentTypeFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'PayrollAdjustmentType[]'>;
+export type EnumPayrollAdjustmentStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'PayrollAdjustmentStatus'>;
+export type ListEnumPayrollAdjustmentStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'PayrollAdjustmentStatus[]'>;
+export type EnumStatutoryTypeFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'StatutoryType'>;
+export type ListEnumStatutoryTypeFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'StatutoryType[]'>;
+export type EnumContributionSideFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'ContributionSide'>;
+export type ListEnumContributionSideFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'ContributionSide[]'>;
+export type EnumTaxRegimeFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'TaxRegime'>;
+export type ListEnumTaxRegimeFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'TaxRegime[]'>;
+export type EnumTaxDeclarationStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'TaxDeclarationStatus'>;
+export type ListEnumTaxDeclarationStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'TaxDeclarationStatus[]'>;
+export type EnumTaxComputationStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'TaxComputationStatus'>;
+export type ListEnumTaxComputationStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'TaxComputationStatus[]'>;
+export type EnumPayslipStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'PayslipStatus'>;
+export type ListEnumPayslipStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'PayslipStatus[]'>;
+export type EnumPayrollPaymentMethodFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'PayrollPaymentMethod'>;
+export type ListEnumPayrollPaymentMethodFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'PayrollPaymentMethod[]'>;
+export type EnumPayrollPaymentStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'PayrollPaymentStatus'>;
+export type ListEnumPayrollPaymentStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'PayrollPaymentStatus[]'>;
+export type EnumAssetStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'AssetStatus'>;
+export type ListEnumAssetStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'AssetStatus[]'>;
+export type EnumAssetConditionFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'AssetCondition'>;
+export type ListEnumAssetConditionFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'AssetCondition[]'>;
+export type EnumAssetMaintenanceStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'AssetMaintenanceStatus'>;
+export type ListEnumAssetMaintenanceStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'AssetMaintenanceStatus[]'>;
+export type EnumAssetRequestTypeFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'AssetRequestType'>;
+export type ListEnumAssetRequestTypeFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'AssetRequestType[]'>;
+export type EnumAssetRequestStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'AssetRequestStatus'>;
+export type ListEnumAssetRequestStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'AssetRequestStatus[]'>;
+export type EnumClientStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'ClientStatus'>;
+export type ListEnumClientStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'ClientStatus[]'>;
+export type EnumInvoiceStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'InvoiceStatus'>;
+export type ListEnumInvoiceStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'InvoiceStatus[]'>;
+export type EnumInvoicePaymentMethodFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'InvoicePaymentMethod'>;
+export type ListEnumInvoicePaymentMethodFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'InvoicePaymentMethod[]'>;
+export type EnumInvoicePaymentStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'InvoicePaymentStatus'>;
+export type ListEnumInvoicePaymentStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'InvoicePaymentStatus[]'>;
 export type FloatFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'Float'>;
 export type ListFloatFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'Float[]'>;
 export type BatchPayload = {
@@ -3817,6 +6884,39 @@ export type GlobalOmitConfig = {
     taskAssignee?: Prisma.TaskAssigneeOmit;
     taskComment?: Prisma.TaskCommentOmit;
     taskAttachment?: Prisma.TaskAttachmentOmit;
+    salaryComponent?: Prisma.SalaryComponentOmit;
+    salaryStructure?: Prisma.SalaryStructureOmit;
+    salaryStructureComponent?: Prisma.SalaryStructureComponentOmit;
+    employeeSalary?: Prisma.EmployeeSalaryOmit;
+    employeeSalaryComponent?: Prisma.EmployeeSalaryComponentOmit;
+    payrollRun?: Prisma.PayrollRunOmit;
+    payrollItem?: Prisma.PayrollItemOmit;
+    payrollLine?: Prisma.PayrollLineOmit;
+    payrollLOP?: Prisma.PayrollLOPOmit;
+    payrollAdjustment?: Prisma.PayrollAdjustmentOmit;
+    statutoryContribution?: Prisma.StatutoryContributionOmit;
+    taxDeclaration?: Prisma.TaxDeclarationOmit;
+    taxComputation?: Prisma.TaxComputationOmit;
+    payrollTds?: Prisma.PayrollTdsOmit;
+    professionalTaxRule?: Prisma.ProfessionalTaxRuleOmit;
+    payrollStatutoryRule?: Prisma.PayrollStatutoryRuleOmit;
+    payslip?: Prisma.PayslipOmit;
+    payrollOvertime?: Prisma.PayrollOvertimeOmit;
+    payrollPayment?: Prisma.PayrollPaymentOmit;
+    assetCategory?: Prisma.AssetCategoryOmit;
+    assetLocation?: Prisma.AssetLocationOmit;
+    assetVendor?: Prisma.AssetVendorOmit;
+    asset?: Prisma.AssetOmit;
+    assetAssignment?: Prisma.AssetAssignmentOmit;
+    assetMaintenance?: Prisma.AssetMaintenanceOmit;
+    assetRequest?: Prisma.AssetRequestOmit;
+    assetDocument?: Prisma.AssetDocumentOmit;
+    clientIndustry?: Prisma.ClientIndustryOmit;
+    client?: Prisma.ClientOmit;
+    invoice?: Prisma.InvoiceOmit;
+    invoiceItem?: Prisma.InvoiceItemOmit;
+    payment?: Prisma.PaymentOmit;
+    paymentAllocation?: Prisma.PaymentAllocationOmit;
 };
 export type LogLevel = 'info' | 'query' | 'warn' | 'error';
 export type LogDefinition = {

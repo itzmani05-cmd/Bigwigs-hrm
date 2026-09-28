@@ -1,27 +1,103 @@
 import {
+  BadRequestException,
   ConflictException,
+  ForbiddenException,
   Injectable,
   NotFoundException,
 } from '@nestjs/common';
 import * as bcrypt from 'bcryptjs';
 import { PrismaService } from '../prisma/prisma.service';
+import { RbacService } from '../rbac/rbac.service';
 import type { CreateEmployeeDto } from './dto/create-employee.dto';
 import type { QueryEmployeesDto } from './dto/query-employees.dto';
 import type { UpdateEmployeeDto } from './dto/update-employee.dto';
 
 const PASSWORD_SALT_ROUNDS = 10;
 
+export const DEFAULT_EMPLOYEE_ROLE = 'Employee';
+
+/**
+ * Roles anyone who can create employees (HR, Admin) may grant while
+ * onboarding. Anything else (Admin, HR, custom roles) is an elevated grant
+ * and needs `user-roles:assign`; Super Admin additionally needs
+ * `roles:create`, which only Super Admin holds.
+ */
+const ONBOARDING_ROLES = [
+  DEFAULT_EMPLOYEE_ROLE,
+  'Team Leader',
+  'Project Manager',
+];
+const SUPER_ADMIN_ROLE = 'Super Admin';
+
 const EMPLOYEE_INCLUDE = {
   department: true,
   designation: true,
   shift: true,
   reportingManager: true,
-  user: { select: { id: true, email: true, isActive: true } },
+  user: {
+    select: {
+      id: true,
+      email: true,
+      isActive: true,
+      // Active role names, for the People list and profile.
+      userRoles: {
+        where: { revokedAt: null },
+        select: { role: { select: { name: true } } },
+      },
+    },
+  },
 } as const;
 
 @Injectable()
 export class EmployeesService {
-  constructor(private readonly prisma: PrismaService) {}
+  constructor(
+    private readonly prisma: PrismaService,
+    private readonly rbacService: RbacService,
+  ) {}
+
+  /** Roles the caller may grant when creating an employee, for the Add Employee form. */
+  async listAssignableRoles(actorUserId: string) {
+    const [roles, keys] = await Promise.all([
+      this.prisma.role.findMany({
+        where: { isActive: true },
+        select: { id: true, name: true, description: true },
+        orderBy: { name: 'asc' },
+      }),
+      this.rbacService.getUserPermissionKeys(actorUserId),
+    ]);
+    return roles.filter((role) => this.canGrantRole(role.name, keys));
+  }
+
+  private canGrantRole(roleName: string, actorKeys: Set<string>) {
+    if (ONBOARDING_ROLES.includes(roleName)) return true;
+    if (roleName === SUPER_ADMIN_ROLE) return actorKeys.has('roles:create');
+    return actorKeys.has('user-roles:assign');
+  }
+
+  private async resolveRoleForNewEmployee(
+    roleId: string | undefined,
+    actorUserId: string,
+  ) {
+    const role = roleId
+      ? await this.prisma.role.findUnique({ where: { id: roleId } })
+      : await this.prisma.role.findUnique({
+          where: { name: DEFAULT_EMPLOYEE_ROLE },
+        });
+    if (!role || !role.isActive) {
+      throw roleId
+        ? new BadRequestException('Selected role does not exist or is inactive')
+        : new BadRequestException(
+            `The default "${DEFAULT_EMPLOYEE_ROLE}" role is missing — run the seed or pick a role`,
+          );
+    }
+    const keys = await this.rbacService.getUserPermissionKeys(actorUserId);
+    if (!this.canGrantRole(role.name, keys)) {
+      throw new ForbiddenException(
+        `You are not allowed to grant the "${role.name}" role`,
+      );
+    }
+    return role;
+  }
 
   async list(query: QueryEmployeesDto) {
     const page = query.page ?? 1;
@@ -60,7 +136,7 @@ export class EmployeesService {
         : undefined,
     };
 
-    const [items, total] = await this.prisma.$transaction([
+    const [items, total] = await Promise.all([
       this.prisma.employee.findMany({
         where,
         include: EMPLOYEE_INCLUDE,
@@ -99,30 +175,43 @@ export class EmployeesService {
       throw new ConflictException('An employee with this code already exists');
     }
 
+    const role = await this.resolveRoleForNewEmployee(dto.roleId, createdBy);
     const passwordHash = await bcrypt.hash(dto.password, PASSWORD_SALT_ROUNDS);
 
-    const user = await this.prisma.user.create({
-      data: { email: dto.email, passwordHash },
-    });
+    // User, role grant and employee succeed or fail together, so a failed
+    // create never leaves a login with no employee record or no role.
+    return this.prisma.$transaction(async (tx) => {
+      const user = await tx.user.create({
+        data: { email: dto.email, passwordHash },
+      });
+      await tx.userRole.create({
+        data: {
+          userId: user.id,
+          roleId: role.id,
+          assignedBy: createdBy,
+          assignedAt: new Date(),
+        },
+      });
 
-    return this.prisma.employee.create({
-      data: {
-        userId: user.id,
-        employeeCode: dto.employeeCode,
-        firstName: dto.firstName,
-        lastName: dto.lastName,
-        displayName: dto.displayName,
-        departmentId: dto.departmentId,
-        designationId: dto.designationId,
-        shiftId: dto.shiftId,
-        employmentType: dto.employmentType,
-        joiningDate: new Date(dto.joiningDate),
-        reportingManagerId: dto.reportingManagerId,
-        workLocation: dto.workLocation,
-        createdBy,
-        updatedBy: createdBy,
-      },
-      include: EMPLOYEE_INCLUDE,
+      return tx.employee.create({
+        data: {
+          userId: user.id,
+          employeeCode: dto.employeeCode,
+          firstName: dto.firstName,
+          lastName: dto.lastName,
+          displayName: dto.displayName,
+          departmentId: dto.departmentId,
+          designationId: dto.designationId,
+          shiftId: dto.shiftId,
+          employmentType: dto.employmentType,
+          joiningDate: new Date(dto.joiningDate),
+          reportingManagerId: dto.reportingManagerId,
+          workLocation: dto.workLocation,
+          createdBy,
+          updatedBy: createdBy,
+        },
+        include: EMPLOYEE_INCLUDE,
+      });
     });
   }
 

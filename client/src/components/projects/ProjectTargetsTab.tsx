@@ -89,7 +89,7 @@ const ProjectTargetsTab = ({ projectId }: { projectId: string }) => {
             <label className="sm:col-span-2">
               <span className="mb-1 block text-body-semibold text-on-surface-variant">Title</span>
               <input {...register('title')} className={`${inputClass} w-full`} placeholder="Complete 100 tasks" />
-              {errors.title && <span className="text-caption text-danger">{errors.title.message}</span>}
+              {errors.title && <span className="text-caption text-danger-text">{errors.title.message}</span>}
             </label>
             <label>
               <span className="mb-1 block text-body-semibold text-on-surface-variant">Target value</span>
@@ -99,7 +99,7 @@ const ProjectTargetsTab = ({ projectId }: { projectId: string }) => {
                 {...register('targetValue', { valueAsNumber: true })}
                 className={`${inputClass} w-full`}
               />
-              {errors.targetValue && <span className="text-caption text-danger">{errors.targetValue.message}</span>}
+              {errors.targetValue && <span className="text-caption text-danger-text">{errors.targetValue.message}</span>}
             </label>
             <label>
               <span className="mb-1 block text-body-semibold text-on-surface-variant">Unit</span>
@@ -112,7 +112,7 @@ const ProjectTargetsTab = ({ projectId }: { projectId: string }) => {
             <button
               type="submit"
               disabled={isSubmitting}
-              className="flex items-center justify-center gap-1.5 rounded-lg bg-primary px-4 py-2 text-sm font-bold text-white transition hover:bg-primary-container disabled:opacity-60 sm:col-span-4"
+              className="flex items-center justify-center gap-1.5 rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-on-primary transition hover:bg-primary-container disabled:opacity-60 sm:col-span-4"
             >
               <Plus size={16} />
               Add target
@@ -153,7 +153,7 @@ const ProjectTargetsTab = ({ projectId }: { projectId: string }) => {
                     <button
                       type="button"
                       onClick={() => deleteMutation.mutate(target.id)}
-                      className="rounded-lg p-1.5 text-on-surface-variant transition hover:bg-danger/10 hover:text-danger"
+                      className="rounded-lg p-1.5 text-on-surface-variant transition hover:bg-danger/10 hover:text-danger-text"
                       aria-label="Delete target"
                     >
                       <Trash2 size={14} />

@@ -1,17 +1,11 @@
-import { IsIn, IsOptional, IsUUID } from 'class-validator';
-
-export const PROJECT_MEMBER_ROLES = [
-  'OWNER',
-  'MANAGER',
-  'MEMBER',
-  'VIEWER',
-] as const;
+import { IsEnum, IsOptional, IsUUID } from 'class-validator';
+import { ProjectMemberRole } from '../../../generated/prisma/client';
 
 export class AddProjectMemberDto {
   @IsUUID('4')
   employeeId: string;
 
   @IsOptional()
-  @IsIn(PROJECT_MEMBER_ROLES)
-  role?: string;
+  @IsEnum(ProjectMemberRole)
+  role?: ProjectMemberRole;
 }

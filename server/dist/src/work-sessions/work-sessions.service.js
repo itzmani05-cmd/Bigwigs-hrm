@@ -11,6 +11,7 @@ var __metadata = (this && this.__metadata) || function (k, v) {
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.WorkSessionsService = void 0;
 const common_1 = require("@nestjs/common");
+const client_1 = require("../../generated/prisma/client");
 const prisma_service_1 = require("../prisma/prisma.service");
 const attendance_access_service_1 = require("../attendance/attendance-access.service");
 let WorkSessionsService = class WorkSessionsService {
@@ -46,9 +47,23 @@ let WorkSessionsService = class WorkSessionsService {
         if (activeSession) {
             throw new common_1.ConflictException('You already have an active work session');
         }
-        return this.prisma.workSession.create({
-            data: { attendanceId, employeeId, startedAt: new Date() },
-        });
+        try {
+            return await this.prisma.workSession.create({
+                data: {
+                    attendanceId,
+                    employeeId,
+                    startedAt: new Date(),
+                    activeEmployeeId: employeeId,
+                },
+            });
+        }
+        catch (error) {
+            if (error instanceof client_1.Prisma.PrismaClientKnownRequestError &&
+                error.code === 'P2002') {
+                throw new common_1.ConflictException('You already have an active work session');
+            }
+            throw error;
+        }
     }
     async get(sessionId, userId) {
         const session = await this.requireSession(sessionId);
@@ -69,7 +84,7 @@ let WorkSessionsService = class WorkSessionsService {
         return this.prisma.$transaction(async (tx) => {
             const updated = await tx.workSession.update({
                 where: { id: sessionId },
-                data: { endedAt, durationMinutes },
+                data: { endedAt, durationMinutes, activeEmployeeId: null },
             });
             await this.recomputeAttendanceTotal(tx, session.attendanceId);
             return updated;
@@ -109,7 +124,12 @@ let WorkSessionsService = class WorkSessionsService {
         return this.prisma.$transaction(async (tx) => {
             const updated = await tx.workSession.update({
                 where: { id: sessionId },
-                data: { startedAt, endedAt, durationMinutes },
+                data: {
+                    startedAt,
+                    endedAt,
+                    durationMinutes,
+                    activeEmployeeId: endedAt ? null : session.employeeId,
+                },
             });
             await this.recomputeAttendanceTotal(tx, session.attendanceId);
             return updated;

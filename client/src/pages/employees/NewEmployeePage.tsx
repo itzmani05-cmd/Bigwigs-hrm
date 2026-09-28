@@ -1,13 +1,14 @@
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useMutation, useQuery } from '@tanstack/react-query'
-import { Eye, EyeOff, RefreshCw } from 'lucide-react'
-import { useState } from 'react'
+import { ChevronRight, Eye, EyeOff, RefreshCw } from 'lucide-react'
+import { useEffect, useState } from 'react'
 import { useForm } from 'react-hook-form'
 import { Link, useNavigate } from 'react-router-dom'
 import { toast } from 'sonner'
 import { z } from 'zod'
 import RequirePermission from '../../components/layout/RequirePermission'
-import { Card, CardHeader } from '../../components/ui/Card'
+import { Card } from '../../components/ui/Card'
+import PageHeader from '../../components/ui/PageHeader'
 import { api, toastApiError } from '../../lib/api'
 import type { Department, Designation, Employee, PaginatedResult, Shift } from '../../types/api'
 
@@ -25,7 +26,16 @@ const schema = z.object({
   joiningDate: z.string().min(1, 'Joining date is required'),
   reportingManagerId: z.string().optional(),
   workLocation: z.string().optional(),
+  roleId: z.string().min(1, 'Select a role'),
 })
+
+interface AssignableRole {
+  id: string
+  name: string
+  description: string | null
+}
+
+const DEFAULT_ROLE_NAME = 'Employee'
 
 type FormValues = z.infer<typeof schema>
 
@@ -46,10 +56,10 @@ const Field = ({
   <label className="block">
     <span className="mb-1 block text-sm font-semibold text-on-surface">
       {label}
-      {required && <span className="text-danger"> *</span>}
+      {required && <span className="text-danger-text"> *</span>}
     </span>
     {children}
-    {error && <span className="mt-1 block text-xs text-danger">{error}</span>}
+    {error && <span className="mt-1 block text-xs text-danger-text">{error}</span>}
   </label>
 )
 
@@ -83,6 +93,20 @@ const NewEmployeePageContent = () => {
     queryKey: ['shifts'],
     queryFn: async () => (await api.get<Shift[]>('/shifts')).data,
   })
+  // Only the roles this user is allowed to grant (HR: Employee / Team Leader /
+  // Project Manager; Admin: also HR, Admin, etc.).
+  const { data: roles } = useQuery({
+    queryKey: ['employees', 'assignable-roles'],
+    queryFn: async () => (await api.get<AssignableRole[]>('/employees/assignable-roles')).data,
+  })
+  const roleId = watch('roleId')
+  const selectedRole = roles?.find((role) => role.id === roleId)
+
+  useEffect(() => {
+    const defaultRole = roles?.find((role) => role.name === DEFAULT_ROLE_NAME)
+    if (defaultRole && !roleId) setValue('roleId', defaultRole.id)
+  }, [roles, roleId, setValue])
+
   const { data: managers } = useQuery({
     queryKey: ['employees', 'managers'],
     queryFn: async () =>
@@ -117,16 +141,21 @@ const NewEmployeePageContent = () => {
 
   return (
     <div className="space-y-6">
-      <Link to="/employees" className="text-sm font-semibold text-primary hover:underline">
-        &larr; Back to Employees
-      </Link>
+      <PageHeader
+        title="Add Employee"
+        subtitle="Create a login (email & password), role and profile for a new employee."
+        breadcrumb={
+          <nav className="flex items-center gap-1.5 text-caption text-on-surface-variant">
+            <Link to="/employees" className="hover:text-primary">
+              People
+            </Link>
+            <ChevronRight size={12} />
+            <span>Add Employee</span>
+          </nav>
+        }
+      />
 
       <Card>
-        <CardHeader
-          title="Add Employee"
-          subtitle="Create a login (email & password) and profile for a new employee."
-        />
-
         <form
           className="grid grid-cols-1 gap-4 sm:grid-cols-2"
           onSubmit={handleSubmit((values) => mutation.mutate(values))}
@@ -163,12 +192,11 @@ const NewEmployeePageContent = () => {
                 className="flex items-center gap-1.5 rounded-lg border border-border-base px-3 text-sm font-semibold text-on-surface hover:bg-surface-container-low"
               >
                 <RefreshCw size={14} />
-                Generate
               </button>
             </div>
             {watch('password') && (
               <span className="mt-1 block text-xs text-on-surface-variant">
-                Share this password with the employee — it won&apos;t be shown again after saving.
+                Share this password with the employee - It won&apos;t be shown again after saving.
               </span>
             )}
           </Field>
@@ -218,6 +246,20 @@ const NewEmployeePageContent = () => {
             </select>
           </Field>
 
+          <Field label="Role" required error={errors.roleId?.message}>
+            <select className={inputClass} {...register('roleId')}>
+              <option value="">Select</option>
+              {roles?.map((role) => (
+                <option key={role.id} value={role.id}>
+                  {role.name}
+                </option>
+              ))}
+            </select>
+            <span className="mt-1 block text-xs text-on-surface-variant">
+              {selectedRole?.description ?? 'Decides what this person can see and do after logging in.'}
+            </span>
+          </Field>
+
           <Field label="Designation">
             <select className={inputClass} {...register('designationId')}>
               <option value="">Select</option>
@@ -255,7 +297,7 @@ const NewEmployeePageContent = () => {
             <button
               type="submit"
               disabled={isSubmitting || mutation.isPending}
-              className="rounded-lg bg-primary px-5 py-2.5 text-sm font-bold text-white transition hover:bg-primary-container disabled:opacity-60"
+              className="rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-on-primary transition hover:bg-primary-container disabled:opacity-60"
             >
               {mutation.isPending ? 'Creating...' : 'Create Employee'}
             </button>

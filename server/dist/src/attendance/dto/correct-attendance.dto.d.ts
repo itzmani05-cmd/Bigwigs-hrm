@@ -1,7 +1,7 @@
-export declare const ATTENDANCE_STATUSES: readonly ["PRESENT", "LATE", "EARLY_CHECKOUT", "ABSENT"];
+import { AttendanceStatus } from '../../../generated/prisma/client';
 export declare class CorrectAttendanceDto {
     checkInAt?: string;
     checkOutAt?: string;
-    status?: string;
+    status?: AttendanceStatus;
     reason: string;
 }

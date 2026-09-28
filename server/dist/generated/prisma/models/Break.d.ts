@@ -16,7 +16,6 @@ export type BreakSumAggregateOutputType = {
 };
 export type BreakMinAggregateOutputType = {
     id: string | null;
-    employeeId: string | null;
     attendanceId: string | null;
     workSessionId: string | null;
     startedAt: Date | null;
@@ -28,7 +27,6 @@ export type BreakMinAggregateOutputType = {
 };
 export type BreakMaxAggregateOutputType = {
     id: string | null;
-    employeeId: string | null;
     attendanceId: string | null;
     workSessionId: string | null;
     startedAt: Date | null;
@@ -40,7 +38,6 @@ export type BreakMaxAggregateOutputType = {
 };
 export type BreakCountAggregateOutputType = {
     id: number;
-    employeeId: number;
     attendanceId: number;
     workSessionId: number;
     startedAt: number;
@@ -59,7 +56,6 @@ export type BreakSumAggregateInputType = {
 };
 export type BreakMinAggregateInputType = {
     id?: true;
-    employeeId?: true;
     attendanceId?: true;
     workSessionId?: true;
     startedAt?: true;
@@ -71,7 +67,6 @@ export type BreakMinAggregateInputType = {
 };
 export type BreakMaxAggregateInputType = {
     id?: true;
-    employeeId?: true;
     attendanceId?: true;
     workSessionId?: true;
     startedAt?: true;
@@ -83,7 +78,6 @@ export type BreakMaxAggregateInputType = {
 };
 export type BreakCountAggregateInputType = {
     id?: true;
-    employeeId?: true;
     attendanceId?: true;
     workSessionId?: true;
     startedAt?: true;
@@ -124,7 +118,6 @@ export type BreakGroupByArgs<ExtArgs extends runtime.Types.Extensions.InternalAr
 };
 export type BreakGroupByOutputType = {
     id: string;
-    employeeId: string;
     attendanceId: string;
     workSessionId: string | null;
     startedAt: Date;
@@ -147,7 +140,6 @@ export type BreakWhereInput = {
     OR?: Prisma.BreakWhereInput[];
     NOT?: Prisma.BreakWhereInput | Prisma.BreakWhereInput[];
     id?: Prisma.UuidFilter<"Break"> | string;
-    employeeId?: Prisma.UuidFilter<"Break"> | string;
     attendanceId?: Prisma.UuidFilter<"Break"> | string;
     workSessionId?: Prisma.UuidNullableFilter<"Break"> | string | null;
     startedAt?: Prisma.DateTimeFilter<"Break"> | Date | string;
@@ -156,13 +148,11 @@ export type BreakWhereInput = {
     breakType?: Prisma.StringNullableFilter<"Break"> | string | null;
     createdAt?: Prisma.DateTimeFilter<"Break"> | Date | string;
     updatedAt?: Prisma.DateTimeFilter<"Break"> | Date | string;
-    employee?: Prisma.XOR<Prisma.EmployeeScalarRelationFilter, Prisma.EmployeeWhereInput>;
     attendance?: Prisma.XOR<Prisma.AttendanceScalarRelationFilter, Prisma.AttendanceWhereInput>;
     workSession?: Prisma.XOR<Prisma.WorkSessionNullableScalarRelationFilter, Prisma.WorkSessionWhereInput> | null;
 };
 export type BreakOrderByWithRelationInput = {
     id?: Prisma.SortOrder;
-    employeeId?: Prisma.SortOrder;
     attendanceId?: Prisma.SortOrder;
     workSessionId?: Prisma.SortOrderInput | Prisma.SortOrder;
     startedAt?: Prisma.SortOrder;
@@ -171,7 +161,6 @@ export type BreakOrderByWithRelationInput = {
     breakType?: Prisma.SortOrderInput | Prisma.SortOrder;
     createdAt?: Prisma.SortOrder;
     updatedAt?: Prisma.SortOrder;
-    employee?: Prisma.EmployeeOrderByWithRelationInput;
     attendance?: Prisma.AttendanceOrderByWithRelationInput;
     workSession?: Prisma.WorkSessionOrderByWithRelationInput;
 };
@@ -180,7 +169,6 @@ export type BreakWhereUniqueInput = Prisma.AtLeast<{
     AND?: Prisma.BreakWhereInput | Prisma.BreakWhereInput[];
     OR?: Prisma.BreakWhereInput[];
     NOT?: Prisma.BreakWhereInput | Prisma.BreakWhereInput[];
-    employeeId?: Prisma.UuidFilter<"Break"> | string;
     attendanceId?: Prisma.UuidFilter<"Break"> | string;
     workSessionId?: Prisma.UuidNullableFilter<"Break"> | string | null;
     startedAt?: Prisma.DateTimeFilter<"Break"> | Date | string;
@@ -189,13 +177,11 @@ export type BreakWhereUniqueInput = Prisma.AtLeast<{
     breakType?: Prisma.StringNullableFilter<"Break"> | string | null;
     createdAt?: Prisma.DateTimeFilter<"Break"> | Date | string;
     updatedAt?: Prisma.DateTimeFilter<"Break"> | Date | string;
-    employee?: Prisma.XOR<Prisma.EmployeeScalarRelationFilter, Prisma.EmployeeWhereInput>;
     attendance?: Prisma.XOR<Prisma.AttendanceScalarRelationFilter, Prisma.AttendanceWhereInput>;
     workSession?: Prisma.XOR<Prisma.WorkSessionNullableScalarRelationFilter, Prisma.WorkSessionWhereInput> | null;
 }, "id">;
 export type BreakOrderByWithAggregationInput = {
     id?: Prisma.SortOrder;
-    employeeId?: Prisma.SortOrder;
     attendanceId?: Prisma.SortOrder;
     workSessionId?: Prisma.SortOrderInput | Prisma.SortOrder;
     startedAt?: Prisma.SortOrder;
@@ -215,7 +201,6 @@ export type BreakScalarWhereWithAggregatesInput = {
     OR?: Prisma.BreakScalarWhereWithAggregatesInput[];
     NOT?: Prisma.BreakScalarWhereWithAggregatesInput | Prisma.BreakScalarWhereWithAggregatesInput[];
     id?: Prisma.UuidWithAggregatesFilter<"Break"> | string;
-    employeeId?: Prisma.UuidWithAggregatesFilter<"Break"> | string;
     attendanceId?: Prisma.UuidWithAggregatesFilter<"Break"> | string;
     workSessionId?: Prisma.UuidNullableWithAggregatesFilter<"Break"> | string | null;
     startedAt?: Prisma.DateTimeWithAggregatesFilter<"Break"> | Date | string;
@@ -233,13 +218,11 @@ export type BreakCreateInput = {
     breakType?: string | null;
     createdAt?: Date | string;
     updatedAt?: Date | string;
-    employee: Prisma.EmployeeCreateNestedOneWithoutBreaksInput;
     attendance: Prisma.AttendanceCreateNestedOneWithoutBreaksInput;
     workSession?: Prisma.WorkSessionCreateNestedOneWithoutBreaksInput;
 };
 export type BreakUncheckedCreateInput = {
     id?: string;
-    employeeId: string;
     attendanceId: string;
     workSessionId?: string | null;
     startedAt: Date | string;
@@ -257,13 +240,11 @@ export type BreakUpdateInput = {
     breakType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null;
     createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string;
     updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string;
-    employee?: Prisma.EmployeeUpdateOneRequiredWithoutBreaksNestedInput;
     attendance?: Prisma.AttendanceUpdateOneRequiredWithoutBreaksNestedInput;
     workSession?: Prisma.WorkSessionUpdateOneWithoutBreaksNestedInput;
 };
 export type BreakUncheckedUpdateInput = {
     id?: Prisma.StringFieldUpdateOperationsInput | string;
-    employeeId?: Prisma.StringFieldUpdateOperationsInput | string;
     attendanceId?: Prisma.StringFieldUpdateOperationsInput | string;
     workSessionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null;
     startedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string;
@@ -275,7 +256,6 @@ export type BreakUncheckedUpdateInput = {
 };
 export type BreakCreateManyInput = {
     id?: string;
-    employeeId: string;
     attendanceId: string;
     workSessionId?: string | null;
     startedAt: Date | string;
@@ -296,7 +276,6 @@ export type BreakUpdateManyMutationInput = {
 };
 export type BreakUncheckedUpdateManyInput = {
     id?: Prisma.StringFieldUpdateOperationsInput | string;
-    employeeId?: Prisma.StringFieldUpdateOperationsInput | string;
     attendanceId?: Prisma.StringFieldUpdateOperationsInput | string;
     workSessionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null;
     startedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string;
@@ -316,7 +295,6 @@ export type BreakOrderByRelationAggregateInput = {
 };
 export type BreakCountOrderByAggregateInput = {
     id?: Prisma.SortOrder;
-    employeeId?: Prisma.SortOrder;
     attendanceId?: Prisma.SortOrder;
     workSessionId?: Prisma.SortOrder;
     startedAt?: Prisma.SortOrder;
@@ -331,7 +309,6 @@ export type BreakAvgOrderByAggregateInput = {
 };
 export type BreakMaxOrderByAggregateInput = {
     id?: Prisma.SortOrder;
-    employeeId?: Prisma.SortOrder;
     attendanceId?: Prisma.SortOrder;
     workSessionId?: Prisma.SortOrder;
     startedAt?: Prisma.SortOrder;
@@ -343,7 +320,6 @@ export type BreakMaxOrderByAggregateInput = {
 };
 export type BreakMinOrderByAggregateInput = {
     id?: Prisma.SortOrder;
-    employeeId?: Prisma.SortOrder;
     attendanceId?: Prisma.SortOrder;
     workSessionId?: Prisma.SortOrder;
     startedAt?: Prisma.SortOrder;
@@ -355,44 +331,6 @@ export type BreakMinOrderByAggregateInput = {
 };
 export type BreakSumOrderByAggregateInput = {
     durationMinutes?: Prisma.SortOrder;
-};
-export type BreakCreateNestedManyWithoutEmployeeInput = {
-    create?: Prisma.XOR<Prisma.BreakCreateWithoutEmployeeInput, Prisma.BreakUncheckedCreateWithoutEmployeeInput> | Prisma.BreakCreateWithoutEmployeeInput[] | Prisma.BreakUncheckedCreateWithoutEmployeeInput[];
-    connectOrCreate?: Prisma.BreakCreateOrConnectWithoutEmployeeInput | Prisma.BreakCreateOrConnectWithoutEmployeeInput[];
-    createMany?: Prisma.BreakCreateManyEmployeeInputEnvelope;
-    connect?: Prisma.BreakWhereUniqueInput | Prisma.BreakWhereUniqueInput[];
-};
-export type BreakUncheckedCreateNestedManyWithoutEmployeeInput = {
-    create?: Prisma.XOR<Prisma.BreakCreateWithoutEmployeeInput, Prisma.BreakUncheckedCreateWithoutEmployeeInput> | Prisma.BreakCreateWithoutEmployeeInput[] | Prisma.BreakUncheckedCreateWithoutEmployeeInput[];
-    connectOrCreate?: Prisma.BreakCreateOrConnectWithoutEmployeeInput | Prisma.BreakCreateOrConnectWithoutEmployeeInput[];
-    createMany?: Prisma.BreakCreateManyEmployeeInputEnvelope;
-    connect?: Prisma.BreakWhereUniqueInput | Prisma.BreakWhereUniqueInput[];
-};
-export type BreakUpdateManyWithoutEmployeeNestedInput = {
-    create?: Prisma.XOR<Prisma.BreakCreateWithoutEmployeeInput, Prisma.BreakUncheckedCreateWithoutEmployeeInput> | Prisma.BreakCreateWithoutEmployeeInput[] | Prisma.BreakUncheckedCreateWithoutEmployeeInput[];
-    connectOrCreate?: Prisma.BreakCreateOrConnectWithoutEmployeeInput | Prisma.BreakCreateOrConnectWithoutEmployeeInput[];
-    upsert?: Prisma.BreakUpsertWithWhereUniqueWithoutEmployeeInput | Prisma.BreakUpsertWithWhereUniqueWithoutEmployeeInput[];
-    createMany?: Prisma.BreakCreateManyEmployeeInputEnvelope;
-    set?: Prisma.BreakWhereUniqueInput | Prisma.BreakWhereUniqueInput[];
-    disconnect?: Prisma.BreakWhereUniqueInput | Prisma.BreakWhereUniqueInput[];
-    delete?: Prisma.BreakWhereUniqueInput | Prisma.BreakWhereUniqueInput[];
-    connect?: Prisma.BreakWhereUniqueInput | Prisma.BreakWhereUniqueInput[];
-    update?: Prisma.BreakUpdateWithWhereUniqueWithoutEmployeeInput | Prisma.BreakUpdateWithWhereUniqueWithoutEmployeeInput[];
-    updateMany?: Prisma.BreakUpdateManyWithWhereWithoutEmployeeInput | Prisma.BreakUpdateManyWithWhereWithoutEmployeeInput[];
-    deleteMany?: Prisma.BreakScalarWhereInput | Prisma.BreakScalarWhereInput[];
-};
-export type BreakUncheckedUpdateManyWithoutEmployeeNestedInput = {
-    create?: Prisma.XOR<Prisma.BreakCreateWithoutEmployeeInput, Prisma.BreakUncheckedCreateWithoutEmployeeInput> | Prisma.BreakCreateWithoutEmployeeInput[] | Prisma.BreakUncheckedCreateWithoutEmployeeInput[];
-    connectOrCreate?: Prisma.BreakCreateOrConnectWithoutEmployeeInput | Prisma.BreakCreateOrConnectWithoutEmployeeInput[];
-    upsert?: Prisma.BreakUpsertWithWhereUniqueWithoutEmployeeInput | Prisma.BreakUpsertWithWhereUniqueWithoutEmployeeInput[];
-    createMany?: Prisma.BreakCreateManyEmployeeInputEnvelope;
-    set?: Prisma.BreakWhereUniqueInput | Prisma.BreakWhereUniqueInput[];
-    disconnect?: Prisma.BreakWhereUniqueInput | Prisma.BreakWhereUniqueInput[];
-    delete?: Prisma.BreakWhereUniqueInput | Prisma.BreakWhereUniqueInput[];
-    connect?: Prisma.BreakWhereUniqueInput | Prisma.BreakWhereUniqueInput[];
-    update?: Prisma.BreakUpdateWithWhereUniqueWithoutEmployeeInput | Prisma.BreakUpdateWithWhereUniqueWithoutEmployeeInput[];
-    updateMany?: Prisma.BreakUpdateManyWithWhereWithoutEmployeeInput | Prisma.BreakUpdateManyWithWhereWithoutEmployeeInput[];
-    deleteMany?: Prisma.BreakScalarWhereInput | Prisma.BreakScalarWhereInput[];
 };
 export type BreakCreateNestedManyWithoutAttendanceInput = {
     create?: Prisma.XOR<Prisma.BreakCreateWithoutAttendanceInput, Prisma.BreakUncheckedCreateWithoutAttendanceInput> | Prisma.BreakCreateWithoutAttendanceInput[] | Prisma.BreakUncheckedCreateWithoutAttendanceInput[];
@@ -470,64 +408,6 @@ export type BreakUncheckedUpdateManyWithoutWorkSessionNestedInput = {
     updateMany?: Prisma.BreakUpdateManyWithWhereWithoutWorkSessionInput | Prisma.BreakUpdateManyWithWhereWithoutWorkSessionInput[];
     deleteMany?: Prisma.BreakScalarWhereInput | Prisma.BreakScalarWhereInput[];
 };
-export type BreakCreateWithoutEmployeeInput = {
-    id?: string;
-    startedAt: Date | string;
-    endedAt?: Date | string | null;
-    durationMinutes?: number | null;
-    breakType?: string | null;
-    createdAt?: Date | string;
-    updatedAt?: Date | string;
-    attendance: Prisma.AttendanceCreateNestedOneWithoutBreaksInput;
-    workSession?: Prisma.WorkSessionCreateNestedOneWithoutBreaksInput;
-};
-export type BreakUncheckedCreateWithoutEmployeeInput = {
-    id?: string;
-    attendanceId: string;
-    workSessionId?: string | null;
-    startedAt: Date | string;
-    endedAt?: Date | string | null;
-    durationMinutes?: number | null;
-    breakType?: string | null;
-    createdAt?: Date | string;
-    updatedAt?: Date | string;
-};
-export type BreakCreateOrConnectWithoutEmployeeInput = {
-    where: Prisma.BreakWhereUniqueInput;
-    create: Prisma.XOR<Prisma.BreakCreateWithoutEmployeeInput, Prisma.BreakUncheckedCreateWithoutEmployeeInput>;
-};
-export type BreakCreateManyEmployeeInputEnvelope = {
-    data: Prisma.BreakCreateManyEmployeeInput | Prisma.BreakCreateManyEmployeeInput[];
-    skipDuplicates?: boolean;
-};
-export type BreakUpsertWithWhereUniqueWithoutEmployeeInput = {
-    where: Prisma.BreakWhereUniqueInput;
-    update: Prisma.XOR<Prisma.BreakUpdateWithoutEmployeeInput, Prisma.BreakUncheckedUpdateWithoutEmployeeInput>;
-    create: Prisma.XOR<Prisma.BreakCreateWithoutEmployeeInput, Prisma.BreakUncheckedCreateWithoutEmployeeInput>;
-};
-export type BreakUpdateWithWhereUniqueWithoutEmployeeInput = {
-    where: Prisma.BreakWhereUniqueInput;
-    data: Prisma.XOR<Prisma.BreakUpdateWithoutEmployeeInput, Prisma.BreakUncheckedUpdateWithoutEmployeeInput>;
-};
-export type BreakUpdateManyWithWhereWithoutEmployeeInput = {
-    where: Prisma.BreakScalarWhereInput;
-    data: Prisma.XOR<Prisma.BreakUpdateManyMutationInput, Prisma.BreakUncheckedUpdateManyWithoutEmployeeInput>;
-};
-export type BreakScalarWhereInput = {
-    AND?: Prisma.BreakScalarWhereInput | Prisma.BreakScalarWhereInput[];
-    OR?: Prisma.BreakScalarWhereInput[];
-    NOT?: Prisma.BreakScalarWhereInput | Prisma.BreakScalarWhereInput[];
-    id?: Prisma.UuidFilter<"Break"> | string;
-    employeeId?: Prisma.UuidFilter<"Break"> | string;
-    attendanceId?: Prisma.UuidFilter<"Break"> | string;
-    workSessionId?: Prisma.UuidNullableFilter<"Break"> | string | null;
-    startedAt?: Prisma.DateTimeFilter<"Break"> | Date | string;
-    endedAt?: Prisma.DateTimeNullableFilter<"Break"> | Date | string | null;
-    durationMinutes?: Prisma.IntNullableFilter<"Break"> | number | null;
-    breakType?: Prisma.StringNullableFilter<"Break"> | string | null;
-    createdAt?: Prisma.DateTimeFilter<"Break"> | Date | string;
-    updatedAt?: Prisma.DateTimeFilter<"Break"> | Date | string;
-};
 export type BreakCreateWithoutAttendanceInput = {
     id?: string;
     startedAt: Date | string;
@@ -536,12 +416,10 @@ export type BreakCreateWithoutAttendanceInput = {
     breakType?: string | null;
     createdAt?: Date | string;
     updatedAt?: Date | string;
-    employee: Prisma.EmployeeCreateNestedOneWithoutBreaksInput;
     workSession?: Prisma.WorkSessionCreateNestedOneWithoutBreaksInput;
 };
 export type BreakUncheckedCreateWithoutAttendanceInput = {
     id?: string;
-    employeeId: string;
     workSessionId?: string | null;
     startedAt: Date | string;
     endedAt?: Date | string | null;
@@ -571,6 +449,20 @@ export type BreakUpdateManyWithWhereWithoutAttendanceInput = {
     where: Prisma.BreakScalarWhereInput;
     data: Prisma.XOR<Prisma.BreakUpdateManyMutationInput, Prisma.BreakUncheckedUpdateManyWithoutAttendanceInput>;
 };
+export type BreakScalarWhereInput = {
+    AND?: Prisma.BreakScalarWhereInput | Prisma.BreakScalarWhereInput[];
+    OR?: Prisma.BreakScalarWhereInput[];
+    NOT?: Prisma.BreakScalarWhereInput | Prisma.BreakScalarWhereInput[];
+    id?: Prisma.UuidFilter<"Break"> | string;
+    attendanceId?: Prisma.UuidFilter<"Break"> | string;
+    workSessionId?: Prisma.UuidNullableFilter<"Break"> | string | null;
+    startedAt?: Prisma.DateTimeFilter<"Break"> | Date | string;
+    endedAt?: Prisma.DateTimeNullableFilter<"Break"> | Date | string | null;
+    durationMinutes?: Prisma.IntNullableFilter<"Break"> | number | null;
+    breakType?: Prisma.StringNullableFilter<"Break"> | string | null;
+    createdAt?: Prisma.DateTimeFilter<"Break"> | Date | string;
+    updatedAt?: Prisma.DateTimeFilter<"Break"> | Date | string;
+};
 export type BreakCreateWithoutWorkSessionInput = {
     id?: string;
     startedAt: Date | string;
@@ -579,12 +471,10 @@ export type BreakCreateWithoutWorkSessionInput = {
     breakType?: string | null;
     createdAt?: Date | string;
     updatedAt?: Date | string;
-    employee: Prisma.EmployeeCreateNestedOneWithoutBreaksInput;
     attendance: Prisma.AttendanceCreateNestedOneWithoutBreaksInput;
 };
 export type BreakUncheckedCreateWithoutWorkSessionInput = {
     id?: string;
-    employeeId: string;
     attendanceId: string;
     startedAt: Date | string;
     endedAt?: Date | string | null;
@@ -614,53 +504,8 @@ export type BreakUpdateManyWithWhereWithoutWorkSessionInput = {
     where: Prisma.BreakScalarWhereInput;
     data: Prisma.XOR<Prisma.BreakUpdateManyMutationInput, Prisma.BreakUncheckedUpdateManyWithoutWorkSessionInput>;
 };
-export type BreakCreateManyEmployeeInput = {
-    id?: string;
-    attendanceId: string;
-    workSessionId?: string | null;
-    startedAt: Date | string;
-    endedAt?: Date | string | null;
-    durationMinutes?: number | null;
-    breakType?: string | null;
-    createdAt?: Date | string;
-    updatedAt?: Date | string;
-};
-export type BreakUpdateWithoutEmployeeInput = {
-    id?: Prisma.StringFieldUpdateOperationsInput | string;
-    startedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string;
-    endedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null;
-    durationMinutes?: Prisma.NullableIntFieldUpdateOperationsInput | number | null;
-    breakType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null;
-    createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string;
-    updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string;
-    attendance?: Prisma.AttendanceUpdateOneRequiredWithoutBreaksNestedInput;
-    workSession?: Prisma.WorkSessionUpdateOneWithoutBreaksNestedInput;
-};
-export type BreakUncheckedUpdateWithoutEmployeeInput = {
-    id?: Prisma.StringFieldUpdateOperationsInput | string;
-    attendanceId?: Prisma.StringFieldUpdateOperationsInput | string;
-    workSessionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null;
-    startedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string;
-    endedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null;
-    durationMinutes?: Prisma.NullableIntFieldUpdateOperationsInput | number | null;
-    breakType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null;
-    createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string;
-    updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string;
-};
-export type BreakUncheckedUpdateManyWithoutEmployeeInput = {
-    id?: Prisma.StringFieldUpdateOperationsInput | string;
-    attendanceId?: Prisma.StringFieldUpdateOperationsInput | string;
-    workSessionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null;
-    startedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string;
-    endedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null;
-    durationMinutes?: Prisma.NullableIntFieldUpdateOperationsInput | number | null;
-    breakType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null;
-    createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string;
-    updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string;
-};
 export type BreakCreateManyAttendanceInput = {
     id?: string;
-    employeeId: string;
     workSessionId?: string | null;
     startedAt: Date | string;
     endedAt?: Date | string | null;
@@ -677,12 +522,10 @@ export type BreakUpdateWithoutAttendanceInput = {
     breakType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null;
     createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string;
     updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string;
-    employee?: Prisma.EmployeeUpdateOneRequiredWithoutBreaksNestedInput;
     workSession?: Prisma.WorkSessionUpdateOneWithoutBreaksNestedInput;
 };
 export type BreakUncheckedUpdateWithoutAttendanceInput = {
     id?: Prisma.StringFieldUpdateOperationsInput | string;
-    employeeId?: Prisma.StringFieldUpdateOperationsInput | string;
     workSessionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null;
     startedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string;
     endedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null;
@@ -693,7 +536,6 @@ export type BreakUncheckedUpdateWithoutAttendanceInput = {
 };
 export type BreakUncheckedUpdateManyWithoutAttendanceInput = {
     id?: Prisma.StringFieldUpdateOperationsInput | string;
-    employeeId?: Prisma.StringFieldUpdateOperationsInput | string;
     workSessionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null;
     startedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string;
     endedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null;
@@ -704,7 +546,6 @@ export type BreakUncheckedUpdateManyWithoutAttendanceInput = {
 };
 export type BreakCreateManyWorkSessionInput = {
     id?: string;
-    employeeId: string;
     attendanceId: string;
     startedAt: Date | string;
     endedAt?: Date | string | null;
@@ -721,12 +562,10 @@ export type BreakUpdateWithoutWorkSessionInput = {
     breakType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null;
     createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string;
     updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string;
-    employee?: Prisma.EmployeeUpdateOneRequiredWithoutBreaksNestedInput;
     attendance?: Prisma.AttendanceUpdateOneRequiredWithoutBreaksNestedInput;
 };
 export type BreakUncheckedUpdateWithoutWorkSessionInput = {
     id?: Prisma.StringFieldUpdateOperationsInput | string;
-    employeeId?: Prisma.StringFieldUpdateOperationsInput | string;
     attendanceId?: Prisma.StringFieldUpdateOperationsInput | string;
     startedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string;
     endedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null;
@@ -737,7 +576,6 @@ export type BreakUncheckedUpdateWithoutWorkSessionInput = {
 };
 export type BreakUncheckedUpdateManyWithoutWorkSessionInput = {
     id?: Prisma.StringFieldUpdateOperationsInput | string;
-    employeeId?: Prisma.StringFieldUpdateOperationsInput | string;
     attendanceId?: Prisma.StringFieldUpdateOperationsInput | string;
     startedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string;
     endedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null;
@@ -748,7 +586,6 @@ export type BreakUncheckedUpdateManyWithoutWorkSessionInput = {
 };
 export type BreakSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
     id?: boolean;
-    employeeId?: boolean;
     attendanceId?: boolean;
     workSessionId?: boolean;
     startedAt?: boolean;
@@ -757,13 +594,11 @@ export type BreakSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = 
     breakType?: boolean;
     createdAt?: boolean;
     updatedAt?: boolean;
-    employee?: boolean | Prisma.EmployeeDefaultArgs<ExtArgs>;
     attendance?: boolean | Prisma.AttendanceDefaultArgs<ExtArgs>;
     workSession?: boolean | Prisma.Break$workSessionArgs<ExtArgs>;
 }, ExtArgs["result"]["break"]>;
 export type BreakSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
     id?: boolean;
-    employeeId?: boolean;
     attendanceId?: boolean;
     workSessionId?: boolean;
     startedAt?: boolean;
@@ -772,13 +607,11 @@ export type BreakSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensi
     breakType?: boolean;
     createdAt?: boolean;
     updatedAt?: boolean;
-    employee?: boolean | Prisma.EmployeeDefaultArgs<ExtArgs>;
     attendance?: boolean | Prisma.AttendanceDefaultArgs<ExtArgs>;
     workSession?: boolean | Prisma.Break$workSessionArgs<ExtArgs>;
 }, ExtArgs["result"]["break"]>;
 export type BreakSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
     id?: boolean;
-    employeeId?: boolean;
     attendanceId?: boolean;
     workSessionId?: boolean;
     startedAt?: boolean;
@@ -787,13 +620,11 @@ export type BreakSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensi
     breakType?: boolean;
     createdAt?: boolean;
     updatedAt?: boolean;
-    employee?: boolean | Prisma.EmployeeDefaultArgs<ExtArgs>;
     attendance?: boolean | Prisma.AttendanceDefaultArgs<ExtArgs>;
     workSession?: boolean | Prisma.Break$workSessionArgs<ExtArgs>;
 }, ExtArgs["result"]["break"]>;
 export type BreakSelectScalar = {
     id?: boolean;
-    employeeId?: boolean;
     attendanceId?: boolean;
     workSessionId?: boolean;
     startedAt?: boolean;
@@ -803,32 +634,27 @@ export type BreakSelectScalar = {
     createdAt?: boolean;
     updatedAt?: boolean;
 };
-export type BreakOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "employeeId" | "attendanceId" | "workSessionId" | "startedAt" | "endedAt" | "durationMinutes" | "breakType" | "createdAt" | "updatedAt", ExtArgs["result"]["break"]>;
+export type BreakOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "attendanceId" | "workSessionId" | "startedAt" | "endedAt" | "durationMinutes" | "breakType" | "createdAt" | "updatedAt", ExtArgs["result"]["break"]>;
 export type BreakInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
-    employee?: boolean | Prisma.EmployeeDefaultArgs<ExtArgs>;
     attendance?: boolean | Prisma.AttendanceDefaultArgs<ExtArgs>;
     workSession?: boolean | Prisma.Break$workSessionArgs<ExtArgs>;
 };
 export type BreakIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
-    employee?: boolean | Prisma.EmployeeDefaultArgs<ExtArgs>;
     attendance?: boolean | Prisma.AttendanceDefaultArgs<ExtArgs>;
     workSession?: boolean | Prisma.Break$workSessionArgs<ExtArgs>;
 };
 export type BreakIncludeUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
-    employee?: boolean | Prisma.EmployeeDefaultArgs<ExtArgs>;
     attendance?: boolean | Prisma.AttendanceDefaultArgs<ExtArgs>;
     workSession?: boolean | Prisma.Break$workSessionArgs<ExtArgs>;
 };
 export type $BreakPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
     name: "Break";
     objects: {
-        employee: Prisma.$EmployeePayload<ExtArgs>;
         attendance: Prisma.$AttendancePayload<ExtArgs>;
         workSession: Prisma.$WorkSessionPayload<ExtArgs> | null;
     };
     scalars: runtime.Types.Extensions.GetPayloadResult<{
         id: string;
-        employeeId: string;
         attendanceId: string;
         workSessionId: string | null;
         startedAt: Date;
@@ -889,7 +715,6 @@ export interface BreakDelegate<ExtArgs extends runtime.Types.Extensions.Internal
 }
 export interface Prisma__BreakClient<T, Null = never, ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
     readonly [Symbol.toStringTag]: "PrismaPromise";
-    employee<T extends Prisma.EmployeeDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.EmployeeDefaultArgs<ExtArgs>>): Prisma.Prisma__EmployeeClient<runtime.Types.Result.GetResult<Prisma.$EmployeePayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>;
     attendance<T extends Prisma.AttendanceDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.AttendanceDefaultArgs<ExtArgs>>): Prisma.Prisma__AttendanceClient<runtime.Types.Result.GetResult<Prisma.$AttendancePayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>;
     workSession<T extends Prisma.Break$workSessionArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Break$workSessionArgs<ExtArgs>>): Prisma.Prisma__WorkSessionClient<runtime.Types.Result.GetResult<Prisma.$WorkSessionPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>;
     then<TResult1 = T, TResult2 = never>(onfulfilled?: ((value: T) => TResult1 | PromiseLike<TResult1>) | undefined | null, onrejected?: ((reason: any) => TResult2 | PromiseLike<TResult2>) | undefined | null): runtime.Types.Utils.JsPromise<TResult1 | TResult2>;
@@ -898,7 +723,6 @@ export interface Prisma__BreakClient<T, Null = never, ExtArgs extends runtime.Ty
 }
 export interface BreakFieldRefs {
     readonly id: Prisma.FieldRef<"Break", 'String'>;
-    readonly employeeId: Prisma.FieldRef<"Break", 'String'>;
     readonly attendanceId: Prisma.FieldRef<"Break", 'String'>;
     readonly workSessionId: Prisma.FieldRef<"Break", 'String'>;
     readonly startedAt: Prisma.FieldRef<"Break", 'DateTime'>;

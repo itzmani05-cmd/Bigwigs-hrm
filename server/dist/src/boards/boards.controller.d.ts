@@ -7,12 +7,11 @@ export declare class BoardsController {
     private readonly boardsService;
     private readonly auditService;
     constructor(boardsService: BoardsService, auditService: AuditService);
-    list(projectId: string, currentUser: User): Promise<({
+    list(projectId: string, currentUser: User): Promise<{
         _count: {
             tasks: number;
             groups: number;
         };
-    } & {
         id: string;
         name: string;
         description: string | null;
@@ -23,7 +22,7 @@ export declare class BoardsController {
         projectId: string;
         boardType: string | null;
         position: number;
-    })[]>;
+    }[]>;
     create(projectId: string, dto: CreateBoardDto, currentUser: User): Promise<{
         _count: {
             tasks: number;
@@ -39,7 +38,6 @@ export declare class BoardsController {
             color: string | null;
             isDone: boolean;
         }[];
-    } & {
         id: string;
         name: string;
         description: string | null;
@@ -52,10 +50,6 @@ export declare class BoardsController {
         position: number;
     }>;
     get(boardId: string, currentUser: User): Promise<{
-        _count: {
-            tasks: number;
-            groups: number;
-        };
         groups: {
             id: string;
             name: string;
@@ -66,7 +60,10 @@ export declare class BoardsController {
             color: string | null;
             isDone: boolean;
         }[];
-    } & {
+        _count: {
+            tasks: number;
+            groups: number;
+        };
         id: string;
         name: string;
         description: string | null;
@@ -83,7 +80,6 @@ export declare class BoardsController {
             tasks: number;
             groups: number;
         };
-    } & {
         id: string;
         name: string;
         description: string | null;

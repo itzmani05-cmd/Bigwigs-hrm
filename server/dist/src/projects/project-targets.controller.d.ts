@@ -13,7 +13,7 @@ export declare class ProjectTargetsController {
         createdAt: Date;
         updatedAt: Date;
         createdBy: string;
-        status: string;
+        status: import("../../generated/prisma/enums").ProjectTargetStatus;
         startDate: Date | null;
         title: string;
         projectId: string;
@@ -32,7 +32,7 @@ export declare class ProjectTargetsController {
         createdAt: Date;
         updatedAt: Date;
         createdBy: string;
-        status: string;
+        status: import("../../generated/prisma/enums").ProjectTargetStatus;
         startDate: Date | null;
         title: string;
         projectId: string;
@@ -51,7 +51,7 @@ export declare class ProjectTargetsController {
         createdAt: Date;
         updatedAt: Date;
         createdBy: string;
-        status: string;
+        status: import("../../generated/prisma/enums").ProjectTargetStatus;
         startDate: Date | null;
         title: string;
         projectId: string;

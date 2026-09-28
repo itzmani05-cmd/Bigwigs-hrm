@@ -10,21 +10,23 @@ export declare class AttendanceSessionsController {
         createdAt: Date;
         updatedAt: Date;
         employeeId: string;
-        source: string;
+        source: import("../../generated/prisma/enums").AttendanceSource;
         attendanceId: string;
         startedAt: Date;
         endedAt: Date | null;
         durationMinutes: number | null;
+        activeEmployeeId: string | null;
     }[]>;
     start(attendanceId: string, currentUser: User): Promise<{
         id: string;
         createdAt: Date;
         updatedAt: Date;
         employeeId: string;
-        source: string;
+        source: import("../../generated/prisma/enums").AttendanceSource;
         attendanceId: string;
         startedAt: Date;
         endedAt: Date | null;
         durationMinutes: number | null;
+        activeEmployeeId: string | null;
     }>;
 }

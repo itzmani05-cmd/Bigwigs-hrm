@@ -3,13 +3,13 @@ import { ProjectAccessService } from './project-access.service';
 
 describe('ProjectAccessService', () => {
   const employeeFindUnique = jest.fn();
-  const projectMemberFindUnique = jest.fn();
+  const projectMemberFindFirst = jest.fn();
   const projectFindUnique = jest.fn();
   const getUserPermissionKeys = jest.fn();
 
   const prisma = {
     employee: { findUnique: employeeFindUnique },
-    projectMember: { findUnique: projectMemberFindUnique },
+    projectMember: { findFirst: projectMemberFindFirst },
     project: { findUnique: projectFindUnique },
     board: { findUnique: jest.fn() },
     boardGroup: { findUnique: jest.fn() },
@@ -45,7 +45,7 @@ describe('ProjectAccessService', () => {
     it('denies a user with no membership in the project', async () => {
       getUserPermissionKeys.mockResolvedValue(new Set());
       employeeFindUnique.mockResolvedValue({ id: 'emp-1' });
-      projectMemberFindUnique.mockResolvedValue(null);
+      projectMemberFindFirst.mockResolvedValue(null);
 
       await expect(
         service.assertMember('project-1', 'user-1'),
@@ -55,10 +55,9 @@ describe('ProjectAccessService', () => {
     it('denies a user whose membership is inactive (left the project)', async () => {
       getUserPermissionKeys.mockResolvedValue(new Set());
       employeeFindUnique.mockResolvedValue({ id: 'emp-1' });
-      projectMemberFindUnique.mockResolvedValue({
-        isActive: false,
-        role: 'MEMBER',
-      });
+      // An inactive membership is filtered out at the query level, so the
+      // active-only lookup simply finds nothing.
+      projectMemberFindFirst.mockResolvedValue(null);
 
       await expect(
         service.assertMember('project-1', 'user-1'),
@@ -68,7 +67,7 @@ describe('ProjectAccessService', () => {
     it('allows an active member', async () => {
       getUserPermissionKeys.mockResolvedValue(new Set());
       employeeFindUnique.mockResolvedValue({ id: 'emp-1' });
-      projectMemberFindUnique.mockResolvedValue({
+      projectMemberFindFirst.mockResolvedValue({
         isActive: true,
         role: 'MEMBER',
       });
@@ -83,7 +82,7 @@ describe('ProjectAccessService', () => {
 
       const result = await service.assertMember('project-1', 'user-admin');
       expect(result).toEqual({ employeeId: null, isElevated: true });
-      expect(projectMemberFindUnique).not.toHaveBeenCalled();
+      expect(projectMemberFindFirst).not.toHaveBeenCalled();
     });
 
     it('404s the bypass path when the project itself does not exist', async () => {
@@ -100,7 +99,7 @@ describe('ProjectAccessService', () => {
     it('denies a plain MEMBER trying to perform a manager-only action', async () => {
       getUserPermissionKeys.mockResolvedValue(new Set());
       employeeFindUnique.mockResolvedValue({ id: 'emp-1' });
-      projectMemberFindUnique.mockResolvedValue({
+      projectMemberFindFirst.mockResolvedValue({
         isActive: true,
         role: 'MEMBER',
       });
@@ -113,7 +112,7 @@ describe('ProjectAccessService', () => {
     it('allows an OWNER', async () => {
       getUserPermissionKeys.mockResolvedValue(new Set());
       employeeFindUnique.mockResolvedValue({ id: 'emp-1' });
-      projectMemberFindUnique.mockResolvedValue({
+      projectMemberFindFirst.mockResolvedValue({
         isActive: true,
         role: 'OWNER',
       });
@@ -129,13 +128,15 @@ describe('ProjectAccessService', () => {
 
   describe('cross-resource lookups (IDOR prevention)', () => {
     it('resolves a task’s own projectId rather than trusting a caller-supplied one', async () => {
-      prisma.task.findUnique.mockResolvedValue({ projectId: 'project-real' });
+      prisma.task.findUnique.mockResolvedValue({
+        group: { board: { projectId: 'project-real' } },
+      });
       await expect(service.projectIdForTask('task-1')).resolves.toBe(
         'project-real',
       );
       expect(prisma.task.findUnique).toHaveBeenCalledWith({
         where: { id: 'task-1' },
-        select: { projectId: true },
+        select: { group: { select: { board: { select: { projectId: true } } } } },
       });
     });
 

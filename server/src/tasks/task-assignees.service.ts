@@ -41,12 +41,10 @@ export class TaskAssigneesService {
     const projectId = await this.access.projectIdForTask(taskId);
     await this.access.assertMember(projectId, userId);
 
-    const membership = await this.prisma.projectMember.findUnique({
-      where: {
-        projectId_employeeId: { projectId, employeeId: dto.employeeId },
-      },
+    const membership = await this.prisma.projectMember.findFirst({
+      where: { projectId, employeeId: dto.employeeId, isActive: true },
     });
-    if (!membership || !membership.isActive) {
+    if (!membership) {
       throw new NotFoundException(
         'Only active project members can be assigned to tasks',
       );

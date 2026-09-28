@@ -5,7 +5,7 @@ import {
   Injectable,
   NotFoundException,
 } from '@nestjs/common';
-import type { Prisma } from '../../generated/prisma/client';
+import { Prisma } from '../../generated/prisma/client';
 import { PrismaService } from '../prisma/prisma.service';
 import {
   AttendanceAccessService,
@@ -59,9 +59,28 @@ export class WorkSessionsService {
       throw new ConflictException('You already have an active work session');
     }
 
-    return this.prisma.workSession.create({
-      data: { attendanceId, employeeId, startedAt: new Date() },
-    });
+    try {
+      return await this.prisma.workSession.create({
+        data: {
+          attendanceId,
+          employeeId,
+          startedAt: new Date(),
+          activeEmployeeId: employeeId,
+        },
+      });
+    } catch (error) {
+      if (
+        error instanceof Prisma.PrismaClientKnownRequestError &&
+        error.code === 'P2002'
+      ) {
+        // Two concurrent start() calls both passed the check above; the
+        // unique constraint on activeEmployeeId is the real safety net.
+        throw new ConflictException(
+          'You already have an active work session',
+        );
+      }
+      throw error;
+    }
   }
 
   async get(sessionId: string, userId: string) {
@@ -93,7 +112,7 @@ export class WorkSessionsService {
     return this.prisma.$transaction(async (tx) => {
       const updated = await tx.workSession.update({
         where: { id: sessionId },
-        data: { endedAt, durationMinutes },
+        data: { endedAt, durationMinutes, activeEmployeeId: null },
       });
       await this.recomputeAttendanceTotal(tx, session.attendanceId);
       return updated;
@@ -146,7 +165,12 @@ export class WorkSessionsService {
     return this.prisma.$transaction(async (tx) => {
       const updated = await tx.workSession.update({
         where: { id: sessionId },
-        data: { startedAt, endedAt, durationMinutes },
+        data: {
+          startedAt,
+          endedAt,
+          durationMinutes,
+          activeEmployeeId: endedAt ? null : session.employeeId,
+        },
       });
       await this.recomputeAttendanceTotal(tx, session.attendanceId);
       return updated;

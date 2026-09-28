@@ -6,6 +6,10 @@ import { Toaster } from 'sonner'
 import App from './App.tsx'
 import { AuthProvider } from './context/AuthContext'
 import './index.css'
+import { applyTheme } from './lib/theme'
+
+// Before the first render, so a saved dark theme never flashes light.
+applyTheme()
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -32,10 +36,10 @@ createRoot(document.getElementById('root')!).render(
                   'rounded-xl! border! border-border-base! bg-surface-container-lowest! text-on-surface! shadow-sm!',
                 title: 'text-body-semibold! text-on-surface!',
                 description: 'text-on-surface-variant!',
-                success: 'text-success!',
-                error: 'text-danger!',
-                warning: 'text-warning!',
-                info: 'text-info!',
+                success: 'text-success-text!',
+                error: 'text-danger-text!',
+                warning: 'text-warning-text!',
+                info: 'text-info-text!',
               },
             }}
           />

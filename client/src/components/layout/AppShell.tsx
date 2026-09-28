@@ -1,22 +1,41 @@
-import { type ReactNode, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
+import { Outlet, useLocation } from 'react-router-dom'
 import { useActivityTracking } from '../../hooks/useActivityTracking'
+import GlobalFooter from './GlobalFooter'
 import Sidebar from './Sidebar'
 import TopBar from './TopBar'
 import WorkspacePanel from './WorkspacePanel'
 
-const AppShell = ({ children }: { children: ReactNode }) => {
+const AppShell = () => {
   useActivityTracking()
   const [mobileNavOpen, setMobileNavOpen] = useState(false)
+  const mainRef = useRef<HTMLElement>(null)
+  const { pathname } = useLocation()
+
+  // AppShell is now a persistent layout route (see App.tsx), so Sidebar/TopBar
+  // no longer remount on every navigation and keep their own scroll/open
+  // state. Only the page content area should jump back to the top when the
+  // route actually changes.
+  useEffect(() => {
+    mainRef.current?.scrollTo({ top: 0 })
+  }, [pathname])
 
   return (
-    <div className="flex h-svh flex-col bg-bg-subtle text-on-surface antialiased">
-      <TopBar onMenuClick={() => setMobileNavOpen(true)} />
-      <div className="flex min-h-0 flex-1">
-        <Sidebar mobileOpen={mobileNavOpen} onClose={() => setMobileNavOpen(false)} />
+    <div className="flex h-full overflow-hidden bg-bg-subtle text-on-surface antialiased">
+      <Sidebar mobileOpen={mobileNavOpen} onClose={() => setMobileNavOpen(false)} />
+      <div className="flex min-h-0 min-w-0 flex-1 flex-col">
+        <TopBar onMenuClick={() => setMobileNavOpen(true)} />
         <div className="flex min-h-0 flex-1 overflow-hidden">
           <WorkspacePanel />
-          <main className="flex min-w-0 flex-1 flex-col overflow-y-auto overflow-x-hidden p-4 md:p-margin-page">
-            <div className="mx-auto flex h-full w-full max-w-7xl flex-col">{children}</div>
+          <main ref={mainRef} className="flex min-w-0 flex-1 flex-col overflow-y-auto overflow-x-hidden">
+            <div className="flex min-h-full flex-1 flex-col">
+              <div className="flex-1 p-4 md:p-margin-page">
+                <div className="mx-auto flex h-full w-full max-w-7xl flex-col">
+                  <Outlet />
+                </div>
+              </div>
+              <GlobalFooter />
+            </div>
           </main>
         </div>
       </div>

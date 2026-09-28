@@ -36,6 +36,12 @@ export class ProjectsController {
     return this.projectsService.list(query, currentUser.id);
   }
 
+  @Get(':id/summary')
+  @RequirePermissions('projects:read')
+  summary(@Param('id') id: string, @CurrentUser() currentUser: User) {
+    return this.projectsService.summary(id, currentUser.id);
+  }
+
   @Get(':id')
   @RequirePermissions('projects:read')
   get(@Param('id') id: string, @CurrentUser() currentUser: User) {

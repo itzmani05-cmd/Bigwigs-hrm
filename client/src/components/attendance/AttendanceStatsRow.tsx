@@ -1,30 +1,9 @@
 import { useQuery } from '@tanstack/react-query'
+import { BarChart3, CalendarCheck2, CalendarX2, Clock } from 'lucide-react'
 import { formatMinutes } from '../../lib/duration'
 import { fetchAttendanceForMonth } from '../../lib/attendanceQueries'
 import { useAuth } from '../../context/AuthContext'
-import { Card } from '../ui/Card'
-
-interface Stat {
-  icon: string
-  iconClass: string
-  label: string
-  value: string
-}
-
-const StatSegment = ({ icon, iconClass, label, value }: Stat) => (
-  <div className="group  flex min-h-[120px] flex-col justify-center items-center gap-2 bg-surface-container-lowest py-2 transition-colors hover:bg-bg-subtle">
-    <span
-      className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-xl transition-transform duration-200 group-hover:scale-105 ${iconClass}`}
-    >
-      <span className="material-symbols-outlined text-[20px]">{icon}</span>
-    </span>
-    <div className="w-full text-center min-w-0">
-      <p className="text-caption text-on-surface-variant">{label}</p>
-      <p className="text-base font-bold leading-tight text-on-surface">{value}</p>
-      <p className="text-caption text-outline">this month</p>
-    </div>
-  </div>
-)
+import StatTile from '../ui/StatTile'
 
 const AttendanceStatsRow = () => {
   const { profile } = useAuth()
@@ -42,26 +21,19 @@ const AttendanceStatsRow = () => {
   const lateArrivals = records.filter((record) => record.status === 'LATE').length
   const totalWorkedMinutes = records.reduce((sum, record) => sum + record.totalWorkMinutes, 0)
 
-  const stats: Stat[] = [
-    { icon: 'event_available', iconClass: 'bg-success/10 text-success', label: 'Present Days', value: `${presentDays}` },
-    { icon: 'event_busy', iconClass: 'bg-danger/10 text-danger', label: 'Absent Days', value: `${absentDays}` },
-    { icon: 'schedule', iconClass: 'bg-warning/10 text-warning', label: 'Late Arrivals', value: `${lateArrivals}` },
-    {
-      icon: 'bar_chart',
-      iconClass: 'bg-secondary/10 text-secondary',
-      label: 'Total Worked',
-      value: formatMinutes(totalWorkedMinutes),
-    },
-  ]
-
   return (
-    <Card className="overflow-hidden !p-0">
-      <div className="grid grid-cols-2 gap-px bg-border-base sm:grid-cols-4">
-        {stats.map((stat) => (
-          <StatSegment key={stat.label} {...stat} />
-        ))}
-      </div>
-    </Card>
+    <div className="grid grid-cols-2 gap-gutter sm:grid-cols-4">
+      <StatTile icon={CalendarCheck2} tone="success" label="Present Days" value={presentDays} sublabel="this month" />
+      <StatTile icon={CalendarX2} tone="danger" label="Absent Days" value={absentDays} sublabel="this month" />
+      <StatTile icon={Clock} tone="warning" label="Late Arrivals" value={lateArrivals} sublabel="this month" />
+      <StatTile
+        icon={BarChart3}
+        tone="secondary"
+        label="Total Worked"
+        value={formatMinutes(totalWorkedMinutes)}
+        sublabel="this month"
+      />
+    </div>
   )
 }
 

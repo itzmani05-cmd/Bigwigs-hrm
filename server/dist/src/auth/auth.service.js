@@ -143,14 +143,24 @@ let AuthService = class AuthService {
         return safeUser;
     }
     async getCurrentUserProfile(user) {
-        const [employee, permissionKeys] = await Promise.all([
+        const [employee, permissionKeys, userRoles] = await Promise.all([
             this.prisma.employee.findUnique({ where: { userId: user.id } }),
             this.rbacService.getUserPermissionKeys(user.id),
+            this.prisma.userRole.findMany({
+                where: { userId: user.id, revokedAt: null },
+                select: { role: { select: { name: true } } },
+            }),
         ]);
         return {
             user: this.toSafeUser(user),
             employeeId: employee?.id ?? null,
             permissions: Array.from(permissionKeys),
+            roles: userRoles.map((userRole) => userRole.role.name),
+            displayName: employee
+                ? employee.displayName ||
+                    [employee.firstName, employee.lastName].filter(Boolean).join(' ') ||
+                    null
+                : null,
         };
     }
     async forgotPassword(email) {

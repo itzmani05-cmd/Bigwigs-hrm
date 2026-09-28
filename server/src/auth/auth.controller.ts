@@ -10,6 +10,7 @@ import {
   UseGuards,
 } from '@nestjs/common';
 import { ApiTags } from '@nestjs/swagger';
+import { Throttle } from '@nestjs/throttler';
 import type { Request, Response } from 'express';
 import type { User } from '../../generated/prisma/client';
 import { AuthService } from './auth.service';
@@ -23,11 +24,16 @@ import { JwtAuthGuard } from './jwt-auth.guard';
 const ACCESS_TOKEN_COOKIE = 'access_token';
 const ACCESS_TOKEN_MAX_AGE_MS = 24 * 60 * 60 * 1000;
 
+// Sensitive auth endpoints get a much tighter limit than the app-wide
+// default to blunt credential-stuffing / brute-force / mail-bomb abuse.
+const AUTH_THROTTLE = { default: { limit: 5, ttl: 60_000 } };
+
 @ApiTags('auth')
 @Controller('auth')
 export class AuthController {
   constructor(private readonly authService: AuthService) {}
 
+  @Throttle(AUTH_THROTTLE)
   @Post('register')
   @HttpCode(HttpStatus.CREATED)
   async register(
@@ -43,6 +49,7 @@ export class AuthController {
     return { user };
   }
 
+  @Throttle(AUTH_THROTTLE)
   @Post('login')
   @HttpCode(HttpStatus.OK)
   async login(
@@ -76,6 +83,7 @@ export class AuthController {
     return this.authService.getCurrentUserProfile(user);
   }
 
+  @Throttle(AUTH_THROTTLE)
   @Post('forgot-password')
   @HttpCode(HttpStatus.OK)
   async forgotPassword(@Body() dto: ForgotPasswordDto) {
@@ -86,6 +94,7 @@ export class AuthController {
     };
   }
 
+  @Throttle(AUTH_THROTTLE)
   @Post('reset-password')
   @HttpCode(HttpStatus.OK)
   async resetPassword(@Body() dto: ResetPasswordDto) {

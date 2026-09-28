@@ -40,16 +40,23 @@ export function useActivityTracking() {
 
   useEffect(() => {
     const sessionId = sessionIdRef.current
+    // Only report a leave for a view the server actually recorded. Otherwise a
+    // leave can race ahead of the session's creation (React dev mode mounts,
+    // unmounts and remounts immediately) and the server rejects it with 400.
+    let viewRecorded = false
     api
       .post('/activity/page-view', {
         sessionId,
         url: location.pathname,
         pageName: document.title || location.pathname,
       })
+      .then(() => {
+        viewRecorded = true
+      })
       .catch(() => {})
 
     return () => {
-      api.post('/activity/page-leave', { sessionId }).catch(() => {})
+      if (viewRecorded) api.post('/activity/page-leave', { sessionId }).catch(() => {})
     }
   }, [location.pathname])
 }

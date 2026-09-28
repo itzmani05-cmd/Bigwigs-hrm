@@ -16,14 +16,10 @@ import {
   subYears,
 } from 'date-fns'
 import { useMemo, useState } from 'react'
+import { HOLIDAY_TYPE_FILL } from '../../lib/holidayType'
 import type { CompanyEvent, Holiday } from '../../types/api'
 
-const HOLIDAY_BG: Record<string, string> = {
-  PUBLIC: 'bg-error',
-  RESTRICTED: 'bg-tertiary',
-  COMPANY: 'bg-secondary',
-  NATIONAL: 'bg-success',
-}
+const HOLIDAY_BG = HOLIDAY_TYPE_FILL
 
 const WEEKDAY_LABELS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat']
 const WEEKDAY_INITIALS = ['S', 'M', 'T', 'W', 'T', 'F', 'S']
@@ -98,8 +94,8 @@ const MonthGrid = ({ anchor, dayMap }: { anchor: Date; dayMap: DayMap }) => {
                   <span
                     key={holiday.id}
                     title={holiday.name}
-                    className={`truncate rounded px-1 py-0.5 text-[10px] font-semibold text-white ${
-                      HOLIDAY_BG[holiday.holidayType] ?? 'bg-outline'
+                    className={`truncate rounded px-1 py-0.5 text-[10px] font-semibold ${
+                      HOLIDAY_BG[holiday.holidayType] ?? 'bg-outline text-on-primary'
                     }`}
                   >
                     {holiday.name}
@@ -160,7 +156,7 @@ const MiniMonth = ({ month, dayMap, onSelect }: { month: Date; dayMap: DayMap; o
                   !inMonth
                     ? 'text-outline/40'
                     : primaryHoliday
-                      ? `${HOLIDAY_BG[primaryHoliday.holidayType] ?? 'bg-outline'} font-semibold text-white`
+                      ? `${HOLIDAY_BG[primaryHoliday.holidayType] ?? 'bg-outline text-on-primary'} font-semibold`
                       : isToday(day)
                         ? 'bg-primary/15 font-semibold text-primary'
                         : 'text-on-surface'
@@ -267,11 +263,11 @@ const CalendarView = ({ holidays, events }: CalendarViewProps) => {
       )}
 
       <div className="flex flex-wrap items-center gap-4 border-t border-border-base pt-3 text-xs text-on-surface-variant">
-        <LegendDot className="bg-success" label="National holiday" />
-        <LegendDot className="bg-error" label="Public holiday" />
-        <LegendDot className="bg-tertiary" label="Restricted holiday" />
+        <LegendDot className="bg-primary" label="National holiday" />
+        <LegendDot className="bg-tertiary" label="Public holiday" />
+        <LegendDot className="bg-on-surface-variant" label="Restricted holiday" />
         <LegendDot className="bg-secondary" label="Company holiday" />
-        <LegendDot className="bg-primary" label="Event" />
+        <LegendDot className="border-2 border-primary bg-primary/10" label="Event" />
       </div>
     </div>
   )

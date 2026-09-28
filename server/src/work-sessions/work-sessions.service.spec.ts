@@ -1,4 +1,5 @@
 import { BadRequestException, ConflictException, ForbiddenException } from '@nestjs/common';
+import { Prisma } from '../../generated/prisma/client';
 import { WorkSessionsService } from './work-sessions.service';
 
 describe('WorkSessionsService', () => {
@@ -71,6 +72,26 @@ describe('WorkSessionsService', () => {
         ConflictException,
       );
       expect(workSessionCreate).not.toHaveBeenCalled();
+    });
+
+    it('converts a concurrent duplicate start (DB unique violation) into a ConflictException', async () => {
+      attendanceFindUnique.mockResolvedValue({
+        id: 'att-1',
+        employeeId: 'emp-1',
+        checkInAt: new Date(),
+        checkOutAt: null,
+      });
+      workSessionFindFirst.mockResolvedValue(null);
+      workSessionCreate.mockRejectedValue(
+        new Prisma.PrismaClientKnownRequestError('Unique constraint failed', {
+          code: 'P2002',
+          clientVersion: '7.10.0',
+        }),
+      );
+
+      await expect(service.start('att-1', 'user-1')).rejects.toBeInstanceOf(
+        ConflictException,
+      );
     });
 
     it('rejects starting a session before checking in', async () => {

@@ -6,12 +6,11 @@ export declare class BoardsService {
     private readonly prisma;
     private readonly access;
     constructor(prisma: PrismaService, access: ProjectAccessService);
-    list(projectId: string, userId: string): Promise<({
+    list(projectId: string, userId: string): Promise<{
         _count: {
             tasks: number;
             groups: number;
         };
-    } & {
         id: string;
         name: string;
         description: string | null;
@@ -22,12 +21,8 @@ export declare class BoardsService {
         projectId: string;
         boardType: string | null;
         position: number;
-    })[]>;
+    }[]>;
     get(boardId: string, userId: string): Promise<{
-        _count: {
-            tasks: number;
-            groups: number;
-        };
         groups: {
             id: string;
             name: string;
@@ -38,7 +33,10 @@ export declare class BoardsService {
             color: string | null;
             isDone: boolean;
         }[];
-    } & {
+        _count: {
+            tasks: number;
+            groups: number;
+        };
         id: string;
         name: string;
         description: string | null;
@@ -65,7 +63,6 @@ export declare class BoardsService {
             color: string | null;
             isDone: boolean;
         }[];
-    } & {
         id: string;
         name: string;
         description: string | null;
@@ -82,7 +79,6 @@ export declare class BoardsService {
             tasks: number;
             groups: number;
         };
-    } & {
         id: string;
         name: string;
         description: string | null;

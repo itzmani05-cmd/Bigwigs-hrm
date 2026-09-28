@@ -1,4 +1,5 @@
 import type * as runtime from "@prisma/client/runtime/client";
+import type * as $Enums from "../enums.js";
 import type * as Prisma from "../internal/prismaNamespace.js";
 export type UserSessionModel = runtime.Types.Result.DefaultSelection<Prisma.$UserSessionPayload>;
 export type AggregateUserSession = {
@@ -13,7 +14,7 @@ export type UserSessionMinAggregateOutputType = {
     lastActiveAt: Date | null;
     endedAt: Date | null;
     currentPath: string | null;
-    status: string | null;
+    status: $Enums.UserSessionStatus | null;
     createdAt: Date | null;
     updatedAt: Date | null;
 };
@@ -24,7 +25,7 @@ export type UserSessionMaxAggregateOutputType = {
     lastActiveAt: Date | null;
     endedAt: Date | null;
     currentPath: string | null;
-    status: string | null;
+    status: $Enums.UserSessionStatus | null;
     createdAt: Date | null;
     updatedAt: Date | null;
 };
@@ -105,7 +106,7 @@ export type UserSessionGroupByOutputType = {
     lastActiveAt: Date;
     endedAt: Date | null;
     currentPath: string | null;
-    status: string;
+    status: $Enums.UserSessionStatus;
     createdAt: Date;
     updatedAt: Date;
     _count: UserSessionCountAggregateOutputType | null;
@@ -125,7 +126,7 @@ export type UserSessionWhereInput = {
     lastActiveAt?: Prisma.DateTimeFilter<"UserSession"> | Date | string;
     endedAt?: Prisma.DateTimeNullableFilter<"UserSession"> | Date | string | null;
     currentPath?: Prisma.StringNullableFilter<"UserSession"> | string | null;
-    status?: Prisma.StringFilter<"UserSession"> | string;
+    status?: Prisma.EnumUserSessionStatusFilter<"UserSession"> | $Enums.UserSessionStatus;
     createdAt?: Prisma.DateTimeFilter<"UserSession"> | Date | string;
     updatedAt?: Prisma.DateTimeFilter<"UserSession"> | Date | string;
     user?: Prisma.XOR<Prisma.UserScalarRelationFilter, Prisma.UserWhereInput>;
@@ -154,7 +155,7 @@ export type UserSessionWhereUniqueInput = Prisma.AtLeast<{
     lastActiveAt?: Prisma.DateTimeFilter<"UserSession"> | Date | string;
     endedAt?: Prisma.DateTimeNullableFilter<"UserSession"> | Date | string | null;
     currentPath?: Prisma.StringNullableFilter<"UserSession"> | string | null;
-    status?: Prisma.StringFilter<"UserSession"> | string;
+    status?: Prisma.EnumUserSessionStatusFilter<"UserSession"> | $Enums.UserSessionStatus;
     createdAt?: Prisma.DateTimeFilter<"UserSession"> | Date | string;
     updatedAt?: Prisma.DateTimeFilter<"UserSession"> | Date | string;
     user?: Prisma.XOR<Prisma.UserScalarRelationFilter, Prisma.UserWhereInput>;
@@ -184,7 +185,7 @@ export type UserSessionScalarWhereWithAggregatesInput = {
     lastActiveAt?: Prisma.DateTimeWithAggregatesFilter<"UserSession"> | Date | string;
     endedAt?: Prisma.DateTimeNullableWithAggregatesFilter<"UserSession"> | Date | string | null;
     currentPath?: Prisma.StringNullableWithAggregatesFilter<"UserSession"> | string | null;
-    status?: Prisma.StringWithAggregatesFilter<"UserSession"> | string;
+    status?: Prisma.EnumUserSessionStatusWithAggregatesFilter<"UserSession"> | $Enums.UserSessionStatus;
     createdAt?: Prisma.DateTimeWithAggregatesFilter<"UserSession"> | Date | string;
     updatedAt?: Prisma.DateTimeWithAggregatesFilter<"UserSession"> | Date | string;
 };
@@ -194,7 +195,7 @@ export type UserSessionCreateInput = {
     lastActiveAt: Date | string;
     endedAt?: Date | string | null;
     currentPath?: string | null;
-    status?: string;
+    status?: $Enums.UserSessionStatus;
     createdAt?: Date | string;
     updatedAt?: Date | string;
     user: Prisma.UserCreateNestedOneWithoutActivitySessionsInput;
@@ -207,7 +208,7 @@ export type UserSessionUncheckedCreateInput = {
     lastActiveAt: Date | string;
     endedAt?: Date | string | null;
     currentPath?: string | null;
-    status?: string;
+    status?: $Enums.UserSessionStatus;
     createdAt?: Date | string;
     updatedAt?: Date | string;
     pageVisits?: Prisma.PageVisitUncheckedCreateNestedManyWithoutSessionInput;
@@ -218,7 +219,7 @@ export type UserSessionUpdateInput = {
     lastActiveAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string;
     endedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null;
     currentPath?: Prisma.NullableStringFieldUpdateOperationsInput | string | null;
-    status?: Prisma.StringFieldUpdateOperationsInput | string;
+    status?: Prisma.EnumUserSessionStatusFieldUpdateOperationsInput | $Enums.UserSessionStatus;
     createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string;
     updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string;
     user?: Prisma.UserUpdateOneRequiredWithoutActivitySessionsNestedInput;
@@ -231,7 +232,7 @@ export type UserSessionUncheckedUpdateInput = {
     lastActiveAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string;
     endedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null;
     currentPath?: Prisma.NullableStringFieldUpdateOperationsInput | string | null;
-    status?: Prisma.StringFieldUpdateOperationsInput | string;
+    status?: Prisma.EnumUserSessionStatusFieldUpdateOperationsInput | $Enums.UserSessionStatus;
     createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string;
     updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string;
     pageVisits?: Prisma.PageVisitUncheckedUpdateManyWithoutSessionNestedInput;
@@ -243,7 +244,7 @@ export type UserSessionCreateManyInput = {
     lastActiveAt: Date | string;
     endedAt?: Date | string | null;
     currentPath?: string | null;
-    status?: string;
+    status?: $Enums.UserSessionStatus;
     createdAt?: Date | string;
     updatedAt?: Date | string;
 };
@@ -253,7 +254,7 @@ export type UserSessionUpdateManyMutationInput = {
     lastActiveAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string;
     endedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null;
     currentPath?: Prisma.NullableStringFieldUpdateOperationsInput | string | null;
-    status?: Prisma.StringFieldUpdateOperationsInput | string;
+    status?: Prisma.EnumUserSessionStatusFieldUpdateOperationsInput | $Enums.UserSessionStatus;
     createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string;
     updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string;
 };
@@ -264,7 +265,7 @@ export type UserSessionUncheckedUpdateManyInput = {
     lastActiveAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string;
     endedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null;
     currentPath?: Prisma.NullableStringFieldUpdateOperationsInput | string | null;
-    status?: Prisma.StringFieldUpdateOperationsInput | string;
+    status?: Prisma.EnumUserSessionStatusFieldUpdateOperationsInput | $Enums.UserSessionStatus;
     createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string;
     updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string;
 };
@@ -351,6 +352,9 @@ export type UserSessionUncheckedUpdateManyWithoutUserNestedInput = {
     updateMany?: Prisma.UserSessionUpdateManyWithWhereWithoutUserInput | Prisma.UserSessionUpdateManyWithWhereWithoutUserInput[];
     deleteMany?: Prisma.UserSessionScalarWhereInput | Prisma.UserSessionScalarWhereInput[];
 };
+export type EnumUserSessionStatusFieldUpdateOperationsInput = {
+    set?: $Enums.UserSessionStatus;
+};
 export type UserSessionCreateNestedOneWithoutPageVisitsInput = {
     create?: Prisma.XOR<Prisma.UserSessionCreateWithoutPageVisitsInput, Prisma.UserSessionUncheckedCreateWithoutPageVisitsInput>;
     connectOrCreate?: Prisma.UserSessionCreateOrConnectWithoutPageVisitsInput;
@@ -369,7 +373,7 @@ export type UserSessionCreateWithoutUserInput = {
     lastActiveAt: Date | string;
     endedAt?: Date | string | null;
     currentPath?: string | null;
-    status?: string;
+    status?: $Enums.UserSessionStatus;
     createdAt?: Date | string;
     updatedAt?: Date | string;
     pageVisits?: Prisma.PageVisitCreateNestedManyWithoutSessionInput;
@@ -380,7 +384,7 @@ export type UserSessionUncheckedCreateWithoutUserInput = {
     lastActiveAt: Date | string;
     endedAt?: Date | string | null;
     currentPath?: string | null;
-    status?: string;
+    status?: $Enums.UserSessionStatus;
     createdAt?: Date | string;
     updatedAt?: Date | string;
     pageVisits?: Prisma.PageVisitUncheckedCreateNestedManyWithoutSessionInput;
@@ -416,7 +420,7 @@ export type UserSessionScalarWhereInput = {
     lastActiveAt?: Prisma.DateTimeFilter<"UserSession"> | Date | string;
     endedAt?: Prisma.DateTimeNullableFilter<"UserSession"> | Date | string | null;
     currentPath?: Prisma.StringNullableFilter<"UserSession"> | string | null;
-    status?: Prisma.StringFilter<"UserSession"> | string;
+    status?: Prisma.EnumUserSessionStatusFilter<"UserSession"> | $Enums.UserSessionStatus;
     createdAt?: Prisma.DateTimeFilter<"UserSession"> | Date | string;
     updatedAt?: Prisma.DateTimeFilter<"UserSession"> | Date | string;
 };
@@ -426,7 +430,7 @@ export type UserSessionCreateWithoutPageVisitsInput = {
     lastActiveAt: Date | string;
     endedAt?: Date | string | null;
     currentPath?: string | null;
-    status?: string;
+    status?: $Enums.UserSessionStatus;
     createdAt?: Date | string;
     updatedAt?: Date | string;
     user: Prisma.UserCreateNestedOneWithoutActivitySessionsInput;
@@ -438,7 +442,7 @@ export type UserSessionUncheckedCreateWithoutPageVisitsInput = {
     lastActiveAt: Date | string;
     endedAt?: Date | string | null;
     currentPath?: string | null;
-    status?: string;
+    status?: $Enums.UserSessionStatus;
     createdAt?: Date | string;
     updatedAt?: Date | string;
 };
@@ -461,7 +465,7 @@ export type UserSessionUpdateWithoutPageVisitsInput = {
     lastActiveAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string;
     endedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null;
     currentPath?: Prisma.NullableStringFieldUpdateOperationsInput | string | null;
-    status?: Prisma.StringFieldUpdateOperationsInput | string;
+    status?: Prisma.EnumUserSessionStatusFieldUpdateOperationsInput | $Enums.UserSessionStatus;
     createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string;
     updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string;
     user?: Prisma.UserUpdateOneRequiredWithoutActivitySessionsNestedInput;
@@ -473,7 +477,7 @@ export type UserSessionUncheckedUpdateWithoutPageVisitsInput = {
     lastActiveAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string;
     endedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null;
     currentPath?: Prisma.NullableStringFieldUpdateOperationsInput | string | null;
-    status?: Prisma.StringFieldUpdateOperationsInput | string;
+    status?: Prisma.EnumUserSessionStatusFieldUpdateOperationsInput | $Enums.UserSessionStatus;
     createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string;
     updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string;
 };
@@ -483,7 +487,7 @@ export type UserSessionCreateManyUserInput = {
     lastActiveAt: Date | string;
     endedAt?: Date | string | null;
     currentPath?: string | null;
-    status?: string;
+    status?: $Enums.UserSessionStatus;
     createdAt?: Date | string;
     updatedAt?: Date | string;
 };
@@ -493,7 +497,7 @@ export type UserSessionUpdateWithoutUserInput = {
     lastActiveAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string;
     endedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null;
     currentPath?: Prisma.NullableStringFieldUpdateOperationsInput | string | null;
-    status?: Prisma.StringFieldUpdateOperationsInput | string;
+    status?: Prisma.EnumUserSessionStatusFieldUpdateOperationsInput | $Enums.UserSessionStatus;
     createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string;
     updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string;
     pageVisits?: Prisma.PageVisitUpdateManyWithoutSessionNestedInput;
@@ -504,7 +508,7 @@ export type UserSessionUncheckedUpdateWithoutUserInput = {
     lastActiveAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string;
     endedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null;
     currentPath?: Prisma.NullableStringFieldUpdateOperationsInput | string | null;
-    status?: Prisma.StringFieldUpdateOperationsInput | string;
+    status?: Prisma.EnumUserSessionStatusFieldUpdateOperationsInput | $Enums.UserSessionStatus;
     createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string;
     updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string;
     pageVisits?: Prisma.PageVisitUncheckedUpdateManyWithoutSessionNestedInput;
@@ -515,7 +519,7 @@ export type UserSessionUncheckedUpdateManyWithoutUserInput = {
     lastActiveAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string;
     endedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null;
     currentPath?: Prisma.NullableStringFieldUpdateOperationsInput | string | null;
-    status?: Prisma.StringFieldUpdateOperationsInput | string;
+    status?: Prisma.EnumUserSessionStatusFieldUpdateOperationsInput | $Enums.UserSessionStatus;
     createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string;
     updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string;
 };
@@ -605,7 +609,7 @@ export type $UserSessionPayload<ExtArgs extends runtime.Types.Extensions.Interna
         lastActiveAt: Date;
         endedAt: Date | null;
         currentPath: string | null;
-        status: string;
+        status: $Enums.UserSessionStatus;
         createdAt: Date;
         updatedAt: Date;
     }, ExtArgs["result"]["userSession"]>;
@@ -673,7 +677,7 @@ export interface UserSessionFieldRefs {
     readonly lastActiveAt: Prisma.FieldRef<"UserSession", 'DateTime'>;
     readonly endedAt: Prisma.FieldRef<"UserSession", 'DateTime'>;
     readonly currentPath: Prisma.FieldRef<"UserSession", 'String'>;
-    readonly status: Prisma.FieldRef<"UserSession", 'String'>;
+    readonly status: Prisma.FieldRef<"UserSession", 'UserSessionStatus'>;
     readonly createdAt: Prisma.FieldRef<"UserSession", 'DateTime'>;
     readonly updatedAt: Prisma.FieldRef<"UserSession", 'DateTime'>;
 }

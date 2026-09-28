@@ -1,10 +1,12 @@
 import {
   IsBoolean,
   IsDateString,
+  IsEnum,
   IsOptional,
   IsString,
   MinLength,
 } from 'class-validator';
+import { HolidayType } from '../../../generated/prisma/client';
 
 export class CreateHolidayDto {
   @IsString()
@@ -18,8 +20,8 @@ export class CreateHolidayDto {
   @IsDateString()
   holidayDate: string;
 
-  @IsString()
-  holidayType: string;
+  @IsEnum(HolidayType)
+  holidayType: HolidayType;
 
   @IsOptional()
   @IsBoolean()

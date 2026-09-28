@@ -1,21 +1,12 @@
 import {
   IsDateString,
-  IsIn,
+  IsEnum,
   IsOptional,
   IsString,
   IsUUID,
   MinLength,
 } from 'class-validator';
-
-export const PROJECT_STATUSES = [
-  'PLANNING',
-  'ACTIVE',
-  'ON_HOLD',
-  'COMPLETED',
-  'CANCELLED',
-] as const;
-
-export const PROJECT_PRIORITIES = ['LOW', 'MEDIUM', 'HIGH', 'URGENT'] as const;
+import { Priority, ProjectStatus } from '../../../generated/prisma/client';
 
 export class CreateProjectDto {
   @IsString()
@@ -31,12 +22,12 @@ export class CreateProjectDto {
   projectCode: string;
 
   @IsOptional()
-  @IsIn(PROJECT_STATUSES)
-  status?: string;
+  @IsEnum(ProjectStatus)
+  status?: ProjectStatus;
 
   @IsOptional()
-  @IsIn(PROJECT_PRIORITIES)
-  priority?: string;
+  @IsEnum(Priority)
+  priority?: Priority;
 
   @IsOptional()
   @IsDateString()

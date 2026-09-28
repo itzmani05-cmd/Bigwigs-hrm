@@ -4,6 +4,7 @@ import {
   NotFoundException,
 } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service';
+import { LeaveStatus } from '../../generated/prisma/client';
 import type { ApplyLeaveDto } from './dto/apply-leave.dto';
 import type { DecideLeaveDto } from './dto/decide-leave.dto';
 
@@ -94,7 +95,7 @@ export class LeaveRequestsService {
     });
   }
 
-  list(employeeId?: string, status?: string) {
+  list(employeeId?: string, status?: LeaveStatus) {
     return this.prisma.leaveRequest.findMany({
       where: { employeeId, status },
       include: REQUEST_INCLUDE,
@@ -108,7 +109,7 @@ export class LeaveRequestsService {
   }
 
   pendingApprovals() {
-    return this.list(undefined, 'PENDING');
+    return this.list(undefined, LeaveStatus.PENDING);
   }
 
   async get(id: string) {

@@ -12,7 +12,7 @@ Object.defineProperty(exports, "__esModule", { value: true });
 exports.QueryProjectsDto = void 0;
 const class_validator_1 = require("class-validator");
 const pagination_query_dto_1 = require("../../common/dto/pagination-query.dto");
-const create_project_dto_1 = require("./create-project.dto");
+const client_1 = require("../../../generated/prisma/client");
 class QueryProjectsDto extends pagination_query_dto_1.PaginationQueryDto {
     status;
     priority;
@@ -20,12 +20,12 @@ class QueryProjectsDto extends pagination_query_dto_1.PaginationQueryDto {
 exports.QueryProjectsDto = QueryProjectsDto;
 __decorate([
     (0, class_validator_1.IsOptional)(),
-    (0, class_validator_1.IsIn)(create_project_dto_1.PROJECT_STATUSES),
+    (0, class_validator_1.IsEnum)(client_1.ProjectStatus),
     __metadata("design:type", String)
 ], QueryProjectsDto.prototype, "status", void 0);
 __decorate([
     (0, class_validator_1.IsOptional)(),
-    (0, class_validator_1.IsIn)(create_project_dto_1.PROJECT_PRIORITIES),
+    (0, class_validator_1.IsEnum)(client_1.Priority),
     __metadata("design:type", String)
 ], QueryProjectsDto.prototype, "priority", void 0);
 //# sourceMappingURL=query-projects.dto.js.map

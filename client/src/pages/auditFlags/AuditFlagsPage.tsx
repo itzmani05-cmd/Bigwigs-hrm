@@ -1,11 +1,13 @@
 import { useQuery, useQueryClient } from '@tanstack/react-query'
-import { CheckCircle2, Download, Flag, ListFilter, RefreshCw } from 'lucide-react'
+import { AlertTriangle, CheckCircle2, Download, Flag, ListFilter, RefreshCw, Users } from 'lucide-react'
 import { useState } from 'react'
 import RequirePermission from '../../components/layout/RequirePermission'
 import AuditFlagDetailDrawer from '../../components/auditFlags/AuditFlagDetailDrawer'
 import AuditFlagsTable from '../../components/auditFlags/AuditFlagsTable'
 import { Card } from '../../components/ui/Card'
 import { ErrorState } from '../../components/ui/States'
+import PageHeader from '../../components/ui/PageHeader'
+import StatTile from '../../components/ui/StatTile'
 import {
   FLAG_TYPE_LABELS,
   MOCK_AUDIT_FLAG_DEPARTMENTS,
@@ -25,24 +27,6 @@ const STATUS_OPTIONS: AuditFlagStatus[] = ['OPEN', 'UNDER_REVIEW', 'RESOLVED', '
 
 const inputClass =
   'rounded-lg border border-border-base bg-surface-container-lowest px-3 py-2 text-sm text-on-surface focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20'
-
-const SummaryCard = ({
-  label,
-  value,
-  helper,
-  isLoading,
-}: {
-  label: string
-  value: number
-  helper: string
-  isLoading: boolean
-}) => (
-  <Card>
-    <p className="text-label-caps uppercase text-on-surface-variant">{label}</p>
-    <p className="mt-2 text-page-title text-on-surface">{isLoading ? '—' : value}</p>
-    <p className="mt-1 text-xs text-on-surface-variant">{helper}</p>
-  </Card>
-)
 
 const SkeletonRows = () => (
   <div className="animate-pulse divide-y divide-border-base">
@@ -70,7 +54,9 @@ const exportToCsv = (flags: AuditFlag[]) => {
     flag.status,
     flag.assignedTo ?? '',
   ])
-  const csv = [header, ...rows].map((row) => row.map((cell) => `"${String(cell).replace(/"/g, '""')}"`).join(',')).join('\n')
+  const csv = [header, ...rows]
+    .map((row) => row.map((cell) => `"${String(cell).replace(/"/g, '""')}"`).join(','))
+    .join('\n')
   const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' })
   const url = URL.createObjectURL(blob)
   const link = document.createElement('a')
@@ -101,13 +87,7 @@ const AuditFlagsPageContent = () => {
     queryFn: fetchAuditFlagSummary,
   })
 
-  const {
-    data,
-    isLoading,
-    error,
-    refetch,
-    isFetching,
-  } = useQuery({
+  const { data, isLoading, error, refetch, isFetching } = useQuery({
     queryKey,
     queryFn: () =>
       fetchAuditFlags({
@@ -147,69 +127,73 @@ const AuditFlagsPageContent = () => {
 
   return (
     <div className="flex flex-col gap-6">
-      <header className="flex flex-wrap items-start justify-between gap-4">
-        <div className="flex items-center gap-3">
-          <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-primary">
-            <Flag size={22} strokeWidth={1.75} />
-          </span>
-          <div>
-            <h2 className="text-page-title text-on-surface">Audit Flags</h2>
-            <p className="text-sm text-on-surface-variant">Review attendance and work-session records that require attention.</p>
-          </div>
-        </div>
-        <div className="flex items-center gap-2">
-          <button
-            type="button"
-            onClick={() => refetch()}
-            disabled={isFetching}
-            className="flex items-center gap-1.5 rounded-lg border border-border-base px-3 py-2 text-sm font-semibold text-on-surface-variant transition hover:bg-surface-container-low disabled:opacity-50"
-          >
-            <RefreshCw size={15} className={isFetching ? 'animate-spin' : undefined} />
-            Refresh
-          </button>
-          <button
-            type="button"
-            onClick={() => exportToCsv(data?.items ?? [])}
-            disabled={!data || data.items.length === 0}
-            className="flex items-center gap-1.5 rounded-lg border border-border-base px-3 py-2 text-sm font-semibold text-on-surface-variant transition hover:bg-surface-container-low disabled:opacity-50"
-          >
-            <Download size={15} />
-            Export
-          </button>
-          <button
-            type="button"
-            onClick={() => setMobileFiltersOpen((open) => !open)}
-            className={`flex items-center gap-1.5 rounded-lg border px-3 py-2 text-sm font-semibold transition md:hidden ${
-              mobileFiltersOpen || hasFilters
-                ? 'border-primary/30 bg-primary/5 text-primary'
-                : 'border-border-base text-on-surface-variant hover:bg-surface-container-low'
-            }`}
-          >
-            <ListFilter size={15} />
-            Filter
-          </button>
-        </div>
-      </header>
+      <PageHeader
+        title="Audit Flags"
+        subtitle="Review attendance and work-session records that require attention."
+        actions={
+          <>
+            <button
+              type="button"
+              onClick={() => refetch()}
+              disabled={isFetching}
+              className="flex items-center gap-1.5 rounded-lg border border-border-base px-3 py-2 text-sm font-semibold text-on-surface-variant transition hover:bg-surface-container-low disabled:opacity-50"
+            >
+              <RefreshCw size={15} className={isFetching ? 'animate-spin' : undefined} />
+              Refresh
+            </button>
+            <button
+              type="button"
+              onClick={() => exportToCsv(data?.items ?? [])}
+              disabled={!data || data.items.length === 0}
+              className="flex items-center gap-1.5 rounded-lg border border-border-base px-3 py-2 text-sm font-semibold text-on-surface-variant transition hover:bg-surface-container-low disabled:opacity-50"
+            >
+              <Download size={15} />
+              Export
+            </button>
+            <button
+              type="button"
+              onClick={() => setMobileFiltersOpen((open) => !open)}
+              className={`flex items-center gap-1.5 rounded-lg border px-3 py-2 text-sm font-semibold transition md:hidden ${
+                mobileFiltersOpen || hasFilters
+                  ? 'border-primary/30 bg-primary/5 text-primary'
+                  : 'border-border-base text-on-surface-variant hover:bg-surface-container-low'
+              }`}
+            >
+              <ListFilter size={15} />
+              Filter
+            </button>
+          </>
+        }
+      />
 
       <div className="grid grid-cols-2 gap-gutter lg:grid-cols-4">
-        <SummaryCard label="Open Flags" value={summary?.openCount ?? 0} helper="Needs review" isLoading={summaryLoading} />
-        <SummaryCard
-          label="High Priority"
-          value={summary?.highPriorityOpenCount ?? 0}
-          helper="Requires action"
-          isLoading={summaryLoading}
+        <StatTile
+          icon={Flag}
+          tone="warning"
+          value={summaryLoading ? '—' : (summary?.openCount ?? 0)}
+          label="Open flags"
+          sublabel="Needs review"
         />
-        <SummaryCard
+        <StatTile
+          icon={AlertTriangle}
+          tone="danger"
+          value={summaryLoading ? '—' : (summary?.highPriorityOpenCount ?? 0)}
+          label="High priority"
+          sublabel="Requires action"
+        />
+        <StatTile
+          icon={CheckCircle2}
+          tone="success"
+          value={summaryLoading ? '—' : (summary?.resolvedThisMonthCount ?? 0)}
           label="Resolved"
-          value={summary?.resolvedThisMonthCount ?? 0}
-          helper="This month"
-          isLoading={summaryLoading}
+          sublabel="This month"
         />
-        <SummaryCard
+        <StatTile
+          icon={Users}
+          tone="info"
+          value={summaryLoading ? '—' : (summary?.employeesWithOpenFlagsCount ?? 0)}
           label="Employees"
-          value={summary?.employeesWithOpenFlagsCount ?? 0}
-          helper="With open flags"
-          isLoading={summaryLoading}
+          sublabel="With open flags"
         />
       </div>
 
@@ -223,7 +207,7 @@ const AuditFlagsPageContent = () => {
               setPage(1)
             }}
             placeholder="Search employee, ID..."
-            className={`${inputClass} w-full sm:w-56`}
+            className={`${inputClass} w-full sm:w-48`}
           />
           <select
             value={flagType}
@@ -231,7 +215,7 @@ const AuditFlagsPageContent = () => {
               setFlagType(event.target.value as AuditFlagType | '')
               setPage(1)
             }}
-            className={inputClass}
+            className={`${inputClass} sm:max-w-44`}
           >
             <option value="">All flag types</option>
             {FLAG_TYPE_OPTIONS.map(([value, label]) => (
@@ -285,26 +269,28 @@ const AuditFlagsPageContent = () => {
               </option>
             ))}
           </select>
-          <input
-            type="date"
-            value={fromDate}
-            onChange={(event) => {
-              setFromDate(event.target.value)
-              setPage(1)
-            }}
-            className={inputClass}
-            aria-label="From date"
-          />
-          <input
-            type="date"
-            value={toDate}
-            onChange={(event) => {
-              setToDate(event.target.value)
-              setPage(1)
-            }}
-            className={inputClass}
-            aria-label="To date"
-          />
+          <div className="flex items-center gap-1.5">
+            <input
+              type="date"
+              value={fromDate}
+              onChange={(event) => {
+                setFromDate(event.target.value)
+                setPage(1)
+              }}
+              className={inputClass}
+              aria-label="From date"
+            />
+            <input
+              type="date"
+              value={toDate}
+              onChange={(event) => {
+                setToDate(event.target.value)
+                setPage(1)
+              }}
+              className={inputClass}
+              aria-label="To date"
+            />
+          </div>
           {hasFilters && (
             <button type="button" onClick={resetFilters} className="text-sm font-semibold text-primary hover:underline">
               Clear Filters
@@ -329,7 +315,7 @@ const AuditFlagsPageContent = () => {
           </div>
         ) : !data || data.items.length === 0 ? (
           <div className="flex flex-col items-center gap-2 px-4 py-10 text-center">
-            <CheckCircle2 size={28} className="text-success" />
+            <CheckCircle2 size={28} className="text-success-text" />
             <p className="text-body-semibold text-on-surface">No audit flags found</p>
             <p className="max-w-sm text-sm text-on-surface-variant">
               Attendance and work-session records currently require no attention.

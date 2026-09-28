@@ -27,6 +27,10 @@ export interface CurrentUserProfile {
   user: SafeUser;
   employeeId: string | null;
   permissions: string[];
+  /** Names of the user's active roles, e.g. "Project Manager", "Team Leader". */
+  roles: string[];
+  /** The linked employee's name (display name, else first + last), if any. */
+  displayName: string | null;
 }
 
 interface RequestMeta {
@@ -139,15 +143,25 @@ export class AuthService {
   }
 
   async getCurrentUserProfile(user: User): Promise<CurrentUserProfile> {
-    const [employee, permissionKeys] = await Promise.all([
+    const [employee, permissionKeys, userRoles] = await Promise.all([
       this.prisma.employee.findUnique({ where: { userId: user.id } }),
       this.rbacService.getUserPermissionKeys(user.id),
+      this.prisma.userRole.findMany({
+        where: { userId: user.id, revokedAt: null },
+        select: { role: { select: { name: true } } },
+      }),
     ]);
 
     return {
       user: this.toSafeUser(user),
       employeeId: employee?.id ?? null,
       permissions: Array.from(permissionKeys),
+      roles: userRoles.map((userRole) => userRole.role.name),
+      displayName: employee
+        ? employee.displayName ||
+          [employee.firstName, employee.lastName].filter(Boolean).join(' ') ||
+          null
+        : null,
     };
   }
 

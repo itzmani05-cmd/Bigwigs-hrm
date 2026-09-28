@@ -11,6 +11,7 @@ var __metadata = (this && this.__metadata) || function (k, v) {
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.CreateHolidayDto = void 0;
 const class_validator_1 = require("class-validator");
+const client_1 = require("../../../generated/prisma/client");
 class CreateHolidayDto {
     name;
     description;
@@ -34,7 +35,7 @@ __decorate([
     __metadata("design:type", String)
 ], CreateHolidayDto.prototype, "holidayDate", void 0);
 __decorate([
-    (0, class_validator_1.IsString)(),
+    (0, class_validator_1.IsEnum)(client_1.HolidayType),
     __metadata("design:type", String)
 ], CreateHolidayDto.prototype, "holidayType", void 0);
 __decorate([

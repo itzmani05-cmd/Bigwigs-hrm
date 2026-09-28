@@ -1,4 +1,5 @@
 import type * as runtime from "@prisma/client/runtime/client";
+import type * as $Enums from "../enums.js";
 import type * as Prisma from "../internal/prismaNamespace.js";
 export type ProjectTargetModel = runtime.Types.Result.DefaultSelection<Prisma.$ProjectTargetPayload>;
 export type AggregateProjectTarget = {
@@ -26,7 +27,7 @@ export type ProjectTargetMinAggregateOutputType = {
     unit: string | null;
     startDate: Date | null;
     dueDate: Date | null;
-    status: string | null;
+    status: $Enums.ProjectTargetStatus | null;
     createdBy: string | null;
     createdAt: Date | null;
     updatedAt: Date | null;
@@ -41,7 +42,7 @@ export type ProjectTargetMaxAggregateOutputType = {
     unit: string | null;
     startDate: Date | null;
     dueDate: Date | null;
-    status: string | null;
+    status: $Enums.ProjectTargetStatus | null;
     createdBy: string | null;
     createdAt: Date | null;
     updatedAt: Date | null;
@@ -154,7 +155,7 @@ export type ProjectTargetGroupByOutputType = {
     unit: string | null;
     startDate: Date | null;
     dueDate: Date | null;
-    status: string;
+    status: $Enums.ProjectTargetStatus;
     createdBy: string;
     createdAt: Date;
     updatedAt: Date;
@@ -180,7 +181,7 @@ export type ProjectTargetWhereInput = {
     unit?: Prisma.StringNullableFilter<"ProjectTarget"> | string | null;
     startDate?: Prisma.DateTimeNullableFilter<"ProjectTarget"> | Date | string | null;
     dueDate?: Prisma.DateTimeNullableFilter<"ProjectTarget"> | Date | string | null;
-    status?: Prisma.StringFilter<"ProjectTarget"> | string;
+    status?: Prisma.EnumProjectTargetStatusFilter<"ProjectTarget"> | $Enums.ProjectTargetStatus;
     createdBy?: Prisma.UuidFilter<"ProjectTarget"> | string;
     createdAt?: Prisma.DateTimeFilter<"ProjectTarget"> | Date | string;
     updatedAt?: Prisma.DateTimeFilter<"ProjectTarget"> | Date | string;
@@ -215,7 +216,7 @@ export type ProjectTargetWhereUniqueInput = Prisma.AtLeast<{
     unit?: Prisma.StringNullableFilter<"ProjectTarget"> | string | null;
     startDate?: Prisma.DateTimeNullableFilter<"ProjectTarget"> | Date | string | null;
     dueDate?: Prisma.DateTimeNullableFilter<"ProjectTarget"> | Date | string | null;
-    status?: Prisma.StringFilter<"ProjectTarget"> | string;
+    status?: Prisma.EnumProjectTargetStatusFilter<"ProjectTarget"> | $Enums.ProjectTargetStatus;
     createdBy?: Prisma.UuidFilter<"ProjectTarget"> | string;
     createdAt?: Prisma.DateTimeFilter<"ProjectTarget"> | Date | string;
     updatedAt?: Prisma.DateTimeFilter<"ProjectTarget"> | Date | string;
@@ -254,7 +255,7 @@ export type ProjectTargetScalarWhereWithAggregatesInput = {
     unit?: Prisma.StringNullableWithAggregatesFilter<"ProjectTarget"> | string | null;
     startDate?: Prisma.DateTimeNullableWithAggregatesFilter<"ProjectTarget"> | Date | string | null;
     dueDate?: Prisma.DateTimeNullableWithAggregatesFilter<"ProjectTarget"> | Date | string | null;
-    status?: Prisma.StringWithAggregatesFilter<"ProjectTarget"> | string;
+    status?: Prisma.EnumProjectTargetStatusWithAggregatesFilter<"ProjectTarget"> | $Enums.ProjectTargetStatus;
     createdBy?: Prisma.UuidWithAggregatesFilter<"ProjectTarget"> | string;
     createdAt?: Prisma.DateTimeWithAggregatesFilter<"ProjectTarget"> | Date | string;
     updatedAt?: Prisma.DateTimeWithAggregatesFilter<"ProjectTarget"> | Date | string;
@@ -268,7 +269,7 @@ export type ProjectTargetCreateInput = {
     unit?: string | null;
     startDate?: Date | string | null;
     dueDate?: Date | string | null;
-    status?: string;
+    status?: $Enums.ProjectTargetStatus;
     createdBy: string;
     createdAt?: Date | string;
     updatedAt?: Date | string;
@@ -284,7 +285,7 @@ export type ProjectTargetUncheckedCreateInput = {
     unit?: string | null;
     startDate?: Date | string | null;
     dueDate?: Date | string | null;
-    status?: string;
+    status?: $Enums.ProjectTargetStatus;
     createdBy: string;
     createdAt?: Date | string;
     updatedAt?: Date | string;
@@ -298,7 +299,7 @@ export type ProjectTargetUpdateInput = {
     unit?: Prisma.NullableStringFieldUpdateOperationsInput | string | null;
     startDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null;
     dueDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null;
-    status?: Prisma.StringFieldUpdateOperationsInput | string;
+    status?: Prisma.EnumProjectTargetStatusFieldUpdateOperationsInput | $Enums.ProjectTargetStatus;
     createdBy?: Prisma.StringFieldUpdateOperationsInput | string;
     createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string;
     updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string;
@@ -314,7 +315,7 @@ export type ProjectTargetUncheckedUpdateInput = {
     unit?: Prisma.NullableStringFieldUpdateOperationsInput | string | null;
     startDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null;
     dueDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null;
-    status?: Prisma.StringFieldUpdateOperationsInput | string;
+    status?: Prisma.EnumProjectTargetStatusFieldUpdateOperationsInput | $Enums.ProjectTargetStatus;
     createdBy?: Prisma.StringFieldUpdateOperationsInput | string;
     createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string;
     updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string;
@@ -329,7 +330,7 @@ export type ProjectTargetCreateManyInput = {
     unit?: string | null;
     startDate?: Date | string | null;
     dueDate?: Date | string | null;
-    status?: string;
+    status?: $Enums.ProjectTargetStatus;
     createdBy: string;
     createdAt?: Date | string;
     updatedAt?: Date | string;
@@ -343,7 +344,7 @@ export type ProjectTargetUpdateManyMutationInput = {
     unit?: Prisma.NullableStringFieldUpdateOperationsInput | string | null;
     startDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null;
     dueDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null;
-    status?: Prisma.StringFieldUpdateOperationsInput | string;
+    status?: Prisma.EnumProjectTargetStatusFieldUpdateOperationsInput | $Enums.ProjectTargetStatus;
     createdBy?: Prisma.StringFieldUpdateOperationsInput | string;
     createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string;
     updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string;
@@ -358,7 +359,7 @@ export type ProjectTargetUncheckedUpdateManyInput = {
     unit?: Prisma.NullableStringFieldUpdateOperationsInput | string | null;
     startDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null;
     dueDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null;
-    status?: Prisma.StringFieldUpdateOperationsInput | string;
+    status?: Prisma.EnumProjectTargetStatusFieldUpdateOperationsInput | $Enums.ProjectTargetStatus;
     createdBy?: Prisma.StringFieldUpdateOperationsInput | string;
     createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string;
     updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string;
@@ -462,6 +463,9 @@ export type ProjectTargetUncheckedUpdateManyWithoutProjectNestedInput = {
     updateMany?: Prisma.ProjectTargetUpdateManyWithWhereWithoutProjectInput | Prisma.ProjectTargetUpdateManyWithWhereWithoutProjectInput[];
     deleteMany?: Prisma.ProjectTargetScalarWhereInput | Prisma.ProjectTargetScalarWhereInput[];
 };
+export type EnumProjectTargetStatusFieldUpdateOperationsInput = {
+    set?: $Enums.ProjectTargetStatus;
+};
 export type ProjectTargetCreateWithoutProjectInput = {
     id?: string;
     title: string;
@@ -471,7 +475,7 @@ export type ProjectTargetCreateWithoutProjectInput = {
     unit?: string | null;
     startDate?: Date | string | null;
     dueDate?: Date | string | null;
-    status?: string;
+    status?: $Enums.ProjectTargetStatus;
     createdBy: string;
     createdAt?: Date | string;
     updatedAt?: Date | string;
@@ -485,7 +489,7 @@ export type ProjectTargetUncheckedCreateWithoutProjectInput = {
     unit?: string | null;
     startDate?: Date | string | null;
     dueDate?: Date | string | null;
-    status?: string;
+    status?: $Enums.ProjectTargetStatus;
     createdBy: string;
     createdAt?: Date | string;
     updatedAt?: Date | string;
@@ -524,7 +528,7 @@ export type ProjectTargetScalarWhereInput = {
     unit?: Prisma.StringNullableFilter<"ProjectTarget"> | string | null;
     startDate?: Prisma.DateTimeNullableFilter<"ProjectTarget"> | Date | string | null;
     dueDate?: Prisma.DateTimeNullableFilter<"ProjectTarget"> | Date | string | null;
-    status?: Prisma.StringFilter<"ProjectTarget"> | string;
+    status?: Prisma.EnumProjectTargetStatusFilter<"ProjectTarget"> | $Enums.ProjectTargetStatus;
     createdBy?: Prisma.UuidFilter<"ProjectTarget"> | string;
     createdAt?: Prisma.DateTimeFilter<"ProjectTarget"> | Date | string;
     updatedAt?: Prisma.DateTimeFilter<"ProjectTarget"> | Date | string;
@@ -538,7 +542,7 @@ export type ProjectTargetCreateManyProjectInput = {
     unit?: string | null;
     startDate?: Date | string | null;
     dueDate?: Date | string | null;
-    status?: string;
+    status?: $Enums.ProjectTargetStatus;
     createdBy: string;
     createdAt?: Date | string;
     updatedAt?: Date | string;
@@ -552,7 +556,7 @@ export type ProjectTargetUpdateWithoutProjectInput = {
     unit?: Prisma.NullableStringFieldUpdateOperationsInput | string | null;
     startDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null;
     dueDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null;
-    status?: Prisma.StringFieldUpdateOperationsInput | string;
+    status?: Prisma.EnumProjectTargetStatusFieldUpdateOperationsInput | $Enums.ProjectTargetStatus;
     createdBy?: Prisma.StringFieldUpdateOperationsInput | string;
     createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string;
     updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string;
@@ -566,7 +570,7 @@ export type ProjectTargetUncheckedUpdateWithoutProjectInput = {
     unit?: Prisma.NullableStringFieldUpdateOperationsInput | string | null;
     startDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null;
     dueDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null;
-    status?: Prisma.StringFieldUpdateOperationsInput | string;
+    status?: Prisma.EnumProjectTargetStatusFieldUpdateOperationsInput | $Enums.ProjectTargetStatus;
     createdBy?: Prisma.StringFieldUpdateOperationsInput | string;
     createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string;
     updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string;
@@ -580,7 +584,7 @@ export type ProjectTargetUncheckedUpdateManyWithoutProjectInput = {
     unit?: Prisma.NullableStringFieldUpdateOperationsInput | string | null;
     startDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null;
     dueDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null;
-    status?: Prisma.StringFieldUpdateOperationsInput | string;
+    status?: Prisma.EnumProjectTargetStatusFieldUpdateOperationsInput | $Enums.ProjectTargetStatus;
     createdBy?: Prisma.StringFieldUpdateOperationsInput | string;
     createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string;
     updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string;
@@ -673,7 +677,7 @@ export type $ProjectTargetPayload<ExtArgs extends runtime.Types.Extensions.Inter
         unit: string | null;
         startDate: Date | null;
         dueDate: Date | null;
-        status: string;
+        status: $Enums.ProjectTargetStatus;
         createdBy: string;
         createdAt: Date;
         updatedAt: Date;
@@ -744,7 +748,7 @@ export interface ProjectTargetFieldRefs {
     readonly unit: Prisma.FieldRef<"ProjectTarget", 'String'>;
     readonly startDate: Prisma.FieldRef<"ProjectTarget", 'DateTime'>;
     readonly dueDate: Prisma.FieldRef<"ProjectTarget", 'DateTime'>;
-    readonly status: Prisma.FieldRef<"ProjectTarget", 'String'>;
+    readonly status: Prisma.FieldRef<"ProjectTarget", 'ProjectTargetStatus'>;
     readonly createdBy: Prisma.FieldRef<"ProjectTarget", 'String'>;
     readonly createdAt: Prisma.FieldRef<"ProjectTarget", 'DateTime'>;
     readonly updatedAt: Prisma.FieldRef<"ProjectTarget", 'DateTime'>;

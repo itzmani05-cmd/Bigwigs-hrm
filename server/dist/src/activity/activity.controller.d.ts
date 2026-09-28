@@ -115,7 +115,7 @@ export declare class ActivityController {
             createdAt: Date;
             updatedAt: Date;
             userId: string;
-            status: string;
+            status: import("../../generated/prisma/enums").UserSessionStatus;
             startedAt: Date;
             endedAt: Date | null;
             lastActiveAt: Date;

@@ -34,6 +34,9 @@ let EmployeesController = class EmployeesController {
     list(query) {
         return this.employeesService.list(query);
     }
+    listAssignableRoles(currentUser) {
+        return this.employeesService.listAssignableRoles(currentUser.id);
+    }
     get(employeeId) {
         return this.employeesService.get(employeeId);
     }
@@ -44,6 +47,7 @@ let EmployeesController = class EmployeesController {
             action: 'EMPLOYEE_CREATED',
             entityType: 'Employee',
             entityId: employee.id,
+            metadata: { roleId: dto.roleId ?? null },
         });
         return employee;
     }
@@ -87,6 +91,14 @@ __decorate([
     __metadata("design:paramtypes", [query_employees_dto_1.QueryEmployeesDto]),
     __metadata("design:returntype", void 0)
 ], EmployeesController.prototype, "list", null);
+__decorate([
+    (0, common_1.Get)('assignable-roles'),
+    (0, require_permissions_decorator_1.RequirePermissions)('employees:create'),
+    __param(0, (0, current_user_decorator_1.CurrentUser)()),
+    __metadata("design:type", Function),
+    __metadata("design:paramtypes", [Object]),
+    __metadata("design:returntype", void 0)
+], EmployeesController.prototype, "listAssignableRoles", null);
 __decorate([
     (0, common_1.Get)(':employeeId'),
     (0, require_permissions_decorator_1.RequirePermissions)('employees:read'),

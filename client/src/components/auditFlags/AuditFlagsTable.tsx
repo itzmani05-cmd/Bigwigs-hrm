@@ -2,14 +2,15 @@ import { MoreVertical } from 'lucide-react'
 import { FLAG_TYPE_LABELS, type AuditFlag } from '../../lib/auditFlagsMock'
 import Badge from '../ui/Badge'
 import PriorityIndicator from './PriorityIndicator'
+import { formatDate, formatTime } from '../../lib/format'
 
-const dateOnly = (value: string) => new Date(value).toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' })
-const timeOnly = (value: string) => new Date(value).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+const dateOnly = (value: string) => formatDate(value)
+const timeOnly = (value: string) => formatTime(value)
 
 const AuditFlagsTable = ({ flags, onSelect }: { flags: AuditFlag[]; onSelect: (flag: AuditFlag) => void }) => (
   <>
     {/* Desktop / tablet table */}
-    <div className="hidden overflow-x-auto md:block">
+    <div className="hidden overflow-x-auto md:block table-scroll">
       <table className="w-full text-left text-sm">
         <thead className="border-b border-border-base text-xs font-semibold uppercase text-on-surface-variant">
           <tr>

@@ -3,6 +3,7 @@ import {
   Injectable,
   NotFoundException,
 } from '@nestjs/common';
+import { rethrowIfInUse } from '../common/prisma-errors';
 import { PrismaService } from '../prisma/prisma.service';
 import type { CreateShiftDto } from './dto/create-shift.dto';
 import type { UpdateShiftDto } from './dto/update-shift.dto';
@@ -51,7 +52,11 @@ export class ShiftsService {
 
   async remove(id: string) {
     await this.get(id);
-    await this.prisma.shift.delete({ where: { id } });
+    try {
+      await this.prisma.shift.delete({ where: { id } });
+    } catch (error) {
+      rethrowIfInUse(error, 'shift');
+    }
   }
 
   private toTime(value: string): Date {

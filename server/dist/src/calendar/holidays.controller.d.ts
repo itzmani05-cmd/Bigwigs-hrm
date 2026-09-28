@@ -14,7 +14,7 @@ export declare class HolidaysController {
         updatedAt: Date;
         createdBy: string;
         holidayDate: Date;
-        holidayType: string;
+        holidayType: import("../../generated/prisma/enums").HolidayType;
         isOptional: boolean;
     }[]>;
     create(dto: CreateHolidayDto, currentUser: User): import("../../generated/prisma/models").Prisma__HolidayClient<{
@@ -26,7 +26,7 @@ export declare class HolidaysController {
         updatedAt: Date;
         createdBy: string;
         holidayDate: Date;
-        holidayType: string;
+        holidayType: import("../../generated/prisma/enums").HolidayType;
         isOptional: boolean;
     }, never, import("@prisma/client/runtime/client").DefaultArgs, {
         omit: import("../../generated/prisma/internal/prismaNamespace").GlobalOmitConfig | undefined;
@@ -40,7 +40,7 @@ export declare class HolidaysController {
         updatedAt: Date;
         createdBy: string;
         holidayDate: Date;
-        holidayType: string;
+        holidayType: import("../../generated/prisma/enums").HolidayType;
         isOptional: boolean;
     }>;
     remove(id: string): Promise<{

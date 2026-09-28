@@ -27,8 +27,14 @@ const TASK_LIST_INCLUDE = {
 };
 const TASK_DETAIL_INCLUDE = {
     ...TASK_LIST_INCLUDE,
-    group: true,
-    board: { select: { id: true, name: true, projectId: true } },
+    group: {
+        include: { board: { select: { id: true, name: true, projectId: true } } },
+    },
+};
+const shapeTaskDetail = (task) => {
+    const { group, ...rest } = task;
+    const { board, ...groupRest } = group;
+    return { ...rest, group: groupRest, board };
 };
 let TasksService = class TasksService {
     prisma;
@@ -42,7 +48,7 @@ let TasksService = class TasksService {
         await this.access.assertMember(projectId, userId);
         return this.prisma.task.findMany({
             where: {
-                boardId,
+                group: { boardId },
                 isArchived: false,
                 groupId: query.groupId,
                 priority: query.priority,
@@ -67,7 +73,7 @@ let TasksService = class TasksService {
         if (!task) {
             throw new common_1.NotFoundException('Task not found');
         }
-        return task;
+        return shapeTaskDetail(task);
     }
     async create(boardId, dto, userId) {
         const projectId = await this.access.projectIdForBoard(boardId);
@@ -88,8 +94,6 @@ let TasksService = class TasksService {
         });
         const task = await this.prisma.task.create({
             data: {
-                projectId,
-                boardId,
                 groupId: group.id,
                 title: dto.title,
                 description: dto.description,
@@ -106,7 +110,7 @@ let TasksService = class TasksService {
     async update(taskId, dto, userId) {
         const projectId = await this.access.projectIdForTask(taskId);
         await this.access.assertMember(projectId, userId);
-        return this.prisma.task.update({
+        const task = await this.prisma.task.update({
             where: { id: taskId },
             data: {
                 title: dto.title,
@@ -118,6 +122,7 @@ let TasksService = class TasksService {
             },
             include: TASK_DETAIL_INCLUDE,
         });
+        return shapeTaskDetail(task);
     }
     async remove(taskId, userId) {
         const projectId = await this.access.projectIdForTask(taskId);
@@ -127,14 +132,17 @@ let TasksService = class TasksService {
     async move(taskId, dto, userId) {
         const projectId = await this.access.projectIdForTask(taskId);
         await this.access.assertMember(projectId, userId);
-        const task = await this.prisma.task.findUnique({ where: { id: taskId } });
+        const task = await this.prisma.task.findUnique({
+            where: { id: taskId },
+            include: { group: { select: { boardId: true } } },
+        });
         if (!task) {
             throw new common_1.NotFoundException('Task not found');
         }
         const targetGroup = await this.prisma.boardGroup.findUnique({
             where: { id: dto.groupId },
         });
-        if (!targetGroup || targetGroup.boardId !== task.boardId) {
+        if (!targetGroup || targetGroup.boardId !== task.group.boardId) {
             throw new common_1.BadRequestException('Target group must belong to the same board');
         }
         const siblingIds = (await this.prisma.task.findMany({

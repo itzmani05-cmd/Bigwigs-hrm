@@ -11,6 +11,7 @@ var __metadata = (this && this.__metadata) || function (k, v) {
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.ActivityService = void 0;
 const common_1 = require("@nestjs/common");
+const client_1 = require("../../generated/prisma/client");
 const prisma_service_1 = require("../prisma/prisma.service");
 const attendance_access_service_1 = require("../attendance/attendance-access.service");
 const PRESENCE_THRESHOLD_MS = Number(process.env.PRESENCE_INACTIVITY_THRESHOLD_SECONDS ?? 120) * 1000;
@@ -161,16 +162,25 @@ let ActivityService = class ActivityService {
                 },
             });
         }
-        return this.prisma.userSession.create({
-            data: {
-                id: sessionId,
-                userId,
-                startedAt: now,
-                lastActiveAt: now,
-                currentPath,
-                status: 'ACTIVE',
-            },
-        });
+        try {
+            return await this.prisma.userSession.create({
+                data: {
+                    id: sessionId,
+                    userId,
+                    startedAt: now,
+                    lastActiveAt: now,
+                    currentPath,
+                    status: 'ACTIVE',
+                },
+            });
+        }
+        catch (error) {
+            if (error instanceof client_1.Prisma.PrismaClientKnownRequestError &&
+                error.code === 'P2002') {
+                return this.upsertOwnSession(userId, sessionId, currentPath);
+            }
+            throw error;
+        }
     }
     async assertOwnSession(userId, sessionId) {
         const session = await this.prisma.userSession.findUnique({

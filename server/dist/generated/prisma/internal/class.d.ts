@@ -150,5 +150,104 @@ export interface PrismaClient<in LogOpts extends Prisma.LogLevel = never, in out
     get taskAttachment(): Prisma.TaskAttachmentDelegate<ExtArgs, {
         omit: OmitOpts;
     }>;
+    get salaryComponent(): Prisma.SalaryComponentDelegate<ExtArgs, {
+        omit: OmitOpts;
+    }>;
+    get salaryStructure(): Prisma.SalaryStructureDelegate<ExtArgs, {
+        omit: OmitOpts;
+    }>;
+    get salaryStructureComponent(): Prisma.SalaryStructureComponentDelegate<ExtArgs, {
+        omit: OmitOpts;
+    }>;
+    get employeeSalary(): Prisma.EmployeeSalaryDelegate<ExtArgs, {
+        omit: OmitOpts;
+    }>;
+    get employeeSalaryComponent(): Prisma.EmployeeSalaryComponentDelegate<ExtArgs, {
+        omit: OmitOpts;
+    }>;
+    get payrollRun(): Prisma.PayrollRunDelegate<ExtArgs, {
+        omit: OmitOpts;
+    }>;
+    get payrollItem(): Prisma.PayrollItemDelegate<ExtArgs, {
+        omit: OmitOpts;
+    }>;
+    get payrollLine(): Prisma.PayrollLineDelegate<ExtArgs, {
+        omit: OmitOpts;
+    }>;
+    get payrollLOP(): Prisma.PayrollLOPDelegate<ExtArgs, {
+        omit: OmitOpts;
+    }>;
+    get payrollAdjustment(): Prisma.PayrollAdjustmentDelegate<ExtArgs, {
+        omit: OmitOpts;
+    }>;
+    get statutoryContribution(): Prisma.StatutoryContributionDelegate<ExtArgs, {
+        omit: OmitOpts;
+    }>;
+    get taxDeclaration(): Prisma.TaxDeclarationDelegate<ExtArgs, {
+        omit: OmitOpts;
+    }>;
+    get taxComputation(): Prisma.TaxComputationDelegate<ExtArgs, {
+        omit: OmitOpts;
+    }>;
+    get payrollTds(): Prisma.PayrollTdsDelegate<ExtArgs, {
+        omit: OmitOpts;
+    }>;
+    get professionalTaxRule(): Prisma.ProfessionalTaxRuleDelegate<ExtArgs, {
+        omit: OmitOpts;
+    }>;
+    get payrollStatutoryRule(): Prisma.PayrollStatutoryRuleDelegate<ExtArgs, {
+        omit: OmitOpts;
+    }>;
+    get payslip(): Prisma.PayslipDelegate<ExtArgs, {
+        omit: OmitOpts;
+    }>;
+    get payrollOvertime(): Prisma.PayrollOvertimeDelegate<ExtArgs, {
+        omit: OmitOpts;
+    }>;
+    get payrollPayment(): Prisma.PayrollPaymentDelegate<ExtArgs, {
+        omit: OmitOpts;
+    }>;
+    get assetCategory(): Prisma.AssetCategoryDelegate<ExtArgs, {
+        omit: OmitOpts;
+    }>;
+    get assetLocation(): Prisma.AssetLocationDelegate<ExtArgs, {
+        omit: OmitOpts;
+    }>;
+    get assetVendor(): Prisma.AssetVendorDelegate<ExtArgs, {
+        omit: OmitOpts;
+    }>;
+    get asset(): Prisma.AssetDelegate<ExtArgs, {
+        omit: OmitOpts;
+    }>;
+    get assetAssignment(): Prisma.AssetAssignmentDelegate<ExtArgs, {
+        omit: OmitOpts;
+    }>;
+    get assetMaintenance(): Prisma.AssetMaintenanceDelegate<ExtArgs, {
+        omit: OmitOpts;
+    }>;
+    get assetRequest(): Prisma.AssetRequestDelegate<ExtArgs, {
+        omit: OmitOpts;
+    }>;
+    get assetDocument(): Prisma.AssetDocumentDelegate<ExtArgs, {
+        omit: OmitOpts;
+    }>;
+    get clientIndustry(): Prisma.ClientIndustryDelegate<ExtArgs, {
+        omit: OmitOpts;
+    }>;
+    get client(): Prisma.ClientDelegate<ExtArgs, {
+        omit: OmitOpts;
+    }>;
+    get invoice(): Prisma.InvoiceDelegate<ExtArgs, {
+        omit: OmitOpts;
+    }>;
+    get invoiceItem(): Prisma.InvoiceItemDelegate<ExtArgs, {
+        omit: OmitOpts;
+    }>;
+    get payment(): Prisma.PaymentDelegate<ExtArgs, {
+        omit: OmitOpts;
+    }>;
+    get paymentAllocation(): Prisma.PaymentAllocationDelegate<ExtArgs, {
+        omit: OmitOpts;
+    }>;
 }
 export declare function getPrismaClientClass(): PrismaClientConstructor;

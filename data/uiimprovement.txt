@@ -1,0 +1,367 @@
+BIGWIGS WORKOS — UI AUDIT & IMPROVEMENT LIST
+============================================
+Date: 27 Sep 2026
+Scope: UI only (layout, empty space, colors/theme, consistency, responsiveness).
+       No code was changed as part of this audit.
+
+STATUS — FIXED 27 Sep 2026
+--------------------------
+All items in sections A–D below were fixed and re-checked with fresh
+screenshots of every role (desktop, phone and dark mode). No request errors
+and no sideways scrolling on any page. Notes on the few partial items:
+
+  A12  Every date the app prints now uses one format ("27 Sep 2026",
+       "09:02 AM") via client/src/lib/format.ts. The native date *inputs*
+       (mm/dd/yyyy) still follow the viewer's browser/OS language — that is
+       drawn by the browser, not the app.
+  A5   Dark mode is implemented (moon/sun button in the top bar, remembered
+       per browser, follows the OS setting by default). The logo has no light
+       version, so in dark mode it sits on a light chip.
+  A7   Assets = Super Admin/Admin/HR; Invoice & Billing = Super Admin/Admin
+       (no finance permissions exist yet — see client/src/lib/access.ts).
+  F    page-leave 400 fixed (client only sends a leave after a recorded
+       view). Also fixed a race found while re-testing: the first heartbeat
+       and page-view could both try to create the activity session and one
+       failed with 500 (server/src/activity/activity.service.ts).
+       Sample data (Assets, Audit Flags, Invoice & Billing, parts of Payroll,
+       PM/TL dashboards, My Team) is unchanged — that needs backend work.
+
+HOW THIS WAS CHECKED
+--------------------
+- Logged in through the real login page as every role and screenshotted each
+  role's pages at desktop (1440px) and phone (390px) width with headless Chrome:
+    Super Admin      sa.test@company.com     (30 pages + 3 mobile)
+    Admin            admin.test@company.com
+    HR               hr.test@company.com
+    Project Manager  pm.user@company.com
+    Team Leader      tl.user@company.com
+    Employee         emp.test@company.com
+  (All test accounts use password Test@1234 — deactivate them from People
+   when testing is finished.)
+- Recorded the sidebar each role actually sees.
+- Scanned all client code for colors that are not theme tokens, contrast of
+  the theme's status colors, card/button/tab/heading variants, date formats.
+
+Priority key:  [P1] visibly broken / accessibility failure
+               [P2] clear layout or consistency problem
+               [P3] polish
+
+
+======================================================================
+A. GLOBAL ISSUES (fix once, improves every page)
+======================================================================
+
+A1 [P1] [FIXED] Cards with className="p-0" still get 20px padding  (28 places)
+    Card (components/ui/Card.tsx) always adds "p-5" and callers pass "p-0"
+    for edge-to-edge tables. In the built CSS .p-5 comes after .p-0, so p-5
+    always wins. Result: every table card has doubled padding — headers and
+    table rows are indented ~17px more than neighbouring cards (clearly
+    visible on PM dashboard "Project Portfolio" vs "Team Velocity", Employees
+    table, Team Attendance, Attendance History, Payroll "Recent Payroll Runs",
+    Invoice "Recent Invoices", Project "Team contribution", My Team).
+    Fix: let Card accept a padding prop (or merge classes with tailwind-merge)
+    so p-0 actually removes the default padding.
+
+A2 [P1] [FIXED] Status colors fail text contrast (WCAG needs 4.5:1 for small text)
+    Theme status colors are used as badge TEXT on their own 10% tint:
+        warning  #f59e0b   1.99 : 1   (Late, Pending, In Progress, Medium…)
+        success  #10b981   2.31 : 1   (Present, Active, Paid, Done…)
+        info     #3b82f6   3.28 : 1
+        danger   #ef4444   3.30 : 1   (Absent, Overdue, High…)
+    White text on solid success/danger/info (projectColor.ts avatars,
+    buttons) is also 2.5–3.8 : 1.
+    Fix: add darker text tokens in index.css @theme, e.g.
+        --color-success-text / --color-warning-text / --color-danger-text /
+        --color-info-text   (≈ Tailwind 700 shades)
+    and use them for badge/label text (Badge.tsx, holidayType.ts, StatTile
+    sublabels, due-date chips). Keep the 500 shades for dots, bars, icons.
+
+A3 [P2] [FIXED] Colors that are not global theme tokens
+    - text-white used 72 times → should be text-on-primary (or the matching
+      on-* token) so it follows the theme.
+    - StickyNotesPopover.tsx: hardcoded bg-[#eab308], bg-[#8b5cf6].
+    - NewEmployeePage.tsx: bg-slate-100, bg-slate-200 (the "← Back" link).
+    - FormField.tsx: text-red-400 for the required "*" → text-danger.
+    - Modal.tsx overlay uses bg-black/40 while Drawer.tsx uses
+      bg-inverse-surface/40 → use the token in both.
+    - --color-error and --color-danger are two different reds for the same
+      meaning; pick one.
+    (GoogleIcon.tsx hex values are Google brand colors — fine to keep.)
+
+A4 [P2] [FIXED] Status colors reused for things that are not status
+    Status colors (good/warning/critical) should only mean state.
+    - Holiday types: NATIONAL=success, PUBLIC=danger, RESTRICTED=warning
+      (holidayType.ts) — a public holiday reads as an error.
+    - Payroll Summary chart: Deductions=success(green),
+      Employer Contribution=warning(amber).
+    - Invoice Revenue Trend: Paid=success.
+    Use primary/secondary/tertiary (categorical) colors for these instead.
+
+A5 [P1] [FIXED] "Toggle theme" button does nothing
+    TopBar.tsx sun icon has no onClick, and index.css defines no dark theme.
+    Either remove the button or add dark tokens + the toggle.
+
+A6 [P2] [FIXED] Sidebar is too narrow (200px) — labels wrap or get cut
+    "Asset Management" wraps to 2 lines, "Team Attendance" wraps when
+    active, "Invoice & Bi…" is truncated, making rows uneven heights.
+    Fix: widen to ~232–240px (--spacing-sidebar-expanded) or shorten
+    labels ("Assets", "Billing").
+
+A7 [P2] [FIXED] Sidebar shows modules to roles that should not see them
+    Asset Management, My Assets, Leave and the whole Invoice & Billing group
+    have no permission check (Sidebar.tsx). Result:
+      Employee sees: Asset Management + Invoice & Billing (Overview, Clients,
+                     Invoices, Payments, Reports)
+      PM / TL see:   Invoice & Billing
+    Also missing from the sidebar entirely (only reachable from top-bar
+    icons): Calendar (Holidays & Events), Audit Flags, Roles.
+
+A8 [P2] [FIXED] Top bar icons change from page to page
+    On the dashboard the top bar shows Roles/Audit icons; on other pages it
+    shows different icons (alarm, notes, bell). Keep one fixed set.
+
+A9 [P2] [FIXED] Three different stat-card designs
+    - StatTile (icon left, value, label) — most pages.
+    - Invoice & Billing overview: value under icon + trend badge.
+    - Audit Flags: plain white cards, no icon, caps label on top.
+    Use StatTile everywhere (add an optional trend slot to it).
+
+A10 [P2] [FIXED] Three different tab styles
+    - Underline tabs: Project detail, Employee detail, Assets, Invoices.
+    - Pill buttons inside a white bar: My Payslips (Payroll for Employee).
+    - Rounded chips: My Team filters (these are filters, OK).
+    Make a shared Tabs component (underline style).
+
+A11 [P2] [FIXED] Card and button styles are not unified
+    Card roots written by hand in 10+ combinations (rounded-lg vs rounded-xl,
+    bg-surface vs bg-surface-container-lowest, p-5 vs p-6). Note that in
+    this theme rounded-lg = 4px and rounded-xl = 8px, so cards visibly
+    differ. Primary buttons exist in 11 size/weight variants.
+    Fix: use <Card> everywhere; add a <Button variant size> component.
+
+A12 [P2] [FIXED] Date formats are inconsistent
+    Seen: "9/27/2026", "09/27/2026", "10/2/2026", "Sep 27, 2026",
+    "27 Sep 2026", "30 Sept 2026", "10/16/2026, 1:00:00 PM",
+    date inputs "mm/dd/yyyy". 10 calls use toLocaleDateString() with no
+    options (follows the browser, often US order).
+    Fix: one formatDate helper (e.g. "27 Sep 2026"), and en-IN locale.
+
+A13 [P2] [FIXED] Page headings use different tags/structure
+    text-page-title is on 21 <h1> and 8 <h2>. Some pages have a subtitle,
+    some don't (Attendance has none). Some have a title icon (Roles, Audit
+    Flags), some a breadcrumb (Invoice & Billing, Employee detail), most
+    neither. Make one <PageHeader title subtitle actions breadcrumb/>.
+
+A14 [P2] [FIXED] Empty states are boxed twice
+    Inside table cards the empty state is a dashed box inside the padded
+    card, followed by a separate "No records" footer line
+    (Team Attendance, Attendance History, Payslip History). Show one
+    centered empty state and hide the footer when there are 0 rows.
+
+A15 [P2] [FIXED] Badges wrap onto two lines
+    Badge.tsx has no whitespace-nowrap: "In Progress" breaks into two
+    lines in narrow tables (TL dashboard Team Tasks). Add whitespace-nowrap.
+
+A16 [P3] [FIXED] Required-field markers differ
+    Add Employee: red "*"; Leave form: blue "•"; FormField: text-red-400 "*".
+    Use one marker in text-danger.
+
+A17 [P3] [FIXED] vh units under html { zoom: 0.85 }
+    index.css warns that vh breaks under the global zoom, but these use it:
+    BoardPage.tsx h-[calc(100vh-17rem)], Modal.tsx max-h-[90vh],
+    StickyNotesPopover max-h. The board lane/modal can be taller than the
+    visible area. Use % of a full-height parent instead.
+
+A18 [P3] [FIXED] Greeting shows the email prefix, not the person's name
+    "Good evening, sa.test!" / "pm.user!" — user.fullName is empty, so
+    DashboardGreeting falls back to the email. Use the employee's
+    displayName / firstName.
+
+A19 [P3] [FIXED] Raw enum values shown to users
+    "FULL_TIME" (Employee detail), "Not Checked In" title-casing etc.
+    Map enums to labels ("Full-time").
+
+
+======================================================================
+B. ROLE-BY-ROLE (what each role sees)
+======================================================================
+
+B1 SUPER ADMIN / ADMIN — Dashboard  (same page for both)
+   [P2] [FIXED] Empty space: left column (Recent Activity + Departments) ends ~220px
+        above the right column (Pending Approvals + Upcoming Holidays).
+        Departments card holds a single row and looks empty.
+        Fix: same two-column balancing used on the PM dashboard; give
+        Departments a headcount bar per department or merge it into a
+        "Workforce" card; move Upcoming Holidays under Recent Activity.
+   [P3] [FIXED] Only 4 stat tiles and no attendance-today summary for admins.
+
+B2 HR — Dashboard
+   [P1] [FIXED] Empty space: HR has no audit-log permission so Recent Activity is
+        hidden, leaving only the 1-row Departments card in the left column
+        (~400px blank under it).
+        Fix: HR-specific cards — Today's attendance (present/late/absent),
+        Who's on leave today, New joiners, Birthdays/anniversaries.
+
+B3 PROJECT MANAGER — Dashboard
+   OK after the recent column fix; columns end level.
+   [P2] [FIXED] "Project Portfolio" title is indented more than other cards (A1).
+
+B4 TEAM LEADER — Dashboard
+   [P1] [FIXED] Empty space: right column (Team Status + Blockers) is ~290px shorter
+        than the left, so Blockers is stretched with a big blank area.
+        Cause: Team Tasks table is taller than planned because titles wrap to
+        3 lines in the 7/12 column.
+        Fix: give the task title column a min-width / let the table take the
+        full row, and move Team Performance to the right column
+        (right = Team Status + Team Performance, left = Team Tasks + Blockers).
+   [P2] [FIXED] Badges wrap ("In Progress") — A15.
+
+B5 EMPLOYEE — Dashboard
+   [P1] [FIXED] Almost empty: only "Upcoming Holidays" is shown, sitting in the right
+        half with the whole left half blank. All other cards are hidden by
+        permissions but the grid keeps their space.
+        Fix: build an Employee dashboard — Today's check-in card with
+        Check In button, This month's attendance tiles, Leave balance,
+        My open tasks, Latest payslip, Upcoming holidays.
+
+B6 PM / TL sidebar
+   [P2] [FIXED — Invoice & Billing hidden; People kept] See A7 — Invoice & Billing should be hidden. People is visible
+        (they have employees:read) — fine, but consider "My Team" only.
+
+
+======================================================================
+C. PAGE-BY-PAGE
+======================================================================
+
+Attendance (Employee/Admin/HR/PM/TL)
+   [P2] [FIXED] "Check In" (the action you can take now) is a white outline button
+        while the disabled "Check Out" is solid blue — invert so the
+        available action is the primary (solid) button.
+   [P3] [FIXED] No subtitle under "Attendance" (A13).
+   [P3] [FIXED] Today's Attendance card has ~70px blank at the bottom when stretched
+        to the Work Sessions card height.
+
+Team Attendance
+   [P2] [FIXED] Double-boxed empty state + "No records" footer (A14).
+   [P2] [FIXED] Day view shows nobody when no one has checked in — add a
+        "Not checked in yet" list so HR can mark them directly.
+   [P3] [PARTIAL — native browser date picker] Date input shows 09/27/2026 (A12).
+
+Employees (People)
+   [P2] [FIXED] Table has doubled padding (A1).
+   [P2] [FIXED] No Role column — roles now drive the whole UI; show it.
+   [P3] [FIXED] Joined dates in US format "9/27/2026" (A12).
+   Mobile: 4 stat tiles stack in 1 column (a full screen before the list) —
+   use 2×2; the table is cut off on the right with no scroll hint — switch
+   to a card list under 640px.
+
+Employee detail
+   [P1] [FIXED] Overview tab is ~2/3 empty: only two small cards (Employment type,
+        Shift). Add Role, Reporting manager, Department/Designation,
+        this month's attendance summary, leave balance, assigned assets.
+   [P3] [FIXED] "FULL_TIME" raw enum (A19). Deactivate button looks like a normal
+        button — style as a danger outline and confirm before acting.
+
+Add Employee
+   [P3] [FIXED] "← Back" link uses bg-slate-100/200 (A3) and odd spacing (mb-10 on
+        an inline link + mt-5 on the card). Use the shared PageHeader.
+
+Leave
+   [P3] [PARTIAL — markers fixed; date picker is native] Required markers are blue dots (A16); date inputs mm/dd/yyyy.
+
+Team Approvals — OK.
+
+Projects list — OK. Project detail
+   [P2] [FIXED] Status in "Project details" shows only an orange dot, no label.
+   [P2] [FIXED] "Team contribution" card indented differently (A1).
+   [P3] [FIXED] ProjectTargetsTab exists in code but there is no Targets tab.
+
+Kanban board
+   [P3] [FIXED] Lane height uses 100vh under the global zoom (A17).
+
+Holidays & Events (Calendar)
+   [P2] [FIXED] Not in the sidebar (A7).
+   [P3] [FIXED] "Add Holiday" is solid, "Add Event" is outline — make both the same.
+   [P3] [FIXED] Dates "10/2/2026", "10/16/2026, 1:00:00 PM" (A12).
+   [P3] [FIXED] Holiday-type colors use status colors (A4).
+
+Asset Management
+   [P2] [FIXED] Detail panel is open by default and squeezes the table; its action
+        buttons wrap ("Mark as Returned", "Send for Repair" on 2 lines).
+        Open the panel only when a row is clicked (Drawer).
+   [P3] [NOT FIXED — needs backend] Uses sample data ("Arun Kumar", "+12% from last month").
+
+Roles & Permissions
+   [P1] [FIXED] Biggest empty space in the app: the permission editor is one
+        4,689px single column of 32 modules; the Roles list on the left is
+        short, leaving ~3,000px blank under it; "Assign Roles" sits at the
+        very bottom.
+        Fix: make the roles list sticky, show permission modules in a
+        2–3 column grid (or collapsible groups with a search box), and move
+        Assign Roles into a tab.
+
+Audit Flags
+   [P2] [FIXED] Different stat-card design (A9); not in the sidebar (A7).
+   [P3] [FIXED] Filter row wraps — the second date input sits alone on a new line.
+        Put the two dates in one "date range" control.
+   [P3] [NOT FIXED — needs backend] Sample data.
+
+Settings (Profile)
+   [P2] [FIXED] Narrower centered container (content starts at x≈447 vs 261 on every
+        other page) — use the same page width.
+   [P3] [FIXED] Left tab list (Personal Info / Emergency Contacts / Documents)
+        duplicates the three stacked cards; either make them real tabs or
+        remove the list. Emergency Contacts uses an "*" icon — use a
+        phone/contact icon.
+
+Payroll Overview (HR / Admin)
+   [P2] [NO CHANGE — on review this is consistent: the September run is a ₹0 draft; the chart shows Apr–Aug] Tiles show ₹0 while the chart and runs table show ₹8 lakh+ (tiles
+        are real data, chart/table are sample data) — contradictory.
+   [P2] [FIXED] Chart uses status colors for series (A4). "Recent Payroll Runs"
+        doubled padding (A1).
+
+My Payslips (Employee Payroll)
+   [P2] [FIXED] Pill-style tabs (A10); double-boxed empty state (A14).
+   [P3] [FIXED] "30 Sept 2026" date style (A12).
+
+Invoice & Billing (all pages)
+   [P2] [FIXED] Sample data is dated 2025, so "3 days left" for 15 Sep 2025 is wrong.
+   [P2] [FIXED] Own stat-card design (A9); only module with a breadcrumb (A13).
+   [P3] [FIXED] "Create Your First Invoice" banner shows even though invoices exist.
+   [P2] [FIXED] Visible to every role (A7).
+
+
+======================================================================
+D. MOBILE (390px)
+======================================================================
+   - No page scrolls sideways — good.
+   - [FIXED] Stat tiles: some pages use 2×2 (Attendance), others stack 1-per-row
+     (Employees, dashboards) — use 2×2 everywhere under 640px.
+   - [FIXED — card lists for Employees & Team Attendance; scroll hint on all tables] Wide tables (Employees, Team Attendance, Invoices) are clipped inside
+     their card with no scroll hint — use card lists on mobile.
+   - [FIXED] Footer on mobile takes ~350px; compress to one line.
+
+
+======================================================================
+E. SUGGESTED ORDER OF WORK
+======================================================================
+   1. A1 (Card padding) + A2 (status text tokens) + A15 (badge nowrap) —
+      small changes, fix every page at once.
+   2. Empty-space pages: B5 Employee dashboard, B2 HR dashboard,
+      B4 TL dashboard, Roles & Permissions, Employee detail, B1 admin
+      dashboard.
+   3. A7 sidebar permissions + missing Calendar/Audit links, A6 width.
+   4. Shared components: PageHeader, Button, Tabs, StatTile trend, formatDate.
+   5. A3/A4 remaining non-token colors; A5 theme toggle (remove or build).
+   6. Mobile card lists for wide tables.
+
+
+======================================================================
+F. NON-UI NOTES FOUND DURING THE AUDIT (for later)
+======================================================================
+   - POST /api/v1/activity/page-leave returns 400 Bad Request on every page
+     change (Admin, HR, PM, TL, Employee) — activity tracking is failing.
+   - Several screens still use sample data: Assets, Audit Flags, Invoice &
+     Billing, Payroll runs/structures/components, PM/TL dashboards, My Team.
+   - Test accounts created for this audit (password Test@1234):
+     sa.test, admin.test, hr.test, emp.test, pm.user, tl.user @company.com

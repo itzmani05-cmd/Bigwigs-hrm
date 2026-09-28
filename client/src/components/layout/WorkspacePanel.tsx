@@ -145,7 +145,7 @@ const WorkspaceProjectRow = ({
           {project.name.charAt(0).toUpperCase()}
         </span>
         <span className="truncate">{project.name}</span>
-        {isFavorite && <Star size={10} className="shrink-0 fill-warning text-warning" />}
+        {isFavorite && <Star size={10} className="shrink-0 fill-warning text-warning-text" />}
       </Link>
       <div className="flex items-center pr-1">
         {canEdit && (
@@ -194,7 +194,7 @@ const WorkspaceProjectRow = ({
                 }}
                 className={menuItemClass}
               >
-                <Star size={12} className={isFavorite ? 'fill-warning text-warning' : undefined} />
+                <Star size={12} className={isFavorite ? 'fill-warning text-warning-text' : undefined} />
                 {isFavorite ? 'Remove favourite' : 'Add as favourite'}
               </button>
               {canEdit && (
@@ -219,7 +219,7 @@ const WorkspaceProjectRow = ({
                       setMenuOpen(false)
                       onDelete()
                     }}
-                    className="flex w-full items-center gap-2 px-2.5 py-1 text-left text-caption text-danger transition hover:bg-danger/10"
+                    className="flex w-full items-center gap-2 px-2.5 py-1 text-left text-caption text-danger-text transition hover:bg-danger/10"
                   >
                     <Trash2 size={12} />
                     Delete

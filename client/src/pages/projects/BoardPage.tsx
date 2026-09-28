@@ -1,26 +1,45 @@
 import {
+  closestCorners,
   DndContext,
+  DragOverlay,
+  KeyboardSensor,
   PointerSensor,
   useSensor,
   useSensors,
   type DragEndEvent,
+  type DragStartEvent,
 } from '@dnd-kit/core'
+import { sortableKeyboardCoordinates } from '@dnd-kit/sortable'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { KanbanSquare, Plus, Table2, Trash2 } from 'lucide-react'
+import { AlertTriangle, BrushCleaning, CheckCircle2, KanbanSquare, ListChecks, Plus, Search, Table2, Trash2, UserRound } from 'lucide-react'
 import { useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import { toast } from 'sonner'
 import BoardGroupColumn from '../../components/projects/BoardGroupColumn'
 import BoardTableView from '../../components/projects/BoardTableView'
+import { TaskCardView } from '../../components/projects/TaskCard'
 import TaskDetailModal from '../../components/projects/TaskDetailModal'
+import { daysFromToday } from '../../components/team/teamFormat'
 import RequirePermission from '../../components/layout/RequirePermission'
 import { ErrorState, Spinner } from '../../components/ui/States'
 import { useAuth } from '../../context/AuthContext'
 import { api, getApiErrorMessage, toastApiError } from '../../lib/api'
 import type { Board, Task } from '../../types/api'
 
+const PRIORITY_OPTIONS = ['URGENT', 'HIGH', 'MEDIUM', 'LOW']
+
+const toolbarInput =
+  'h-9 rounded-lg border border-border-base bg-surface-container-lowest px-3 text-sm text-on-surface focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20'
+
+const StatPill = ({ icon: Icon, label, tone }: { icon: typeof ListChecks; label: string; tone: string }) => (
+  <span className={`flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-semibold ${tone}`}>
+    <Icon size={13} />
+    {label}
+  </span>
+)
+
 const BoardPageContent = ({ boardId }: { boardId: string }) => {
-  const { hasPermission } = useAuth()
+  const { hasPermission, profile } = useAuth()
   const navigate = useNavigate()
   const queryClient = useQueryClient()
   const [activeTaskId, setActiveTaskId] = useState<string | null>(null)
@@ -28,8 +47,15 @@ const BoardPageContent = ({ boardId }: { boardId: string }) => {
   const [groupName, setGroupName] = useState('')
   const [view, setView] = useState<'kanban' | 'table'>('kanban')
   const [renamingBoard, setRenamingBoard] = useState(false)
+  const [draggingId, setDraggingId] = useState<string | null>(null)
+  const [search, setSearch] = useState('')
+  const [priority, setPriority] = useState('')
+  const [mineOnly, setMineOnly] = useState(false)
 
-  const sensors = useSensors(useSensor(PointerSensor, { activationConstraint: { distance: 8 } }))
+  const sensors = useSensors(
+    useSensor(PointerSensor, { activationConstraint: { distance: 8 } }),
+    useSensor(KeyboardSensor, { coordinateGetter: sortableKeyboardCoordinates }),
+  )
 
   const { data: board, isLoading: boardLoading, error: boardError } = useQuery({
     queryKey: ['board', boardId],
@@ -137,6 +163,33 @@ const BoardPageContent = ({ boardId }: { boardId: string }) => {
     )
   }
 
+  // Filters only change what's shown; drops still compute positions against
+  // the full column (tasksByGroup) so hidden tasks keep their order.
+  const query = search.trim().toLowerCase()
+  const isFiltered = Boolean(query || priority || mineOnly)
+  const matches = (task: Task) =>
+    (!query || task.title.toLowerCase().includes(query) || task.description?.toLowerCase().includes(query)) &&
+    (!priority || task.priority === priority) &&
+    (!mineOnly || task.assignees.some((assignee) => assignee.employeeId === profile?.employeeId))
+  const visibleByGroup = new Map<string, Task[]>()
+  for (const [groupId, groupTasks] of tasksByGroup) {
+    visibleByGroup.set(groupId, isFiltered ? groupTasks.filter(matches) : groupTasks)
+  }
+
+  const doneGroupIds = new Set(groups.filter((group) => group.isDone).map((group) => group.id))
+  const allTasks = tasks ?? []
+  const doneCount = allTasks.filter((task) => doneGroupIds.has(task.groupId)).length
+  const overdueCount = allTasks.filter(
+    (task) => !doneGroupIds.has(task.groupId) && task.dueDate && daysFromToday(task.dueDate.slice(0, 10)) < 0,
+  ).length
+  const draggingTask = draggingId ? allTasks.find((task) => task.id === draggingId) : undefined
+
+  const clearFilters = () => {
+    setSearch('')
+    setPriority('')
+    setMineOnly(false)
+  }
+
   const moveGroup = (groupId: string, direction: -1 | 1) => {
     const ids = groups.map((group) => group.id)
     const index = ids.indexOf(groupId)
@@ -146,7 +199,10 @@ const BoardPageContent = ({ boardId }: { boardId: string }) => {
     reorderGroupsMutation.mutate(ids)
   }
 
+  const handleDragStart = (event: DragStartEvent) => setDraggingId(String(event.active.id))
+
   const handleDragEnd = (event: DragEndEvent) => {
+    setDraggingId(null)
     const activeId = String(event.active.id)
     const overId = event.over ? String(event.over.id) : undefined
     if (!overId || !tasks) return
@@ -168,121 +224,198 @@ const BoardPageContent = ({ boardId }: { boardId: string }) => {
     })
   }
 
+  const addGroupControl = hasPermission('board-groups:manage') &&
+    (addingGroup ? (
+      <input
+        autoFocus
+        value={groupName}
+        onChange={(event) => setGroupName(event.target.value)}
+        onBlur={() => {
+          if (groupName.trim()) createGroupMutation.mutate(groupName.trim())
+          else setAddingGroup(false)
+        }}
+        onKeyDown={(event) => {
+          if (event.key === 'Enter' && groupName.trim()) createGroupMutation.mutate(groupName.trim())
+          if (event.key === 'Escape') setAddingGroup(false)
+        }}
+        placeholder="Column name, then Enter"
+        className={`${toolbarInput} w-full`}
+      />
+    ) : (
+      <button
+        type="button"
+        onClick={() => setAddingGroup(true)}
+        className="flex w-full items-center justify-center gap-1.5 rounded-lg border-2 border-dashed border-border-base px-3 py-2.5 text-sm font-semibold text-on-surface-variant transition hover:border-primary/50 hover:text-primary"
+      >
+        <Plus size={16} />
+        Add column
+      </button>
+    ))
+
   return (
     <div className="flex h-full flex-col gap-4">
-      <nav className="flex items-center gap-2 text-caption text-on-surface-variant">
-        <Link to={`/projects/${board.projectId}`} className="transition-colors hover:text-primary">
-          Project
-        </Link>
-        <span>/</span>
-        <span className="font-semibold text-on-surface">{board.name}</span>
-      </nav>
+      <div className="flex flex-col gap-3">
+        <nav className="flex items-center gap-2 text-caption text-on-surface-variant">
+          <Link to={`/projects/${board.projectId}`} className="transition-colors hover:text-primary">
+            Project
+          </Link>
+          <span>/</span>
+          <span className="font-semibold text-on-surface">{board.name}</span>
+        </nav>
 
-      <div className="flex items-center justify-between gap-3">
-        {renamingBoard ? (
-          <input
-            autoFocus
-            defaultValue={board.name}
-            onBlur={(event) => {
-              const value = event.target.value.trim()
-              if (value && value !== board.name) renameBoardMutation.mutate(value)
-              else setRenamingBoard(false)
-            }}
-            onKeyDown={(event) => {
-              const value = event.currentTarget.value.trim()
-              if (event.key === 'Enter' && value) renameBoardMutation.mutate(value)
-              if (event.key === 'Escape') setRenamingBoard(false)
-            }}
-            className="rounded-lg border border-border-base bg-surface-container-lowest px-2 py-1 text-section-heading text-on-surface focus:border-primary focus:outline-none"
-          />
-        ) : (
-          <h1
-            className={`text-section-heading text-on-surface ${hasPermission('boards:update') ? 'cursor-pointer hover:text-primary' : ''}`}
-            onClick={() => hasPermission('boards:update') && setRenamingBoard(true)}
+        <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
+          <div className="flex min-w-0 flex-wrap items-center gap-3">
+            {renamingBoard ? (
+              <input
+                autoFocus
+                defaultValue={board.name}
+                onBlur={(event) => {
+                  const value = event.target.value.trim()
+                  if (value && value !== board.name) renameBoardMutation.mutate(value)
+                  else setRenamingBoard(false)
+                }}
+                onKeyDown={(event) => {
+                  const value = event.currentTarget.value.trim()
+                  if (event.key === 'Enter' && value) renameBoardMutation.mutate(value)
+                  if (event.key === 'Escape') setRenamingBoard(false)
+                }}
+                className="rounded-lg border border-border-base bg-surface-container-lowest px-2 py-1 text-page-title text-on-surface focus:border-primary focus:outline-none"
+              />
+            ) : (
+              <h1
+                className={`text-page-title text-on-surface ${hasPermission('boards:update') ? 'cursor-pointer hover:text-primary' : ''}`}
+                title={hasPermission('boards:update') ? 'Click to rename' : undefined}
+                onClick={() => hasPermission('boards:update') && setRenamingBoard(true)}
+              >
+                {board.name}
+              </h1>
+            )}
+            <div className="flex flex-wrap items-center gap-1.5">
+              <StatPill
+                icon={ListChecks}
+                label={`${allTasks.length} tasks`}
+                tone="bg-surface-container-high text-on-surface-variant"
+              />
+              <StatPill icon={CheckCircle2} label={`${doneCount} done`} tone="bg-success/10 text-success-text" />
+              {overdueCount > 0 && (
+                <StatPill icon={AlertTriangle} label={`${overdueCount} overdue`} tone="bg-danger/10 text-danger-text" />
+              )}
+            </div>
+          </div>
+
+          <div className="flex items-center gap-2">
+            <div className="flex items-center rounded-lg border border-border-base bg-surface-container-lowest p-0.5">
+              <button
+                type="button"
+                onClick={() => setView('kanban')}
+                aria-pressed={view === 'kanban'}
+                className={`flex items-center gap-1.5 rounded-md px-3 py-1.5 text-sm font-semibold transition ${
+                  view === 'kanban' ? 'bg-primary text-on-primary' : 'text-on-surface-variant hover:text-on-surface'
+                }`}
+              >
+                <KanbanSquare size={16} /> Kanban
+              </button>
+              <button
+                type="button"
+                onClick={() => setView('table')}
+                aria-pressed={view === 'table'}
+                className={`flex items-center gap-1.5 rounded-md px-3 py-1.5 text-sm font-semibold transition ${
+                  view === 'table' ? 'bg-primary text-on-primary' : 'text-on-surface-variant hover:text-on-surface'
+                }`}
+              >
+                <Table2 size={16} /> Table
+              </button>
+            </div>
+            {hasPermission('boards:delete') && (
+              <button
+                type="button"
+                onClick={() => {
+                  if (window.confirm(`Delete "${board.name}"? This removes all its groups and tasks.`)) {
+                    deleteBoardMutation.mutate()
+                  }
+                }}
+                disabled={deleteBoardMutation.isPending}
+                className="rounded-lg border border-border-base p-2 text-on-surface-variant transition hover:border-danger/40 hover:bg-danger/10 hover:text-danger-text disabled:opacity-60"
+                aria-label="Delete board"
+                title="Delete board"
+              >
+                <Trash2 size={16} />
+              </button>
+            )}
+          </div>
+        </div>
+
+        <div className="flex flex-col gap-2 sm:flex-row sm:flex-wrap sm:items-center">
+          <label className="relative block sm:w-64">
+            <Search size={15} className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-outline" />
+            <input
+              value={search}
+              onChange={(event) => setSearch(event.target.value)}
+              placeholder="Search tasks"
+              aria-label="Search tasks"
+              className={`${toolbarInput} w-full pl-9`}
+            />
+          </label>
+          <select
+            value={priority}
+            onChange={(event) => setPriority(event.target.value)}
+            aria-label="Filter by priority"
+            className={toolbarInput}
           >
-            {board.name}
-          </h1>
-        )}
-        <div className="flex items-center gap-2">
-          {hasPermission('boards:delete') && (
+            <option value="">All priorities</option>
+            {PRIORITY_OPTIONS.map((option) => (
+              <option key={option} value={option}>
+                {option.charAt(0) + option.slice(1).toLowerCase()}
+              </option>
+            ))}
+          </select>
+          {profile?.employeeId && (
             <button
               type="button"
-              onClick={() => {
-                if (window.confirm(`Delete "${board.name}"? This removes all its groups and tasks.`)) {
-                  deleteBoardMutation.mutate()
-                }
-              }}
-              disabled={deleteBoardMutation.isPending}
-              className="rounded-lg p-2 text-on-surface-variant transition hover:bg-danger/10 hover:text-danger disabled:opacity-60"
-              aria-label="Delete board"
+              onClick={() => setMineOnly((value) => !value)}
+              aria-pressed={mineOnly}
+              className={`flex h-9 items-center gap-1.5 rounded-lg border px-3 text-sm font-semibold transition ${
+                mineOnly
+                  ? 'border-primary/40 bg-primary/10 text-primary'
+                  : 'border-border-base bg-surface-container-lowest text-on-surface-variant hover:text-on-surface'
+              }`}
             >
-              <Trash2 size={16} />
+              <UserRound size={15} />
+              My tasks
             </button>
           )}
-          <div className="flex items-center rounded-lg border border-border-base bg-surface-container-lowest p-0.5">
+          {isFiltered && (
             <button
               type="button"
-              onClick={() => setView('kanban')}
-              aria-pressed={view === 'kanban'}
-              className={`flex items-center gap-1.5 rounded-md px-3 py-1.5 text-body-semibold transition ${
-                view === 'kanban'
-                  ? 'bg-primary text-white'
-                  : 'text-on-surface-variant hover:text-on-surface'
-              }`}
+              onClick={clearFilters}
+              className="flex h-9 items-center gap-1.5 rounded-lg px-2 text-sm font-semibold text-on-surface-variant transition hover:text-primary"
             >
-              <KanbanSquare size={16} /> Kanban
+              <BrushCleaning size={15} />
+              Clear
             </button>
-            <button
-              type="button"
-              onClick={() => setView('table')}
-              aria-pressed={view === 'table'}
-              className={`flex items-center gap-1.5 rounded-md px-3 py-1.5 text-body-semibold transition ${
-                view === 'table'
-                  ? 'bg-primary text-white'
-                  : 'text-on-surface-variant hover:text-on-surface'
-              }`}
-            >
-              <Table2 size={16} /> Table
-            </button>
-          </div>
-          {hasPermission('board-groups:manage') &&
-          (addingGroup ? (
-            <input
-              autoFocus
-              value={groupName}
-              onChange={(event) => setGroupName(event.target.value)}
-              onBlur={() => {
-                if (groupName.trim()) createGroupMutation.mutate(groupName.trim())
-                else setAddingGroup(false)
-              }}
-              onKeyDown={(event) => {
-                if (event.key === 'Enter' && groupName.trim()) createGroupMutation.mutate(groupName.trim())
-                if (event.key === 'Escape') setAddingGroup(false)
-              }}
-              placeholder="Group name"
-              className="rounded-lg border border-border-base bg-surface-container-lowest px-3 py-1.5 text-sm focus:border-primary focus:outline-none"
-            />
-          ) : (
-            <button
-              type="button"
-              onClick={() => setAddingGroup(true)}
-              className="flex items-center gap-1.5 rounded-lg bg-primary px-4 py-2 text-sm font-bold text-white transition hover:bg-primary-container"
-            >
-              <Plus size={16} />
-              Add Group
-            </button>
-          ))}
+          )}
+          {view === 'table' && hasPermission('board-groups:manage') && (
+            <div className="sm:ml-auto sm:w-48">{addGroupControl}</div>
+          )}
         </div>
       </div>
 
       {view === 'kanban' ? (
-        <DndContext sensors={sensors} onDragEnd={handleDragEnd}>
-          <div className="flex flex-1 gap-4 overflow-x-auto pb-4">
+        <DndContext
+          sensors={sensors}
+          collisionDetection={closestCorners}
+          onDragStart={handleDragStart}
+          onDragEnd={handleDragEnd}
+          onDragCancel={() => setDraggingId(null)}
+        >
+          {/* Fixed-height lane so each column scrolls on its own and the board scrolls sideways. */}
+          <div className="-mx-1 flex h-[calc(var(--app-vh)*100-17rem)] min-h-[26rem] items-stretch gap-3 overflow-x-auto px-1 pb-3">
             {groups.map((group, index) => (
               <BoardGroupColumn
                 key={group.id}
                 group={group}
-                tasks={tasksByGroup.get(group.id) ?? []}
+                tasks={visibleByGroup.get(group.id) ?? []}
+                isFiltered={isFiltered}
                 onTaskClick={(task) => setActiveTaskId(task.id)}
                 onAddTask={(groupId, title) => createTaskMutation.mutate({ groupId, title })}
                 canCreateTask={hasPermission('tasks:create')}
@@ -298,12 +431,20 @@ const BoardPageContent = ({ boardId }: { boardId: string }) => {
                 isLast={index === groups.length - 1}
               />
             ))}
+            {hasPermission('board-groups:manage') && <div className="w-[18.5rem] shrink-0">{addGroupControl}</div>}
           </div>
+          <DragOverlay dropAnimation={{ duration: 180, easing: 'ease-out' }}>
+            {draggingTask ? (
+              <div className="w-[17.5rem]">
+                <TaskCardView task={draggingTask} done={doneGroupIds.has(draggingTask.groupId)} lifted />
+              </div>
+            ) : null}
+          </DragOverlay>
         </DndContext>
       ) : (
         <BoardTableView
           groups={groups}
-          tasksByGroup={tasksByGroup}
+          tasksByGroup={visibleByGroup}
           onTaskClick={(task) => setActiveTaskId(task.id)}
           onAddTask={(groupId, title) => createTaskMutation.mutate({ groupId, title })}
           canCreateTask={hasPermission('tasks:create')}

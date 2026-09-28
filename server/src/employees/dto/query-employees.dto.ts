@@ -1,5 +1,6 @@
-import { IsOptional, IsString, IsUUID } from 'class-validator';
+import { IsEnum, IsOptional, IsUUID } from 'class-validator';
 import { PaginationQueryDto } from '../../common/dto/pagination-query.dto';
+import { EmploymentStatus } from '../../../generated/prisma/client';
 
 export class QueryEmployeesDto extends PaginationQueryDto {
   @IsOptional()
@@ -11,6 +12,6 @@ export class QueryEmployeesDto extends PaginationQueryDto {
   designationId?: string;
 
   @IsOptional()
-  @IsString()
-  employmentStatus?: string;
+  @IsEnum(EmploymentStatus)
+  employmentStatus?: EmploymentStatus;
 }

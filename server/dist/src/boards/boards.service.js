@@ -19,9 +19,10 @@ const DEFAULT_GROUPS = [
     { name: 'Review', position: 2, isDone: false },
     { name: 'Done', position: 3, isDone: true },
 ];
-const BOARD_INCLUDE = {
-    _count: { select: { tasks: true, groups: true } },
+const BOARD_GROUP_TASK_COUNTS_INCLUDE = {
+    groups: { select: { _count: { select: { tasks: true } } } },
 };
+const sumTaskCount = (groups) => groups.reduce((sum, group) => sum + group._count.tasks, 0);
 let BoardsService = class BoardsService {
     prisma;
     access;
@@ -31,11 +32,15 @@ let BoardsService = class BoardsService {
     }
     async list(projectId, userId) {
         await this.access.assertMember(projectId, userId);
-        return this.prisma.board.findMany({
+        const boards = await this.prisma.board.findMany({
             where: { projectId, isArchived: false },
-            include: BOARD_INCLUDE,
+            include: BOARD_GROUP_TASK_COUNTS_INCLUDE,
             orderBy: { position: 'asc' },
         });
+        return boards.map(({ groups, ...board }) => ({
+            ...board,
+            _count: { tasks: sumTaskCount(groups), groups: groups.length },
+        }));
     }
     async get(boardId, userId) {
         const projectId = await this.access.projectIdForBoard(boardId);
@@ -43,14 +48,20 @@ let BoardsService = class BoardsService {
         const board = await this.prisma.board.findUnique({
             where: { id: boardId },
             include: {
-                ...BOARD_INCLUDE,
-                groups: { orderBy: { position: 'asc' } },
+                groups: {
+                    orderBy: { position: 'asc' },
+                    include: { _count: { select: { tasks: true } } },
+                },
             },
         });
         if (!board) {
             throw new common_1.NotFoundException('Board not found');
         }
-        return board;
+        return {
+            ...board,
+            groups: board.groups.map(({ _count, ...group }) => group),
+            _count: { tasks: sumTaskCount(board.groups), groups: board.groups.length },
+        };
     }
     async create(projectId, dto, userId) {
         await this.access.assertManager(projectId, userId);
@@ -74,16 +85,17 @@ let BoardsService = class BoardsService {
             await tx.boardGroup.createMany({
                 data: DEFAULT_GROUPS.map((group) => ({ ...group, boardId: board.id })),
             });
-            return tx.board.findUniqueOrThrow({
+            const full = await tx.board.findUniqueOrThrow({
                 where: { id: board.id },
-                include: { ...BOARD_INCLUDE, groups: { orderBy: { position: 'asc' } } },
+                include: { groups: { orderBy: { position: 'asc' } } },
             });
+            return { ...full, _count: { tasks: 0, groups: full.groups.length } };
         });
     }
     async update(boardId, dto, userId) {
         const projectId = await this.access.projectIdForBoard(boardId);
         await this.access.assertManager(projectId, userId);
-        return this.prisma.board.update({
+        const board = await this.prisma.board.update({
             where: { id: boardId },
             data: {
                 name: dto.name,
@@ -92,8 +104,10 @@ let BoardsService = class BoardsService {
                 position: dto.position,
                 isArchived: dto.isArchived,
             },
-            include: BOARD_INCLUDE,
+            include: BOARD_GROUP_TASK_COUNTS_INCLUDE,
         });
+        const { groups, ...rest } = board;
+        return { ...rest, _count: { tasks: sumTaskCount(groups), groups: groups.length } };
     }
     async remove(boardId, userId) {
         const projectId = await this.access.projectIdForBoard(boardId);

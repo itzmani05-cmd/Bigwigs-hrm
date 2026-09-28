@@ -1,4 +1,5 @@
 import type * as runtime from "@prisma/client/runtime/client";
+import type * as $Enums from "../enums.js";
 import type * as Prisma from "../internal/prismaNamespace.js";
 export type LeaveRequestModel = runtime.Types.Result.DefaultSelection<Prisma.$LeaveRequestPayload>;
 export type AggregateLeaveRequest = {
@@ -24,10 +25,10 @@ export type LeaveRequestMinAggregateOutputType = {
     endDate: Date | null;
     durationDays: runtime.Decimal | null;
     isHalfDay: boolean | null;
-    halfDayType: string | null;
+    halfDayType: $Enums.HalfDayType | null;
     reason: string | null;
     attachmentId: string | null;
-    status: string | null;
+    status: $Enums.LeaveStatus | null;
     workflowId: string | null;
     currentApprovalLevel: number | null;
     appliedAt: Date | null;
@@ -42,10 +43,10 @@ export type LeaveRequestMaxAggregateOutputType = {
     endDate: Date | null;
     durationDays: runtime.Decimal | null;
     isHalfDay: boolean | null;
-    halfDayType: string | null;
+    halfDayType: $Enums.HalfDayType | null;
     reason: string | null;
     attachmentId: string | null;
-    status: string | null;
+    status: $Enums.LeaveStatus | null;
     workflowId: string | null;
     currentApprovalLevel: number | null;
     appliedAt: Date | null;
@@ -170,10 +171,10 @@ export type LeaveRequestGroupByOutputType = {
     endDate: Date;
     durationDays: runtime.Decimal;
     isHalfDay: boolean;
-    halfDayType: string | null;
+    halfDayType: $Enums.HalfDayType | null;
     reason: string | null;
     attachmentId: string | null;
-    status: string;
+    status: $Enums.LeaveStatus;
     workflowId: string | null;
     currentApprovalLevel: number | null;
     appliedAt: Date;
@@ -199,10 +200,10 @@ export type LeaveRequestWhereInput = {
     endDate?: Prisma.DateTimeFilter<"LeaveRequest"> | Date | string;
     durationDays?: Prisma.DecimalFilter<"LeaveRequest"> | runtime.Decimal | runtime.DecimalJsLike | number | string;
     isHalfDay?: Prisma.BoolFilter<"LeaveRequest"> | boolean;
-    halfDayType?: Prisma.StringNullableFilter<"LeaveRequest"> | string | null;
+    halfDayType?: Prisma.EnumHalfDayTypeNullableFilter<"LeaveRequest"> | $Enums.HalfDayType | null;
     reason?: Prisma.StringNullableFilter<"LeaveRequest"> | string | null;
     attachmentId?: Prisma.UuidNullableFilter<"LeaveRequest"> | string | null;
-    status?: Prisma.StringFilter<"LeaveRequest"> | string;
+    status?: Prisma.EnumLeaveStatusFilter<"LeaveRequest"> | $Enums.LeaveStatus;
     workflowId?: Prisma.UuidNullableFilter<"LeaveRequest"> | string | null;
     currentApprovalLevel?: Prisma.IntNullableFilter<"LeaveRequest"> | number | null;
     appliedAt?: Prisma.DateTimeFilter<"LeaveRequest"> | Date | string;
@@ -213,6 +214,7 @@ export type LeaveRequestWhereInput = {
     attachment?: Prisma.XOR<Prisma.EmployeeDocumentNullableScalarRelationFilter, Prisma.EmployeeDocumentWhereInput> | null;
     workflow?: Prisma.XOR<Prisma.LeaveWorkflowNullableScalarRelationFilter, Prisma.LeaveWorkflowWhereInput> | null;
     approvals?: Prisma.LeaveApprovalListRelationFilter;
+    payrollLopEntries?: Prisma.PayrollLOPListRelationFilter;
 };
 export type LeaveRequestOrderByWithRelationInput = {
     id?: Prisma.SortOrder;
@@ -236,6 +238,7 @@ export type LeaveRequestOrderByWithRelationInput = {
     attachment?: Prisma.EmployeeDocumentOrderByWithRelationInput;
     workflow?: Prisma.LeaveWorkflowOrderByWithRelationInput;
     approvals?: Prisma.LeaveApprovalOrderByRelationAggregateInput;
+    payrollLopEntries?: Prisma.PayrollLOPOrderByRelationAggregateInput;
 };
 export type LeaveRequestWhereUniqueInput = Prisma.AtLeast<{
     id?: string;
@@ -248,10 +251,10 @@ export type LeaveRequestWhereUniqueInput = Prisma.AtLeast<{
     endDate?: Prisma.DateTimeFilter<"LeaveRequest"> | Date | string;
     durationDays?: Prisma.DecimalFilter<"LeaveRequest"> | runtime.Decimal | runtime.DecimalJsLike | number | string;
     isHalfDay?: Prisma.BoolFilter<"LeaveRequest"> | boolean;
-    halfDayType?: Prisma.StringNullableFilter<"LeaveRequest"> | string | null;
+    halfDayType?: Prisma.EnumHalfDayTypeNullableFilter<"LeaveRequest"> | $Enums.HalfDayType | null;
     reason?: Prisma.StringNullableFilter<"LeaveRequest"> | string | null;
     attachmentId?: Prisma.UuidNullableFilter<"LeaveRequest"> | string | null;
-    status?: Prisma.StringFilter<"LeaveRequest"> | string;
+    status?: Prisma.EnumLeaveStatusFilter<"LeaveRequest"> | $Enums.LeaveStatus;
     workflowId?: Prisma.UuidNullableFilter<"LeaveRequest"> | string | null;
     currentApprovalLevel?: Prisma.IntNullableFilter<"LeaveRequest"> | number | null;
     appliedAt?: Prisma.DateTimeFilter<"LeaveRequest"> | Date | string;
@@ -262,6 +265,7 @@ export type LeaveRequestWhereUniqueInput = Prisma.AtLeast<{
     attachment?: Prisma.XOR<Prisma.EmployeeDocumentNullableScalarRelationFilter, Prisma.EmployeeDocumentWhereInput> | null;
     workflow?: Prisma.XOR<Prisma.LeaveWorkflowNullableScalarRelationFilter, Prisma.LeaveWorkflowWhereInput> | null;
     approvals?: Prisma.LeaveApprovalListRelationFilter;
+    payrollLopEntries?: Prisma.PayrollLOPListRelationFilter;
 }, "id">;
 export type LeaveRequestOrderByWithAggregationInput = {
     id?: Prisma.SortOrder;
@@ -297,10 +301,10 @@ export type LeaveRequestScalarWhereWithAggregatesInput = {
     endDate?: Prisma.DateTimeWithAggregatesFilter<"LeaveRequest"> | Date | string;
     durationDays?: Prisma.DecimalWithAggregatesFilter<"LeaveRequest"> | runtime.Decimal | runtime.DecimalJsLike | number | string;
     isHalfDay?: Prisma.BoolWithAggregatesFilter<"LeaveRequest"> | boolean;
-    halfDayType?: Prisma.StringNullableWithAggregatesFilter<"LeaveRequest"> | string | null;
+    halfDayType?: Prisma.EnumHalfDayTypeNullableWithAggregatesFilter<"LeaveRequest"> | $Enums.HalfDayType | null;
     reason?: Prisma.StringNullableWithAggregatesFilter<"LeaveRequest"> | string | null;
     attachmentId?: Prisma.UuidNullableWithAggregatesFilter<"LeaveRequest"> | string | null;
-    status?: Prisma.StringWithAggregatesFilter<"LeaveRequest"> | string;
+    status?: Prisma.EnumLeaveStatusWithAggregatesFilter<"LeaveRequest"> | $Enums.LeaveStatus;
     workflowId?: Prisma.UuidNullableWithAggregatesFilter<"LeaveRequest"> | string | null;
     currentApprovalLevel?: Prisma.IntNullableWithAggregatesFilter<"LeaveRequest"> | number | null;
     appliedAt?: Prisma.DateTimeWithAggregatesFilter<"LeaveRequest"> | Date | string;
@@ -313,9 +317,9 @@ export type LeaveRequestCreateInput = {
     endDate: Date | string;
     durationDays: runtime.Decimal | runtime.DecimalJsLike | number | string;
     isHalfDay?: boolean;
-    halfDayType?: string | null;
+    halfDayType?: $Enums.HalfDayType | null;
     reason?: string | null;
-    status?: string;
+    status?: $Enums.LeaveStatus;
     currentApprovalLevel?: number | null;
     appliedAt: Date | string;
     createdAt?: Date | string;
@@ -325,6 +329,7 @@ export type LeaveRequestCreateInput = {
     attachment?: Prisma.EmployeeDocumentCreateNestedOneWithoutLeaveRequestsInput;
     workflow?: Prisma.LeaveWorkflowCreateNestedOneWithoutLeaveRequestsInput;
     approvals?: Prisma.LeaveApprovalCreateNestedManyWithoutLeaveRequestInput;
+    payrollLopEntries?: Prisma.PayrollLOPCreateNestedManyWithoutLeaveRequestInput;
 };
 export type LeaveRequestUncheckedCreateInput = {
     id?: string;
@@ -334,16 +339,17 @@ export type LeaveRequestUncheckedCreateInput = {
     endDate: Date | string;
     durationDays: runtime.Decimal | runtime.DecimalJsLike | number | string;
     isHalfDay?: boolean;
-    halfDayType?: string | null;
+    halfDayType?: $Enums.HalfDayType | null;
     reason?: string | null;
     attachmentId?: string | null;
-    status?: string;
+    status?: $Enums.LeaveStatus;
     workflowId?: string | null;
     currentApprovalLevel?: number | null;
     appliedAt: Date | string;
     createdAt?: Date | string;
     updatedAt?: Date | string;
     approvals?: Prisma.LeaveApprovalUncheckedCreateNestedManyWithoutLeaveRequestInput;
+    payrollLopEntries?: Prisma.PayrollLOPUncheckedCreateNestedManyWithoutLeaveRequestInput;
 };
 export type LeaveRequestUpdateInput = {
     id?: Prisma.StringFieldUpdateOperationsInput | string;
@@ -351,9 +357,9 @@ export type LeaveRequestUpdateInput = {
     endDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string;
     durationDays?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string;
     isHalfDay?: Prisma.BoolFieldUpdateOperationsInput | boolean;
-    halfDayType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null;
+    halfDayType?: Prisma.NullableEnumHalfDayTypeFieldUpdateOperationsInput | $Enums.HalfDayType | null;
     reason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null;
-    status?: Prisma.StringFieldUpdateOperationsInput | string;
+    status?: Prisma.EnumLeaveStatusFieldUpdateOperationsInput | $Enums.LeaveStatus;
     currentApprovalLevel?: Prisma.NullableIntFieldUpdateOperationsInput | number | null;
     appliedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string;
     createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string;
@@ -363,6 +369,7 @@ export type LeaveRequestUpdateInput = {
     attachment?: Prisma.EmployeeDocumentUpdateOneWithoutLeaveRequestsNestedInput;
     workflow?: Prisma.LeaveWorkflowUpdateOneWithoutLeaveRequestsNestedInput;
     approvals?: Prisma.LeaveApprovalUpdateManyWithoutLeaveRequestNestedInput;
+    payrollLopEntries?: Prisma.PayrollLOPUpdateManyWithoutLeaveRequestNestedInput;
 };
 export type LeaveRequestUncheckedUpdateInput = {
     id?: Prisma.StringFieldUpdateOperationsInput | string;
@@ -372,16 +379,17 @@ export type LeaveRequestUncheckedUpdateInput = {
     endDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string;
     durationDays?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string;
     isHalfDay?: Prisma.BoolFieldUpdateOperationsInput | boolean;
-    halfDayType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null;
+    halfDayType?: Prisma.NullableEnumHalfDayTypeFieldUpdateOperationsInput | $Enums.HalfDayType | null;
     reason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null;
     attachmentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null;
-    status?: Prisma.StringFieldUpdateOperationsInput | string;
+    status?: Prisma.EnumLeaveStatusFieldUpdateOperationsInput | $Enums.LeaveStatus;
     workflowId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null;
     currentApprovalLevel?: Prisma.NullableIntFieldUpdateOperationsInput | number | null;
     appliedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string;
     createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string;
     updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string;
     approvals?: Prisma.LeaveApprovalUncheckedUpdateManyWithoutLeaveRequestNestedInput;
+    payrollLopEntries?: Prisma.PayrollLOPUncheckedUpdateManyWithoutLeaveRequestNestedInput;
 };
 export type LeaveRequestCreateManyInput = {
     id?: string;
@@ -391,10 +399,10 @@ export type LeaveRequestCreateManyInput = {
     endDate: Date | string;
     durationDays: runtime.Decimal | runtime.DecimalJsLike | number | string;
     isHalfDay?: boolean;
-    halfDayType?: string | null;
+    halfDayType?: $Enums.HalfDayType | null;
     reason?: string | null;
     attachmentId?: string | null;
-    status?: string;
+    status?: $Enums.LeaveStatus;
     workflowId?: string | null;
     currentApprovalLevel?: number | null;
     appliedAt: Date | string;
@@ -407,9 +415,9 @@ export type LeaveRequestUpdateManyMutationInput = {
     endDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string;
     durationDays?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string;
     isHalfDay?: Prisma.BoolFieldUpdateOperationsInput | boolean;
-    halfDayType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null;
+    halfDayType?: Prisma.NullableEnumHalfDayTypeFieldUpdateOperationsInput | $Enums.HalfDayType | null;
     reason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null;
-    status?: Prisma.StringFieldUpdateOperationsInput | string;
+    status?: Prisma.EnumLeaveStatusFieldUpdateOperationsInput | $Enums.LeaveStatus;
     currentApprovalLevel?: Prisma.NullableIntFieldUpdateOperationsInput | number | null;
     appliedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string;
     createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string;
@@ -423,10 +431,10 @@ export type LeaveRequestUncheckedUpdateManyInput = {
     endDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string;
     durationDays?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string;
     isHalfDay?: Prisma.BoolFieldUpdateOperationsInput | boolean;
-    halfDayType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null;
+    halfDayType?: Prisma.NullableEnumHalfDayTypeFieldUpdateOperationsInput | $Enums.HalfDayType | null;
     reason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null;
     attachmentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null;
-    status?: Prisma.StringFieldUpdateOperationsInput | string;
+    status?: Prisma.EnumLeaveStatusFieldUpdateOperationsInput | $Enums.LeaveStatus;
     workflowId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null;
     currentApprovalLevel?: Prisma.NullableIntFieldUpdateOperationsInput | number | null;
     appliedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string;
@@ -506,6 +514,10 @@ export type LeaveRequestSumOrderByAggregateInput = {
 export type LeaveRequestScalarRelationFilter = {
     is?: Prisma.LeaveRequestWhereInput;
     isNot?: Prisma.LeaveRequestWhereInput;
+};
+export type LeaveRequestNullableScalarRelationFilter = {
+    is?: Prisma.LeaveRequestWhereInput | null;
+    isNot?: Prisma.LeaveRequestWhereInput | null;
 };
 export type LeaveRequestCreateNestedManyWithoutEmployeeInput = {
     create?: Prisma.XOR<Prisma.LeaveRequestCreateWithoutEmployeeInput, Prisma.LeaveRequestUncheckedCreateWithoutEmployeeInput> | Prisma.LeaveRequestCreateWithoutEmployeeInput[] | Prisma.LeaveRequestUncheckedCreateWithoutEmployeeInput[];
@@ -659,6 +671,12 @@ export type LeaveRequestUncheckedUpdateManyWithoutWorkflowNestedInput = {
     updateMany?: Prisma.LeaveRequestUpdateManyWithWhereWithoutWorkflowInput | Prisma.LeaveRequestUpdateManyWithWhereWithoutWorkflowInput[];
     deleteMany?: Prisma.LeaveRequestScalarWhereInput | Prisma.LeaveRequestScalarWhereInput[];
 };
+export type NullableEnumHalfDayTypeFieldUpdateOperationsInput = {
+    set?: $Enums.HalfDayType | null;
+};
+export type EnumLeaveStatusFieldUpdateOperationsInput = {
+    set?: $Enums.LeaveStatus;
+};
 export type LeaveRequestCreateNestedOneWithoutApprovalsInput = {
     create?: Prisma.XOR<Prisma.LeaveRequestCreateWithoutApprovalsInput, Prisma.LeaveRequestUncheckedCreateWithoutApprovalsInput>;
     connectOrCreate?: Prisma.LeaveRequestCreateOrConnectWithoutApprovalsInput;
@@ -671,15 +689,29 @@ export type LeaveRequestUpdateOneRequiredWithoutApprovalsNestedInput = {
     connect?: Prisma.LeaveRequestWhereUniqueInput;
     update?: Prisma.XOR<Prisma.XOR<Prisma.LeaveRequestUpdateToOneWithWhereWithoutApprovalsInput, Prisma.LeaveRequestUpdateWithoutApprovalsInput>, Prisma.LeaveRequestUncheckedUpdateWithoutApprovalsInput>;
 };
+export type LeaveRequestCreateNestedOneWithoutPayrollLopEntriesInput = {
+    create?: Prisma.XOR<Prisma.LeaveRequestCreateWithoutPayrollLopEntriesInput, Prisma.LeaveRequestUncheckedCreateWithoutPayrollLopEntriesInput>;
+    connectOrCreate?: Prisma.LeaveRequestCreateOrConnectWithoutPayrollLopEntriesInput;
+    connect?: Prisma.LeaveRequestWhereUniqueInput;
+};
+export type LeaveRequestUpdateOneWithoutPayrollLopEntriesNestedInput = {
+    create?: Prisma.XOR<Prisma.LeaveRequestCreateWithoutPayrollLopEntriesInput, Prisma.LeaveRequestUncheckedCreateWithoutPayrollLopEntriesInput>;
+    connectOrCreate?: Prisma.LeaveRequestCreateOrConnectWithoutPayrollLopEntriesInput;
+    upsert?: Prisma.LeaveRequestUpsertWithoutPayrollLopEntriesInput;
+    disconnect?: Prisma.LeaveRequestWhereInput | boolean;
+    delete?: Prisma.LeaveRequestWhereInput | boolean;
+    connect?: Prisma.LeaveRequestWhereUniqueInput;
+    update?: Prisma.XOR<Prisma.XOR<Prisma.LeaveRequestUpdateToOneWithWhereWithoutPayrollLopEntriesInput, Prisma.LeaveRequestUpdateWithoutPayrollLopEntriesInput>, Prisma.LeaveRequestUncheckedUpdateWithoutPayrollLopEntriesInput>;
+};
 export type LeaveRequestCreateWithoutEmployeeInput = {
     id?: string;
     startDate: Date | string;
     endDate: Date | string;
     durationDays: runtime.Decimal | runtime.DecimalJsLike | number | string;
     isHalfDay?: boolean;
-    halfDayType?: string | null;
+    halfDayType?: $Enums.HalfDayType | null;
     reason?: string | null;
-    status?: string;
+    status?: $Enums.LeaveStatus;
     currentApprovalLevel?: number | null;
     appliedAt: Date | string;
     createdAt?: Date | string;
@@ -688,6 +720,7 @@ export type LeaveRequestCreateWithoutEmployeeInput = {
     attachment?: Prisma.EmployeeDocumentCreateNestedOneWithoutLeaveRequestsInput;
     workflow?: Prisma.LeaveWorkflowCreateNestedOneWithoutLeaveRequestsInput;
     approvals?: Prisma.LeaveApprovalCreateNestedManyWithoutLeaveRequestInput;
+    payrollLopEntries?: Prisma.PayrollLOPCreateNestedManyWithoutLeaveRequestInput;
 };
 export type LeaveRequestUncheckedCreateWithoutEmployeeInput = {
     id?: string;
@@ -696,16 +729,17 @@ export type LeaveRequestUncheckedCreateWithoutEmployeeInput = {
     endDate: Date | string;
     durationDays: runtime.Decimal | runtime.DecimalJsLike | number | string;
     isHalfDay?: boolean;
-    halfDayType?: string | null;
+    halfDayType?: $Enums.HalfDayType | null;
     reason?: string | null;
     attachmentId?: string | null;
-    status?: string;
+    status?: $Enums.LeaveStatus;
     workflowId?: string | null;
     currentApprovalLevel?: number | null;
     appliedAt: Date | string;
     createdAt?: Date | string;
     updatedAt?: Date | string;
     approvals?: Prisma.LeaveApprovalUncheckedCreateNestedManyWithoutLeaveRequestInput;
+    payrollLopEntries?: Prisma.PayrollLOPUncheckedCreateNestedManyWithoutLeaveRequestInput;
 };
 export type LeaveRequestCreateOrConnectWithoutEmployeeInput = {
     where: Prisma.LeaveRequestWhereUniqueInput;
@@ -739,10 +773,10 @@ export type LeaveRequestScalarWhereInput = {
     endDate?: Prisma.DateTimeFilter<"LeaveRequest"> | Date | string;
     durationDays?: Prisma.DecimalFilter<"LeaveRequest"> | runtime.Decimal | runtime.DecimalJsLike | number | string;
     isHalfDay?: Prisma.BoolFilter<"LeaveRequest"> | boolean;
-    halfDayType?: Prisma.StringNullableFilter<"LeaveRequest"> | string | null;
+    halfDayType?: Prisma.EnumHalfDayTypeNullableFilter<"LeaveRequest"> | $Enums.HalfDayType | null;
     reason?: Prisma.StringNullableFilter<"LeaveRequest"> | string | null;
     attachmentId?: Prisma.UuidNullableFilter<"LeaveRequest"> | string | null;
-    status?: Prisma.StringFilter<"LeaveRequest"> | string;
+    status?: Prisma.EnumLeaveStatusFilter<"LeaveRequest"> | $Enums.LeaveStatus;
     workflowId?: Prisma.UuidNullableFilter<"LeaveRequest"> | string | null;
     currentApprovalLevel?: Prisma.IntNullableFilter<"LeaveRequest"> | number | null;
     appliedAt?: Prisma.DateTimeFilter<"LeaveRequest"> | Date | string;
@@ -755,9 +789,9 @@ export type LeaveRequestCreateWithoutAttachmentInput = {
     endDate: Date | string;
     durationDays: runtime.Decimal | runtime.DecimalJsLike | number | string;
     isHalfDay?: boolean;
-    halfDayType?: string | null;
+    halfDayType?: $Enums.HalfDayType | null;
     reason?: string | null;
-    status?: string;
+    status?: $Enums.LeaveStatus;
     currentApprovalLevel?: number | null;
     appliedAt: Date | string;
     createdAt?: Date | string;
@@ -766,6 +800,7 @@ export type LeaveRequestCreateWithoutAttachmentInput = {
     leaveType: Prisma.LeaveTypeCreateNestedOneWithoutLeaveRequestsInput;
     workflow?: Prisma.LeaveWorkflowCreateNestedOneWithoutLeaveRequestsInput;
     approvals?: Prisma.LeaveApprovalCreateNestedManyWithoutLeaveRequestInput;
+    payrollLopEntries?: Prisma.PayrollLOPCreateNestedManyWithoutLeaveRequestInput;
 };
 export type LeaveRequestUncheckedCreateWithoutAttachmentInput = {
     id?: string;
@@ -775,15 +810,16 @@ export type LeaveRequestUncheckedCreateWithoutAttachmentInput = {
     endDate: Date | string;
     durationDays: runtime.Decimal | runtime.DecimalJsLike | number | string;
     isHalfDay?: boolean;
-    halfDayType?: string | null;
+    halfDayType?: $Enums.HalfDayType | null;
     reason?: string | null;
-    status?: string;
+    status?: $Enums.LeaveStatus;
     workflowId?: string | null;
     currentApprovalLevel?: number | null;
     appliedAt: Date | string;
     createdAt?: Date | string;
     updatedAt?: Date | string;
     approvals?: Prisma.LeaveApprovalUncheckedCreateNestedManyWithoutLeaveRequestInput;
+    payrollLopEntries?: Prisma.PayrollLOPUncheckedCreateNestedManyWithoutLeaveRequestInput;
 };
 export type LeaveRequestCreateOrConnectWithoutAttachmentInput = {
     where: Prisma.LeaveRequestWhereUniqueInput;
@@ -812,9 +848,9 @@ export type LeaveRequestCreateWithoutLeaveTypeInput = {
     endDate: Date | string;
     durationDays: runtime.Decimal | runtime.DecimalJsLike | number | string;
     isHalfDay?: boolean;
-    halfDayType?: string | null;
+    halfDayType?: $Enums.HalfDayType | null;
     reason?: string | null;
-    status?: string;
+    status?: $Enums.LeaveStatus;
     currentApprovalLevel?: number | null;
     appliedAt: Date | string;
     createdAt?: Date | string;
@@ -823,6 +859,7 @@ export type LeaveRequestCreateWithoutLeaveTypeInput = {
     attachment?: Prisma.EmployeeDocumentCreateNestedOneWithoutLeaveRequestsInput;
     workflow?: Prisma.LeaveWorkflowCreateNestedOneWithoutLeaveRequestsInput;
     approvals?: Prisma.LeaveApprovalCreateNestedManyWithoutLeaveRequestInput;
+    payrollLopEntries?: Prisma.PayrollLOPCreateNestedManyWithoutLeaveRequestInput;
 };
 export type LeaveRequestUncheckedCreateWithoutLeaveTypeInput = {
     id?: string;
@@ -831,16 +868,17 @@ export type LeaveRequestUncheckedCreateWithoutLeaveTypeInput = {
     endDate: Date | string;
     durationDays: runtime.Decimal | runtime.DecimalJsLike | number | string;
     isHalfDay?: boolean;
-    halfDayType?: string | null;
+    halfDayType?: $Enums.HalfDayType | null;
     reason?: string | null;
     attachmentId?: string | null;
-    status?: string;
+    status?: $Enums.LeaveStatus;
     workflowId?: string | null;
     currentApprovalLevel?: number | null;
     appliedAt: Date | string;
     createdAt?: Date | string;
     updatedAt?: Date | string;
     approvals?: Prisma.LeaveApprovalUncheckedCreateNestedManyWithoutLeaveRequestInput;
+    payrollLopEntries?: Prisma.PayrollLOPUncheckedCreateNestedManyWithoutLeaveRequestInput;
 };
 export type LeaveRequestCreateOrConnectWithoutLeaveTypeInput = {
     where: Prisma.LeaveRequestWhereUniqueInput;
@@ -869,9 +907,9 @@ export type LeaveRequestCreateWithoutWorkflowInput = {
     endDate: Date | string;
     durationDays: runtime.Decimal | runtime.DecimalJsLike | number | string;
     isHalfDay?: boolean;
-    halfDayType?: string | null;
+    halfDayType?: $Enums.HalfDayType | null;
     reason?: string | null;
-    status?: string;
+    status?: $Enums.LeaveStatus;
     currentApprovalLevel?: number | null;
     appliedAt: Date | string;
     createdAt?: Date | string;
@@ -880,6 +918,7 @@ export type LeaveRequestCreateWithoutWorkflowInput = {
     leaveType: Prisma.LeaveTypeCreateNestedOneWithoutLeaveRequestsInput;
     attachment?: Prisma.EmployeeDocumentCreateNestedOneWithoutLeaveRequestsInput;
     approvals?: Prisma.LeaveApprovalCreateNestedManyWithoutLeaveRequestInput;
+    payrollLopEntries?: Prisma.PayrollLOPCreateNestedManyWithoutLeaveRequestInput;
 };
 export type LeaveRequestUncheckedCreateWithoutWorkflowInput = {
     id?: string;
@@ -889,15 +928,16 @@ export type LeaveRequestUncheckedCreateWithoutWorkflowInput = {
     endDate: Date | string;
     durationDays: runtime.Decimal | runtime.DecimalJsLike | number | string;
     isHalfDay?: boolean;
-    halfDayType?: string | null;
+    halfDayType?: $Enums.HalfDayType | null;
     reason?: string | null;
     attachmentId?: string | null;
-    status?: string;
+    status?: $Enums.LeaveStatus;
     currentApprovalLevel?: number | null;
     appliedAt: Date | string;
     createdAt?: Date | string;
     updatedAt?: Date | string;
     approvals?: Prisma.LeaveApprovalUncheckedCreateNestedManyWithoutLeaveRequestInput;
+    payrollLopEntries?: Prisma.PayrollLOPUncheckedCreateNestedManyWithoutLeaveRequestInput;
 };
 export type LeaveRequestCreateOrConnectWithoutWorkflowInput = {
     where: Prisma.LeaveRequestWhereUniqueInput;
@@ -926,9 +966,9 @@ export type LeaveRequestCreateWithoutApprovalsInput = {
     endDate: Date | string;
     durationDays: runtime.Decimal | runtime.DecimalJsLike | number | string;
     isHalfDay?: boolean;
-    halfDayType?: string | null;
+    halfDayType?: $Enums.HalfDayType | null;
     reason?: string | null;
-    status?: string;
+    status?: $Enums.LeaveStatus;
     currentApprovalLevel?: number | null;
     appliedAt: Date | string;
     createdAt?: Date | string;
@@ -937,6 +977,7 @@ export type LeaveRequestCreateWithoutApprovalsInput = {
     leaveType: Prisma.LeaveTypeCreateNestedOneWithoutLeaveRequestsInput;
     attachment?: Prisma.EmployeeDocumentCreateNestedOneWithoutLeaveRequestsInput;
     workflow?: Prisma.LeaveWorkflowCreateNestedOneWithoutLeaveRequestsInput;
+    payrollLopEntries?: Prisma.PayrollLOPCreateNestedManyWithoutLeaveRequestInput;
 };
 export type LeaveRequestUncheckedCreateWithoutApprovalsInput = {
     id?: string;
@@ -946,15 +987,16 @@ export type LeaveRequestUncheckedCreateWithoutApprovalsInput = {
     endDate: Date | string;
     durationDays: runtime.Decimal | runtime.DecimalJsLike | number | string;
     isHalfDay?: boolean;
-    halfDayType?: string | null;
+    halfDayType?: $Enums.HalfDayType | null;
     reason?: string | null;
     attachmentId?: string | null;
-    status?: string;
+    status?: $Enums.LeaveStatus;
     workflowId?: string | null;
     currentApprovalLevel?: number | null;
     appliedAt: Date | string;
     createdAt?: Date | string;
     updatedAt?: Date | string;
+    payrollLopEntries?: Prisma.PayrollLOPUncheckedCreateNestedManyWithoutLeaveRequestInput;
 };
 export type LeaveRequestCreateOrConnectWithoutApprovalsInput = {
     where: Prisma.LeaveRequestWhereUniqueInput;
@@ -975,9 +1017,9 @@ export type LeaveRequestUpdateWithoutApprovalsInput = {
     endDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string;
     durationDays?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string;
     isHalfDay?: Prisma.BoolFieldUpdateOperationsInput | boolean;
-    halfDayType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null;
+    halfDayType?: Prisma.NullableEnumHalfDayTypeFieldUpdateOperationsInput | $Enums.HalfDayType | null;
     reason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null;
-    status?: Prisma.StringFieldUpdateOperationsInput | string;
+    status?: Prisma.EnumLeaveStatusFieldUpdateOperationsInput | $Enums.LeaveStatus;
     currentApprovalLevel?: Prisma.NullableIntFieldUpdateOperationsInput | number | null;
     appliedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string;
     createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string;
@@ -986,6 +1028,7 @@ export type LeaveRequestUpdateWithoutApprovalsInput = {
     leaveType?: Prisma.LeaveTypeUpdateOneRequiredWithoutLeaveRequestsNestedInput;
     attachment?: Prisma.EmployeeDocumentUpdateOneWithoutLeaveRequestsNestedInput;
     workflow?: Prisma.LeaveWorkflowUpdateOneWithoutLeaveRequestsNestedInput;
+    payrollLopEntries?: Prisma.PayrollLOPUpdateManyWithoutLeaveRequestNestedInput;
 };
 export type LeaveRequestUncheckedUpdateWithoutApprovalsInput = {
     id?: Prisma.StringFieldUpdateOperationsInput | string;
@@ -995,15 +1038,105 @@ export type LeaveRequestUncheckedUpdateWithoutApprovalsInput = {
     endDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string;
     durationDays?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string;
     isHalfDay?: Prisma.BoolFieldUpdateOperationsInput | boolean;
-    halfDayType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null;
+    halfDayType?: Prisma.NullableEnumHalfDayTypeFieldUpdateOperationsInput | $Enums.HalfDayType | null;
     reason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null;
     attachmentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null;
-    status?: Prisma.StringFieldUpdateOperationsInput | string;
+    status?: Prisma.EnumLeaveStatusFieldUpdateOperationsInput | $Enums.LeaveStatus;
     workflowId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null;
     currentApprovalLevel?: Prisma.NullableIntFieldUpdateOperationsInput | number | null;
     appliedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string;
     createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string;
     updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string;
+    payrollLopEntries?: Prisma.PayrollLOPUncheckedUpdateManyWithoutLeaveRequestNestedInput;
+};
+export type LeaveRequestCreateWithoutPayrollLopEntriesInput = {
+    id?: string;
+    startDate: Date | string;
+    endDate: Date | string;
+    durationDays: runtime.Decimal | runtime.DecimalJsLike | number | string;
+    isHalfDay?: boolean;
+    halfDayType?: $Enums.HalfDayType | null;
+    reason?: string | null;
+    status?: $Enums.LeaveStatus;
+    currentApprovalLevel?: number | null;
+    appliedAt: Date | string;
+    createdAt?: Date | string;
+    updatedAt?: Date | string;
+    employee: Prisma.EmployeeCreateNestedOneWithoutLeaveRequestsInput;
+    leaveType: Prisma.LeaveTypeCreateNestedOneWithoutLeaveRequestsInput;
+    attachment?: Prisma.EmployeeDocumentCreateNestedOneWithoutLeaveRequestsInput;
+    workflow?: Prisma.LeaveWorkflowCreateNestedOneWithoutLeaveRequestsInput;
+    approvals?: Prisma.LeaveApprovalCreateNestedManyWithoutLeaveRequestInput;
+};
+export type LeaveRequestUncheckedCreateWithoutPayrollLopEntriesInput = {
+    id?: string;
+    employeeId: string;
+    leaveTypeId: string;
+    startDate: Date | string;
+    endDate: Date | string;
+    durationDays: runtime.Decimal | runtime.DecimalJsLike | number | string;
+    isHalfDay?: boolean;
+    halfDayType?: $Enums.HalfDayType | null;
+    reason?: string | null;
+    attachmentId?: string | null;
+    status?: $Enums.LeaveStatus;
+    workflowId?: string | null;
+    currentApprovalLevel?: number | null;
+    appliedAt: Date | string;
+    createdAt?: Date | string;
+    updatedAt?: Date | string;
+    approvals?: Prisma.LeaveApprovalUncheckedCreateNestedManyWithoutLeaveRequestInput;
+};
+export type LeaveRequestCreateOrConnectWithoutPayrollLopEntriesInput = {
+    where: Prisma.LeaveRequestWhereUniqueInput;
+    create: Prisma.XOR<Prisma.LeaveRequestCreateWithoutPayrollLopEntriesInput, Prisma.LeaveRequestUncheckedCreateWithoutPayrollLopEntriesInput>;
+};
+export type LeaveRequestUpsertWithoutPayrollLopEntriesInput = {
+    update: Prisma.XOR<Prisma.LeaveRequestUpdateWithoutPayrollLopEntriesInput, Prisma.LeaveRequestUncheckedUpdateWithoutPayrollLopEntriesInput>;
+    create: Prisma.XOR<Prisma.LeaveRequestCreateWithoutPayrollLopEntriesInput, Prisma.LeaveRequestUncheckedCreateWithoutPayrollLopEntriesInput>;
+    where?: Prisma.LeaveRequestWhereInput;
+};
+export type LeaveRequestUpdateToOneWithWhereWithoutPayrollLopEntriesInput = {
+    where?: Prisma.LeaveRequestWhereInput;
+    data: Prisma.XOR<Prisma.LeaveRequestUpdateWithoutPayrollLopEntriesInput, Prisma.LeaveRequestUncheckedUpdateWithoutPayrollLopEntriesInput>;
+};
+export type LeaveRequestUpdateWithoutPayrollLopEntriesInput = {
+    id?: Prisma.StringFieldUpdateOperationsInput | string;
+    startDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string;
+    endDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string;
+    durationDays?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string;
+    isHalfDay?: Prisma.BoolFieldUpdateOperationsInput | boolean;
+    halfDayType?: Prisma.NullableEnumHalfDayTypeFieldUpdateOperationsInput | $Enums.HalfDayType | null;
+    reason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null;
+    status?: Prisma.EnumLeaveStatusFieldUpdateOperationsInput | $Enums.LeaveStatus;
+    currentApprovalLevel?: Prisma.NullableIntFieldUpdateOperationsInput | number | null;
+    appliedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string;
+    createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string;
+    updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string;
+    employee?: Prisma.EmployeeUpdateOneRequiredWithoutLeaveRequestsNestedInput;
+    leaveType?: Prisma.LeaveTypeUpdateOneRequiredWithoutLeaveRequestsNestedInput;
+    attachment?: Prisma.EmployeeDocumentUpdateOneWithoutLeaveRequestsNestedInput;
+    workflow?: Prisma.LeaveWorkflowUpdateOneWithoutLeaveRequestsNestedInput;
+    approvals?: Prisma.LeaveApprovalUpdateManyWithoutLeaveRequestNestedInput;
+};
+export type LeaveRequestUncheckedUpdateWithoutPayrollLopEntriesInput = {
+    id?: Prisma.StringFieldUpdateOperationsInput | string;
+    employeeId?: Prisma.StringFieldUpdateOperationsInput | string;
+    leaveTypeId?: Prisma.StringFieldUpdateOperationsInput | string;
+    startDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string;
+    endDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string;
+    durationDays?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string;
+    isHalfDay?: Prisma.BoolFieldUpdateOperationsInput | boolean;
+    halfDayType?: Prisma.NullableEnumHalfDayTypeFieldUpdateOperationsInput | $Enums.HalfDayType | null;
+    reason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null;
+    attachmentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null;
+    status?: Prisma.EnumLeaveStatusFieldUpdateOperationsInput | $Enums.LeaveStatus;
+    workflowId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null;
+    currentApprovalLevel?: Prisma.NullableIntFieldUpdateOperationsInput | number | null;
+    appliedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string;
+    createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string;
+    updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string;
+    approvals?: Prisma.LeaveApprovalUncheckedUpdateManyWithoutLeaveRequestNestedInput;
 };
 export type LeaveRequestCreateManyEmployeeInput = {
     id?: string;
@@ -1012,10 +1145,10 @@ export type LeaveRequestCreateManyEmployeeInput = {
     endDate: Date | string;
     durationDays: runtime.Decimal | runtime.DecimalJsLike | number | string;
     isHalfDay?: boolean;
-    halfDayType?: string | null;
+    halfDayType?: $Enums.HalfDayType | null;
     reason?: string | null;
     attachmentId?: string | null;
-    status?: string;
+    status?: $Enums.LeaveStatus;
     workflowId?: string | null;
     currentApprovalLevel?: number | null;
     appliedAt: Date | string;
@@ -1028,9 +1161,9 @@ export type LeaveRequestUpdateWithoutEmployeeInput = {
     endDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string;
     durationDays?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string;
     isHalfDay?: Prisma.BoolFieldUpdateOperationsInput | boolean;
-    halfDayType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null;
+    halfDayType?: Prisma.NullableEnumHalfDayTypeFieldUpdateOperationsInput | $Enums.HalfDayType | null;
     reason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null;
-    status?: Prisma.StringFieldUpdateOperationsInput | string;
+    status?: Prisma.EnumLeaveStatusFieldUpdateOperationsInput | $Enums.LeaveStatus;
     currentApprovalLevel?: Prisma.NullableIntFieldUpdateOperationsInput | number | null;
     appliedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string;
     createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string;
@@ -1039,6 +1172,7 @@ export type LeaveRequestUpdateWithoutEmployeeInput = {
     attachment?: Prisma.EmployeeDocumentUpdateOneWithoutLeaveRequestsNestedInput;
     workflow?: Prisma.LeaveWorkflowUpdateOneWithoutLeaveRequestsNestedInput;
     approvals?: Prisma.LeaveApprovalUpdateManyWithoutLeaveRequestNestedInput;
+    payrollLopEntries?: Prisma.PayrollLOPUpdateManyWithoutLeaveRequestNestedInput;
 };
 export type LeaveRequestUncheckedUpdateWithoutEmployeeInput = {
     id?: Prisma.StringFieldUpdateOperationsInput | string;
@@ -1047,16 +1181,17 @@ export type LeaveRequestUncheckedUpdateWithoutEmployeeInput = {
     endDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string;
     durationDays?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string;
     isHalfDay?: Prisma.BoolFieldUpdateOperationsInput | boolean;
-    halfDayType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null;
+    halfDayType?: Prisma.NullableEnumHalfDayTypeFieldUpdateOperationsInput | $Enums.HalfDayType | null;
     reason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null;
     attachmentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null;
-    status?: Prisma.StringFieldUpdateOperationsInput | string;
+    status?: Prisma.EnumLeaveStatusFieldUpdateOperationsInput | $Enums.LeaveStatus;
     workflowId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null;
     currentApprovalLevel?: Prisma.NullableIntFieldUpdateOperationsInput | number | null;
     appliedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string;
     createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string;
     updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string;
     approvals?: Prisma.LeaveApprovalUncheckedUpdateManyWithoutLeaveRequestNestedInput;
+    payrollLopEntries?: Prisma.PayrollLOPUncheckedUpdateManyWithoutLeaveRequestNestedInput;
 };
 export type LeaveRequestUncheckedUpdateManyWithoutEmployeeInput = {
     id?: Prisma.StringFieldUpdateOperationsInput | string;
@@ -1065,10 +1200,10 @@ export type LeaveRequestUncheckedUpdateManyWithoutEmployeeInput = {
     endDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string;
     durationDays?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string;
     isHalfDay?: Prisma.BoolFieldUpdateOperationsInput | boolean;
-    halfDayType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null;
+    halfDayType?: Prisma.NullableEnumHalfDayTypeFieldUpdateOperationsInput | $Enums.HalfDayType | null;
     reason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null;
     attachmentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null;
-    status?: Prisma.StringFieldUpdateOperationsInput | string;
+    status?: Prisma.EnumLeaveStatusFieldUpdateOperationsInput | $Enums.LeaveStatus;
     workflowId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null;
     currentApprovalLevel?: Prisma.NullableIntFieldUpdateOperationsInput | number | null;
     appliedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string;
@@ -1083,9 +1218,9 @@ export type LeaveRequestCreateManyAttachmentInput = {
     endDate: Date | string;
     durationDays: runtime.Decimal | runtime.DecimalJsLike | number | string;
     isHalfDay?: boolean;
-    halfDayType?: string | null;
+    halfDayType?: $Enums.HalfDayType | null;
     reason?: string | null;
-    status?: string;
+    status?: $Enums.LeaveStatus;
     workflowId?: string | null;
     currentApprovalLevel?: number | null;
     appliedAt: Date | string;
@@ -1098,9 +1233,9 @@ export type LeaveRequestUpdateWithoutAttachmentInput = {
     endDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string;
     durationDays?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string;
     isHalfDay?: Prisma.BoolFieldUpdateOperationsInput | boolean;
-    halfDayType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null;
+    halfDayType?: Prisma.NullableEnumHalfDayTypeFieldUpdateOperationsInput | $Enums.HalfDayType | null;
     reason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null;
-    status?: Prisma.StringFieldUpdateOperationsInput | string;
+    status?: Prisma.EnumLeaveStatusFieldUpdateOperationsInput | $Enums.LeaveStatus;
     currentApprovalLevel?: Prisma.NullableIntFieldUpdateOperationsInput | number | null;
     appliedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string;
     createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string;
@@ -1109,6 +1244,7 @@ export type LeaveRequestUpdateWithoutAttachmentInput = {
     leaveType?: Prisma.LeaveTypeUpdateOneRequiredWithoutLeaveRequestsNestedInput;
     workflow?: Prisma.LeaveWorkflowUpdateOneWithoutLeaveRequestsNestedInput;
     approvals?: Prisma.LeaveApprovalUpdateManyWithoutLeaveRequestNestedInput;
+    payrollLopEntries?: Prisma.PayrollLOPUpdateManyWithoutLeaveRequestNestedInput;
 };
 export type LeaveRequestUncheckedUpdateWithoutAttachmentInput = {
     id?: Prisma.StringFieldUpdateOperationsInput | string;
@@ -1118,15 +1254,16 @@ export type LeaveRequestUncheckedUpdateWithoutAttachmentInput = {
     endDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string;
     durationDays?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string;
     isHalfDay?: Prisma.BoolFieldUpdateOperationsInput | boolean;
-    halfDayType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null;
+    halfDayType?: Prisma.NullableEnumHalfDayTypeFieldUpdateOperationsInput | $Enums.HalfDayType | null;
     reason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null;
-    status?: Prisma.StringFieldUpdateOperationsInput | string;
+    status?: Prisma.EnumLeaveStatusFieldUpdateOperationsInput | $Enums.LeaveStatus;
     workflowId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null;
     currentApprovalLevel?: Prisma.NullableIntFieldUpdateOperationsInput | number | null;
     appliedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string;
     createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string;
     updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string;
     approvals?: Prisma.LeaveApprovalUncheckedUpdateManyWithoutLeaveRequestNestedInput;
+    payrollLopEntries?: Prisma.PayrollLOPUncheckedUpdateManyWithoutLeaveRequestNestedInput;
 };
 export type LeaveRequestUncheckedUpdateManyWithoutAttachmentInput = {
     id?: Prisma.StringFieldUpdateOperationsInput | string;
@@ -1136,9 +1273,9 @@ export type LeaveRequestUncheckedUpdateManyWithoutAttachmentInput = {
     endDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string;
     durationDays?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string;
     isHalfDay?: Prisma.BoolFieldUpdateOperationsInput | boolean;
-    halfDayType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null;
+    halfDayType?: Prisma.NullableEnumHalfDayTypeFieldUpdateOperationsInput | $Enums.HalfDayType | null;
     reason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null;
-    status?: Prisma.StringFieldUpdateOperationsInput | string;
+    status?: Prisma.EnumLeaveStatusFieldUpdateOperationsInput | $Enums.LeaveStatus;
     workflowId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null;
     currentApprovalLevel?: Prisma.NullableIntFieldUpdateOperationsInput | number | null;
     appliedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string;
@@ -1152,10 +1289,10 @@ export type LeaveRequestCreateManyLeaveTypeInput = {
     endDate: Date | string;
     durationDays: runtime.Decimal | runtime.DecimalJsLike | number | string;
     isHalfDay?: boolean;
-    halfDayType?: string | null;
+    halfDayType?: $Enums.HalfDayType | null;
     reason?: string | null;
     attachmentId?: string | null;
-    status?: string;
+    status?: $Enums.LeaveStatus;
     workflowId?: string | null;
     currentApprovalLevel?: number | null;
     appliedAt: Date | string;
@@ -1168,9 +1305,9 @@ export type LeaveRequestUpdateWithoutLeaveTypeInput = {
     endDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string;
     durationDays?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string;
     isHalfDay?: Prisma.BoolFieldUpdateOperationsInput | boolean;
-    halfDayType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null;
+    halfDayType?: Prisma.NullableEnumHalfDayTypeFieldUpdateOperationsInput | $Enums.HalfDayType | null;
     reason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null;
-    status?: Prisma.StringFieldUpdateOperationsInput | string;
+    status?: Prisma.EnumLeaveStatusFieldUpdateOperationsInput | $Enums.LeaveStatus;
     currentApprovalLevel?: Prisma.NullableIntFieldUpdateOperationsInput | number | null;
     appliedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string;
     createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string;
@@ -1179,6 +1316,7 @@ export type LeaveRequestUpdateWithoutLeaveTypeInput = {
     attachment?: Prisma.EmployeeDocumentUpdateOneWithoutLeaveRequestsNestedInput;
     workflow?: Prisma.LeaveWorkflowUpdateOneWithoutLeaveRequestsNestedInput;
     approvals?: Prisma.LeaveApprovalUpdateManyWithoutLeaveRequestNestedInput;
+    payrollLopEntries?: Prisma.PayrollLOPUpdateManyWithoutLeaveRequestNestedInput;
 };
 export type LeaveRequestUncheckedUpdateWithoutLeaveTypeInput = {
     id?: Prisma.StringFieldUpdateOperationsInput | string;
@@ -1187,16 +1325,17 @@ export type LeaveRequestUncheckedUpdateWithoutLeaveTypeInput = {
     endDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string;
     durationDays?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string;
     isHalfDay?: Prisma.BoolFieldUpdateOperationsInput | boolean;
-    halfDayType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null;
+    halfDayType?: Prisma.NullableEnumHalfDayTypeFieldUpdateOperationsInput | $Enums.HalfDayType | null;
     reason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null;
     attachmentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null;
-    status?: Prisma.StringFieldUpdateOperationsInput | string;
+    status?: Prisma.EnumLeaveStatusFieldUpdateOperationsInput | $Enums.LeaveStatus;
     workflowId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null;
     currentApprovalLevel?: Prisma.NullableIntFieldUpdateOperationsInput | number | null;
     appliedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string;
     createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string;
     updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string;
     approvals?: Prisma.LeaveApprovalUncheckedUpdateManyWithoutLeaveRequestNestedInput;
+    payrollLopEntries?: Prisma.PayrollLOPUncheckedUpdateManyWithoutLeaveRequestNestedInput;
 };
 export type LeaveRequestUncheckedUpdateManyWithoutLeaveTypeInput = {
     id?: Prisma.StringFieldUpdateOperationsInput | string;
@@ -1205,10 +1344,10 @@ export type LeaveRequestUncheckedUpdateManyWithoutLeaveTypeInput = {
     endDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string;
     durationDays?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string;
     isHalfDay?: Prisma.BoolFieldUpdateOperationsInput | boolean;
-    halfDayType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null;
+    halfDayType?: Prisma.NullableEnumHalfDayTypeFieldUpdateOperationsInput | $Enums.HalfDayType | null;
     reason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null;
     attachmentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null;
-    status?: Prisma.StringFieldUpdateOperationsInput | string;
+    status?: Prisma.EnumLeaveStatusFieldUpdateOperationsInput | $Enums.LeaveStatus;
     workflowId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null;
     currentApprovalLevel?: Prisma.NullableIntFieldUpdateOperationsInput | number | null;
     appliedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string;
@@ -1223,10 +1362,10 @@ export type LeaveRequestCreateManyWorkflowInput = {
     endDate: Date | string;
     durationDays: runtime.Decimal | runtime.DecimalJsLike | number | string;
     isHalfDay?: boolean;
-    halfDayType?: string | null;
+    halfDayType?: $Enums.HalfDayType | null;
     reason?: string | null;
     attachmentId?: string | null;
-    status?: string;
+    status?: $Enums.LeaveStatus;
     currentApprovalLevel?: number | null;
     appliedAt: Date | string;
     createdAt?: Date | string;
@@ -1238,9 +1377,9 @@ export type LeaveRequestUpdateWithoutWorkflowInput = {
     endDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string;
     durationDays?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string;
     isHalfDay?: Prisma.BoolFieldUpdateOperationsInput | boolean;
-    halfDayType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null;
+    halfDayType?: Prisma.NullableEnumHalfDayTypeFieldUpdateOperationsInput | $Enums.HalfDayType | null;
     reason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null;
-    status?: Prisma.StringFieldUpdateOperationsInput | string;
+    status?: Prisma.EnumLeaveStatusFieldUpdateOperationsInput | $Enums.LeaveStatus;
     currentApprovalLevel?: Prisma.NullableIntFieldUpdateOperationsInput | number | null;
     appliedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string;
     createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string;
@@ -1249,6 +1388,7 @@ export type LeaveRequestUpdateWithoutWorkflowInput = {
     leaveType?: Prisma.LeaveTypeUpdateOneRequiredWithoutLeaveRequestsNestedInput;
     attachment?: Prisma.EmployeeDocumentUpdateOneWithoutLeaveRequestsNestedInput;
     approvals?: Prisma.LeaveApprovalUpdateManyWithoutLeaveRequestNestedInput;
+    payrollLopEntries?: Prisma.PayrollLOPUpdateManyWithoutLeaveRequestNestedInput;
 };
 export type LeaveRequestUncheckedUpdateWithoutWorkflowInput = {
     id?: Prisma.StringFieldUpdateOperationsInput | string;
@@ -1258,15 +1398,16 @@ export type LeaveRequestUncheckedUpdateWithoutWorkflowInput = {
     endDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string;
     durationDays?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string;
     isHalfDay?: Prisma.BoolFieldUpdateOperationsInput | boolean;
-    halfDayType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null;
+    halfDayType?: Prisma.NullableEnumHalfDayTypeFieldUpdateOperationsInput | $Enums.HalfDayType | null;
     reason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null;
     attachmentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null;
-    status?: Prisma.StringFieldUpdateOperationsInput | string;
+    status?: Prisma.EnumLeaveStatusFieldUpdateOperationsInput | $Enums.LeaveStatus;
     currentApprovalLevel?: Prisma.NullableIntFieldUpdateOperationsInput | number | null;
     appliedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string;
     createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string;
     updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string;
     approvals?: Prisma.LeaveApprovalUncheckedUpdateManyWithoutLeaveRequestNestedInput;
+    payrollLopEntries?: Prisma.PayrollLOPUncheckedUpdateManyWithoutLeaveRequestNestedInput;
 };
 export type LeaveRequestUncheckedUpdateManyWithoutWorkflowInput = {
     id?: Prisma.StringFieldUpdateOperationsInput | string;
@@ -1276,10 +1417,10 @@ export type LeaveRequestUncheckedUpdateManyWithoutWorkflowInput = {
     endDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string;
     durationDays?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string;
     isHalfDay?: Prisma.BoolFieldUpdateOperationsInput | boolean;
-    halfDayType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null;
+    halfDayType?: Prisma.NullableEnumHalfDayTypeFieldUpdateOperationsInput | $Enums.HalfDayType | null;
     reason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null;
     attachmentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null;
-    status?: Prisma.StringFieldUpdateOperationsInput | string;
+    status?: Prisma.EnumLeaveStatusFieldUpdateOperationsInput | $Enums.LeaveStatus;
     currentApprovalLevel?: Prisma.NullableIntFieldUpdateOperationsInput | number | null;
     appliedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string;
     createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string;
@@ -1287,15 +1428,20 @@ export type LeaveRequestUncheckedUpdateManyWithoutWorkflowInput = {
 };
 export type LeaveRequestCountOutputType = {
     approvals: number;
+    payrollLopEntries: number;
 };
 export type LeaveRequestCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
     approvals?: boolean | LeaveRequestCountOutputTypeCountApprovalsArgs;
+    payrollLopEntries?: boolean | LeaveRequestCountOutputTypeCountPayrollLopEntriesArgs;
 };
 export type LeaveRequestCountOutputTypeDefaultArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
     select?: Prisma.LeaveRequestCountOutputTypeSelect<ExtArgs> | null;
 };
 export type LeaveRequestCountOutputTypeCountApprovalsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
     where?: Prisma.LeaveApprovalWhereInput;
+};
+export type LeaveRequestCountOutputTypeCountPayrollLopEntriesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+    where?: Prisma.PayrollLOPWhereInput;
 };
 export type LeaveRequestSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
     id?: boolean;
@@ -1319,6 +1465,7 @@ export type LeaveRequestSelect<ExtArgs extends runtime.Types.Extensions.Internal
     attachment?: boolean | Prisma.LeaveRequest$attachmentArgs<ExtArgs>;
     workflow?: boolean | Prisma.LeaveRequest$workflowArgs<ExtArgs>;
     approvals?: boolean | Prisma.LeaveRequest$approvalsArgs<ExtArgs>;
+    payrollLopEntries?: boolean | Prisma.LeaveRequest$payrollLopEntriesArgs<ExtArgs>;
     _count?: boolean | Prisma.LeaveRequestCountOutputTypeDefaultArgs<ExtArgs>;
 }, ExtArgs["result"]["leaveRequest"]>;
 export type LeaveRequestSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
@@ -1390,6 +1537,7 @@ export type LeaveRequestInclude<ExtArgs extends runtime.Types.Extensions.Interna
     attachment?: boolean | Prisma.LeaveRequest$attachmentArgs<ExtArgs>;
     workflow?: boolean | Prisma.LeaveRequest$workflowArgs<ExtArgs>;
     approvals?: boolean | Prisma.LeaveRequest$approvalsArgs<ExtArgs>;
+    payrollLopEntries?: boolean | Prisma.LeaveRequest$payrollLopEntriesArgs<ExtArgs>;
     _count?: boolean | Prisma.LeaveRequestCountOutputTypeDefaultArgs<ExtArgs>;
 };
 export type LeaveRequestIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -1412,6 +1560,7 @@ export type $LeaveRequestPayload<ExtArgs extends runtime.Types.Extensions.Intern
         attachment: Prisma.$EmployeeDocumentPayload<ExtArgs> | null;
         workflow: Prisma.$LeaveWorkflowPayload<ExtArgs> | null;
         approvals: Prisma.$LeaveApprovalPayload<ExtArgs>[];
+        payrollLopEntries: Prisma.$PayrollLOPPayload<ExtArgs>[];
     };
     scalars: runtime.Types.Extensions.GetPayloadResult<{
         id: string;
@@ -1421,10 +1570,10 @@ export type $LeaveRequestPayload<ExtArgs extends runtime.Types.Extensions.Intern
         endDate: Date;
         durationDays: runtime.Decimal;
         isHalfDay: boolean;
-        halfDayType: string | null;
+        halfDayType: $Enums.HalfDayType | null;
         reason: string | null;
         attachmentId: string | null;
-        status: string;
+        status: $Enums.LeaveStatus;
         workflowId: string | null;
         currentApprovalLevel: number | null;
         appliedAt: Date;
@@ -1487,6 +1636,7 @@ export interface Prisma__LeaveRequestClient<T, Null = never, ExtArgs extends run
     attachment<T extends Prisma.LeaveRequest$attachmentArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.LeaveRequest$attachmentArgs<ExtArgs>>): Prisma.Prisma__EmployeeDocumentClient<runtime.Types.Result.GetResult<Prisma.$EmployeeDocumentPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>;
     workflow<T extends Prisma.LeaveRequest$workflowArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.LeaveRequest$workflowArgs<ExtArgs>>): Prisma.Prisma__LeaveWorkflowClient<runtime.Types.Result.GetResult<Prisma.$LeaveWorkflowPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>;
     approvals<T extends Prisma.LeaveRequest$approvalsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.LeaveRequest$approvalsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$LeaveApprovalPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>;
+    payrollLopEntries<T extends Prisma.LeaveRequest$payrollLopEntriesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.LeaveRequest$payrollLopEntriesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$PayrollLOPPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>;
     then<TResult1 = T, TResult2 = never>(onfulfilled?: ((value: T) => TResult1 | PromiseLike<TResult1>) | undefined | null, onrejected?: ((reason: any) => TResult2 | PromiseLike<TResult2>) | undefined | null): runtime.Types.Utils.JsPromise<TResult1 | TResult2>;
     catch<TResult = never>(onrejected?: ((reason: any) => TResult | PromiseLike<TResult>) | undefined | null): runtime.Types.Utils.JsPromise<T | TResult>;
     finally(onfinally?: (() => void) | undefined | null): runtime.Types.Utils.JsPromise<T>;
@@ -1499,10 +1649,10 @@ export interface LeaveRequestFieldRefs {
     readonly endDate: Prisma.FieldRef<"LeaveRequest", 'DateTime'>;
     readonly durationDays: Prisma.FieldRef<"LeaveRequest", 'Decimal'>;
     readonly isHalfDay: Prisma.FieldRef<"LeaveRequest", 'Boolean'>;
-    readonly halfDayType: Prisma.FieldRef<"LeaveRequest", 'String'>;
+    readonly halfDayType: Prisma.FieldRef<"LeaveRequest", 'HalfDayType'>;
     readonly reason: Prisma.FieldRef<"LeaveRequest", 'String'>;
     readonly attachmentId: Prisma.FieldRef<"LeaveRequest", 'String'>;
-    readonly status: Prisma.FieldRef<"LeaveRequest", 'String'>;
+    readonly status: Prisma.FieldRef<"LeaveRequest", 'LeaveStatus'>;
     readonly workflowId: Prisma.FieldRef<"LeaveRequest", 'String'>;
     readonly currentApprovalLevel: Prisma.FieldRef<"LeaveRequest", 'Int'>;
     readonly appliedAt: Prisma.FieldRef<"LeaveRequest", 'DateTime'>;
@@ -1631,6 +1781,17 @@ export type LeaveRequest$approvalsArgs<ExtArgs extends runtime.Types.Extensions.
     take?: number;
     skip?: number;
     distinct?: Prisma.LeaveApprovalScalarFieldEnum | Prisma.LeaveApprovalScalarFieldEnum[];
+};
+export type LeaveRequest$payrollLopEntriesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+    select?: Prisma.PayrollLOPSelect<ExtArgs> | null;
+    omit?: Prisma.PayrollLOPOmit<ExtArgs> | null;
+    include?: Prisma.PayrollLOPInclude<ExtArgs> | null;
+    where?: Prisma.PayrollLOPWhereInput;
+    orderBy?: Prisma.PayrollLOPOrderByWithRelationInput | Prisma.PayrollLOPOrderByWithRelationInput[];
+    cursor?: Prisma.PayrollLOPWhereUniqueInput;
+    take?: number;
+    skip?: number;
+    distinct?: Prisma.PayrollLOPScalarFieldEnum | Prisma.PayrollLOPScalarFieldEnum[];
 };
 export type LeaveRequestDefaultArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
     select?: Prisma.LeaveRequestSelect<ExtArgs> | null;

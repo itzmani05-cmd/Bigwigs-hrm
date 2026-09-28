@@ -12,8 +12,7 @@ import { useAuth } from '../../context/AuthContext'
 import { useNowTick } from '../../hooks/useNowTick'
 import { Card } from '../ui/Card'
 import { Spinner } from '../ui/States'
-
-const formatTime = (iso: string) => new Date(iso).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+import { formatTime } from '../../lib/format'
 
 const TodaySessionsCard = () => {
   const queryClient = useQueryClient()
@@ -68,7 +67,7 @@ const TodaySessionsCard = () => {
         : null
 
   return (
-    <Card className="flex flex-col gap-4">
+    <Card className="flex h-full flex-col gap-4">
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-2">
           <span className="material-symbols-outlined text-[20px] text-on-surface-variant">laptop_mac</span>
@@ -87,39 +86,58 @@ const TodaySessionsCard = () => {
       </div>
 
       {isLoading ? (
-        <Spinner label="Loading sessions..." />
+        <div className="flex flex-1 items-center justify-center">
+          <Spinner label="Loading sessions..." />
+        </div>
+      ) : !sessions || sessions.length === 0 ? (
+        <div className="flex flex-1 flex-col items-center justify-center gap-1.5 pb-8 text-center">
+          <span className="flex h-9 w-9 items-center justify-center rounded-full bg-bg-subtle text-on-surface-variant">
+            <span className="material-symbols-outlined text-[16px]">laptop_mac</span>
+          </span>
+          <h4 className="text-body-semibold text-on-surface">No work sessions yet</h4>
+          <p className="max-w-[200px] text-caption text-on-surface-variant">
+            Add a work session to track the time spent on your work.
+          </p>
+        </div>
       ) : (
-        <div className="flex flex-col">
-          {sessions?.map((session, index) => {
+        <div className="flex flex-1 flex-col justify-center gap-3">
+          {sessions.map((session) => {
             const isActive = !session.endedAt
-            const isLast = index === sessions.length - 1
             return (
-              <div key={session.id} className="flex gap-3">
-                <div className="flex flex-col items-center">
-                  <span className={`mt-1.5 h-2.5 w-2.5 shrink-0 rounded-full ${isActive ? 'bg-success' : 'bg-outline-variant'}`} />
-                  {!isLast && <span className="w-px flex-1 bg-border-base" />}
-                </div>
-                <div className="flex flex-1 items-center justify-between gap-2 pb-4">
-                  <span className="text-body text-on-surface">
-                    {formatTime(session.startedAt)} &rarr;{' '}
-                    {session.endedAt ? formatTime(session.endedAt) : <span className="font-semibold text-success">Active</span>}
+              <div
+                key={session.id}
+                className={`flex flex-wrap items-center justify-between gap-4 rounded-xl border p-4 transition-colors ${
+                  isActive ? 'border-success/30 bg-success/5' : 'border-border-base bg-bg-subtle'
+                }`}
+              >
+                <div className="flex items-center gap-3">
+                  <span
+                    className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-full ${
+                      isActive ? 'bg-success/15 text-success-text' : 'bg-surface-container-high text-on-surface-variant'
+                    }`}
+                  >
+                    <span className="material-symbols-outlined text-[18px]">laptop_mac</span>
                   </span>
-                  <div className="flex items-center gap-2">
-                    <span className="text-caption text-on-surface-variant">
-                      {formatMinutes(session.endedAt ? (session.durationMinutes ?? 0) : minutesSince(session.startedAt))}
-                    </span>
-                    {isActive && (
-                      <button
-                        type="button"
-                        onClick={() => endMutation.mutate(session.id)}
-                        disabled={endMutation.isPending}
-                        className="text-caption font-semibold text-danger hover:underline disabled:opacity-60"
-                      >
-                        End
-                      </button>
-                    )}
+                  <div>
+                    <p className="text-body-semibold text-on-surface">
+                      {formatTime(session.startedAt)} &rarr;{' '}
+                      {session.endedAt ? formatTime(session.endedAt) : <span className="text-success-text">Active now</span>}
+                    </p>
+                    <p className="text-caption text-on-surface-variant">
+                      {formatMinutes(session.endedAt ? (session.durationMinutes ?? 0) : minutesSince(session.startedAt))} worked
+                    </p>
                   </div>
                 </div>
+                {isActive && (
+                  <button
+                    type="button"
+                    onClick={() => endMutation.mutate(session.id)}
+                    disabled={endMutation.isPending}
+                    className="rounded-lg border border-danger/30 px-3 py-1.5 text-caption font-semibold text-danger-text transition-colors hover:bg-danger/5 disabled:cursor-not-allowed disabled:opacity-60"
+                  >
+                    End Session
+                  </button>
+                )}
               </div>
             )
           })}

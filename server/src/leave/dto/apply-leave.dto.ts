@@ -1,10 +1,12 @@
 import {
   IsBoolean,
   IsDateString,
+  IsEnum,
   IsOptional,
   IsString,
   IsUUID,
 } from 'class-validator';
+import { HalfDayType } from '../../../generated/prisma/client';
 
 export class ApplyLeaveDto {
   @IsUUID('4')
@@ -21,8 +23,8 @@ export class ApplyLeaveDto {
   isHalfDay?: boolean;
 
   @IsOptional()
-  @IsString()
-  halfDayType?: string;
+  @IsEnum(HalfDayType)
+  halfDayType?: HalfDayType;
 
   @IsOptional()
   @IsString()

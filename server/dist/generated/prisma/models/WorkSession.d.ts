@@ -1,4 +1,5 @@
 import type * as runtime from "@prisma/client/runtime/client";
+import type * as $Enums from "../enums.js";
 import type * as Prisma from "../internal/prismaNamespace.js";
 export type WorkSessionModel = runtime.Types.Result.DefaultSelection<Prisma.$WorkSessionPayload>;
 export type AggregateWorkSession = {
@@ -21,7 +22,8 @@ export type WorkSessionMinAggregateOutputType = {
     startedAt: Date | null;
     endedAt: Date | null;
     durationMinutes: number | null;
-    source: string | null;
+    source: $Enums.AttendanceSource | null;
+    activeEmployeeId: string | null;
     createdAt: Date | null;
     updatedAt: Date | null;
 };
@@ -32,7 +34,8 @@ export type WorkSessionMaxAggregateOutputType = {
     startedAt: Date | null;
     endedAt: Date | null;
     durationMinutes: number | null;
-    source: string | null;
+    source: $Enums.AttendanceSource | null;
+    activeEmployeeId: string | null;
     createdAt: Date | null;
     updatedAt: Date | null;
 };
@@ -44,6 +47,7 @@ export type WorkSessionCountAggregateOutputType = {
     endedAt: number;
     durationMinutes: number;
     source: number;
+    activeEmployeeId: number;
     createdAt: number;
     updatedAt: number;
     _all: number;
@@ -62,6 +66,7 @@ export type WorkSessionMinAggregateInputType = {
     endedAt?: true;
     durationMinutes?: true;
     source?: true;
+    activeEmployeeId?: true;
     createdAt?: true;
     updatedAt?: true;
 };
@@ -73,6 +78,7 @@ export type WorkSessionMaxAggregateInputType = {
     endedAt?: true;
     durationMinutes?: true;
     source?: true;
+    activeEmployeeId?: true;
     createdAt?: true;
     updatedAt?: true;
 };
@@ -84,6 +90,7 @@ export type WorkSessionCountAggregateInputType = {
     endedAt?: true;
     durationMinutes?: true;
     source?: true;
+    activeEmployeeId?: true;
     createdAt?: true;
     updatedAt?: true;
     _all?: true;
@@ -123,7 +130,8 @@ export type WorkSessionGroupByOutputType = {
     startedAt: Date;
     endedAt: Date | null;
     durationMinutes: number | null;
-    source: string;
+    source: $Enums.AttendanceSource;
+    activeEmployeeId: string | null;
     createdAt: Date;
     updatedAt: Date;
     _count: WorkSessionCountAggregateOutputType | null;
@@ -145,7 +153,8 @@ export type WorkSessionWhereInput = {
     startedAt?: Prisma.DateTimeFilter<"WorkSession"> | Date | string;
     endedAt?: Prisma.DateTimeNullableFilter<"WorkSession"> | Date | string | null;
     durationMinutes?: Prisma.IntNullableFilter<"WorkSession"> | number | null;
-    source?: Prisma.StringFilter<"WorkSession"> | string;
+    source?: Prisma.EnumAttendanceSourceFilter<"WorkSession"> | $Enums.AttendanceSource;
+    activeEmployeeId?: Prisma.UuidNullableFilter<"WorkSession"> | string | null;
     createdAt?: Prisma.DateTimeFilter<"WorkSession"> | Date | string;
     updatedAt?: Prisma.DateTimeFilter<"WorkSession"> | Date | string;
     employee?: Prisma.XOR<Prisma.EmployeeScalarRelationFilter, Prisma.EmployeeWhereInput>;
@@ -160,6 +169,7 @@ export type WorkSessionOrderByWithRelationInput = {
     endedAt?: Prisma.SortOrderInput | Prisma.SortOrder;
     durationMinutes?: Prisma.SortOrderInput | Prisma.SortOrder;
     source?: Prisma.SortOrder;
+    activeEmployeeId?: Prisma.SortOrderInput | Prisma.SortOrder;
     createdAt?: Prisma.SortOrder;
     updatedAt?: Prisma.SortOrder;
     employee?: Prisma.EmployeeOrderByWithRelationInput;
@@ -168,6 +178,7 @@ export type WorkSessionOrderByWithRelationInput = {
 };
 export type WorkSessionWhereUniqueInput = Prisma.AtLeast<{
     id?: string;
+    activeEmployeeId?: string;
     AND?: Prisma.WorkSessionWhereInput | Prisma.WorkSessionWhereInput[];
     OR?: Prisma.WorkSessionWhereInput[];
     NOT?: Prisma.WorkSessionWhereInput | Prisma.WorkSessionWhereInput[];
@@ -176,13 +187,13 @@ export type WorkSessionWhereUniqueInput = Prisma.AtLeast<{
     startedAt?: Prisma.DateTimeFilter<"WorkSession"> | Date | string;
     endedAt?: Prisma.DateTimeNullableFilter<"WorkSession"> | Date | string | null;
     durationMinutes?: Prisma.IntNullableFilter<"WorkSession"> | number | null;
-    source?: Prisma.StringFilter<"WorkSession"> | string;
+    source?: Prisma.EnumAttendanceSourceFilter<"WorkSession"> | $Enums.AttendanceSource;
     createdAt?: Prisma.DateTimeFilter<"WorkSession"> | Date | string;
     updatedAt?: Prisma.DateTimeFilter<"WorkSession"> | Date | string;
     employee?: Prisma.XOR<Prisma.EmployeeScalarRelationFilter, Prisma.EmployeeWhereInput>;
     attendance?: Prisma.XOR<Prisma.AttendanceScalarRelationFilter, Prisma.AttendanceWhereInput>;
     breaks?: Prisma.BreakListRelationFilter;
-}, "id">;
+}, "id" | "activeEmployeeId">;
 export type WorkSessionOrderByWithAggregationInput = {
     id?: Prisma.SortOrder;
     employeeId?: Prisma.SortOrder;
@@ -191,6 +202,7 @@ export type WorkSessionOrderByWithAggregationInput = {
     endedAt?: Prisma.SortOrderInput | Prisma.SortOrder;
     durationMinutes?: Prisma.SortOrderInput | Prisma.SortOrder;
     source?: Prisma.SortOrder;
+    activeEmployeeId?: Prisma.SortOrderInput | Prisma.SortOrder;
     createdAt?: Prisma.SortOrder;
     updatedAt?: Prisma.SortOrder;
     _count?: Prisma.WorkSessionCountOrderByAggregateInput;
@@ -209,7 +221,8 @@ export type WorkSessionScalarWhereWithAggregatesInput = {
     startedAt?: Prisma.DateTimeWithAggregatesFilter<"WorkSession"> | Date | string;
     endedAt?: Prisma.DateTimeNullableWithAggregatesFilter<"WorkSession"> | Date | string | null;
     durationMinutes?: Prisma.IntNullableWithAggregatesFilter<"WorkSession"> | number | null;
-    source?: Prisma.StringWithAggregatesFilter<"WorkSession"> | string;
+    source?: Prisma.EnumAttendanceSourceWithAggregatesFilter<"WorkSession"> | $Enums.AttendanceSource;
+    activeEmployeeId?: Prisma.UuidNullableWithAggregatesFilter<"WorkSession"> | string | null;
     createdAt?: Prisma.DateTimeWithAggregatesFilter<"WorkSession"> | Date | string;
     updatedAt?: Prisma.DateTimeWithAggregatesFilter<"WorkSession"> | Date | string;
 };
@@ -218,7 +231,8 @@ export type WorkSessionCreateInput = {
     startedAt: Date | string;
     endedAt?: Date | string | null;
     durationMinutes?: number | null;
-    source?: string;
+    source?: $Enums.AttendanceSource;
+    activeEmployeeId?: string | null;
     createdAt?: Date | string;
     updatedAt?: Date | string;
     employee: Prisma.EmployeeCreateNestedOneWithoutWorkSessionsInput;
@@ -232,7 +246,8 @@ export type WorkSessionUncheckedCreateInput = {
     startedAt: Date | string;
     endedAt?: Date | string | null;
     durationMinutes?: number | null;
-    source?: string;
+    source?: $Enums.AttendanceSource;
+    activeEmployeeId?: string | null;
     createdAt?: Date | string;
     updatedAt?: Date | string;
     breaks?: Prisma.BreakUncheckedCreateNestedManyWithoutWorkSessionInput;
@@ -242,7 +257,8 @@ export type WorkSessionUpdateInput = {
     startedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string;
     endedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null;
     durationMinutes?: Prisma.NullableIntFieldUpdateOperationsInput | number | null;
-    source?: Prisma.StringFieldUpdateOperationsInput | string;
+    source?: Prisma.EnumAttendanceSourceFieldUpdateOperationsInput | $Enums.AttendanceSource;
+    activeEmployeeId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null;
     createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string;
     updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string;
     employee?: Prisma.EmployeeUpdateOneRequiredWithoutWorkSessionsNestedInput;
@@ -256,7 +272,8 @@ export type WorkSessionUncheckedUpdateInput = {
     startedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string;
     endedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null;
     durationMinutes?: Prisma.NullableIntFieldUpdateOperationsInput | number | null;
-    source?: Prisma.StringFieldUpdateOperationsInput | string;
+    source?: Prisma.EnumAttendanceSourceFieldUpdateOperationsInput | $Enums.AttendanceSource;
+    activeEmployeeId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null;
     createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string;
     updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string;
     breaks?: Prisma.BreakUncheckedUpdateManyWithoutWorkSessionNestedInput;
@@ -268,7 +285,8 @@ export type WorkSessionCreateManyInput = {
     startedAt: Date | string;
     endedAt?: Date | string | null;
     durationMinutes?: number | null;
-    source?: string;
+    source?: $Enums.AttendanceSource;
+    activeEmployeeId?: string | null;
     createdAt?: Date | string;
     updatedAt?: Date | string;
 };
@@ -277,7 +295,8 @@ export type WorkSessionUpdateManyMutationInput = {
     startedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string;
     endedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null;
     durationMinutes?: Prisma.NullableIntFieldUpdateOperationsInput | number | null;
-    source?: Prisma.StringFieldUpdateOperationsInput | string;
+    source?: Prisma.EnumAttendanceSourceFieldUpdateOperationsInput | $Enums.AttendanceSource;
+    activeEmployeeId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null;
     createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string;
     updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string;
 };
@@ -288,7 +307,8 @@ export type WorkSessionUncheckedUpdateManyInput = {
     startedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string;
     endedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null;
     durationMinutes?: Prisma.NullableIntFieldUpdateOperationsInput | number | null;
-    source?: Prisma.StringFieldUpdateOperationsInput | string;
+    source?: Prisma.EnumAttendanceSourceFieldUpdateOperationsInput | $Enums.AttendanceSource;
+    activeEmployeeId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null;
     createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string;
     updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string;
 };
@@ -308,6 +328,7 @@ export type WorkSessionCountOrderByAggregateInput = {
     endedAt?: Prisma.SortOrder;
     durationMinutes?: Prisma.SortOrder;
     source?: Prisma.SortOrder;
+    activeEmployeeId?: Prisma.SortOrder;
     createdAt?: Prisma.SortOrder;
     updatedAt?: Prisma.SortOrder;
 };
@@ -322,6 +343,7 @@ export type WorkSessionMaxOrderByAggregateInput = {
     endedAt?: Prisma.SortOrder;
     durationMinutes?: Prisma.SortOrder;
     source?: Prisma.SortOrder;
+    activeEmployeeId?: Prisma.SortOrder;
     createdAt?: Prisma.SortOrder;
     updatedAt?: Prisma.SortOrder;
 };
@@ -333,6 +355,7 @@ export type WorkSessionMinOrderByAggregateInput = {
     endedAt?: Prisma.SortOrder;
     durationMinutes?: Prisma.SortOrder;
     source?: Prisma.SortOrder;
+    activeEmployeeId?: Prisma.SortOrder;
     createdAt?: Prisma.SortOrder;
     updatedAt?: Prisma.SortOrder;
 };
@@ -445,7 +468,8 @@ export type WorkSessionCreateWithoutEmployeeInput = {
     startedAt: Date | string;
     endedAt?: Date | string | null;
     durationMinutes?: number | null;
-    source?: string;
+    source?: $Enums.AttendanceSource;
+    activeEmployeeId?: string | null;
     createdAt?: Date | string;
     updatedAt?: Date | string;
     attendance: Prisma.AttendanceCreateNestedOneWithoutWorkSessionsInput;
@@ -457,7 +481,8 @@ export type WorkSessionUncheckedCreateWithoutEmployeeInput = {
     startedAt: Date | string;
     endedAt?: Date | string | null;
     durationMinutes?: number | null;
-    source?: string;
+    source?: $Enums.AttendanceSource;
+    activeEmployeeId?: string | null;
     createdAt?: Date | string;
     updatedAt?: Date | string;
     breaks?: Prisma.BreakUncheckedCreateNestedManyWithoutWorkSessionInput;
@@ -493,7 +518,8 @@ export type WorkSessionScalarWhereInput = {
     startedAt?: Prisma.DateTimeFilter<"WorkSession"> | Date | string;
     endedAt?: Prisma.DateTimeNullableFilter<"WorkSession"> | Date | string | null;
     durationMinutes?: Prisma.IntNullableFilter<"WorkSession"> | number | null;
-    source?: Prisma.StringFilter<"WorkSession"> | string;
+    source?: Prisma.EnumAttendanceSourceFilter<"WorkSession"> | $Enums.AttendanceSource;
+    activeEmployeeId?: Prisma.UuidNullableFilter<"WorkSession"> | string | null;
     createdAt?: Prisma.DateTimeFilter<"WorkSession"> | Date | string;
     updatedAt?: Prisma.DateTimeFilter<"WorkSession"> | Date | string;
 };
@@ -502,7 +528,8 @@ export type WorkSessionCreateWithoutAttendanceInput = {
     startedAt: Date | string;
     endedAt?: Date | string | null;
     durationMinutes?: number | null;
-    source?: string;
+    source?: $Enums.AttendanceSource;
+    activeEmployeeId?: string | null;
     createdAt?: Date | string;
     updatedAt?: Date | string;
     employee: Prisma.EmployeeCreateNestedOneWithoutWorkSessionsInput;
@@ -514,7 +541,8 @@ export type WorkSessionUncheckedCreateWithoutAttendanceInput = {
     startedAt: Date | string;
     endedAt?: Date | string | null;
     durationMinutes?: number | null;
-    source?: string;
+    source?: $Enums.AttendanceSource;
+    activeEmployeeId?: string | null;
     createdAt?: Date | string;
     updatedAt?: Date | string;
     breaks?: Prisma.BreakUncheckedCreateNestedManyWithoutWorkSessionInput;
@@ -545,7 +573,8 @@ export type WorkSessionCreateWithoutBreaksInput = {
     startedAt: Date | string;
     endedAt?: Date | string | null;
     durationMinutes?: number | null;
-    source?: string;
+    source?: $Enums.AttendanceSource;
+    activeEmployeeId?: string | null;
     createdAt?: Date | string;
     updatedAt?: Date | string;
     employee: Prisma.EmployeeCreateNestedOneWithoutWorkSessionsInput;
@@ -558,7 +587,8 @@ export type WorkSessionUncheckedCreateWithoutBreaksInput = {
     startedAt: Date | string;
     endedAt?: Date | string | null;
     durationMinutes?: number | null;
-    source?: string;
+    source?: $Enums.AttendanceSource;
+    activeEmployeeId?: string | null;
     createdAt?: Date | string;
     updatedAt?: Date | string;
 };
@@ -580,7 +610,8 @@ export type WorkSessionUpdateWithoutBreaksInput = {
     startedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string;
     endedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null;
     durationMinutes?: Prisma.NullableIntFieldUpdateOperationsInput | number | null;
-    source?: Prisma.StringFieldUpdateOperationsInput | string;
+    source?: Prisma.EnumAttendanceSourceFieldUpdateOperationsInput | $Enums.AttendanceSource;
+    activeEmployeeId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null;
     createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string;
     updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string;
     employee?: Prisma.EmployeeUpdateOneRequiredWithoutWorkSessionsNestedInput;
@@ -593,7 +624,8 @@ export type WorkSessionUncheckedUpdateWithoutBreaksInput = {
     startedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string;
     endedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null;
     durationMinutes?: Prisma.NullableIntFieldUpdateOperationsInput | number | null;
-    source?: Prisma.StringFieldUpdateOperationsInput | string;
+    source?: Prisma.EnumAttendanceSourceFieldUpdateOperationsInput | $Enums.AttendanceSource;
+    activeEmployeeId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null;
     createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string;
     updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string;
 };
@@ -603,7 +635,8 @@ export type WorkSessionCreateManyEmployeeInput = {
     startedAt: Date | string;
     endedAt?: Date | string | null;
     durationMinutes?: number | null;
-    source?: string;
+    source?: $Enums.AttendanceSource;
+    activeEmployeeId?: string | null;
     createdAt?: Date | string;
     updatedAt?: Date | string;
 };
@@ -612,7 +645,8 @@ export type WorkSessionUpdateWithoutEmployeeInput = {
     startedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string;
     endedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null;
     durationMinutes?: Prisma.NullableIntFieldUpdateOperationsInput | number | null;
-    source?: Prisma.StringFieldUpdateOperationsInput | string;
+    source?: Prisma.EnumAttendanceSourceFieldUpdateOperationsInput | $Enums.AttendanceSource;
+    activeEmployeeId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null;
     createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string;
     updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string;
     attendance?: Prisma.AttendanceUpdateOneRequiredWithoutWorkSessionsNestedInput;
@@ -624,7 +658,8 @@ export type WorkSessionUncheckedUpdateWithoutEmployeeInput = {
     startedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string;
     endedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null;
     durationMinutes?: Prisma.NullableIntFieldUpdateOperationsInput | number | null;
-    source?: Prisma.StringFieldUpdateOperationsInput | string;
+    source?: Prisma.EnumAttendanceSourceFieldUpdateOperationsInput | $Enums.AttendanceSource;
+    activeEmployeeId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null;
     createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string;
     updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string;
     breaks?: Prisma.BreakUncheckedUpdateManyWithoutWorkSessionNestedInput;
@@ -635,7 +670,8 @@ export type WorkSessionUncheckedUpdateManyWithoutEmployeeInput = {
     startedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string;
     endedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null;
     durationMinutes?: Prisma.NullableIntFieldUpdateOperationsInput | number | null;
-    source?: Prisma.StringFieldUpdateOperationsInput | string;
+    source?: Prisma.EnumAttendanceSourceFieldUpdateOperationsInput | $Enums.AttendanceSource;
+    activeEmployeeId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null;
     createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string;
     updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string;
 };
@@ -645,7 +681,8 @@ export type WorkSessionCreateManyAttendanceInput = {
     startedAt: Date | string;
     endedAt?: Date | string | null;
     durationMinutes?: number | null;
-    source?: string;
+    source?: $Enums.AttendanceSource;
+    activeEmployeeId?: string | null;
     createdAt?: Date | string;
     updatedAt?: Date | string;
 };
@@ -654,7 +691,8 @@ export type WorkSessionUpdateWithoutAttendanceInput = {
     startedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string;
     endedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null;
     durationMinutes?: Prisma.NullableIntFieldUpdateOperationsInput | number | null;
-    source?: Prisma.StringFieldUpdateOperationsInput | string;
+    source?: Prisma.EnumAttendanceSourceFieldUpdateOperationsInput | $Enums.AttendanceSource;
+    activeEmployeeId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null;
     createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string;
     updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string;
     employee?: Prisma.EmployeeUpdateOneRequiredWithoutWorkSessionsNestedInput;
@@ -666,7 +704,8 @@ export type WorkSessionUncheckedUpdateWithoutAttendanceInput = {
     startedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string;
     endedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null;
     durationMinutes?: Prisma.NullableIntFieldUpdateOperationsInput | number | null;
-    source?: Prisma.StringFieldUpdateOperationsInput | string;
+    source?: Prisma.EnumAttendanceSourceFieldUpdateOperationsInput | $Enums.AttendanceSource;
+    activeEmployeeId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null;
     createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string;
     updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string;
     breaks?: Prisma.BreakUncheckedUpdateManyWithoutWorkSessionNestedInput;
@@ -677,7 +716,8 @@ export type WorkSessionUncheckedUpdateManyWithoutAttendanceInput = {
     startedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string;
     endedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null;
     durationMinutes?: Prisma.NullableIntFieldUpdateOperationsInput | number | null;
-    source?: Prisma.StringFieldUpdateOperationsInput | string;
+    source?: Prisma.EnumAttendanceSourceFieldUpdateOperationsInput | $Enums.AttendanceSource;
+    activeEmployeeId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null;
     createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string;
     updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string;
 };
@@ -701,6 +741,7 @@ export type WorkSessionSelect<ExtArgs extends runtime.Types.Extensions.InternalA
     endedAt?: boolean;
     durationMinutes?: boolean;
     source?: boolean;
+    activeEmployeeId?: boolean;
     createdAt?: boolean;
     updatedAt?: boolean;
     employee?: boolean | Prisma.EmployeeDefaultArgs<ExtArgs>;
@@ -716,6 +757,7 @@ export type WorkSessionSelectCreateManyAndReturn<ExtArgs extends runtime.Types.E
     endedAt?: boolean;
     durationMinutes?: boolean;
     source?: boolean;
+    activeEmployeeId?: boolean;
     createdAt?: boolean;
     updatedAt?: boolean;
     employee?: boolean | Prisma.EmployeeDefaultArgs<ExtArgs>;
@@ -729,6 +771,7 @@ export type WorkSessionSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.E
     endedAt?: boolean;
     durationMinutes?: boolean;
     source?: boolean;
+    activeEmployeeId?: boolean;
     createdAt?: boolean;
     updatedAt?: boolean;
     employee?: boolean | Prisma.EmployeeDefaultArgs<ExtArgs>;
@@ -742,10 +785,11 @@ export type WorkSessionSelectScalar = {
     endedAt?: boolean;
     durationMinutes?: boolean;
     source?: boolean;
+    activeEmployeeId?: boolean;
     createdAt?: boolean;
     updatedAt?: boolean;
 };
-export type WorkSessionOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "employeeId" | "attendanceId" | "startedAt" | "endedAt" | "durationMinutes" | "source" | "createdAt" | "updatedAt", ExtArgs["result"]["workSession"]>;
+export type WorkSessionOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "employeeId" | "attendanceId" | "startedAt" | "endedAt" | "durationMinutes" | "source" | "activeEmployeeId" | "createdAt" | "updatedAt", ExtArgs["result"]["workSession"]>;
 export type WorkSessionInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
     employee?: boolean | Prisma.EmployeeDefaultArgs<ExtArgs>;
     attendance?: boolean | Prisma.AttendanceDefaultArgs<ExtArgs>;
@@ -774,7 +818,8 @@ export type $WorkSessionPayload<ExtArgs extends runtime.Types.Extensions.Interna
         startedAt: Date;
         endedAt: Date | null;
         durationMinutes: number | null;
-        source: string;
+        source: $Enums.AttendanceSource;
+        activeEmployeeId: string | null;
         createdAt: Date;
         updatedAt: Date;
     }, ExtArgs["result"]["workSession"]>;
@@ -843,7 +888,8 @@ export interface WorkSessionFieldRefs {
     readonly startedAt: Prisma.FieldRef<"WorkSession", 'DateTime'>;
     readonly endedAt: Prisma.FieldRef<"WorkSession", 'DateTime'>;
     readonly durationMinutes: Prisma.FieldRef<"WorkSession", 'Int'>;
-    readonly source: Prisma.FieldRef<"WorkSession", 'String'>;
+    readonly source: Prisma.FieldRef<"WorkSession", 'AttendanceSource'>;
+    readonly activeEmployeeId: Prisma.FieldRef<"WorkSession", 'String'>;
     readonly createdAt: Prisma.FieldRef<"WorkSession", 'DateTime'>;
     readonly updatedAt: Prisma.FieldRef<"WorkSession", 'DateTime'>;
 }

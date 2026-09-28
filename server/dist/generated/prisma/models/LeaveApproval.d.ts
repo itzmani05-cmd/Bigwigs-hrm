@@ -1,4 +1,5 @@
 import type * as runtime from "@prisma/client/runtime/client";
+import type * as $Enums from "../enums.js";
 import type * as Prisma from "../internal/prismaNamespace.js";
 export type LeaveApprovalModel = runtime.Types.Result.DefaultSelection<Prisma.$LeaveApprovalPayload>;
 export type AggregateLeaveApproval = {
@@ -19,7 +20,7 @@ export type LeaveApprovalMinAggregateOutputType = {
     leaveRequestId: string | null;
     approverId: string | null;
     approvalLevel: number | null;
-    status: string | null;
+    status: $Enums.LeaveStatus | null;
     actionedAt: Date | null;
     comments: string | null;
     createdAt: Date | null;
@@ -30,7 +31,7 @@ export type LeaveApprovalMaxAggregateOutputType = {
     leaveRequestId: string | null;
     approverId: string | null;
     approvalLevel: number | null;
-    status: string | null;
+    status: $Enums.LeaveStatus | null;
     actionedAt: Date | null;
     comments: string | null;
     createdAt: Date | null;
@@ -121,7 +122,7 @@ export type LeaveApprovalGroupByOutputType = {
     leaveRequestId: string;
     approverId: string;
     approvalLevel: number;
-    status: string;
+    status: $Enums.LeaveStatus;
     actionedAt: Date | null;
     comments: string | null;
     createdAt: Date;
@@ -143,7 +144,7 @@ export type LeaveApprovalWhereInput = {
     leaveRequestId?: Prisma.UuidFilter<"LeaveApproval"> | string;
     approverId?: Prisma.UuidFilter<"LeaveApproval"> | string;
     approvalLevel?: Prisma.IntFilter<"LeaveApproval"> | number;
-    status?: Prisma.StringFilter<"LeaveApproval"> | string;
+    status?: Prisma.EnumLeaveStatusFilter<"LeaveApproval"> | $Enums.LeaveStatus;
     actionedAt?: Prisma.DateTimeNullableFilter<"LeaveApproval"> | Date | string | null;
     comments?: Prisma.StringNullableFilter<"LeaveApproval"> | string | null;
     createdAt?: Prisma.DateTimeFilter<"LeaveApproval"> | Date | string;
@@ -173,7 +174,7 @@ export type LeaveApprovalWhereUniqueInput = Prisma.AtLeast<{
     leaveRequestId?: Prisma.UuidFilter<"LeaveApproval"> | string;
     approverId?: Prisma.UuidFilter<"LeaveApproval"> | string;
     approvalLevel?: Prisma.IntFilter<"LeaveApproval"> | number;
-    status?: Prisma.StringFilter<"LeaveApproval"> | string;
+    status?: Prisma.EnumLeaveStatusFilter<"LeaveApproval"> | $Enums.LeaveStatus;
     actionedAt?: Prisma.DateTimeNullableFilter<"LeaveApproval"> | Date | string | null;
     comments?: Prisma.StringNullableFilter<"LeaveApproval"> | string | null;
     createdAt?: Prisma.DateTimeFilter<"LeaveApproval"> | Date | string;
@@ -205,7 +206,7 @@ export type LeaveApprovalScalarWhereWithAggregatesInput = {
     leaveRequestId?: Prisma.UuidWithAggregatesFilter<"LeaveApproval"> | string;
     approverId?: Prisma.UuidWithAggregatesFilter<"LeaveApproval"> | string;
     approvalLevel?: Prisma.IntWithAggregatesFilter<"LeaveApproval"> | number;
-    status?: Prisma.StringWithAggregatesFilter<"LeaveApproval"> | string;
+    status?: Prisma.EnumLeaveStatusWithAggregatesFilter<"LeaveApproval"> | $Enums.LeaveStatus;
     actionedAt?: Prisma.DateTimeNullableWithAggregatesFilter<"LeaveApproval"> | Date | string | null;
     comments?: Prisma.StringNullableWithAggregatesFilter<"LeaveApproval"> | string | null;
     createdAt?: Prisma.DateTimeWithAggregatesFilter<"LeaveApproval"> | Date | string;
@@ -214,7 +215,7 @@ export type LeaveApprovalScalarWhereWithAggregatesInput = {
 export type LeaveApprovalCreateInput = {
     id?: string;
     approvalLevel: number;
-    status: string;
+    status: $Enums.LeaveStatus;
     actionedAt?: Date | string | null;
     comments?: string | null;
     createdAt?: Date | string;
@@ -227,7 +228,7 @@ export type LeaveApprovalUncheckedCreateInput = {
     leaveRequestId: string;
     approverId: string;
     approvalLevel: number;
-    status: string;
+    status: $Enums.LeaveStatus;
     actionedAt?: Date | string | null;
     comments?: string | null;
     createdAt?: Date | string;
@@ -236,7 +237,7 @@ export type LeaveApprovalUncheckedCreateInput = {
 export type LeaveApprovalUpdateInput = {
     id?: Prisma.StringFieldUpdateOperationsInput | string;
     approvalLevel?: Prisma.IntFieldUpdateOperationsInput | number;
-    status?: Prisma.StringFieldUpdateOperationsInput | string;
+    status?: Prisma.EnumLeaveStatusFieldUpdateOperationsInput | $Enums.LeaveStatus;
     actionedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null;
     comments?: Prisma.NullableStringFieldUpdateOperationsInput | string | null;
     createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string;
@@ -249,7 +250,7 @@ export type LeaveApprovalUncheckedUpdateInput = {
     leaveRequestId?: Prisma.StringFieldUpdateOperationsInput | string;
     approverId?: Prisma.StringFieldUpdateOperationsInput | string;
     approvalLevel?: Prisma.IntFieldUpdateOperationsInput | number;
-    status?: Prisma.StringFieldUpdateOperationsInput | string;
+    status?: Prisma.EnumLeaveStatusFieldUpdateOperationsInput | $Enums.LeaveStatus;
     actionedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null;
     comments?: Prisma.NullableStringFieldUpdateOperationsInput | string | null;
     createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string;
@@ -260,7 +261,7 @@ export type LeaveApprovalCreateManyInput = {
     leaveRequestId: string;
     approverId: string;
     approvalLevel: number;
-    status: string;
+    status: $Enums.LeaveStatus;
     actionedAt?: Date | string | null;
     comments?: string | null;
     createdAt?: Date | string;
@@ -269,7 +270,7 @@ export type LeaveApprovalCreateManyInput = {
 export type LeaveApprovalUpdateManyMutationInput = {
     id?: Prisma.StringFieldUpdateOperationsInput | string;
     approvalLevel?: Prisma.IntFieldUpdateOperationsInput | number;
-    status?: Prisma.StringFieldUpdateOperationsInput | string;
+    status?: Prisma.EnumLeaveStatusFieldUpdateOperationsInput | $Enums.LeaveStatus;
     actionedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null;
     comments?: Prisma.NullableStringFieldUpdateOperationsInput | string | null;
     createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string;
@@ -280,7 +281,7 @@ export type LeaveApprovalUncheckedUpdateManyInput = {
     leaveRequestId?: Prisma.StringFieldUpdateOperationsInput | string;
     approverId?: Prisma.StringFieldUpdateOperationsInput | string;
     approvalLevel?: Prisma.IntFieldUpdateOperationsInput | number;
-    status?: Prisma.StringFieldUpdateOperationsInput | string;
+    status?: Prisma.EnumLeaveStatusFieldUpdateOperationsInput | $Enums.LeaveStatus;
     actionedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null;
     comments?: Prisma.NullableStringFieldUpdateOperationsInput | string | null;
     createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string;
@@ -416,7 +417,7 @@ export type LeaveApprovalUncheckedUpdateManyWithoutLeaveRequestNestedInput = {
 export type LeaveApprovalCreateWithoutApproverInput = {
     id?: string;
     approvalLevel: number;
-    status: string;
+    status: $Enums.LeaveStatus;
     actionedAt?: Date | string | null;
     comments?: string | null;
     createdAt?: Date | string;
@@ -427,7 +428,7 @@ export type LeaveApprovalUncheckedCreateWithoutApproverInput = {
     id?: string;
     leaveRequestId: string;
     approvalLevel: number;
-    status: string;
+    status: $Enums.LeaveStatus;
     actionedAt?: Date | string | null;
     comments?: string | null;
     createdAt?: Date | string;
@@ -462,7 +463,7 @@ export type LeaveApprovalScalarWhereInput = {
     leaveRequestId?: Prisma.UuidFilter<"LeaveApproval"> | string;
     approverId?: Prisma.UuidFilter<"LeaveApproval"> | string;
     approvalLevel?: Prisma.IntFilter<"LeaveApproval"> | number;
-    status?: Prisma.StringFilter<"LeaveApproval"> | string;
+    status?: Prisma.EnumLeaveStatusFilter<"LeaveApproval"> | $Enums.LeaveStatus;
     actionedAt?: Prisma.DateTimeNullableFilter<"LeaveApproval"> | Date | string | null;
     comments?: Prisma.StringNullableFilter<"LeaveApproval"> | string | null;
     createdAt?: Prisma.DateTimeFilter<"LeaveApproval"> | Date | string;
@@ -471,7 +472,7 @@ export type LeaveApprovalScalarWhereInput = {
 export type LeaveApprovalCreateWithoutLeaveRequestInput = {
     id?: string;
     approvalLevel: number;
-    status: string;
+    status: $Enums.LeaveStatus;
     actionedAt?: Date | string | null;
     comments?: string | null;
     createdAt?: Date | string;
@@ -482,7 +483,7 @@ export type LeaveApprovalUncheckedCreateWithoutLeaveRequestInput = {
     id?: string;
     approverId: string;
     approvalLevel: number;
-    status: string;
+    status: $Enums.LeaveStatus;
     actionedAt?: Date | string | null;
     comments?: string | null;
     createdAt?: Date | string;
@@ -513,7 +514,7 @@ export type LeaveApprovalCreateManyApproverInput = {
     id?: string;
     leaveRequestId: string;
     approvalLevel: number;
-    status: string;
+    status: $Enums.LeaveStatus;
     actionedAt?: Date | string | null;
     comments?: string | null;
     createdAt?: Date | string;
@@ -522,7 +523,7 @@ export type LeaveApprovalCreateManyApproverInput = {
 export type LeaveApprovalUpdateWithoutApproverInput = {
     id?: Prisma.StringFieldUpdateOperationsInput | string;
     approvalLevel?: Prisma.IntFieldUpdateOperationsInput | number;
-    status?: Prisma.StringFieldUpdateOperationsInput | string;
+    status?: Prisma.EnumLeaveStatusFieldUpdateOperationsInput | $Enums.LeaveStatus;
     actionedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null;
     comments?: Prisma.NullableStringFieldUpdateOperationsInput | string | null;
     createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string;
@@ -533,7 +534,7 @@ export type LeaveApprovalUncheckedUpdateWithoutApproverInput = {
     id?: Prisma.StringFieldUpdateOperationsInput | string;
     leaveRequestId?: Prisma.StringFieldUpdateOperationsInput | string;
     approvalLevel?: Prisma.IntFieldUpdateOperationsInput | number;
-    status?: Prisma.StringFieldUpdateOperationsInput | string;
+    status?: Prisma.EnumLeaveStatusFieldUpdateOperationsInput | $Enums.LeaveStatus;
     actionedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null;
     comments?: Prisma.NullableStringFieldUpdateOperationsInput | string | null;
     createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string;
@@ -543,7 +544,7 @@ export type LeaveApprovalUncheckedUpdateManyWithoutApproverInput = {
     id?: Prisma.StringFieldUpdateOperationsInput | string;
     leaveRequestId?: Prisma.StringFieldUpdateOperationsInput | string;
     approvalLevel?: Prisma.IntFieldUpdateOperationsInput | number;
-    status?: Prisma.StringFieldUpdateOperationsInput | string;
+    status?: Prisma.EnumLeaveStatusFieldUpdateOperationsInput | $Enums.LeaveStatus;
     actionedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null;
     comments?: Prisma.NullableStringFieldUpdateOperationsInput | string | null;
     createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string;
@@ -553,7 +554,7 @@ export type LeaveApprovalCreateManyLeaveRequestInput = {
     id?: string;
     approverId: string;
     approvalLevel: number;
-    status: string;
+    status: $Enums.LeaveStatus;
     actionedAt?: Date | string | null;
     comments?: string | null;
     createdAt?: Date | string;
@@ -562,7 +563,7 @@ export type LeaveApprovalCreateManyLeaveRequestInput = {
 export type LeaveApprovalUpdateWithoutLeaveRequestInput = {
     id?: Prisma.StringFieldUpdateOperationsInput | string;
     approvalLevel?: Prisma.IntFieldUpdateOperationsInput | number;
-    status?: Prisma.StringFieldUpdateOperationsInput | string;
+    status?: Prisma.EnumLeaveStatusFieldUpdateOperationsInput | $Enums.LeaveStatus;
     actionedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null;
     comments?: Prisma.NullableStringFieldUpdateOperationsInput | string | null;
     createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string;
@@ -573,7 +574,7 @@ export type LeaveApprovalUncheckedUpdateWithoutLeaveRequestInput = {
     id?: Prisma.StringFieldUpdateOperationsInput | string;
     approverId?: Prisma.StringFieldUpdateOperationsInput | string;
     approvalLevel?: Prisma.IntFieldUpdateOperationsInput | number;
-    status?: Prisma.StringFieldUpdateOperationsInput | string;
+    status?: Prisma.EnumLeaveStatusFieldUpdateOperationsInput | $Enums.LeaveStatus;
     actionedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null;
     comments?: Prisma.NullableStringFieldUpdateOperationsInput | string | null;
     createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string;
@@ -583,7 +584,7 @@ export type LeaveApprovalUncheckedUpdateManyWithoutLeaveRequestInput = {
     id?: Prisma.StringFieldUpdateOperationsInput | string;
     approverId?: Prisma.StringFieldUpdateOperationsInput | string;
     approvalLevel?: Prisma.IntFieldUpdateOperationsInput | number;
-    status?: Prisma.StringFieldUpdateOperationsInput | string;
+    status?: Prisma.EnumLeaveStatusFieldUpdateOperationsInput | $Enums.LeaveStatus;
     actionedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null;
     comments?: Prisma.NullableStringFieldUpdateOperationsInput | string | null;
     createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string;
@@ -663,7 +664,7 @@ export type $LeaveApprovalPayload<ExtArgs extends runtime.Types.Extensions.Inter
         leaveRequestId: string;
         approverId: string;
         approvalLevel: number;
-        status: string;
+        status: $Enums.LeaveStatus;
         actionedAt: Date | null;
         comments: string | null;
         createdAt: Date;
@@ -731,7 +732,7 @@ export interface LeaveApprovalFieldRefs {
     readonly leaveRequestId: Prisma.FieldRef<"LeaveApproval", 'String'>;
     readonly approverId: Prisma.FieldRef<"LeaveApproval", 'String'>;
     readonly approvalLevel: Prisma.FieldRef<"LeaveApproval", 'Int'>;
-    readonly status: Prisma.FieldRef<"LeaveApproval", 'String'>;
+    readonly status: Prisma.FieldRef<"LeaveApproval", 'LeaveStatus'>;
     readonly actionedAt: Prisma.FieldRef<"LeaveApproval", 'DateTime'>;
     readonly comments: Prisma.FieldRef<"LeaveApproval", 'String'>;
     readonly createdAt: Prisma.FieldRef<"LeaveApproval", 'DateTime'>;

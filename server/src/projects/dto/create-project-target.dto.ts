@@ -1,6 +1,6 @@
 import {
   IsDateString,
-  IsIn,
+  IsEnum,
   IsNumber,
   IsOptional,
   IsPositive,
@@ -8,12 +8,7 @@ import {
   Min,
   MinLength,
 } from 'class-validator';
-
-export const PROJECT_TARGET_STATUSES = [
-  'IN_PROGRESS',
-  'AT_RISK',
-  'COMPLETED',
-] as const;
+import { ProjectTargetStatus } from '../../../generated/prisma/client';
 
 export class CreateProjectTargetDto {
   @IsString()
@@ -46,6 +41,6 @@ export class CreateProjectTargetDto {
   dueDate?: string;
 
   @IsOptional()
-  @IsIn(PROJECT_TARGET_STATUSES)
-  status?: string;
+  @IsEnum(ProjectTargetStatus)
+  status?: ProjectTargetStatus;
 }

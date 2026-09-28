@@ -158,7 +158,6 @@ export type BoardWhereInput = {
     updatedAt?: Prisma.DateTimeFilter<"Board"> | Date | string;
     project?: Prisma.XOR<Prisma.ProjectScalarRelationFilter, Prisma.ProjectWhereInput>;
     groups?: Prisma.BoardGroupListRelationFilter;
-    tasks?: Prisma.TaskListRelationFilter;
 };
 export type BoardOrderByWithRelationInput = {
     id?: Prisma.SortOrder;
@@ -173,7 +172,6 @@ export type BoardOrderByWithRelationInput = {
     updatedAt?: Prisma.SortOrder;
     project?: Prisma.ProjectOrderByWithRelationInput;
     groups?: Prisma.BoardGroupOrderByRelationAggregateInput;
-    tasks?: Prisma.TaskOrderByRelationAggregateInput;
 };
 export type BoardWhereUniqueInput = Prisma.AtLeast<{
     id?: string;
@@ -191,7 +189,6 @@ export type BoardWhereUniqueInput = Prisma.AtLeast<{
     updatedAt?: Prisma.DateTimeFilter<"Board"> | Date | string;
     project?: Prisma.XOR<Prisma.ProjectScalarRelationFilter, Prisma.ProjectWhereInput>;
     groups?: Prisma.BoardGroupListRelationFilter;
-    tasks?: Prisma.TaskListRelationFilter;
 }, "id">;
 export type BoardOrderByWithAggregationInput = {
     id?: Prisma.SortOrder;
@@ -237,7 +234,6 @@ export type BoardCreateInput = {
     updatedAt?: Date | string;
     project: Prisma.ProjectCreateNestedOneWithoutBoardsInput;
     groups?: Prisma.BoardGroupCreateNestedManyWithoutBoardInput;
-    tasks?: Prisma.TaskCreateNestedManyWithoutBoardInput;
 };
 export type BoardUncheckedCreateInput = {
     id?: string;
@@ -251,7 +247,6 @@ export type BoardUncheckedCreateInput = {
     createdAt?: Date | string;
     updatedAt?: Date | string;
     groups?: Prisma.BoardGroupUncheckedCreateNestedManyWithoutBoardInput;
-    tasks?: Prisma.TaskUncheckedCreateNestedManyWithoutBoardInput;
 };
 export type BoardUpdateInput = {
     id?: Prisma.StringFieldUpdateOperationsInput | string;
@@ -265,7 +260,6 @@ export type BoardUpdateInput = {
     updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string;
     project?: Prisma.ProjectUpdateOneRequiredWithoutBoardsNestedInput;
     groups?: Prisma.BoardGroupUpdateManyWithoutBoardNestedInput;
-    tasks?: Prisma.TaskUpdateManyWithoutBoardNestedInput;
 };
 export type BoardUncheckedUpdateInput = {
     id?: Prisma.StringFieldUpdateOperationsInput | string;
@@ -279,7 +273,6 @@ export type BoardUncheckedUpdateInput = {
     createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string;
     updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string;
     groups?: Prisma.BoardGroupUncheckedUpdateManyWithoutBoardNestedInput;
-    tasks?: Prisma.TaskUncheckedUpdateManyWithoutBoardNestedInput;
 };
 export type BoardCreateManyInput = {
     id?: string;
@@ -420,18 +413,6 @@ export type BoardUpdateOneRequiredWithoutGroupsNestedInput = {
     connect?: Prisma.BoardWhereUniqueInput;
     update?: Prisma.XOR<Prisma.XOR<Prisma.BoardUpdateToOneWithWhereWithoutGroupsInput, Prisma.BoardUpdateWithoutGroupsInput>, Prisma.BoardUncheckedUpdateWithoutGroupsInput>;
 };
-export type BoardCreateNestedOneWithoutTasksInput = {
-    create?: Prisma.XOR<Prisma.BoardCreateWithoutTasksInput, Prisma.BoardUncheckedCreateWithoutTasksInput>;
-    connectOrCreate?: Prisma.BoardCreateOrConnectWithoutTasksInput;
-    connect?: Prisma.BoardWhereUniqueInput;
-};
-export type BoardUpdateOneRequiredWithoutTasksNestedInput = {
-    create?: Prisma.XOR<Prisma.BoardCreateWithoutTasksInput, Prisma.BoardUncheckedCreateWithoutTasksInput>;
-    connectOrCreate?: Prisma.BoardCreateOrConnectWithoutTasksInput;
-    upsert?: Prisma.BoardUpsertWithoutTasksInput;
-    connect?: Prisma.BoardWhereUniqueInput;
-    update?: Prisma.XOR<Prisma.XOR<Prisma.BoardUpdateToOneWithWhereWithoutTasksInput, Prisma.BoardUpdateWithoutTasksInput>, Prisma.BoardUncheckedUpdateWithoutTasksInput>;
-};
 export type BoardCreateWithoutProjectInput = {
     id?: string;
     name: string;
@@ -443,7 +424,6 @@ export type BoardCreateWithoutProjectInput = {
     createdAt?: Date | string;
     updatedAt?: Date | string;
     groups?: Prisma.BoardGroupCreateNestedManyWithoutBoardInput;
-    tasks?: Prisma.TaskCreateNestedManyWithoutBoardInput;
 };
 export type BoardUncheckedCreateWithoutProjectInput = {
     id?: string;
@@ -456,7 +436,6 @@ export type BoardUncheckedCreateWithoutProjectInput = {
     createdAt?: Date | string;
     updatedAt?: Date | string;
     groups?: Prisma.BoardGroupUncheckedCreateNestedManyWithoutBoardInput;
-    tasks?: Prisma.TaskUncheckedCreateNestedManyWithoutBoardInput;
 };
 export type BoardCreateOrConnectWithoutProjectInput = {
     where: Prisma.BoardWhereUniqueInput;
@@ -505,7 +484,6 @@ export type BoardCreateWithoutGroupsInput = {
     createdAt?: Date | string;
     updatedAt?: Date | string;
     project: Prisma.ProjectCreateNestedOneWithoutBoardsInput;
-    tasks?: Prisma.TaskCreateNestedManyWithoutBoardInput;
 };
 export type BoardUncheckedCreateWithoutGroupsInput = {
     id?: string;
@@ -518,7 +496,6 @@ export type BoardUncheckedCreateWithoutGroupsInput = {
     createdBy: string;
     createdAt?: Date | string;
     updatedAt?: Date | string;
-    tasks?: Prisma.TaskUncheckedCreateNestedManyWithoutBoardInput;
 };
 export type BoardCreateOrConnectWithoutGroupsInput = {
     where: Prisma.BoardWhereUniqueInput;
@@ -544,7 +521,6 @@ export type BoardUpdateWithoutGroupsInput = {
     createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string;
     updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string;
     project?: Prisma.ProjectUpdateOneRequiredWithoutBoardsNestedInput;
-    tasks?: Prisma.TaskUpdateManyWithoutBoardNestedInput;
 };
 export type BoardUncheckedUpdateWithoutGroupsInput = {
     id?: Prisma.StringFieldUpdateOperationsInput | string;
@@ -557,72 +533,6 @@ export type BoardUncheckedUpdateWithoutGroupsInput = {
     createdBy?: Prisma.StringFieldUpdateOperationsInput | string;
     createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string;
     updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string;
-    tasks?: Prisma.TaskUncheckedUpdateManyWithoutBoardNestedInput;
-};
-export type BoardCreateWithoutTasksInput = {
-    id?: string;
-    name: string;
-    description?: string | null;
-    boardType?: string | null;
-    position?: number;
-    isArchived?: boolean;
-    createdBy: string;
-    createdAt?: Date | string;
-    updatedAt?: Date | string;
-    project: Prisma.ProjectCreateNestedOneWithoutBoardsInput;
-    groups?: Prisma.BoardGroupCreateNestedManyWithoutBoardInput;
-};
-export type BoardUncheckedCreateWithoutTasksInput = {
-    id?: string;
-    projectId: string;
-    name: string;
-    description?: string | null;
-    boardType?: string | null;
-    position?: number;
-    isArchived?: boolean;
-    createdBy: string;
-    createdAt?: Date | string;
-    updatedAt?: Date | string;
-    groups?: Prisma.BoardGroupUncheckedCreateNestedManyWithoutBoardInput;
-};
-export type BoardCreateOrConnectWithoutTasksInput = {
-    where: Prisma.BoardWhereUniqueInput;
-    create: Prisma.XOR<Prisma.BoardCreateWithoutTasksInput, Prisma.BoardUncheckedCreateWithoutTasksInput>;
-};
-export type BoardUpsertWithoutTasksInput = {
-    update: Prisma.XOR<Prisma.BoardUpdateWithoutTasksInput, Prisma.BoardUncheckedUpdateWithoutTasksInput>;
-    create: Prisma.XOR<Prisma.BoardCreateWithoutTasksInput, Prisma.BoardUncheckedCreateWithoutTasksInput>;
-    where?: Prisma.BoardWhereInput;
-};
-export type BoardUpdateToOneWithWhereWithoutTasksInput = {
-    where?: Prisma.BoardWhereInput;
-    data: Prisma.XOR<Prisma.BoardUpdateWithoutTasksInput, Prisma.BoardUncheckedUpdateWithoutTasksInput>;
-};
-export type BoardUpdateWithoutTasksInput = {
-    id?: Prisma.StringFieldUpdateOperationsInput | string;
-    name?: Prisma.StringFieldUpdateOperationsInput | string;
-    description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null;
-    boardType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null;
-    position?: Prisma.IntFieldUpdateOperationsInput | number;
-    isArchived?: Prisma.BoolFieldUpdateOperationsInput | boolean;
-    createdBy?: Prisma.StringFieldUpdateOperationsInput | string;
-    createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string;
-    updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string;
-    project?: Prisma.ProjectUpdateOneRequiredWithoutBoardsNestedInput;
-    groups?: Prisma.BoardGroupUpdateManyWithoutBoardNestedInput;
-};
-export type BoardUncheckedUpdateWithoutTasksInput = {
-    id?: Prisma.StringFieldUpdateOperationsInput | string;
-    projectId?: Prisma.StringFieldUpdateOperationsInput | string;
-    name?: Prisma.StringFieldUpdateOperationsInput | string;
-    description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null;
-    boardType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null;
-    position?: Prisma.IntFieldUpdateOperationsInput | number;
-    isArchived?: Prisma.BoolFieldUpdateOperationsInput | boolean;
-    createdBy?: Prisma.StringFieldUpdateOperationsInput | string;
-    createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string;
-    updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string;
-    groups?: Prisma.BoardGroupUncheckedUpdateManyWithoutBoardNestedInput;
 };
 export type BoardCreateManyProjectInput = {
     id?: string;
@@ -646,7 +556,6 @@ export type BoardUpdateWithoutProjectInput = {
     createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string;
     updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string;
     groups?: Prisma.BoardGroupUpdateManyWithoutBoardNestedInput;
-    tasks?: Prisma.TaskUpdateManyWithoutBoardNestedInput;
 };
 export type BoardUncheckedUpdateWithoutProjectInput = {
     id?: Prisma.StringFieldUpdateOperationsInput | string;
@@ -659,7 +568,6 @@ export type BoardUncheckedUpdateWithoutProjectInput = {
     createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string;
     updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string;
     groups?: Prisma.BoardGroupUncheckedUpdateManyWithoutBoardNestedInput;
-    tasks?: Prisma.TaskUncheckedUpdateManyWithoutBoardNestedInput;
 };
 export type BoardUncheckedUpdateManyWithoutProjectInput = {
     id?: Prisma.StringFieldUpdateOperationsInput | string;
@@ -674,20 +582,15 @@ export type BoardUncheckedUpdateManyWithoutProjectInput = {
 };
 export type BoardCountOutputType = {
     groups: number;
-    tasks: number;
 };
 export type BoardCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
     groups?: boolean | BoardCountOutputTypeCountGroupsArgs;
-    tasks?: boolean | BoardCountOutputTypeCountTasksArgs;
 };
 export type BoardCountOutputTypeDefaultArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
     select?: Prisma.BoardCountOutputTypeSelect<ExtArgs> | null;
 };
 export type BoardCountOutputTypeCountGroupsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
     where?: Prisma.BoardGroupWhereInput;
-};
-export type BoardCountOutputTypeCountTasksArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
-    where?: Prisma.TaskWhereInput;
 };
 export type BoardSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
     id?: boolean;
@@ -702,7 +605,6 @@ export type BoardSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = 
     updatedAt?: boolean;
     project?: boolean | Prisma.ProjectDefaultArgs<ExtArgs>;
     groups?: boolean | Prisma.Board$groupsArgs<ExtArgs>;
-    tasks?: boolean | Prisma.Board$tasksArgs<ExtArgs>;
     _count?: boolean | Prisma.BoardCountOutputTypeDefaultArgs<ExtArgs>;
 }, ExtArgs["result"]["board"]>;
 export type BoardSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
@@ -747,7 +649,6 @@ export type BoardOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = ru
 export type BoardInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
     project?: boolean | Prisma.ProjectDefaultArgs<ExtArgs>;
     groups?: boolean | Prisma.Board$groupsArgs<ExtArgs>;
-    tasks?: boolean | Prisma.Board$tasksArgs<ExtArgs>;
     _count?: boolean | Prisma.BoardCountOutputTypeDefaultArgs<ExtArgs>;
 };
 export type BoardIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -761,7 +662,6 @@ export type $BoardPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs 
     objects: {
         project: Prisma.$ProjectPayload<ExtArgs>;
         groups: Prisma.$BoardGroupPayload<ExtArgs>[];
-        tasks: Prisma.$TaskPayload<ExtArgs>[];
     };
     scalars: runtime.Types.Extensions.GetPayloadResult<{
         id: string;
@@ -828,7 +728,6 @@ export interface Prisma__BoardClient<T, Null = never, ExtArgs extends runtime.Ty
     readonly [Symbol.toStringTag]: "PrismaPromise";
     project<T extends Prisma.ProjectDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.ProjectDefaultArgs<ExtArgs>>): Prisma.Prisma__ProjectClient<runtime.Types.Result.GetResult<Prisma.$ProjectPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>;
     groups<T extends Prisma.Board$groupsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Board$groupsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$BoardGroupPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>;
-    tasks<T extends Prisma.Board$tasksArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Board$tasksArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$TaskPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>;
     then<TResult1 = T, TResult2 = never>(onfulfilled?: ((value: T) => TResult1 | PromiseLike<TResult1>) | undefined | null, onrejected?: ((reason: any) => TResult2 | PromiseLike<TResult2>) | undefined | null): runtime.Types.Utils.JsPromise<TResult1 | TResult2>;
     catch<TResult = never>(onrejected?: ((reason: any) => TResult | PromiseLike<TResult>) | undefined | null): runtime.Types.Utils.JsPromise<T | TResult>;
     finally(onfinally?: (() => void) | undefined | null): runtime.Types.Utils.JsPromise<T>;
@@ -955,17 +854,6 @@ export type Board$groupsArgs<ExtArgs extends runtime.Types.Extensions.InternalAr
     take?: number;
     skip?: number;
     distinct?: Prisma.BoardGroupScalarFieldEnum | Prisma.BoardGroupScalarFieldEnum[];
-};
-export type Board$tasksArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
-    select?: Prisma.TaskSelect<ExtArgs> | null;
-    omit?: Prisma.TaskOmit<ExtArgs> | null;
-    include?: Prisma.TaskInclude<ExtArgs> | null;
-    where?: Prisma.TaskWhereInput;
-    orderBy?: Prisma.TaskOrderByWithRelationInput | Prisma.TaskOrderByWithRelationInput[];
-    cursor?: Prisma.TaskWhereUniqueInput;
-    take?: number;
-    skip?: number;
-    distinct?: Prisma.TaskScalarFieldEnum | Prisma.TaskScalarFieldEnum[];
 };
 export type BoardDefaultArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
     select?: Prisma.BoardSelect<ExtArgs> | null;

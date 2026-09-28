@@ -8,13 +8,15 @@ import ProjectStatusDot from '../../components/projects/ProjectStatusDot'
 import ProjectBoardsTab from '../../components/projects/ProjectBoardsTab'
 import ProjectMembersTab from '../../components/projects/ProjectMembersTab'
 import ProjectOverviewTab from '../../components/projects/ProjectOverviewTab'
+import ProjectTargetsTab from '../../components/projects/ProjectTargetsTab'
 import RequirePermission from '../../components/layout/RequirePermission'
 import { ErrorState, Spinner } from '../../components/ui/States'
+import Tabs from '../../components/ui/Tabs'
 import { useAuth } from '../../context/AuthContext'
 import { api, getApiErrorMessage, toastApiError } from '../../lib/api'
 import type { Project } from '../../types/api'
 
-const TABS = ['Overview', 'Members', 'Boards'] as const
+const TABS = ['Overview', 'Members', 'Boards', 'Targets'] as const
 type Tab = (typeof TABS)[number]
 
 const ProjectDetailContent = ({ projectId }: { projectId: string }) => {
@@ -48,7 +50,7 @@ const ProjectDetailContent = ({ projectId }: { projectId: string }) => {
         <div>
           <div className="flex items-center gap-2">
             <h1 className="text-page-title text-on-surface">{project.name}</h1>
-            <ProjectStatusDot status={project.status} />
+            <ProjectStatusDot status={project.status} showLabel />
           </div>
           <p className="text-caption text-on-surface-variant">{project.projectCode}</p>
         </div>
@@ -72,7 +74,7 @@ const ProjectDetailContent = ({ projectId }: { projectId: string }) => {
                 }
               }}
               disabled={deleteMutation.isPending}
-              className="rounded-lg p-2 text-on-surface-variant transition hover:bg-danger/10 hover:text-danger disabled:opacity-60"
+              className="rounded-lg p-2 text-on-surface-variant transition hover:bg-danger/10 hover:text-danger-text disabled:opacity-60"
               aria-label="Delete project"
             >
               <Trash2 size={16} />
@@ -83,26 +85,12 @@ const ProjectDetailContent = ({ projectId }: { projectId: string }) => {
 
       {editing && <EditProjectModal project={project} onClose={() => setEditing(false)} />}
 
-      <div className="flex gap-1 border-b border-border-base">
-        {TABS.map((tabName) => (
-          <button
-            key={tabName}
-            type="button"
-            onClick={() => setTab(tabName)}
-            className={`px-4 py-2 text-body-semibold transition-colors ${
-              tab === tabName
-                ? 'border-b-2 border-primary text-primary'
-                : 'text-on-surface-variant hover:text-on-surface'
-            }`}
-          >
-            {tabName}
-          </button>
-        ))}
-      </div>
+      <Tabs tabs={TABS.map((item) => ({ id: item, label: item }))} value={tab} onChange={setTab} />
 
       {tab === 'Overview' && <ProjectOverviewTab project={project} />}
       {tab === 'Members' && <ProjectMembersTab projectId={projectId} />}
       {tab === 'Boards' && <ProjectBoardsTab projectId={projectId} />}
+      {tab === 'Targets' && <ProjectTargetsTab projectId={projectId} />}
     </div>
   )
 }

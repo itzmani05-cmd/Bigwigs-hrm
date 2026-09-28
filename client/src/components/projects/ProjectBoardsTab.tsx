@@ -72,7 +72,7 @@ const ProjectBoardsTab = ({ projectId }: { projectId: string }) => {
           <button
             type="button"
             onClick={() => setShowForm((value) => !value)}
-            className="flex items-center gap-1.5 rounded-lg bg-primary px-4 py-2 text-sm font-bold text-white transition hover:bg-primary-container"
+            className="flex items-center gap-1.5 rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-on-primary transition hover:bg-primary-container"
           >
             <Plus size={16} />
             New Board
@@ -89,7 +89,7 @@ const ProjectBoardsTab = ({ projectId }: { projectId: string }) => {
             <label className="flex-1">
               <span className="mb-1 block text-body-semibold text-on-surface-variant">Board name</span>
               <input {...register('name')} className={inputClass} placeholder="Development" />
-              {errors.name && <span className="text-caption text-danger">{errors.name.message}</span>}
+              {errors.name && <span className="text-caption text-danger-text">{errors.name.message}</span>}
             </label>
             <label className="flex-1">
               <span className="mb-1 block text-body-semibold text-on-surface-variant">Description</span>
@@ -98,7 +98,7 @@ const ProjectBoardsTab = ({ projectId }: { projectId: string }) => {
             <button
               type="submit"
               disabled={isSubmitting}
-              className="rounded-lg bg-primary px-4 py-2 text-sm font-bold text-white transition hover:bg-primary-container disabled:opacity-60"
+              className="rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-on-primary transition hover:bg-primary-container disabled:opacity-60"
             >
               Create
             </button>
@@ -146,7 +146,7 @@ const ProjectBoardsTab = ({ projectId }: { projectId: string }) => {
                           deleteMutation.mutate(board.id)
                         }
                       }}
-                      className="rounded-lg bg-surface p-1.5 text-on-surface-variant shadow-sm transition hover:bg-danger/10 hover:text-danger"
+                      className="rounded-lg bg-surface p-1.5 text-on-surface-variant shadow-sm transition hover:bg-danger/10 hover:text-danger-text"
                       aria-label="Delete board"
                     >
                       <Trash2 size={14} />

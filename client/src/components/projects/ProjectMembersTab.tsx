@@ -100,7 +100,7 @@ const ProjectMembersTab = ({ projectId }: { projectId: string }) => {
               type="button"
               disabled={!selectedEmployeeId || addMutation.isPending}
               onClick={() => addMutation.mutate()}
-              className="flex items-center justify-center gap-1.5 rounded-lg bg-primary px-4 py-2 text-sm font-bold text-white transition hover:bg-primary-container disabled:opacity-60"
+              className="flex items-center justify-center gap-1.5 rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-on-primary transition hover:bg-primary-container disabled:opacity-60"
             >
               <UserPlus size={16} />
               Add
@@ -156,7 +156,7 @@ const ProjectMembersTab = ({ projectId }: { projectId: string }) => {
                     <button
                       type="button"
                       onClick={() => removeMutation.mutate(member.id)}
-                      className="rounded-lg p-2 text-on-surface-variant transition hover:bg-danger/10 hover:text-danger"
+                      className="rounded-lg p-2 text-on-surface-variant transition hover:bg-danger/10 hover:text-danger-text"
                       aria-label="Remove member"
                     >
                       <Trash2 size={16} />

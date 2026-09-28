@@ -11,13 +11,13 @@ var __metadata = (this && this.__metadata) || function (k, v) {
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.UpdateProjectMemberDto = void 0;
 const class_validator_1 = require("class-validator");
-const add_project_member_dto_1 = require("./add-project-member.dto");
+const client_1 = require("../../../generated/prisma/client");
 class UpdateProjectMemberDto {
     role;
 }
 exports.UpdateProjectMemberDto = UpdateProjectMemberDto;
 __decorate([
-    (0, class_validator_1.IsIn)(add_project_member_dto_1.PROJECT_MEMBER_ROLES),
+    (0, class_validator_1.IsEnum)(client_1.ProjectMemberRole),
     __metadata("design:type", String)
 ], UpdateProjectMemberDto.prototype, "role", void 0);
 //# sourceMappingURL=update-project-member.dto.js.map

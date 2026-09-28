@@ -33,8 +33,8 @@ export declare class EventsController {
                 departmentId: string | null;
                 designationId: string | null;
                 shiftId: string | null;
-                employmentType: string | null;
-                employmentStatus: string;
+                employmentType: import("../../generated/prisma/enums").EmploymentType | null;
+                employmentStatus: import("../../generated/prisma/enums").EmploymentStatus;
                 joiningDate: Date;
                 exitDate: Date | null;
                 reportingManagerId: string | null;
@@ -103,8 +103,8 @@ export declare class EventsController {
             departmentId: string | null;
             designationId: string | null;
             shiftId: string | null;
-            employmentType: string | null;
-            employmentStatus: string;
+            employmentType: import("../../generated/prisma/enums").EmploymentType | null;
+            employmentStatus: import("../../generated/prisma/enums").EmploymentStatus;
             joiningDate: Date;
             exitDate: Date | null;
             reportingManagerId: string | null;

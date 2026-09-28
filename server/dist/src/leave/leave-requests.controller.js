@@ -18,6 +18,7 @@ const swagger_1 = require("@nestjs/swagger");
 const audit_service_1 = require("../audit/audit.service");
 const current_user_decorator_1 = require("../auth/current-user.decorator");
 const jwt_auth_guard_1 = require("../auth/jwt-auth.guard");
+const client_1 = require("../../generated/prisma/client");
 const permissions_guard_1 = require("../rbac/permissions.guard");
 const require_permissions_decorator_1 = require("../rbac/require-permissions.decorator");
 const apply_leave_dto_1 = require("./dto/apply-leave.dto");

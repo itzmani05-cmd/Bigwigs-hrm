@@ -3,6 +3,7 @@ import {
   ForbiddenException,
   Injectable,
 } from '@nestjs/common';
+import { Prisma, type UserSession } from '../../generated/prisma/client';
 import { PrismaService } from '../prisma/prisma.service';
 import {
   ACTIVITY_READ_ALL_PERMISSION,
@@ -197,7 +198,7 @@ export class ActivityService {
     userId: string,
     sessionId: string,
     currentPath?: string,
-  ) {
+  ): Promise<UserSession> {
     const now = new Date();
     const existing = await this.prisma.userSession.findUnique({
       where: { id: sessionId },
@@ -220,16 +221,29 @@ export class ActivityService {
       });
     }
 
-    return this.prisma.userSession.create({
-      data: {
-        id: sessionId,
-        userId,
-        startedAt: now,
-        lastActiveAt: now,
-        currentPath,
-        status: 'ACTIVE',
-      },
-    });
+    try {
+      return await this.prisma.userSession.create({
+        data: {
+          id: sessionId,
+          userId,
+          startedAt: now,
+          lastActiveAt: now,
+          currentPath,
+          status: 'ACTIVE',
+        },
+      });
+    } catch (error) {
+      // The client fires its first heartbeat and page-view together, so both
+      // can miss the session above and race to create it. The loser re-runs
+      // the update path against the row the winner just inserted.
+      if (
+        error instanceof Prisma.PrismaClientKnownRequestError &&
+        error.code === 'P2002'
+      ) {
+        return this.upsertOwnSession(userId, sessionId, currentPath);
+      }
+      throw error;
+    }
   }
 
   private async assertOwnSession(userId: string, sessionId: string) {

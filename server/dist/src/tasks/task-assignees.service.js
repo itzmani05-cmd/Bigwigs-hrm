@@ -44,12 +44,10 @@ let TaskAssigneesService = class TaskAssigneesService {
     async add(taskId, dto, userId) {
         const projectId = await this.access.projectIdForTask(taskId);
         await this.access.assertMember(projectId, userId);
-        const membership = await this.prisma.projectMember.findUnique({
-            where: {
-                projectId_employeeId: { projectId, employeeId: dto.employeeId },
-            },
+        const membership = await this.prisma.projectMember.findFirst({
+            where: { projectId, employeeId: dto.employeeId, isActive: true },
         });
-        if (!membership || !membership.isActive) {
+        if (!membership) {
             throw new common_1.NotFoundException('Only active project members can be assigned to tasks');
         }
         const existing = await this.prisma.taskAssignee.findUnique({

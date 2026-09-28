@@ -3,6 +3,7 @@ import {
   Injectable,
   NotFoundException,
 } from '@nestjs/common';
+import { rethrowIfInUse } from '../common/prisma-errors';
 import { PrismaService } from '../prisma/prisma.service';
 import type { CreateLeaveTypeDto } from './dto/create-leave-type.dto';
 import type { UpdateLeaveTypeDto } from './dto/update-leave-type.dto';
@@ -38,7 +39,11 @@ export class LeaveTypesService {
 
   async remove(id: string) {
     await this.get(id);
-    await this.prisma.leaveType.delete({ where: { id } });
+    try {
+      await this.prisma.leaveType.delete({ where: { id } });
+    } catch (error) {
+      rethrowIfInUse(error, 'leave type');
+    }
   }
 
   private async assertCodeFree(code: string, excludeId?: string) {

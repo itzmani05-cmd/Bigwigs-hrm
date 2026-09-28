@@ -168,7 +168,7 @@ const PersonalInfoSection = ({ employeeId, canEdit }: { employeeId: string; canE
             <button
               type="submit"
               disabled={mutation.isPending}
-              className="rounded-lg bg-primary px-5 py-2.5 text-sm font-bold text-white transition hover:bg-primary-container disabled:opacity-60"
+              className="rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-on-primary transition hover:bg-primary-container disabled:opacity-60"
             >
               {mutation.isPending ? 'Saving...' : 'Save Changes'}
             </button>

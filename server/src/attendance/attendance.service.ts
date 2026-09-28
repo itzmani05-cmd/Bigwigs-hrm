@@ -4,6 +4,11 @@ import {
   Injectable,
   NotFoundException,
 } from '@nestjs/common';
+import {
+  AttendanceStatus,
+  Prisma,
+  type Shift,
+} from '../../generated/prisma/client';
 import { PrismaService } from '../prisma/prisma.service';
 import {
   combineDateAndTimeInZone,
@@ -15,6 +20,7 @@ import {
   AttendanceAccessService,
 } from './attendance-access.service';
 import type { CorrectAttendanceDto } from './dto/correct-attendance.dto';
+import type { MarkAttendanceDto } from './dto/mark-attendance.dto';
 import type { QueryAttendanceDto } from './dto/query-attendance.dto';
 
 const ATTENDANCE_INCLUDE = {
@@ -122,7 +128,7 @@ export class AttendanceService {
       throw new ConflictException('You have already checked in today');
     }
 
-    let status = 'PRESENT';
+    let status: AttendanceStatus = AttendanceStatus.PRESENT;
     let lateMinutes = 0;
     if (employee?.shift) {
       // Overnight shifts aren't modelled here — lateness is only evaluated
@@ -134,7 +140,7 @@ export class AttendanceService {
       );
       const graceMs = employee.shift.lateGraceMinutes * 60_000;
       if (now.getTime() > shiftStart.getTime() + graceMs) {
-        status = 'LATE';
+        status = AttendanceStatus.LATE;
         lateMinutes = Math.round(
           (now.getTime() - shiftStart.getTime()) / 60_000,
         );
@@ -149,13 +155,29 @@ export class AttendanceService {
       lateMinutes,
     };
 
-    return existing
-      ? this.prisma.attendance.update({
-          where: { id: existing.id },
-          data,
-          include: ATTENDANCE_INCLUDE,
-        })
-      : this.prisma.attendance.create({ data, include: ATTENDANCE_INCLUDE });
+    try {
+      return await (existing
+        ? this.prisma.attendance.update({
+            where: { id: existing.id },
+            data,
+            include: ATTENDANCE_INCLUDE,
+          })
+        : this.prisma.attendance.create({
+            data,
+            include: ATTENDANCE_INCLUDE,
+          }));
+    } catch (error) {
+      if (
+        error instanceof Prisma.PrismaClientKnownRequestError &&
+        error.code === 'P2002'
+      ) {
+        // Two concurrent first-time check-ins both passed the check above;
+        // the @@unique([employeeId, attendanceDate]) constraint is the real
+        // safety net.
+        throw new ConflictException('You have already checked in today');
+      }
+      throw error;
+    }
   }
 
   async checkOut(userId: string) {
@@ -193,7 +215,7 @@ export class AttendanceService {
         );
         await tx.workSession.update({
           where: { id: session.id },
-          data: { endedAt: now, durationMinutes },
+          data: { endedAt: now, durationMinutes, activeEmployeeId: null },
         });
       }
 
@@ -225,6 +247,88 @@ export class AttendanceService {
     });
   }
 
+  /**
+   * Records attendance on behalf of an employee who forgot to check in (and
+   * optionally out). Only creates a new day — an existing check-in must be
+   * edited through `correct` instead.
+   */
+  async markForEmployee(dto: MarkAttendanceDto, actorUserId: string) {
+    const employee = await this.prisma.employee.findUnique({
+      where: { id: dto.employeeId },
+      include: { shift: true },
+    });
+    if (!employee) {
+      throw new NotFoundException('Employee not found');
+    }
+
+    const checkInAt = new Date(dto.checkInAt);
+    const checkOutAt = dto.checkOutAt ? new Date(dto.checkOutAt) : null;
+    this.assertValidTimes(checkInAt, checkOutAt);
+
+    const timeZone = getCompanyTimeZone();
+    const dateKey = toDateKey(checkInAt, timeZone);
+    const attendanceDate = new Date(`${dateKey}T00:00:00.000Z`);
+
+    const existing = await this.prisma.attendance.findUnique({
+      where: {
+        employeeId_attendanceDate: {
+          employeeId: employee.id,
+          attendanceDate,
+        },
+      },
+    });
+    if (existing?.checkInAt) {
+      throw new ConflictException(
+        'This employee already has a check-in for that date — edit the existing record instead',
+      );
+    }
+
+    const { status, lateMinutes } = this.deriveStatus(
+      employee.shift,
+      dateKey,
+      checkInAt,
+      checkOutAt,
+    );
+
+    const data = {
+      employeeId: employee.id,
+      attendanceDate,
+      checkInAt,
+      checkOutAt,
+      status,
+      lateMinutes,
+      totalWorkMinutes: checkOutAt
+        ? Math.round((checkOutAt.getTime() - checkInAt.getTime()) / 60_000)
+        : 0,
+      correctionReason: dto.reason,
+      correctedBy: actorUserId,
+      correctedAt: new Date(),
+    };
+
+    try {
+      return await (existing
+        ? this.prisma.attendance.update({
+            where: { id: existing.id },
+            data,
+            include: ATTENDANCE_INCLUDE,
+          })
+        : this.prisma.attendance.create({
+            data,
+            include: ATTENDANCE_INCLUDE,
+          }));
+    } catch (error) {
+      if (
+        error instanceof Prisma.PrismaClientKnownRequestError &&
+        error.code === 'P2002'
+      ) {
+        throw new ConflictException(
+          'This employee already has attendance for that date',
+        );
+      }
+      throw error;
+    }
+  }
+
   async correct(
     attendanceId: string,
     dto: CorrectAttendanceDto,
@@ -232,6 +336,7 @@ export class AttendanceService {
   ) {
     const attendance = await this.prisma.attendance.findUnique({
       where: { id: attendanceId },
+      include: { employee: { include: { shift: true } } },
     });
     if (!attendance) {
       throw new NotFoundException('Attendance record not found');
@@ -243,14 +348,18 @@ export class AttendanceService {
     const checkOutAt = dto.checkOutAt
       ? new Date(dto.checkOutAt)
       : attendance.checkOutAt;
-    if (checkInAt && checkOutAt && checkOutAt <= checkInAt) {
+    if (checkOutAt && !checkInAt) {
       throw new BadRequestException(
-        'Check-out time must be after check-in time',
+        'A check-in time is required before setting a check-out time',
       );
     }
+    if (checkInAt) {
+      this.assertValidTimes(checkInAt, checkOutAt);
+    }
 
+    const timesChanged = Boolean(dto.checkInAt || dto.checkOutAt);
     const totalWorkMinutes =
-      (dto.checkInAt || dto.checkOutAt) && checkInAt && checkOutAt
+      timesChanged && checkInAt && checkOutAt
         ? Math.max(
             0,
             Math.round((checkOutAt.getTime() - checkInAt.getTime()) / 60_000) -
@@ -258,19 +367,118 @@ export class AttendanceService {
           )
         : attendance.totalWorkMinutes;
 
-    return this.prisma.attendance.update({
-      where: { id: attendanceId },
-      data: {
-        checkInAt: dto.checkInAt ? checkInAt : undefined,
-        checkOutAt: dto.checkOutAt ? checkOutAt : undefined,
-        status: dto.status ?? undefined,
-        totalWorkMinutes,
-        correctionReason: dto.reason,
-        correctedBy: actorUserId,
-        correctedAt: new Date(),
-      },
-      include: ATTENDANCE_INCLUDE,
+    // When times change and no explicit status was given, re-derive it the
+    // same way a live check-in/out would, so fixing a forgotten punch also
+    // fixes LATE / EARLY_CHECKOUT.
+    let status = dto.status;
+    let lateMinutes: number | undefined;
+    if (!status && timesChanged && checkInAt) {
+      const derived = this.deriveStatus(
+        attendance.employee.shift,
+        attendance.attendanceDate.toISOString().slice(0, 10),
+        checkInAt,
+        checkOutAt,
+      );
+      status = derived.status;
+      lateMinutes = derived.lateMinutes;
+    }
+
+    return this.prisma.$transaction(async (tx) => {
+      // Setting a check-out on behalf of an employee who forgot must also
+      // close any work session they left running, otherwise it stays
+      // "active" and blocks them from starting a session the next day.
+      if (checkOutAt) {
+        const openSessions = await tx.workSession.findMany({
+          where: { attendanceId, endedAt: null },
+        });
+        for (const session of openSessions) {
+          const endedAt =
+            checkOutAt > session.startedAt ? checkOutAt : session.startedAt;
+          await tx.workSession.update({
+            where: { id: session.id },
+            data: {
+              endedAt,
+              durationMinutes: Math.round(
+                (endedAt.getTime() - session.startedAt.getTime()) / 60_000,
+              ),
+              activeEmployeeId: null,
+            },
+          });
+        }
+      }
+
+      return tx.attendance.update({
+        where: { id: attendanceId },
+        data: {
+          checkInAt: dto.checkInAt ? checkInAt : undefined,
+          checkOutAt: dto.checkOutAt ? checkOutAt : undefined,
+          status: status ?? undefined,
+          lateMinutes,
+          totalWorkMinutes,
+          correctionReason: dto.reason,
+          correctedBy: actorUserId,
+          correctedAt: new Date(),
+        },
+        include: ATTENDANCE_INCLUDE,
+      });
     });
+  }
+
+  private assertValidTimes(checkInAt: Date, checkOutAt: Date | null) {
+    const now = Date.now();
+    if (
+      checkInAt.getTime() > now ||
+      (checkOutAt && checkOutAt.getTime() > now)
+    ) {
+      throw new BadRequestException('Attendance times cannot be in the future');
+    }
+    if (checkOutAt && checkOutAt <= checkInAt) {
+      throw new BadRequestException(
+        'Check-out time must be after check-in time',
+      );
+    }
+  }
+
+  /**
+   * Mirrors the live check-in/check-out rules: LATE if checked in after the
+   * shift start + grace period, otherwise EARLY_CHECKOUT if checked out
+   * before the shift end, otherwise PRESENT.
+   */
+  private deriveStatus(
+    shift: Pick<Shift, 'startTime' | 'endTime' | 'lateGraceMinutes'> | null,
+    dateKey: string,
+    checkInAt: Date,
+    checkOutAt: Date | null,
+  ): { status: AttendanceStatus; lateMinutes: number } {
+    if (!shift) {
+      return { status: AttendanceStatus.PRESENT, lateMinutes: 0 };
+    }
+    const timeZone = getCompanyTimeZone();
+    const shiftStart = combineDateAndTimeInZone(
+      dateKey,
+      shift.startTime,
+      timeZone,
+    );
+    const graceMs = shift.lateGraceMinutes * 60_000;
+    if (checkInAt.getTime() > shiftStart.getTime() + graceMs) {
+      return {
+        status: AttendanceStatus.LATE,
+        lateMinutes: Math.round(
+          (checkInAt.getTime() - shiftStart.getTime()) / 60_000,
+        ),
+      };
+    }
+    if (checkOutAt) {
+      const shiftEnd = combineDateAndTimeInZone(
+        dateKey,
+        shift.endTime,
+        timeZone,
+      );
+      if (checkOutAt.getTime() < shiftEnd.getTime()) {
+        return { status: AttendanceStatus.EARLY_CHECKOUT, lateMinutes: 0 };
+      }
+    }
+    return { status: AttendanceStatus.PRESENT, lateMinutes: 0 };
   }
 
   private dateRangeFilter(fromDate?: string, toDate?: string) {

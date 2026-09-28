@@ -5,9 +5,9 @@ const PROJECT_LOGO_COLORS = [
   'bg-primary text-on-primary',
   'bg-secondary text-on-secondary',
   'bg-tertiary text-on-tertiary',
-  'bg-info text-white',
-  'bg-success text-white',
-  'bg-danger text-white',
+  'bg-primary-container text-on-primary-container',
+  'bg-secondary-container text-on-secondary-container',
+  'bg-tertiary-container text-on-tertiary-container',
 ]
 
 export const projectLogoColor = (id: string) => {

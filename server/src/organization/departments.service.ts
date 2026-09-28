@@ -3,6 +3,7 @@ import {
   Injectable,
   NotFoundException,
 } from '@nestjs/common';
+import { rethrowIfInUse } from '../common/prisma-errors';
 import { PrismaService } from '../prisma/prisma.service';
 import type { CreateDepartmentDto } from './dto/create-department.dto';
 import type { UpdateDepartmentDto } from './dto/update-department.dto';
@@ -40,7 +41,11 @@ export class DepartmentsService {
 
   async remove(id: string) {
     await this.get(id);
-    await this.prisma.department.delete({ where: { id } });
+    try {
+      await this.prisma.department.delete({ where: { id } });
+    } catch (error) {
+      rethrowIfInUse(error, 'department');
+    }
   }
 
   private async assertCodeAndNameFree(

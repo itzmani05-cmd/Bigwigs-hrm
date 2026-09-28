@@ -1,11 +1,10 @@
-export declare const PROJECT_STATUSES: readonly ["PLANNING", "ACTIVE", "ON_HOLD", "COMPLETED", "CANCELLED"];
-export declare const PROJECT_PRIORITIES: readonly ["LOW", "MEDIUM", "HIGH", "URGENT"];
+import { Priority, ProjectStatus } from '../../../generated/prisma/client';
 export declare class CreateProjectDto {
     name: string;
     description?: string;
     projectCode: string;
-    status?: string;
-    priority?: string;
+    status?: ProjectStatus;
+    priority?: Priority;
     startDate?: string;
     endDate?: string;
     ownerId?: string;

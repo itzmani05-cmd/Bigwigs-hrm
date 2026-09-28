@@ -1,14 +1,21 @@
 import { useQuery } from '@tanstack/react-query'
-import { addMonths, format, subMonths } from 'date-fns'
+import { addDays, addMonths, format, parseISO } from 'date-fns'
+import { CheckCircle2, ChevronLeft, ChevronRight, Clock, LogOut, Pencil, Plus, RefreshCw, UserX } from 'lucide-react'
 import { useState } from 'react'
+import ManualAttendanceModal from '../../components/attendance/ManualAttendanceModal'
 import RequirePermission from '../../components/layout/RequirePermission'
+import Avatar from '../../components/ui/Avatar'
 import Badge from '../../components/ui/Badge'
 import { Card } from '../../components/ui/Card'
 import { EmptyState, ErrorState, Spinner } from '../../components/ui/States'
+import StatTile from '../../components/ui/StatTile'
+import TableFooter from '../../components/ui/TableFooter'
+import { useAuth } from '../../context/AuthContext'
 import { api, getApiErrorMessage } from '../../lib/api'
-import { fetchTeamAttendance } from '../../lib/attendanceQueries'
+import { fetchTeamAttendance, monthRange, todayKeyInCompanyZone } from '../../lib/attendanceQueries'
 import { formatMinutes } from '../../lib/duration'
-import type { Department, Employee, PaginatedResult } from '../../types/api'
+import type { Attendance, Department, Employee, PaginatedResult } from '../../types/api'
+import { formatDate, formatTime } from '../../lib/format'
 
 const PAGE_SIZE = 15
 
@@ -20,15 +27,28 @@ const STATUS_OPTIONS = [
   { value: 'ABSENT', label: 'Absent' },
 ]
 
+const selectClass =
+  'rounded-lg border border-border-base bg-surface-container-lowest px-3 py-2 text-sm text-on-surface focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20'
+
 const employeeName = (employee: { firstName: string; lastName: string | null; displayName?: string | null }) =>
   employee.displayName || [employee.firstName, employee.lastName].filter(Boolean).join(' ')
 
+type ViewMode = 'day' | 'month'
+
 const TeamAttendancePageContent = () => {
-  const [month, setMonth] = useState(() => new Date())
+  // Opens on today's attendance (company timezone); switch to Month for the full month.
+  const [view, setView] = useState<ViewMode>('day')
+  const [anchor, setAnchor] = useState(() => parseISO(todayKeyInCompanyZone()))
   const [page, setPage] = useState(1)
   const [status, setStatus] = useState('')
   const [departmentId, setDepartmentId] = useState('')
   const [employeeId, setEmployeeId] = useState('')
+  // null = closed, 'new' = mark a missing day, Attendance = correct / check out that record
+  const [manualTarget, setManualTarget] = useState<Attendance | 'new' | null>(null)
+  // Employee picked from the "not checked in" list, pre-filled into the Mark form.
+  const [markEmployeeId, setMarkEmployeeId] = useState<string | undefined>(undefined)
+  const { hasPermission } = useAuth()
+  const canCorrect = hasPermission('attendance:correct')
 
   const { data: departments } = useQuery({
     queryKey: ['departments'],
@@ -37,14 +57,21 @@ const TeamAttendancePageContent = () => {
 
   const { data: employees } = useQuery({
     queryKey: ['employees', 'for-attendance-filter'],
-    queryFn: async () => (await api.get<PaginatedResult<Employee>>('/employees', { params: { limit: 200 } })).data.items,
+    queryFn: async () => (await api.get<PaginatedResult<Employee>>('/employees', { params: { limit: 500 } })).data.items,
   })
 
+  const todayKey = todayKeyInCompanyZone()
+  const dayKey = format(anchor, 'yyyy-MM-dd')
+  const range = view === 'day' ? { fromDate: dayKey, toDate: dayKey } : monthRange(anchor)
+  const rangeKey = `${range.fromDate}_${range.toDate}`
+  const isToday = view === 'day' && dayKey === todayKey
+  const canGoForward = view === 'day' ? dayKey < todayKey : format(anchor, 'yyyy-MM') < todayKey.slice(0, 7)
+
   const { data, isLoading, error } = useQuery({
-    queryKey: ['attendance', 'team', format(month, 'yyyy-MM'), page, status, departmentId, employeeId],
+    queryKey: ['attendance', 'team', rangeKey, page, status, departmentId, employeeId],
     queryFn: () =>
       fetchTeamAttendance({
-        month,
+        range,
         page,
         limit: PAGE_SIZE,
         status: status || undefined,
@@ -53,12 +80,48 @@ const TeamAttendancePageContent = () => {
       }),
   })
 
+  const statQuery = (statStatus: string) => ({
+    queryKey: ['attendance', 'team-stat', rangeKey, statStatus],
+    queryFn: async () => (await fetchTeamAttendance({ range, page: 1, limit: 1, status: statStatus })).total,
+  })
+  const presentQuery = useQuery(statQuery('PRESENT'))
+  const lateQuery = useQuery(statQuery('LATE'))
+  const earlyCheckoutQuery = useQuery(statQuery('EARLY_CHECKOUT'))
+  const absentQuery = useQuery(statQuery('ABSENT'))
+
+  // Day view: active employees with no check-in that day, so HR can mark them.
+  const dayRecords = useQuery({
+    queryKey: ['attendance', 'team-day-all', dayKey],
+    queryFn: () => fetchTeamAttendance({ range: { fromDate: dayKey, toDate: dayKey }, page: 1, limit: 500 }),
+    enabled: view === 'day',
+  })
+  const checkedInIds = new Set(
+    (dayRecords.data?.items ?? []).filter((record) => record.checkInAt).map((record) => record.employeeId),
+  )
+  const notCheckedIn =
+    view === 'day' && !status && dayRecords.data
+      ? (employees ?? []).filter(
+          (employee) =>
+            employee.employmentStatus === 'ACTIVE' &&
+            !checkedInIds.has(employee.id) &&
+            (!departmentId || employee.departmentId === departmentId) &&
+            (!employeeId || employee.id === employeeId),
+        )
+      : []
+
   const totalPages = data ? Math.max(1, Math.ceil(data.total / PAGE_SIZE)) : 1
   const rangeStart = data && data.total > 0 ? (page - 1) * PAGE_SIZE + 1 : 0
   const rangeEnd = data ? Math.min(data.total, page * PAGE_SIZE) : 0
 
-  const changeMonth = (direction: -1 | 1) => {
-    setMonth((current) => (direction === 1 ? addMonths(current, 1) : subMonths(current, 1)))
+  const step = (direction: -1 | 1) => {
+    setAnchor((current) => (view === 'day' ? addDays(current, direction) : addMonths(current, direction)))
+    setPage(1)
+  }
+
+  const changeView = (next: ViewMode) => {
+    setView(next)
+    // Month view starts on the current month; day view goes back to today.
+    setAnchor(parseISO(todayKeyInCompanyZone()))
     setPage(1)
   }
 
@@ -72,48 +135,97 @@ const TeamAttendancePageContent = () => {
   const hasFilters = Boolean(status || departmentId || employeeId)
 
   return (
-    <div className="flex flex-col gap-6">
-      <header className="flex items-center gap-3">
-        <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-primary">
-          <span className="material-symbols-outlined text-[24px]">groups</span>
-        </span>
+    <div className="space-y-6">
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
         <div>
-          <h2 className="text-page-title text-on-surface">Team Attendance</h2>
-          <p className="text-sm text-on-surface-variant">Attendance records for every employee.</p>
+          <h1 className="text-page-title text-on-surface">Team Attendance</h1>
+          <p className="text-sm text-on-surface-variant">
+            {view === 'month'
+              ? `All attendance records for ${format(anchor, 'MMMM yyyy')}.`
+              : isToday
+                ? "Today's attendance for every employee."
+                : `Attendance for ${format(anchor, 'd MMMM yyyy')}.`}
+          </p>
         </div>
-      </header>
-
-      <Card>
-        <div className="flex flex-wrap items-center gap-3">
-          <div className="flex items-center rounded-lg border border-border-base">
+        <div className="flex flex-wrap items-center gap-2">
+          {canCorrect && (
             <button
               type="button"
-              onClick={() => changeMonth(-1)}
-              aria-label="Previous month"
-              className="flex h-9 w-9 items-center justify-center text-on-surface-variant transition-colors hover:bg-surface-container-low"
+              onClick={() => setManualTarget('new')}
+              className="flex h-9 items-center gap-1.5 rounded-lg bg-primary px-3 text-sm font-bold text-on-primary transition hover:bg-primary-container"
             >
-              <span className="material-symbols-outlined text-[18px]">chevron_left</span>
+              <Plus size={16} />
+              Mark Attendance
             </button>
-            <span className="flex items-center gap-1.5 px-2 text-sm font-semibold text-on-surface">
-              {format(month, 'MMM yyyy')}
-            </span>
+          )}
+          <div className="flex rounded-lg border border-border-base bg-surface-container-lowest p-0.5">
+            {(['day', 'month'] as const).map((mode) => (
+              <button
+                key={mode}
+                type="button"
+                onClick={() => changeView(mode)}
+                className={`rounded-md px-3 py-1.5 text-sm font-semibold transition ${
+                  view === mode ? 'bg-primary text-on-primary' : 'text-on-surface-variant hover:text-on-surface'
+                }`}
+              >
+                {mode === 'day' ? 'Day' : 'Month'}
+              </button>
+            ))}
+          </div>
+          <div className="flex items-center rounded-lg border border-border-base bg-surface-container-lowest">
             <button
               type="button"
-              onClick={() => changeMonth(1)}
-              aria-label="Next month"
+              onClick={() => step(-1)}
+              aria-label={view === 'day' ? 'Previous day' : 'Previous month'}
               className="flex h-9 w-9 items-center justify-center text-on-surface-variant transition-colors hover:bg-surface-container-low"
             >
-              <span className="material-symbols-outlined text-[18px]">chevron_right</span>
+              <ChevronLeft size={16} />
+            </button>
+            {view === 'day' ? (
+              <input
+                type="date"
+                value={dayKey}
+                max={todayKey}
+                onChange={(event) => {
+                  if (!event.target.value) return
+                  setAnchor(parseISO(event.target.value))
+                  setPage(1)
+                }}
+                aria-label="Attendance date"
+                className="bg-transparent px-1 text-sm font-semibold text-on-surface focus:outline-none"
+              />
+            ) : (
+              <span className="px-2 text-sm font-semibold text-on-surface">{format(anchor, 'MMM yyyy')}</span>
+            )}
+            <button
+              type="button"
+              onClick={() => step(1)}
+              disabled={!canGoForward}
+              aria-label={view === 'day' ? 'Next day' : 'Next month'}
+              className="flex h-9 w-9 items-center justify-center text-on-surface-variant transition-colors hover:bg-surface-container-low disabled:cursor-not-allowed disabled:opacity-40"
+            >
+              <ChevronRight size={16} />
             </button>
           </div>
+        </div>
+      </div>
 
+      <div className="grid grid-cols-2 gap-gutter lg:grid-cols-4">
+        <StatTile icon={CheckCircle2} tone="success" value={presentQuery.data ?? '—'} label="Present" />
+        <StatTile icon={Clock} tone="warning" value={lateQuery.data ?? '—'} label="Late" />
+        <StatTile icon={LogOut} tone="info" value={earlyCheckoutQuery.data ?? '—'} label="Early Checkout" />
+        <StatTile icon={UserX} tone="danger" value={absentQuery.data ?? '—'} label="Absent" />
+      </div>
+
+      <div className="flex flex-col gap-3 rounded-xl border border-border-base bg-surface-container-lowest p-3.5 lg:flex-row lg:flex-wrap lg:items-center lg:justify-between">
+        <div className="flex flex-1 flex-col gap-3 lg:flex-row lg:flex-wrap lg:items-center">
           <select
             value={employeeId}
             onChange={(event) => {
               setEmployeeId(event.target.value)
               setPage(1)
             }}
-            className="rounded-lg border border-border-base bg-surface-container-lowest px-3 py-2 text-sm focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20"
+            className={selectClass}
           >
             <option value="">All employees</option>
             {employees?.map((employee) => (
@@ -129,7 +241,7 @@ const TeamAttendancePageContent = () => {
               setDepartmentId(event.target.value)
               setPage(1)
             }}
-            className="rounded-lg border border-border-base bg-surface-container-lowest px-3 py-2 text-sm focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20"
+            className={selectClass}
           >
             <option value="">All departments</option>
             {departments?.map((department) => (
@@ -145,7 +257,7 @@ const TeamAttendancePageContent = () => {
               setStatus(event.target.value)
               setPage(1)
             }}
-            className="rounded-lg border border-border-base bg-surface-container-lowest px-3 py-2 text-sm focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20"
+            className={selectClass}
           >
             {STATUS_OPTIONS.map((option) => (
               <option key={option.label} value={option.value}>
@@ -153,18 +265,16 @@ const TeamAttendancePageContent = () => {
               </option>
             ))}
           </select>
-
-          {hasFilters && (
-            <button
-              type="button"
-              onClick={resetFilters}
-              className="text-sm font-semibold text-primary hover:underline"
-            >
-              Clear filters
-            </button>
-          )}
         </div>
-      </Card>
+        <button
+          type="button"
+          onClick={resetFilters}
+          disabled={!hasFilters}
+          className="shrink-0 self-end rounded-lg px-3 py-2 text-sm font-semibold text-on-surface-variant transition hover:text-primary disabled:cursor-not-allowed disabled:opacity-50 lg:self-auto"
+        >
+          <RefreshCw size={14} />
+        </button>
+      </div>
 
       <Card className="p-0">
         {isLoading ? (
@@ -172,95 +282,180 @@ const TeamAttendancePageContent = () => {
         ) : error ? (
           <ErrorState message={getApiErrorMessage(error, 'Could not load attendance records.')} />
         ) : !data || data.items.length === 0 ? (
-          <EmptyState message="No attendance records for this period." />
+          <EmptyState message={isToday ? 'No one has checked in yet today.' : 'No attendance records for this period.'} />
         ) : (
           <>
-            <div className="overflow-x-auto">
-              <table className="w-full text-left text-sm">
-                <thead className="border-b border-border-base text-xs font-semibold uppercase text-on-surface-variant">
-                  <tr>
-                    <th className="px-5 py-3">Employee</th>
-                    <th className="px-5 py-3">Date</th>
-                    <th className="px-5 py-3">Check In</th>
-                    <th className="px-5 py-3">Check Out</th>
-                    <th className="px-5 py-3">Worked</th>
-                    <th className="px-5 py-3">Status</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-border-base">
-                  {data.items.map((record) => (
-                    <tr key={record.id} className="hover:bg-surface-container-low">
-                      <td className="px-5 py-3">
-                        {record.employee ? (
-                          <>
+          {/* Phones: one card per record instead of a clipped table. */}
+          <ul className="divide-y divide-border-base md:hidden">
+            {data.items.map((record, index) => (
+              <li key={record.id} className="flex items-start gap-3 px-4 py-3">
+                <Avatar name={record.employee ? employeeName(record.employee) : '?'} seed={index} size="sm" />
+                <div className="min-w-0 flex-1">
+                  <div className="flex items-center justify-between gap-2">
+                    <p className="truncate font-semibold text-on-surface">
+                      {record.employee ? employeeName(record.employee) : '—'}
+                    </p>
+                    <Badge status={record.status} />
+                  </div>
+                  <p className="text-xs text-on-surface-variant">
+                    {formatDate(record.attendanceDate)} · In {formatTime(record.checkInAt)} · Out {formatTime(record.checkOutAt)}
+                  </p>
+                  {canCorrect && (
+                    <button
+                      type="button"
+                      onClick={() => setManualTarget(record)}
+                      className="mt-1 text-xs font-semibold text-primary"
+                    >
+                      {record.checkInAt && !record.checkOutAt ? 'Check out' : 'Edit'}
+                    </button>
+                  )}
+                </div>
+              </li>
+            ))}
+          </ul>
+          <div className="hidden overflow-x-auto table-scroll md:block">
+            <table className="w-full text-left text-sm">
+              <thead className="border-b border-border-base text-xs font-semibold uppercase text-on-surface-variant">
+                <tr>
+                  <th className="px-5 py-3">Employee</th>
+                  <th className="px-5 py-3">Date</th>
+                  <th className="px-5 py-3">Check In</th>
+                  <th className="px-5 py-3">Check Out</th>
+                  <th className="px-5 py-3">Worked</th>
+                  <th className="px-5 py-3">Status</th>
+                  {canCorrect && <th className="px-5 py-3 text-right">Actions</th>}
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-border-base">
+                {data.items.map((record) => (
+                  <tr key={record.id} className="hover:bg-surface-container-low">
+                    <td className="px-5 py-3">
+                      {record.employee ? (
+                        <div className="flex items-center gap-3">
+                          <Avatar name={employeeName(record.employee)} size="sm" />
+                          <div className="min-w-0">
                             <p className="font-semibold text-on-surface">{employeeName(record.employee)}</p>
-                            <p className="text-xs text-on-surface-variant">{record.employee.employeeCode}</p>
-                          </>
+                            <p className="truncate text-xs text-on-surface-variant">{record.employee.employeeCode}</p>
+                          </div>
+                        </div>
+                      ) : (
+                        '—'
+                      )}
+                    </td>
+                    <td className="px-5 py-3 text-on-surface-variant">
+                      {formatDate(record.attendanceDate)}
+                    </td>
+                    <td className="px-5 py-3 text-on-surface-variant">
+                      {record.checkInAt
+                        ? formatTime(record.checkInAt)
+                        : '—'}
+                    </td>
+                    <td className="px-5 py-3 text-on-surface-variant">
+                      {record.checkOutAt
+                        ? formatTime(record.checkOutAt)
+                        : '—'}
+                    </td>
+                    <td className="px-5 py-3 text-on-surface-variant">
+                      {record.checkInAt ? formatMinutes(record.totalWorkMinutes) : '—'}
+                    </td>
+                    <td className="px-5 py-3">
+                      <Badge status={record.status} />
+                    </td>
+                    {canCorrect && (
+                      <td className="px-5 py-3 text-right">
+                        {record.checkInAt && !record.checkOutAt ? (
+                          <button
+                            type="button"
+                            onClick={() => setManualTarget(record)}
+                            className="inline-flex items-center gap-1 rounded-lg border border-border-base px-2.5 py-1 text-xs font-semibold text-on-surface transition hover:border-primary hover:text-primary"
+                          >
+                            <LogOut size={14} />
+                            Check out
+                          </button>
                         ) : (
-                          '—'
+                          <button
+                            type="button"
+                            onClick={() => setManualTarget(record)}
+                            aria-label="Edit attendance"
+                            title={record.checkInAt ? 'Edit attendance' : 'Mark check-in'}
+                            className="rounded-lg p-1.5 text-on-surface-variant transition hover:bg-surface-container-low hover:text-primary"
+                          >
+                            <Pencil size={14} />
+                          </button>
                         )}
                       </td>
-                      <td className="px-5 py-3 text-on-surface-variant">
-                        {new Date(record.attendanceDate).toLocaleDateString(undefined, {
-                          day: 'numeric',
-                          month: 'short',
-                          year: 'numeric',
-                        })}
-                      </td>
-                      <td className="px-5 py-3 text-on-surface-variant">
-                        {record.checkInAt
-                          ? new Date(record.checkInAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
-                          : '—'}
-                      </td>
-                      <td className="px-5 py-3 text-on-surface-variant">
-                        {record.checkOutAt
-                          ? new Date(record.checkOutAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
-                          : '—'}
-                      </td>
-                      <td className="px-5 py-3 text-on-surface-variant">
-                        {record.checkInAt ? formatMinutes(record.totalWorkMinutes) : '—'}
-                      </td>
-                      <td className="px-5 py-3">
-                        <Badge status={record.status} />
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-            <div className="flex flex-wrap items-center justify-between gap-3 border-t border-border-base px-5 py-3 text-sm text-on-surface-variant">
-              <span>
-                Showing {rangeStart} to {rangeEnd} of {data.total} records
-              </span>
-              {totalPages > 1 && (
-                <div className="flex items-center gap-1">
-                  <button
-                    type="button"
-                    onClick={() => setPage((p) => Math.max(1, p - 1))}
-                    disabled={page <= 1}
-                    aria-label="Previous page"
-                    className="flex h-8 w-8 items-center justify-center rounded-lg border border-border-base disabled:opacity-40"
-                  >
-                    <span className="material-symbols-outlined text-[16px]">chevron_left</span>
-                  </button>
-                  <span className="px-2 text-xs font-semibold text-on-surface">
-                    {page} / {totalPages}
-                  </span>
-                  <button
-                    type="button"
-                    onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
-                    disabled={page >= totalPages}
-                    aria-label="Next page"
-                    className="flex h-8 w-8 items-center justify-center rounded-lg border border-border-base disabled:opacity-40"
-                  >
-                    <span className="material-symbols-outlined text-[16px]">chevron_right</span>
-                  </button>
-                </div>
-              )}
-            </div>
+                    )}
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
           </>
         )}
+
+        <TableFooter
+          total={data?.total ?? 0}
+          rangeStart={rangeStart}
+          rangeEnd={rangeEnd}
+          noun="records"
+          page={page}
+          totalPages={totalPages}
+          onPageChange={setPage}
+        />
       </Card>
+
+      {notCheckedIn.length > 0 && (
+        <Card className="p-0">
+          <div className="flex items-center justify-between gap-3 px-5 pb-3 pt-5">
+            <div>
+              <h2 className="text-base font-bold text-on-surface">Not checked in ({notCheckedIn.length})</h2>
+              <p className="mt-0.5 text-sm text-on-surface-variant">
+                Active employees with no check-in {isToday ? 'yet today' : 'on this day'}.
+              </p>
+            </div>
+          </div>
+          <ul className="divide-y divide-border-base border-t border-border-base">
+            {notCheckedIn.map((employee, index) => (
+              <li key={employee.id} className="flex items-center gap-3 px-5 py-3">
+                <Avatar name={employeeName(employee)} seed={index} size="sm" />
+                <div className="min-w-0 flex-1">
+                  <p className="truncate text-sm font-semibold text-on-surface">{employeeName(employee)}</p>
+                  <p className="truncate text-xs text-on-surface-variant">
+                    {employee.employeeCode}
+                    {employee.department ? ` · ${employee.department.name}` : ''}
+                  </p>
+                </div>
+                {canCorrect && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setMarkEmployeeId(employee.id)
+                      setManualTarget('new')
+                    }}
+                    className="flex shrink-0 items-center gap-1 rounded-lg border border-border-base px-2.5 py-1 text-xs font-semibold text-on-surface transition hover:border-primary hover:text-primary"
+                  >
+                    <Plus size={14} />
+                    Mark
+                  </button>
+                )}
+              </li>
+            ))}
+          </ul>
+        </Card>
+      )}
+
+      {manualTarget && (
+        <ManualAttendanceModal
+          record={manualTarget === 'new' ? undefined : manualTarget}
+          defaultDate={view === 'day' ? dayKey : undefined}
+          defaultEmployeeId={manualTarget === 'new' ? markEmployeeId : undefined}
+          employees={employees}
+          onClose={() => {
+            setManualTarget(null)
+            setMarkEmployeeId(undefined)
+          }}
+        />
+      )}
     </div>
   )
 }

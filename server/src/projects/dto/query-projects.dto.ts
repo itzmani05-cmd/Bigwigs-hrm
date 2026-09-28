@@ -1,13 +1,13 @@
-import { IsIn, IsOptional } from 'class-validator';
+import { IsEnum, IsOptional } from 'class-validator';
 import { PaginationQueryDto } from '../../common/dto/pagination-query.dto';
-import { PROJECT_PRIORITIES, PROJECT_STATUSES } from './create-project.dto';
+import { Priority, ProjectStatus } from '../../../generated/prisma/client';
 
 export class QueryProjectsDto extends PaginationQueryDto {
   @IsOptional()
-  @IsIn(PROJECT_STATUSES)
-  status?: string;
+  @IsEnum(ProjectStatus)
+  status?: ProjectStatus;
 
   @IsOptional()
-  @IsIn(PROJECT_PRIORITIES)
-  priority?: string;
+  @IsEnum(Priority)
+  priority?: Priority;
 }

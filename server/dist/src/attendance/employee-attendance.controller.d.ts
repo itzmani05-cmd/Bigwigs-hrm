@@ -27,11 +27,11 @@ export declare class EmployeeAttendanceController {
             attendanceDate: Date;
             checkInAt: Date | null;
             checkOutAt: Date | null;
-            status: string;
+            status: import("../../generated/prisma/enums").AttendanceStatus;
             lateMinutes: number;
             totalWorkMinutes: number;
             totalBreakMinutes: number;
-            source: string;
+            source: import("../../generated/prisma/enums").AttendanceSource;
             correctionReason: string | null;
             correctedBy: string | null;
             correctedAt: Date | null;

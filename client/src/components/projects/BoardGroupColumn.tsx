@@ -1,9 +1,74 @@
 import { useDroppable } from '@dnd-kit/core'
 import { SortableContext, verticalListSortingStrategy } from '@dnd-kit/sortable'
-import { ChevronLeft, ChevronRight, Pencil, Plus, Trash2 } from 'lucide-react'
-import { useState } from 'react'
+import { ArrowLeft, ArrowRight, CheckCircle2, MoreHorizontal, Pencil, Plus, Trash2 } from 'lucide-react'
+import { useEffect, useRef, useState } from 'react'
 import TaskCard from './TaskCard'
 import type { BoardGroup, Task } from '../../types/api'
+
+interface MenuItem {
+  label: string
+  icon: typeof Pencil
+  onSelect: () => void
+  disabled?: boolean
+  danger?: boolean
+}
+
+/** Small "⋯" dropdown for column actions; closes on outside click or Escape. */
+const ColumnMenu = ({ items }: { items: MenuItem[] }) => {
+  const [open, setOpen] = useState(false)
+  const ref = useRef<HTMLDivElement>(null)
+
+  useEffect(() => {
+    if (!open) return
+    const onPointerDown = (event: MouseEvent) => {
+      if (ref.current && !ref.current.contains(event.target as Node)) setOpen(false)
+    }
+    const onKeyDown = (event: KeyboardEvent) => event.key === 'Escape' && setOpen(false)
+    document.addEventListener('mousedown', onPointerDown)
+    document.addEventListener('keydown', onKeyDown)
+    return () => {
+      document.removeEventListener('mousedown', onPointerDown)
+      document.removeEventListener('keydown', onKeyDown)
+    }
+  }, [open])
+
+  return (
+    <div className="relative" ref={ref}>
+      <button
+        type="button"
+        onClick={() => setOpen((value) => !value)}
+        aria-label="Column actions"
+        aria-expanded={open}
+        className="rounded-md p-1 text-on-surface-variant transition hover:bg-surface-container-high hover:text-on-surface"
+      >
+        <MoreHorizontal size={16} />
+      </button>
+      {open && (
+        <div className="absolute right-0 top-full z-20 mt-1 w-40 rounded-lg border border-border-base bg-surface py-1 shadow-lg">
+          {items.map((item) => (
+            <button
+              key={item.label}
+              type="button"
+              disabled={item.disabled}
+              onClick={() => {
+                setOpen(false)
+                item.onSelect()
+              }}
+              className={`flex w-full items-center gap-2 px-3 py-1.5 text-left text-sm transition disabled:cursor-not-allowed disabled:opacity-40 ${
+                item.danger
+                  ? 'text-danger-text hover:bg-danger/10'
+                  : 'text-on-surface hover:bg-surface-container-low'
+              }`}
+            >
+              <item.icon size={14} />
+              {item.label}
+            </button>
+          ))}
+        </div>
+      )}
+    </div>
+  )
+}
 
 const BoardGroupColumn = ({
   group,
@@ -17,6 +82,7 @@ const BoardGroupColumn = ({
   onMoveGroup,
   isFirst,
   isLast,
+  isFiltered = false,
 }: {
   group: BoardGroup
   tasks: Task[]
@@ -29,26 +95,34 @@ const BoardGroupColumn = ({
   onMoveGroup: (direction: -1 | 1) => void
   isFirst: boolean
   isLast: boolean
+  /** Search/filters are hiding some tasks — changes the empty-state wording. */
+  isFiltered?: boolean
 }) => {
-  const { setNodeRef } = useDroppable({ id: group.id })
+  const { setNodeRef, isOver } = useDroppable({ id: group.id })
   const [adding, setAdding] = useState(false)
   const [title, setTitle] = useState('')
   const [renaming, setRenaming] = useState(false)
 
-  const submit = () => {
+  const accent = group.color ?? (group.isDone ? 'var(--color-success)' : 'var(--color-primary)')
+
+  const submit = (keepOpen: boolean) => {
     const trimmed = title.trim()
-    if (trimmed) {
-      onAddTask(group.id, trimmed)
-    }
+    if (trimmed) onAddTask(group.id, trimmed)
     setTitle('')
-    setAdding(false)
+    if (!keepOpen || !trimmed) setAdding(false)
   }
 
   return (
-    <div className="flex h-full w-72 shrink-0 flex-col rounded-xl bg-surface-container-low">
-      <div className="flex items-center justify-between gap-1 px-3 py-2.5">
+    <section
+      aria-label={group.name}
+      className={`flex max-h-full w-[18.5rem] shrink-0 flex-col rounded-xl border bg-surface-container-low transition-colors ${
+        isOver ? 'border-primary/50 bg-primary/5' : 'border-border-base'
+      }`}
+    >
+      <div className="h-1 shrink-0 rounded-t-xl" style={{ backgroundColor: accent }} aria-hidden="true" />
+
+      <header className="flex items-center justify-between gap-2 px-3 pb-2 pt-2.5">
         <div className="flex min-w-0 items-center gap-2">
-          {group.color && <span className="h-2.5 w-2.5 shrink-0 rounded-full" style={{ backgroundColor: group.color }} />}
           {renaming ? (
             <input
               autoFocus
@@ -66,98 +140,117 @@ const BoardGroupColumn = ({
                 }
                 if (event.key === 'Escape') setRenaming(false)
               }}
-              className="w-full min-w-0 rounded border border-border-base bg-surface px-1.5 py-0.5 text-body-semibold text-on-surface focus:border-primary focus:outline-none"
+              className="w-full min-w-0 rounded-md border border-border-base bg-surface px-1.5 py-0.5 text-sm font-semibold text-on-surface focus:border-primary focus:outline-none"
             />
           ) : (
-            <span
-              className={`truncate text-body-semibold text-on-surface ${canManageGroup ? 'cursor-pointer hover:text-primary' : ''}`}
-              onClick={() => canManageGroup && setRenaming(true)}
-            >
-              {group.name}
-            </span>
+            <h2 className="truncate text-sm font-bold uppercase tracking-wide text-on-surface">{group.name}</h2>
           )}
-          <span className="shrink-0 rounded-full bg-surface-container-high px-2 py-0.5 text-caption text-on-surface-variant">
+          {group.isDone && !renaming && (
+            <CheckCircle2 size={14} className="shrink-0 text-success-text" aria-label="Done column" />
+          )}
+          <span className="shrink-0 rounded-full bg-surface-container-high px-2 py-0.5 text-xs font-semibold text-on-surface-variant">
             {tasks.length}
           </span>
         </div>
-        {canManageGroup && !renaming && (
-          <div className="flex shrink-0 items-center">
+        <div className="flex shrink-0 items-center">
+          {canCreateTask && (
             <button
               type="button"
-              onClick={() => onMoveGroup(-1)}
-              disabled={isFirst}
-              className="rounded p-1 text-on-surface-variant transition hover:bg-surface-container-high hover:text-on-surface disabled:opacity-30"
-              aria-label="Move group left"
+              onClick={() => setAdding(true)}
+              aria-label={`Add task to ${group.name}`}
+              className="rounded-md p-1 text-on-surface-variant transition hover:bg-surface-container-high hover:text-on-surface"
             >
-              <ChevronLeft size={14} />
+              <Plus size={16} />
             </button>
-            <button
-              type="button"
-              onClick={() => onMoveGroup(1)}
-              disabled={isLast}
-              className="rounded p-1 text-on-surface-variant transition hover:bg-surface-container-high hover:text-on-surface disabled:opacity-30"
-              aria-label="Move group right"
-            >
-              <ChevronRight size={14} />
-            </button>
-            <button
-              type="button"
-              onClick={() => setRenaming(true)}
-              className="rounded p-1 text-on-surface-variant transition hover:bg-surface-container-high hover:text-on-surface"
-              aria-label="Rename group"
-            >
-              <Pencil size={12} />
-            </button>
-            <button
-              type="button"
-              onClick={onDeleteGroup}
-              className="rounded p-1 text-on-surface-variant transition hover:bg-danger/10 hover:text-danger"
-              aria-label="Delete group"
-            >
-              <Trash2 size={12} />
-            </button>
+          )}
+          {canManageGroup && !renaming && (
+            <ColumnMenu
+              items={[
+                { label: 'Rename', icon: Pencil, onSelect: () => setRenaming(true) },
+                { label: 'Move left', icon: ArrowLeft, onSelect: () => onMoveGroup(-1), disabled: isFirst },
+                { label: 'Move right', icon: ArrowRight, onSelect: () => onMoveGroup(1), disabled: isLast },
+                { label: 'Delete column', icon: Trash2, onSelect: onDeleteGroup, danger: true },
+              ]}
+            />
+          )}
+        </div>
+      </header>
+
+      <div ref={setNodeRef} className="min-h-24 flex-1 space-y-2 overflow-y-auto px-2 pb-2">
+        <SortableContext items={tasks.map((task) => task.id)} strategy={verticalListSortingStrategy}>
+          {tasks.map((task) => (
+            <TaskCard key={task.id} task={task} done={group.isDone} onClick={() => onTaskClick(task)} />
+          ))}
+        </SortableContext>
+        {tasks.length === 0 && !adding && (
+          <div
+            className={`flex h-20 items-center justify-center rounded-lg border-2 border-dashed text-xs ${
+              isOver ? 'border-primary/50 text-primary' : 'border-border-base text-on-surface-variant'
+            }`}
+          >
+            {isFiltered ? 'No matching tasks' : 'Drop tasks here'}
           </div>
         )}
       </div>
-      <div ref={setNodeRef} className="min-h-[40px] flex-1 space-y-2 overflow-y-auto px-2 pb-2">
-        <SortableContext items={tasks.map((task) => task.id)} strategy={verticalListSortingStrategy}>
-          {tasks.length === 0 ? (
-            <p className="px-1 py-4 text-center text-caption text-on-surface-variant">No tasks in this group yet.</p>
-          ) : (
-            tasks.map((task) => <TaskCard key={task.id} task={task} onClick={() => onTaskClick(task)} />)
-          )}
-        </SortableContext>
-      </div>
+
       {canCreateTask && (
-        <div className="px-2 pb-2">
+        <div className="shrink-0 px-2 pb-2">
           {adding ? (
-            <input
-              autoFocus
-              value={title}
-              onChange={(event) => setTitle(event.target.value)}
-              onBlur={submit}
-              onKeyDown={(event) => {
-                if (event.key === 'Enter') submit()
-                if (event.key === 'Escape') {
-                  setTitle('')
-                  setAdding(false)
-                }
-              }}
-              placeholder="Task title"
-              className="w-full rounded-lg border border-border-base bg-surface px-2 py-1.5 text-sm focus:border-primary focus:outline-none"
-            />
+            <div className="rounded-lg border border-primary/40 bg-surface-container-lowest p-2 shadow-sm">
+              <textarea
+                autoFocus
+                rows={2}
+                value={title}
+                onChange={(event) => setTitle(event.target.value)}
+                onKeyDown={(event) => {
+                  if (event.key === 'Enter' && !event.shiftKey) {
+                    event.preventDefault()
+                    submit(true)
+                  }
+                  if (event.key === 'Escape') {
+                    setTitle('')
+                    setAdding(false)
+                  }
+                }}
+                placeholder="What needs to be done?"
+                className="w-full resize-none bg-transparent text-sm text-on-surface placeholder:text-on-surface-variant focus:outline-none"
+              />
+              <div className="mt-1 flex items-center justify-between">
+                <span className="text-[11px] text-on-surface-variant">Enter to add · Esc to cancel</span>
+                <div className="flex gap-1">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setTitle('')
+                      setAdding(false)
+                    }}
+                    className="rounded-md px-2 py-1 text-xs font-semibold text-on-surface-variant hover:bg-surface-container-low"
+                  >
+                    Cancel
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => submit(false)}
+                    disabled={!title.trim()}
+                    className="rounded-md bg-primary px-2.5 py-1 text-xs font-bold text-on-primary hover:bg-primary-container disabled:opacity-50"
+                  >
+                    Add
+                  </button>
+                </div>
+              </div>
+            </div>
           ) : (
             <button
               type="button"
               onClick={() => setAdding(true)}
-              className="flex w-full items-center gap-1 rounded-lg px-2 py-1.5 text-xs font-semibold text-on-surface-variant transition hover:bg-surface-container-high hover:text-on-surface"
+              className="flex w-full items-center gap-1.5 rounded-lg px-2 py-2 text-sm font-semibold text-on-surface-variant transition hover:bg-surface-container-high hover:text-on-surface"
             >
-              <Plus size={14} /> Add task
+              <Plus size={15} /> Add task
             </button>
           )}
         </div>
       )}
-    </div>
+    </section>
   )
 }
 

@@ -39,9 +39,18 @@ describe('TasksService position reindexing', () => {
       Promise.all(ops),
     );
     taskUpdate.mockResolvedValue({});
-    // TasksService.get(), called at the end of move/reorder, re-fetches the task.
+    // TasksService.get(), called at the end of move/reorder, re-fetches the
+    // task with TASK_DETAIL_INCLUDE (group -> board), which shapeTaskDetail()
+    // then flattens back into top-level group/board fields.
     taskFindUnique.mockImplementation(() =>
-      Promise.resolve({ id: 'task-a', boardId: 'board-1' }),
+      Promise.resolve({
+        id: 'task-a',
+        group: {
+          id: 'group-1',
+          boardId: 'board-1',
+          board: { id: 'board-1', name: 'Board 1', projectId: 'p1' },
+        },
+      }),
     );
     service = new TasksService(prisma, access);
   });
@@ -50,7 +59,7 @@ describe('TasksService position reindexing', () => {
     it('inserts the task at the requested index and renumbers every sibling', async () => {
       taskFindUnique.mockResolvedValueOnce({
         id: 'task-a',
-        boardId: 'board-1',
+        group: { boardId: 'board-1' },
         completedAt: null,
       });
       boardGroupFindUnique.mockResolvedValue({
@@ -85,7 +94,7 @@ describe('TasksService position reindexing', () => {
     it('sets completedAt when the task lands in a "done" group and it had none yet', async () => {
       taskFindUnique.mockResolvedValueOnce({
         id: 'task-a',
-        boardId: 'board-1',
+        group: { boardId: 'board-1' },
         completedAt: null,
       });
       boardGroupFindUnique.mockResolvedValue({
@@ -106,7 +115,7 @@ describe('TasksService position reindexing', () => {
     it('clears completedAt when the task is moved out of a "done" group', async () => {
       taskFindUnique.mockResolvedValueOnce({
         id: 'task-a',
-        boardId: 'board-1',
+        group: { boardId: 'board-1' },
         completedAt: new Date('2026-01-01'),
       });
       boardGroupFindUnique.mockResolvedValue({
@@ -127,7 +136,7 @@ describe('TasksService position reindexing', () => {
     it('rejects moving into a group that belongs to a different board', async () => {
       taskFindUnique.mockResolvedValueOnce({
         id: 'task-a',
-        boardId: 'board-1',
+        group: { boardId: 'board-1' },
         completedAt: null,
       });
       boardGroupFindUnique.mockResolvedValue({
@@ -154,7 +163,6 @@ describe('TasksService position reindexing', () => {
     it('renumbers siblings within the same group without touching groupId', async () => {
       taskFindUnique.mockResolvedValueOnce({
         id: 'task-a',
-        boardId: 'board-1',
         groupId: 'group-1',
         completedAt: null,
       });

@@ -1,4 +1,4 @@
-export declare const PROJECT_TARGET_STATUSES: readonly ["IN_PROGRESS", "AT_RISK", "COMPLETED"];
+import { ProjectTargetStatus } from '../../../generated/prisma/client';
 export declare class CreateProjectTargetDto {
     title: string;
     description?: string;
@@ -7,5 +7,5 @@ export declare class CreateProjectTargetDto {
     unit?: string;
     startDate?: string;
     dueDate?: string;
-    status?: string;
+    status?: ProjectTargetStatus;
 }

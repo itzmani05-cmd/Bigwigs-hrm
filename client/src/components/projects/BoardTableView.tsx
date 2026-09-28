@@ -17,8 +17,8 @@ const assigneeName = (employee: Task['assignees'][number]['employee']) =>
 const PRIORITY_STYLES: Record<string, { label: string; className: string }> = {
   LOW: { label: 'Low', className: 'bg-surface-dim text-on-surface' },
   MEDIUM: { label: 'Med', className: 'bg-primary-container text-on-primary-container' },
-  HIGH: { label: 'High', className: 'bg-danger text-white' },
-  URGENT: { label: 'Urgent', className: 'bg-error text-on-error' },
+  HIGH: { label: 'High', className: 'bg-warning/15 text-warning-text' },
+  URGENT: { label: 'Urgent', className: 'bg-danger-text text-on-primary' },
 }
 
 const priorityStyle = (priority: string) =>
@@ -26,8 +26,8 @@ const priorityStyle = (priority: string) =>
 
 const taskStatus = (task: Task) =>
   task.completedAt
-    ? { label: 'Done', className: 'bg-success text-white' }
-    : { label: 'Working on it', className: 'bg-warning text-white' }
+    ? { label: 'Done', className: 'bg-success/15 text-success-text' }
+    : { label: 'Working on it', className: 'bg-warning/15 text-warning-text' }
 
 const timelineInfo = (task: Task) => {
   if (task.completedAt) return { percent: 100, className: 'bg-success' }
@@ -157,7 +157,7 @@ const GroupTable = ({
             <button
               type="button"
               onClick={onDeleteGroup}
-              className="rounded p-1 text-on-surface-variant transition hover:bg-danger/10 hover:text-danger"
+              className="rounded p-1 text-on-surface-variant transition hover:bg-danger/10 hover:text-danger-text"
               aria-label="Delete group"
             >
               <Trash2 size={12} />

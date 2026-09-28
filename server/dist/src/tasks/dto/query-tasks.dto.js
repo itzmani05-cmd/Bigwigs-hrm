@@ -11,7 +11,7 @@ var __metadata = (this && this.__metadata) || function (k, v) {
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.QueryTasksDto = void 0;
 const class_validator_1 = require("class-validator");
-const create_task_dto_1 = require("./create-task.dto");
+const client_1 = require("../../../generated/prisma/client");
 class QueryTasksDto {
     search;
     priority;
@@ -26,7 +26,7 @@ __decorate([
 ], QueryTasksDto.prototype, "search", void 0);
 __decorate([
     (0, class_validator_1.IsOptional)(),
-    (0, class_validator_1.IsIn)(create_task_dto_1.TASK_PRIORITIES),
+    (0, class_validator_1.IsEnum)(client_1.Priority),
     __metadata("design:type", String)
 ], QueryTasksDto.prototype, "priority", void 0);
 __decorate([

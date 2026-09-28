@@ -27,9 +27,25 @@ const TASK_LIST_INCLUDE = {
 
 const TASK_DETAIL_INCLUDE = {
   ...TASK_LIST_INCLUDE,
-  group: true,
-  board: { select: { id: true, name: true, projectId: true } },
+  group: {
+    include: { board: { select: { id: true, name: true, projectId: true } } },
+  },
 } as const;
+
+/**
+ * Task no longer stores boardId/projectId directly (both are fully
+ * determined by groupId — see the schema comment on Task), so
+ * TASK_DETAIL_INCLUDE reaches board through group. This flattens that back
+ * to the `board`/`group` shape the API has always returned, so callers
+ * (including the client) don't need to change.
+ */
+const shapeTaskDetail = <T extends { group: { board: unknown } & Record<string, unknown> }>(
+  task: T,
+) => {
+  const { group, ...rest } = task;
+  const { board, ...groupRest } = group;
+  return { ...rest, group: groupRest, board };
+};
 
 @Injectable()
 export class TasksService {
@@ -44,7 +60,7 @@ export class TasksService {
 
     return this.prisma.task.findMany({
       where: {
-        boardId,
+        group: { boardId },
         isArchived: false,
         groupId: query.groupId,
         priority: query.priority,
@@ -71,7 +87,7 @@ export class TasksService {
     if (!task) {
       throw new NotFoundException('Task not found');
     }
-    return task;
+    return shapeTaskDetail(task);
   }
 
   async create(boardId: string, dto: CreateTaskDto, userId: string) {
@@ -97,8 +113,6 @@ export class TasksService {
 
     const task = await this.prisma.task.create({
       data: {
-        projectId,
-        boardId,
         groupId: group.id,
         title: dto.title,
         description: dto.description,
@@ -117,7 +131,7 @@ export class TasksService {
     const projectId = await this.access.projectIdForTask(taskId);
     await this.access.assertMember(projectId, userId);
 
-    return this.prisma.task.update({
+    const task = await this.prisma.task.update({
       where: { id: taskId },
       data: {
         title: dto.title,
@@ -129,6 +143,7 @@ export class TasksService {
       },
       include: TASK_DETAIL_INCLUDE,
     });
+    return shapeTaskDetail(task);
   }
 
   async remove(taskId: string, userId: string) {
@@ -141,7 +156,10 @@ export class TasksService {
     const projectId = await this.access.projectIdForTask(taskId);
     await this.access.assertMember(projectId, userId);
 
-    const task = await this.prisma.task.findUnique({ where: { id: taskId } });
+    const task = await this.prisma.task.findUnique({
+      where: { id: taskId },
+      include: { group: { select: { boardId: true } } },
+    });
     if (!task) {
       throw new NotFoundException('Task not found');
     }
@@ -149,7 +167,7 @@ export class TasksService {
     const targetGroup = await this.prisma.boardGroup.findUnique({
       where: { id: dto.groupId },
     });
-    if (!targetGroup || targetGroup.boardId !== task.boardId) {
+    if (!targetGroup || targetGroup.boardId !== task.group.boardId) {
       throw new BadRequestException(
         'Target group must belong to the same board',
       );

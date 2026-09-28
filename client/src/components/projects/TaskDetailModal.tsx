@@ -7,6 +7,7 @@ import { EmptyState, ErrorState, Spinner } from '../ui/States'
 import { useAuth } from '../../context/AuthContext'
 import { api, getApiErrorMessage, toastApiError } from '../../lib/api'
 import type { ProjectMember, Task, TaskAttachment, TaskComment } from '../../types/api'
+import { formatDate, formatDateTime } from '../../lib/format'
 
 const PRIORITIES = ['LOW', 'MEDIUM', 'HIGH', 'URGENT']
 
@@ -58,9 +59,9 @@ const TaskDetailModal = ({ taskId, onClose }: { taskId: string; onClose: () => v
   })
 
   const { data: members } = useQuery({
-    queryKey: ['project-members', task?.projectId],
-    queryFn: async () => (await api.get<ProjectMember[]>(`/projects/${task?.projectId}/members`)).data,
-    enabled: Boolean(task?.projectId),
+    queryKey: ['project-members', task?.board?.projectId],
+    queryFn: async () => (await api.get<ProjectMember[]>(`/projects/${task?.board?.projectId}/members`)).data,
+    enabled: Boolean(task?.board?.projectId),
   })
 
   const invalidateTask = () => {
@@ -208,7 +209,7 @@ const TaskDetailModal = ({ taskId, onClose }: { taskId: string; onClose: () => v
               }
             }}
             disabled={deleteTaskMutation.isPending}
-            className="rounded-lg p-1.5 text-on-surface-variant transition hover:bg-danger/10 hover:text-danger disabled:opacity-60"
+            className="rounded-lg p-1.5 text-on-surface-variant transition hover:bg-danger/10 hover:text-danger-text disabled:opacity-60"
             aria-label="Delete task"
           >
             <Trash2 size={16} />
@@ -261,7 +262,7 @@ const TaskDetailModal = ({ taskId, onClose }: { taskId: string; onClose: () => v
                             <p className="text-xs font-semibold text-on-surface">{personName(comment.author)}</p>
                             <div className="flex items-center gap-2">
                               <span className="text-[11px] text-on-surface-variant">
-                                {new Date(comment.createdAt).toLocaleString()}
+                                {formatDateTime(comment.createdAt)}
                                 {comment.updatedAt !== comment.createdAt && ' (edited)'}
                               </span>
                               {isOwnComment && !isEditing && (
@@ -280,7 +281,7 @@ const TaskDetailModal = ({ taskId, onClose }: { taskId: string; onClose: () => v
                               <button
                                 type="button"
                                 onClick={() => deleteCommentMutation.mutate(comment.id)}
-                                className="text-on-surface-variant hover:text-danger"
+                                className="text-on-surface-variant hover:text-danger-text"
                                 aria-label="Delete comment"
                               >
                                 <Trash2 size={12} />
@@ -309,7 +310,7 @@ const TaskDetailModal = ({ taskId, onClose }: { taskId: string; onClose: () => v
                               <button
                                 type="submit"
                                 disabled={!editingCommentText.trim() || editCommentMutation.isPending}
-                                className="shrink-0 rounded-lg bg-primary p-1.5 text-white transition hover:bg-primary-container disabled:opacity-60"
+                                className="shrink-0 rounded-lg bg-primary p-1.5 text-on-primary transition hover:bg-primary-container disabled:opacity-60"
                                 aria-label="Save comment"
                               >
                                 <Check size={14} />
@@ -340,7 +341,7 @@ const TaskDetailModal = ({ taskId, onClose }: { taskId: string; onClose: () => v
                 <button
                   type="submit"
                   disabled={!commentText.trim() || addCommentMutation.isPending}
-                  className="shrink-0 rounded-lg bg-primary p-2 text-white transition hover:bg-primary-container disabled:opacity-60"
+                  className="shrink-0 rounded-lg bg-primary p-2 text-on-primary transition hover:bg-primary-container disabled:opacity-60"
                   aria-label="Send comment"
                 >
                   <Send size={16} />
@@ -367,7 +368,7 @@ const TaskDetailModal = ({ taskId, onClose }: { taskId: string; onClose: () => v
                           <p className="truncate text-sm text-on-surface">{attachment.fileName}</p>
                           <p className="text-xs text-on-surface-variant">
                             {formatBytes(attachment.fileSize)} · {personName(attachment.uploader)} ·{' '}
-                            {new Date(attachment.createdAt).toLocaleDateString()}
+                            {formatDate(attachment.createdAt)}
                           </p>
                         </div>
                       </div>
@@ -384,7 +385,7 @@ const TaskDetailModal = ({ taskId, onClose }: { taskId: string; onClose: () => v
                         <button
                           type="button"
                           onClick={() => deleteAttachmentMutation.mutate(attachment.id)}
-                          className="rounded-lg p-1.5 text-on-surface-variant hover:bg-danger/10 hover:text-danger"
+                          className="rounded-lg p-1.5 text-on-surface-variant hover:bg-danger/10 hover:text-danger-text"
                           aria-label="Delete attachment"
                         >
                           <Trash2 size={14} />
@@ -462,7 +463,7 @@ const TaskDetailModal = ({ taskId, onClose }: { taskId: string; onClose: () => v
                       <button
                         type="button"
                         onClick={() => removeAssigneeMutation.mutate(assignee.employeeId)}
-                        className="text-on-surface-variant hover:text-danger"
+                        className="text-on-surface-variant hover:text-danger-text"
                         aria-label="Remove assignee"
                       >
                         <X size={14} />
@@ -489,7 +490,7 @@ const TaskDetailModal = ({ taskId, onClose }: { taskId: string; onClose: () => v
                     type="button"
                     disabled={!newAssigneeId}
                     onClick={() => addAssigneeMutation.mutate(newAssigneeId)}
-                    className="shrink-0 rounded-lg bg-primary p-2 text-white transition hover:bg-primary-container disabled:opacity-60"
+                    className="shrink-0 rounded-lg bg-primary p-2 text-on-primary transition hover:bg-primary-container disabled:opacity-60"
                     aria-label="Assign"
                   >
                     <UserPlus size={16} />
@@ -500,8 +501,8 @@ const TaskDetailModal = ({ taskId, onClose }: { taskId: string; onClose: () => v
 
             {profile && (
               <p className="text-[11px] text-on-surface-variant">
-                Created {new Date(task.createdAt).toLocaleDateString()} · Updated{' '}
-                {new Date(task.updatedAt).toLocaleDateString()}
+                Created {formatDate(task.createdAt)} · Updated{' '}
+                {formatDate(task.updatedAt)}
               </p>
             )}
           </div>

@@ -61,27 +61,21 @@ let TeamsService = class TeamsService {
     }
     async addMember(teamId, dto) {
         await this.get(teamId);
-        const existing = await this.prisma.teamMember.findUnique({
-            where: { teamId_employeeId: { teamId, employeeId: dto.employeeId } },
+        const active = await this.prisma.teamMember.findFirst({
+            where: { teamId, employeeId: dto.employeeId, isActive: true },
         });
-        if (existing && existing.isActive) {
+        if (active) {
             throw new common_1.ConflictException('Employee is already a member of this team');
-        }
-        if (existing) {
-            return this.prisma.teamMember.update({
-                where: { id: existing.id },
-                data: { isActive: true, joinedAt: new Date(), leftAt: null },
-            });
         }
         return this.prisma.teamMember.create({
             data: { teamId, employeeId: dto.employeeId, joinedAt: new Date() },
         });
     }
     async removeMember(teamId, employeeId) {
-        const existing = await this.prisma.teamMember.findUnique({
-            where: { teamId_employeeId: { teamId, employeeId } },
+        const existing = await this.prisma.teamMember.findFirst({
+            where: { teamId, employeeId, isActive: true },
         });
-        if (!existing || !existing.isActive) {
+        if (!existing) {
             throw new common_1.NotFoundException('This employee is not an active member of the team');
         }
         await this.prisma.teamMember.update({

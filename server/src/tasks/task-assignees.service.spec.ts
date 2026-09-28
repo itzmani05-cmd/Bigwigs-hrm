@@ -2,13 +2,13 @@ import { ConflictException, NotFoundException } from '@nestjs/common';
 import { TaskAssigneesService } from './task-assignees.service';
 
 describe('TaskAssigneesService', () => {
-  const projectMemberFindUnique = jest.fn();
+  const projectMemberFindFirst = jest.fn();
   const assigneeFindUnique = jest.fn();
   const assigneeCreate = jest.fn();
   const assigneeDelete = jest.fn();
 
   const prisma = {
-    projectMember: { findUnique: projectMemberFindUnique },
+    projectMember: { findFirst: projectMemberFindFirst },
     taskAssignee: {
       findUnique: assigneeFindUnique,
       create: assigneeCreate,
@@ -36,7 +36,7 @@ describe('TaskAssigneesService', () => {
   });
 
   it('rejects assigning someone who is not an active project member', async () => {
-    projectMemberFindUnique.mockResolvedValue(null);
+    projectMemberFindFirst.mockResolvedValue(null);
 
     await expect(
       service.add('task-1', { employeeId: 'emp-outsider' } as any, 'user-1'),
@@ -45,7 +45,8 @@ describe('TaskAssigneesService', () => {
   });
 
   it('rejects assigning a project member whose membership was deactivated', async () => {
-    projectMemberFindUnique.mockResolvedValue({ isActive: false });
+    // The active-only lookup finds nothing for a deactivated membership.
+    projectMemberFindFirst.mockResolvedValue(null);
 
     await expect(
       service.add('task-1', { employeeId: 'emp-left' } as any, 'user-1'),
@@ -53,7 +54,7 @@ describe('TaskAssigneesService', () => {
   });
 
   it('rejects a duplicate assignment', async () => {
-    projectMemberFindUnique.mockResolvedValue({ isActive: true });
+    projectMemberFindFirst.mockResolvedValue({ isActive: true });
     assigneeFindUnique.mockResolvedValue({ id: 'existing' });
 
     await expect(
@@ -63,7 +64,7 @@ describe('TaskAssigneesService', () => {
   });
 
   it('assigns a valid, not-yet-assigned active member', async () => {
-    projectMemberFindUnique.mockResolvedValue({ isActive: true });
+    projectMemberFindFirst.mockResolvedValue({ isActive: true });
     assigneeFindUnique.mockResolvedValue(null);
     assigneeCreate.mockResolvedValue({
       id: 'a1',

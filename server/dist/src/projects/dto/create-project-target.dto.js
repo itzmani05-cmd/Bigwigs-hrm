@@ -9,13 +9,9 @@ var __metadata = (this && this.__metadata) || function (k, v) {
     if (typeof Reflect === "object" && typeof Reflect.metadata === "function") return Reflect.metadata(k, v);
 };
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.CreateProjectTargetDto = exports.PROJECT_TARGET_STATUSES = void 0;
+exports.CreateProjectTargetDto = void 0;
 const class_validator_1 = require("class-validator");
-exports.PROJECT_TARGET_STATUSES = [
-    'IN_PROGRESS',
-    'AT_RISK',
-    'COMPLETED',
-];
+const client_1 = require("../../../generated/prisma/client");
 class CreateProjectTargetDto {
     title;
     description;
@@ -65,7 +61,7 @@ __decorate([
 ], CreateProjectTargetDto.prototype, "dueDate", void 0);
 __decorate([
     (0, class_validator_1.IsOptional)(),
-    (0, class_validator_1.IsIn)(exports.PROJECT_TARGET_STATUSES),
+    (0, class_validator_1.IsEnum)(client_1.ProjectTargetStatus),
     __metadata("design:type", String)
 ], CreateProjectTargetDto.prototype, "status", void 0);
 //# sourceMappingURL=create-project-target.dto.js.map

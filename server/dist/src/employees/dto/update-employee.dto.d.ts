@@ -1,3 +1,4 @@
+import { EmploymentType } from '../../../generated/prisma/client';
 export declare class UpdateEmployeeDto {
     firstName?: string;
     lastName?: string;
@@ -6,7 +7,7 @@ export declare class UpdateEmployeeDto {
     departmentId?: string;
     designationId?: string;
     shiftId?: string;
-    employmentType?: string;
+    employmentType?: EmploymentType;
     exitDate?: string;
     reportingManagerId?: string;
     workLocation?: string;

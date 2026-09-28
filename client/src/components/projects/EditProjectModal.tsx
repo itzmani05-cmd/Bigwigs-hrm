@@ -37,7 +37,7 @@ const Field = ({
   <label className="block">
     <span className="mb-1 block text-body-semibold text-on-surface">{label}</span>
     {children}
-    {error && <span className="mt-1 block text-caption text-danger">{error}</span>}
+    {error && <span className="mt-1 block text-caption text-danger-text">{error}</span>}
   </label>
 )
 
@@ -134,7 +134,7 @@ const EditProjectModal = ({ project, onClose }: { project: Project; onClose: () 
           <button
             type="submit"
             disabled={isSubmitting}
-            className="rounded-lg bg-primary px-4 py-2 text-sm font-bold text-white transition hover:bg-primary-container disabled:opacity-60"
+            className="rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-on-primary transition hover:bg-primary-container disabled:opacity-60"
           >
             {isSubmitting ? 'Saving...' : 'Save changes'}
           </button>

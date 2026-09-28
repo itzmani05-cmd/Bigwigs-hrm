@@ -1,11 +1,14 @@
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { Calendar, FilePlus, Plane, Send } from 'lucide-react'
 import { useForm } from 'react-hook-form'
 import { toast } from 'sonner'
 import { z } from 'zod'
 import { api, toastApiError } from '../../lib/api'
 import type { LeaveRequest, LeaveType } from '../../types/api'
 import { leaveInputClass } from './leaveTypeIcons'
+
+const REASON_MAX_LENGTH = 500
 
 const applySchema = z
   .object({
@@ -14,7 +17,7 @@ const applySchema = z
     endDate: z.string().min(1, 'End date is required'),
     isHalfDay: z.boolean().optional(),
     halfDayType: z.string().optional(),
-    reason: z.string().optional(),
+    reason: z.string().max(REASON_MAX_LENGTH).optional(),
   })
   .refine((values) => values.endDate >= values.startDate, {
     message: 'End date cannot be before start date',
@@ -22,6 +25,15 @@ const applySchema = z
   })
 
 type ApplyFormValues = z.infer<typeof applySchema>
+
+// Same required marker as every other form (red asterisk).
+const RequiredDot = () => (
+  <span className="text-danger-text" aria-hidden="true">
+    *
+  </span>
+)
+
+export const NEW_LEAVE_REQUEST_FORM_ID = 'new-leave-request-form'
 
 const NewLeaveRequestForm = ({ employeeId }: { employeeId: string }) => {
   const queryClient = useQueryClient()
@@ -43,6 +55,7 @@ const NewLeaveRequestForm = ({ employeeId }: { employeeId: string }) => {
   } = useForm<ApplyFormValues>({ resolver: zodResolver(applySchema) })
 
   const isHalfDay = watch('isHalfDay')
+  const reasonLength = (watch('reason') ?? '').length
 
   const mutation = useMutation({
     mutationFn: async (values: ApplyFormValues) => {
@@ -62,41 +75,60 @@ const NewLeaveRequestForm = ({ employeeId }: { employeeId: string }) => {
   })
 
   return (
-    <div className="rounded-xl border border-border-base bg-surface-container-lowest p-6">
-      <h3 className="mb-6 text-section-heading text-on-surface">New Request</h3>
+    <div id={NEW_LEAVE_REQUEST_FORM_ID} className="rounded-xl border border-border-base bg-surface-container-lowest p-5 shadow-sm">
+      <div className="mb-6 flex items-center gap-3">
+        <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-primary">
+          <FilePlus size={18} />
+        </span>
+        <div>
+          <h3 className="text-section-heading text-on-surface">New Request</h3>
+          <p className="text-caption text-on-surface-variant">Submit a new leave request for approval.</p>
+        </div>
+      </div>
       <form className="flex flex-col gap-5" onSubmit={handleSubmit((values) => mutation.mutate(values))}>
         <label className="block">
           <span className="text-body-semibold mb-1 flex items-center gap-1 text-on-surface">
             Leave Type
-            <span className="block h-1 w-1 rounded-full bg-primary" />
+            <RequiredDot />
           </span>
-          <select className={leaveInputClass} {...register('leaveTypeId')}>
-            <option value="">Select type...</option>
-            {leaveTypes?.map((type) => (
-              <option key={type.id} value={type.id}>
-                {type.name}
+          <div className="relative">
+            <Plane size={16} className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-on-surface-variant" />
+            <select className={`${leaveInputClass} pl-9`} defaultValue="" {...register('leaveTypeId')}>
+              <option value="" disabled>
+                Select leave type...
               </option>
-            ))}
-          </select>
-          {errors.leaveTypeId && <p className="mt-1 text-xs text-danger">{errors.leaveTypeId.message}</p>}
+              {leaveTypes?.map((type) => (
+                <option key={type.id} value={type.id}>
+                  {type.name}
+                </option>
+              ))}
+            </select>
+          </div>
+          {errors.leaveTypeId && <p className="mt-1 text-xs text-danger-text">{errors.leaveTypeId.message}</p>}
         </label>
 
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
           <label className="block">
             <span className="text-body-semibold mb-1 flex items-center gap-1 text-on-surface">
               Start Date
-              <span className="block h-1 w-1 rounded-full bg-primary" />
+              <RequiredDot />
             </span>
-            <input type="date" className={leaveInputClass} {...register('startDate')} />
-            {errors.startDate && <p className="mt-1 text-xs text-danger">{errors.startDate.message}</p>}
+            <div className="relative">
+              <Calendar size={16} className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-on-surface-variant" />
+              <input type="date" className={`${leaveInputClass} pl-9`} {...register('startDate')} />
+            </div>
+            {errors.startDate && <p className="mt-1 text-xs text-danger-text">{errors.startDate.message}</p>}
           </label>
           <label className="block">
             <span className="text-body-semibold mb-1 flex items-center gap-1 text-on-surface">
               End Date
-              <span className="block h-1 w-1 rounded-full bg-primary" />
+              <RequiredDot />
             </span>
-            <input type="date" className={leaveInputClass} {...register('endDate')} />
-            {errors.endDate && <p className="mt-1 text-xs text-danger">{errors.endDate.message}</p>}
+            <div className="relative">
+              <Calendar size={16} className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-on-surface-variant" />
+              <input type="date" className={`${leaveInputClass} pl-9`} {...register('endDate')} />
+            </div>
+            {errors.endDate && <p className="mt-1 text-xs text-danger-text">{errors.endDate.message}</p>}
           </label>
         </div>
 
@@ -114,23 +146,39 @@ const NewLeaveRequestForm = ({ employeeId }: { employeeId: string }) => {
         <label className="block">
           <span className="text-body-semibold mb-1 flex items-center gap-1 text-on-surface">
             Reason
-            <span className="block h-1 w-1 rounded-full bg-primary" />
+            <RequiredDot />
           </span>
-          <textarea
-            className={`${leaveInputClass} resize-none`}
-            rows={3}
-            placeholder="Briefly describe your request..."
-            {...register('reason')}
-          />
+          <div className="relative">
+            <textarea
+              className={`${leaveInputClass} resize-none pb-6`}
+              rows={3}
+              maxLength={REASON_MAX_LENGTH}
+              placeholder="Briefly describe your request..."
+              {...register('reason')}
+            />
+            <span className="pointer-events-none absolute bottom-2 right-3 text-xs text-on-surface-variant">
+              {reasonLength}/{REASON_MAX_LENGTH}
+            </span>
+          </div>
         </label>
 
-        <button
-          type="submit"
-          disabled={mutation.isPending}
-          className="mt-2 w-full rounded-md bg-primary py-2.5 text-body-semibold text-on-primary transition-colors hover:bg-primary/90 disabled:opacity-60"
-        >
-          {mutation.isPending ? 'Submitting...' : 'Submit Request'}
-        </button>
+        <div className="mt-2 flex gap-3">
+          <button
+            type="button"
+            onClick={() => reset()}
+            className="rounded-md border border-border-base px-6 py-2.5 text-body-semibold text-on-surface transition-colors hover:bg-surface-container-low"
+          >
+            Reset
+          </button>
+          <button
+            type="submit"
+            disabled={mutation.isPending}
+            className="flex flex-1 items-center justify-center gap-2 rounded-md bg-primary py-2.5 text-body-semibold text-on-primary transition-colors hover:bg-primary/90 disabled:opacity-60"
+          >
+            <Send size={16} />
+            {mutation.isPending ? 'Submitting...' : 'Submit Request'}
+          </button>
+        </div>
       </form>
     </div>
   )

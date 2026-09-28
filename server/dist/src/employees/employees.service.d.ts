@@ -1,10 +1,20 @@
 import { PrismaService } from '../prisma/prisma.service';
+import { RbacService } from '../rbac/rbac.service';
 import type { CreateEmployeeDto } from './dto/create-employee.dto';
 import type { QueryEmployeesDto } from './dto/query-employees.dto';
 import type { UpdateEmployeeDto } from './dto/update-employee.dto';
+export declare const DEFAULT_EMPLOYEE_ROLE = "Employee";
 export declare class EmployeesService {
     private readonly prisma;
-    constructor(prisma: PrismaService);
+    private readonly rbacService;
+    constructor(prisma: PrismaService, rbacService: RbacService);
+    listAssignableRoles(actorUserId: string): Promise<{
+        id: string;
+        name: string;
+        description: string | null;
+    }[]>;
+    private canGrantRole;
+    private resolveRoleForNewEmployee;
     list(query: QueryEmployeesDto): Promise<{
         items: ({
             shift: {
@@ -24,6 +34,11 @@ export declare class EmployeesService {
                 id: string;
                 isActive: boolean;
                 email: string;
+                userRoles: {
+                    role: {
+                        name: string;
+                    };
+                }[];
             };
             department: {
                 id: string;
@@ -56,8 +71,8 @@ export declare class EmployeesService {
                 departmentId: string | null;
                 designationId: string | null;
                 shiftId: string | null;
-                employmentType: string | null;
-                employmentStatus: string;
+                employmentType: import("../../generated/prisma/enums").EmploymentType | null;
+                employmentStatus: import("../../generated/prisma/enums").EmploymentStatus;
                 joiningDate: Date;
                 exitDate: Date | null;
                 reportingManagerId: string | null;
@@ -78,8 +93,8 @@ export declare class EmployeesService {
             departmentId: string | null;
             designationId: string | null;
             shiftId: string | null;
-            employmentType: string | null;
-            employmentStatus: string;
+            employmentType: import("../../generated/prisma/enums").EmploymentType | null;
+            employmentStatus: import("../../generated/prisma/enums").EmploymentStatus;
             joiningDate: Date;
             exitDate: Date | null;
             reportingManagerId: string | null;
@@ -109,6 +124,11 @@ export declare class EmployeesService {
             id: string;
             isActive: boolean;
             email: string;
+            userRoles: {
+                role: {
+                    name: string;
+                };
+            }[];
         };
         department: {
             id: string;
@@ -141,8 +161,8 @@ export declare class EmployeesService {
             departmentId: string | null;
             designationId: string | null;
             shiftId: string | null;
-            employmentType: string | null;
-            employmentStatus: string;
+            employmentType: import("../../generated/prisma/enums").EmploymentType | null;
+            employmentStatus: import("../../generated/prisma/enums").EmploymentStatus;
             joiningDate: Date;
             exitDate: Date | null;
             reportingManagerId: string | null;
@@ -163,8 +183,8 @@ export declare class EmployeesService {
         departmentId: string | null;
         designationId: string | null;
         shiftId: string | null;
-        employmentType: string | null;
-        employmentStatus: string;
+        employmentType: import("../../generated/prisma/enums").EmploymentType | null;
+        employmentStatus: import("../../generated/prisma/enums").EmploymentStatus;
         joiningDate: Date;
         exitDate: Date | null;
         reportingManagerId: string | null;
@@ -190,6 +210,11 @@ export declare class EmployeesService {
             id: string;
             isActive: boolean;
             email: string;
+            userRoles: {
+                role: {
+                    name: string;
+                };
+            }[];
         };
         department: {
             id: string;
@@ -222,8 +247,8 @@ export declare class EmployeesService {
             departmentId: string | null;
             designationId: string | null;
             shiftId: string | null;
-            employmentType: string | null;
-            employmentStatus: string;
+            employmentType: import("../../generated/prisma/enums").EmploymentType | null;
+            employmentStatus: import("../../generated/prisma/enums").EmploymentStatus;
             joiningDate: Date;
             exitDate: Date | null;
             reportingManagerId: string | null;
@@ -244,8 +269,8 @@ export declare class EmployeesService {
         departmentId: string | null;
         designationId: string | null;
         shiftId: string | null;
-        employmentType: string | null;
-        employmentStatus: string;
+        employmentType: import("../../generated/prisma/enums").EmploymentType | null;
+        employmentStatus: import("../../generated/prisma/enums").EmploymentStatus;
         joiningDate: Date;
         exitDate: Date | null;
         reportingManagerId: string | null;
@@ -271,6 +296,11 @@ export declare class EmployeesService {
             id: string;
             isActive: boolean;
             email: string;
+            userRoles: {
+                role: {
+                    name: string;
+                };
+            }[];
         };
         department: {
             id: string;
@@ -303,8 +333,8 @@ export declare class EmployeesService {
             departmentId: string | null;
             designationId: string | null;
             shiftId: string | null;
-            employmentType: string | null;
-            employmentStatus: string;
+            employmentType: import("../../generated/prisma/enums").EmploymentType | null;
+            employmentStatus: import("../../generated/prisma/enums").EmploymentStatus;
             joiningDate: Date;
             exitDate: Date | null;
             reportingManagerId: string | null;
@@ -325,8 +355,8 @@ export declare class EmployeesService {
         departmentId: string | null;
         designationId: string | null;
         shiftId: string | null;
-        employmentType: string | null;
-        employmentStatus: string;
+        employmentType: import("../../generated/prisma/enums").EmploymentType | null;
+        employmentStatus: import("../../generated/prisma/enums").EmploymentStatus;
         joiningDate: Date;
         exitDate: Date | null;
         reportingManagerId: string | null;
@@ -352,6 +382,11 @@ export declare class EmployeesService {
             id: string;
             isActive: boolean;
             email: string;
+            userRoles: {
+                role: {
+                    name: string;
+                };
+            }[];
         };
         department: {
             id: string;
@@ -384,8 +419,8 @@ export declare class EmployeesService {
             departmentId: string | null;
             designationId: string | null;
             shiftId: string | null;
-            employmentType: string | null;
-            employmentStatus: string;
+            employmentType: import("../../generated/prisma/enums").EmploymentType | null;
+            employmentStatus: import("../../generated/prisma/enums").EmploymentStatus;
             joiningDate: Date;
             exitDate: Date | null;
             reportingManagerId: string | null;
@@ -406,8 +441,8 @@ export declare class EmployeesService {
         departmentId: string | null;
         designationId: string | null;
         shiftId: string | null;
-        employmentType: string | null;
-        employmentStatus: string;
+        employmentType: import("../../generated/prisma/enums").EmploymentType | null;
+        employmentStatus: import("../../generated/prisma/enums").EmploymentStatus;
         joiningDate: Date;
         exitDate: Date | null;
         reportingManagerId: string | null;

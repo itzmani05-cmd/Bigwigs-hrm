@@ -371,6 +371,19 @@ const permissionCatalog: Array<{
     action: 'read-all',
     description: 'View any user\'s real-time activity and presence',
   },
+
+  {
+    module: 'payroll-reports',
+    action: 'read',
+    description:
+      'View your own payroll reports (payslip, salary summary, PF/ESI/PT, TDS, CTC, leave/LOP)',
+  },
+  {
+    module: 'payroll-reports',
+    action: 'read-all',
+    description:
+      'View organization-wide payroll reports for any employee (register, department payroll, bank transfer file, statutory filings, summary)',
+  },
 ];
 
 const rolePermissionMap: Record<
@@ -530,6 +543,8 @@ const rolePermissionMap: Record<
       'work-sessions:manage',
       'activity:read',
       'activity:read-all',
+      'payroll-reports:read',
+      'payroll-reports:read-all',
     ],
   },
   'Project Manager': {
@@ -649,6 +664,7 @@ const rolePermissionMap: Record<
       'work-sessions:read',
       'work-sessions:manage',
       'activity:read',
+      'payroll-reports:read',
     ],
   },
 };
@@ -733,18 +749,19 @@ async function main() {
       },
     });
 
-    await prisma.projectMember.upsert({
-      where: {
-        projectId_employeeId: { projectId: project.id, employeeId: seedEmployee.id },
-      },
-      update: { isActive: true },
-      create: {
-        projectId: project.id,
-        employeeId: seedEmployee.id,
-        role: 'OWNER',
-        joinedAt: new Date(),
-      },
+    const existingMembership = await prisma.projectMember.findFirst({
+      where: { projectId: project.id, employeeId: seedEmployee.id, isActive: true },
     });
+    if (!existingMembership) {
+      await prisma.projectMember.create({
+        data: {
+          projectId: project.id,
+          employeeId: seedEmployee.id,
+          role: 'OWNER',
+          joinedAt: new Date(),
+        },
+      });
+    }
 
     const defaultGroups = [
       { name: 'To Do', position: 0, isDone: false },
@@ -784,8 +801,6 @@ async function main() {
           developmentTasks.map((title, taskIndex) =>
             prisma.task.create({
               data: {
-                projectId: project.id,
-                boardId: board.id,
                 groupId: todoGroup.id,
                 title,
                 priority: 'MEDIUM',

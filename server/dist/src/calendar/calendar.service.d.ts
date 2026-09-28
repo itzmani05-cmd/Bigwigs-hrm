@@ -16,7 +16,7 @@ export declare class CalendarService {
             updatedAt: Date;
             createdBy: string;
             holidayDate: Date;
-            holidayType: string;
+            holidayType: import("../../generated/prisma/enums").HolidayType;
             isOptional: boolean;
         }[];
         leaves: ({
@@ -33,8 +33,8 @@ export declare class CalendarService {
                 departmentId: string | null;
                 designationId: string | null;
                 shiftId: string | null;
-                employmentType: string | null;
-                employmentStatus: string;
+                employmentType: import("../../generated/prisma/enums").EmploymentType | null;
+                employmentStatus: import("../../generated/prisma/enums").EmploymentStatus;
                 joiningDate: Date;
                 exitDate: Date | null;
                 reportingManagerId: string | null;
@@ -60,14 +60,14 @@ export declare class CalendarService {
             createdAt: Date;
             updatedAt: Date;
             employeeId: string;
-            status: string;
+            status: import("../../generated/prisma/enums").LeaveStatus;
             leaveTypeId: string;
             workflowId: string | null;
             startDate: Date;
             endDate: Date;
             durationDays: import("@prisma/client-runtime-utils").Decimal;
             isHalfDay: boolean;
-            halfDayType: string | null;
+            halfDayType: import("../../generated/prisma/enums").HalfDayType | null;
             reason: string | null;
             attachmentId: string | null;
             currentApprovalLevel: number | null;
@@ -96,7 +96,7 @@ export declare class CalendarService {
             updatedAt: Date;
             createdBy: string;
             holidayDate: Date;
-            holidayType: string;
+            holidayType: import("../../generated/prisma/enums").HolidayType;
             isOptional: boolean;
         }[];
         leaves: ({
@@ -118,14 +118,14 @@ export declare class CalendarService {
             createdAt: Date;
             updatedAt: Date;
             employeeId: string;
-            status: string;
+            status: import("../../generated/prisma/enums").LeaveStatus;
             leaveTypeId: string;
             workflowId: string | null;
             startDate: Date;
             endDate: Date;
             durationDays: import("@prisma/client-runtime-utils").Decimal;
             isHalfDay: boolean;
-            halfDayType: string | null;
+            halfDayType: import("../../generated/prisma/enums").HalfDayType | null;
             reason: string | null;
             attachmentId: string | null;
             currentApprovalLevel: number | null;

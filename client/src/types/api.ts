@@ -13,6 +13,10 @@ export interface CurrentUserProfile {
   user: SafeUser
   employeeId: string | null
   permissions: string[]
+  /** Names of the user's active roles, e.g. "Project Manager", "Team Leader". */
+  roles?: string[]
+  /** Linked employee's name, when the account has an employee profile. */
+  displayName?: string | null
 }
 
 export interface Department {
@@ -47,6 +51,8 @@ export interface EmployeeUserRef {
   id: string
   email: string
   isActive: boolean
+  /** Active role grants (returned by the employees API). */
+  userRoles?: Array<{ role: { name: string } }>
 }
 
 export interface Employee {
@@ -235,6 +241,34 @@ export interface Project {
   taskProgress?: { total: number; completed: number; percent: number }
 }
 
+/** GET /projects/:id/summary — completion, timeline and per-member task load. */
+export interface ProjectSummary {
+  createdAt: string
+  updatedAt: string
+  createdBy: { name: string | null; email: string } | null
+  lastCompletedAt: string | null
+  tasks: {
+    total: number
+    completed: number
+    percent: number
+    open: number
+    overdue: number
+    dueNext7Days: number
+    completedLast7Days: number
+    unassignedOpen: number
+  }
+  byStatus: Array<{ name: string; isDone: boolean; color: string | null; count: number }>
+  byPriority: Record<'LOW' | 'MEDIUM' | 'HIGH' | 'URGENT', number>
+  members: Array<{
+    role: string
+    joinedAt: string
+    employee: ProjectPersonRef & { designation: { name: string } | null }
+    assigned: number
+    completed: number
+    overdue: number
+  }>
+}
+
 export interface ProjectMemberEmployee extends ProjectPersonRef {
   designation: { id: string; name: string } | null
   department: { id: string; name: string } | null
@@ -325,8 +359,6 @@ export interface TaskAttachment {
 
 export interface Task {
   id: string
-  projectId: string
-  boardId: string
   groupId: string
   title: string
   description: string | null

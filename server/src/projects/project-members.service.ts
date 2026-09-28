@@ -50,28 +50,17 @@ export class ProjectMembersService {
       throw new NotFoundException('Employee not found');
     }
 
-    const existing = await this.prisma.projectMember.findUnique({
-      where: {
-        projectId_employeeId: { projectId, employeeId: dto.employeeId },
-      },
+    const active = await this.prisma.projectMember.findFirst({
+      where: { projectId, employeeId: dto.employeeId, isActive: true },
     });
-    if (existing && existing.isActive) {
+    if (active) {
       throw new ConflictException('This employee is already a project member');
     }
 
-    if (existing) {
-      return this.prisma.projectMember.update({
-        where: { id: existing.id },
-        data: {
-          isActive: true,
-          role: dto.role ?? existing.role,
-          joinedAt: new Date(),
-          leftAt: null,
-        },
-        include: MEMBER_INCLUDE,
-      });
-    }
-
+    // Always insert a new row (rather than reactivating an old one) so each
+    // join/leave stint is preserved as its own history row. A partial unique
+    // index on (project_id, employee_id) WHERE is_active keeps at most one
+    // active row per pair.
     return this.prisma.projectMember.create({
       data: {
         projectId,
