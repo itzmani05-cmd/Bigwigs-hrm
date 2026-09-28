@@ -9,7 +9,10 @@ async function bootstrap() {
 
   app.use(cookieParser());
   app.enableCors({
-    origin: process.env.CLIENT_URL ?? 'http://localhost:5173',
+    // CLIENT_URL may list several origins separated by commas.
+    origin: (process.env.CLIENT_URL ?? 'http://localhost:5173')
+      .split(',')
+      .map((url) => url.trim().replace(/\/$/, '')),
     credentials: true,
   });
   app.setGlobalPrefix('api/v1');

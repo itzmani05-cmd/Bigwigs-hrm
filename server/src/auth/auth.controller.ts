@@ -11,7 +11,7 @@ import {
 } from '@nestjs/common';
 import { ApiTags } from '@nestjs/swagger';
 import { Throttle } from '@nestjs/throttler';
-import type { Request, Response } from 'express';
+import type { CookieOptions, Request, Response } from 'express';
 import type { User } from '../../generated/prisma/client';
 import { AuthService } from './auth.service';
 import { CurrentUser } from './current-user.decorator';
@@ -22,6 +22,15 @@ import { ResetPasswordDto } from './dto/reset-password.dto';
 import { JwtAuthGuard } from './jwt-auth.guard';
 
 const ACCESS_TOKEN_COOKIE = 'access_token';
+const IS_PRODUCTION = process.env.NODE_ENV === 'production';
+// In production the client (Vercel) and API (Render) are on different sites,
+// so the cookie must be SameSite=None (which requires Secure) to be sent.
+const AUTH_COOKIE_OPTIONS: CookieOptions = {
+  httpOnly: true,
+  secure: IS_PRODUCTION,
+  sameSite: IS_PRODUCTION ? 'none' : 'lax',
+  path: '/',
+};
 const ACCESS_TOKEN_MAX_AGE_MS = 24 * 60 * 60 * 1000;
 
 // Sensitive auth endpoints get a much tighter limit than the app-wide
@@ -73,7 +82,7 @@ export class AuthController {
     if (token) {
       await this.authService.logout(token);
     }
-    res.clearCookie(ACCESS_TOKEN_COOKIE, { path: '/' });
+    res.clearCookie(ACCESS_TOKEN_COOKIE, AUTH_COOKIE_OPTIONS);
     return { message: 'Logged out successfully' };
   }
 
@@ -104,10 +113,7 @@ export class AuthController {
 
   private setAuthCookie(res: Response, token: string) {
     res.cookie(ACCESS_TOKEN_COOKIE, token, {
-      httpOnly: true,
-      secure: process.env.NODE_ENV === 'production',
-      sameSite: 'lax',
-      path: '/',
+      ...AUTH_COOKIE_OPTIONS,
       maxAge: ACCESS_TOKEN_MAX_AGE_MS,
     });
   }
