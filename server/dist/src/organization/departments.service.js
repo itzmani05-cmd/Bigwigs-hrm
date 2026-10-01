@@ -11,6 +11,7 @@ var __metadata = (this && this.__metadata) || function (k, v) {
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.DepartmentsService = void 0;
 const common_1 = require("@nestjs/common");
+const prisma_errors_1 = require("../common/prisma-errors");
 const prisma_service_1 = require("../prisma/prisma.service");
 let DepartmentsService = class DepartmentsService {
     prisma;
@@ -42,7 +43,12 @@ let DepartmentsService = class DepartmentsService {
     }
     async remove(id) {
         await this.get(id);
-        await this.prisma.department.delete({ where: { id } });
+        try {
+            await this.prisma.department.delete({ where: { id } });
+        }
+        catch (error) {
+            (0, prisma_errors_1.rethrowIfInUse)(error, 'department');
+        }
     }
     async assertCodeAndNameFree(code, name, excludeId) {
         if (!code && !name) {

@@ -283,10 +283,8 @@ const PaymentsPage = () => {
                       <th className="px-5 py-3">#</th>
                       <th className="px-5 py-3">Payment Date</th>
                       <th className="px-5 py-3">Client</th>
-                      <th className="px-5 py-3">Invoice No</th>
                       <th className="px-5 py-3">Amount</th>
-                      <th className="px-5 py-3">Method</th>
-                      <th className="px-5 py-3">Reference No</th>
+                      <th className="px-5 py-3">Method / Reference</th>
                       <th className="px-5 py-3">Status</th>
                       <th className="px-5 py-3 text-right">Actions</th>
                     </tr>
@@ -305,10 +303,11 @@ const PaymentsPage = () => {
                           <td className="px-5 py-3 text-on-surface-variant">{(currentPage - 1) * PAGE_SIZE + index + 1}</td>
                           <td className="px-5 py-3 text-on-surface-variant">{payment.paymentDate}</td>
                           <td className="px-5 py-3 text-on-surface">{payment.client}</td>
-                          <td className="px-5 py-3 font-semibold text-primary">{payment.invoiceNo}</td>
                           <td className="px-5 py-3 font-semibold text-on-surface">{formatInr(payment.amount)}</td>
-                          <td className="px-5 py-3 text-on-surface-variant">{payment.method}</td>
-                          <td className="px-5 py-3 text-on-surface-variant">{payment.referenceNo}</td>
+                          <td className="px-5 py-3">
+                            <p className="whitespace-nowrap text-on-surface">{payment.method}</p>
+                            <p className="whitespace-nowrap text-xs text-on-surface-variant">{payment.referenceNo}</p>
+                          </td>
                           <td className="px-5 py-3">
                             <Badge status={badge.status} label={badge.label} />
                           </td>

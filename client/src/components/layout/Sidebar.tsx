@@ -9,9 +9,13 @@ import {
   ShieldCheck,
   Building2,
   Fingerprint,
+  Handshake,
   FolderKanban,
   LayoutDashboard,
+  Lock,
   LogOut,
+  MessagesSquare,
+  Orbit,
   PackageCheck,
   Receipt,
   UserCircle2,
@@ -59,6 +63,12 @@ const invoiceBillingNavItems: PayrollNavItem[] = [
   { to: '/invoice-billing/invoices', label: 'Invoices' },
   { to: '/invoice-billing/payments', label: 'Payments' },
   { to: '/invoice-billing/reports', label: 'Reports' },
+]
+
+/** Planned modules: listed so users know they are coming, but not clickable yet. */
+const comingSoonItems: { label: string; icon: LucideIcon }[] = [
+  { label: 'CRM', icon: Handshake },
+  { label: 'Employee 360°', icon: Orbit },
 ]
 
 const topLevelClass = (active: boolean) =>
@@ -185,7 +195,11 @@ const Sidebar = ({ mobileOpen = false, onClose }: { mobileOpen?: boolean; onClos
       to: '/leave',
       label: 'Leave',
       icon: CalendarCheck2,
-      show: hasPermission('leave-requests:apply') || hasPermission('leave-balances:read'),
+      // Leave is personal: only for users linked to an employee record, never the Super Admin account.
+      show:
+        !isSuperAdmin &&
+        Boolean(profile?.employeeId) &&
+        (hasPermission('leave-requests:apply') || hasPermission('leave-balances:read')),
     },
     {
       to: '/leave/approvals',
@@ -203,8 +217,13 @@ const Sidebar = ({ mobileOpen = false, onClose }: { mobileOpen?: boolean; onClos
       to: '/calendar',
       label: 'Holidays & Events',
       icon: CalendarDays,
-      show: hasPermission('holidays:read') || hasPermission('events:read'),
+      // Hidden for Super Admin / Admin; they still reach the calendar from the top-bar icon.
+      show:
+        !profile?.roles?.some((role) => role === 'Super Admin' || role === 'Admin') &&
+        (hasPermission('holidays:read') || hasPermission('events:read')),
     },
+    // Company-wide chat; each project's chat lives on its project page.
+    { to: '/chat', label: 'Chat', icon: MessagesSquare },
   ]
 
   // Administration tools, shown below the modules.
@@ -248,7 +267,8 @@ const Sidebar = ({ mobileOpen = false, onClose }: { mobileOpen?: boolean; onClos
           </button>
         </div>
         <div className="flex min-h-0 flex-1 flex-col border-r border-border-base">
-          <nav className="flex flex-1 flex-col gap-0.5 overflow-y-auto px-3 py-3">
+          {/* shrink-0 on children: when a group expands, the nav scrolls instead of squashing the items above it. */}
+          <nav className="flex flex-1 flex-col gap-0.5 overflow-y-auto px-3 py-3 [&>*]:shrink-0">
             {visibleItems.map((item) => (
               <NavLink
                 key={item.to}
@@ -289,6 +309,19 @@ const Sidebar = ({ mobileOpen = false, onClose }: { mobileOpen?: boolean; onClos
                 onNavigate={onClose}
               />
             )}
+
+            {comingSoonItems.map((item) => (
+              <div
+                key={item.label}
+                aria-disabled="true"
+                title="Coming soon"
+                className="flex h-10 cursor-not-allowed items-center gap-3 rounded-r-md border-l-[3px] border-transparent pl-3.5 pr-3 text-sm text-on-surface-variant/50"
+              >
+                <item.icon size={18} strokeWidth={1.75} className="shrink-0" />
+                <span className="flex-1 truncate">{item.label}</span>
+                <Lock size={14} className="shrink-0" aria-label="Locked" />
+              </div>
+            ))}
 
             {adminItems.length > 0 && (
               <div className="mt-3 flex flex-col gap-0.5 border-t border-border-base pt-3">

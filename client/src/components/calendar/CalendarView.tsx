@@ -1,6 +1,5 @@
 import {
   addMonths,
-  addYears,
   eachDayOfInterval,
   eachMonthOfInterval,
   endOfMonth,
@@ -13,13 +12,13 @@ import {
   startOfWeek,
   startOfYear,
   subMonths,
-  subYears,
 } from 'date-fns'
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { HOLIDAY_TYPE_FILL } from '../../lib/holidayType'
-import type { CompanyEvent, Holiday } from '../../types/api'
+import type { Birthday, CompanyEvent, Holiday } from '../../types/api'
 
 const HOLIDAY_BG = HOLIDAY_TYPE_FILL
+const BIRTHDAY_FILL = 'bg-pink-500 text-white'
 
 const WEEKDAY_LABELS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat']
 const WEEKDAY_INITIALS = ['S', 'M', 'T', 'W', 'T', 'F', 'S']
@@ -30,10 +29,13 @@ interface DayInfo {
 }
 
 type DayMap = Map<string, DayInfo>
+/** Keyed by "MM-dd" because birthdays recur every year. */
+type BirthdayMap = Map<string, Birthday[]>
 
 interface CalendarViewProps {
   holidays: Holiday[]
   events: CompanyEvent[]
+  birthdays: Birthday[]
 }
 
 const buildDayMap = (holidays: Holiday[], events: CompanyEvent[]): DayMap => {
@@ -51,6 +53,18 @@ const buildDayMap = (holidays: Holiday[], events: CompanyEvent[]): DayMap => {
   return map
 }
 
+const birthdayKey = (month: number, day: number) =>
+  `${String(month).padStart(2, '0')}-${String(day).padStart(2, '0')}`
+
+const buildBirthdayMap = (birthdays: Birthday[]): BirthdayMap => {
+  const map: BirthdayMap = new Map()
+  birthdays.forEach((birthday) => {
+    const key = birthdayKey(birthday.month, birthday.day)
+    map.set(key, [...(map.get(key) ?? []), birthday])
+  })
+  return map
+}
+
 const LegendDot = ({ className, label }: { className: string; label: string }) => (
   <span className="flex items-center gap-1.5">
     <span className={`h-2 w-2 rounded-full ${className}`} />
@@ -58,7 +72,7 @@ const LegendDot = ({ className, label }: { className: string; label: string }) =
   </span>
 )
 
-const MonthGrid = ({ anchor, dayMap }: { anchor: Date; dayMap: DayMap }) => {
+const MonthGrid = ({ anchor, dayMap, birthdayMap }: { anchor: Date; dayMap: DayMap; birthdayMap: BirthdayMap }) => {
   const gridStart = startOfWeek(startOfMonth(anchor))
   const gridEnd = endOfWeek(endOfMonth(anchor))
   const days = eachDayOfInterval({ start: gridStart, end: gridEnd })
@@ -76,6 +90,7 @@ const MonthGrid = ({ anchor, dayMap }: { anchor: Date; dayMap: DayMap }) => {
         {days.map((day) => {
           const key = format(day, 'yyyy-MM-dd')
           const info = dayMap.get(key)
+          const dayBirthdays = birthdayMap.get(format(day, 'MM-dd'))
           const inMonth = isSameMonth(day, anchor)
           const todayFlag = isToday(day)
 
@@ -110,6 +125,16 @@ const MonthGrid = ({ anchor, dayMap }: { anchor: Date; dayMap: DayMap }) => {
                     {event.title}
                   </span>
                 ))}
+                {inMonth &&
+                  dayBirthdays?.map((birthday) => (
+                    <span
+                      key={birthday.employeeId}
+                      title={`${birthday.name}'s birthday`}
+                      className="truncate rounded bg-pink-500/10 px-1 py-0.5 text-[10px] font-semibold text-pink-600"
+                    >
+                      🎂 {birthday.name}
+                    </span>
+                  ))}
               </div>
             </div>
           )
@@ -119,13 +144,30 @@ const MonthGrid = ({ anchor, dayMap }: { anchor: Date; dayMap: DayMap }) => {
   )
 }
 
-const MiniMonth = ({ month, dayMap, onSelect }: { month: Date; dayMap: DayMap; onSelect: () => void }) => {
+/** Compact month that only highlights days with an event, holiday or birthday. */
+const MiniMonth = ({
+  month,
+  dayMap,
+  birthdayMap,
+  selected,
+  onSelect,
+}: {
+  month: Date
+  dayMap: DayMap
+  birthdayMap: BirthdayMap
+  selected: boolean
+  onSelect: () => void
+}) => {
   const gridStart = startOfWeek(startOfMonth(month))
   const gridEnd = endOfWeek(endOfMonth(month))
   const days = eachDayOfInterval({ start: gridStart, end: gridEnd })
 
   return (
-    <div className="rounded-lg border border-border-base p-3">
+    <div
+      className={`rounded-lg border p-3 transition-colors ${
+        selected ? 'border-primary bg-primary/5' : 'border-border-base'
+      }`}
+    >
       <button
         type="button"
         onClick={onSelect}
@@ -141,30 +183,38 @@ const MiniMonth = ({ month, dayMap, onSelect }: { month: Date; dayMap: DayMap; o
       <div className="grid grid-cols-7 gap-0.5">
         {days.map((day) => {
           const key = format(day, 'yyyy-MM-dd')
-          const info = dayMap.get(key)
           const inMonth = isSameMonth(day, month)
+          const info = inMonth ? dayMap.get(key) : undefined
+          const dayBirthdays = inMonth ? birthdayMap.get(format(day, 'MM-dd')) : undefined
           const primaryHoliday = info?.holidays[0]
           const hasEvent = !!info?.events.length
-          const titleText = [...(info?.holidays.map((h) => h.name) ?? []), ...(info?.events.map((e) => e.title) ?? [])].join(
-            ', ',
-          )
+          const hasBirthday = !!dayBirthdays?.length
+          const titleText = [
+            ...(info?.holidays.map((h) => h.name) ?? []),
+            ...(info?.events.map((e) => e.title) ?? []),
+            ...(dayBirthdays?.map((b) => `${b.name}'s birthday`) ?? []),
+          ].join(', ')
+
+          const fill = primaryHoliday
+            ? HOLIDAY_BG[primaryHoliday.holidayType] ?? 'bg-outline text-on-primary'
+            : hasEvent
+              ? 'bg-primary/15 text-primary'
+              : hasBirthday
+                ? BIRTHDAY_FILL
+                : ''
 
           return (
-            <div key={key} title={titleText || undefined} className="relative flex h-6 w-6 items-center justify-center">
+            <div key={key} title={titleText || undefined} className="relative flex h-6 items-center justify-center">
               <span
                 className={`flex h-5 w-5 items-center justify-center rounded-full text-[10px] ${
-                  !inMonth
-                    ? 'text-outline/40'
-                    : primaryHoliday
-                      ? `${HOLIDAY_BG[primaryHoliday.holidayType] ?? 'bg-outline text-on-primary'} font-semibold`
-                      : isToday(day)
-                        ? 'bg-primary/15 font-semibold text-primary'
-                        : 'text-on-surface'
+                  !inMonth ? 'text-outline/40' : fill ? `${fill} font-semibold` : 'text-on-surface-variant'
                 }`}
               >
                 {format(day, 'd')}
               </span>
-              {hasEvent && <span className="absolute -bottom-0.5 h-1 w-1 rounded-full bg-primary" />}
+              {hasBirthday && fill !== BIRTHDAY_FILL && (
+                <span className="absolute -bottom-0.5 h-1 w-1 rounded-full bg-pink-500" />
+              )}
             </div>
           )
         })}
@@ -173,94 +223,93 @@ const MiniMonth = ({ month, dayMap, onSelect }: { month: Date; dayMap: DayMap; o
   )
 }
 
-const YearGrid = ({
-  anchor,
-  dayMap,
-  onSelectMonth,
-}: {
-  anchor: Date
-  dayMap: DayMap
-  onSelectMonth: (date: Date) => void
-}) => {
-  const months = eachMonthOfInterval({ start: startOfYear(anchor), end: endOfYear(anchor) })
-
-  return (
-    <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
-      {months.map((month) => (
-        <MiniMonth key={month.toISOString()} month={month} dayMap={dayMap} onSelect={() => onSelectMonth(month)} />
-      ))}
-    </div>
-  )
-}
-
-const CalendarView = ({ holidays, events }: CalendarViewProps) => {
-  const [mode, setMode] = useState<'month' | 'year'>('month')
+const CalendarView = ({ holidays, events, birthdays }: CalendarViewProps) => {
   const [anchor, setAnchor] = useState(() => new Date())
+  const yearListRef = useRef<HTMLDivElement>(null)
+  const monthRefs = useRef<Map<number, HTMLDivElement>>(new Map())
 
   const dayMap = useMemo(() => buildDayMap(holidays, events), [holidays, events])
+  const birthdayMap = useMemo(() => buildBirthdayMap(birthdays), [birthdays])
+  const year = anchor.getFullYear()
+  const months = useMemo(() => {
+    const start = startOfYear(new Date(year, 0, 1))
+    return eachMonthOfInterval({ start, end: endOfYear(start) })
+  }, [year])
 
-  const goPrev = () => setAnchor((prev) => (mode === 'month' ? subMonths(prev, 1) : subYears(prev, 1)))
-  const goNext = () => setAnchor((prev) => (mode === 'month' ? addMonths(prev, 1) : addYears(prev, 1)))
+  // Scroll the year list (not the page) so the selected month is at the top.
+  useEffect(() => {
+    const list = yearListRef.current
+    const target = monthRefs.current.get(anchor.getMonth())
+    if (list && target) list.scrollTo({ top: target.offsetTop - list.offsetTop, behavior: 'smooth' })
+  }, [anchor])
+
+  const goPrev = () => setAnchor((prev) => subMonths(prev, 1))
+  const goNext = () => setAnchor((prev) => addMonths(prev, 1))
   const goToday = () => setAnchor(new Date())
-  const openMonth = (month: Date) => {
-    setAnchor(month)
-    setMode('month')
-  }
 
   return (
     <div className="flex flex-col gap-4 rounded-xl bg-surface-container-lowest p-4 shadow-sm sm:p-5">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div className="flex items-center gap-2">
-          <button
-            type="button"
-            onClick={goPrev}
-            aria-label="Previous"
-            className="rounded-lg p-1.5 text-on-surface-variant hover:bg-surface-container-high"
-          >
-            <span className="material-symbols-outlined text-[20px]">chevron_left</span>
-          </button>
-          <h3 className="min-w-[9rem] text-center text-section-heading text-on-surface">
-            {mode === 'month' ? format(anchor, 'MMMM yyyy') : format(anchor, 'yyyy')}
-          </h3>
-          <button
-            type="button"
-            onClick={goNext}
-            aria-label="Next"
-            className="rounded-lg p-1.5 text-on-surface-variant hover:bg-surface-container-high"
-          >
-            <span className="material-symbols-outlined text-[20px]">chevron_right</span>
-          </button>
-          <button
-            type="button"
-            onClick={goToday}
-            className="ml-1 rounded-lg border border-border-base px-2.5 py-1 text-xs font-semibold text-on-surface-variant hover:bg-surface-container-high"
-          >
-            Today
-          </button>
-        </div>
-        <div className="flex items-center gap-1 rounded-lg bg-bg-subtle p-1">
-          {(['month', 'year'] as const).map((option) => (
+      <div className="grid grid-cols-1 gap-5 lg:grid-cols-[minmax(0,1fr)_300px]">
+        <div className="flex min-w-0 flex-col gap-4">
+          <div className="flex flex-wrap items-center gap-2">
             <button
-              key={option}
               type="button"
-              onClick={() => setMode(option)}
-              className={`rounded-md px-3 py-1 text-xs font-semibold capitalize transition-colors ${
-                mode === option
-                  ? 'bg-surface-container-lowest text-on-surface shadow-sm'
-                  : 'text-on-surface-variant hover:text-on-surface'
-              }`}
+              onClick={goPrev}
+              aria-label="Previous month"
+              className="rounded-lg p-1.5 text-on-surface-variant hover:bg-surface-container-high"
             >
-              {option}
+              <span className="material-symbols-outlined text-[20px]">chevron_left</span>
             </button>
-          ))}
+            <h3 className="min-w-[9rem] text-center text-section-heading text-on-surface">
+              {format(anchor, 'MMMM yyyy')}
+            </h3>
+            <button
+              type="button"
+              onClick={goNext}
+              aria-label="Next month"
+              className="rounded-lg p-1.5 text-on-surface-variant hover:bg-surface-container-high"
+            >
+              <span className="material-symbols-outlined text-[20px]">chevron_right</span>
+            </button>
+            <button
+              type="button"
+              onClick={goToday}
+              className="ml-1 rounded-lg border border-border-base px-2.5 py-1 text-xs font-semibold text-on-surface-variant hover:bg-surface-container-high"
+            >
+              Today
+            </button>
+          </div>
+          <MonthGrid anchor={anchor} dayMap={dayMap} birthdayMap={birthdayMap} />
+        </div>
+
+        <div className="relative flex min-h-[420px] flex-col lg:border-l lg:border-border-base lg:pl-5">
+          <h3 className="mb-3 text-section-heading text-on-surface">{format(anchor, 'yyyy')}</h3>
+          <div className="relative flex-1">
+            <div
+              ref={yearListRef}
+              className="flex max-h-[420px] flex-col gap-3 overflow-y-auto pr-1 lg:absolute lg:inset-0 lg:max-h-none"
+            >
+              {months.map((month) => (
+                <div
+                  key={month.toISOString()}
+                  ref={(node) => {
+                    if (node) monthRefs.current.set(month.getMonth(), node)
+                    else monthRefs.current.delete(month.getMonth())
+                  }}
+                >
+                  <MiniMonth
+                    month={month}
+                    dayMap={dayMap}
+                    birthdayMap={birthdayMap}
+                    selected={isSameMonth(month, anchor)}
+                    onSelect={() => setAnchor(month)}
+                  />
+                </div>
+              ))}
+            </div>
+          </div>
         </div>
       </div>
-
-      {mode === 'month' ? (
-        <MonthGrid anchor={anchor} dayMap={dayMap} />
-      ) : (
-        <YearGrid anchor={anchor} dayMap={dayMap} onSelectMonth={openMonth} />
-      )}
 
       <div className="flex flex-wrap items-center gap-4 border-t border-border-base pt-3 text-xs text-on-surface-variant">
         <LegendDot className="bg-primary" label="National holiday" />
@@ -268,6 +317,7 @@ const CalendarView = ({ holidays, events }: CalendarViewProps) => {
         <LegendDot className="bg-on-surface-variant" label="Restricted holiday" />
         <LegendDot className="bg-secondary" label="Company holiday" />
         <LegendDot className="border-2 border-primary bg-primary/10" label="Event" />
+        <LegendDot className="bg-pink-500" label="Birthday" />
       </div>
     </div>
   )

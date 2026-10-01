@@ -212,6 +212,14 @@ export interface CompanyEvent {
   attendees?: EventAttendee[]
 }
 
+/** Employee birthday as month (1-12) and day; the birth year is never sent. */
+export interface Birthday {
+  employeeId: string
+  name: string
+  month: number
+  day: number
+}
+
 export interface ProjectPersonRef {
   id: string
   employeeCode: string

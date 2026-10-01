@@ -1,10 +1,11 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { Pencil, Trash2 } from 'lucide-react'
+import { CalendarDays, ChevronRight, Flag, Pencil, Trash2, UserRound } from 'lucide-react'
 import { useState } from 'react'
-import { useNavigate, useParams } from 'react-router-dom'
+import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import { toast } from 'sonner'
 import EditProjectModal from '../../components/projects/EditProjectModal'
 import ProjectStatusDot from '../../components/projects/ProjectStatusDot'
+import ProjectChatTab from '../../components/projects/ProjectChatTab'
 import ProjectBoardsTab from '../../components/projects/ProjectBoardsTab'
 import ProjectMembersTab from '../../components/projects/ProjectMembersTab'
 import ProjectOverviewTab from '../../components/projects/ProjectOverviewTab'
@@ -14,16 +15,28 @@ import { ErrorState, Spinner } from '../../components/ui/States'
 import Tabs from '../../components/ui/Tabs'
 import { useAuth } from '../../context/AuthContext'
 import { api, getApiErrorMessage, toastApiError } from '../../lib/api'
+import { formatDate, formatEnum } from '../../lib/format'
+import { projectLogoColor } from '../../lib/projectColor'
 import type { Project } from '../../types/api'
 
-const TABS = ['Overview', 'Members', 'Boards', 'Targets'] as const
+const TABS = ['Overview', 'Chat', 'Members', 'Boards', 'Targets'] as const
 type Tab = (typeof TABS)[number]
+
+const PRIORITY_TEXT: Record<string, string> = {
+  URGENT: 'text-danger-text',
+  HIGH: 'text-warning-text',
+  MEDIUM: 'text-info-text',
+  LOW: 'text-on-surface-variant',
+}
 
 const ProjectDetailContent = ({ projectId }: { projectId: string }) => {
   const { hasPermission } = useAuth()
   const navigate = useNavigate()
   const queryClient = useQueryClient()
-  const [tab, setTab] = useState<Tab>('Overview')
+  // Tab lives in the URL (?tab=chat) so the workspace panel can open a project straight on its chat.
+  const [params, setParams] = useSearchParams()
+  const tab: Tab = TABS.find((item) => item.toLowerCase() === params.get('tab')) ?? 'Overview'
+  const setTab = (next: Tab) => setParams(next === 'Overview' ? {} : { tab: next.toLowerCase() }, { replace: true })
   const [editing, setEditing] = useState(false)
 
   const { data: project, isLoading, error } = useQuery({
@@ -46,23 +59,52 @@ const ProjectDetailContent = ({ projectId }: { projectId: string }) => {
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-wrap items-start justify-between gap-3">
-        <div>
-          <div className="flex items-center gap-2">
-            <h1 className="text-page-title text-on-surface">{project.name}</h1>
-            <ProjectStatusDot status={project.status} showLabel />
+      <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
+        <div className="flex min-w-0 items-start gap-4">
+          <span
+            className={`flex h-12 w-12 shrink-0 items-center justify-center rounded-xl text-lg font-bold ${projectLogoColor(project.id)}`}
+          >
+            {project.name.charAt(0).toUpperCase()}
+          </span>
+          <div className="min-w-0">
+            <nav className="mb-0.5 flex items-center gap-1 text-caption text-on-surface-variant">
+              <Link to="/projects" className="hover:text-primary">
+                Projects
+              </Link>
+              <ChevronRight size={12} />
+              <span className="font-mono">{project.projectCode}</span>
+            </nav>
+            <h1 className="truncate text-page-title text-on-surface">{project.name}</h1>
+            <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-2 text-sm text-on-surface-variant">
+              <ProjectStatusDot status={project.status} showLabel />
+              <span className="flex items-center gap-1.5">
+                <Flag size={14} className={PRIORITY_TEXT[project.priority] ?? 'text-on-surface-variant'} />
+                {formatEnum(project.priority)} priority
+              </span>
+              {project.owner && (
+                <span className="flex items-center gap-1.5">
+                  <UserRound size={14} />
+                  {project.owner.displayName || [project.owner.firstName, project.owner.lastName].filter(Boolean).join(' ')}
+                </span>
+              )}
+              {(project.startDate || project.endDate) && (
+                <span className="flex items-center gap-1.5">
+                  <CalendarDays size={14} />
+                  {formatDate(project.startDate, 'No start')} – {formatDate(project.endDate, 'No deadline')}
+                </span>
+              )}
+            </div>
           </div>
-          <p className="text-caption text-on-surface-variant">{project.projectCode}</p>
         </div>
-        <div className="flex items-center gap-2">
+        <div className="flex shrink-0 items-center gap-2">
           {hasPermission('projects:update') && (
             <button
               type="button"
               onClick={() => setEditing(true)}
-              className="rounded-lg p-2 text-on-surface-variant transition hover:bg-surface-container-low hover:text-on-surface"
-              aria-label="Edit project"
+              className="flex items-center gap-1.5 rounded-lg border border-border-base bg-surface-container-lowest px-3 py-2 text-sm font-semibold text-on-surface transition hover:bg-surface-container-low"
             >
-              <Pencil size={16} />
+              <Pencil size={15} />
+              Edit
             </button>
           )}
           {hasPermission('projects:delete') && (
@@ -74,8 +116,9 @@ const ProjectDetailContent = ({ projectId }: { projectId: string }) => {
                 }
               }}
               disabled={deleteMutation.isPending}
-              className="rounded-lg p-2 text-on-surface-variant transition hover:bg-danger/10 hover:text-danger-text disabled:opacity-60"
+              title="Delete project"
               aria-label="Delete project"
+              className="rounded-lg border border-border-base bg-surface-container-lowest p-2 text-on-surface-variant transition hover:border-danger/40 hover:bg-danger/10 hover:text-danger-text disabled:opacity-60"
             >
               <Trash2 size={16} />
             </button>
@@ -87,7 +130,8 @@ const ProjectDetailContent = ({ projectId }: { projectId: string }) => {
 
       <Tabs tabs={TABS.map((item) => ({ id: item, label: item }))} value={tab} onChange={setTab} />
 
-      {tab === 'Overview' && <ProjectOverviewTab project={project} />}
+      {tab === 'Overview' && <ProjectOverviewTab project={project} onOpenTab={setTab} />}
+      {tab === 'Chat' && <ProjectChatTab key={project.id} project={project} />}
       {tab === 'Members' && <ProjectMembersTab projectId={projectId} />}
       {tab === 'Boards' && <ProjectBoardsTab projectId={projectId} />}
       {tab === 'Targets' && <ProjectTargetsTab projectId={projectId} />}

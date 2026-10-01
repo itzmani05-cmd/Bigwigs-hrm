@@ -1,4 +1,4 @@
-export type MyAssetCategory = 'Laptop' | 'Monitor' | 'Accessory' | 'Mobile' | 'Furniture' | 'Printer'
+export type MyAssetCategory = 'Laptop' | 'Monitor' | 'Accessory' | 'Mobile' | 'Printer' | 'Chair' | 'Table' | 'Desk' | 'Cabinet'
 
 export type MyAssetStatus = 'In Use' | 'Under Service' | 'Returned'
 

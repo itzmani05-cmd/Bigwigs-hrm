@@ -1,14 +1,17 @@
-import { Armchair, Keyboard, Laptop, Monitor, Printer, Smartphone, type LucideIcon } from 'lucide-react'
+import { Archive, Armchair, Keyboard, LampDesk, Laptop, Monitor, Printer, RectangleHorizontal, Smartphone, type LucideIcon } from 'lucide-react'
 import type { MyAssetCategory, MyAssetStatus, RequestStatus } from './types'
 import { formatDate } from '../../lib/format'
 
 export const CATEGORY_META: Record<MyAssetCategory, { icon: LucideIcon; tone: string }> = {
-  Laptop: { icon: Laptop, tone: 'bg-info/10 text-info-text' },
-  Monitor: { icon: Monitor, tone: 'bg-secondary/10 text-secondary' },
-  Accessory: { icon: Keyboard, tone: 'bg-danger/10 text-danger-text' },
+  Laptop: { icon: Laptop, tone: 'bg-primary/10 text-primary' },
+  Monitor: { icon: Monitor, tone: 'bg-primary/10 text-primary' },
   Mobile: { icon: Smartphone, tone: 'bg-primary/10 text-primary' },
-  Furniture: { icon: Armchair, tone: 'bg-warning/10 text-warning-text' },
-  Printer: { icon: Printer, tone: 'bg-warning/10 text-warning-text' },
+  Accessory: { icon: Keyboard, tone: 'bg-secondary/10 text-secondary' },
+  Printer: { icon: Printer, tone: 'bg-on-surface-variant/10 text-on-surface-variant' },
+  Chair: { icon: Armchair, tone: 'bg-tertiary/10 text-tertiary' },
+  Table: { icon: RectangleHorizontal, tone: 'bg-tertiary/10 text-tertiary' },
+  Desk: { icon: LampDesk, tone: 'bg-tertiary/10 text-tertiary' },
+  Cabinet: { icon: Archive, tone: 'bg-tertiary/10 text-tertiary' },
 }
 
 export const CATEGORIES = Object.keys(CATEGORY_META) as MyAssetCategory[]

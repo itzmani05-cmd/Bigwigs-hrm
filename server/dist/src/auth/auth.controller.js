@@ -24,6 +24,13 @@ const register_dto_1 = require("./dto/register.dto");
 const reset_password_dto_1 = require("./dto/reset-password.dto");
 const jwt_auth_guard_1 = require("./jwt-auth.guard");
 const ACCESS_TOKEN_COOKIE = 'access_token';
+const IS_PRODUCTION = process.env.NODE_ENV === 'production';
+const AUTH_COOKIE_OPTIONS = {
+    httpOnly: true,
+    secure: IS_PRODUCTION,
+    sameSite: IS_PRODUCTION ? 'none' : 'lax',
+    path: '/',
+};
 const ACCESS_TOKEN_MAX_AGE_MS = 24 * 60 * 60 * 1000;
 const AUTH_THROTTLE = { default: { limit: 5, ttl: 60_000 } };
 let AuthController = class AuthController {
@@ -52,7 +59,7 @@ let AuthController = class AuthController {
         if (token) {
             await this.authService.logout(token);
         }
-        res.clearCookie(ACCESS_TOKEN_COOKIE, { path: '/' });
+        res.clearCookie(ACCESS_TOKEN_COOKIE, AUTH_COOKIE_OPTIONS);
         return { message: 'Logged out successfully' };
     }
     me(user) {
@@ -70,10 +77,7 @@ let AuthController = class AuthController {
     }
     setAuthCookie(res, token) {
         res.cookie(ACCESS_TOKEN_COOKIE, token, {
-            httpOnly: true,
-            secure: process.env.NODE_ENV === 'production',
-            sameSite: 'lax',
-            path: '/',
+            ...AUTH_COOKIE_OPTIONS,
             maxAge: ACCESS_TOKEN_MAX_AGE_MS,
         });
     }

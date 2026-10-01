@@ -11,6 +11,7 @@ var __metadata = (this && this.__metadata) || function (k, v) {
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.ShiftsService = void 0;
 const common_1 = require("@nestjs/common");
+const prisma_errors_1 = require("../common/prisma-errors");
 const prisma_service_1 = require("../prisma/prisma.service");
 let ShiftsService = class ShiftsService {
     prisma;
@@ -53,7 +54,12 @@ let ShiftsService = class ShiftsService {
     }
     async remove(id) {
         await this.get(id);
-        await this.prisma.shift.delete({ where: { id } });
+        try {
+            await this.prisma.shift.delete({ where: { id } });
+        }
+        catch (error) {
+            (0, prisma_errors_1.rethrowIfInUse)(error, 'shift');
+        }
     }
     toTime(value) {
         return new Date(`1970-01-01T${value}:00.000Z`);

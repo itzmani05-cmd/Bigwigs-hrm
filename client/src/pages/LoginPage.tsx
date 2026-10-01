@@ -1,4 +1,5 @@
 import { zodResolver } from '@hookform/resolvers/zod'
+import { useState } from 'react'
 import { useForm } from 'react-hook-form'
 import { Link, useNavigate } from 'react-router-dom'
 import { z } from 'zod'
@@ -17,6 +18,7 @@ type LoginFormValues = z.infer<typeof loginSchema>
 const LoginPage = () => {
   const { login } = useAuth()
   const navigate = useNavigate()
+  const [showPassword, setShowPassword] = useState(false)
   const {
     register,
     handleSubmit,
@@ -49,7 +51,7 @@ const LoginPage = () => {
           id="password"
           label="Password"
           required
-          type="password"
+          type={showPassword ? 'text' : 'password'}
           placeholder="••••••••"
           icon={<span className="material-symbols-outlined text-[20px]">lock</span>}
           error={errors.password?.message}
@@ -57,6 +59,19 @@ const LoginPage = () => {
             <Link to="/forgot-password" className="text-xs text-primary transition-colors hover:text-primary-container">
               Forgot Password?
             </Link>
+          }
+          rightElement={
+            <button
+              type="button"
+              onClick={() => setShowPassword((value) => !value)}
+              className="cursor-pointer text-outline transition-colors hover:text-on-surface"
+              tabIndex={-1}
+              aria-label={showPassword ? 'Hide password' : 'Show password'}
+            >
+              <span className="material-symbols-outlined text-[20px]">
+                {showPassword ? 'visibility_off' : 'visibility'}
+              </span>
+            </button>
           }
           {...register('password')}
         />

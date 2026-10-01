@@ -60,7 +60,7 @@ const FormField = forwardRef<HTMLInputElement, FormFieldProps>(
             {...props}
             className={`w-full rounded border border-border-base bg-surface py-2 pl-10 ${
               rightElement ? 'pr-10' : 'pr-3'
-            } text-sm text-on-surface placeholder:text-on-surface-variant/40 transition-colors focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary ${
+            } text-sm text-on-surface placeholder:text-on-surface-variant/40 transition-colors focus:border-outline focus:outline-none focus:ring-1 focus:ring-outline ${
               className ?? ''
             }`}
           />

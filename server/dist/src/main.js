@@ -12,7 +12,9 @@ async function bootstrap() {
     const app = await core_1.NestFactory.create(app_module_1.AppModule);
     app.use((0, cookie_parser_1.default)());
     app.enableCors({
-        origin: process.env.CLIENT_URL ?? 'http://localhost:5173',
+        origin: (process.env.CLIENT_URL ?? 'http://localhost:5173')
+            .split(',')
+            .map((url) => url.trim().replace(/\/$/, '')),
         credentials: true,
     });
     app.setGlobalPrefix('api/v1');

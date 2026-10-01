@@ -10,6 +10,30 @@ interface Range {
 export class CalendarService {
   constructor(private readonly prisma: PrismaService) {}
 
+  /** Birthdays of current employees as month/day only — the birth year is not exposed. */
+  async getBirthdays() {
+    const rows = await this.prisma.employeePersonalInfo.findMany({
+      where: {
+        dateOfBirth: { not: null },
+        employee: { employmentStatus: { in: ['ACTIVE', 'ON_LEAVE'] } },
+      },
+      select: {
+        dateOfBirth: true,
+        employee: {
+          select: { id: true, firstName: true, lastName: true, displayName: true },
+        },
+      },
+    });
+    return rows.map(({ dateOfBirth, employee }) => ({
+      employeeId: employee.id,
+      name:
+        employee.displayName ??
+        [employee.firstName, employee.lastName].filter(Boolean).join(' '),
+      month: dateOfBirth!.getUTCMonth() + 1,
+      day: dateOfBirth!.getUTCDate(),
+    }));
+  }
+
   async getCombined(range: Range) {
     const dateFilter = this.buildDateFilter(range);
 

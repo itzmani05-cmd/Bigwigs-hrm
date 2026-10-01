@@ -18,6 +18,12 @@ export class CalendarController {
     return this.calendarService.getCombined(query);
   }
 
+  @Get('calendar/birthdays')
+  @RequirePermissions('calendar:read')
+  getBirthdays() {
+    return this.calendarService.getBirthdays();
+  }
+
   @Get('employees/:employeeId/calendar')
   @RequirePermissions('calendar:read')
   getForEmployee(

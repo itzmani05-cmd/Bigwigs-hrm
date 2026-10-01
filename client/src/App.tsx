@@ -7,6 +7,7 @@ import AuditFlagsPage from './pages/auditFlags/AuditFlagsPage'
 import AssetManagementPage from './pages/assets/AssetManagementPage'
 import MyAssetsPage from './pages/assets/MyAssetsPage'
 import HolidaysEventsPage from './pages/calendar/HolidaysEventsPage'
+import CompanyChatPage from './pages/chat/CompanyChatPage'
 import SuperAdminDashboardPage from './pages/dashboard/SuperAdminDashboardPage'
 import EmployeeDetailPage from './pages/employees/EmployeeDetailPage'
 import EmployeesPage from './pages/employees/EmployeesPage'
@@ -72,6 +73,7 @@ const App = () => {
         <Route path="/invoice-billing/payments" element={<BillingRoute><PaymentsPage /></BillingRoute>} />
         <Route path="/invoice-billing/reports" element={<BillingRoute><InvoiceReportsPage /></BillingRoute>} />
         <Route path="/calendar" element={<HolidaysEventsPage />} />
+        <Route path="/chat" element={<CompanyChatPage />} />
         <Route path="/assets" element={<AssetsRoute><AssetManagementPage /></AssetsRoute>} />
         <Route path="/my-assets" element={<MyAssetsPage />} />
         <Route path="/projects" element={<ProjectsPage />} />

@@ -133,7 +133,8 @@ const WorkspaceProjectRow = ({
       }`}
     >
       <Link
-        to={`/projects/${project.id}`}
+        // Opens the project on its chat tab.
+        to={`/projects/${project.id}?tab=chat`}
         title={project.name}
         className={`flex flex-1 items-center gap-2 truncate px-2.5 py-1.5 text-caption ${
           isActive ? 'font-semibold text-primary' : 'text-on-surface-variant group-hover:text-on-surface'

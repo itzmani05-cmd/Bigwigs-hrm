@@ -1,6 +1,16 @@
 export type AssetStatus = 'Assigned' | 'In Stock' | 'Maintenance' | 'Retired'
 
-export type AssetCategory = 'Laptop' | 'Monitor' | 'Keyboard' | 'Mouse' | 'Mobile' | 'Furniture' | 'Printer'
+export type AssetCategory =
+  | 'Laptop'
+  | 'Monitor'
+  | 'Keyboard'
+  | 'Mouse'
+  | 'Mobile'
+  | 'Printer'
+  | 'Chair'
+  | 'Table'
+  | 'Desk'
+  | 'Cabinet'
 
 export interface AssetAssignment {
   name: string
