@@ -8,4 +8,5 @@ export declare class CreateProjectDto {
     startDate?: string;
     endDate?: string;
     ownerId?: string;
+    clientId?: string | null;
 }

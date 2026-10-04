@@ -34,7 +34,7 @@ var __importStar = (this && this.__importStar) || (function () {
 })();
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.SalaryStructureComponentScalarFieldEnum = exports.SalaryStructureScalarFieldEnum = exports.SalaryComponentScalarFieldEnum = exports.TaskAttachmentScalarFieldEnum = exports.TaskCommentScalarFieldEnum = exports.TaskAssigneeScalarFieldEnum = exports.TaskScalarFieldEnum = exports.BoardGroupScalarFieldEnum = exports.BoardScalarFieldEnum = exports.ProjectTargetScalarFieldEnum = exports.ProjectMemberScalarFieldEnum = exports.ProjectScalarFieldEnum = exports.AuditLogScalarFieldEnum = exports.EventAttendeeScalarFieldEnum = exports.EventScalarFieldEnum = exports.HolidayScalarFieldEnum = exports.LeaveApprovalScalarFieldEnum = exports.LeaveRequestScalarFieldEnum = exports.LeaveWorkflowStepScalarFieldEnum = exports.LeaveWorkflowScalarFieldEnum = exports.LeaveBalanceScalarFieldEnum = exports.LeaveTypeScalarFieldEnum = exports.PageVisitScalarFieldEnum = exports.UserSessionScalarFieldEnum = exports.BreakScalarFieldEnum = exports.WorkSessionScalarFieldEnum = exports.AttendanceScalarFieldEnum = exports.EmployeeDocumentScalarFieldEnum = exports.EmployeeEmergencyContactScalarFieldEnum = exports.EmployeePersonalInfoScalarFieldEnum = exports.TeamMemberScalarFieldEnum = exports.TeamScalarFieldEnum = exports.EmployeeScalarFieldEnum = exports.ShiftScalarFieldEnum = exports.DesignationScalarFieldEnum = exports.DepartmentScalarFieldEnum = exports.PasswordResetTokenScalarFieldEnum = exports.AuthSessionScalarFieldEnum = exports.RolePermissionScalarFieldEnum = exports.UserRoleScalarFieldEnum = exports.UserScalarFieldEnum = exports.PermissionScalarFieldEnum = exports.RoleScalarFieldEnum = exports.TransactionIsolationLevel = exports.ModelName = exports.AnyNull = exports.JsonNull = exports.DbNull = exports.NullTypes = exports.Decimal = void 0;
-exports.JsonNullValueFilter = exports.NullsOrder = exports.QueryMode = exports.NullableJsonNullValueInput = exports.SortOrder = exports.PaymentAllocationScalarFieldEnum = exports.PaymentScalarFieldEnum = exports.InvoiceItemScalarFieldEnum = exports.InvoiceScalarFieldEnum = exports.ClientScalarFieldEnum = exports.ClientIndustryScalarFieldEnum = exports.AssetDocumentScalarFieldEnum = exports.AssetRequestScalarFieldEnum = exports.AssetMaintenanceScalarFieldEnum = exports.AssetAssignmentScalarFieldEnum = exports.AssetScalarFieldEnum = exports.AssetVendorScalarFieldEnum = exports.AssetLocationScalarFieldEnum = exports.AssetCategoryScalarFieldEnum = exports.PayrollPaymentScalarFieldEnum = exports.PayrollOvertimeScalarFieldEnum = exports.PayslipScalarFieldEnum = exports.PayrollStatutoryRuleScalarFieldEnum = exports.ProfessionalTaxRuleScalarFieldEnum = exports.PayrollTdsScalarFieldEnum = exports.TaxComputationScalarFieldEnum = exports.TaxDeclarationScalarFieldEnum = exports.StatutoryContributionScalarFieldEnum = exports.PayrollAdjustmentScalarFieldEnum = exports.PayrollLOPScalarFieldEnum = exports.PayrollLineScalarFieldEnum = exports.PayrollItemScalarFieldEnum = exports.PayrollRunScalarFieldEnum = exports.EmployeeSalaryComponentScalarFieldEnum = exports.EmployeeSalaryScalarFieldEnum = void 0;
+exports.JsonNullValueFilter = exports.NullsOrder = exports.QueryMode = exports.NullableJsonNullValueInput = exports.SortOrder = exports.BillingSequenceScalarFieldEnum = exports.PaymentAllocationScalarFieldEnum = exports.PaymentScalarFieldEnum = exports.InvoiceItemScalarFieldEnum = exports.InvoiceScalarFieldEnum = exports.ClientScalarFieldEnum = exports.ClientIndustryScalarFieldEnum = exports.AssetDocumentScalarFieldEnum = exports.AssetRequestScalarFieldEnum = exports.AssetMaintenanceScalarFieldEnum = exports.AssetAssignmentScalarFieldEnum = exports.AssetScalarFieldEnum = exports.AssetVendorScalarFieldEnum = exports.AssetLocationScalarFieldEnum = exports.AssetCategoryScalarFieldEnum = exports.PayrollPaymentScalarFieldEnum = exports.PayrollOvertimeScalarFieldEnum = exports.PayslipScalarFieldEnum = exports.PayrollStatutoryRuleScalarFieldEnum = exports.ProfessionalTaxRuleScalarFieldEnum = exports.PayrollTdsScalarFieldEnum = exports.TaxComputationScalarFieldEnum = exports.TaxDeclarationScalarFieldEnum = exports.StatutoryContributionScalarFieldEnum = exports.PayrollAdjustmentScalarFieldEnum = exports.PayrollLOPScalarFieldEnum = exports.PayrollLineScalarFieldEnum = exports.PayrollItemScalarFieldEnum = exports.PayrollRunScalarFieldEnum = exports.EmployeeSalaryComponentScalarFieldEnum = exports.EmployeeSalaryScalarFieldEnum = void 0;
 const runtime = __importStar(require("@prisma/client/runtime/index-browser"));
 exports.Decimal = runtime.Decimal;
 exports.NullTypes = {
@@ -118,7 +118,8 @@ exports.ModelName = {
     Invoice: 'Invoice',
     InvoiceItem: 'InvoiceItem',
     Payment: 'Payment',
-    PaymentAllocation: 'PaymentAllocation'
+    PaymentAllocation: 'PaymentAllocation',
+    BillingSequence: 'BillingSequence'
 };
 exports.TransactionIsolationLevel = runtime.makeStrictEnum({
     ReadUncommitted: 'ReadUncommitted',
@@ -1028,7 +1029,13 @@ exports.InvoiceScalarFieldEnum = {
     discountTotal: 'discountTotal',
     taxTotal: 'taxTotal',
     grandTotal: 'grandTotal',
+    amountPaid: 'amountPaid',
     notes: 'notes',
+    terms: 'terms',
+    sentAt: 'sentAt',
+    paidAt: 'paidAt',
+    cancelledAt: 'cancelledAt',
+    cancellationReason: 'cancellationReason',
     createdBy: 'createdBy',
     updatedBy: 'updatedBy',
     createdAt: 'createdAt',
@@ -1041,6 +1048,7 @@ exports.InvoiceItemScalarFieldEnum = {
     description: 'description',
     quantity: 'quantity',
     unitRate: 'unitRate',
+    discount: 'discount',
     taxRate: 'taxRate',
     lineSubtotal: 'lineSubtotal',
     lineTax: 'lineTax',
@@ -1069,6 +1077,11 @@ exports.PaymentAllocationScalarFieldEnum = {
     invoiceId: 'invoiceId',
     amountApplied: 'amountApplied',
     createdAt: 'createdAt'
+};
+exports.BillingSequenceScalarFieldEnum = {
+    key: 'key',
+    lastValue: 'lastValue',
+    updatedAt: 'updatedAt'
 };
 exports.SortOrder = {
     asc: 'asc',

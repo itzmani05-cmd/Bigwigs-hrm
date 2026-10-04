@@ -8,6 +8,7 @@ import { AppService } from './app.service';
 import { AttendanceModule } from './attendance/attendance.module';
 import { AuditModule } from './audit/audit.module';
 import { AuthModule } from './auth/auth.module';
+import { BillingModule } from './billing/billing.module';
 import { BoardsModule } from './boards/boards.module';
 import { CalendarModule } from './calendar/calendar.module';
 import { validateEnv } from './config/env.validation';
@@ -49,6 +50,7 @@ import { WorkSessionsModule } from './work-sessions/work-sessions.module';
     WorkSessionsModule,
     ActivityModule,
     PayrollReportsModule,
+    BillingModule,
   ],
   controllers: [AppController],
   providers: [

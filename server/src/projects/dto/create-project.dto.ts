@@ -40,4 +40,9 @@ export class CreateProjectDto {
   @IsOptional()
   @IsUUID('4')
   ownerId?: string;
+
+  /** Billing client this project is delivered for; null unlinks it. */
+  @IsOptional()
+  @IsUUID('4')
+  clientId?: string | null;
 }

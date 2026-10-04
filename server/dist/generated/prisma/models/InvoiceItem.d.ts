@@ -11,6 +11,7 @@ export type AggregateInvoiceItem = {
 export type InvoiceItemAvgAggregateOutputType = {
     quantity: runtime.Decimal | null;
     unitRate: runtime.Decimal | null;
+    discount: runtime.Decimal | null;
     taxRate: runtime.Decimal | null;
     lineSubtotal: runtime.Decimal | null;
     lineTax: runtime.Decimal | null;
@@ -20,6 +21,7 @@ export type InvoiceItemAvgAggregateOutputType = {
 export type InvoiceItemSumAggregateOutputType = {
     quantity: runtime.Decimal | null;
     unitRate: runtime.Decimal | null;
+    discount: runtime.Decimal | null;
     taxRate: runtime.Decimal | null;
     lineSubtotal: runtime.Decimal | null;
     lineTax: runtime.Decimal | null;
@@ -33,6 +35,7 @@ export type InvoiceItemMinAggregateOutputType = {
     description: string | null;
     quantity: runtime.Decimal | null;
     unitRate: runtime.Decimal | null;
+    discount: runtime.Decimal | null;
     taxRate: runtime.Decimal | null;
     lineSubtotal: runtime.Decimal | null;
     lineTax: runtime.Decimal | null;
@@ -48,6 +51,7 @@ export type InvoiceItemMaxAggregateOutputType = {
     description: string | null;
     quantity: runtime.Decimal | null;
     unitRate: runtime.Decimal | null;
+    discount: runtime.Decimal | null;
     taxRate: runtime.Decimal | null;
     lineSubtotal: runtime.Decimal | null;
     lineTax: runtime.Decimal | null;
@@ -63,6 +67,7 @@ export type InvoiceItemCountAggregateOutputType = {
     description: number;
     quantity: number;
     unitRate: number;
+    discount: number;
     taxRate: number;
     lineSubtotal: number;
     lineTax: number;
@@ -75,6 +80,7 @@ export type InvoiceItemCountAggregateOutputType = {
 export type InvoiceItemAvgAggregateInputType = {
     quantity?: true;
     unitRate?: true;
+    discount?: true;
     taxRate?: true;
     lineSubtotal?: true;
     lineTax?: true;
@@ -84,6 +90,7 @@ export type InvoiceItemAvgAggregateInputType = {
 export type InvoiceItemSumAggregateInputType = {
     quantity?: true;
     unitRate?: true;
+    discount?: true;
     taxRate?: true;
     lineSubtotal?: true;
     lineTax?: true;
@@ -97,6 +104,7 @@ export type InvoiceItemMinAggregateInputType = {
     description?: true;
     quantity?: true;
     unitRate?: true;
+    discount?: true;
     taxRate?: true;
     lineSubtotal?: true;
     lineTax?: true;
@@ -112,6 +120,7 @@ export type InvoiceItemMaxAggregateInputType = {
     description?: true;
     quantity?: true;
     unitRate?: true;
+    discount?: true;
     taxRate?: true;
     lineSubtotal?: true;
     lineTax?: true;
@@ -127,6 +136,7 @@ export type InvoiceItemCountAggregateInputType = {
     description?: true;
     quantity?: true;
     unitRate?: true;
+    discount?: true;
     taxRate?: true;
     lineSubtotal?: true;
     lineTax?: true;
@@ -171,6 +181,7 @@ export type InvoiceItemGroupByOutputType = {
     description: string;
     quantity: runtime.Decimal;
     unitRate: runtime.Decimal;
+    discount: runtime.Decimal;
     taxRate: runtime.Decimal;
     lineSubtotal: runtime.Decimal;
     lineTax: runtime.Decimal;
@@ -197,6 +208,7 @@ export type InvoiceItemWhereInput = {
     description?: Prisma.StringFilter<"InvoiceItem"> | string;
     quantity?: Prisma.DecimalFilter<"InvoiceItem"> | runtime.Decimal | runtime.DecimalJsLike | number | string;
     unitRate?: Prisma.DecimalFilter<"InvoiceItem"> | runtime.Decimal | runtime.DecimalJsLike | number | string;
+    discount?: Prisma.DecimalFilter<"InvoiceItem"> | runtime.Decimal | runtime.DecimalJsLike | number | string;
     taxRate?: Prisma.DecimalFilter<"InvoiceItem"> | runtime.Decimal | runtime.DecimalJsLike | number | string;
     lineSubtotal?: Prisma.DecimalFilter<"InvoiceItem"> | runtime.Decimal | runtime.DecimalJsLike | number | string;
     lineTax?: Prisma.DecimalFilter<"InvoiceItem"> | runtime.Decimal | runtime.DecimalJsLike | number | string;
@@ -214,6 +226,7 @@ export type InvoiceItemOrderByWithRelationInput = {
     description?: Prisma.SortOrder;
     quantity?: Prisma.SortOrder;
     unitRate?: Prisma.SortOrder;
+    discount?: Prisma.SortOrder;
     taxRate?: Prisma.SortOrder;
     lineSubtotal?: Prisma.SortOrder;
     lineTax?: Prisma.SortOrder;
@@ -234,6 +247,7 @@ export type InvoiceItemWhereUniqueInput = Prisma.AtLeast<{
     description?: Prisma.StringFilter<"InvoiceItem"> | string;
     quantity?: Prisma.DecimalFilter<"InvoiceItem"> | runtime.Decimal | runtime.DecimalJsLike | number | string;
     unitRate?: Prisma.DecimalFilter<"InvoiceItem"> | runtime.Decimal | runtime.DecimalJsLike | number | string;
+    discount?: Prisma.DecimalFilter<"InvoiceItem"> | runtime.Decimal | runtime.DecimalJsLike | number | string;
     taxRate?: Prisma.DecimalFilter<"InvoiceItem"> | runtime.Decimal | runtime.DecimalJsLike | number | string;
     lineSubtotal?: Prisma.DecimalFilter<"InvoiceItem"> | runtime.Decimal | runtime.DecimalJsLike | number | string;
     lineTax?: Prisma.DecimalFilter<"InvoiceItem"> | runtime.Decimal | runtime.DecimalJsLike | number | string;
@@ -251,6 +265,7 @@ export type InvoiceItemOrderByWithAggregationInput = {
     description?: Prisma.SortOrder;
     quantity?: Prisma.SortOrder;
     unitRate?: Prisma.SortOrder;
+    discount?: Prisma.SortOrder;
     taxRate?: Prisma.SortOrder;
     lineSubtotal?: Prisma.SortOrder;
     lineTax?: Prisma.SortOrder;
@@ -274,6 +289,7 @@ export type InvoiceItemScalarWhereWithAggregatesInput = {
     description?: Prisma.StringWithAggregatesFilter<"InvoiceItem"> | string;
     quantity?: Prisma.DecimalWithAggregatesFilter<"InvoiceItem"> | runtime.Decimal | runtime.DecimalJsLike | number | string;
     unitRate?: Prisma.DecimalWithAggregatesFilter<"InvoiceItem"> | runtime.Decimal | runtime.DecimalJsLike | number | string;
+    discount?: Prisma.DecimalWithAggregatesFilter<"InvoiceItem"> | runtime.Decimal | runtime.DecimalJsLike | number | string;
     taxRate?: Prisma.DecimalWithAggregatesFilter<"InvoiceItem"> | runtime.Decimal | runtime.DecimalJsLike | number | string;
     lineSubtotal?: Prisma.DecimalWithAggregatesFilter<"InvoiceItem"> | runtime.Decimal | runtime.DecimalJsLike | number | string;
     lineTax?: Prisma.DecimalWithAggregatesFilter<"InvoiceItem"> | runtime.Decimal | runtime.DecimalJsLike | number | string;
@@ -287,6 +303,7 @@ export type InvoiceItemCreateInput = {
     description: string;
     quantity?: runtime.Decimal | runtime.DecimalJsLike | number | string;
     unitRate: runtime.Decimal | runtime.DecimalJsLike | number | string;
+    discount?: runtime.Decimal | runtime.DecimalJsLike | number | string;
     taxRate?: runtime.Decimal | runtime.DecimalJsLike | number | string;
     lineSubtotal: runtime.Decimal | runtime.DecimalJsLike | number | string;
     lineTax?: runtime.Decimal | runtime.DecimalJsLike | number | string;
@@ -304,6 +321,7 @@ export type InvoiceItemUncheckedCreateInput = {
     description: string;
     quantity?: runtime.Decimal | runtime.DecimalJsLike | number | string;
     unitRate: runtime.Decimal | runtime.DecimalJsLike | number | string;
+    discount?: runtime.Decimal | runtime.DecimalJsLike | number | string;
     taxRate?: runtime.Decimal | runtime.DecimalJsLike | number | string;
     lineSubtotal: runtime.Decimal | runtime.DecimalJsLike | number | string;
     lineTax?: runtime.Decimal | runtime.DecimalJsLike | number | string;
@@ -317,6 +335,7 @@ export type InvoiceItemUpdateInput = {
     description?: Prisma.StringFieldUpdateOperationsInput | string;
     quantity?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string;
     unitRate?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string;
+    discount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string;
     taxRate?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string;
     lineSubtotal?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string;
     lineTax?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string;
@@ -334,6 +353,7 @@ export type InvoiceItemUncheckedUpdateInput = {
     description?: Prisma.StringFieldUpdateOperationsInput | string;
     quantity?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string;
     unitRate?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string;
+    discount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string;
     taxRate?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string;
     lineSubtotal?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string;
     lineTax?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string;
@@ -349,6 +369,7 @@ export type InvoiceItemCreateManyInput = {
     description: string;
     quantity?: runtime.Decimal | runtime.DecimalJsLike | number | string;
     unitRate: runtime.Decimal | runtime.DecimalJsLike | number | string;
+    discount?: runtime.Decimal | runtime.DecimalJsLike | number | string;
     taxRate?: runtime.Decimal | runtime.DecimalJsLike | number | string;
     lineSubtotal: runtime.Decimal | runtime.DecimalJsLike | number | string;
     lineTax?: runtime.Decimal | runtime.DecimalJsLike | number | string;
@@ -362,6 +383,7 @@ export type InvoiceItemUpdateManyMutationInput = {
     description?: Prisma.StringFieldUpdateOperationsInput | string;
     quantity?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string;
     unitRate?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string;
+    discount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string;
     taxRate?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string;
     lineSubtotal?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string;
     lineTax?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string;
@@ -377,6 +399,7 @@ export type InvoiceItemUncheckedUpdateManyInput = {
     description?: Prisma.StringFieldUpdateOperationsInput | string;
     quantity?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string;
     unitRate?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string;
+    discount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string;
     taxRate?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string;
     lineSubtotal?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string;
     lineTax?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string;
@@ -400,6 +423,7 @@ export type InvoiceItemCountOrderByAggregateInput = {
     description?: Prisma.SortOrder;
     quantity?: Prisma.SortOrder;
     unitRate?: Prisma.SortOrder;
+    discount?: Prisma.SortOrder;
     taxRate?: Prisma.SortOrder;
     lineSubtotal?: Prisma.SortOrder;
     lineTax?: Prisma.SortOrder;
@@ -411,6 +435,7 @@ export type InvoiceItemCountOrderByAggregateInput = {
 export type InvoiceItemAvgOrderByAggregateInput = {
     quantity?: Prisma.SortOrder;
     unitRate?: Prisma.SortOrder;
+    discount?: Prisma.SortOrder;
     taxRate?: Prisma.SortOrder;
     lineSubtotal?: Prisma.SortOrder;
     lineTax?: Prisma.SortOrder;
@@ -424,6 +449,7 @@ export type InvoiceItemMaxOrderByAggregateInput = {
     description?: Prisma.SortOrder;
     quantity?: Prisma.SortOrder;
     unitRate?: Prisma.SortOrder;
+    discount?: Prisma.SortOrder;
     taxRate?: Prisma.SortOrder;
     lineSubtotal?: Prisma.SortOrder;
     lineTax?: Prisma.SortOrder;
@@ -439,6 +465,7 @@ export type InvoiceItemMinOrderByAggregateInput = {
     description?: Prisma.SortOrder;
     quantity?: Prisma.SortOrder;
     unitRate?: Prisma.SortOrder;
+    discount?: Prisma.SortOrder;
     taxRate?: Prisma.SortOrder;
     lineSubtotal?: Prisma.SortOrder;
     lineTax?: Prisma.SortOrder;
@@ -450,6 +477,7 @@ export type InvoiceItemMinOrderByAggregateInput = {
 export type InvoiceItemSumOrderByAggregateInput = {
     quantity?: Prisma.SortOrder;
     unitRate?: Prisma.SortOrder;
+    discount?: Prisma.SortOrder;
     taxRate?: Prisma.SortOrder;
     lineSubtotal?: Prisma.SortOrder;
     lineTax?: Prisma.SortOrder;
@@ -537,6 +565,7 @@ export type InvoiceItemCreateWithoutProjectInput = {
     description: string;
     quantity?: runtime.Decimal | runtime.DecimalJsLike | number | string;
     unitRate: runtime.Decimal | runtime.DecimalJsLike | number | string;
+    discount?: runtime.Decimal | runtime.DecimalJsLike | number | string;
     taxRate?: runtime.Decimal | runtime.DecimalJsLike | number | string;
     lineSubtotal: runtime.Decimal | runtime.DecimalJsLike | number | string;
     lineTax?: runtime.Decimal | runtime.DecimalJsLike | number | string;
@@ -552,6 +581,7 @@ export type InvoiceItemUncheckedCreateWithoutProjectInput = {
     description: string;
     quantity?: runtime.Decimal | runtime.DecimalJsLike | number | string;
     unitRate: runtime.Decimal | runtime.DecimalJsLike | number | string;
+    discount?: runtime.Decimal | runtime.DecimalJsLike | number | string;
     taxRate?: runtime.Decimal | runtime.DecimalJsLike | number | string;
     lineSubtotal: runtime.Decimal | runtime.DecimalJsLike | number | string;
     lineTax?: runtime.Decimal | runtime.DecimalJsLike | number | string;
@@ -591,6 +621,7 @@ export type InvoiceItemScalarWhereInput = {
     description?: Prisma.StringFilter<"InvoiceItem"> | string;
     quantity?: Prisma.DecimalFilter<"InvoiceItem"> | runtime.Decimal | runtime.DecimalJsLike | number | string;
     unitRate?: Prisma.DecimalFilter<"InvoiceItem"> | runtime.Decimal | runtime.DecimalJsLike | number | string;
+    discount?: Prisma.DecimalFilter<"InvoiceItem"> | runtime.Decimal | runtime.DecimalJsLike | number | string;
     taxRate?: Prisma.DecimalFilter<"InvoiceItem"> | runtime.Decimal | runtime.DecimalJsLike | number | string;
     lineSubtotal?: Prisma.DecimalFilter<"InvoiceItem"> | runtime.Decimal | runtime.DecimalJsLike | number | string;
     lineTax?: Prisma.DecimalFilter<"InvoiceItem"> | runtime.Decimal | runtime.DecimalJsLike | number | string;
@@ -604,6 +635,7 @@ export type InvoiceItemCreateWithoutInvoiceInput = {
     description: string;
     quantity?: runtime.Decimal | runtime.DecimalJsLike | number | string;
     unitRate: runtime.Decimal | runtime.DecimalJsLike | number | string;
+    discount?: runtime.Decimal | runtime.DecimalJsLike | number | string;
     taxRate?: runtime.Decimal | runtime.DecimalJsLike | number | string;
     lineSubtotal: runtime.Decimal | runtime.DecimalJsLike | number | string;
     lineTax?: runtime.Decimal | runtime.DecimalJsLike | number | string;
@@ -619,6 +651,7 @@ export type InvoiceItemUncheckedCreateWithoutInvoiceInput = {
     description: string;
     quantity?: runtime.Decimal | runtime.DecimalJsLike | number | string;
     unitRate: runtime.Decimal | runtime.DecimalJsLike | number | string;
+    discount?: runtime.Decimal | runtime.DecimalJsLike | number | string;
     taxRate?: runtime.Decimal | runtime.DecimalJsLike | number | string;
     lineSubtotal: runtime.Decimal | runtime.DecimalJsLike | number | string;
     lineTax?: runtime.Decimal | runtime.DecimalJsLike | number | string;
@@ -654,6 +687,7 @@ export type InvoiceItemCreateManyProjectInput = {
     description: string;
     quantity?: runtime.Decimal | runtime.DecimalJsLike | number | string;
     unitRate: runtime.Decimal | runtime.DecimalJsLike | number | string;
+    discount?: runtime.Decimal | runtime.DecimalJsLike | number | string;
     taxRate?: runtime.Decimal | runtime.DecimalJsLike | number | string;
     lineSubtotal: runtime.Decimal | runtime.DecimalJsLike | number | string;
     lineTax?: runtime.Decimal | runtime.DecimalJsLike | number | string;
@@ -667,6 +701,7 @@ export type InvoiceItemUpdateWithoutProjectInput = {
     description?: Prisma.StringFieldUpdateOperationsInput | string;
     quantity?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string;
     unitRate?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string;
+    discount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string;
     taxRate?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string;
     lineSubtotal?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string;
     lineTax?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string;
@@ -682,6 +717,7 @@ export type InvoiceItemUncheckedUpdateWithoutProjectInput = {
     description?: Prisma.StringFieldUpdateOperationsInput | string;
     quantity?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string;
     unitRate?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string;
+    discount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string;
     taxRate?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string;
     lineSubtotal?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string;
     lineTax?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string;
@@ -696,6 +732,7 @@ export type InvoiceItemUncheckedUpdateManyWithoutProjectInput = {
     description?: Prisma.StringFieldUpdateOperationsInput | string;
     quantity?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string;
     unitRate?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string;
+    discount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string;
     taxRate?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string;
     lineSubtotal?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string;
     lineTax?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string;
@@ -710,6 +747,7 @@ export type InvoiceItemCreateManyInvoiceInput = {
     description: string;
     quantity?: runtime.Decimal | runtime.DecimalJsLike | number | string;
     unitRate: runtime.Decimal | runtime.DecimalJsLike | number | string;
+    discount?: runtime.Decimal | runtime.DecimalJsLike | number | string;
     taxRate?: runtime.Decimal | runtime.DecimalJsLike | number | string;
     lineSubtotal: runtime.Decimal | runtime.DecimalJsLike | number | string;
     lineTax?: runtime.Decimal | runtime.DecimalJsLike | number | string;
@@ -723,6 +761,7 @@ export type InvoiceItemUpdateWithoutInvoiceInput = {
     description?: Prisma.StringFieldUpdateOperationsInput | string;
     quantity?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string;
     unitRate?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string;
+    discount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string;
     taxRate?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string;
     lineSubtotal?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string;
     lineTax?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string;
@@ -738,6 +777,7 @@ export type InvoiceItemUncheckedUpdateWithoutInvoiceInput = {
     description?: Prisma.StringFieldUpdateOperationsInput | string;
     quantity?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string;
     unitRate?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string;
+    discount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string;
     taxRate?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string;
     lineSubtotal?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string;
     lineTax?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string;
@@ -752,6 +792,7 @@ export type InvoiceItemUncheckedUpdateManyWithoutInvoiceInput = {
     description?: Prisma.StringFieldUpdateOperationsInput | string;
     quantity?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string;
     unitRate?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string;
+    discount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string;
     taxRate?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string;
     lineSubtotal?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string;
     lineTax?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string;
@@ -767,6 +808,7 @@ export type InvoiceItemSelect<ExtArgs extends runtime.Types.Extensions.InternalA
     description?: boolean;
     quantity?: boolean;
     unitRate?: boolean;
+    discount?: boolean;
     taxRate?: boolean;
     lineSubtotal?: boolean;
     lineTax?: boolean;
@@ -784,6 +826,7 @@ export type InvoiceItemSelectCreateManyAndReturn<ExtArgs extends runtime.Types.E
     description?: boolean;
     quantity?: boolean;
     unitRate?: boolean;
+    discount?: boolean;
     taxRate?: boolean;
     lineSubtotal?: boolean;
     lineTax?: boolean;
@@ -801,6 +844,7 @@ export type InvoiceItemSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.E
     description?: boolean;
     quantity?: boolean;
     unitRate?: boolean;
+    discount?: boolean;
     taxRate?: boolean;
     lineSubtotal?: boolean;
     lineTax?: boolean;
@@ -818,6 +862,7 @@ export type InvoiceItemSelectScalar = {
     description?: boolean;
     quantity?: boolean;
     unitRate?: boolean;
+    discount?: boolean;
     taxRate?: boolean;
     lineSubtotal?: boolean;
     lineTax?: boolean;
@@ -826,7 +871,7 @@ export type InvoiceItemSelectScalar = {
     createdAt?: boolean;
     updatedAt?: boolean;
 };
-export type InvoiceItemOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "invoiceId" | "projectId" | "description" | "quantity" | "unitRate" | "taxRate" | "lineSubtotal" | "lineTax" | "lineTotal" | "displayOrder" | "createdAt" | "updatedAt", ExtArgs["result"]["invoiceItem"]>;
+export type InvoiceItemOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "invoiceId" | "projectId" | "description" | "quantity" | "unitRate" | "discount" | "taxRate" | "lineSubtotal" | "lineTax" | "lineTotal" | "displayOrder" | "createdAt" | "updatedAt", ExtArgs["result"]["invoiceItem"]>;
 export type InvoiceItemInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
     invoice?: boolean | Prisma.InvoiceDefaultArgs<ExtArgs>;
     project?: boolean | Prisma.InvoiceItem$projectArgs<ExtArgs>;
@@ -852,6 +897,7 @@ export type $InvoiceItemPayload<ExtArgs extends runtime.Types.Extensions.Interna
         description: string;
         quantity: runtime.Decimal;
         unitRate: runtime.Decimal;
+        discount: runtime.Decimal;
         taxRate: runtime.Decimal;
         lineSubtotal: runtime.Decimal;
         lineTax: runtime.Decimal;
@@ -924,6 +970,7 @@ export interface InvoiceItemFieldRefs {
     readonly description: Prisma.FieldRef<"InvoiceItem", 'String'>;
     readonly quantity: Prisma.FieldRef<"InvoiceItem", 'Decimal'>;
     readonly unitRate: Prisma.FieldRef<"InvoiceItem", 'Decimal'>;
+    readonly discount: Prisma.FieldRef<"InvoiceItem", 'Decimal'>;
     readonly taxRate: Prisma.FieldRef<"InvoiceItem", 'Decimal'>;
     readonly lineSubtotal: Prisma.FieldRef<"InvoiceItem", 'Decimal'>;
     readonly lineTax: Prisma.FieldRef<"InvoiceItem", 'Decimal'>;

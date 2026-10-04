@@ -1,4 +1,5 @@
 import {
+  BadRequestException,
   ConflictException,
   ForbiddenException,
   Injectable,
@@ -25,6 +26,7 @@ const PROJECT_OWNER_SELECT = {
 // `withTaskProgress` below.
 const PROJECT_INCLUDE = {
   owner: { select: PROJECT_OWNER_SELECT },
+  client: { select: { id: true, name: true } },
   _count: {
     select: { members: true, boards: true, targets: true },
   },
@@ -307,6 +309,7 @@ export class ProjectsService {
 
   async create(dto: CreateProjectDto, userId: string) {
     await this.assertCodeFree(dto.projectCode);
+    await this.assertClientExists(dto.clientId);
 
     const fullAccess = await this.access.hasFullAccess(userId);
     const employee = await this.prisma.employee.findUnique({
@@ -332,6 +335,7 @@ export class ProjectsService {
           startDate: dto.startDate ? new Date(dto.startDate) : undefined,
           endDate: dto.endDate ? new Date(dto.endDate) : undefined,
           ownerId: dto.ownerId ?? employeeId ?? undefined,
+          clientId: dto.clientId ?? undefined,
           createdBy: userId,
           updatedBy: userId,
         },
@@ -360,6 +364,7 @@ export class ProjectsService {
     if (dto.projectCode) {
       await this.assertCodeFree(dto.projectCode, id);
     }
+    await this.assertClientExists(dto.clientId);
 
     return this.prisma.project.update({
       where: { id },
@@ -372,6 +377,7 @@ export class ProjectsService {
         startDate: dto.startDate ? new Date(dto.startDate) : undefined,
         endDate: dto.endDate ? new Date(dto.endDate) : undefined,
         ownerId: dto.ownerId,
+        clientId: dto.clientId,
         isArchived: dto.isArchived,
         updatedBy: userId,
       },
@@ -382,6 +388,17 @@ export class ProjectsService {
   async remove(id: string, userId: string) {
     await this.access.assertRole(id, userId, ['OWNER']);
     await this.prisma.project.delete({ where: { id } });
+  }
+
+  private async assertClientExists(clientId: string | null | undefined) {
+    if (!clientId) return;
+    const client = await this.prisma.client.findUnique({
+      where: { id: clientId },
+      select: { id: true },
+    });
+    if (!client) {
+      throw new BadRequestException('Client not found');
+    }
   }
 
   private async assertCodeFree(projectCode: string, excludeId?: string) {

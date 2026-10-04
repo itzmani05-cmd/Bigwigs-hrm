@@ -17,6 +17,7 @@ const app_service_1 = require("./app.service");
 const attendance_module_1 = require("./attendance/attendance.module");
 const audit_module_1 = require("./audit/audit.module");
 const auth_module_1 = require("./auth/auth.module");
+const billing_module_1 = require("./billing/billing.module");
 const boards_module_1 = require("./boards/boards.module");
 const calendar_module_1 = require("./calendar/calendar.module");
 const env_validation_1 = require("./config/env.validation");
@@ -61,6 +62,7 @@ exports.AppModule = AppModule = __decorate([
             work_sessions_module_1.WorkSessionsModule,
             activity_module_1.ActivityModule,
             payroll_reports_module_1.PayrollReportsModule,
+            billing_module_1.BillingModule,
         ],
         controllers: [app_controller_1.AppController],
         providers: [

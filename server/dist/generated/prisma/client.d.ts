@@ -79,3 +79,4 @@ export type Invoice = Prisma.InvoiceModel;
 export type InvoiceItem = Prisma.InvoiceItemModel;
 export type Payment = Prisma.PaymentModel;
 export type PaymentAllocation = Prisma.PaymentAllocationModel;
+export type BillingSequence = Prisma.BillingSequenceModel;

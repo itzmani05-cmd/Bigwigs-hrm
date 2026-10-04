@@ -17,6 +17,27 @@ let CalendarService = class CalendarService {
     constructor(prisma) {
         this.prisma = prisma;
     }
+    async getBirthdays() {
+        const rows = await this.prisma.employeePersonalInfo.findMany({
+            where: {
+                dateOfBirth: { not: null },
+                employee: { employmentStatus: { in: ['ACTIVE', 'ON_LEAVE'] } },
+            },
+            select: {
+                dateOfBirth: true,
+                employee: {
+                    select: { id: true, firstName: true, lastName: true, displayName: true },
+                },
+            },
+        });
+        return rows.map(({ dateOfBirth, employee }) => ({
+            employeeId: employee.id,
+            name: employee.displayName ??
+                [employee.firstName, employee.lastName].filter(Boolean).join(' '),
+            month: dateOfBirth.getUTCMonth() + 1,
+            day: dateOfBirth.getUTCDate(),
+        }));
+    }
     async getCombined(range) {
         const dateFilter = this.buildDateFilter(range);
         const [holidays, leaves, events] = await Promise.all([

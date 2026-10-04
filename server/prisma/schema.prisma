@@ -2290,7 +2290,17 @@ model Invoice {
   taxTotal      Decimal @default(0) @map("tax_total") @db.Decimal(14, 2)
   grandTotal    Decimal @default(0) @map("grand_total") @db.Decimal(14, 2)
 
+  // Sum of COMPLETED payment allocations, kept in step with `allocations` by
+  // the billing services so lists and reports can filter/aggregate on it.
+  amountPaid Decimal @default(0) @map("amount_paid") @db.Decimal(14, 2)
+
   notes String?
+  terms String?
+
+  sentAt             DateTime? @map("sent_at") @db.Timestamptz
+  paidAt             DateTime? @map("paid_at") @db.Timestamptz
+  cancelledAt        DateTime? @map("cancelled_at") @db.Timestamptz
+  cancellationReason String?   @map("cancellation_reason")
 
   createdBy String? @map("created_by") @db.Uuid
   updatedBy String? @map("updated_by") @db.Uuid
@@ -2322,6 +2332,9 @@ model InvoiceItem {
 
   quantity Decimal @default(1) @db.Decimal(10, 2)
   unitRate Decimal @map("unit_rate") @db.Decimal(14, 2)
+
+  // Flat amount taken off quantity × unitRate before tax.
+  discount Decimal @default(0) @db.Decimal(14, 2)
 
   taxRate Decimal @default(0) @map("tax_rate") @db.Decimal(5, 2)
 
@@ -2391,4 +2404,15 @@ model PaymentAllocation {
   @@unique([paymentId, invoiceId])
   @@index([invoiceId])
   @@map("payment_allocations")
+}
+
+// Per-year counters behind invoice/payment numbers (INV-2026-0001,
+// PAY-2026-0001). `key` is the prefix plus year, e.g. "INV-2026".
+model BillingSequence {
+  key       String @id @db.VarChar(30)
+  lastValue Int    @default(0) @map("last_value")
+
+  updatedAt DateTime @updatedAt @map("updated_at") @db.Timestamptz
+
+  @@map("billing_sequences")
 }

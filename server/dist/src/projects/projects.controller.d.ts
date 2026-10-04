@@ -23,6 +23,10 @@ export declare class ProjectsController {
                 displayName: string | null;
                 profilePhotoUrl: string | null;
             } | null;
+            client: {
+                id: string;
+                name: string;
+            } | null;
         } & {
             id: string;
             name: string;
@@ -109,6 +113,10 @@ export declare class ProjectsController {
             displayName: string | null;
             profilePhotoUrl: string | null;
         } | null;
+        client: {
+            id: string;
+            name: string;
+        } | null;
     } & {
         id: string;
         name: string;
@@ -145,6 +153,10 @@ export declare class ProjectsController {
             displayName: string | null;
             profilePhotoUrl: string | null;
         } | null;
+        client: {
+            id: string;
+            name: string;
+        } | null;
     } & {
         id: string;
         name: string;
@@ -175,6 +187,10 @@ export declare class ProjectsController {
             lastName: string | null;
             displayName: string | null;
             profilePhotoUrl: string | null;
+        } | null;
+        client: {
+            id: string;
+            name: string;
         } | null;
     } & {
         id: string;

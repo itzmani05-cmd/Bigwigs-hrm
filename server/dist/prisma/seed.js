@@ -349,7 +349,56 @@ const permissionCatalog = [
         action: 'read-all',
         description: 'View organization-wide payroll reports for any employee (register, department payroll, bank transfer file, statutory filings, summary)',
     },
+    { module: 'clients', action: 'read', description: 'View billing clients' },
+    { module: 'clients', action: 'create', description: 'Create billing clients' },
+    { module: 'clients', action: 'update', description: 'Update billing clients' },
+    {
+        module: 'clients',
+        action: 'delete',
+        description: 'Delete clients that have no invoices or payments',
+    },
+    {
+        module: 'client-industries',
+        action: 'manage',
+        description: 'Create, update and delete client industries',
+    },
+    { module: 'invoices', action: 'read', description: 'View invoices and download invoice PDFs' },
+    { module: 'invoices', action: 'create', description: 'Create invoices' },
+    { module: 'invoices', action: 'update', description: 'Edit invoices' },
+    { module: 'invoices', action: 'delete', description: 'Delete draft invoices' },
+    { module: 'invoices', action: 'send', description: 'Issue (send) invoices to clients' },
+    { module: 'invoices', action: 'cancel', description: 'Cancel issued invoices' },
+    { module: 'payments', action: 'read', description: 'View client payments' },
+    {
+        module: 'payments',
+        action: 'create',
+        description: 'Record client payments against invoices',
+    },
+    {
+        module: 'payments',
+        action: 'update',
+        description: 'Edit, clear, fail or reverse client payments',
+    },
+    {
+        module: 'payments',
+        action: 'delete',
+        description: 'Delete pending or failed client payments',
+    },
+    {
+        module: 'billing-reports',
+        action: 'read',
+        description: 'View invoice & billing reports and the billing overview',
+    },
 ];
+const billingPermissions = permissionCatalog
+    .filter((entry) => [
+    'clients',
+    'client-industries',
+    'invoices',
+    'payments',
+    'billing-reports',
+].includes(entry.module))
+    .map((entry) => `${entry.module}:${entry.action}`);
 const rolePermissionMap = {
     'Super Admin': {
         description: 'Full system configuration, users, permissions, reports and company control',
@@ -453,6 +502,7 @@ const rolePermissionMap = {
             'work-sessions:manage',
             'activity:read',
             'activity:read-all',
+            ...billingPermissions,
         ],
     },
     HR: {
@@ -667,6 +717,28 @@ async function main() {
         });
         console.log(`Seeded role: ${roleName} (${permissionIds.length} permissions)`);
     }
+    const clientIndustries = [
+        { name: 'IT Services', label: 'IT Services & Consulting' },
+        { name: 'Software', label: 'Software Products' },
+        { name: 'Education', label: 'Education & E-Learning' },
+        { name: 'Healthcare', label: 'Healthcare & Life Sciences' },
+        { name: 'Manufacturing', label: 'Manufacturing' },
+        { name: 'Retail', label: 'Retail & E-Commerce' },
+        { name: 'Finance', label: 'Banking, Finance & Insurance' },
+        { name: 'Real Estate', label: 'Real Estate & Construction' },
+        { name: 'Logistics', label: 'Logistics & Supply Chain' },
+        { name: 'Media', label: 'Media & Entertainment' },
+        { name: 'Non-Profit', label: 'Non-Profit & NGO' },
+        { name: 'Other', label: 'Other' },
+    ];
+    for (const industry of clientIndustries) {
+        await prisma.clientIndustry.upsert({
+            where: { name: industry.name },
+            update: {},
+            create: industry,
+        });
+    }
+    console.log(`Seeded ${clientIndustries.length} client industries`);
     const seedEmployee = await prisma.employee.findFirst({
         orderBy: { createdAt: 'asc' },
     });

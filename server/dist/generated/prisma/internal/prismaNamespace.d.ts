@@ -233,6 +233,7 @@ export declare const ModelName: {
     readonly InvoiceItem: "InvoiceItem";
     readonly Payment: "Payment";
     readonly PaymentAllocation: "PaymentAllocation";
+    readonly BillingSequence: "BillingSequence";
 };
 export type ModelName = (typeof ModelName)[keyof typeof ModelName];
 export interface TypeMapCb<GlobalOmitOptions = {}> extends runtime.Types.Utils.Fn<{
@@ -245,7 +246,7 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         omit: GlobalOmitOptions;
     };
     meta: {
-        modelProps: "role" | "permission" | "user" | "userRole" | "rolePermission" | "authSession" | "passwordResetToken" | "department" | "designation" | "shift" | "employee" | "team" | "teamMember" | "employeePersonalInfo" | "employeeEmergencyContact" | "employeeDocument" | "attendance" | "workSession" | "break" | "userSession" | "pageVisit" | "leaveType" | "leaveBalance" | "leaveWorkflow" | "leaveWorkflowStep" | "leaveRequest" | "leaveApproval" | "holiday" | "event" | "eventAttendee" | "auditLog" | "project" | "projectMember" | "projectTarget" | "board" | "boardGroup" | "task" | "taskAssignee" | "taskComment" | "taskAttachment" | "salaryComponent" | "salaryStructure" | "salaryStructureComponent" | "employeeSalary" | "employeeSalaryComponent" | "payrollRun" | "payrollItem" | "payrollLine" | "payrollLOP" | "payrollAdjustment" | "statutoryContribution" | "taxDeclaration" | "taxComputation" | "payrollTds" | "professionalTaxRule" | "payrollStatutoryRule" | "payslip" | "payrollOvertime" | "payrollPayment" | "assetCategory" | "assetLocation" | "assetVendor" | "asset" | "assetAssignment" | "assetMaintenance" | "assetRequest" | "assetDocument" | "clientIndustry" | "client" | "invoice" | "invoiceItem" | "payment" | "paymentAllocation";
+        modelProps: "role" | "permission" | "user" | "userRole" | "rolePermission" | "authSession" | "passwordResetToken" | "department" | "designation" | "shift" | "employee" | "team" | "teamMember" | "employeePersonalInfo" | "employeeEmergencyContact" | "employeeDocument" | "attendance" | "workSession" | "break" | "userSession" | "pageVisit" | "leaveType" | "leaveBalance" | "leaveWorkflow" | "leaveWorkflowStep" | "leaveRequest" | "leaveApproval" | "holiday" | "event" | "eventAttendee" | "auditLog" | "project" | "projectMember" | "projectTarget" | "board" | "boardGroup" | "task" | "taskAssignee" | "taskComment" | "taskAttachment" | "salaryComponent" | "salaryStructure" | "salaryStructureComponent" | "employeeSalary" | "employeeSalaryComponent" | "payrollRun" | "payrollItem" | "payrollLine" | "payrollLOP" | "payrollAdjustment" | "statutoryContribution" | "taxDeclaration" | "taxComputation" | "payrollTds" | "professionalTaxRule" | "payrollStatutoryRule" | "payslip" | "payrollOvertime" | "payrollPayment" | "assetCategory" | "assetLocation" | "assetVendor" | "asset" | "assetAssignment" | "assetMaintenance" | "assetRequest" | "assetDocument" | "clientIndustry" | "client" | "invoice" | "invoiceItem" | "payment" | "paymentAllocation" | "billingSequence";
         txIsolationLevel: TransactionIsolationLevel;
     };
     model: {
@@ -5651,6 +5652,80 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
                 };
             };
         };
+        BillingSequence: {
+            payload: Prisma.$BillingSequencePayload<ExtArgs>;
+            fields: Prisma.BillingSequenceFieldRefs;
+            operations: {
+                findUnique: {
+                    args: Prisma.BillingSequenceFindUniqueArgs<ExtArgs>;
+                    result: runtime.Types.Utils.PayloadToResult<Prisma.$BillingSequencePayload> | null;
+                };
+                findUniqueOrThrow: {
+                    args: Prisma.BillingSequenceFindUniqueOrThrowArgs<ExtArgs>;
+                    result: runtime.Types.Utils.PayloadToResult<Prisma.$BillingSequencePayload>;
+                };
+                findFirst: {
+                    args: Prisma.BillingSequenceFindFirstArgs<ExtArgs>;
+                    result: runtime.Types.Utils.PayloadToResult<Prisma.$BillingSequencePayload> | null;
+                };
+                findFirstOrThrow: {
+                    args: Prisma.BillingSequenceFindFirstOrThrowArgs<ExtArgs>;
+                    result: runtime.Types.Utils.PayloadToResult<Prisma.$BillingSequencePayload>;
+                };
+                findMany: {
+                    args: Prisma.BillingSequenceFindManyArgs<ExtArgs>;
+                    result: runtime.Types.Utils.PayloadToResult<Prisma.$BillingSequencePayload>[];
+                };
+                create: {
+                    args: Prisma.BillingSequenceCreateArgs<ExtArgs>;
+                    result: runtime.Types.Utils.PayloadToResult<Prisma.$BillingSequencePayload>;
+                };
+                createMany: {
+                    args: Prisma.BillingSequenceCreateManyArgs<ExtArgs>;
+                    result: BatchPayload;
+                };
+                createManyAndReturn: {
+                    args: Prisma.BillingSequenceCreateManyAndReturnArgs<ExtArgs>;
+                    result: runtime.Types.Utils.PayloadToResult<Prisma.$BillingSequencePayload>[];
+                };
+                delete: {
+                    args: Prisma.BillingSequenceDeleteArgs<ExtArgs>;
+                    result: runtime.Types.Utils.PayloadToResult<Prisma.$BillingSequencePayload>;
+                };
+                update: {
+                    args: Prisma.BillingSequenceUpdateArgs<ExtArgs>;
+                    result: runtime.Types.Utils.PayloadToResult<Prisma.$BillingSequencePayload>;
+                };
+                deleteMany: {
+                    args: Prisma.BillingSequenceDeleteManyArgs<ExtArgs>;
+                    result: BatchPayload;
+                };
+                updateMany: {
+                    args: Prisma.BillingSequenceUpdateManyArgs<ExtArgs>;
+                    result: BatchPayload;
+                };
+                updateManyAndReturn: {
+                    args: Prisma.BillingSequenceUpdateManyAndReturnArgs<ExtArgs>;
+                    result: runtime.Types.Utils.PayloadToResult<Prisma.$BillingSequencePayload>[];
+                };
+                upsert: {
+                    args: Prisma.BillingSequenceUpsertArgs<ExtArgs>;
+                    result: runtime.Types.Utils.PayloadToResult<Prisma.$BillingSequencePayload>;
+                };
+                aggregate: {
+                    args: Prisma.BillingSequenceAggregateArgs<ExtArgs>;
+                    result: runtime.Types.Utils.Optional<Prisma.AggregateBillingSequence>;
+                };
+                groupBy: {
+                    args: Prisma.BillingSequenceGroupByArgs<ExtArgs>;
+                    result: runtime.Types.Utils.Optional<Prisma.BillingSequenceGroupByOutputType>[];
+                };
+                count: {
+                    args: Prisma.BillingSequenceCountArgs<ExtArgs>;
+                    result: runtime.Types.Utils.Optional<Prisma.BillingSequenceCountAggregateOutputType> | number;
+                };
+            };
+        };
     };
 } & {
     other: {
@@ -6653,7 +6728,13 @@ export declare const InvoiceScalarFieldEnum: {
     readonly discountTotal: "discountTotal";
     readonly taxTotal: "taxTotal";
     readonly grandTotal: "grandTotal";
+    readonly amountPaid: "amountPaid";
     readonly notes: "notes";
+    readonly terms: "terms";
+    readonly sentAt: "sentAt";
+    readonly paidAt: "paidAt";
+    readonly cancelledAt: "cancelledAt";
+    readonly cancellationReason: "cancellationReason";
     readonly createdBy: "createdBy";
     readonly updatedBy: "updatedBy";
     readonly createdAt: "createdAt";
@@ -6667,6 +6748,7 @@ export declare const InvoiceItemScalarFieldEnum: {
     readonly description: "description";
     readonly quantity: "quantity";
     readonly unitRate: "unitRate";
+    readonly discount: "discount";
     readonly taxRate: "taxRate";
     readonly lineSubtotal: "lineSubtotal";
     readonly lineTax: "lineTax";
@@ -6699,6 +6781,12 @@ export declare const PaymentAllocationScalarFieldEnum: {
     readonly createdAt: "createdAt";
 };
 export type PaymentAllocationScalarFieldEnum = (typeof PaymentAllocationScalarFieldEnum)[keyof typeof PaymentAllocationScalarFieldEnum];
+export declare const BillingSequenceScalarFieldEnum: {
+    readonly key: "key";
+    readonly lastValue: "lastValue";
+    readonly updatedAt: "updatedAt";
+};
+export type BillingSequenceScalarFieldEnum = (typeof BillingSequenceScalarFieldEnum)[keyof typeof BillingSequenceScalarFieldEnum];
 export declare const SortOrder: {
     readonly asc: "asc";
     readonly desc: "desc";
@@ -6917,6 +7005,7 @@ export type GlobalOmitConfig = {
     invoiceItem?: Prisma.InvoiceItemOmit;
     payment?: Prisma.PaymentOmit;
     paymentAllocation?: Prisma.PaymentAllocationOmit;
+    billingSequence?: Prisma.BillingSequenceOmit;
 };
 export type LogLevel = 'info' | 'query' | 'warn' | 'error';
 export type LogDefinition = {

@@ -6,6 +6,12 @@ interface Range {
 export declare class CalendarService {
     private readonly prisma;
     constructor(prisma: PrismaService);
+    getBirthdays(): Promise<{
+        employeeId: string;
+        name: string;
+        month: number;
+        day: number;
+    }[]>;
     getCombined(range: Range): Promise<{
         holidays: {
             id: string;

@@ -27,6 +27,10 @@ export declare class ProjectsService {
                 displayName: string | null;
                 profilePhotoUrl: string | null;
             } | null;
+            client: {
+                id: string;
+                name: string;
+            } | null;
         } & {
             id: string;
             name: string;
@@ -66,6 +70,10 @@ export declare class ProjectsService {
             lastName: string | null;
             displayName: string | null;
             profilePhotoUrl: string | null;
+        } | null;
+        client: {
+            id: string;
+            name: string;
         } | null;
     } & {
         id: string;
@@ -150,6 +158,10 @@ export declare class ProjectsService {
             displayName: string | null;
             profilePhotoUrl: string | null;
         } | null;
+        client: {
+            id: string;
+            name: string;
+        } | null;
     } & {
         id: string;
         name: string;
@@ -181,6 +193,10 @@ export declare class ProjectsService {
             displayName: string | null;
             profilePhotoUrl: string | null;
         } | null;
+        client: {
+            id: string;
+            name: string;
+        } | null;
     } & {
         id: string;
         name: string;
@@ -199,5 +215,6 @@ export declare class ProjectsService {
         isArchived: boolean;
     }>;
     remove(id: string, userId: string): Promise<void>;
+    private assertClientExists;
     private assertCodeFree;
 }

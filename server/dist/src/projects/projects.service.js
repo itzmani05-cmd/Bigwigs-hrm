@@ -24,6 +24,7 @@ const PROJECT_OWNER_SELECT = {
 };
 const PROJECT_INCLUDE = {
     owner: { select: PROJECT_OWNER_SELECT },
+    client: { select: { id: true, name: true } },
     _count: {
         select: { members: true, boards: true, targets: true },
     },
@@ -244,6 +245,7 @@ let ProjectsService = class ProjectsService {
     }
     async create(dto, userId) {
         await this.assertCodeFree(dto.projectCode);
+        await this.assertClientExists(dto.clientId);
         const fullAccess = await this.access.hasFullAccess(userId);
         const employee = await this.prisma.employee.findUnique({
             where: { userId },
@@ -264,6 +266,7 @@ let ProjectsService = class ProjectsService {
                     startDate: dto.startDate ? new Date(dto.startDate) : undefined,
                     endDate: dto.endDate ? new Date(dto.endDate) : undefined,
                     ownerId: dto.ownerId ?? employeeId ?? undefined,
+                    clientId: dto.clientId ?? undefined,
                     createdBy: userId,
                     updatedBy: userId,
                 },
@@ -287,6 +290,7 @@ let ProjectsService = class ProjectsService {
         if (dto.projectCode) {
             await this.assertCodeFree(dto.projectCode, id);
         }
+        await this.assertClientExists(dto.clientId);
         return this.prisma.project.update({
             where: { id },
             data: {
@@ -298,6 +302,7 @@ let ProjectsService = class ProjectsService {
                 startDate: dto.startDate ? new Date(dto.startDate) : undefined,
                 endDate: dto.endDate ? new Date(dto.endDate) : undefined,
                 ownerId: dto.ownerId,
+                clientId: dto.clientId,
                 isArchived: dto.isArchived,
                 updatedBy: userId,
             },
@@ -307,6 +312,17 @@ let ProjectsService = class ProjectsService {
     async remove(id, userId) {
         await this.access.assertRole(id, userId, ['OWNER']);
         await this.prisma.project.delete({ where: { id } });
+    }
+    async assertClientExists(clientId) {
+        if (!clientId)
+            return;
+        const client = await this.prisma.client.findUnique({
+            where: { id: clientId },
+            select: { id: true },
+        });
+        if (!client) {
+            throw new common_1.BadRequestException('Client not found');
+        }
     }
     async assertCodeFree(projectCode, excludeId) {
         const existing = await this.prisma.project.findFirst({

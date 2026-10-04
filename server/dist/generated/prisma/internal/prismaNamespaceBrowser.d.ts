@@ -84,6 +84,7 @@ export declare const ModelName: {
     readonly InvoiceItem: "InvoiceItem";
     readonly Payment: "Payment";
     readonly PaymentAllocation: "PaymentAllocation";
+    readonly BillingSequence: "BillingSequence";
 };
 export type ModelName = (typeof ModelName)[keyof typeof ModelName];
 export declare const TransactionIsolationLevel: {
@@ -1064,7 +1065,13 @@ export declare const InvoiceScalarFieldEnum: {
     readonly discountTotal: "discountTotal";
     readonly taxTotal: "taxTotal";
     readonly grandTotal: "grandTotal";
+    readonly amountPaid: "amountPaid";
     readonly notes: "notes";
+    readonly terms: "terms";
+    readonly sentAt: "sentAt";
+    readonly paidAt: "paidAt";
+    readonly cancelledAt: "cancelledAt";
+    readonly cancellationReason: "cancellationReason";
     readonly createdBy: "createdBy";
     readonly updatedBy: "updatedBy";
     readonly createdAt: "createdAt";
@@ -1078,6 +1085,7 @@ export declare const InvoiceItemScalarFieldEnum: {
     readonly description: "description";
     readonly quantity: "quantity";
     readonly unitRate: "unitRate";
+    readonly discount: "discount";
     readonly taxRate: "taxRate";
     readonly lineSubtotal: "lineSubtotal";
     readonly lineTax: "lineTax";
@@ -1110,6 +1118,12 @@ export declare const PaymentAllocationScalarFieldEnum: {
     readonly createdAt: "createdAt";
 };
 export type PaymentAllocationScalarFieldEnum = (typeof PaymentAllocationScalarFieldEnum)[keyof typeof PaymentAllocationScalarFieldEnum];
+export declare const BillingSequenceScalarFieldEnum: {
+    readonly key: "key";
+    readonly lastValue: "lastValue";
+    readonly updatedAt: "updatedAt";
+};
+export type BillingSequenceScalarFieldEnum = (typeof BillingSequenceScalarFieldEnum)[keyof typeof BillingSequenceScalarFieldEnum];
 export declare const SortOrder: {
     readonly asc: "asc";
     readonly desc: "desc";

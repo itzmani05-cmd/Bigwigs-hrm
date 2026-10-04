@@ -21,6 +21,7 @@ class CreateProjectDto {
     startDate;
     endDate;
     ownerId;
+    clientId;
 }
 exports.CreateProjectDto = CreateProjectDto;
 __decorate([
@@ -63,4 +64,9 @@ __decorate([
     (0, class_validator_1.IsUUID)('4'),
     __metadata("design:type", String)
 ], CreateProjectDto.prototype, "ownerId", void 0);
+__decorate([
+    (0, class_validator_1.IsOptional)(),
+    (0, class_validator_1.IsUUID)('4'),
+    __metadata("design:type", Object)
+], CreateProjectDto.prototype, "clientId", void 0);
 //# sourceMappingURL=create-project.dto.js.map

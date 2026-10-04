@@ -83,6 +83,12 @@ export declare class CalendarController {
             location: string | null;
         }[];
     }>;
+    getBirthdays(): Promise<{
+        employeeId: string;
+        name: string;
+        month: number;
+        day: number;
+    }[]>;
     getForEmployee(employeeId: string, query: CalendarQueryDto): Promise<{
         holidays: {
             id: string;

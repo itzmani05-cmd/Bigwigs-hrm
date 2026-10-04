@@ -28,6 +28,9 @@ let CalendarController = class CalendarController {
     getCombined(query) {
         return this.calendarService.getCombined(query);
     }
+    getBirthdays() {
+        return this.calendarService.getBirthdays();
+    }
     getForEmployee(employeeId, query) {
         return this.calendarService.getForEmployee(employeeId, query);
     }
@@ -41,6 +44,13 @@ __decorate([
     __metadata("design:paramtypes", [calendar_query_dto_1.CalendarQueryDto]),
     __metadata("design:returntype", void 0)
 ], CalendarController.prototype, "getCombined", null);
+__decorate([
+    (0, common_1.Get)('calendar/birthdays'),
+    (0, require_permissions_decorator_1.RequirePermissions)('calendar:read'),
+    __metadata("design:type", Function),
+    __metadata("design:paramtypes", []),
+    __metadata("design:returntype", void 0)
+], CalendarController.prototype, "getBirthdays", null);
 __decorate([
     (0, common_1.Get)('employees/:employeeId/calendar'),
     (0, require_permissions_decorator_1.RequirePermissions)('calendar:read'),
