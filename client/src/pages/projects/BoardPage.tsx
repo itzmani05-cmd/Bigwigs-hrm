@@ -25,6 +25,7 @@ import { ErrorState, Spinner } from '../../components/ui/States'
 import { useAuth } from '../../context/AuthContext'
 import { api, getApiErrorMessage, toastApiError } from '../../lib/api'
 import type { Board, Task } from '../../types/api'
+import { useConfirm } from '../../context/confirmContext'
 
 const PRIORITY_OPTIONS = ['URGENT', 'HIGH', 'MEDIUM', 'LOW']
 
@@ -42,6 +43,7 @@ const BoardPageContent = ({ boardId }: { boardId: string }) => {
   const { hasPermission, profile } = useAuth()
   const navigate = useNavigate()
   const queryClient = useQueryClient()
+  const confirm = useConfirm()
   const [activeTaskId, setActiveTaskId] = useState<string | null>(null)
   const [addingGroup, setAddingGroup] = useState(false)
   const [groupName, setGroupName] = useState('')
@@ -329,8 +331,8 @@ const BoardPageContent = ({ boardId }: { boardId: string }) => {
             {hasPermission('boards:delete') && (
               <button
                 type="button"
-                onClick={() => {
-                  if (window.confirm(`Delete "${board.name}"? This removes all its groups and tasks.`)) {
+                onClick={async () => {
+                  if (await confirm({ title: `Delete "${board.name}"?`, message: 'This removes all its groups and tasks.', confirmLabel: 'Delete' })) {
                     deleteBoardMutation.mutate()
                   }
                 }}
@@ -421,8 +423,8 @@ const BoardPageContent = ({ boardId }: { boardId: string }) => {
                 canCreateTask={hasPermission('tasks:create')}
                 canManageGroup={hasPermission('board-groups:manage')}
                 onRenameGroup={(name) => renameGroupMutation.mutate({ groupId: group.id, name })}
-                onDeleteGroup={() => {
-                  if (window.confirm(`Delete "${group.name}"? This removes all its tasks.`)) {
+                onDeleteGroup={async () => {
+                  if (await confirm({ title: `Delete "${group.name}"?`, message: 'This removes all its tasks.', confirmLabel: 'Delete' })) {
                     deleteGroupMutation.mutate(group.id)
                   }
                 }}
@@ -450,8 +452,8 @@ const BoardPageContent = ({ boardId }: { boardId: string }) => {
           canCreateTask={hasPermission('tasks:create')}
           canManageGroup={hasPermission('board-groups:manage')}
           onRenameGroup={(groupId, name) => renameGroupMutation.mutate({ groupId, name })}
-          onDeleteGroup={(groupId, name) => {
-            if (window.confirm(`Delete "${name}"? This removes all its tasks.`)) {
+          onDeleteGroup={async (groupId, name) => {
+            if (await confirm({ title: `Delete "${name}"?`, message: 'This removes all its tasks.', confirmLabel: 'Delete' })) {
               deleteGroupMutation.mutate(groupId)
             }
           }}

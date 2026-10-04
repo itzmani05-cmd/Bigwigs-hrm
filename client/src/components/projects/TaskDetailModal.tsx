@@ -8,6 +8,7 @@ import { useAuth } from '../../context/AuthContext'
 import { api, getApiErrorMessage, toastApiError } from '../../lib/api'
 import type { ProjectMember, Task, TaskAttachment, TaskComment } from '../../types/api'
 import { formatDate, formatDateTime } from '../../lib/format'
+import { useConfirm } from '../../context/confirmContext'
 
 const PRIORITIES = ['LOW', 'MEDIUM', 'HIGH', 'URGENT']
 
@@ -36,6 +37,7 @@ const formatBytes = (bytes: number | null) => {
 const TaskDetailModal = ({ taskId, onClose }: { taskId: string; onClose: () => void }) => {
   const { hasPermission, profile } = useAuth()
   const queryClient = useQueryClient()
+  const confirm = useConfirm()
   const fileInputRef = useRef<HTMLInputElement>(null)
   const [commentText, setCommentText] = useState('')
   const [newAssigneeId, setNewAssigneeId] = useState('')
@@ -203,8 +205,8 @@ const TaskDetailModal = ({ taskId, onClose }: { taskId: string; onClose: () => v
         hasPermission('tasks:delete') && (
           <button
             type="button"
-            onClick={() => {
-              if (window.confirm(`Delete "${task.title}"? This removes its comments and attachments too.`)) {
+            onClick={async () => {
+              if (await confirm({ title: `Delete "${task.title}"?`, message: 'This removes its comments and attachments too.', confirmLabel: 'Delete' })) {
                 deleteTaskMutation.mutate()
               }
             }}

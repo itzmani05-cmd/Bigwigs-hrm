@@ -5,6 +5,7 @@ import { toast } from 'sonner'
 import { api, toastApiError } from '../../lib/api'
 import type { Permission, Role } from '../../types/api'
 import { Card, CardHeader } from '../ui/Card'
+import { useConfirm } from '../../context/confirmContext'
 
 const inputClass =
   'w-full rounded-lg border border-border-base bg-surface-container-lowest px-3 py-2 text-sm text-on-surface focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20'
@@ -21,6 +22,7 @@ const RolePermissionsPanel = ({
   onDeleted: () => void
 }) => {
   const queryClient = useQueryClient()
+  const confirm = useConfirm()
   const isSuperAdmin = role.name === 'Super Admin'
 
   const [name, setName] = useState(role.name)
@@ -103,8 +105,8 @@ const RolePermissionsPanel = ({
           !isSuperAdmin && (
             <button
               type="button"
-              onClick={() => {
-                if (window.confirm(`Delete the "${role.name}" role? This cannot be undone.`)) {
+              onClick={async () => {
+                if (await confirm({ title: `Delete the "${role.name}" role?`, message: 'This cannot be undone.', confirmLabel: 'Delete' })) {
                   deleteMutation.mutate()
                 }
               }}

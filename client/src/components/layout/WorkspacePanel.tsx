@@ -23,6 +23,7 @@ import { useAuth } from '../../context/AuthContext'
 import { api, toastApiError } from '../../lib/api'
 import { projectLogoColor } from '../../lib/projectColor'
 import type { PaginatedResult, Project } from '../../types/api'
+import { useConfirm } from '../../context/confirmContext'
 
 type WorkspaceSort = 'name-asc' | 'name-desc' | 'updated-desc'
 
@@ -241,6 +242,7 @@ const WorkspacePanel = () => {
   const navigate = useNavigate()
   const location = useLocation()
   const queryClient = useQueryClient()
+  const confirm = useConfirm()
 
   const [collapsed, setCollapsed] = useState(false)
   const [search, setSearch] = useState('')
@@ -437,14 +439,14 @@ const WorkspacePanel = () => {
                 canDelete={hasPermission('projects:delete')}
                 onEdit={() => setEditingProject(project)}
                 onRename={(name) => renameProjectMutation.mutate({ projectId: project.id, name })}
-                onArchive={() => {
-                  if (window.confirm(`Archive "${project.name}"? It will be hidden from this panel until restored.`)) {
+                onArchive={async () => {
+                  if (await confirm({ title: `Archive "${project.name}"?`, message: 'It will be hidden from this panel until restored.', confirmLabel: 'Archive', tone: 'primary' })) {
                     archiveProjectMutation.mutate(project.id)
                   }
                 }}
                 onToggleFavorite={() => toggleFavorite(project.id)}
-                onDelete={() => {
-                  if (window.confirm(`Delete "${project.name}"? This removes all its boards, tasks and targets.`)) {
+                onDelete={async () => {
+                  if (await confirm({ title: `Delete "${project.name}"?`, message: 'This removes all its boards, tasks and targets.', confirmLabel: 'Delete' })) {
                     deleteProjectMutation.mutate(project.id)
                   }
                 }}

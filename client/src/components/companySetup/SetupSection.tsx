@@ -7,6 +7,7 @@ import { api, getApiErrorMessage, toastApiError } from '../../lib/api'
 import { Card } from '../ui/Card'
 import { Modal } from '../ui/Modal'
 import { EmptyState, ErrorState, Spinner } from '../ui/States'
+import { useConfirm } from '../../context/confirmContext'
 
 export type FieldType = 'text' | 'textarea' | 'time' | 'number' | 'checkbox'
 export type FormValues = Record<string, string | boolean>
@@ -201,6 +202,7 @@ const capitalize = (value: string) => value.charAt(0).toUpperCase() + value.slic
 /** One company-setup list: header, optional summary, table with edit / active switch / delete. */
 function SetupSection<T extends { id: string; name: string; isActive: boolean }>({ config }: { config: SetupConfig<T> }) {
   const queryClient = useQueryClient()
+  const confirm = useConfirm()
   const { hasPermission } = useAuth()
   const [editing, setEditing] = useState<T | 'new' | null>(null)
   const canCreate = hasPermission(config.permissions.create)
@@ -321,8 +323,8 @@ function SetupSection<T extends { id: string; name: string; isActive: boolean }>
                         {canDelete && (
                           <button
                             type="button"
-                            onClick={() => {
-                              if (window.confirm(`Delete ${config.noun} "${row.name}"? This cannot be undone.`)) {
+                            onClick={async () => {
+                              if (await confirm({ title: `Delete ${config.noun} "${row.name}"?`, message: 'This cannot be undone.', confirmLabel: 'Delete' })) {
                                 remove.mutate(row.id)
                               }
                             }}

@@ -4,6 +4,7 @@ import { createRoot } from 'react-dom/client'
 import { BrowserRouter } from 'react-router-dom'
 import { Toaster } from 'sonner'
 import App from './App.tsx'
+import { ConfirmProvider } from './components/ui/ConfirmProvider'
 import { AuthProvider } from './context/AuthContext'
 import './index.css'
 import { applyTheme } from './lib/theme'
@@ -26,7 +27,9 @@ createRoot(document.getElementById('root')!).render(
     <QueryClientProvider client={queryClient}>
       <BrowserRouter>
         <AuthProvider>
-          <App />
+          <ConfirmProvider>
+            <App />
+          </ConfirmProvider>
           <Toaster
             position="top-right"
             closeButton

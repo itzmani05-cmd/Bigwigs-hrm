@@ -14,6 +14,7 @@ import { useAuth } from '../../context/AuthContext'
 import { api, getApiErrorMessage, toastApiError } from '../../lib/api'
 import type { Employee, PaginatedResult, PersonalInfo } from '../../types/api'
 import { formatDate } from '../../lib/format'
+import { useConfirm } from '../../context/confirmContext'
 
 const employeeName = (employee: { displayName: string | null; firstName: string; lastName: string | null }) =>
   employee.displayName || [employee.firstName, employee.lastName].filter(Boolean).join(' ')
@@ -33,6 +34,7 @@ type Tab = (typeof TABS)[number]
 
 const EmployeeDetailContent = ({ employeeId }: { employeeId: string }) => {
   const queryClient = useQueryClient()
+  const confirm = useConfirm()
   const { hasPermission } = useAuth()
   const [tab, setTab] = useState<Tab>('Overview')
 
@@ -124,11 +126,11 @@ const EmployeeDetailContent = ({ employeeId }: { employeeId: string }) => {
             {hasPermission(isActive ? 'employees:deactivate' : 'employees:activate') && (
               <button
                 type="button"
-                onClick={() => {
+                onClick={async () => {
                   // Deactivating blocks the person's login, so confirm first.
                   if (
                     isActive &&
-                    !window.confirm(`Deactivate ${employeeName(employee)}? They will no longer be able to log in.`)
+                    !(await confirm({ title: `Deactivate ${employeeName(employee)}?`, message: 'They will no longer be able to log in.', confirmLabel: 'Deactivate' }))
                   )
                     return
                   statusMutation.mutate(!isActive)

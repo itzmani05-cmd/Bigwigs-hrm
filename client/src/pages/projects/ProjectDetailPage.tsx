@@ -18,6 +18,7 @@ import { api, getApiErrorMessage, toastApiError } from '../../lib/api'
 import { formatDate, formatEnum } from '../../lib/format'
 import { projectLogoColor } from '../../lib/projectColor'
 import type { Project } from '../../types/api'
+import { useConfirm } from '../../context/confirmContext'
 
 const TABS = ['Overview', 'Chat', 'Members', 'Boards', 'Targets'] as const
 type Tab = (typeof TABS)[number]
@@ -33,6 +34,7 @@ const ProjectDetailContent = ({ projectId }: { projectId: string }) => {
   const { hasPermission } = useAuth()
   const navigate = useNavigate()
   const queryClient = useQueryClient()
+  const confirm = useConfirm()
   // Tab lives in the URL (?tab=chat) so the workspace panel can open a project straight on its chat.
   const [params, setParams] = useSearchParams()
   const tab: Tab = TABS.find((item) => item.toLowerCase() === params.get('tab')) ?? 'Overview'
@@ -110,8 +112,8 @@ const ProjectDetailContent = ({ projectId }: { projectId: string }) => {
           {hasPermission('projects:delete') && (
             <button
               type="button"
-              onClick={() => {
-                if (window.confirm(`Delete "${project.name}"? This removes all its boards, tasks and targets.`)) {
+              onClick={async () => {
+                if (await confirm({ title: `Delete "${project.name}"?`, message: 'This removes all its boards, tasks and targets.', confirmLabel: 'Delete' })) {
                   deleteMutation.mutate()
                 }
               }}
