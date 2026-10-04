@@ -1,62 +1,75 @@
+import { keepPreviousData, useQuery } from '@tanstack/react-query'
 import { IndianRupee, Plus, UserCheck, UserMinus, Users } from 'lucide-react'
-import { useMemo, useState } from 'react'
-import { Link } from 'react-router-dom'
+import { useEffect, useState } from 'react'
+import { Link, useNavigate } from 'react-router-dom'
 import { Card } from '../../components/ui/Card'
 import Badge from '../../components/ui/Badge'
-import TrendStatCard from '../../components/ui/TrendStatCard'
+import StatTile from '../../components/ui/StatTile'
 import TableFooter from '../../components/ui/TableFooter'
 import InvoiceBreadcrumb from '../../components/invoiceBilling/InvoiceBreadcrumb'
 import InvoiceFilterBar, { selectClass } from '../../components/invoiceBilling/InvoiceFilterBar'
-import { EmptyState } from '../../components/ui/States'
-import { clientIndustries, clientLocations, formatInr, mockClients } from '../../lib/invoiceMockData'
+import ClientFormModal from '../../components/invoiceBilling/ClientFormModal'
+import { EmptyState, ErrorState, Spinner } from '../../components/ui/States'
+import { getApiErrorMessage } from '../../lib/api'
+import { fetchClientFilters, fetchClientOptions, fetchClients, formatInr, type ClientStatus } from '../../lib/billingApi'
 
 const PAGE_SIZE = 10
+const SEARCH_DEBOUNCE_MS = 300
 
 const ClientsPage = () => {
+  const navigate = useNavigate()
   const [search, setSearch] = useState('')
-  const [status, setStatus] = useState('')
-  const [industry, setIndustry] = useState('')
+  const [debouncedSearch, setDebouncedSearch] = useState('')
+  const [status, setStatus] = useState<'' | ClientStatus>('')
+  const [industryId, setIndustryId] = useState('')
   const [location, setLocation] = useState('')
   const [page, setPage] = useState(1)
+  const [showAdd, setShowAdd] = useState(false)
 
-  const hasFilters = Boolean(search || status || industry || location)
+  useEffect(() => {
+    const timer = setTimeout(() => setDebouncedSearch(search.trim()), SEARCH_DEBOUNCE_MS)
+    return () => clearTimeout(timer)
+  }, [search])
 
-  const filtered = useMemo(
-    () =>
-      mockClients.filter((client) => {
-        const q = search.trim().toLowerCase()
-        const matchesSearch = q
-          ? client.name.toLowerCase().includes(q) ||
-            client.email.toLowerCase().includes(q) ||
-            client.contactPerson.toLowerCase().includes(q)
-          : true
-        const matchesStatus = status ? client.status === status : true
-        const matchesIndustry = industry ? client.industry === industry : true
-        const matchesLocation = location ? client.location === location : true
-        return matchesSearch && matchesStatus && matchesIndustry && matchesLocation
-      }),
-    [search, status, industry, location],
-  )
+  const filters = {
+    search: debouncedSearch || undefined,
+    status: status || undefined,
+    industryId: industryId || undefined,
+    location: location || undefined,
+  }
 
-  const total = filtered.length
+  const { data, isLoading, isFetching, error } = useQuery({
+    queryKey: ['clients', 'list', { ...filters, page }],
+    queryFn: () => fetchClients({ ...filters, page, limit: PAGE_SIZE }),
+    placeholderData: keepPreviousData,
+  })
+  // Unfiltered totals for the stat tiles.
+  const { data: allClients } = useQuery({
+    queryKey: ['clients', 'options', 'all'],
+    queryFn: () => fetchClientOptions(false),
+  })
+  const { data: filterOptions } = useQuery({ queryKey: ['clients', 'filters'], queryFn: fetchClientFilters })
+
+  const hasFilters = Boolean(search || status || industryId || location)
+  const items = data?.items ?? []
+  const total = data?.total ?? 0
   const totalPages = Math.max(1, Math.ceil(total / PAGE_SIZE))
   const currentPage = Math.min(page, totalPages)
   const rangeStart = total === 0 ? 0 : (currentPage - 1) * PAGE_SIZE + 1
   const rangeEnd = Math.min(currentPage * PAGE_SIZE, total)
-  const pageItems = filtered.slice((currentPage - 1) * PAGE_SIZE, currentPage * PAGE_SIZE)
+
+  const totalClients = allClients?.length ?? 0
+  const activeClients = data?.activeCount ?? 0
+  const totalBilled = (allClients ?? []).reduce((sum, c) => sum + c.totalBilled, 0)
 
   const resetFilters = () => {
     setSearch('')
+    setDebouncedSearch('')
     setStatus('')
-    setIndustry('')
+    setIndustryId('')
     setLocation('')
     setPage(1)
   }
-
-  const totalClients = mockClients.length
-  const activeClients = mockClients.filter((c) => c.status === 'ACTIVE').length
-  const inactiveClients = mockClients.filter((c) => c.status === 'INACTIVE').length
-  const totalRevenue = 1842500
 
   return (
     <div className="space-y-6">
@@ -70,6 +83,7 @@ const ClientsPage = () => {
         </div>
         <button
           type="button"
+          onClick={() => setShowAdd(true)}
           className="flex shrink-0 items-center gap-1.5 rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-on-primary transition hover:bg-primary-container"
         >
           <Plus size={16} />
@@ -78,41 +92,15 @@ const ClientsPage = () => {
       </div>
 
       <div className="grid grid-cols-2 gap-gutter lg:grid-cols-4">
-        <TrendStatCard
-          icon={Users}
-          tone="primary"
-          label="Total Clients"
-          value={`${totalClients}`}
-          trendDirection="up"
-          trendValue="25%"
-          note="vs last month"
-        />
-        <TrendStatCard
-          icon={UserCheck}
-          tone="success"
-          label="Active Clients"
-          value={`${activeClients}`}
-          trendDirection="up"
-          trendValue="16%"
-          note="vs last month"
-        />
-        <TrendStatCard
-          icon={UserMinus}
-          tone="warning"
-          label="Inactive Clients"
-          value={`${inactiveClients}`}
-          trendDirection="flat"
-          trendValue="0%"
-          note="vs last month"
-        />
-        <TrendStatCard
+        <StatTile icon={Users} tone="primary" label="Total Clients" value={`${totalClients}`} />
+        <StatTile icon={UserCheck} tone="success" label="Active Clients" value={`${activeClients}`} />
+        <StatTile icon={UserMinus} tone="warning" label="Inactive Clients" value={`${Math.max(0, totalClients - activeClients)}`} />
+        <StatTile
           icon={IndianRupee}
           tone="danger"
-          label="Total Revenue"
-          value={formatInr(totalRevenue)}
-          trendDirection="up"
-          trendValue="32%"
-          note="this year"
+          label="Total Billed"
+          value={formatInr(totalBilled)}
+          sublabel="Issued invoices, all time"
         />
       </div>
 
@@ -122,14 +110,14 @@ const ClientsPage = () => {
           setSearch(value)
           setPage(1)
         }}
-        searchPlaceholder="Search clients by name, email, or contact person..."
+        searchPlaceholder="Search clients by name, email, contact person or GSTIN..."
         onReset={resetFilters}
         hasFilters={hasFilters}
       >
         <select
           value={status}
           onChange={(event) => {
-            setStatus(event.target.value)
+            setStatus(event.target.value as '' | ClientStatus)
             setPage(1)
           }}
           className={selectClass}
@@ -139,17 +127,17 @@ const ClientsPage = () => {
           <option value="INACTIVE">Inactive</option>
         </select>
         <select
-          value={industry}
+          value={industryId}
           onChange={(event) => {
-            setIndustry(event.target.value)
+            setIndustryId(event.target.value)
             setPage(1)
           }}
           className={selectClass}
         >
           <option value="">All Industry</option>
-          {clientIndustries.map((ind) => (
-            <option key={ind} value={ind}>
-              {ind}
+          {filterOptions?.industries.map((industry) => (
+            <option key={industry.id} value={industry.id}>
+              {industry.label || industry.name}
             </option>
           ))}
         </select>
@@ -162,7 +150,7 @@ const ClientsPage = () => {
           className={selectClass}
         >
           <option value="">All Location</option>
-          {clientLocations.map((loc) => (
+          {filterOptions?.locations.map((loc) => (
             <option key={loc} value={loc}>
               {loc}
             </option>
@@ -170,9 +158,13 @@ const ClientsPage = () => {
         </select>
       </InvoiceFilterBar>
 
-      <Card className="p-0">
-        {pageItems.length === 0 ? (
-          <EmptyState message="No clients found." />
+      {error && <ErrorState message={getApiErrorMessage(error, 'Could not load clients.')} />}
+
+      <Card className={`p-0 transition-opacity ${isFetching && !isLoading ? 'opacity-70' : ''}`}>
+        {isLoading ? (
+          <Spinner label="Loading clients..." />
+        ) : items.length === 0 ? (
+          <EmptyState message={hasFilters ? 'No clients match these filters.' : 'No clients yet. Click Add Client to create one.'} />
         ) : (
           <div className="overflow-x-auto table-scroll">
             <table className="w-full text-left text-sm">
@@ -185,11 +177,12 @@ const ClientsPage = () => {
                   <th className="px-5 py-3">Location</th>
                   <th className="px-5 py-3">Projects</th>
                   <th className="px-5 py-3">Total Billed</th>
+                  <th className="px-5 py-3">Outstanding</th>
                   <th className="px-5 py-3">Status</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-border-base">
-                {pageItems.map((client, index) => (
+                {items.map((client, index) => (
                   <tr key={client.id} className="transition-colors hover:bg-surface-container-low">
                     <td className="px-5 py-3 text-on-surface-variant">{(currentPage - 1) * PAGE_SIZE + index + 1}</td>
                     <td className="px-5 py-3">
@@ -201,16 +194,19 @@ const ClientsPage = () => {
                       </Link>
                     </td>
                     <td className="px-5 py-3">
-                      <p className="text-on-surface">{client.contactPerson}</p>
-                      <p className="text-xs text-on-surface-variant">{client.contactRole}</p>
+                      <p className="text-on-surface">{client.contactPerson ?? '—'}</p>
+                      {client.contactRole && <p className="text-xs text-on-surface-variant">{client.contactRole}</p>}
                     </td>
                     <td className="px-5 py-3">
-                      <p className="text-on-surface-variant">{client.email}</p>
-                      <p className="text-xs text-on-surface-variant">{client.phone}</p>
+                      <p className="text-on-surface-variant">{client.email ?? '—'}</p>
+                      {client.phone && <p className="text-xs text-on-surface-variant">{client.phone}</p>}
                     </td>
-                    <td className="px-5 py-3 text-on-surface-variant">{client.location}</td>
+                    <td className="px-5 py-3 text-on-surface-variant">{client.location ?? '—'}</td>
                     <td className="px-5 py-3 text-on-surface-variant">{client.projects}</td>
                     <td className="px-5 py-3 font-semibold text-on-surface">{formatInr(client.totalBilled)}</td>
+                    <td className={`px-5 py-3 ${client.outstanding > 0 ? 'text-danger-text' : 'text-on-surface-variant'}`}>
+                      {formatInr(client.outstanding)}
+                    </td>
                     <td className="px-5 py-3">
                       <Badge status={client.status} />
                     </td>
@@ -231,6 +227,10 @@ const ClientsPage = () => {
           onPageChange={setPage}
         />
       </Card>
+
+      {showAdd && (
+        <ClientFormModal onClose={() => setShowAdd(false)} onSaved={(client) => navigate(`/invoice-billing/clients/${client.id}`)} />
+      )}
     </div>
   )
 }

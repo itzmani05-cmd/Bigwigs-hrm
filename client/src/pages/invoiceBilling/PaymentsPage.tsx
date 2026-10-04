@@ -1,170 +1,317 @@
-import { CalendarDays, Clock3, CreditCard, FileText, MoreHorizontal, Plus, Users } from 'lucide-react'
-import { useMemo, useState } from 'react'
+import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { Clock3, CreditCard, Download, Hash, Plus, Users } from 'lucide-react'
+import { useEffect, useState } from 'react'
+import { Link, useSearchParams } from 'react-router-dom'
+import { toast } from 'sonner'
 import { Card } from '../../components/ui/Card'
 import Badge from '../../components/ui/Badge'
-import TrendStatCard from '../../components/ui/TrendStatCard'
-import MiniRecordTable from '../../components/ui/MiniRecordTable'
+import StatTile from '../../components/ui/StatTile'
 import TableFooter from '../../components/ui/TableFooter'
 import InvoiceBreadcrumb from '../../components/invoiceBilling/InvoiceBreadcrumb'
 import InvoiceFilterBar, { selectClass } from '../../components/invoiceBilling/InvoiceFilterBar'
-import SectionHeader, { ViewAllLink } from '../../components/invoiceBilling/SectionHeader'
-import { EmptyState } from '../../components/ui/States'
-import { formatInr, mockPayments, paymentMethods, type MockPayment, type PaymentStatus } from '../../lib/invoiceMockData'
+import RecordPaymentModal from '../../components/invoiceBilling/RecordPaymentModal'
+import { EmptyState, ErrorState, Spinner } from '../../components/ui/States'
+import { useConfirm } from '../../context/confirmContext'
+import { getApiErrorMessage, toastApiError } from '../../lib/api'
+import {
+  PAYMENT_METHOD_LABEL,
+  deletePayment,
+  downloadCsv,
+  fetchClientOptions,
+  fetchPayment,
+  fetchPayments,
+  formatInr,
+  invalidateBilling,
+  todayKey,
+  updatePaymentStatus,
+  type PaymentMethod,
+  type PaymentStatus,
+} from '../../lib/billingApi'
+import { formatDate } from '../../lib/format'
 
 const PAGE_SIZE = 10
+const SEARCH_DEBOUNCE_MS = 300
 
-const STATUS_OPTIONS: PaymentStatus[] = ['COMPLETED', 'PENDING', 'FAILED']
-
-const paymentStatusBadge = (status: PaymentStatus) => {
-  if (status === 'COMPLETED') return { status: 'PAID', label: 'Completed' }
-  if (status === 'PENDING') return { status: 'PENDING', label: 'Pending' }
-  return { status: 'REJECTED', label: 'Failed' }
+const STATUS_LABEL: Record<PaymentStatus, string> = {
+  COMPLETED: 'Completed',
+  PENDING: 'Pending',
+  FAILED: 'Failed',
+  REVERSED: 'Reversed',
 }
 
-const PaymentDetailPanel = ({ payment }: { payment: MockPayment }) => {
-  const badge = paymentStatusBadge(payment.status)
-  const invoiceAmount = payment.amount
-  const totalPaid = payment.status === 'COMPLETED' ? payment.amount : 0
-  const balanceDue = invoiceAmount - totalPaid
-  const progressPct = invoiceAmount === 0 ? 0 : Math.round((totalPaid / invoiceAmount) * 100)
+/** Badge colours: a completed payment reads as "paid", a failed one as rejected. */
+const statusBadge = (status: PaymentStatus) => ({
+  status: { COMPLETED: 'PAID', PENDING: 'PENDING', FAILED: 'REJECTED', REVERSED: 'CANCELLED' }[status],
+  label: STATUS_LABEL[status],
+})
 
-  const clientHistory = useMemo(
-    () => mockPayments.filter((p) => p.client === payment.client).slice(0, 3),
-    [payment.client],
-  )
+const PaymentDetailPanel = ({ paymentNo, onDeleted }: { paymentNo: string; onDeleted: () => void }) => {
+  const queryClient = useQueryClient()
+  const confirm = useConfirm()
+  const { data: payment, isLoading, error } = useQuery({
+    queryKey: ['payments', 'detail', paymentNo],
+    queryFn: () => fetchPayment(paymentNo),
+  })
+
+  const statusMutation = useMutation({
+    mutationFn: (status: PaymentStatus) => updatePaymentStatus(paymentNo, status),
+    onSuccess: (updated) => {
+      queryClient.setQueryData(['payments', 'detail', paymentNo], updated)
+      invalidateBilling(queryClient)
+      toast.success(`Payment ${updated.paymentNo} marked ${STATUS_LABEL[updated.status].toLowerCase()}`)
+    },
+    onError: (err) => toastApiError(err, 'Could not update the payment.'),
+  })
+
+  const deleteMutation = useMutation({
+    mutationFn: () => deletePayment(paymentNo),
+    onSuccess: () => {
+      queryClient.removeQueries({ queryKey: ['payments', 'detail', paymentNo] })
+      invalidateBilling(queryClient)
+      toast.success(`Payment ${paymentNo} deleted`)
+      onDeleted()
+    },
+    onError: (err) => toastApiError(err, 'Could not delete the payment.'),
+  })
+
+  if (isLoading) return <Card><Spinner label="Loading payment..." /></Card>
+  if (!payment) return <ErrorState message={getApiErrorMessage(error, 'Could not load this payment.')} />
+
+  const badge = statusBadge(payment.status)
+  const busy = statusMutation.isPending || deleteMutation.isPending
+  const markFailed = async () => {
+    const ok = await confirm({
+      title: `Mark ${payment.paymentNo} as failed?`,
+      message: 'Use this when the money never arrived, e.g. a bounced cheque. This is final and cannot be changed later.',
+      confirmLabel: 'Mark Failed',
+    })
+    if (ok) statusMutation.mutate('FAILED')
+  }
+
+  const reversePayment = async () => {
+    const ok = await confirm({
+      title: `Reverse ${payment.paymentNo}?`,
+      message: `Use this for a refund or chargeback. ${formatInr(payment.amount)} will no longer count as received, and the invoices it paid become unpaid again. This is final.`,
+      confirmLabel: 'Reverse Payment',
+    })
+    if (ok) statusMutation.mutate('REVERSED')
+  }
+
+  const removePayment = async () => {
+    const ok = await confirm({
+      title: `Delete ${payment.paymentNo}?`,
+      message: 'The pending payment will be removed permanently. This cannot be undone.',
+      confirmLabel: 'Delete',
+    })
+    if (ok) deleteMutation.mutate()
+  }
 
   return (
-    <div className="flex flex-col gap-gutter">
-      <Card>
-        <div className="flex items-center justify-between">
-          <h2 className="text-section-heading text-on-surface">Payment Details</h2>
+    <Card className="p-0">
+      <div className="p-5">
+        <div className="flex items-start justify-between gap-3">
+          <div className="min-w-0">
+            <p className="text-xs text-on-surface-variant">{payment.paymentNo}</p>
+            <p className="mt-0.5 text-2xl font-bold text-on-surface">{formatInr(payment.amount)}</p>
+          </div>
           <Badge status={badge.status} label={badge.label} />
         </div>
-        <dl className="mt-4 space-y-3 text-sm">
+        <dl className="mt-4 space-y-2.5 text-sm">
           {[
-            ['Transaction ID', payment.transactionId],
-            ['Invoice No', payment.invoiceNo],
-            ['Client', payment.client],
-            ['Payment Date', payment.paymentDate],
-            ['Payment Method', payment.method],
-            ['Reference No', payment.referenceNo],
+            ['Client', payment.client.name],
+            ['Payment Date', formatDate(payment.paymentDate)],
+            ['Method', PAYMENT_METHOD_LABEL[payment.method] ?? payment.method],
+            ['Reference No', payment.referenceNo ?? '—'],
+            ['Received By', payment.receivedBy?.email ?? '—'],
           ].map(([label, value]) => (
             <div key={label} className="flex items-center justify-between gap-3">
-              <dt className="text-on-surface-variant">{label}</dt>
-              <dd className={`truncate font-medium ${label === 'Invoice No' ? 'text-primary' : 'text-on-surface'}`}>{value}</dd>
+              <dt className="shrink-0 text-on-surface-variant">{label}</dt>
+              <dd className="min-w-0 truncate text-right font-medium text-on-surface" title={value}>
+                {value}
+              </dd>
             </div>
           ))}
-          <div className="flex items-center justify-between gap-3">
-            <dt className="text-on-surface-variant">Amount</dt>
-            <dd className="font-bold text-on-surface">{formatInr(payment.amount)}</dd>
-          </div>
-          <div className="flex items-center justify-between gap-3">
-            <dt className="text-on-surface-variant">Status</dt>
-            <dd>
-              <Badge status={badge.status} label={badge.label} />
-            </dd>
-          </div>
+          {payment.unallocatedAmount > 0 && (
+            <div className="flex items-center justify-between gap-3">
+              <dt className="shrink-0 text-on-surface-variant">Unallocated (advance)</dt>
+              <dd className="font-semibold text-warning-text">{formatInr(payment.unallocatedAmount)}</dd>
+            </div>
+          )}
         </dl>
-        <div className="mt-4">
-          <p className="text-xs text-on-surface-variant">Notes</p>
-          <div className="mt-1.5 rounded-lg bg-surface-container-high px-3 py-2.5 text-sm text-on-surface">{payment.notes}</div>
-        </div>
-      </Card>
+        {payment.notes && (
+          <div className="mt-4">
+            <p className="text-xs text-on-surface-variant">Notes</p>
+            <div className="mt-1.5 whitespace-pre-wrap rounded-lg bg-surface-container-high px-3 py-2.5 text-sm text-on-surface">
+              {payment.notes}
+            </div>
+          </div>
+        )}
 
-      <Card>
-        <h2 className="text-section-heading text-on-surface">Invoice Amount vs Paid</h2>
-        <div className="mt-3 flex items-center gap-3">
-          <div className="h-2.5 flex-1 overflow-hidden rounded-full bg-surface-container-high">
-            <div className="h-full rounded-full bg-primary" style={{ width: `${progressPct}%` }} />
+        {(payment.status === 'PENDING' || payment.status === 'COMPLETED') && (
+          <div className="mt-4 flex flex-wrap gap-2 border-t border-border-base pt-4">
+            {payment.status === 'PENDING' && (
+              <>
+                <button
+                  type="button"
+                  disabled={busy}
+                  onClick={() => statusMutation.mutate('COMPLETED')}
+                  className="rounded-lg bg-primary px-3 py-1.5 text-sm font-semibold text-on-primary transition hover:bg-primary-container disabled:opacity-50"
+                >
+                  Mark Cleared
+                </button>
+                <button
+                  type="button"
+                  disabled={busy}
+                  onClick={markFailed}
+                  className="rounded-lg border border-border-base px-3 py-1.5 text-sm font-semibold text-on-surface disabled:opacity-50"
+                >
+                  Mark Failed
+                </button>
+                <button
+                  type="button"
+                  disabled={busy}
+                  onClick={removePayment}
+                  className="rounded-lg border border-danger/30 px-3 py-1.5 text-sm font-semibold text-danger-text transition hover:bg-danger/10 disabled:opacity-50"
+                >
+                  Delete
+                </button>
+              </>
+            )}
+            {payment.status === 'COMPLETED' && (
+              <button
+                type="button"
+                disabled={busy}
+                onClick={reversePayment}
+                className="rounded-lg border border-danger/30 px-3 py-1.5 text-sm font-semibold text-danger-text transition hover:bg-danger/10 disabled:opacity-50"
+              >
+                Reverse Payment
+              </button>
+            )}
           </div>
-          <span className="shrink-0 text-sm font-semibold text-on-surface">{progressPct}%</span>
-        </div>
-        <div className="mt-4 space-y-2 text-sm">
-          <div className="flex items-center justify-between">
-            <span className="text-on-surface-variant">Invoice Amount</span>
-            <span className="font-semibold text-on-surface">{formatInr(invoiceAmount)}</span>
-          </div>
-          <div className="flex items-center justify-between">
-            <span className="text-on-surface-variant">Total Paid</span>
-            <span className="font-semibold text-on-surface">{formatInr(totalPaid)}</span>
-          </div>
-          <div className="flex items-center justify-between">
-            <span className="text-on-surface-variant">Balance Due</span>
-            <span className={`font-semibold ${balanceDue > 0 ? 'text-danger-text' : 'text-on-surface'}`}>{formatInr(balanceDue)}</span>
-          </div>
-        </div>
-      </Card>
+        )}
+      </div>
 
-      <Card className="p-0">
-        <div className="p-5 pb-0">
-          <SectionHeader title={`Recent Payments from ${payment.client}`} action={<ViewAllLink />} />
-        </div>
-        <div className="mt-3 overflow-x-auto px-5 pb-5">
-          <MiniRecordTable
-            rows={clientHistory}
-            rowKey={(p) => p.transactionId}
-            columns={[
-              { header: 'Date', render: (p) => p.paymentDate },
-              { header: 'Invoice No', render: (p) => p.invoiceNo, className: 'font-semibold text-primary' },
-              { header: 'Amount', render: (p) => formatInr(p.amount) },
-              {
-                header: 'Status',
-                render: (p) => {
-                  const b = paymentStatusBadge(p.status)
-                  return <Badge status={b.status} label={b.label} />
-                },
-              },
-            ]}
-          />
-        </div>
-      </Card>
-    </div>
+      <section className="border-t border-border-base px-5 py-4">
+        <h3 className="text-sm font-semibold text-on-surface">Applied to Invoices</h3>
+        {payment.allocations.length === 0 ? (
+          <p className="mt-2 text-sm text-on-surface-variant">Not applied to any invoice — kept as an advance.</p>
+        ) : (
+          <ul className="mt-2 divide-y divide-border-base">
+            {payment.allocations.map((a) => (
+              <li key={a.invoiceId} className="flex items-center justify-between gap-3 py-2 text-sm">
+                <div className="min-w-0">
+                  <Link
+                    to={`/invoice-billing/invoices/${a.invoiceNo}`}
+                    className="font-semibold text-primary hover:underline"
+                  >
+                    {a.invoiceNo}
+                  </Link>
+                  <p className="text-xs text-on-surface-variant">Balance {formatInr(a.invoiceBalance)}</p>
+                </div>
+                <div className="flex shrink-0 flex-col items-end gap-1">
+                  <span className="font-semibold text-on-surface">{formatInr(a.amountApplied)}</span>
+                  <Badge status={a.invoiceStatus} />
+                </div>
+              </li>
+            ))}
+          </ul>
+        )}
+      </section>
+
+      <section className="border-t border-border-base px-5 py-4">
+        <h3 className="truncate text-sm font-semibold text-on-surface">Other Payments from {payment.client.name}</h3>
+        {payment.recentFromClient.length === 0 ? (
+          <p className="mt-2 text-sm text-on-surface-variant">No other payments.</p>
+        ) : (
+          <ul className="mt-2 divide-y divide-border-base">
+            {payment.recentFromClient.map((p) => {
+              const b = statusBadge(p.status)
+              return (
+                <li key={p.id} className="flex items-center justify-between gap-3 py-2 text-sm">
+                  <div className="min-w-0">
+                    <p className="font-medium text-on-surface">{p.paymentNo}</p>
+                    <p className="text-xs text-on-surface-variant">{formatDate(p.paymentDate)}</p>
+                  </div>
+                  <div className="flex shrink-0 flex-col items-end gap-1">
+                    <span className="font-semibold text-on-surface">{formatInr(p.amount)}</span>
+                    <Badge status={b.status} label={b.label} />
+                  </div>
+                </li>
+              )
+            })}
+          </ul>
+        )}
+      </section>
+    </Card>
   )
 }
 
 const PaymentsPage = () => {
+  const [searchParams] = useSearchParams()
   const [search, setSearch] = useState('')
+  const [debouncedSearch, setDebouncedSearch] = useState('')
   const [status, setStatus] = useState<'' | PaymentStatus>('')
-  const [method, setMethod] = useState('')
+  const [method, setMethod] = useState<'' | PaymentMethod>('')
+  // A client page links here with ?clientId=… to list that client's payments.
+  const [clientId, setClientId] = useState(searchParams.get('clientId') ?? '')
   const [page, setPage] = useState(1)
-  const [selectedTxnId, setSelectedTxnId] = useState<string | null>(mockPayments[0]?.transactionId ?? null)
+  const [selectedNo, setSelectedNo] = useState<string | null>(null)
+  const [showRecord, setShowRecord] = useState(false)
+  const [exporting, setExporting] = useState(false)
 
-  const hasFilters = Boolean(search || status || method)
+  useEffect(() => {
+    const timer = setTimeout(() => setDebouncedSearch(search.trim()), SEARCH_DEBOUNCE_MS)
+    return () => clearTimeout(timer)
+  }, [search])
 
-  const filtered = useMemo(
-    () =>
-      mockPayments.filter((payment) => {
-        const q = search.trim().toLowerCase()
-        const matchesSearch = q
-          ? payment.client.toLowerCase().includes(q) ||
-            payment.transactionId.toLowerCase().includes(q) ||
-            payment.invoiceNo.toLowerCase().includes(q)
-          : true
-        const matchesStatus = status ? payment.status === status : true
-        const matchesMethod = method ? payment.method === method : true
-        return matchesSearch && matchesStatus && matchesMethod
-      }),
-    [search, status, method],
-  )
+  const filters = {
+    search: debouncedSearch || undefined,
+    status: status || undefined,
+    method: method || undefined,
+    clientId: clientId || undefined,
+  }
 
-  const total = filtered.length
+  const { data, isLoading, isFetching, error } = useQuery({
+    queryKey: ['payments', 'list', { ...filters, page }],
+    queryFn: () => fetchPayments({ ...filters, page, limit: PAGE_SIZE }),
+    placeholderData: keepPreviousData,
+  })
+  const { data: clients = [] } = useQuery({
+    queryKey: ['clients', 'options', 'all'],
+    queryFn: () => fetchClientOptions(false),
+  })
+
+  const hasFilters = Boolean(search || status || method || clientId)
+  const items = data?.items ?? []
+  const total = data?.total ?? 0
   const totalPages = Math.max(1, Math.ceil(total / PAGE_SIZE))
   const currentPage = Math.min(page, totalPages)
   const rangeStart = total === 0 ? 0 : (currentPage - 1) * PAGE_SIZE + 1
   const rangeEnd = Math.min(currentPage * PAGE_SIZE, total)
-  const pageItems = filtered.slice((currentPage - 1) * PAGE_SIZE, currentPage * PAGE_SIZE)
+  const summary = data?.summary
+
+  // Show the first row until the user picks one.
+  const activeNo = selectedNo ?? items[0]?.paymentNo ?? null
 
   const resetFilters = () => {
     setSearch('')
+    setDebouncedSearch('')
     setStatus('')
     setMethod('')
+    setClientId('')
     setPage(1)
   }
 
-  const totalReceived = mockPayments.reduce((sum, p) => sum + p.amount, 0)
-  const clientsPaid = new Set(mockPayments.map((p) => p.client)).size
-
-  const selectedPayment = mockPayments.find((p) => p.transactionId === selectedTxnId) ?? mockPayments[0] ?? null
+  const exportCsv = async () => {
+    setExporting(true)
+    try {
+      await downloadCsv('/payments/export', filters, `payments-${todayKey()}.csv`)
+    } catch (err) {
+      toastApiError(err, 'Could not export payments.')
+    } finally {
+      setExporting(false)
+    }
+  }
 
   return (
     <div className="space-y-6">
@@ -174,152 +321,155 @@ const PaymentsPage = () => {
           <h1 className="mt-1 text-page-title text-on-surface">Payments</h1>
           <p className="mt-1 text-sm text-on-surface-variant">Track all client payments, manage receivables and reconcile invoices.</p>
         </div>
-        <button
-          type="button"
-          className="flex shrink-0 items-center gap-1.5 rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-on-primary transition hover:bg-primary-container"
-        >
-          <Plus size={16} />
-          Record Payment
-        </button>
+        <div className="flex shrink-0 flex-wrap items-center gap-2">
+          <button
+            type="button"
+            onClick={exportCsv}
+            disabled={exporting}
+            className="flex items-center gap-1.5 rounded-lg border border-border-base bg-surface-container-lowest px-3.5 py-2 text-sm font-semibold text-on-surface disabled:opacity-50"
+          >
+            <Download size={16} className="text-on-surface-variant" />
+            {exporting ? 'Exporting...' : 'Export'}
+          </button>
+          <button
+            type="button"
+            onClick={() => setShowRecord(true)}
+            className="flex items-center gap-1.5 rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-on-primary transition hover:bg-primary-container"
+          >
+            <Plus size={16} />
+            Record Payment
+          </button>
+        </div>
       </div>
 
       <div className="grid grid-cols-2 gap-gutter lg:grid-cols-4">
-        <TrendStatCard
+        <StatTile
           icon={CreditCard}
           tone="success"
-          label="Total Payments Received"
-          value={formatInr(totalReceived)}
-          trendDirection="up"
-          trendValue="18%"
-          note="vs last month"
+          label="Total Received"
+          value={formatInr(summary?.totalReceived ?? 0)}
+          sublabel="Completed payments"
         />
-        <TrendStatCard
-          icon={FileText}
-          tone="info"
-          label="Pending Payments"
-          value={formatInr(1045000)}
-          trendDirection="up"
-          trendValue="8%"
-          note="vs last month"
-          pillTone="down"
-        />
-        <TrendStatCard
+        <StatTile
           icon={Clock3}
           tone="warning"
-          label="Overdue Payments"
-          value={formatInr(525000)}
-          trendDirection="up"
-          trendValue="25%"
-          note="vs last month"
-          pillTone="down"
+          label="Pending Clearance"
+          value={formatInr(summary?.pendingAmount ?? 0)}
+          sublabel={`${summary?.byStatus.PENDING?.count ?? 0} payments`}
         />
-        <TrendStatCard
-          icon={Users}
-          tone="secondary"
-          label="Clients Paid"
-          value={`${clientsPaid}`}
-          trendDirection="up"
-          trendValue="20%"
-          note="vs last month"
-        />
+        <StatTile icon={Users} tone="secondary" label="Clients Paid" value={`${summary?.clientsPaid ?? 0}`} />
+        <StatTile icon={Hash} tone="info" label="Payments" value={`${total}`} sublabel={hasFilters ? 'Matching filters' : 'All time'} />
       </div>
 
-      <div className="grid grid-cols-1 gap-gutter lg:grid-cols-12">
-        <div className="flex flex-col gap-gutter lg:col-span-8">
-          <InvoiceFilterBar
-            searchValue={search}
-            onSearchChange={(value) => {
-              setSearch(value)
-              setPage(1)
-            }}
-            searchPlaceholder="Search by client, transaction ID, invoice no..."
-            onReset={resetFilters}
-            hasFilters={hasFilters}
-          >
-            <select
-              value={status}
-              onChange={(event) => {
-                setStatus(event.target.value as '' | PaymentStatus)
-                setPage(1)
-              }}
-              className={selectClass}
-            >
-              <option value="">All Status</option>
-              {STATUS_OPTIONS.map((s) => (
-                <option key={s} value={s}>
-                  {paymentStatusBadge(s).label}
-                </option>
-              ))}
-            </select>
-            <select
-              value={method}
-              onChange={(event) => {
-                setMethod(event.target.value)
-                setPage(1)
-              }}
-              className={selectClass}
-            >
-              <option value="">All Methods</option>
-              {paymentMethods.map((m) => (
-                <option key={m} value={m}>
-                  {m}
-                </option>
-              ))}
-            </select>
-            <button type="button" className={`${selectClass} flex items-center gap-2`}>
-              <CalendarDays size={14} className="text-on-surface-variant" />
-              This Month
-            </button>
-          </InvoiceFilterBar>
+      <InvoiceFilterBar
+        searchValue={search}
+        onSearchChange={(value) => {
+          setSearch(value)
+          setPage(1)
+        }}
+        searchPlaceholder="Search by client, payment no, reference, invoice no..."
+        onReset={resetFilters}
+        hasFilters={hasFilters}
+      >
+        <select
+          value={status}
+          onChange={(event) => {
+            setStatus(event.target.value as '' | PaymentStatus)
+            setPage(1)
+          }}
+          className={selectClass}
+        >
+          <option value="">All Status</option>
+          {Object.entries(STATUS_LABEL).map(([value, label]) => (
+            <option key={value} value={value}>
+              {label}
+            </option>
+          ))}
+        </select>
+        <select
+          value={method}
+          onChange={(event) => {
+            setMethod(event.target.value as '' | PaymentMethod)
+            setPage(1)
+          }}
+          className={selectClass}
+        >
+          <option value="">All Methods</option>
+          {Object.entries(PAYMENT_METHOD_LABEL).map(([value, label]) => (
+            <option key={value} value={value}>
+              {label}
+            </option>
+          ))}
+        </select>
+        <select
+          value={clientId}
+          onChange={(event) => {
+            setClientId(event.target.value)
+            setPage(1)
+          }}
+          className={selectClass}
+        >
+          <option value="">All Clients</option>
+          {clients.map((client) => (
+            <option key={client.id} value={client.id}>
+              {client.name}
+            </option>
+          ))}
+        </select>
+      </InvoiceFilterBar>
 
-          <Card className="p-0">
-            {pageItems.length === 0 ? (
-              <EmptyState message="No payments found." />
+
+      {error && <ErrorState message={getApiErrorMessage(error, 'Could not load payments.')} />}
+
+      <div className="grid grid-cols-1 items-start gap-gutter lg:grid-cols-12">
+        <div className="flex flex-col gap-gutter lg:col-span-8">
+          <Card className={`p-0 transition-opacity ${isFetching && !isLoading ? 'opacity-70' : ''}`}>
+            {isLoading ? (
+              <Spinner label="Loading payments..." />
+            ) : items.length === 0 ? (
+              <EmptyState message={hasFilters ? 'No payments match these filters.' : 'No payments yet. Click Record Payment to add one.'} />
             ) : (
               <div className="overflow-x-auto table-scroll">
                 <table className="w-full text-left text-sm">
                   <thead className="border-b border-border-base text-xs font-semibold uppercase text-on-surface-variant">
                     <tr>
-                      <th className="px-5 py-3">#</th>
-                      <th className="px-5 py-3">Payment Date</th>
-                      <th className="px-5 py-3">Client</th>
-                      <th className="px-5 py-3">Amount</th>
-                      <th className="px-5 py-3">Method / Reference</th>
+                      <th className="px-5 py-3">Payment</th>
+                      <th className="px-5 py-3">Client / Invoices</th>
+                      <th className="px-5 py-3">Method</th>
+                      <th className="px-5 py-3 text-right">Amount</th>
                       <th className="px-5 py-3">Status</th>
-                      <th className="px-5 py-3 text-right">Actions</th>
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-border-base">
-                    {pageItems.map((payment, index) => {
-                      const badge = paymentStatusBadge(payment.status)
+                    {items.map((payment) => {
+                      const badge = statusBadge(payment.status)
                       return (
                         <tr
-                          key={payment.transactionId}
-                          onClick={() => setSelectedTxnId(payment.transactionId)}
+                          key={payment.id}
+                          onClick={() => setSelectedNo(payment.paymentNo)}
                           className={`cursor-pointer transition-colors hover:bg-surface-container-low ${
-                            selectedTxnId === payment.transactionId ? 'bg-primary/5' : ''
+                            activeNo === payment.paymentNo ? 'bg-primary/5' : ''
                           }`}
                         >
-                          <td className="px-5 py-3 text-on-surface-variant">{(currentPage - 1) * PAGE_SIZE + index + 1}</td>
-                          <td className="px-5 py-3 text-on-surface-variant">{payment.paymentDate}</td>
-                          <td className="px-5 py-3 text-on-surface">{payment.client}</td>
-                          <td className="px-5 py-3 font-semibold text-on-surface">{formatInr(payment.amount)}</td>
-                          <td className="px-5 py-3">
-                            <p className="whitespace-nowrap text-on-surface">{payment.method}</p>
-                            <p className="whitespace-nowrap text-xs text-on-surface-variant">{payment.referenceNo}</p>
+                          <td className="whitespace-nowrap px-5 py-3">
+                            <p className="font-semibold text-on-surface">{payment.paymentNo}</p>
+                            <p className="text-xs text-on-surface-variant">{formatDate(payment.paymentDate)}</p>
+                          </td>
+                          <td className="max-w-[240px] px-5 py-3">
+                            <p className="truncate text-on-surface">{payment.client.name}</p>
+                            <p className="truncate text-xs text-on-surface-variant">
+                              {payment.allocations.map((a) => a.invoiceNo).join(', ') || 'Advance (not applied)'}
+                            </p>
+                          </td>
+                          <td className="whitespace-nowrap px-5 py-3">
+                            <p className="text-on-surface">{PAYMENT_METHOD_LABEL[payment.method] ?? payment.method}</p>
+                            {payment.referenceNo && <p className="text-xs text-on-surface-variant">{payment.referenceNo}</p>}
+                          </td>
+                          <td className="whitespace-nowrap px-5 py-3 text-right font-semibold text-on-surface">
+                            {formatInr(payment.amount)}
                           </td>
                           <td className="px-5 py-3">
                             <Badge status={badge.status} label={badge.label} />
-                          </td>
-                          <td className="px-5 py-3 text-right">
-                            <button
-                              type="button"
-                              onClick={(event) => event.stopPropagation()}
-                              className="rounded-md p-1.5 text-on-surface-variant transition hover:bg-surface-container-low hover:text-on-surface"
-                              aria-label="Row actions"
-                            >
-                              <MoreHorizontal size={16} />
-                            </button>
                           </td>
                         </tr>
                       )
@@ -341,9 +491,9 @@ const PaymentsPage = () => {
           </Card>
         </div>
 
-        <div className="lg:col-span-4">
-          {selectedPayment ? (
-            <PaymentDetailPanel payment={selectedPayment} />
+        <div className="lg:sticky lg:top-4 lg:col-span-4">
+          {activeNo ? (
+            <PaymentDetailPanel key={activeNo} paymentNo={activeNo} onDeleted={() => setSelectedNo(null)} />
           ) : (
             <Card className="flex flex-col items-center justify-center gap-2 px-5 py-14 text-center">
               <span className="flex h-12 w-12 items-center justify-center rounded-full bg-surface-container-high text-on-surface-variant">
@@ -357,6 +507,14 @@ const PaymentsPage = () => {
           )}
         </div>
       </div>
+
+      {showRecord && (
+        <RecordPaymentModal
+          initialClientId={clientId || undefined}
+          onClose={() => setShowRecord(false)}
+          onRecorded={(payment) => setSelectedNo(payment.paymentNo)}
+        />
+      )}
     </div>
   )
 }

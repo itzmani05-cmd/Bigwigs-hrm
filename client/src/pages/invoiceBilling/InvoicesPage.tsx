@@ -1,73 +1,118 @@
-import { CalendarDays, CreditCard, Download, FileText, Hourglass, IndianRupee, MoreHorizontal, Plus } from 'lucide-react'
-import { useMemo, useState } from 'react'
-import { Link } from 'react-router-dom'
+import { keepPreviousData, useQuery } from '@tanstack/react-query'
+import { CreditCard, Download, FileText, Hourglass, IndianRupee, Plus } from 'lucide-react'
+import { useEffect, useState } from 'react'
+import { Link, useSearchParams } from 'react-router-dom'
 import { Card } from '../../components/ui/Card'
 import Badge from '../../components/ui/Badge'
-import TrendStatCard from '../../components/ui/TrendStatCard'
+import StatTile from '../../components/ui/StatTile'
 import TableFooter from '../../components/ui/TableFooter'
 import InvoiceBreadcrumb from '../../components/invoiceBilling/InvoiceBreadcrumb'
 import InvoiceFilterBar, { selectClass } from '../../components/invoiceBilling/InvoiceFilterBar'
-import { EmptyState } from '../../components/ui/States'
-import { formatInr, invoiceRecordStatusCounts, mockInvoiceRecords, type InvoiceRecordStatus } from '../../lib/invoiceMockData'
+import InvoiceFormModal from '../../components/invoiceBilling/InvoiceFormModal'
+import { EmptyState, ErrorState, Spinner } from '../../components/ui/States'
+import { getApiErrorMessage, toastApiError } from '../../lib/api'
+import {
+  INVOICES_QUERY_KEY,
+  downloadCsv,
+  fetchClientOptions,
+  fetchInvoices,
+  formatInr,
+  todayKey,
+  type InvoiceStatus,
+} from '../../lib/billingApi'
+import { formatDate } from '../../lib/format'
 
 const PAGE_SIZE = 10
+const SEARCH_DEBOUNCE_MS = 300
 
-const STATUS_TABS: { label: string; value: '' | InvoiceRecordStatus }[] = [
+const STATUS_TABS: { label: string; value: '' | InvoiceStatus }[] = [
   { label: 'All Invoices', value: '' },
   { label: 'Draft', value: 'DRAFT' },
   { label: 'Sent', value: 'SENT' },
   { label: 'Partially Paid', value: 'PARTIALLY_PAID' },
   { label: 'Paid', value: 'PAID' },
   { label: 'Overdue', value: 'OVERDUE' },
+  { label: 'Cancelled', value: 'CANCELLED' },
 ]
 
 const InvoicesPage = () => {
+  const [searchParams, setSearchParams] = useSearchParams()
   const [search, setSearch] = useState('')
-  const [status, setStatus] = useState<'' | InvoiceRecordStatus>('')
-  const [client, setClient] = useState('')
+  const [debouncedSearch, setDebouncedSearch] = useState('')
+  const [status, setStatus] = useState<'' | InvoiceStatus>('')
+  // A client page links here with ?clientId=… to list that client's invoices.
+  const [clientId, setClientId] = useState(() => (searchParams.get('new') ? '' : (searchParams.get('clientId') ?? '')))
   const [page, setPage] = useState(1)
+  const [exporting, setExporting] = useState(false)
 
-  const clientOptions = useMemo(() => Array.from(new Set(mockInvoiceRecords.map((i) => i.client))).sort(), [])
-  const hasFilters = Boolean(search || status || client)
+  // Other billing pages link here with ?new=1 (plus an optional clientId) to open the create form.
+  const showCreate = searchParams.get('new') === '1'
+  const createForClientId = showCreate ? (searchParams.get('clientId') ?? undefined) : undefined
+  const setShowCreate = (open: boolean) =>
+    setSearchParams(
+      (params) => {
+        if (open) params.set('new', '1')
+        else params.delete('new')
+        params.delete('clientId')
+        return params
+      },
+      { replace: true },
+    )
 
-  const filtered = useMemo(
-    () =>
-      mockInvoiceRecords.filter((invoice) => {
-        const q = search.trim().toLowerCase()
-        const matchesSearch = q
-          ? invoice.invoiceNo.toLowerCase().includes(q) ||
-            invoice.client.toLowerCase().includes(q) ||
-            invoice.project.toLowerCase().includes(q)
-          : true
-        const matchesStatus = status ? invoice.status === status : true
-        const matchesClient = client ? invoice.client === client : true
-        return matchesSearch && matchesStatus && matchesClient
-      }),
-    [search, status, client],
-  )
+  useEffect(() => {
+    const timer = setTimeout(() => setDebouncedSearch(search.trim()), SEARCH_DEBOUNCE_MS)
+    return () => clearTimeout(timer)
+  }, [search])
 
-  const total = filtered.length
+  const filters = {
+    search: debouncedSearch || undefined,
+    status: status || undefined,
+    clientId: clientId || undefined,
+  }
+
+  const { data, isLoading, isFetching, error } = useQuery({
+    queryKey: [...INVOICES_QUERY_KEY, 'list', { ...filters, page }],
+    queryFn: () => fetchInvoices({ ...filters, page, limit: PAGE_SIZE }),
+    placeholderData: keepPreviousData,
+  })
+
+  const { data: clients = [] } = useQuery({
+    queryKey: ['clients', 'options', 'all'],
+    queryFn: () => fetchClientOptions(false),
+  })
+
+  const hasFilters = Boolean(search || status || clientId)
+  const items = data?.items ?? []
+  const total = data?.total ?? 0
   const totalPages = Math.max(1, Math.ceil(total / PAGE_SIZE))
   const currentPage = Math.min(page, totalPages)
   const rangeStart = total === 0 ? 0 : (currentPage - 1) * PAGE_SIZE + 1
   const rangeEnd = Math.min(currentPage * PAGE_SIZE, total)
-  const pageItems = filtered.slice((currentPage - 1) * PAGE_SIZE, currentPage * PAGE_SIZE)
+  const summary = data?.summary
 
   const resetFilters = () => {
     setSearch('')
+    setDebouncedSearch('')
     setStatus('')
-    setClient('')
+    setClientId('')
     setPage(1)
   }
 
-  const selectTab = (value: '' | InvoiceRecordStatus) => {
+  const selectTab = (value: '' | InvoiceStatus) => {
     setStatus(value)
     setPage(1)
   }
 
-  const totalAmount = mockInvoiceRecords.reduce((sum, i) => sum + i.amount, 0)
-  const paidAmount = mockInvoiceRecords.reduce((sum, i) => sum + i.amountPaid, 0)
-  const outstanding = totalAmount - paidAmount
+  const exportCsv = async () => {
+    setExporting(true)
+    try {
+      await downloadCsv('/invoices/export', filters, `invoices-${todayKey()}.csv`)
+    } catch (err) {
+      toastApiError(err, 'Could not export invoices.')
+    } finally {
+      setExporting(false)
+    }
+  }
 
   return (
     <div className="space-y-6">
@@ -80,13 +125,16 @@ const InvoicesPage = () => {
         <div className="flex shrink-0 flex-wrap items-center gap-2">
           <button
             type="button"
-            className="flex items-center gap-1.5 rounded-lg border border-border-base bg-surface-container-lowest px-3.5 py-2 text-sm font-semibold text-on-surface"
+            onClick={exportCsv}
+            disabled={exporting}
+            className="flex items-center gap-1.5 rounded-lg border border-border-base bg-surface-container-lowest px-3.5 py-2 text-sm font-semibold text-on-surface disabled:opacity-50"
           >
             <Download size={16} className="text-on-surface-variant" />
-            Export
+            {exporting ? 'Exporting...' : 'Export'}
           </button>
           <button
             type="button"
+            onClick={() => setShowCreate(true)}
             className="flex items-center gap-1.5 rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-on-primary transition hover:bg-primary-container"
           >
             <Plus size={16} />
@@ -96,42 +144,16 @@ const InvoicesPage = () => {
       </div>
 
       <div className="grid grid-cols-2 gap-gutter lg:grid-cols-4">
-        <TrendStatCard
+        <StatTile
           icon={FileText}
           tone="primary"
-          label="Total Invoices"
-          value={`${mockInvoiceRecords.length}`}
-          trendDirection="up"
-          trendValue="12%"
-          note="vs last month"
+          label="Issued Invoices"
+          value={`${summary?.issuedCount ?? 0}`}
+          sublabel="Excludes drafts and cancelled"
         />
-        <TrendStatCard
-          icon={IndianRupee}
-          tone="warning"
-          label="Total Amount"
-          value={formatInr(totalAmount)}
-          trendDirection="up"
-          trendValue="18%"
-          note="vs last month"
-        />
-        <TrendStatCard
-          icon={CreditCard}
-          tone="info"
-          label="Paid Amount"
-          value={formatInr(paidAmount)}
-          trendDirection="up"
-          trendValue="22%"
-          note="vs last month"
-        />
-        <TrendStatCard
-          icon={Hourglass}
-          tone="danger"
-          label="Outstanding"
-          value={formatInr(outstanding)}
-          trendDirection="up"
-          trendValue="8%"
-          note="vs last month"
-        />
+        <StatTile icon={IndianRupee} tone="warning" label="Total Amount" value={formatInr(summary?.totalAmount ?? 0)} />
+        <StatTile icon={CreditCard} tone="info" label="Paid Amount" value={formatInr(summary?.paidAmount ?? 0)} />
+        <StatTile icon={Hourglass} tone="danger" label="Outstanding" value={formatInr(summary?.outstanding ?? 0)} />
       </div>
 
       <InvoiceFilterBar
@@ -146,7 +168,7 @@ const InvoicesPage = () => {
       >
         <select
           value={status}
-          onChange={(event) => selectTab(event.target.value as '' | InvoiceRecordStatus)}
+          onChange={(event) => selectTab(event.target.value as '' | InvoiceStatus)}
           className={selectClass}
         >
           <option value="">All Status</option>
@@ -157,24 +179,20 @@ const InvoicesPage = () => {
           ))}
         </select>
         <select
-          value={client}
+          value={clientId}
           onChange={(event) => {
-            setClient(event.target.value)
+            setClientId(event.target.value)
             setPage(1)
           }}
           className={selectClass}
         >
           <option value="">All Clients</option>
-          {clientOptions.map((name) => (
-            <option key={name} value={name}>
-              {name}
+          {clients.map((client) => (
+            <option key={client.id} value={client.id}>
+              {client.name}
             </option>
           ))}
         </select>
-        <button type="button" className={`${selectClass} flex items-center gap-2`}>
-          <CalendarDays size={14} className="text-on-surface-variant" />
-          This Year
-        </button>
       </InvoiceFilterBar>
 
       <div className="flex items-center gap-4 overflow-x-auto border-b border-border-base text-sm">
@@ -187,14 +205,18 @@ const InvoicesPage = () => {
               status === t.value ? 'border-primary text-primary' : 'border-transparent text-on-surface-variant hover:text-on-surface'
             }`}
           >
-            {t.label} ({t.value ? (invoiceRecordStatusCounts[t.value] ?? 0) : mockInvoiceRecords.length})
+            {t.label} ({data?.statusCounts[t.value || 'ALL'] ?? 0})
           </button>
         ))}
       </div>
 
-      <Card className="p-0">
-        {pageItems.length === 0 ? (
-          <EmptyState message="No invoices found." />
+      {error && <ErrorState message={getApiErrorMessage(error, 'Could not load invoices.')} />}
+
+      <Card className={`p-0 transition-opacity ${isFetching && !isLoading ? 'opacity-70' : ''}`}>
+        {isLoading ? (
+          <Spinner label="Loading invoices..." />
+        ) : items.length === 0 ? (
+          <EmptyState message={hasFilters ? 'No invoices match these filters.' : 'No invoices yet. Click Create Invoice to add one.'} />
         ) : (
           <div className="overflow-x-auto table-scroll">
             <table className="w-full text-left text-sm">
@@ -207,13 +229,13 @@ const InvoicesPage = () => {
                   <th className="px-5 py-3">Invoice Date</th>
                   <th className="px-5 py-3">Due Date</th>
                   <th className="px-5 py-3">Amount</th>
+                  <th className="px-5 py-3">Balance Due</th>
                   <th className="px-5 py-3">Status</th>
-                  <th className="px-5 py-3 text-right">Actions</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-border-base">
-                {pageItems.map((invoice, index) => (
-                  <tr key={invoice.invoiceNo} className="transition-colors hover:bg-surface-container-low">
+                {items.map((invoice, index) => (
+                  <tr key={invoice.id} className="transition-colors hover:bg-surface-container-low">
                     <td className="px-5 py-3 text-on-surface-variant">{(currentPage - 1) * PAGE_SIZE + index + 1}</td>
                     <td className="px-5 py-3">
                       <Link
@@ -223,22 +245,16 @@ const InvoicesPage = () => {
                         {invoice.invoiceNo}
                       </Link>
                     </td>
-                    <td className="px-5 py-3 text-on-surface">{invoice.client}</td>
-                    <td className="px-5 py-3 text-on-surface-variant">{invoice.project}</td>
-                    <td className="px-5 py-3 text-on-surface-variant">{invoice.invoiceDate}</td>
-                    <td className="px-5 py-3 text-on-surface-variant">{invoice.dueDate}</td>
-                    <td className="px-5 py-3 font-semibold text-on-surface">{formatInr(invoice.amount)}</td>
+                    <td className="px-5 py-3 text-on-surface">{invoice.client.name}</td>
+                    <td className="px-5 py-3 text-on-surface-variant">
+                      {invoice.projects.map((p) => p.name).join(', ') || '—'}
+                    </td>
+                    <td className="px-5 py-3 text-on-surface-variant">{formatDate(invoice.invoiceDate)}</td>
+                    <td className="px-5 py-3 text-on-surface-variant">{formatDate(invoice.dueDate)}</td>
+                    <td className="px-5 py-3 font-semibold text-on-surface">{formatInr(invoice.grandTotal)}</td>
+                    <td className="px-5 py-3 text-on-surface-variant">{formatInr(invoice.balanceDue)}</td>
                     <td className="px-5 py-3">
                       <Badge status={invoice.status} />
-                    </td>
-                    <td className="px-5 py-3 text-right">
-                      <button
-                        type="button"
-                        className="rounded-md p-1.5 text-on-surface-variant transition hover:bg-surface-container-low hover:text-on-surface"
-                        aria-label="Row actions"
-                      >
-                        <MoreHorizontal size={16} />
-                      </button>
                     </td>
                   </tr>
                 ))}
@@ -257,6 +273,8 @@ const InvoicesPage = () => {
           onPageChange={setPage}
         />
       </Card>
+
+      {showCreate && <InvoiceFormModal initialClientId={createForClientId} onClose={() => setShowCreate(false)} />}
     </div>
   )
 }

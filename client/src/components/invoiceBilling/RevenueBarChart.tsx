@@ -1,11 +1,11 @@
 import { Bar, BarChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts'
-import { formatInr } from '../../lib/invoiceMockData'
+import { formatInr } from '../../lib/billingApi'
 
 const chartFormatter = (value: number) => `${(value / 100000).toFixed(1)}L`
 
 interface RevenueBarChartProps {
   title: string
-  data: { month: string; invoiced: number; paid: number }[]
+  data: { label: string; invoiced: number; paid: number }[]
   heightClass?: string
   barSize?: number
 }
@@ -29,7 +29,7 @@ const RevenueBarChart = ({ title, data, heightClass = 'h-72', barSize = 14 }: Re
       <ResponsiveContainer width="100%" height="100%">
         <BarChart data={data} barGap={4} barSize={barSize}>
           <CartesianGrid strokeDasharray="3 3" stroke="var(--color-border-base)" vertical={false} />
-          <XAxis dataKey="month" tick={{ fontSize: 11, fill: 'var(--color-on-surface-variant)' }} axisLine={false} tickLine={false} />
+          <XAxis dataKey="label" tick={{ fontSize: 11, fill: 'var(--color-on-surface-variant)' }} axisLine={false} tickLine={false} />
           <YAxis
             tickFormatter={chartFormatter}
             tick={{ fontSize: 11, fill: 'var(--color-on-surface-variant)' }}
