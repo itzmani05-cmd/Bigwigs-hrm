@@ -3,10 +3,12 @@ import { NestFactory } from '@nestjs/core';
 import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
 import cookieParser from 'cookie-parser';
 import { AppModule } from './app.module';
+import { apiCompression } from './common/compression';
 
 async function bootstrap() {
   const app = await NestFactory.create(AppModule);
 
+  app.use(apiCompression());
   app.use(cookieParser());
   app.enableCors({
     // CLIENT_URL may list several origins separated by commas.

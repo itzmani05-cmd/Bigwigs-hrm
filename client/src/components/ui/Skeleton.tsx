@@ -254,3 +254,21 @@ export const DetailPageSkeleton = ({
     </div>
   </SkeletonRegion>
 )
+
+/** Generic page placeholder shown while a page's code chunk downloads. */
+export const PageSkeleton = () => (
+  <SkeletonRegion label="Loading page" className="flex flex-col gap-6">
+    <div className="space-y-2">
+      <Skeleton className="h-7 w-56 max-w-[60vw]" />
+      <Skeleton className="h-3.5 w-80 max-w-full" />
+    </div>
+    <div className="grid grid-cols-2 gap-gutter lg:grid-cols-4">
+      {Array.from({ length: 4 }, (_, index) => (
+        <Skeleton key={index} className="h-[78px] rounded-xl" />
+      ))}
+    </div>
+    <div className="rounded-xl border border-border-base bg-surface-container-lowest">
+      <TableSkeleton columns={5} rows={6} header label="Loading page" />
+    </div>
+  </SkeletonRegion>
+)

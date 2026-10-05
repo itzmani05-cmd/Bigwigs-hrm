@@ -12,9 +12,12 @@ import {
 } from '../../components/dashboard/WorkforceCards'
 import { useAuth } from '../../context/AuthContext'
 import { useRoleView } from '../../lib/roleView'
-import ProjectManagerDashboard from './ProjectManagerDashboard'
+import { lazyPage } from '../../lib/lazyPage'
 import EmployeeDashboard from './EmployeeDashboard'
-import TeamLeaderDashboard from './TeamLeaderDashboard'
+
+// Role dashboards load on demand so admins and employees don't download their charts.
+const ProjectManagerDashboard = lazyPage(() => import('./ProjectManagerDashboard'))
+const TeamLeaderDashboard = lazyPage(() => import('./TeamLeaderDashboard'))
 
 const SuperAdminDashboardPage = () => {
   const { hasPermission, profile } = useAuth()
