@@ -193,17 +193,15 @@ describe('MyTeamService', () => {
     });
   });
 
-  it('derives project health from targets and the timeline', async () => {
-    const target = (overrides: Record<string, unknown>) => ({
-      id: 't',
-      title: 'Target',
-      targetValue: 100,
-      currentValue: 50,
-      unit: '%',
+  it('derives project health and progress from tasks and the timeline', async () => {
+    const task = (id: string, overrides: Record<string, unknown> = {}) => ({
+      id,
+      title: id,
       dueDate: day('2026-10-20'),
-      status: 'IN_PROGRESS',
+      group: { isDone: false },
       ...overrides,
     });
+    const done = (id: string) => task(id, { group: { isDone: true } });
     const project = (id: string, overrides: Record<string, unknown>) => ({
       id,
       name: id,
@@ -214,40 +212,36 @@ describe('MyTeamService', () => {
       endDate: day('2026-12-31'),
       client: null,
       members: [],
-      targets: [],
+      tasks: [],
       ...overrides,
     });
     prisma.project.findMany.mockResolvedValue([
-      project('on-track', { targets: [target({ id: 't1' })] }),
-      project('overdue-target', {
-        targets: [target({ id: 't2', dueDate: day('2026-10-01') })],
+      project('on-track', { tasks: [task('t1'), done('d1')] }),
+      project('overdue-task', {
+        tasks: [task('t2', { dueDate: day('2026-10-01') }), done('d2')],
       }),
-      project('at-risk', {
-        targets: [target({ id: 't3', status: 'AT_RISK' })],
-      }),
+      project('behind', { tasks: [task('t3'), task('t4', { dueDate: null })] }),
       project('late', { endDate: day('2026-10-01') }),
     ]);
 
     const result = await service.projects('user-1');
-    const health = Object.fromEntries(
-      result.projects.map((row) => [row.id, row.health]),
-    );
+    const byId = Object.fromEntries(result.projects.map((row) => [row.id, row]));
 
-    expect(health).toEqual({
-      'on-track': 'ON_TRACK',
-      'overdue-target': 'DELAYED',
-      'at-risk': 'AT_RISK',
-      late: 'DELAYED',
+    expect(byId['on-track']).toMatchObject({ health: 'ON_TRACK', progress: 50 });
+    expect(byId['overdue-task']).toMatchObject({
+      health: 'AT_RISK',
+      healthReason: '1 task overdue',
+      tasks: { total: 2, open: 1, overdue: 1 },
     });
-    expect(result.milestones.map((milestone) => milestone.id)).toEqual([
-      't2',
-      't1',
-      't3',
-    ]);
+    expect(byId.behind).toMatchObject({ health: 'AT_RISK', progress: 0 });
+    expect(byId.late).toMatchObject({ health: 'DELAYED', progress: null });
+    // Open tasks with a due date, soonest first; done and undated ones are left out.
+    expect(result.upcomingTasks.map((task) => task.id)).toEqual(['t2', 't1', 't3']);
     expect(result.summary).toMatchObject({
       activeProjects: 4,
       needAttention: 3,
-      overdueTargets: 1,
+      openTasks: 4,
+      overdueTasks: 1,
     });
   });
 });

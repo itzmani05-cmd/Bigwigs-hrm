@@ -37,6 +37,15 @@ export class BoardsController {
     return this.boardsService.list(projectId, currentUser.id);
   }
 
+  @Get('projects/:projectId/task-board')
+  @RequirePermissions('tasks:read')
+  taskBoard(
+    @Param('projectId') projectId: string,
+    @CurrentUser() currentUser: User,
+  ) {
+    return this.boardsService.getOrCreateTaskBoard(projectId, currentUser.id);
+  }
+
   @Post('projects/:projectId/boards')
   @RequirePermissions('boards:create')
   async create(

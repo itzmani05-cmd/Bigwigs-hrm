@@ -1,14 +1,15 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { CalendarDays, ChevronRight, Flag, Pencil, Trash2, UserRound } from 'lucide-react'
 import { useState } from 'react'
-import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom'
+import { useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import { toast } from 'sonner'
 import EditProjectModal from '../../components/projects/EditProjectModal'
+import MobileProjectSwitcher from '../../components/projects/MobileProjectSwitcher'
 import ProjectStatusDot from '../../components/projects/ProjectStatusDot'
 import ProjectChatTab from '../../components/projects/ProjectChatTab'
 import ProjectMembersTab from '../../components/projects/ProjectMembersTab'
 import ProjectOverviewTab from '../../components/projects/ProjectOverviewTab'
-import ProjectTargetsTab from '../../components/projects/ProjectTargetsTab'
+import ProjectTasksTab from '../../components/projects/ProjectTasksTab'
 import RequirePermission from '../../components/layout/RequirePermission'
 import { ErrorState } from '../../components/ui/States'
 import { DetailPageSkeleton } from '../../components/ui/Skeleton'
@@ -20,7 +21,7 @@ import { projectLogoColor } from '../../lib/projectColor'
 import type { Project } from '../../types/api'
 import { useConfirm } from '../../context/confirmContext'
 
-const TABS = ['Overview', 'Chat', 'Members', 'Targets'] as const
+const TABS = ['Overview', 'Tasks', 'Chat', 'Members'] as const
 type Tab = (typeof TABS)[number]
 
 const PRIORITY_TEXT: Record<string, string> = {
@@ -37,7 +38,9 @@ const ProjectDetailContent = ({ projectId }: { projectId: string }) => {
   const confirm = useConfirm()
   // Tab lives in the URL (?tab=chat) so the workspace panel can open a project straight on its chat.
   const [params, setParams] = useSearchParams()
-  const visibleTabs = TABS.filter((item) => item !== 'Chat' || hasPermission('chat:read'))
+  const visibleTabs = TABS.filter(
+    (item) => (item !== 'Chat' || hasPermission('chat:read')) && (item !== 'Tasks' || hasPermission('tasks:read')),
+  )
   const tab: Tab = visibleTabs.find((item) => item.toLowerCase() === params.get('tab')) ?? 'Overview'
   const setTab = (next: Tab) => setParams(next === 'Overview' ? {} : { tab: next.toLowerCase() }, { replace: true })
   const [editing, setEditing] = useState(false)
@@ -62,6 +65,7 @@ const ProjectDetailContent = ({ projectId }: { projectId: string }) => {
 
   return (
     <div className="space-y-6">
+      <MobileProjectSwitcher projectId={projectId} />
       <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
         <div className="flex min-w-0 items-start gap-4">
           <span
@@ -71,9 +75,7 @@ const ProjectDetailContent = ({ projectId }: { projectId: string }) => {
           </span>
           <div className="min-w-0">
             <nav className="mb-0.5 flex items-center gap-1 text-caption text-on-surface-variant">
-              <Link to="/projects" className="hover:text-primary">
-                Projects
-              </Link>
+              <span>Projects</span>
               <ChevronRight size={12} />
               <span className="font-mono">{project.projectCode}</span>
             </nav>
@@ -114,7 +116,7 @@ const ProjectDetailContent = ({ projectId }: { projectId: string }) => {
             <button
               type="button"
               onClick={async () => {
-                if (await confirm({ title: `Delete "${project.name}"?`, message: 'This permanently removes the project with its tasks, targets and chat.', confirmLabel: 'Delete' })) {
+                if (await confirm({ title: `Delete "${project.name}"?`, message: 'This permanently removes the project with its tasks, chat and all related data.', confirmLabel: 'Delete' })) {
                   deleteMutation.mutate()
                 }
               }}
@@ -134,9 +136,9 @@ const ProjectDetailContent = ({ projectId }: { projectId: string }) => {
       <Tabs tabs={visibleTabs.map((item) => ({ id: item, label: item }))} value={tab} onChange={setTab} />
 
       {tab === 'Overview' && <ProjectOverviewTab project={project} onOpenTab={setTab} />}
+      {tab === 'Tasks' && <ProjectTasksTab projectId={projectId} />}
       {tab === 'Chat' && <ProjectChatTab key={project.id} project={project} />}
       {tab === 'Members' && <ProjectMembersTab projectId={projectId} />}
-      {tab === 'Targets' && <ProjectTargetsTab projectId={projectId} />}
     </div>
   )
 }

@@ -88,31 +88,26 @@ export interface PortfolioProject {
   progress: number | null
   timeElapsed: number | null
   members: IdName[]
-  targets: { total: number; open: number; atRisk: number; overdue: number }
+  tasks: { total: number; open: number; overdue: number }
 }
 
-export interface ProjectMilestone {
+export interface UpcomingTask {
   id: string
   title: string
   project: IdName
   dueDate: string
-  status: 'IN_PROGRESS' | 'AT_RISK'
-  progress: number
-  currentValue: number
-  targetValue: number
-  unit: string | null
 }
 
 export interface MyProjects {
   today: string
   projects: PortfolioProject[]
-  milestones: ProjectMilestone[]
+  upcomingTasks: UpcomingTask[]
   summary: {
     activeProjects: number
     needAttention: number
-    openTargets: number
-    targetsDueThisWeek: number
-    overdueTargets: number
+    openTasks: number
+    tasksDueThisWeek: number
+    overdueTasks: number
   }
 }
 

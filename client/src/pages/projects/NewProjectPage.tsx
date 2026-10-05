@@ -79,7 +79,7 @@ const NewProjectPageContent = () => {
   return (
     <div className="mx-auto max-w-2xl">
       <Card>
-        <CardHeader title="New Project" subtitle="Set up a project to organize its team, targets and chat." />
+        <CardHeader title="New Project" subtitle="Set up a project to organize its team, tasks and chat." />
         <form className="space-y-4" onSubmit={handleSubmit((values) => createMutation.mutate(values))}>
           <Field label="Project name" required error={errors.name?.message}>
             <input {...register('name')} className={inputClass} placeholder="HRM Product Development" />

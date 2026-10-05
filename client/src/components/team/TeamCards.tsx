@@ -1,6 +1,6 @@
-import { CalendarDays, ChevronRight, Target } from 'lucide-react'
+import { CalendarDays, ChevronRight, ListChecks } from 'lucide-react'
 import { Link } from 'react-router-dom'
-import type { PortfolioProject, ProjectMilestone, TeamLeave, TeamMember } from '../../lib/teamApi'
+import type { PortfolioProject, TeamLeave, TeamMember, UpcomingTask } from '../../lib/teamApi'
 import { formatTime } from '../../lib/format'
 import Avatar from '../ui/Avatar'
 import Badge from '../ui/Badge'
@@ -50,7 +50,7 @@ export const ProjectPortfolioCard = ({ projects }: { projects: PortfolioProject[
             <tr>
               <th className="px-5 py-2.5">Project</th>
               <th className="px-5 py-2.5">Health</th>
-              <th className="w-44 px-5 py-2.5">Target progress</th>
+              <th className="w-44 px-5 py-2.5">Task progress</th>
               <th className="px-5 py-2.5">Deadline</th>
               <th className="px-5 py-2.5">Team</th>
             </tr>
@@ -63,7 +63,7 @@ export const ProjectPortfolioCard = ({ projects }: { projects: PortfolioProject[
                     {project.name}
                   </Link>
                   <p className="text-xs text-on-surface-variant">
-                    {[project.client, `${project.targets.open} open target${project.targets.open === 1 ? '' : 's'}`]
+                    {[project.client, `${project.tasks.open} open task${project.tasks.open === 1 ? '' : 's'}`]
                       .filter(Boolean)
                       .join(' · ')}
                   </p>
@@ -78,7 +78,7 @@ export const ProjectPortfolioCard = ({ projects }: { projects: PortfolioProject[
                 </td>
                 <td className="px-5 py-3">
                   {project.progress === null ? (
-                    <span className="text-xs text-on-surface-variant">No targets set</span>
+                    <span className="text-xs text-on-surface-variant">No tasks yet</span>
                   ) : (
                     <div className="flex items-center gap-2">
                       <div className="flex-1">
@@ -122,26 +122,28 @@ export const ProjectPortfolioCard = ({ projects }: { projects: PortfolioProject[
   </Card>
 )
 
-export const MilestonesCard = ({ milestones }: { milestones: ProjectMilestone[] }) => (
+export const UpcomingTasksCard = ({ tasks }: { tasks: UpcomingTask[] }) => (
   <Card>
-    <CardHeader title="Upcoming Targets" subtitle="Open targets due in the next 30 days." />
-    {milestones.length === 0 ? (
-      <Empty>No targets due soon.</Empty>
+    <CardHeader title="Tasks Due Soon" subtitle="Open tasks due in the next 30 days, overdue first." />
+    {tasks.length === 0 ? (
+      <Empty>No tasks due soon.</Empty>
     ) : (
       <ol className="space-y-3">
-        {milestones.slice(0, 6).map((milestone) => (
-          <li key={milestone.id} className="flex gap-3 rounded-lg border border-border-base p-3">
-            <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-primary">
-              <Target size={15} />
-            </span>
-            <div className="min-w-0 flex-1">
-              <p className="text-sm font-semibold text-on-surface">{milestone.title}</p>
-              <p className="truncate text-xs text-on-surface-variant">
-                {milestone.project.name} · {milestone.progress}%
-                {milestone.status === 'AT_RISK' ? ' · at risk' : ''}
-              </p>
-            </div>
-            <span className={`shrink-0 text-xs font-semibold ${dueTone(milestone.dueDate)}`}>{dueLabel(milestone.dueDate)}</span>
+        {tasks.slice(0, 6).map((task) => (
+          <li key={task.id}>
+            <Link
+              to={`/projects/${task.project.id}?tab=tasks`}
+              className="flex gap-3 rounded-lg border border-border-base p-3 transition hover:border-primary/40 hover:bg-surface-container-low"
+            >
+              <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-primary">
+                <ListChecks size={15} />
+              </span>
+              <div className="min-w-0 flex-1">
+                <p className="truncate text-sm font-semibold text-on-surface">{task.title}</p>
+                <p className="truncate text-xs text-on-surface-variant">{task.project.name}</p>
+              </div>
+              <span className={`shrink-0 text-xs font-semibold ${dueTone(task.dueDate)}`}>{dueLabel(task.dueDate)}</span>
+            </Link>
           </li>
         ))}
       </ol>

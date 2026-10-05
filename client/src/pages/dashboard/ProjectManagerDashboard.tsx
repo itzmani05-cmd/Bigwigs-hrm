@@ -1,9 +1,9 @@
-import { CalendarClock, FolderKanban, Target, Users } from 'lucide-react'
+import { CalendarClock, FolderKanban, ListChecks, Users } from 'lucide-react'
 import DashboardGreeting from '../../components/dashboard/DashboardGreeting'
 import PendingApprovalsCard from '../../components/dashboard/PendingApprovalsCard'
 import AttendanceTrendCard from '../../components/team/AttendanceTrendCard'
 import {
-  MilestonesCard,
+  UpcomingTasksCard,
   ProjectPortfolioCard,
   TeamAllocationCard,
   UpcomingLeaveCard,
@@ -60,17 +60,17 @@ const ProjectManagerDashboard = () => {
           sublabel={summary.needAttention ? `${summary.needAttention} need attention` : 'All on track'}
         />
         <StatTile
-          icon={Target}
+          icon={ListChecks}
           tone="info"
-          value={summary.openTargets}
-          label="Open targets"
-          sublabel={summary.overdueTargets ? `${summary.overdueTargets} overdue` : 'Across active projects'}
+          value={summary.openTasks}
+          label="Open tasks"
+          sublabel={summary.overdueTasks ? `${summary.overdueTasks} overdue` : 'Across active projects'}
         />
         <StatTile
           icon={CalendarClock}
           tone="warning"
-          value={summary.targetsDueThisWeek}
-          label="Targets due this week"
+          value={summary.tasksDueThisWeek}
+          label="Tasks due this week"
           sublabel="Due in the next 7 days"
         />
         <StatTile
@@ -91,7 +91,7 @@ const ProjectManagerDashboard = () => {
           </div>
         </div>
         <div className="flex min-w-0 flex-col gap-gutter lg:col-span-4">
-          <MilestonesCard milestones={portfolio.data.milestones} />
+          <UpcomingTasksCard tasks={portfolio.data.upcomingTasks} />
           <TeamAllocationCard members={team.data.members} />
           <div className="flex-1 [&>*]:h-full">
             <PendingApprovalsCard />

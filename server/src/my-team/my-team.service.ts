@@ -396,15 +396,13 @@ export class MyTeamService {
             },
           },
         },
-        targets: {
+        tasks: {
+          where: { isArchived: false },
           select: {
             id: true,
             title: true,
-            targetValue: true,
-            currentValue: true,
-            unit: true,
             dueDate: true,
-            status: true,
+            group: { select: { isDone: true } },
           },
         },
       },
@@ -412,65 +410,42 @@ export class MyTeamService {
 
     const lookahead = addDays(today, LOOKAHEAD_DAYS);
     const weekAhead = addDays(today, 7);
-    const milestones: Array<{
+    const upcomingTasks: Array<{
       id: string;
       title: string;
       project: { id: string; name: string };
       dueDate: string;
-      status: string;
-      progress: number;
-      currentValue: number;
-      targetValue: number;
-      unit: string | null;
     }> = [];
 
     const rows = projects.map((project) => {
-      const targets = project.targets.map((target) => {
-        const targetValue = Number(target.targetValue);
-        const currentValue = Number(target.currentValue);
-        const progress =
-          target.status === 'COMPLETED'
-            ? 100
-            : targetValue > 0
-              ? Math.min(100, Math.round((currentValue / targetValue) * 100))
-              : 0;
-        const dueDate = target.dueDate ? dateToKey(target.dueDate) : null;
-        return { ...target, targetValue, currentValue, progress, dueDate };
-      });
+      // A task is done once it sits in a "done" column.
+      const open = project.tasks
+        .filter((task) => !task.group.isDone)
+        .map((task) => ({
+          ...task,
+          dueDate: task.dueDate ? dateToKey(task.dueDate) : null,
+        }));
+      const total = project.tasks.length;
+      const overdue = open.filter(
+        (task) => task.dueDate && task.dueDate < today,
+      );
 
-      for (const target of targets) {
-        if (
-          target.status !== 'COMPLETED' &&
-          target.dueDate &&
-          target.dueDate <= lookahead
-        ) {
-          milestones.push({
-            id: target.id,
-            title: target.title,
+      for (const task of open) {
+        if (task.dueDate && task.dueDate <= lookahead) {
+          upcomingTasks.push({
+            id: task.id,
+            title: task.title,
             project: { id: project.id, name: project.name },
-            dueDate: target.dueDate,
-            status: target.status,
-            progress: target.progress,
-            currentValue: target.currentValue,
-            targetValue: target.targetValue,
-            unit: target.unit,
+            dueDate: task.dueDate,
           });
         }
       }
 
-      const open = targets.filter((target) => target.status !== 'COMPLETED');
-      const overdue = open.filter(
-        (target) => target.dueDate && target.dueDate < today,
-      );
-      const atRisk = open.filter((target) => target.status === 'AT_RISK');
       const progress =
         project.status === 'COMPLETED'
           ? 100
-          : targets.length > 0
-            ? Math.round(
-                targets.reduce((sum, target) => sum + target.progress, 0) /
-                  targets.length,
-              )
+          : total > 0
+            ? Math.round(((total - open.length) / total) * 100)
             : null;
 
       const start = project.startDate ? dateToKey(project.startDate) : null;
@@ -495,26 +470,21 @@ export class MyTeamService {
           ? { health: 'COMPLETED' as const, healthReason: 'Completed' }
           : end && end < today
             ? { health: 'DELAYED' as const, healthReason: 'Past its end date' }
-            : overdue.length > 0
-              ? {
-                  health: 'DELAYED' as const,
-                  healthReason: `${overdue.length} target${overdue.length === 1 ? '' : 's'} overdue`,
-                }
-              : project.status === 'ON_HOLD'
-                ? { health: 'AT_RISK' as const, healthReason: 'On hold' }
-                : atRisk.length > 0
+            : project.status === 'ON_HOLD'
+              ? { health: 'AT_RISK' as const, healthReason: 'On hold' }
+              : overdue.length > 0
+                ? {
+                    health: 'AT_RISK' as const,
+                    healthReason: `${overdue.length} task${overdue.length === 1 ? '' : 's'} overdue`,
+                  }
+                : progress !== null &&
+                    elapsed !== null &&
+                    elapsed - progress > 10
                   ? {
                       health: 'AT_RISK' as const,
-                      healthReason: `${atRisk.length} target${atRisk.length === 1 ? '' : 's'} at risk`,
+                      healthReason: `Behind schedule by ${elapsed - progress}%`,
                     }
-                  : progress !== null &&
-                      elapsed !== null &&
-                      elapsed - progress > 10
-                    ? {
-                        health: 'AT_RISK' as const,
-                        healthReason: `Behind schedule by ${elapsed - progress}%`,
-                      }
-                    : { health: 'ON_TRACK' as const, healthReason: 'On track' };
+                  : { health: 'ON_TRACK' as const, healthReason: 'On track' };
 
       return {
         id: project.id,
@@ -533,33 +503,25 @@ export class MyTeamService {
           id: member.employee.id,
           name: nameOf(member.employee),
         })),
-        targets: {
-          total: targets.length,
-          open: open.length,
-          atRisk: atRisk.length,
-          overdue: overdue.length,
-        },
+        tasks: { total, open: open.length, overdue: overdue.length },
       };
     });
 
     const active = rows.filter((row) => row.status !== 'COMPLETED');
-    milestones.sort((a, b) => a.dueDate.localeCompare(b.dueDate));
+    upcomingTasks.sort((a, b) => a.dueDate.localeCompare(b.dueDate));
 
     return {
       today,
       projects: rows,
-      milestones,
+      upcomingTasks,
       summary: {
         activeProjects: active.length,
         needAttention: active.filter((row) => row.health !== 'ON_TRACK').length,
-        openTargets: active.reduce((sum, row) => sum + row.targets.open, 0),
-        targetsDueThisWeek: milestones.filter(
-          (milestone) =>
-            milestone.dueDate >= today && milestone.dueDate <= weekAhead,
+        openTasks: active.reduce((sum, row) => sum + row.tasks.open, 0),
+        tasksDueThisWeek: upcomingTasks.filter(
+          (task) => task.dueDate >= today && task.dueDate <= weekAhead,
         ).length,
-        overdueTargets: milestones.filter(
-          (milestone) => milestone.dueDate < today,
-        ).length,
+        overdueTasks: active.reduce((sum, row) => sum + row.tasks.overdue, 0),
       },
     };
   }

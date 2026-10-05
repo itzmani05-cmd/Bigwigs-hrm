@@ -66,6 +66,37 @@ export class BoardsService {
     };
   }
 
+  /**
+   * The board behind a project's Tasks tab. Boards aren't shown in the UI any
+   * more, so each project uses its first board; a project without one gets a
+   * default board (with the default columns) the first time it's opened.
+   */
+  async getOrCreateTaskBoard(projectId: string, userId: string) {
+    await this.access.assertMember(projectId, userId);
+
+    const boardId = await this.prisma.$transaction(async (tx) => {
+      // Serialise concurrent first opens so a project never ends up with two default boards.
+      await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${projectId}))`;
+
+      const existing = await tx.board.findFirst({
+        where: { projectId, isArchived: false },
+        orderBy: { position: 'asc' },
+        select: { id: true },
+      });
+      if (existing) return existing.id;
+
+      const board = await tx.board.create({
+        data: { projectId, name: 'Tasks', position: 0, createdBy: userId },
+      });
+      await tx.boardGroup.createMany({
+        data: DEFAULT_GROUPS.map((group) => ({ ...group, boardId: board.id })),
+      });
+      return board.id;
+    });
+
+    return this.get(boardId, userId);
+  }
+
   async create(projectId: string, dto: CreateBoardDto, userId: string) {
     await this.access.assertManager(projectId, userId);
 

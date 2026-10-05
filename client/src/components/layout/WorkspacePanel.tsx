@@ -1,5 +1,4 @@
-import { Skeleton, SkeletonRegion } from '../ui/Skeleton'
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { useMutation, useQueryClient } from '@tanstack/react-query'
 import {
   Archive,
   ArrowUpDown,
@@ -15,20 +14,26 @@ import {
   Star,
   Trash2,
 } from 'lucide-react'
-import { useEffect, useRef, useState } from 'react'
+import { lazy, Suspense, useEffect, useRef, useState } from 'react'
 import { Link, useLocation, useNavigate } from 'react-router-dom'
 import { toast } from 'sonner'
-import EditProjectModal from '../projects/EditProjectModal'
-import NewProjectModal from '../projects/NewProjectModal'
 import UnreadBadge from '../chat/UnreadBadge'
 import { useChatUnread } from '../chat/useChatUnread'
+import { Skeleton, SkeletonRegion } from '../ui/Skeleton'
 import { useAuth } from '../../context/AuthContext'
 import { api, toastApiError } from '../../lib/api'
 import { projectLogoColor } from '../../lib/projectColor'
-import type { PaginatedResult, Project } from '../../types/api'
+import {
+  loadFavoriteIds,
+  loadWorkspaceSort,
+  orderWorkspaceProjects,
+  saveFavoriteIds,
+  saveWorkspaceSort,
+  useWorkspaceProjects,
+  type WorkspaceSort,
+} from '../../lib/workspaceProjects'
+import type { Project } from '../../types/api'
 import { useConfirm } from '../../context/confirmContext'
-
-type WorkspaceSort = 'name-asc' | 'name-desc' | 'updated-desc'
 
 const SORT_OPTIONS: { value: WorkspaceSort; label: string }[] = [
   { value: 'name-asc', label: 'Name (A–Z)' },
@@ -36,26 +41,9 @@ const SORT_OPTIONS: { value: WorkspaceSort; label: string }[] = [
   { value: 'updated-desc', label: 'Recently updated' },
 ]
 
-// Favourites are a per-viewer convenience, not project data — there's no backend
-// concept of it, so it's kept client-side only (per browser, not synced).
-const FAVORITES_KEY = 'bigwigs-workspace-favorite-projects'
-
-const loadFavoriteIds = (): Set<string> => {
-  try {
-    const raw = localStorage.getItem(FAVORITES_KEY)
-    return raw ? new Set(JSON.parse(raw)) : new Set()
-  } catch {
-    return new Set()
-  }
-}
-
-const saveFavoriteIds = (ids: Set<string>) => {
-  try {
-    localStorage.setItem(FAVORITES_KEY, JSON.stringify([...ids]))
-  } catch {
-    // ignore write failures (private browsing, storage disabled, etc.)
-  }
-}
+// The project form modals pull in the form libraries; load them only when opened.
+const EditProjectModal = lazy(() => import('../projects/EditProjectModal'))
+const NewProjectModal = lazy(() => import('../projects/NewProjectModal'))
 
 const menuItemClass =
   'flex w-full items-center gap-2 px-2.5 py-1 text-left text-caption text-on-surface-variant transition hover:bg-surface-container-high hover:text-on-surface'
@@ -253,7 +241,7 @@ const WorkspacePanel = () => {
 
   const [collapsed, setCollapsed] = useState(false)
   const [search, setSearch] = useState('')
-  const [sort, setSort] = useState<WorkspaceSort>('name-asc')
+  const [sort, setSort] = useState<WorkspaceSort>(loadWorkspaceSort)
   const [sortMenuOpen, setSortMenuOpen] = useState(false)
   const [editingProject, setEditingProject] = useState<Project | null>(null)
   const [creatingProject, setCreatingProject] = useState(false)
@@ -285,12 +273,7 @@ const WorkspacePanel = () => {
   const activeProjectMatch = location.pathname.match(/^\/projects\/([^/]+)/)
   const activeProjectId = activeProjectMatch && activeProjectMatch[1] !== 'new' ? activeProjectMatch[1] : undefined
 
-  const { data: projects, isLoading } = useQuery({
-    queryKey: ['projects', 'workspace-panel'],
-    queryFn: async () =>
-      (await api.get<PaginatedResult<Project>>('/projects', { params: { limit: 100 } })).data.items,
-    enabled: show,
-  })
+  const { data: projects, isLoading } = useWorkspaceProjects(show)
 
   const deleteProjectMutation = useMutation({
     mutationFn: async (projectId: string) => api.delete(`/projects/${projectId}`),
@@ -324,17 +307,9 @@ const WorkspacePanel = () => {
 
   if (!show) return null
 
-  const visibleProjects = (projects ?? [])
-    .filter((project) => !project.isArchived)
-    .filter((project) => project.name.toLowerCase().includes(search.trim().toLowerCase()))
-    .sort((a, b) => {
-      const aFavorite = favoriteIds.has(a.id) ? 0 : 1
-      const bFavorite = favoriteIds.has(b.id) ? 0 : 1
-      if (aFavorite !== bFavorite) return aFavorite - bFavorite
-      if (sort === 'name-asc') return a.name.localeCompare(b.name)
-      if (sort === 'name-desc') return b.name.localeCompare(a.name)
-      return new Date(b.updatedAt).getTime() - new Date(a.updatedAt).getTime()
-    })
+  const visibleProjects = orderWorkspaceProjects(projects ?? [], favoriteIds, sort).filter((project) =>
+    project.name.toLowerCase().includes(search.trim().toLowerCase()),
+  )
 
   if (collapsed) {
     return (
@@ -416,6 +391,7 @@ const WorkspacePanel = () => {
                     type="button"
                     onClick={() => {
                       setSort(option.value)
+                      saveWorkspaceSort(option.value)
                       setSortMenuOpen(false)
                     }}
                     className="flex w-full items-center justify-between gap-2 px-2.5 py-1 text-left text-caption text-on-surface-variant transition hover:bg-surface-container-high hover:text-on-surface"
@@ -458,7 +434,7 @@ const WorkspacePanel = () => {
                 }}
                 onToggleFavorite={() => toggleFavorite(project.id)}
                 onDelete={async () => {
-                  if (await confirm({ title: `Delete "${project.name}"?`, message: 'This permanently removes the project with its tasks, targets and chat.', confirmLabel: 'Delete' })) {
+                  if (await confirm({ title: `Delete "${project.name}"?`, message: 'This permanently removes the project with its tasks, chat and all related data.', confirmLabel: 'Delete' })) {
                     deleteProjectMutation.mutate(project.id)
                   }
                 }}
@@ -477,8 +453,10 @@ const WorkspacePanel = () => {
         </div>
       </aside>
 
-      {editingProject && <EditProjectModal project={editingProject} onClose={() => setEditingProject(null)} />}
-      {creatingProject && <NewProjectModal onClose={() => setCreatingProject(false)} />}
+      <Suspense fallback={null}>
+        {editingProject && <EditProjectModal project={editingProject} onClose={() => setEditingProject(null)} />}
+        {creatingProject && <NewProjectModal onClose={() => setCreatingProject(false)} />}
+      </Suspense>
     </>
   )
 }
