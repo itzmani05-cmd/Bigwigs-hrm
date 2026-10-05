@@ -302,6 +302,8 @@ model User {
   dismissedAuditFlags AuditFlag[]      @relation("AuditFlagDismissedBy")
   auditFlagEvents     AuditFlagEvent[]
 
+  stickyNotes StickyNote[]
+
   createdClients Client[] @relation("ClientCreatedBy")
   updatedClients Client[] @relation("ClientUpdatedBy")
 
@@ -2580,4 +2582,33 @@ model AuditFlagEvent {
 
   @@index([flagId, createdAt])
   @@map("audit_flag_events")
+}
+
+enum StickyNoteColor {
+  YELLOW
+  BLUE
+  GREEN
+  PURPLE
+  ORANGE
+}
+
+model StickyNote {
+  id String @id @default(uuid()) @db.Uuid
+
+  userId String @map("user_id") @db.Uuid
+
+  title String          @db.VarChar(150)
+  body  String          @default("")
+  color StickyNoteColor @default(YELLOW)
+
+  isPinned   Boolean @default(false) @map("is_pinned")
+  isArchived Boolean @default(false) @map("is_archived")
+
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt DateTime @updatedAt @map("updated_at") @db.Timestamptz
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, isArchived])
+  @@map("sticky_notes")
 }
