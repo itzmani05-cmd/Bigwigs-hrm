@@ -5,6 +5,8 @@ describe('TasksService position reindexing', () => {
   const taskFindUnique = jest.fn();
   const taskFindMany = jest.fn();
   const taskUpdate = jest.fn();
+  const taskFindFirst = jest.fn();
+  const taskCreate = jest.fn();
   const boardGroupFindUnique = jest.fn();
   const transaction = jest.fn((ops: Promise<unknown>[]) => Promise.all(ops));
 
@@ -13,6 +15,8 @@ describe('TasksService position reindexing', () => {
       findUnique: taskFindUnique,
       findMany: taskFindMany,
       update: taskUpdate,
+      findFirst: taskFindFirst,
+      create: taskCreate,
     },
     boardGroup: { findUnique: boardGroupFindUnique },
     $transaction: transaction,
@@ -53,6 +57,27 @@ describe('TasksService position reindexing', () => {
       }),
     );
     service = new TasksService(prisma, access);
+  });
+
+  describe('create', () => {
+    it('stores the project and board the task belongs to', async () => {
+      boardGroupFindUnique.mockResolvedValue({ id: 'g1', boardId: 'board-1' });
+      taskFindFirst.mockResolvedValue({ position: 2 });
+      taskCreate.mockResolvedValue({ id: 't-new' });
+
+      await service.create('board-1', { title: 'New', groupId: 'g1' } as any, 'u1');
+
+      expect(taskCreate).toHaveBeenCalledWith(
+        expect.objectContaining({
+          data: expect.objectContaining({
+            projectId: 'p1',
+            boardId: 'board-1',
+            groupId: 'g1',
+            position: 3,
+          }),
+        }),
+      );
+    });
   });
 
   describe('move', () => {

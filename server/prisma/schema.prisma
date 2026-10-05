@@ -338,6 +338,7 @@ model UserRole {
   assignedByUser User? @relation("UserRoleAssignedBy", fields: [assignedBy], references: [id])
 
   @@unique([userId, roleId])
+  @@index([userId])
   @@index([roleId])
   @@map("user_roles")
 }
@@ -354,6 +355,7 @@ model RolePermission {
   permission Permission @relation(fields: [permissionId], references: [id])
 
   @@unique([roleId, permissionId])
+  @@index([roleId])
   @@index([permissionId])
   @@map("role_permissions")
 }
@@ -496,6 +498,7 @@ model Employee {
   documents                 EmployeeDocument[]
   attendances               Attendance[]
   workSessions              WorkSession[]
+  breaks                    Break[]
   leaveBalances             LeaveBalance[]
   leaveRequests             LeaveRequest[]
   leaveApprovals            LeaveApproval[]            @relation("LeaveApprover")
@@ -568,6 +571,7 @@ model TeamMember {
   employee Employee @relation(fields: [employeeId], references: [id])
 
   @@index([teamId, employeeId])
+  @@index([teamId])
   @@index([employeeId])
   @@index([isActive])
   @@map("team_members")
@@ -698,6 +702,7 @@ model Attendance {
   auditFlags        AuditFlag[]
 
   @@unique([employeeId, attendanceDate])
+  @@index([employeeId])
   @@index([attendanceDate])
   @@index([status])
   @@map("attendance")
@@ -735,6 +740,7 @@ model WorkSession {
 model Break {
   id String @id @default(uuid()) @db.Uuid
 
+  employeeId    String  @map("employee_id") @db.Uuid
   attendanceId  String  @map("attendance_id") @db.Uuid
   workSessionId String? @map("work_session_id") @db.Uuid
 
@@ -748,9 +754,11 @@ model Break {
   createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz
   updatedAt DateTime @updatedAt @map("updated_at") @db.Timestamptz
 
+  employee    Employee     @relation(fields: [employeeId], references: [id])
   attendance  Attendance   @relation(fields: [attendanceId], references: [id])
   workSession WorkSession? @relation(fields: [workSessionId], references: [id])
 
+  @@index([employeeId])
   @@index([attendanceId])
   @@index([workSessionId])
   @@index([startedAt])
@@ -854,6 +862,7 @@ model LeaveBalance {
   leaveType LeaveType @relation(fields: [leaveTypeId], references: [id])
 
   @@unique([employeeId, leaveTypeId, year])
+  @@index([employeeId])
   @@index([leaveTypeId])
   @@index([year])
   @@map("leave_balances")
@@ -1035,6 +1044,7 @@ model EventAttendee {
   employee Employee @relation(fields: [employeeId], references: [id])
 
   @@unique([eventId, employeeId])
+  @@index([eventId])
   @@index([employeeId])
   @@map("event_attendees")
 }
@@ -1094,6 +1104,7 @@ model Project {
   members      ProjectMember[]
   targets      ProjectTarget[]
   boards       Board[]
+  tasks        Task[]
   invoiceItems InvoiceItem[]
   chatChannel  ChatChannel?
 
@@ -1125,6 +1136,7 @@ model ProjectMember {
   employee Employee @relation(fields: [employeeId], references: [id])
 
   @@index([projectId, employeeId])
+  @@index([projectId])
   @@index([employeeId])
   @@index([isActive])
   @@map("project_members")
@@ -1179,6 +1191,7 @@ model Board {
 
   project Project      @relation(fields: [projectId], references: [id], onDelete: Cascade)
   groups  BoardGroup[]
+  tasks   Task[]
 
   @@index([projectId])
   @@index([position])
@@ -1209,7 +1222,9 @@ model BoardGroup {
 model Task {
   id String @id @default(uuid()) @db.Uuid
 
-  groupId String @map("group_id") @db.Uuid
+  projectId String @map("project_id") @db.Uuid
+  boardId   String @map("board_id") @db.Uuid
+  groupId   String @map("group_id") @db.Uuid
 
   title       String  @db.VarChar(255)
   description String?
@@ -1229,12 +1244,16 @@ model Task {
   createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz
   updatedAt DateTime @updatedAt @map("updated_at") @db.Timestamptz
 
-  group BoardGroup @relation(fields: [groupId], references: [id], onDelete: Cascade)
+  project Project    @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  board   Board      @relation(fields: [boardId], references: [id], onDelete: Cascade)
+  group   BoardGroup @relation(fields: [groupId], references: [id], onDelete: Cascade)
 
   assignees   TaskAssignee[]
   comments    TaskComment[]
   attachments TaskAttachment[]
 
+  @@index([projectId])
+  @@index([boardId])
   @@index([groupId])
   @@index([priority])
   @@index([dueDate])
@@ -1255,6 +1274,7 @@ model TaskAssignee {
   employee Employee @relation(fields: [employeeId], references: [id])
 
   @@unique([taskId, employeeId])
+  @@index([taskId])
   @@index([employeeId])
   @@map("task_assignees")
 }
@@ -1384,6 +1404,7 @@ model SalaryStructureComponent {
   updatedAt DateTime @updatedAt @map("updated_at") @db.Timestamptz
 
   @@unique([salaryStructureId, componentId])
+  @@index([salaryStructureId])
   @@index([componentId])
   @@index([baseComponentId])
   @@map("salary_structure_components")
@@ -1451,6 +1472,7 @@ model EmployeeSalaryComponent {
   updatedAt DateTime @updatedAt @map("updated_at") @db.Timestamptz
 
   @@unique([employeeSalaryId, componentId])
+  @@index([employeeSalaryId])
   @@index([componentId])
   @@index([baseComponentId])
   @@map("employee_salary_components")
@@ -1549,6 +1571,7 @@ model PayrollItem {
   payslip Payslip?
 
   @@unique([payrollRunId, employeeId])
+  @@index([payrollRunId])
   @@index([employeeId])
   @@index([status])
   @@map("payroll_items")
@@ -1705,6 +1728,7 @@ model TaxDeclaration {
   taxComputation TaxComputation?
 
   @@unique([employeeId, financialYear])
+  @@index([employeeId])
   @@index([financialYear])
   @@map("tax_declarations")
 }
@@ -1748,6 +1772,7 @@ model TaxComputation {
   payrollTdsEntries PayrollTds[]
 
   @@unique([employeeId, financialYear])
+  @@index([employeeId])
   @@index([financialYear])
   @@index([regime])
   @@map("tax_computations")

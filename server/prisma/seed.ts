@@ -990,6 +990,8 @@ async function main() {
           developmentTasks.map((title, taskIndex) =>
             prisma.task.create({
               data: {
+                projectId: project.id,
+                boardId: board.id,
                 groupId: todoGroup.id,
                 title,
                 priority: 'MEDIUM',

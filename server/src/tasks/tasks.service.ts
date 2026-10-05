@@ -113,6 +113,8 @@ export class TasksService {
 
     const task = await this.prisma.task.create({
       data: {
+        projectId,
+        boardId,
         groupId: group.id,
         title: dto.title,
         description: dto.description,
