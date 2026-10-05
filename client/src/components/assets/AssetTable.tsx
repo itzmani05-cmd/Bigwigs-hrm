@@ -1,7 +1,8 @@
 import type { AssetListItem } from '../../lib/assetsApi'
 import { ASSET_STATUS_LABEL, assetSpecLine } from '../../lib/assetsApi'
 import { Card } from '../ui/Card'
-import { EmptyState, Spinner } from '../ui/States'
+import { EmptyState } from '../ui/States'
+import { TableSkeleton } from '../ui/Skeleton'
 import TableFooter from '../ui/TableFooter'
 import { availableActions } from './assetActions'
 import AssetRowActionsMenu from './AssetRowActionsMenu'
@@ -41,9 +42,7 @@ const AssetTable = ({
   return (
     <Card className="p-0">
       {loading ? (
-        <div className="flex justify-center py-12">
-          <Spinner />
-        </div>
+        <TableSkeleton columns={6} label="Loading assets" />
       ) : assets.length === 0 ? (
         <EmptyState message="No assets found." />
       ) : (

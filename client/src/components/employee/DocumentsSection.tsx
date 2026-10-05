@@ -9,7 +9,8 @@ import { useAuth } from '../../context/AuthContext'
 import { api, getApiErrorMessage, toastApiError } from '../../lib/api'
 import type { EmployeeDocument } from '../../types/api'
 import { Card, CardHeader } from '../ui/Card'
-import { EmptyState, ErrorState, Spinner } from '../ui/States'
+import { EmptyState, ErrorState } from '../ui/States'
+import { ListSkeleton } from '../ui/Skeleton'
 
 const schema = z.object({
   documentType: z.string().min(1, 'Document type is required'),
@@ -167,7 +168,7 @@ const DocumentsSection = ({ employeeId }: { employeeId: string }) => {
       )}
 
       {isLoading ? (
-        <Spinner label="Loading documents..." />
+        <ListSkeleton rows={3} trailing label="Loading documents" />
       ) : error ? (
         <ErrorState message={getApiErrorMessage(error, 'Could not load documents.')} />
       ) : !data || data.length === 0 ? (

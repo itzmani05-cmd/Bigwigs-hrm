@@ -4,7 +4,8 @@ import { toast } from 'sonner'
 import { api, getApiErrorMessage, toastApiError } from '../../lib/api'
 import type { LeaveRequest } from '../../types/api'
 import Badge from '../ui/Badge'
-import { EmptyState, ErrorState, Spinner } from '../ui/States'
+import { EmptyState, ErrorState } from '../ui/States'
+import { ListSkeleton, SkeletonRegion, SkeletonText } from '../ui/Skeleton'
 import { leaveInputClass } from './leaveTypeIcons'
 import { formatDate } from '../../lib/format'
 
@@ -38,7 +39,14 @@ const PendingApprovals = () => {
   return (
     <div className="rounded-xl border border-border-base bg-surface-container-lowest p-5 shadow-sm">
       {isLoading ? (
-        <Spinner label="Loading approvals..." />
+        <SkeletonRegion label="Loading approvals" className="grid grid-cols-1 gap-4 md:grid-cols-2">
+          {Array.from({ length: 2 }, (_, index) => (
+            <div key={index} className="rounded-lg border border-border-base p-4">
+              <ListSkeleton rows={1} trailing label="Loading approval" />
+              <SkeletonText lines={2} className="mt-4" />
+            </div>
+          ))}
+        </SkeletonRegion>
       ) : error ? (
         <ErrorState message={getApiErrorMessage(error, 'Could not load pending approvals.')} />
       ) : !data || data.length === 0 ? (

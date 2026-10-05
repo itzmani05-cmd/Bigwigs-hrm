@@ -8,7 +8,8 @@ import {
   TeamAllocationCard,
   UpcomingLeaveCard,
 } from '../../components/team/TeamCards'
-import { ErrorState, Spinner } from '../../components/ui/States'
+import { ErrorState } from '../../components/ui/States'
+import { CardSkeleton, ListSkeleton, StatTilesSkeleton } from '../../components/ui/Skeleton'
 import StatTile from '../../components/ui/StatTile'
 import { getApiErrorMessage } from '../../lib/api'
 import { useMyProjects, useTeamOverview } from '../../lib/teamApi'
@@ -21,7 +22,15 @@ const ProjectManagerDashboard = () => {
     return (
       <div className="space-y-6">
         <DashboardGreeting />
-        <Spinner label="Loading your projects…" />
+        <StatTilesSkeleton label="Loading your projects" />
+        <div className="grid grid-cols-1 gap-gutter lg:grid-cols-2">
+          <CardSkeleton label="Loading your projects">
+            <ListSkeleton rows={5} label="Loading your projects" />
+          </CardSkeleton>
+          <CardSkeleton label="Loading your projects">
+            <ListSkeleton rows={5} label="Loading your projects" />
+          </CardSkeleton>
+        </div>
       </div>
     )
   }

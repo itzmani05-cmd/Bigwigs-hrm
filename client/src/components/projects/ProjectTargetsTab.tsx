@@ -9,7 +9,8 @@ import EditProjectTargetModal from './EditProjectTargetModal'
 import Badge from '../ui/Badge'
 import { Card, CardHeader } from '../ui/Card'
 import ProgressBar from '../ui/ProgressBar'
-import { EmptyState, ErrorState, Spinner } from '../ui/States'
+import { EmptyState, ErrorState } from '../ui/States'
+import { Skeleton, SkeletonRegion } from '../ui/Skeleton'
 import { useAuth } from '../../context/AuthContext'
 import { api, getApiErrorMessage, toastApiError } from '../../lib/api'
 import type { ProjectTarget } from '../../types/api'
@@ -124,7 +125,15 @@ const ProjectTargetsTab = ({ projectId }: { projectId: string }) => {
       <Card className={targets && targets.length > 0 ? 'space-y-5' : undefined}>
         <CardHeader title="Targets" />
         {isLoading ? (
-          <Spinner label="Loading targets..." />
+          <SkeletonRegion label="Loading targets" className="flex flex-col gap-5">
+            {Array.from({ length: 3 }, (_, index) => (
+              <div key={index} className="space-y-2">
+                <Skeleton className="h-4 w-48" />
+                <Skeleton className="h-3 w-32" />
+                <Skeleton className="h-2 w-full rounded-full" />
+              </div>
+            ))}
+          </SkeletonRegion>
         ) : error ? (
           <ErrorState message={getApiErrorMessage(error, 'Could not load targets.')} />
         ) : !targets || targets.length === 0 ? (

@@ -5,7 +5,8 @@ import { useAuth } from '../../context/AuthContext'
 import { ACTION_META, DEFAULT_ACTION_META, humanizeAction } from '../../lib/dashboardActivity'
 import { api } from '../../lib/api'
 import type { AuditLog } from '../../types/api'
-import { EmptyState, ErrorState, Spinner } from '../ui/States'
+import { EmptyState, ErrorState } from '../ui/States'
+import { ListSkeleton } from '../ui/Skeleton'
 import { formatDate, formatTime } from '../../lib/format'
 
 const RecentActivityCard = () => {
@@ -36,7 +37,9 @@ const RecentActivityCard = () => {
         </Link>
       </div>
       {auditLogs.isLoading ? (
-        <Spinner />
+        <div className="mt-4">
+          <ListSkeleton rows={5} label="Loading recent activity" />
+        </div>
       ) : auditLogs.error ? (
         <ErrorState message="Could not load recent activity." />
       ) : !auditLogs.data || auditLogs.data.length === 0 ? (

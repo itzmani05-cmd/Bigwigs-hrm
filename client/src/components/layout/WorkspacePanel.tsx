@@ -1,3 +1,4 @@
+import { Skeleton, SkeletonRegion } from '../ui/Skeleton'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import {
   Archive,
@@ -429,7 +430,11 @@ const WorkspacePanel = () => {
         </div>
         <nav className="min-h-0 flex-1 space-y-1.5 overflow-y-auto px-2">
           {isLoading ? (
-            <p className="px-2 py-2 text-caption text-on-surface-variant">Loading...</p>
+            <SkeletonRegion label="Loading projects" className="flex flex-col gap-2 px-2 py-2">
+              {['w-3/4', 'w-1/2', 'w-2/3', 'w-3/5'].map((width) => (
+                <Skeleton key={width} className={`h-4 ${width}`} />
+              ))}
+            </SkeletonRegion>
           ) : !projects || projects.length === 0 ? (
             <p className="px-2 py-2 text-caption text-on-surface-variant">No projects yet.</p>
           ) : visibleProjects.length === 0 ? (

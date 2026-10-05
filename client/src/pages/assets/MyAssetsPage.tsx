@@ -12,7 +12,8 @@ import MyAssetsTabsBar from '../../components/myAssets/MyAssetsTabsBar'
 import QuickActionsPanel from '../../components/myAssets/QuickActionsPanel'
 import RequestsTable from '../../components/myAssets/RequestsTable'
 import type { ActionModalMode, MyAssetsTab } from '../../components/myAssets/types'
-import { ErrorState, Spinner } from '../../components/ui/States'
+import { ErrorState } from '../../components/ui/States'
+import { CardSkeleton, ListSkeleton, StatTilesSkeleton } from '../../components/ui/Skeleton'
 import { useConfirm } from '../../context/confirmContext'
 import { getApiErrorMessage, toastApiError } from '../../lib/api'
 import {
@@ -103,7 +104,12 @@ const MyAssetsPage = () => {
       </div>
 
       {isLoading ? (
-        <Spinner />
+        <>
+          <StatTilesSkeleton label="Loading your assets" />
+          <CardSkeleton label="Loading your assets">
+            <ListSkeleton rows={4} variant="boxed" trailing label="Loading your assets" />
+          </CardSkeleton>
+        </>
       ) : error ? (
         <ErrorState message={getApiErrorMessage(error, 'Could not load your assets.')} />
       ) : (

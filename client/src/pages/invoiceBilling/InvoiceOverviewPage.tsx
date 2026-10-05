@@ -8,7 +8,8 @@ import Badge from '../../components/ui/Badge'
 import StatTile from '../../components/ui/StatTile'
 import PageHeader from '../../components/ui/PageHeader'
 import { useBillingAccess } from '../../components/invoiceBilling/useBillingAccess'
-import { EmptyState, ErrorState, Spinner } from '../../components/ui/States'
+import { EmptyState, ErrorState } from '../../components/ui/States'
+import { CardSkeleton, ChartSkeleton, ListSkeleton, StatTilesSkeleton } from '../../components/ui/Skeleton'
 import InvoiceStatusDonut from '../../components/invoiceBilling/InvoiceStatusDonut'
 import { statusDonutEntries } from '../../components/invoiceBilling/invoiceStatusEntries'
 import RevenueBarChart from '../../components/invoiceBilling/RevenueBarChart'
@@ -53,7 +54,15 @@ const InvoiceOverviewPage = () => {
     return (
       <div className="space-y-6">
         {header}
-        <Spinner label="Loading billing overview..." />
+        <StatTilesSkeleton label="Loading billing overview" />
+        <div className="grid grid-cols-1 gap-gutter lg:grid-cols-12">
+          <CardSkeleton className="lg:col-span-8" label="Loading billing overview">
+            <ChartSkeleton label="Loading billing overview" />
+          </CardSkeleton>
+          <CardSkeleton className="lg:col-span-4" label="Loading billing overview">
+            <ListSkeleton rows={5} label="Loading billing overview" />
+          </CardSkeleton>
+        </div>
       </div>
     )
   }

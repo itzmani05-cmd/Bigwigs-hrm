@@ -10,7 +10,8 @@ import InvoiceBreadcrumb from '../../components/invoiceBilling/InvoiceBreadcrumb
 import InvoiceFilterBar, { selectClass } from '../../components/invoiceBilling/InvoiceFilterBar'
 import InvoiceFormModal from '../../components/invoiceBilling/InvoiceFormModal'
 import { useBillingAccess } from '../../components/invoiceBilling/useBillingAccess'
-import { EmptyState, ErrorState, Spinner } from '../../components/ui/States'
+import { EmptyState, ErrorState } from '../../components/ui/States'
+import { TableSkeleton } from '../../components/ui/Skeleton'
 import { getApiErrorMessage, toastApiError } from '../../lib/api'
 import {
   INVOICES_QUERY_KEY,
@@ -221,7 +222,7 @@ const InvoicesPage = () => {
 
       <Card className={`p-0 transition-opacity ${isFetching && !isLoading ? 'opacity-70' : ''}`}>
         {isLoading ? (
-          <Spinner label="Loading invoices..." />
+          <TableSkeleton columns={7} rows={8} label="Loading invoices" />
         ) : items.length === 0 ? (
           <EmptyState message={hasFilters ? 'No invoices match these filters.' : 'No invoices yet. Click Create Invoice to add one.'} />
         ) : (

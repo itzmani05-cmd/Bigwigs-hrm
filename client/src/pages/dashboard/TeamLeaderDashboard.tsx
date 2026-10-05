@@ -7,7 +7,8 @@ import {
   TeamWeekCard,
   UpcomingLeaveCard,
 } from '../../components/team/TeamCards'
-import { ErrorState, Spinner } from '../../components/ui/States'
+import { ErrorState } from '../../components/ui/States'
+import { CardSkeleton, ListSkeleton, StatTilesSkeleton } from '../../components/ui/Skeleton'
 import StatTile from '../../components/ui/StatTile'
 import { getApiErrorMessage } from '../../lib/api'
 import { useTeamOverview } from '../../lib/teamApi'
@@ -19,7 +20,15 @@ const TeamLeaderDashboard = () => {
     return (
       <div className="space-y-6">
         <DashboardGreeting />
-        <Spinner label="Loading your team…" />
+        <StatTilesSkeleton label="Loading your team" />
+        <div className="grid grid-cols-1 gap-gutter lg:grid-cols-2">
+          <CardSkeleton label="Loading your team">
+            <ListSkeleton rows={5} label="Loading your team" />
+          </CardSkeleton>
+          <CardSkeleton label="Loading your team">
+            <ListSkeleton rows={5} label="Loading your team" />
+          </CardSkeleton>
+        </div>
       </div>
     )
   }

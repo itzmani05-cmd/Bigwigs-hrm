@@ -5,7 +5,8 @@ import { toast } from 'sonner'
 import { api, getApiErrorMessage, toastApiError } from '../../lib/api'
 import type { Employee, PaginatedResult, Role, UserRoleAssignment } from '../../types/api'
 import { Card, CardHeader } from '../ui/Card'
-import { EmptyState, ErrorState, Spinner } from '../ui/States'
+import { EmptyState, ErrorState } from '../ui/States'
+import { Skeleton, SkeletonRegion } from '../ui/Skeleton'
 
 const inputClass =
   'rounded-lg border border-border-base bg-surface-container-lowest px-3 py-2 text-sm text-on-surface focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20'
@@ -86,7 +87,11 @@ const AssignRoleCard = ({ roles }: { roles: Role[] }) => {
       {!employeeId ? (
         <EmptyState message="Select an employee to view and manage their roles." />
       ) : isLoading ? (
-        <Spinner label="Loading roles..." />
+        <SkeletonRegion label="Loading roles" className="flex flex-wrap gap-2">
+          {['w-24', 'w-32', 'w-20'].map((width) => (
+            <Skeleton key={width} className={`h-7 rounded-full ${width}`} />
+          ))}
+        </SkeletonRegion>
       ) : error ? (
         <ErrorState message={getApiErrorMessage(error, 'Could not load this employee&apos;s roles.')} />
       ) : (

@@ -9,7 +9,8 @@ import Badge from '../../components/ui/Badge'
 import Avatar from '../../components/ui/Avatar'
 import MiniRecordTable from '../../components/ui/MiniRecordTable'
 import { useBillingAccess } from '../../components/invoiceBilling/useBillingAccess'
-import { EmptyState, ErrorState, Spinner } from '../../components/ui/States'
+import { EmptyState, ErrorState } from '../../components/ui/States'
+import { DetailPageSkeleton } from '../../components/ui/Skeleton'
 import InvoiceBreadcrumb from '../../components/invoiceBilling/InvoiceBreadcrumb'
 import SectionHeader, { ViewAllLink } from '../../components/invoiceBilling/SectionHeader'
 import ClientFormModal from '../../components/invoiceBilling/ClientFormModal'
@@ -55,7 +56,7 @@ const ClientDetailPage = () => {
     onError: (err) => toastApiError(err, 'Could not delete the client.'),
   })
 
-  if (isLoading) return <Spinner label="Loading client..." />
+  if (isLoading) return <DetailPageSkeleton tiles={4} label="Loading client" />
 
   if (!client) {
     const notFound = axios.isAxiosError(error) && [400, 404].includes(error.response?.status ?? 0)

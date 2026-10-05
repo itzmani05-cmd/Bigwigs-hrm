@@ -7,6 +7,7 @@ import AuditFlagDetailDrawer from '../../components/auditFlags/AuditFlagDetailDr
 import AuditFlagsTable from '../../components/auditFlags/AuditFlagsTable'
 import { Card } from '../../components/ui/Card'
 import { ErrorState } from '../../components/ui/States'
+import { TableSkeleton } from '../../components/ui/Skeleton'
 import PageHeader from '../../components/ui/PageHeader'
 import StatTile from '../../components/ui/StatTile'
 import { useAuth } from '../../context/AuthContext'
@@ -36,20 +37,6 @@ const STATUS_OPTIONS: AuditFlagStatus[] = ['OPEN', 'UNDER_REVIEW', 'RESOLVED', '
 
 const inputClass =
   'rounded-lg border border-border-base bg-surface-container-lowest px-3 py-2 text-sm text-on-surface focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20'
-
-const SkeletonRows = () => (
-  <div className="animate-pulse divide-y divide-border-base">
-    {Array.from({ length: 6 }, (_, index) => (
-      <div key={index} className="flex items-center gap-4 px-5 py-4">
-        <div className="h-3 w-14 rounded bg-surface-container-high" />
-        <div className="h-3 flex-1 rounded bg-surface-container-high" />
-        <div className="h-3 w-20 rounded bg-surface-container-high" />
-        <div className="h-3 w-24 rounded bg-surface-container-high" />
-        <div className="h-3 w-16 rounded bg-surface-container-high" />
-      </div>
-    ))}
-  </div>
-)
 
 const fetchAllForExport = async (filters: Omit<AuditFlagFilters, 'page' | 'limit'>) => {
   const rows: AuditFlag[] = []
@@ -242,28 +229,32 @@ const AuditFlagsPageContent = () => {
         <StatTile
           icon={Flag}
           tone="warning"
-          value={summaryLoading ? '—' : (summary?.openCount ?? 0)}
+          value={summary?.openCount ?? 0}
+          loading={summaryLoading}
           label="Open flags"
           sublabel="Needs review"
         />
         <StatTile
           icon={AlertTriangle}
           tone="danger"
-          value={summaryLoading ? '—' : (summary?.highPriorityOpenCount ?? 0)}
+          value={summary?.highPriorityOpenCount ?? 0}
+          loading={summaryLoading}
           label="High priority"
           sublabel="Requires action"
         />
         <StatTile
           icon={CheckCircle2}
           tone="success"
-          value={summaryLoading ? '—' : (summary?.resolvedThisMonthCount ?? 0)}
+          value={summary?.resolvedThisMonthCount ?? 0}
+          loading={summaryLoading}
           label="Resolved"
           sublabel="This month"
         />
         <StatTile
           icon={Users}
           tone="info"
-          value={summaryLoading ? '—' : (summary?.employeesWithOpenFlagsCount ?? 0)}
+          value={summary?.employeesWithOpenFlagsCount ?? 0}
+          loading={summaryLoading}
           label="Employees"
           sublabel="With open flags"
         />
@@ -373,7 +364,7 @@ const AuditFlagsPageContent = () => {
 
       <Card className="p-0">
         {isLoading ? (
-          <SkeletonRows />
+          <TableSkeleton columns={5} rows={6} label="Loading audit flags" />
         ) : error ? (
           <div className="p-5">
             <ErrorState message="Unable to load audit flags. Please try again." />

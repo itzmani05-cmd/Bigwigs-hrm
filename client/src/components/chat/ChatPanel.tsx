@@ -6,7 +6,7 @@ import { toastApiError } from '../../lib/api'
 import { MESSAGE_MAX_LENGTH, type ChatMessage } from '../../lib/chatApi'
 import { formatDate, formatTime } from '../../lib/format'
 import Avatar from '../ui/Avatar'
-import { Spinner } from '../ui/States'
+import { ChatSkeleton } from '../ui/Skeleton'
 import type { ConnectionState } from './useChatChannel'
 
 const GROUP_WINDOW_MINUTES = 5
@@ -184,9 +184,7 @@ const ChatPanel = ({
 
       <div ref={listRef} onScroll={onScroll} className="min-h-0 flex-1 overflow-y-auto px-4 py-4" aria-live="polite">
         {loading ? (
-          <div className="flex h-full items-center justify-center">
-            <Spinner label="Loading messages…" />
-          </div>
+          <ChatSkeleton />
         ) : messages.length === 0 ? (
           <div className="flex h-full flex-col items-center justify-center gap-2 text-center">
             <span className="flex h-12 w-12 items-center justify-center rounded-full bg-primary/10 text-primary">

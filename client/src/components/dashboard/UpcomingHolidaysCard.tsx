@@ -6,7 +6,8 @@ import { useAuth } from '../../context/AuthContext'
 import { api } from '../../lib/api'
 import { holidayTypeBadgeClass } from '../../lib/holidayType'
 import type { Holiday } from '../../types/api'
-import { EmptyState, ErrorState, Spinner } from '../ui/States'
+import { EmptyState, ErrorState } from '../ui/States'
+import { ListSkeleton } from '../ui/Skeleton'
 
 const UpcomingHolidaysCard = () => {
   const { hasPermission } = useAuth()
@@ -37,7 +38,7 @@ const UpcomingHolidaysCard = () => {
       viewAllHref="/calendar"
     >
       {holidays.isLoading ? (
-        <Spinner />
+        <ListSkeleton rows={3} variant="boxed" trailing label="Loading holidays" />
       ) : holidays.error ? (
         <ErrorState message="Could not load holidays." />
       ) : upcomingHolidays.length === 0 ? (

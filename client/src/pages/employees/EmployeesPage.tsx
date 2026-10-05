@@ -15,7 +15,8 @@ import { toast } from 'sonner'
 import RequirePermission from '../../components/layout/RequirePermission'
 import Badge from '../../components/ui/Badge'
 import { Card } from '../../components/ui/Card'
-import { EmptyState, ErrorState, Spinner } from '../../components/ui/States'
+import { EmptyState, ErrorState } from '../../components/ui/States'
+import { TableSkeleton } from '../../components/ui/Skeleton'
 import StatTile from '../../components/ui/StatTile'
 import { useAuth } from '../../context/AuthContext'
 import { api, getApiErrorMessage, toastApiError } from '../../lib/api'
@@ -348,7 +349,7 @@ const EmployeesPageContent = () => {
 
       <Card className="p-0">
         {isLoading ? (
-          <Spinner label="Loading employees..." />
+          <TableSkeleton columns={6} rows={8} label="Loading employees" />
         ) : error ? (
           <ErrorState message={getApiErrorMessage(error, 'Could not load employees.')} />
         ) : items.length === 0 ? (

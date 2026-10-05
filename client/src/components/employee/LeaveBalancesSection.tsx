@@ -9,7 +9,8 @@ import { useAuth } from '../../context/AuthContext'
 import { api, getApiErrorMessage, toastApiError } from '../../lib/api'
 import type { LeaveBalance, LeaveType } from '../../types/api'
 import { Card, CardHeader } from '../ui/Card'
-import { EmptyState, ErrorState, Spinner } from '../ui/States'
+import { EmptyState, ErrorState } from '../ui/States'
+import { TableSkeleton } from '../ui/Skeleton'
 
 const currentYear = new Date().getFullYear()
 
@@ -196,7 +197,7 @@ const LeaveBalancesSection = ({ employeeId }: { employeeId: string }) => {
       )}
 
       {isLoading ? (
-        <Spinner label="Loading leave balances..." />
+        <TableSkeleton columns={5} rows={4} label="Loading leave balances" />
       ) : error ? (
         <ErrorState message={getApiErrorMessage(error, 'Could not load leave balances.')} />
       ) : balances.length === 0 ? (

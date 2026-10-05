@@ -6,7 +6,8 @@ import { toast } from 'sonner'
 import Avatar from '../ui/Avatar'
 import { Card } from '../ui/Card'
 import Modal from '../ui/Modal'
-import { EmptyState, ErrorState, Spinner } from '../ui/States'
+import { EmptyState, ErrorState } from '../ui/States'
+import { ListSkeleton, TableSkeleton } from '../ui/Skeleton'
 import { useAuth } from '../../context/AuthContext'
 import { api, getApiErrorMessage, toastApiError } from '../../lib/api'
 import { formatDate } from '../../lib/format'
@@ -92,7 +93,7 @@ const AddMemberModal = ({
 
         <div className="max-h-64 overflow-y-auto rounded-lg border border-border-base" role="listbox" aria-label="Employees">
           {isLoading ? (
-            <Spinner label="Loading people..." />
+            <div className="px-4 py-3"><ListSkeleton rows={4} label="Loading people" /></div>
           ) : candidates.length === 0 ? (
             <p className="px-4 py-6 text-center text-sm text-on-surface-variant">
               {query ? `No one matches "${search}".` : 'Everyone is already on this project.'}
@@ -281,7 +282,7 @@ const ProjectMembersTab = ({ projectId }: { projectId: string }) => {
         </div>
 
         {isLoading ? (
-          <Spinner label="Loading members..." />
+          <TableSkeleton columns={4} rows={5} label="Loading members" />
         ) : error ? (
           <div className="p-5">
             <ErrorState message={getApiErrorMessage(error, 'Could not load members.')} />

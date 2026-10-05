@@ -24,7 +24,8 @@ import { Card } from '../../components/ui/Card'
 import Badge from '../../components/ui/Badge'
 import { Modal } from '../../components/ui/Modal'
 import { useBillingAccess } from '../../components/invoiceBilling/useBillingAccess'
-import { ErrorState, Spinner } from '../../components/ui/States'
+import { ErrorState } from '../../components/ui/States'
+import { DetailPageSkeleton } from '../../components/ui/Skeleton'
 import InvoiceBreadcrumb from '../../components/invoiceBilling/InvoiceBreadcrumb'
 import InvoiceFormModal from '../../components/invoiceBilling/InvoiceFormModal'
 import RecordPaymentModal from '../../components/invoiceBilling/RecordPaymentModal'
@@ -265,7 +266,7 @@ const InvoiceDetailPage = () => {
     }
   }
 
-  if (isLoading) return <Spinner label="Loading invoice..." />
+  if (isLoading) return <DetailPageSkeleton label="Loading invoice" />
 
   if (!invoice) {
     const notFound = axios.isAxiosError(error) && error.response?.status === 404

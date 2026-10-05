@@ -5,7 +5,8 @@ import { api, getApiErrorMessage, toastApiError } from '../../lib/api'
 import { useAuth } from '../../context/AuthContext'
 import type { LeaveRequest } from '../../types/api'
 import Badge from '../ui/Badge'
-import { ErrorState, Spinner } from '../ui/States'
+import { ErrorState } from '../ui/States'
+import { TableSkeleton } from '../ui/Skeleton'
 import { LEAVE_TYPE_ICONS } from './leaveTypeIcons'
 import { NEW_LEAVE_REQUEST_FORM_ID } from './NewLeaveRequestForm'
 import { formatDate } from '../../lib/format'
@@ -49,7 +50,7 @@ const MyRequests = () => {
         </div>
       </div>
       {isLoading ? (
-        <Spinner label="Loading requests..." />
+        <TableSkeleton columns={5} rows={4} label="Loading requests" />
       ) : error ? (
         <div className="p-6">
           <ErrorState message={getApiErrorMessage(error, 'Could not load your leave requests.')} />

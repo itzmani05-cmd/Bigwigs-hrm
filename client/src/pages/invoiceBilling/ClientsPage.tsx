@@ -10,7 +10,8 @@ import InvoiceBreadcrumb from '../../components/invoiceBilling/InvoiceBreadcrumb
 import InvoiceFilterBar, { selectClass } from '../../components/invoiceBilling/InvoiceFilterBar'
 import ClientFormModal from '../../components/invoiceBilling/ClientFormModal'
 import { useBillingAccess } from '../../components/invoiceBilling/useBillingAccess'
-import { EmptyState, ErrorState, Spinner } from '../../components/ui/States'
+import { EmptyState, ErrorState } from '../../components/ui/States'
+import { TableSkeleton } from '../../components/ui/Skeleton'
 import { getApiErrorMessage } from '../../lib/api'
 import { fetchClientFilters, fetchClientOptions, fetchClients, formatInr, type ClientStatus } from '../../lib/billingApi'
 
@@ -166,7 +167,7 @@ const ClientsPage = () => {
 
       <Card className={`p-0 transition-opacity ${isFetching && !isLoading ? 'opacity-70' : ''}`}>
         {isLoading ? (
-          <Spinner label="Loading clients..." />
+          <TableSkeleton columns={6} rows={8} label="Loading clients" />
         ) : items.length === 0 ? (
           <EmptyState message={hasFilters ? 'No clients match these filters.' : 'No clients yet. Click Add Client to create one.'} />
         ) : (

@@ -22,7 +22,8 @@ import { Card } from '../../components/ui/Card'
 import { dueLabel, dueTone } from '../../components/team/teamFormat'
 import ProgressBar from '../../components/ui/ProgressBar'
 import StatTile from '../../components/ui/StatTile'
-import { EmptyState, ErrorState, Spinner } from '../../components/ui/States'
+import { EmptyState, ErrorState } from '../../components/ui/States'
+import { TableSkeleton } from '../../components/ui/Skeleton'
 import { useAuth } from '../../context/AuthContext'
 import { api, getApiErrorMessage } from '../../lib/api'
 import { projectLogoColor } from '../../lib/projectColor'
@@ -258,8 +259,8 @@ const ProjectsPageContent = () => {
       )}
 
       {isLoading ? (
-        <Card>
-          <Spinner label="Loading projects..." />
+        <Card className="p-0">
+          <TableSkeleton columns={6} rows={6} label="Loading projects" />
         </Card>
       ) : error ? (
         <Card>

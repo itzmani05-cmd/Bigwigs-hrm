@@ -5,7 +5,8 @@ import { toast } from 'sonner'
 import { useAuth } from '../../context/AuthContext'
 import { api, toastApiError } from '../../lib/api'
 import type { LeaveRequest } from '../../types/api'
-import { ErrorState, Spinner } from '../ui/States'
+import { ErrorState } from '../ui/States'
+import { ListSkeleton } from '../ui/Skeleton'
 
 const employeeLabel = (employee: { displayName: string | null; firstName: string; lastName: string | null }) =>
   employee.displayName || [employee.firstName, employee.lastName].filter(Boolean).join(' ')
@@ -40,7 +41,7 @@ const PendingApprovalsCard = () => {
         <ChevronRight size={16} className="text-on-surface-variant" />
       </Link>
       {pendingApprovals.isLoading ? (
-        <Spinner />
+        <ListSkeleton rows={3} trailing label="Loading pending approvals" />
       ) : pendingApprovals.error ? (
         <ErrorState message="Could not load pending approvals." />
       ) : !pendingApprovals.data || pendingApprovals.data.length === 0 ? (

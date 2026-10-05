@@ -18,7 +18,8 @@ import Badge from '../../components/ui/Badge'
 import { Card } from '../../components/ui/Card'
 import Drawer from '../../components/ui/Drawer'
 import ProgressBar from '../../components/ui/ProgressBar'
-import { EmptyState, ErrorState, Spinner } from '../../components/ui/States'
+import { EmptyState, ErrorState } from '../../components/ui/States'
+import { StatTilesSkeleton, TableSkeleton } from '../../components/ui/Skeleton'
 import StatTile from '../../components/ui/StatTile'
 import { getApiErrorMessage } from '../../lib/api'
 import { formatTime } from '../../lib/format'
@@ -157,7 +158,15 @@ const MyTeamPageContent = () => {
   const [search, setSearch] = useState('')
   const [selectedId, setSelectedId] = useState<string | null>(null)
 
-  if (isLoading) return <Spinner label="Loading your team…" />
+  if (isLoading)
+    return (
+      <div className="flex flex-col gap-gutter">
+        <StatTilesSkeleton label="Loading your team" />
+        <Card className="p-0">
+          <TableSkeleton columns={6} rows={8} label="Loading your team" />
+        </Card>
+      </div>
+    )
   if (error || !data) return <ErrorState message={getApiErrorMessage(error, 'Could not load your team.')} />
 
   const { summary, weekDays } = data

@@ -10,7 +10,8 @@ import ProjectMembersTab from '../../components/projects/ProjectMembersTab'
 import ProjectOverviewTab from '../../components/projects/ProjectOverviewTab'
 import ProjectTargetsTab from '../../components/projects/ProjectTargetsTab'
 import RequirePermission from '../../components/layout/RequirePermission'
-import { ErrorState, Spinner } from '../../components/ui/States'
+import { ErrorState } from '../../components/ui/States'
+import { DetailPageSkeleton } from '../../components/ui/Skeleton'
 import Tabs from '../../components/ui/Tabs'
 import { useAuth } from '../../context/AuthContext'
 import { api, getApiErrorMessage, toastApiError } from '../../lib/api'
@@ -56,7 +57,7 @@ const ProjectDetailContent = ({ projectId }: { projectId: string }) => {
     onError: (error) => toastApiError(error, 'Could not delete project.'),
   })
 
-  if (isLoading) return <Spinner label="Loading project..." />
+  if (isLoading) return <DetailPageSkeleton tiles={4} label="Loading project" />
   if (error || !project) return <ErrorState message={getApiErrorMessage(error, 'Could not load this project.')} />
 
   return (

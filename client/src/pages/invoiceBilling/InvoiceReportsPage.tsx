@@ -6,6 +6,7 @@ import { Card } from '../../components/ui/Card'
 import StatTile from '../../components/ui/StatTile'
 import { useBillingAccess } from '../../components/invoiceBilling/useBillingAccess'
 import { ErrorState } from '../../components/ui/States'
+import { ListSkeleton } from '../../components/ui/Skeleton'
 import InvoiceBreadcrumb from '../../components/invoiceBilling/InvoiceBreadcrumb'
 import InvoiceStatusDonut from '../../components/invoiceBilling/InvoiceStatusDonut'
 import { statusDonutEntries } from '../../components/invoiceBilling/invoiceStatusEntries'
@@ -115,7 +116,9 @@ const RevenueList = ({ title, icon: Icon, rows, loading, linkTo, emptyTitle, emp
       </div>
 
       {loading && items.length === 0 ? (
-        <p className="px-5 py-10 text-center text-sm text-on-surface-variant">Loading...</p>
+        <div className="px-5 py-4">
+          <ListSkeleton rows={5} trailing label={`Loading ${title.toLowerCase()}`} />
+        </div>
       ) : items.length === 0 ? (
         <div className="flex flex-1 flex-col items-center justify-center gap-1.5 px-6 py-10 text-center">
           <span className="flex h-10 w-10 items-center justify-center rounded-full bg-surface-container-high text-outline">

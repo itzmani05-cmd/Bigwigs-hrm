@@ -11,7 +11,7 @@ import {
 import { useAuth } from '../../context/AuthContext'
 import { useNowTick } from '../../hooks/useNowTick'
 import { Card } from '../ui/Card'
-import { Spinner } from '../ui/States'
+import { ListSkeleton } from '../ui/Skeleton'
 import { formatTime } from '../../lib/format'
 
 const TodaySessionsCard = () => {
@@ -86,9 +86,7 @@ const TodaySessionsCard = () => {
       </div>
 
       {isLoading ? (
-        <div className="flex flex-1 items-center justify-center">
-          <Spinner label="Loading sessions..." />
-        </div>
+        <ListSkeleton rows={3} variant="boxed" trailing label="Loading sessions" />
       ) : !sessions || sessions.length === 0 ? (
         <div className="flex flex-1 flex-col items-center justify-center gap-1.5 pb-8 text-center">
           <span className="flex h-9 w-9 items-center justify-center rounded-full bg-bg-subtle text-on-surface-variant">

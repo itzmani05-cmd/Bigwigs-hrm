@@ -15,7 +15,8 @@ import {
 import { formatDate } from '../../lib/format'
 import { Card } from '../ui/Card'
 import { Modal } from '../ui/Modal'
-import { EmptyState, ErrorState, Spinner } from '../ui/States'
+import { EmptyState, ErrorState } from '../ui/States'
+import { TableSkeleton } from '../ui/Skeleton'
 import TableFooter from '../ui/TableFooter'
 import { inputClass, labelClass, PAGE_SIZE, REQUEST_STATUS_STYLES, selectClass } from './constants'
 
@@ -83,7 +84,7 @@ const AssetRequestsReview = () => {
 
       <Card className="p-0">
         {isLoading ? (
-          <Spinner />
+          <TableSkeleton columns={5} label="Loading requests" />
         ) : error ? (
           <ErrorState message={getApiErrorMessage(error, 'Could not load requests.')} />
         ) : items.length === 0 ? (

@@ -6,7 +6,8 @@ import { useAuth } from '../../context/AuthContext'
 import { api, getApiErrorMessage, toastApiError } from '../../lib/api'
 import { Card } from '../ui/Card'
 import { Modal } from '../ui/Modal'
-import { EmptyState, ErrorState, Spinner } from '../ui/States'
+import { EmptyState, ErrorState } from '../ui/States'
+import { TableSkeleton } from '../ui/Skeleton'
 import { useConfirm } from '../../context/confirmContext'
 
 export type FieldType = 'text' | 'textarea' | 'time' | 'number' | 'checkbox'
@@ -269,7 +270,7 @@ function SetupSection<T extends { id: string; name: string; isActive: boolean }>
       {rows && config.summary && <div className="border-b border-border-base px-5 py-4">{config.summary(rows)}</div>}
 
       {isLoading ? (
-        <Spinner />
+        <TableSkeleton columns={Math.max(2, config.columns.length)} label={`Loading ${config.title.toLowerCase()}`} />
       ) : error ? (
         <div className="p-5">
           <ErrorState message={getApiErrorMessage(error, `Could not load ${config.title.toLowerCase()}.`)} />

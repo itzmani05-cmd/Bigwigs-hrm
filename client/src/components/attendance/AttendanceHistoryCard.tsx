@@ -8,7 +8,8 @@ import { formatMinutes } from '../../lib/duration'
 import { useAuth } from '../../context/AuthContext'
 import Badge from '../ui/Badge'
 import { Card } from '../ui/Card'
-import { EmptyState, ErrorState, Spinner } from '../ui/States'
+import { EmptyState, ErrorState } from '../ui/States'
+import { TableSkeleton } from '../ui/Skeleton'
 import TableFooter from '../ui/TableFooter'
 import { formatDate, formatTime } from '../../lib/format'
 
@@ -101,7 +102,7 @@ const AttendanceHistoryCard = () => {
       </div>
 
       {isLoading ? (
-        <Spinner label="Loading history..." />
+        <TableSkeleton columns={5} rows={8} label="Loading history" />
       ) : error ? (
         <ErrorState message={getApiErrorMessage(error, 'Could not load attendance history.')} />
       ) : !data || data.items.length === 0 ? (

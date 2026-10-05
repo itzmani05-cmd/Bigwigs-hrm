@@ -2,7 +2,8 @@ import { useQuery } from '@tanstack/react-query'
 import { Calendar, CalendarClock } from 'lucide-react'
 import { api, getApiErrorMessage } from '../../lib/api'
 import type { LeaveBalance } from '../../types/api'
-import { ErrorState, Spinner } from '../ui/States'
+import { ErrorState } from '../ui/States'
+import { Skeleton, SkeletonRegion } from '../ui/Skeleton'
 import { LEAVE_TYPE_ICONS } from './leaveTypeIcons'
 
 const LeaveBalances = ({ employeeId }: { employeeId: string }) => {
@@ -54,9 +55,15 @@ const LeaveBalances = ({ employeeId }: { employeeId: string }) => {
       )}
 
       {isLoading && (
-        <div className="mt-4">
-          <Spinner label="Loading balances..." />
-        </div>
+        <SkeletonRegion label="Loading balances" className="mt-6 grid grid-cols-1 gap-gutter sm:grid-cols-2 lg:grid-cols-4">
+          {Array.from({ length: 4 }, (_, index) => (
+            <div key={index} className="space-y-3 rounded-xl border border-border-base p-4">
+              <Skeleton className="h-4 w-28" />
+              <Skeleton className="h-7 w-16" />
+              <Skeleton className="h-2 w-full rounded-full" />
+            </div>
+          ))}
+        </SkeletonRegion>
       )}
 
       {hasBalances && (

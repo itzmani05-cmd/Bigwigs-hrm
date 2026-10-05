@@ -2,7 +2,8 @@ import type { ComponentProps } from 'react'
 import { useAuth } from '../../context/AuthContext'
 import { getApiErrorMessage } from '../../lib/api'
 import type { ChatChannel } from '../../lib/chatApi'
-import { ErrorState, Spinner } from '../ui/States'
+import { ErrorState } from '../ui/States'
+import { ChatSkeleton } from '../ui/Skeleton'
 import ChatPanel from './ChatPanel'
 import { useChatChannel } from './useChatChannel'
 
@@ -47,8 +48,8 @@ const LiveChannel = ({ channel, ...display }: DisplayProps & { channel: ChatChan
 const ChannelChat = ({ channel, channelLoading, channelError, ...display }: ChannelChatProps) => {
   if (channelLoading) {
     return (
-      <div className="flex flex-1 items-center justify-center rounded-xl border border-border-base bg-surface-container-lowest">
-        <Spinner label="Opening conversation…" />
+      <div className="flex flex-1 flex-col justify-end rounded-xl border border-border-base bg-surface-container-lowest p-4">
+        <ChatSkeleton />
       </div>
     )
   }

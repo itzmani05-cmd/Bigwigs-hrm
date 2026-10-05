@@ -11,7 +11,8 @@ import {
 import RequireAccess from '../../components/layout/RequireAccess'
 import { Card } from '../../components/ui/Card'
 import PageHeader from '../../components/ui/PageHeader'
-import { ErrorState, Spinner } from '../../components/ui/States'
+import { ErrorState } from '../../components/ui/States'
+import { Skeleton, SkeletonRegion } from '../../components/ui/Skeleton'
 import Tabs from '../../components/ui/Tabs'
 import { useAuth } from '../../context/AuthContext'
 import { canUseCompanySetup } from '../../lib/access'
@@ -98,7 +99,14 @@ const RolesSection = () => {
         </Link>
       </div>
       {isLoading ? (
-        <Spinner />
+        <SkeletonRegion label="Loading roles" className="grid grid-cols-1 gap-3 p-5 sm:grid-cols-2">
+          {Array.from({ length: 4 }, (_, index) => (
+            <div key={index} className="space-y-2 rounded-lg border border-border-base p-4">
+              <Skeleton className="h-4 w-32" />
+              <Skeleton className="h-3 w-3/4" />
+            </div>
+          ))}
+        </SkeletonRegion>
       ) : error || !roles ? (
         <div className="p-5">
           <ErrorState message={getApiErrorMessage(error, 'Could not load roles.')} />

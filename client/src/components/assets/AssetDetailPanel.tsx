@@ -18,7 +18,8 @@ import {
 import { formatDate, formatDateTime } from '../../lib/format'
 import Avatar from '../ui/Avatar'
 import { Card } from '../ui/Card'
-import { EmptyState, ErrorState, Spinner } from '../ui/States'
+import { EmptyState, ErrorState } from '../ui/States'
+import { DetailRowsSkeleton } from '../ui/Skeleton'
 import { ACTION_LABEL, availableActions } from './assetActions'
 import { categoryMeta, selectClass, STATUS_STYLES } from './constants'
 import { DETAIL_TABS, type AssetAction, type DetailTab } from './types'
@@ -94,7 +95,7 @@ const AssetDetailPanel = ({ assetId, detailTab, onDetailTabChange, onClose, onAc
     return (
       <Card>
         <div className="flex justify-end">{closeButton}</div>
-        {isLoading ? <Spinner /> : <ErrorState message={getApiErrorMessage(error, 'Could not load this asset.')} />}
+        {isLoading ? <DetailRowsSkeleton label="Loading asset" /> : <ErrorState message={getApiErrorMessage(error, 'Could not load this asset.')} />}
       </Card>
     )
   }

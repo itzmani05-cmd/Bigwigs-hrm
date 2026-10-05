@@ -9,7 +9,8 @@ import type { Employee, PaginatedResult } from '../../types/api'
 import Avatar from '../ui/Avatar'
 import { Card, CardHeader } from '../ui/Card'
 import ProgressBar from '../ui/ProgressBar'
-import { EmptyState, ErrorState, Spinner } from '../ui/States'
+import { EmptyState, ErrorState } from '../ui/States'
+import { ListSkeleton, Skeleton, SkeletonRegion } from '../ui/Skeleton'
 
 const personName = (person: { firstName: string; lastName: string | null; displayName?: string | null }) =>
   person.displayName || [person.firstName, person.lastName].filter(Boolean).join(' ')
@@ -74,7 +75,14 @@ export const TodayAttendanceSummaryCard = () => {
         action={<ViewAll to="/attendance/team" label="Team attendance" />}
       />
       {attendance.isLoading || employees.isLoading ? (
-        <Spinner />
+        <SkeletonRegion label="Loading today's attendance" className="block">
+          <Skeleton className="h-2 w-full rounded-full" />
+          <div className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-5">
+            {Array.from({ length: 5 }, (_, index) => (
+              <Skeleton key={index} className="h-[58px] rounded-lg" />
+            ))}
+          </div>
+        </SkeletonRegion>
       ) : attendance.error ? (
         <ErrorState message="Could not load today's attendance." />
       ) : (
@@ -145,7 +153,17 @@ export const DepartmentHeadcountCard = () => {
     <Card>
       <CardHeader title="Headcount by Department" subtitle={`${total} active employees`} action={<ViewAll to="/employees" />} />
       {employees.isLoading ? (
-        <Spinner />
+        <SkeletonRegion label="Loading headcount" className="flex flex-col gap-3">
+          {Array.from({ length: 5 }, (_, index) => (
+            <div key={index} className="space-y-1.5">
+              <div className="flex justify-between">
+                <Skeleton className="h-3.5 w-28" />
+                <Skeleton className="h-3.5 w-8" />
+              </div>
+              <Skeleton className="h-2 w-full rounded-full" />
+            </div>
+          ))}
+        </SkeletonRegion>
       ) : employees.error ? (
         <ErrorState message="Could not load headcount." />
       ) : rows.length === 0 ? (
@@ -185,7 +203,7 @@ export const NewJoinersCard = () => {
     <Card>
       <CardHeader title="New Joiners" subtitle="Most recent people to join the company." action={<ViewAll to="/employees" />} />
       {employees.isLoading ? (
-        <Spinner />
+        <ListSkeleton rows={5} label="Loading new joiners" />
       ) : joiners.length === 0 ? (
         <EmptyState message="No employees yet." />
       ) : (

@@ -9,7 +9,7 @@ import { formatDate, formatEnum } from '../../lib/format'
 import type { Employee } from '../../types/api'
 import { Card, CardHeader } from '../ui/Card'
 import StatTile from '../ui/StatTile'
-import { Spinner } from '../ui/States'
+import { Skeleton, SkeletonRegion } from '../ui/Skeleton'
 
 const personName = (person: { displayName: string | null; firstName: string; lastName: string | null }) =>
   person.displayName || [person.firstName, person.lastName].filter(Boolean).join(' ')
@@ -91,7 +91,11 @@ const EmployeeOverview = ({ employee }: { employee: Employee }) => {
             }
           />
           {isLoading ? (
-            <Spinner />
+            <SkeletonRegion label="Loading attendance" className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+              {Array.from({ length: 4 }, (_, index) => (
+                <Skeleton key={index} className="h-[58px] rounded-lg" />
+              ))}
+            </SkeletonRegion>
           ) : (
             <ul className="grid grid-cols-2 gap-3 sm:grid-cols-4">
               {[

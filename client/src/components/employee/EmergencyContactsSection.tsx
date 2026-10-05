@@ -9,7 +9,8 @@ import { useAuth } from '../../context/AuthContext'
 import { api, getApiErrorMessage, toastApiError } from '../../lib/api'
 import type { EmergencyContact } from '../../types/api'
 import { Card, CardHeader } from '../ui/Card'
-import { EmptyState, ErrorState, Spinner } from '../ui/States'
+import { EmptyState, ErrorState } from '../ui/States'
+import { ListSkeleton } from '../ui/Skeleton'
 
 const schema = z.object({
   name: z.string().min(1, 'Name is required'),
@@ -139,7 +140,7 @@ const EmergencyContactsSection = ({ employeeId }: { employeeId: string }) => {
       )}
 
       {isLoading ? (
-        <Spinner label="Loading contacts..." />
+        <ListSkeleton rows={2} avatar={false} trailing label="Loading contacts" />
       ) : error ? (
         <ErrorState message={getApiErrorMessage(error, 'Could not load emergency contacts.')} />
       ) : !data || data.length === 0 ? (

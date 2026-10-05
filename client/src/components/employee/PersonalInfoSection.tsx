@@ -8,7 +8,8 @@ import { useAuth } from '../../context/AuthContext'
 import { api, getApiErrorMessage, toastApiError } from '../../lib/api'
 import type { PersonalInfo } from '../../types/api'
 import { Card, CardHeader } from '../ui/Card'
-import { ErrorState, Spinner } from '../ui/States'
+import { ErrorState } from '../ui/States'
+import { CardSkeleton, Skeleton } from '../ui/Skeleton'
 
 const schema = z.object({
   dateOfBirth: z.string().optional(),
@@ -103,7 +104,19 @@ const PersonalInfoSection = ({ employeeId, canEdit }: { employeeId: string; canE
   })
 
   if (!canView) return null
-  if (isLoading) return <Spinner label="Loading personal information..." />
+  if (isLoading)
+    return (
+      <CardSkeleton label="Loading personal information">
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+          {Array.from({ length: 8 }, (_, index) => (
+            <div key={index} className="space-y-1.5">
+              <Skeleton className="h-3 w-24" />
+              <Skeleton className="h-9 w-full rounded-lg" />
+            </div>
+          ))}
+        </div>
+      </CardSkeleton>
+    )
   if (error) return <ErrorState message={getApiErrorMessage(error, 'Could not load personal information.')} />
 
   return (

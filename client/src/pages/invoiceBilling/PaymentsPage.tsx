@@ -12,7 +12,8 @@ import InvoiceFilterBar, { selectClass } from '../../components/invoiceBilling/I
 import ApplyAdvanceModal from '../../components/invoiceBilling/ApplyAdvanceModal'
 import RecordPaymentModal from '../../components/invoiceBilling/RecordPaymentModal'
 import { useBillingAccess } from '../../components/invoiceBilling/useBillingAccess'
-import { EmptyState, ErrorState, Spinner } from '../../components/ui/States'
+import { EmptyState, ErrorState } from '../../components/ui/States'
+import { CardSkeleton, DetailRowsSkeleton, TableSkeleton } from '../../components/ui/Skeleton'
 import { useConfirm } from '../../context/confirmContext'
 import { getApiErrorMessage, toastApiError } from '../../lib/api'
 import {
@@ -78,7 +79,7 @@ const PaymentDetailPanel = ({ paymentNo, onDeleted }: { paymentNo: string; onDel
     onError: (err) => toastApiError(err, 'Could not delete the payment.'),
   })
 
-  if (isLoading) return <Card><Spinner label="Loading payment..." /></Card>
+  if (isLoading) return <CardSkeleton label="Loading payment"><DetailRowsSkeleton label="Loading payment" /></CardSkeleton>
   if (!payment) return <ErrorState message={getApiErrorMessage(error, 'Could not load this payment.')} />
 
   const badge = statusBadge(payment.status)
@@ -466,7 +467,7 @@ const PaymentsPage = () => {
         <div className="flex flex-col gap-gutter lg:col-span-8">
           <Card className={`p-0 transition-opacity ${isFetching && !isLoading ? 'opacity-70' : ''}`}>
             {isLoading ? (
-              <Spinner label="Loading payments..." />
+              <TableSkeleton columns={5} rows={8} label="Loading payments" />
             ) : items.length === 0 ? (
               <EmptyState message={hasFilters ? 'No payments match these filters.' : 'No payments yet. Click Record Payment to add one.'} />
             ) : (

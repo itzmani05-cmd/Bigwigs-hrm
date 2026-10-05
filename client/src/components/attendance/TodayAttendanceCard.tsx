@@ -12,7 +12,8 @@ import { useAuth } from '../../context/AuthContext'
 import { useNowTick } from '../../hooks/useNowTick'
 import type { Attendance } from '../../types/api'
 import { Card } from '../ui/Card'
-import { ErrorState, Spinner } from '../ui/States'
+import { ErrorState } from '../ui/States'
+import { CardSkeleton } from '../ui/Skeleton'
 import { formatTime } from '../../lib/format'
 
 // The action you can take right now is the solid button; the other is outlined.
@@ -97,9 +98,7 @@ const TodayAttendanceCard = () => {
 
   if (isLoading) {
     return (
-      <Card>
-        <Spinner label="Loading today's attendance..." />
-      </Card>
+      <CardSkeleton lines={5} label="Loading today's attendance" />
     )
   }
   if (error) {

@@ -8,7 +8,8 @@ import LeaveBalancesSection from '../../components/employee/LeaveBalancesSection
 import PersonalInfoSection from '../../components/employee/PersonalInfoSection'
 import RequirePermission from '../../components/layout/RequirePermission'
 import EmployeeOverview from '../../components/employee/EmployeeOverview'
-import { ErrorState, Spinner } from '../../components/ui/States'
+import { ErrorState } from '../../components/ui/States'
+import { DetailPageSkeleton } from '../../components/ui/Skeleton'
 import Tabs from '../../components/ui/Tabs'
 import { useAuth } from '../../context/AuthContext'
 import { api, getApiErrorMessage, toastApiError } from '../../lib/api'
@@ -71,7 +72,7 @@ const EmployeeDetailContent = ({ employeeId }: { employeeId: string }) => {
     onError: (error) => toastApiError(error, 'Could not update employee status.'),
   })
 
-  if (isLoading) return <Spinner label="Loading employee..." />
+  if (isLoading) return <DetailPageSkeleton label="Loading employee" />
   if (error || !employee)
     return <ErrorState message={getApiErrorMessage(error, 'Could not load this employee.')} />
 

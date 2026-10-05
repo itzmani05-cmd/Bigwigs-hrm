@@ -1,5 +1,6 @@
 import { ArrowDown, ArrowRight, ArrowUp, type LucideIcon } from 'lucide-react'
 import type { ReactNode } from 'react'
+import { Skeleton } from './Skeleton'
 
 export type StatTileTone = 'primary' | 'info' | 'success' | 'warning' | 'danger' | 'secondary' | 'neutral'
 export type TrendDirection = 'up' | 'down' | 'flat'
@@ -35,21 +36,31 @@ interface StatTileProps {
   label: string
   sublabel?: string
   trend?: StatTrend
+  loading?: boolean
 }
 
 /** The app's one stat card: icon, big value, label, optional trend / sublabel line. */
-const StatTile = ({ icon: Icon, tone, value, label, sublabel, trend }: StatTileProps) => {
+const StatTile = ({ icon: Icon, tone, value, label, sublabel, trend, loading = false }: StatTileProps) => {
   const t = TONES[tone]
   const TrendIcon = trend ? TREND_ICONS[trend.direction] : null
   return (
-    <div className={`flex min-w-0 items-start gap-3 rounded-xl border p-4 ${t.card}`}>
+    <div className={`flex min-w-0 items-start gap-3 rounded-xl border p-4 ${t.card}`} aria-busy={loading || undefined}>
       <span className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-lg ${t.icon}`}>
         <Icon size={20} />
       </span>
       <div className="min-w-0">
-        <p className="truncate text-2xl font-bold leading-tight text-on-surface">{value}</p>
+        {loading ? (
+          <span className="flex h-[30px] items-center">
+            <Skeleton className="h-6 w-16" />
+            <span className="sr-only">Loading {label}</span>
+          </span>
+        ) : (
+          <p className="truncate text-2xl font-bold leading-tight text-on-surface">{value}</p>
+        )}
         <p className="mt-0.5 truncate text-sm text-on-surface-variant">{label}</p>
-        {(trend || sublabel) && (
+        {loading && (trend || sublabel) ? (
+          <Skeleton className="mt-1.5 h-3 w-28" />
+        ) : (trend || sublabel) && (
           <p className="mt-1 flex items-center gap-1 truncate text-xs text-on-surface-variant">
             {trend && TrendIcon && (
               <span className={`inline-flex items-center gap-0.5 font-semibold ${TREND_TEXT[trend.tone ?? trend.direction]}`}>

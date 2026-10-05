@@ -7,7 +7,8 @@ import RolePermissionsPanel from '../../components/roles/RolePermissionsPanel'
 import RequirePermission from '../../components/layout/RequirePermission'
 import { Card, CardHeader } from '../../components/ui/Card'
 import PageHeader from '../../components/ui/PageHeader'
-import { EmptyState, ErrorState, Spinner } from '../../components/ui/States'
+import { EmptyState, ErrorState } from '../../components/ui/States'
+import { ListSkeleton } from '../../components/ui/Skeleton'
 import Tabs from '../../components/ui/Tabs'
 import { api, getApiErrorMessage, toastApiError } from '../../lib/api'
 import type { Permission, Role } from '../../types/api'
@@ -108,7 +109,7 @@ const RolesPermissionsContent = () => {
               )}
 
               {rolesLoading ? (
-                <Spinner label="Loading roles..." />
+                <ListSkeleton rows={5} avatar={false} label="Loading roles" />
               ) : rolesError ? (
                 <ErrorState message={getApiErrorMessage(rolesError, 'Could not load roles.')} />
               ) : !roles || roles.length === 0 ? (

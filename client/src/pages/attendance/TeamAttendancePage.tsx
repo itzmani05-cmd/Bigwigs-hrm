@@ -7,7 +7,8 @@ import RequirePermission from '../../components/layout/RequirePermission'
 import Avatar from '../../components/ui/Avatar'
 import Badge from '../../components/ui/Badge'
 import { Card } from '../../components/ui/Card'
-import { EmptyState, ErrorState, Spinner } from '../../components/ui/States'
+import { EmptyState, ErrorState } from '../../components/ui/States'
+import { TableSkeleton } from '../../components/ui/Skeleton'
 import StatTile from '../../components/ui/StatTile'
 import TableFooter from '../../components/ui/TableFooter'
 import { useAuth } from '../../context/AuthContext'
@@ -278,7 +279,7 @@ const TeamAttendancePageContent = () => {
 
       <Card className="p-0">
         {isLoading ? (
-          <Spinner label="Loading attendance..." />
+          <TableSkeleton columns={6} rows={8} label="Loading attendance" />
         ) : error ? (
           <ErrorState message={getApiErrorMessage(error, 'Could not load attendance records.')} />
         ) : !data || data.items.length === 0 ? (

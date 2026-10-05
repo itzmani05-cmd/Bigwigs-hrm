@@ -17,7 +17,8 @@ import { payrollSelectClass } from '../../components/payroll/PayrollFilterBar'
 import RequirePermission from '../../components/layout/RequirePermission'
 import Badge from '../../components/ui/Badge'
 import { Card } from '../../components/ui/Card'
-import { EmptyState, ErrorState, Spinner } from '../../components/ui/States'
+import { EmptyState, ErrorState } from '../../components/ui/States'
+import { TableSkeleton } from '../../components/ui/Skeleton'
 import StatTile from '../../components/ui/StatTile'
 import TableFooter from '../../components/ui/TableFooter'
 import { useAuth } from '../../context/AuthContext'
@@ -231,7 +232,7 @@ const MyPayslipsPageContent = () => {
 
               <div className="mt-4">
                 {payslipsQuery.isLoading ? (
-                  <Spinner label="Loading payslips..." />
+                  <TableSkeleton columns={5} rows={6} label="Loading payslips" />
                 ) : payslipsQuery.error ? (
                   <div className="px-5 pb-5">
                     <ErrorState message={getApiErrorMessage(payslipsQuery.error, 'Could not load your payslips.')} />

@@ -4,7 +4,8 @@ import type { ReactNode } from 'react'
 import Avatar from '../ui/Avatar'
 import { Card, CardHeader } from '../ui/Card'
 import ProgressBar from '../ui/ProgressBar'
-import { ErrorState, Spinner } from '../ui/States'
+import { ErrorState } from '../ui/States'
+import { CardSkeleton, StatTilesSkeleton } from '../ui/Skeleton'
 import { api, getApiErrorMessage } from '../../lib/api'
 import type { Project, ProjectSummary } from '../../types/api'
 import { formatDate } from '../../lib/format'
@@ -63,7 +64,16 @@ const ProjectOverviewTab = ({ project, onOpenTab }: { project: Project; onOpenTa
     queryFn: async () => (await api.get<ProjectSummary>(`/projects/${project.id}/summary`)).data,
   })
 
-  if (isLoading) return <Spinner label="Loading project insights..." />
+  if (isLoading)
+    return (
+      <div className="flex flex-col gap-gutter">
+        <StatTilesSkeleton label="Loading project insights" />
+        <div className="grid grid-cols-1 gap-gutter lg:grid-cols-2">
+          <CardSkeleton lines={5} label="Loading project insights" />
+          <CardSkeleton lines={5} label="Loading project insights" />
+        </div>
+      </div>
+    )
   if (error || !summary) return <ErrorState message={getApiErrorMessage(error, 'Could not load project insights.')} />
 
   const { tasks } = summary

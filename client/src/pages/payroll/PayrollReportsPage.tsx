@@ -6,7 +6,8 @@ import PayrollFilterBar from '../../components/payroll/PayrollFilterBar'
 import PayrollPageHeader from '../../components/payroll/PayrollPageHeader'
 import StatTile from '../../components/ui/StatTile'
 import { Card } from '../../components/ui/Card'
-import { EmptyState, ErrorState, Spinner } from '../../components/ui/States'
+import { EmptyState, ErrorState } from '../../components/ui/States'
+import { TableSkeleton } from '../../components/ui/Skeleton'
 import { useAuth } from '../../context/AuthContext'
 import { api, getApiErrorMessage, toastApiError } from '../../lib/api'
 
@@ -128,7 +129,8 @@ const PayrollReportsPageContent = () => {
           icon={FileStack}
           tone="primary"
           label="Total Reports"
-          value={typesQuery.isLoading ? '—' : `${reports.length}`}
+          value={`${reports.length}`}
+          loading={typesQuery.isLoading}
           sublabel="Available reports"
         />
         <StatTile
@@ -136,6 +138,7 @@ const PayrollReportsPageContent = () => {
           tone="success"
           label="Generated This Month"
           value={summaryQuery.data ? `${summaryQuery.data.generatedThisMonth}` : canReadAll ? '—' : 'N/A'}
+          loading={canReadAll && summaryQuery.isLoading}
           sublabel={canReadAll ? 'Organization-wide' : 'Requires elevated access'}
         />
         <StatTile
@@ -150,6 +153,7 @@ const PayrollReportsPageContent = () => {
           tone="secondary"
           label="Most Used Report"
           value={canReadAll ? mostUsedReportName : 'N/A'}
+          loading={canReadAll && summaryQuery.isLoading}
           sublabel={canReadAll ? 'This month' : 'Requires elevated access'}
         />
       </div>
@@ -173,7 +177,7 @@ const PayrollReportsPageContent = () => {
 
       <Card className="p-0">
         {typesQuery.isLoading ? (
-          <Spinner label="Loading reports..." />
+          <TableSkeleton columns={4} rows={6} label="Loading reports" />
         ) : typesQuery.error ? (
           <ErrorState message={getApiErrorMessage(typesQuery.error, 'Could not load payroll reports.')} />
         ) : filtered.length === 0 ? (
