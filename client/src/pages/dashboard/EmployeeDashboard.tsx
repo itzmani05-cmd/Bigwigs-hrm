@@ -27,7 +27,7 @@ const EmployeeDashboard = ({ employeeId }: { employeeId: string }) => {
   const links: QuickLink[] = [
     { to: '/leave', label: 'Apply for leave', hint: 'Request time off', icon: CalendarCheck2, show: hasPermission('leave-requests:apply') },
     { to: '/payroll', label: 'My payslips', hint: 'Salary & tax', icon: FileText, show: hasPermission('payroll-reports:read') },
-    { to: '/projects', label: 'My projects', hint: 'Boards & tasks', icon: FolderKanban, show: hasPermission('projects:read') },
+    { to: '/projects', label: 'My projects', hint: 'Projects & chat', icon: FolderKanban, show: hasPermission('projects:read') },
     { to: '/my-assets', label: 'My assets', hint: 'Laptop, devices', icon: PackageCheck, show: true },
     { to: '/settings', label: 'My profile', hint: 'Personal details', icon: UserCircle2, show: true },
   ].filter((link) => link.show)

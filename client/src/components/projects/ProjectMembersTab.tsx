@@ -17,7 +17,7 @@ type Role = (typeof ROLES)[number]
 
 const ROLE_META: Record<Role, { label: string; hint: string; pill: string }> = {
   OWNER: { label: 'Owner', hint: 'Full control of the project', pill: 'bg-primary/10 text-primary' },
-  MANAGER: { label: 'Manager', hint: 'Runs boards, tasks and the team', pill: 'bg-secondary/10 text-secondary' },
+  MANAGER: { label: 'Manager', hint: 'Runs the project and its team', pill: 'bg-secondary/10 text-secondary' },
   MEMBER: { label: 'Member', hint: 'Works on tasks', pill: 'bg-tertiary/10 text-tertiary' },
   VIEWER: { label: 'Viewer', hint: 'Can follow along, read-only', pill: 'bg-on-surface-variant/10 text-on-surface-variant' },
 }
@@ -293,7 +293,7 @@ const ProjectMembersTab = ({ projectId }: { projectId: string }) => {
             </span>
             <div>
               <p className="text-body-semibold text-on-surface">No one on this project yet</p>
-              <p className="mt-1 text-sm text-on-surface-variant">Add people so they can see the boards and be assigned tasks.</p>
+              <p className="mt-1 text-sm text-on-surface-variant">Add people so they can see the project and join its chat.</p>
             </div>
             {canManage && (
               <button
@@ -399,7 +399,7 @@ const ProjectMembersTab = ({ projectId }: { projectId: string }) => {
           <div className="flex flex-col gap-4">
             <p className="text-sm text-on-surface-variant">
               Remove <span className="font-semibold text-on-surface">{personName(removing.employee)}</span> from this project?
-              They will lose access to its boards and chat.
+              They will lose access to the project and its chat.
             </p>
             <div className="flex justify-end gap-2">
               <button

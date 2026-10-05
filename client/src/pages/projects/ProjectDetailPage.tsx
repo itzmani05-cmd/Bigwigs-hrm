@@ -6,7 +6,6 @@ import { toast } from 'sonner'
 import EditProjectModal from '../../components/projects/EditProjectModal'
 import ProjectStatusDot from '../../components/projects/ProjectStatusDot'
 import ProjectChatTab from '../../components/projects/ProjectChatTab'
-import ProjectBoardsTab from '../../components/projects/ProjectBoardsTab'
 import ProjectMembersTab from '../../components/projects/ProjectMembersTab'
 import ProjectOverviewTab from '../../components/projects/ProjectOverviewTab'
 import ProjectTargetsTab from '../../components/projects/ProjectTargetsTab'
@@ -20,7 +19,7 @@ import { projectLogoColor } from '../../lib/projectColor'
 import type { Project } from '../../types/api'
 import { useConfirm } from '../../context/confirmContext'
 
-const TABS = ['Overview', 'Chat', 'Members', 'Boards', 'Targets'] as const
+const TABS = ['Overview', 'Chat', 'Members', 'Targets'] as const
 type Tab = (typeof TABS)[number]
 
 const PRIORITY_TEXT: Record<string, string> = {
@@ -114,7 +113,7 @@ const ProjectDetailContent = ({ projectId }: { projectId: string }) => {
             <button
               type="button"
               onClick={async () => {
-                if (await confirm({ title: `Delete "${project.name}"?`, message: 'This removes all its boards, tasks and targets.', confirmLabel: 'Delete' })) {
+                if (await confirm({ title: `Delete "${project.name}"?`, message: 'This permanently removes the project with its tasks, targets and chat.', confirmLabel: 'Delete' })) {
                   deleteMutation.mutate()
                 }
               }}
@@ -136,7 +135,6 @@ const ProjectDetailContent = ({ projectId }: { projectId: string }) => {
       {tab === 'Overview' && <ProjectOverviewTab project={project} onOpenTab={setTab} />}
       {tab === 'Chat' && <ProjectChatTab key={project.id} project={project} />}
       {tab === 'Members' && <ProjectMembersTab projectId={projectId} />}
-      {tab === 'Boards' && <ProjectBoardsTab projectId={projectId} />}
       {tab === 'Targets' && <ProjectTargetsTab projectId={projectId} />}
     </div>
   )

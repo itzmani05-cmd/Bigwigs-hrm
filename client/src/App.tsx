@@ -26,7 +26,6 @@ import { BillingRoute, AssetsRoute, ChatRoute, MyAssetsRoute } from './component
 import MyTeamPage from './pages/team/MyTeamPage'
 import CompanySetupPage from './pages/companySetup/CompanySetupPage'
 import LoginPage from './pages/LoginPage'
-import BoardPage from './pages/projects/BoardPage'
 import NewProjectPage from './pages/projects/NewProjectPage'
 import ProjectDetailPage from './pages/projects/ProjectDetailPage'
 import ProjectsPage from './pages/projects/ProjectsPage'
@@ -79,7 +78,6 @@ const App = () => {
         <Route path="/projects" element={<ProjectsPage />} />
         <Route path="/projects/new" element={<NewProjectPage />} />
         <Route path="/projects/:projectId" element={<ProjectDetailPage />} />
-        <Route path="/projects/:projectId/boards/:boardId" element={<BoardPage />} />
         <Route path="/payroll" element={<PayrollLandingPage />} />
         <Route path="/payroll/runs" element={<PayrollRunsPage />} />
         <Route path="/payroll/employees" element={<PayrollEmployeesPage />} />

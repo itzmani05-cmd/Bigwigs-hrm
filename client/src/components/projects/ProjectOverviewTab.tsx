@@ -1,5 +1,5 @@
 import { useQuery } from '@tanstack/react-query'
-import { CalendarClock, CheckCircle2, ClipboardList, LayoutGrid, Plus, Users } from 'lucide-react'
+import { CalendarClock, CheckCircle2, ClipboardList, Plus, Users } from 'lucide-react'
 import type { ReactNode } from 'react'
 import Avatar from '../ui/Avatar'
 import { Card, CardHeader } from '../ui/Card'
@@ -57,7 +57,7 @@ const DetailRow = ({ label, children }: { label: string; children: ReactNode }) 
   </div>
 )
 
-const ProjectOverviewTab = ({ project, onOpenTab }: { project: Project; onOpenTab: (tab: 'Boards' | 'Members') => void }) => {
+const ProjectOverviewTab = ({ project, onOpenTab }: { project: Project; onOpenTab: (tab: 'Members') => void }) => {
   const { data: summary, isLoading, error } = useQuery({
     queryKey: ['project', project.id, 'summary'],
     queryFn: async () => (await api.get<ProjectSummary>(`/projects/${project.id}/summary`)).data,
@@ -133,17 +133,9 @@ const ProjectOverviewTab = ({ project, onOpenTab }: { project: Project; onOpenTa
                 <div>
                   <p className="text-body-semibold text-on-surface">No tasks in this project yet</p>
                   <p className="mt-1 max-w-sm text-sm text-on-surface-variant">
-                    Add tasks on a board and progress, workload and deadlines will show up here.
+                    Progress, workload and deadlines will show up here once the project has tasks.
                   </p>
                 </div>
-                <button
-                  type="button"
-                  onClick={() => onOpenTab('Boards')}
-                  className="flex items-center gap-1.5 rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-on-primary transition hover:bg-primary-container"
-                >
-                  <LayoutGrid size={16} />
-                  Go to boards
-                </button>
               </div>
             ) : (
               <div className="space-y-6">
@@ -313,11 +305,6 @@ const ProjectOverviewTab = ({ project, onOpenTab }: { project: Project; onOpenTa
                 ) : (
                   'Unassigned'
                 )}
-              </DetailRow>
-              <DetailRow label="Boards">
-                <button type="button" onClick={() => onOpenTab('Boards')} className="font-semibold text-primary hover:underline">
-                  {project._count.boards}
-                </button>
               </DetailRow>
               <DetailRow label="Created">
                 {formatDate(summary.createdAt)}

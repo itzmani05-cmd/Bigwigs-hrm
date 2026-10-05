@@ -453,7 +453,7 @@ const WorkspacePanel = () => {
                 }}
                 onToggleFavorite={() => toggleFavorite(project.id)}
                 onDelete={async () => {
-                  if (await confirm({ title: `Delete "${project.name}"?`, message: 'This removes all its boards, tasks and targets.', confirmLabel: 'Delete' })) {
+                  if (await confirm({ title: `Delete "${project.name}"?`, message: 'This permanently removes the project with its tasks, targets and chat.', confirmLabel: 'Delete' })) {
                     deleteProjectMutation.mutate(project.id)
                   }
                 }}

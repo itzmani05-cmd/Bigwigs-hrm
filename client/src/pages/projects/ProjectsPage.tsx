@@ -316,10 +316,6 @@ const ProjectsPageContent = () => {
                         </div>
                       )}
                       <div className="flex items-center gap-3 text-caption text-on-surface-variant">
-                        <span className="flex items-center gap-1" title="Boards">
-                          <LayoutGrid size={14} />
-                          {project._count.boards}
-                        </span>
                         <span className="flex items-center gap-1" title="Tasks">
                           <ListChecks size={14} />
                           {project._count.tasks}
@@ -374,10 +370,6 @@ const ProjectsPageContent = () => {
 
                   <div className="mt-auto flex items-center justify-between gap-3 border-t border-border-base pt-3">
                     <div className="flex items-center gap-3 text-caption text-on-surface-variant">
-                      <span className="flex items-center gap-1" title="Boards">
-                        <LayoutGrid size={14} />
-                        {project._count.boards}
-                      </span>
                       <span className="flex items-center gap-1" title="Tasks">
                         <ListChecks size={14} />
                         {project._count.tasks}
