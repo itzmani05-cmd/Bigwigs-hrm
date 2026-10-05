@@ -1,4 +1,5 @@
-import { IsOptional, IsDateString } from 'class-validator';
+import { Transform } from 'class-transformer';
+import { IsBoolean, IsDateString, IsOptional } from 'class-validator';
 
 export class CalendarQueryDto {
   @IsOptional()
@@ -8,4 +9,13 @@ export class CalendarQueryDto {
   @IsOptional()
   @IsDateString()
   to?: string;
+}
+
+export class ListCalendarItemsDto extends CalendarQueryDto {
+  @IsOptional()
+  @Transform(
+    ({ value }: { value: unknown }) => value === true || value === 'true',
+  )
+  @IsBoolean()
+  includeInactive?: boolean;
 }

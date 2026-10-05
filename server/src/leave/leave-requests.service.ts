@@ -5,8 +5,16 @@ import {
 } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service';
 import { LeaveStatus } from '../../generated/prisma/client';
+import {
+  dateToKey,
+  daysBetween,
+  keyToDate,
+  workingDayKeys,
+} from '../common/calendar-days';
 import type { ApplyLeaveDto } from './dto/apply-leave.dto';
 import type { DecideLeaveDto } from './dto/decide-leave.dto';
+
+const MAX_LEAVE_SPAN_DAYS = 366;
 
 const REQUEST_INCLUDE = {
   employee: true,
@@ -17,6 +25,40 @@ const REQUEST_INCLUDE = {
 @Injectable()
 export class LeaveRequestsService {
   constructor(private readonly prisma: PrismaService) {}
+
+  async workingDuration(startKey: string, endKey: string, isHalfDay: boolean) {
+    if (daysBetween(startKey, endKey).length > MAX_LEAVE_SPAN_DAYS) {
+      throw new BadRequestException(
+        `A single leave request can span at most ${MAX_LEAVE_SPAN_DAYS} days`,
+      );
+    }
+    if (isHalfDay && startKey !== endKey) {
+      throw new BadRequestException(
+        'A half-day leave must start and end on the same day',
+      );
+    }
+
+    const holidays = await this.prisma.holiday.findMany({
+      where: {
+        isActive: true,
+        isOptional: false,
+        holidayDate: { gte: keyToDate(startKey), lte: keyToDate(endKey) },
+      },
+      select: { holidayDate: true },
+    });
+    const workingDays = workingDayKeys(
+      startKey,
+      endKey,
+      new Set(holidays.map((holiday) => dateToKey(holiday.holidayDate))),
+    ).length;
+
+    if (workingDays === 0) {
+      throw new BadRequestException(
+        'The selected dates fall on weekends or holidays, so there are no working days to take leave on',
+      );
+    }
+    return isHalfDay ? 0.5 : workingDays;
+  }
 
   async getEmployeeForUser(userId: string) {
     const employee = await this.prisma.employee.findUnique({
@@ -44,11 +86,11 @@ export class LeaveRequestsService {
       throw new BadRequestException('End date cannot be before start date');
     }
 
-    const durationDays = dto.isHalfDay
-      ? 0.5
-      : Math.round(
-          (endDate.getTime() - startDate.getTime()) / (1000 * 60 * 60 * 24),
-        ) + 1;
+    const durationDays = await this.workingDuration(
+      dto.startDate.slice(0, 10),
+      dto.endDate.slice(0, 10),
+      Boolean(dto.isHalfDay),
+    );
 
     const year = startDate.getFullYear();
     const balance = await this.prisma.leaveBalance.findUnique({

@@ -4,8 +4,10 @@ import {
   Delete,
   Get,
   Param,
+  ParseUUIDPipe,
   Patch,
   Post,
+  Query,
   UseGuards,
 } from '@nestjs/common';
 import { ApiTags } from '@nestjs/swagger';
@@ -14,6 +16,7 @@ import { JwtAuthGuard } from '../auth/jwt-auth.guard';
 import type { User } from '../../generated/prisma/client';
 import { PermissionsGuard } from '../rbac/permissions.guard';
 import { RequirePermissions } from '../rbac/require-permissions.decorator';
+import { ListCalendarItemsDto } from './dto/calendar-query.dto';
 import { CreateHolidayDto } from './dto/create-holiday.dto';
 import { UpdateHolidayDto } from './dto/update-holiday.dto';
 import { HolidaysService } from './holidays.service';
@@ -26,8 +29,8 @@ export class HolidaysController {
 
   @Get()
   @RequirePermissions('holidays:read')
-  list() {
-    return this.holidaysService.list();
+  list(@Query() query: ListCalendarItemsDto) {
+    return this.holidaysService.list(query);
   }
 
   @Post()
@@ -38,13 +41,16 @@ export class HolidaysController {
 
   @Patch(':id')
   @RequirePermissions('holidays:update')
-  update(@Param('id') id: string, @Body() dto: UpdateHolidayDto) {
+  update(
+    @Param('id', ParseUUIDPipe) id: string,
+    @Body() dto: UpdateHolidayDto,
+  ) {
     return this.holidaysService.update(id, dto);
   }
 
   @Delete(':id')
   @RequirePermissions('holidays:delete')
-  async remove(@Param('id') id: string) {
+  async remove(@Param('id', ParseUUIDPipe) id: string) {
     await this.holidaysService.remove(id);
     return { message: 'Holiday deleted' };
   }

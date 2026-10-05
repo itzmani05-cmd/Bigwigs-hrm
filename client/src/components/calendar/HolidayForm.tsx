@@ -3,43 +3,69 @@ import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { useForm } from 'react-hook-form'
 import { toast } from 'sonner'
 import { z } from 'zod'
-import { api, toastApiError } from '../../lib/api'
+import { toastApiError } from '../../lib/api'
+import { createHoliday, invalidateCalendar, updateHoliday, type HolidayInput } from '../../lib/calendarApi'
+import type { Holiday } from '../../types/api'
 import { inputClass } from './formStyles'
 
 const holidaySchema = z.object({
-  name: z.string().min(2, 'Name is required'),
+  name: z.string().trim().min(2, 'Name is required').max(150),
   holidayDate: z.string().min(1, 'Date is required'),
   holidayType: z.string().min(1, 'Select a type'),
-  description: z.string().optional(),
+  description: z.string().max(2000).optional(),
   isOptional: z.boolean().optional(),
 })
 type HolidayFormValues = z.infer<typeof holidaySchema>
 
-const HolidayForm = ({ onSaved, onCancel }: { onSaved: () => void; onCancel: () => void }) => {
+interface HolidayFormProps {
+  holiday?: Holiday
+  onSaved: (holiday: Holiday) => void
+  onCancel: () => void
+}
+
+const toInput = (values: HolidayFormValues): HolidayInput => ({
+  name: values.name.trim(),
+  holidayDate: values.holidayDate,
+  holidayType: values.holidayType,
+  isOptional: Boolean(values.isOptional),
+  description: values.description?.trim() || null,
+})
+
+const HolidayForm = ({ holiday, onSaved, onCancel }: HolidayFormProps) => {
   const queryClient = useQueryClient()
 
   const {
     register,
     handleSubmit,
-    reset,
     formState: { errors },
-  } = useForm<HolidayFormValues>({ resolver: zodResolver(holidaySchema) })
+  } = useForm<HolidayFormValues>({
+    resolver: zodResolver(holidaySchema),
+    defaultValues: holiday
+      ? {
+          name: holiday.name,
+          holidayDate: holiday.holidayDate.slice(0, 10),
+          holidayType: holiday.holidayType,
+          isOptional: holiday.isOptional,
+          description: holiday.description ?? '',
+        }
+      : undefined,
+  })
 
-  const createMutation = useMutation({
-    mutationFn: async (values: HolidayFormValues) => (await api.post('/holidays', values)).data,
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['holidays'] })
-      reset()
-      onSaved()
-      toast.success('Holiday added')
+  const mutation = useMutation({
+    mutationFn: (values: HolidayFormValues) =>
+      holiday ? updateHoliday(holiday.id, toInput(values)) : createHoliday(toInput(values)),
+    onSuccess: (saved) => {
+      invalidateCalendar(queryClient)
+      toast.success(holiday ? 'Holiday updated' : 'Holiday added')
+      onSaved(saved)
     },
-    onError: (error) => toastApiError(error, 'Could not add holiday.'),
+    onError: (error) => toastApiError(error, holiday ? 'Could not update the holiday.' : 'Could not add the holiday.'),
   })
 
   return (
     <form
       className="flex flex-col gap-3 rounded-lg border border-border-base p-4"
-      onSubmit={handleSubmit((values) => createMutation.mutate(values))}
+      onSubmit={handleSubmit((values) => mutation.mutate(values))}
     >
       <input className={inputClass} placeholder="e.g. New Year's Day" {...register('name')} />
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
@@ -54,7 +80,7 @@ const HolidayForm = ({ onSaved, onCancel }: { onSaved: () => void; onCancel: () 
       </div>
       <label className="flex items-center gap-2 text-sm text-on-surface-variant">
         <input type="checkbox" {...register('isOptional')} />
-        Optional holiday
+        Optional holiday (not counted as a day off for leave and attendance)
       </label>
       <textarea className={`${inputClass} resize-none`} rows={2} placeholder="Description (optional)" {...register('description')} />
       {(errors.name || errors.holidayDate || errors.holidayType) && (
@@ -65,10 +91,10 @@ const HolidayForm = ({ onSaved, onCancel }: { onSaved: () => void; onCancel: () 
       <div className="flex gap-2">
         <button
           type="submit"
-          disabled={createMutation.isPending}
+          disabled={mutation.isPending}
           className="rounded-lg bg-primary px-4 py-2 text-body-semibold text-on-primary hover:bg-primary-container disabled:opacity-60"
         >
-          {createMutation.isPending ? 'Saving...' : 'Save Holiday'}
+          {mutation.isPending ? 'Saving...' : holiday ? 'Save Changes' : 'Save Holiday'}
         </button>
         <button
           type="button"
