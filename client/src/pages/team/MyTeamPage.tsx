@@ -1,18 +1,33 @@
-import { CalendarOff, Mail, Phone, Search, TrendingUp, UserCheck, Users } from 'lucide-react'
+import { CalendarOff, Clock3, Mail, Phone, Search, UserCheck, Users } from 'lucide-react'
 import { useState } from 'react'
-import { isWorkingToday, MEMBER_STATUS_LABEL } from '../../components/team/teamFormat'
+import { Link } from 'react-router-dom'
 import RequirePermission from '../../components/layout/RequirePermission'
+import {
+  dateRangeLabel,
+  formatShortDate,
+  formatWeekday,
+  isWorkingToday,
+  MEMBER_STATUS_LABEL,
+  rateLabel,
+  rateTone,
+  seedFor,
+  WEEK_CELL,
+} from '../../components/team/teamFormat'
 import Avatar from '../../components/ui/Avatar'
 import Badge from '../../components/ui/Badge'
 import { Card } from '../../components/ui/Card'
 import Drawer from '../../components/ui/Drawer'
 import ProgressBar from '../../components/ui/ProgressBar'
-import { EmptyState } from '../../components/ui/States'
+import { EmptyState, ErrorState, Spinner } from '../../components/ui/States'
 import StatTile from '../../components/ui/StatTile'
+import { getApiErrorMessage } from '../../lib/api'
+import { formatTime } from '../../lib/format'
 import { useRoleView } from '../../lib/roleView'
-import { mockTeamMembers, type MockTeamMember, type TeamMemberStatus } from '../../lib/teamMockData'
+import { useTeamOverview, type MemberStatus, type TeamMember } from '../../lib/teamApi'
 
-const FILTERS: Array<{ value: 'ALL' | 'WORKING' | TeamMemberStatus; label: string }> = [
+type Filter = 'ALL' | 'WORKING' | MemberStatus
+
+const FILTERS: Array<{ value: Filter; label: string }> = [
   { value: 'ALL', label: 'All' },
   { value: 'WORKING', label: 'Working' },
   { value: 'ON_LEAVE', label: 'On leave' },
@@ -20,25 +35,33 @@ const FILTERS: Array<{ value: 'ALL' | 'WORKING' | TeamMemberStatus; label: strin
   { value: 'NOT_CHECKED_IN', label: 'Not checked in' },
 ]
 
-const WEEK_DAYS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri']
+const relationLabel = (member: TeamMember) =>
+  [
+    member.relation.directReport ? 'Direct report' : null,
+    ...member.relation.teams.map((team) => `Team: ${team}`),
+    ...member.relation.projects.map((project) => `Project: ${project}`),
+  ]
+    .filter(Boolean)
+    .join(' · ')
 
-const WEEK_CELL: Record<MockTeamMember['week'][number], { label: string; className: string }> = {
-  P: { label: 'Present', className: 'bg-success/15 text-success-text' },
-  L: { label: 'Late', className: 'bg-warning/15 text-warning-text' },
-  A: { label: 'Absent', className: 'bg-danger/15 text-danger-text' },
-  LV: { label: 'Leave', className: 'bg-info/15 text-info-text' },
-  '-': { label: 'Upcoming', className: 'bg-surface-container-high text-on-surface-variant' },
-}
+const RateCell = ({ rate }: { rate: number | null }) => (
+  <div className="flex items-center gap-2">
+    <div className="flex-1">
+      <ProgressBar percent={rate ?? 0} />
+    </div>
+    <span className={`w-9 text-right text-xs font-semibold ${rateTone(rate)}`}>{rateLabel(rate)}</span>
+  </div>
+)
 
-const MemberDrawer = ({ member, seed, onClose }: { member: MockTeamMember; seed: number; onClose: () => void }) => (
+const MemberDrawer = ({ member, weekDays, onClose }: { member: TeamMember; weekDays: string[]; onClose: () => void }) => (
   <Drawer
     title={
       <span className="flex items-center gap-3">
-        <Avatar name={member.name} seed={seed} />
+        <Avatar name={member.name} seed={seedFor(member.id)} />
         <span>
           <span className="block">{member.name}</span>
           <span className="block text-sm font-normal text-on-surface-variant">
-            {member.designation} · {member.employeeCode}
+            {[member.designation, member.employeeCode].filter(Boolean).join(' · ')}
           </span>
         </span>
       </span>
@@ -51,10 +74,13 @@ const MemberDrawer = ({ member, seed, onClose }: { member: MockTeamMember; seed:
           <Mail size={15} className="text-on-surface-variant" />
           {member.email}
         </a>
-        <p className="flex items-center gap-2 text-on-surface">
-          <Phone size={15} className="text-on-surface-variant" />
-          {member.phone}
-        </p>
+        {member.phone && (
+          <a href={`tel:${member.phone}`} className="flex items-center gap-2 text-on-surface hover:text-primary">
+            <Phone size={15} className="text-on-surface-variant" />
+            {member.phone}
+          </a>
+        )}
+        <p className="text-xs text-on-surface-variant">{relationLabel(member)}</p>
       </section>
 
       <section>
@@ -62,7 +88,8 @@ const MemberDrawer = ({ member, seed, onClose }: { member: MockTeamMember; seed:
         <div className="flex items-center justify-between rounded-lg border border-border-base p-3">
           <Badge status={member.status} label={MEMBER_STATUS_LABEL[member.status]} />
           <span className="text-sm text-on-surface-variant">
-            {member.checkIn ? `Checked in at ${member.checkIn}` : 'No check-in'}
+            {member.checkInAt ? `Checked in at ${formatTime(member.checkInAt)}` : 'No check-in'}
+            {member.inSession ? ' · working now' : ''}
           </span>
         </div>
       </section>
@@ -70,10 +97,10 @@ const MemberDrawer = ({ member, seed, onClose }: { member: MockTeamMember; seed:
       <section>
         <h3 className="mb-2 text-xs font-semibold uppercase text-on-surface-variant">This week</h3>
         <div className="grid grid-cols-5 gap-2">
-          {member.week.map((day, index) => (
-            <div key={WEEK_DAYS[index]} className={`rounded-lg px-1 py-2 text-center ${WEEK_CELL[day].className}`}>
-              <p className="text-xs font-semibold">{WEEK_DAYS[index]}</p>
-              <p className="text-[11px]">{WEEK_CELL[day].label}</p>
+          {member.week.map((cell, index) => (
+            <div key={weekDays[index]} className={`rounded-lg px-1 py-2 text-center ${WEEK_CELL[cell].className}`}>
+              <p className="text-xs font-semibold">{formatWeekday(weekDays[index])}</p>
+              <p className="text-[11px]">{WEEK_CELL[cell].label}</p>
             </div>
           ))}
         </div>
@@ -81,26 +108,43 @@ const MemberDrawer = ({ member, seed, onClose }: { member: MockTeamMember; seed:
       </section>
 
       <section className="space-y-3">
-        <h3 className="text-xs font-semibold uppercase text-on-surface-variant">Work</h3>
-        <p className="text-sm text-on-surface">
-          Current project: <span className="font-semibold">{member.project}</span>
-        </p>
-        <ProgressBar
-          label={`Tasks ${member.tasksDone}/${member.tasksTotal}`}
-          percent={Math.round((member.tasksDone / member.tasksTotal) * 100)}
-        />
-        <ProgressBar label="On-time delivery (30 days)" percent={member.productivity} />
+        <h3 className="text-xs font-semibold uppercase text-on-surface-variant">Last 30 days</h3>
+        <ProgressBar label={`Attendance ${rateLabel(member.attendanceRate)}`} percent={member.attendanceRate ?? 0} />
+        <ProgressBar label={`On-time check-ins ${rateLabel(member.punctualityRate)}`} percent={member.punctualityRate ?? 0} />
       </section>
 
       <section>
-        <h3 className="mb-2 text-xs font-semibold uppercase text-on-surface-variant">Skills</h3>
-        <div className="flex flex-wrap gap-1.5">
-          {member.skills.map((skill) => (
-            <span key={skill} className="rounded-full bg-surface-container-high px-2.5 py-1 text-xs font-medium text-on-surface">
-              {skill}
+        <h3 className="mb-2 text-xs font-semibold uppercase text-on-surface-variant">Active projects</h3>
+        {member.projects.length === 0 ? (
+          <p className="text-sm text-on-surface-variant">Not on any active project.</p>
+        ) : (
+          <ul className="flex flex-wrap gap-1.5">
+            {member.projects.map((project) => (
+              <li key={project.id}>
+                <Link
+                  to={`/projects/${project.id}`}
+                  className="inline-block rounded-full bg-surface-container-high px-2.5 py-1 text-xs font-medium text-on-surface hover:text-primary"
+                >
+                  {project.name}
+                </Link>
+              </li>
+            ))}
+          </ul>
+        )}
+      </section>
+
+      <section>
+        <h3 className="mb-2 text-xs font-semibold uppercase text-on-surface-variant">Next leave</h3>
+        {member.nextLeave ? (
+          <div className="flex items-center justify-between rounded-lg border border-border-base p-3 text-sm">
+            <span className="text-on-surface">
+              {member.nextLeave.type} · {dateRangeLabel(member.nextLeave.startDate, member.nextLeave.endDate)}
             </span>
-          ))}
-        </div>
+            <Badge status={member.nextLeave.status} />
+          </div>
+        ) : (
+          <p className="text-sm text-on-surface-variant">No leave planned.</p>
+        )}
       </section>
     </div>
   </Drawer>
@@ -108,30 +152,27 @@ const MemberDrawer = ({ member, seed, onClose }: { member: MockTeamMember; seed:
 
 const MyTeamPageContent = () => {
   const roleView = useRoleView()
-  const [filter, setFilter] = useState<(typeof FILTERS)[number]['value']>('ALL')
+  const { data, isLoading, error } = useTeamOverview()
+  const [filter, setFilter] = useState<Filter>('ALL')
   const [search, setSearch] = useState('')
   const [selectedId, setSelectedId] = useState<string | null>(null)
 
-  const present = mockTeamMembers.filter((member) => isWorkingToday(member.status)).length
-  const onLeave = mockTeamMembers.filter((member) => member.status === 'ON_LEAVE').length
-  const avgProductivity = Math.round(
-    mockTeamMembers.reduce((sum, member) => sum + member.productivity, 0) / mockTeamMembers.length,
-  )
+  if (isLoading) return <Spinner label="Loading your team…" />
+  if (error || !data) return <ErrorState message={getApiErrorMessage(error, 'Could not load your team.')} />
 
+  const { summary, weekDays } = data
   const query = search.trim().toLowerCase()
-  const members = mockTeamMembers.filter((member) => {
+  const members = data.members.filter((member) => {
     const matchesFilter =
       filter === 'ALL' || (filter === 'WORKING' ? isWorkingToday(member.status) : member.status === filter)
     const matchesSearch =
       !query ||
-      [member.name, member.designation, member.employeeCode, member.project].some((field) =>
-        field.toLowerCase().includes(query),
+      [member.name, member.designation ?? '', member.employeeCode, ...member.projects.map((project) => project.name)].some(
+        (field) => field.toLowerCase().includes(query),
       )
     return matchesFilter && matchesSearch
   })
-
-  const selectedIndex = mockTeamMembers.findIndex((member) => member.id === selectedId)
-  const selected = selectedIndex >= 0 ? mockTeamMembers[selectedIndex] : null
+  const selected = data.members.find((member) => member.id === selectedId) ?? null
 
   return (
     <div className="space-y-6">
@@ -139,16 +180,28 @@ const MyTeamPageContent = () => {
         <h1 className="text-page-title text-on-surface">My Team</h1>
         <p className="text-sm text-on-surface-variant">
           {roleView === 'project-manager'
-            ? 'Everyone working on your projects — availability, workload and delivery.'
-            : 'Your team members — today’s status, tasks and performance.'}
+            ? 'Everyone working on your projects — availability, attendance and hours.'
+            : 'Your team members — today’s status, attendance and hours.'}
         </p>
       </header>
 
       <div className="grid grid-cols-2 gap-gutter lg:grid-cols-4">
-        <StatTile icon={Users} tone="primary" value={mockTeamMembers.length} label="Team members" />
-        <StatTile icon={UserCheck} tone="success" value={present} label="Working today" />
-        <StatTile icon={CalendarOff} tone="warning" value={onLeave} label="On leave" />
-        <StatTile icon={TrendingUp} tone="info" value={`${avgProductivity}%`} label="Avg on-time delivery" />
+        <StatTile icon={Users} tone="primary" value={summary.total} label="Team members" />
+        <StatTile
+          icon={UserCheck}
+          tone="success"
+          value={summary.working}
+          label="Working today"
+          sublabel={summary.late ? `${summary.late} late` : undefined}
+        />
+        <StatTile icon={CalendarOff} tone="warning" value={summary.onLeave} label="On leave" />
+        <StatTile
+          icon={Clock3}
+          tone="info"
+          value={rateLabel(summary.averageAttendanceRate)}
+          label="Avg attendance"
+          sublabel="Last 30 days"
+        />
       </div>
 
       <Card className="p-0">
@@ -180,82 +233,85 @@ const MyTeamPageContent = () => {
           </label>
         </div>
 
-        {members.length === 0 ? (
+        {data.members.length === 0 ? (
+          <EmptyState message="Nobody reports to you yet. Team members appear here when you lead a team, have direct reports, or manage a project." />
+        ) : members.length === 0 ? (
           <EmptyState message="No team members match these filters." />
         ) : (
           <div className="overflow-x-auto table-scroll">
-            <table className="w-full min-w-[760px] text-left text-sm">
+            <table className="w-full min-w-[820px] text-left text-sm">
               <thead className="border-b border-border-base bg-surface-container-low/50 text-xs font-semibold uppercase text-on-surface-variant">
                 <tr>
                   <th className="px-5 py-3">Member</th>
                   <th className="px-5 py-3">Today</th>
-                  <th className="px-5 py-3">Project</th>
-                  <th className="w-40 px-5 py-3">Tasks</th>
-                  <th className="px-5 py-3">Hours (week)</th>
-                  <th className="w-40 px-5 py-3">On-time</th>
+                  <th className="px-5 py-3">This week</th>
+                  <th className="px-5 py-3">Projects</th>
+                  <th className="px-5 py-3">Hours</th>
+                  <th className="w-36 px-5 py-3">Attendance</th>
+                  <th className="w-36 px-5 py-3">On time</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-border-base">
-                {members.map((member) => {
-                  const seed = mockTeamMembers.indexOf(member)
-                  return (
-                    <tr
-                      key={member.id}
-                      onClick={() => setSelectedId(member.id)}
-                      className="cursor-pointer hover:bg-surface-container-low"
-                    >
-                      <td className="px-5 py-3">
-                        <div className="flex items-center gap-3">
-                          <Avatar name={member.name} seed={seed} size="sm" />
-                          <div className="min-w-0">
-                            <button
-                              type="button"
-                              onClick={(event) => {
-                                event.stopPropagation()
-                                setSelectedId(member.id)
-                              }}
-                              className="font-semibold text-on-surface hover:text-primary"
-                            >
-                              {member.name}
-                            </button>
-                            <p className="truncate text-xs text-on-surface-variant">{member.designation}</p>
-                          </div>
+                {members.map((member) => (
+                  <tr key={member.id} onClick={() => setSelectedId(member.id)} className="cursor-pointer hover:bg-surface-container-low">
+                    <td className="px-5 py-3">
+                      <div className="flex items-center gap-3">
+                        <Avatar name={member.name} seed={seedFor(member.id)} size="sm" />
+                        <div className="min-w-0">
+                          <button
+                            type="button"
+                            onClick={(event) => {
+                              event.stopPropagation()
+                              setSelectedId(member.id)
+                            }}
+                            className="font-semibold text-on-surface hover:text-primary"
+                          >
+                            {member.name}
+                          </button>
+                          <p className="truncate text-xs text-on-surface-variant">{member.designation ?? member.employeeCode}</p>
                         </div>
-                      </td>
-                      <td className="px-5 py-3">
-                        <Badge status={member.status} label={MEMBER_STATUS_LABEL[member.status]} />
-                        {member.checkIn && <p className="mt-0.5 text-xs text-on-surface-variant">In at {member.checkIn}</p>}
-                      </td>
-                      <td className="px-5 py-3 text-on-surface-variant">{member.project}</td>
-                      <td className="px-5 py-3">
-                        <div className="flex items-center gap-2">
-                          <div className="flex-1">
-                            <ProgressBar percent={Math.round((member.tasksDone / member.tasksTotal) * 100)} />
-                          </div>
-                          <span className="text-xs font-semibold text-on-surface">
-                            {member.tasksDone}/{member.tasksTotal}
-                          </span>
-                        </div>
-                      </td>
-                      <td className="px-5 py-3 text-on-surface">{member.hoursThisWeek}h</td>
-                      <td className="px-5 py-3">
-                        <div className="flex items-center gap-2">
-                          <div className="flex-1">
-                            <ProgressBar percent={member.productivity} />
-                          </div>
-                          <span className="w-9 text-right text-xs font-semibold text-on-surface">{member.productivity}%</span>
-                        </div>
-                      </td>
-                    </tr>
-                  )
-                })}
+                      </div>
+                    </td>
+                    <td className="px-5 py-3">
+                      <Badge status={member.status} label={MEMBER_STATUS_LABEL[member.status]} />
+                      {member.checkInAt && (
+                        <p className="mt-0.5 text-xs text-on-surface-variant">In at {formatTime(member.checkInAt)}</p>
+                      )}
+                    </td>
+                    <td className="px-5 py-3">
+                      <div className="flex gap-1">
+                        {member.week.map((cell, index) => (
+                          <span
+                            key={weekDays[index]}
+                            title={`${formatShortDate(weekDays[index])}: ${WEEK_CELL[cell].label}`}
+                            className={`h-5 w-5 rounded ${WEEK_CELL[cell].className}`}
+                          />
+                        ))}
+                      </div>
+                    </td>
+                    <td className="px-5 py-3 text-on-surface-variant">
+                      {member.projects.length === 0
+                        ? '—'
+                        : member.projects.length === 1
+                          ? member.projects[0].name
+                          : `${member.projects[0].name} +${member.projects.length - 1}`}
+                    </td>
+                    <td className="px-5 py-3 text-on-surface">{member.hoursThisWeek}h</td>
+                    <td className="px-5 py-3">
+                      <RateCell rate={member.attendanceRate} />
+                    </td>
+                    <td className="px-5 py-3">
+                      <RateCell rate={member.punctualityRate} />
+                    </td>
+                  </tr>
+                ))}
               </tbody>
             </table>
           </div>
         )}
       </Card>
 
-      {selected && <MemberDrawer member={selected} seed={selectedIndex} onClose={() => setSelectedId(null)} />}
+      {selected && <MemberDrawer member={selected} weekDays={weekDays} onClose={() => setSelectedId(null)} />}
     </div>
   )
 }

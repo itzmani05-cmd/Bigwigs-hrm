@@ -1,13 +1,16 @@
-import type { TeamMemberStatus } from '../../lib/teamMockData'
+import { format } from 'date-fns'
+import type { MemberStatus, WeekCell } from '../../lib/teamApi'
 
-/** "2026-10-24" -> "24 Oct" */
-export const formatShortDate = (isoDate: string) =>
-  new Date(`${isoDate}T00:00:00`).toLocaleDateString(undefined, { day: 'numeric', month: 'short' })
+const parseKey = (isoDate: string) => new Date(`${isoDate}T00:00:00`)
+
+export const formatShortDate = (isoDate: string) => format(parseKey(isoDate), 'd MMM')
+
+export const formatWeekday = (isoDate: string) => format(parseKey(isoDate), 'EEE')
 
 export const daysFromToday = (isoDate: string) => {
   const today = new Date()
   today.setHours(0, 0, 0, 0)
-  return Math.round((new Date(`${isoDate}T00:00:00`).getTime() - today.getTime()) / 86_400_000)
+  return Math.round((parseKey(isoDate).getTime() - today.getTime()) / 86_400_000)
 }
 
 export const dueLabel = (isoDate: string) => {
@@ -25,12 +28,32 @@ export const dueTone = (isoDate: string) => {
   return 'text-on-surface-variant'
 }
 
-export const MEMBER_STATUS_LABEL: Record<TeamMemberStatus, string> = {
+export const dateRangeLabel = (start: string, end: string) =>
+  start === end ? formatShortDate(start) : `${formatShortDate(start)} – ${formatShortDate(end)}`
+
+export const MEMBER_STATUS_LABEL: Record<MemberStatus, string> = {
   PRESENT: 'Present',
   LATE: 'Late',
   ON_LEAVE: 'On leave',
   ABSENT: 'Absent',
   NOT_CHECKED_IN: 'Not checked in',
+  OFF: 'Day off',
 }
 
-export const isWorkingToday = (status: TeamMemberStatus) => status === 'PRESENT' || status === 'LATE'
+export const isWorkingToday = (status: MemberStatus) => status === 'PRESENT' || status === 'LATE'
+
+export const WEEK_CELL: Record<WeekCell, { label: string; short: string; className: string }> = {
+  P: { label: 'Present', short: 'P', className: 'bg-success/15 text-success-text' },
+  L: { label: 'Late', short: 'L', className: 'bg-warning/15 text-warning-text' },
+  A: { label: 'Absent', short: 'A', className: 'bg-danger/15 text-danger-text' },
+  LV: { label: 'Leave', short: 'LV', className: 'bg-info/15 text-info-text' },
+  H: { label: 'Holiday', short: 'H', className: 'bg-secondary/15 text-secondary' },
+  '-': { label: '—', short: '—', className: 'bg-surface-container-high text-on-surface-variant' },
+}
+
+export const seedFor = (id: string) => [...id].reduce((sum, char) => sum + char.charCodeAt(0), 0)
+
+export const rateLabel = (rate: number | null) => (rate === null ? '—' : `${rate}%`)
+
+export const rateTone = (rate: number | null) =>
+  rate === null ? 'text-on-surface-variant' : rate >= 90 ? 'text-success-text' : rate >= 75 ? 'text-warning-text' : 'text-danger-text'

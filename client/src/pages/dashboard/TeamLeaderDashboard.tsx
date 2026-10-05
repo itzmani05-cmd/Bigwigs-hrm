@@ -1,23 +1,40 @@
-import { AlertTriangle, CalendarOff, CheckCircle2, UserCheck } from 'lucide-react'
+import { CalendarDays, CalendarOff, Clock3, UserCheck } from 'lucide-react'
 import DashboardGreeting from '../../components/dashboard/DashboardGreeting'
 import PendingApprovalsCard from '../../components/dashboard/PendingApprovalsCard'
 import {
-  BlockersCard,
-  DailyPerformanceCard,
+  AttendanceHealthCard,
   TeamStatusTodayCard,
-  TodaysTasksCard,
+  TeamWeekCard,
+  UpcomingLeaveCard,
 } from '../../components/team/TeamCards'
-import { daysFromToday, isWorkingToday } from '../../components/team/teamFormat'
+import { ErrorState, Spinner } from '../../components/ui/States'
 import StatTile from '../../components/ui/StatTile'
-import { mockBlockers, mockTeamMembers, mockTeamTasks } from '../../lib/teamMockData'
+import { getApiErrorMessage } from '../../lib/api'
+import { useTeamOverview } from '../../lib/teamApi'
 
 const TeamLeaderDashboard = () => {
-  const present = mockTeamMembers.filter((member) => isWorkingToday(member.status)).length
-  const late = mockTeamMembers.filter((member) => member.status === 'LATE').length
-  const away = mockTeamMembers.filter((member) => member.status === 'ON_LEAVE' || member.status === 'ABSENT').length
-  const notIn = mockTeamMembers.filter((member) => member.status === 'NOT_CHECKED_IN').length
-  const dueToday = mockTeamTasks.filter((task) => daysFromToday(task.due) <= 0)
-  const doneToday = dueToday.filter((task) => task.state === 'DONE').length
+  const { data, isLoading, error } = useTeamOverview()
+
+  if (isLoading) {
+    return (
+      <div className="space-y-6">
+        <DashboardGreeting />
+        <Spinner label="Loading your team…" />
+      </div>
+    )
+  }
+
+  if (error || !data) {
+    return (
+      <div className="space-y-6">
+        <DashboardGreeting />
+        <ErrorState message={getApiErrorMessage(error, 'Could not load your team.')} />
+      </div>
+    )
+  }
+
+  const { summary, members } = data
+  const away = summary.onLeave + summary.absent
 
   return (
     <div className="space-y-6">
@@ -27,43 +44,46 @@ const TeamLeaderDashboard = () => {
         <StatTile
           icon={UserCheck}
           tone="success"
-          value={`${present}/${mockTeamMembers.length}`}
+          value={`${summary.working}/${summary.total}`}
           label="Present today"
-          sublabel={late ? `${late} checked in late` : 'Everyone on time'}
+          sublabel={summary.late ? `${summary.late} checked in late` : 'Everyone on time'}
         />
         <StatTile
           icon={CalendarOff}
           tone="warning"
           value={away}
           label="On leave / absent"
-          sublabel={notIn ? `${notIn} not checked in yet` : undefined}
+          sublabel={summary.notCheckedIn ? `${summary.notCheckedIn} not checked in yet` : undefined}
         />
         <StatTile
-          icon={CheckCircle2}
+          icon={Clock3}
           tone="primary"
-          value={`${doneToday}/${dueToday.length}`}
-          label="Tasks done today"
-          sublabel="Due today or overdue"
+          value={`${summary.hoursThisWeek}h`}
+          label="Hours this week"
+          sublabel={
+            summary.averageAttendanceRate !== null ? `${summary.averageAttendanceRate}% attendance, 30 days` : undefined
+          }
         />
-        <StatTile icon={AlertTriangle} tone="danger" value={mockBlockers.length} label="Open blockers" />
+        <StatTile
+          icon={CalendarDays}
+          tone="info"
+          value={data.upcomingLeave.length}
+          label="Upcoming leave"
+          sublabel="Next 14 days"
+        />
       </div>
 
-      {/* Full width so task titles don't wrap into tall rows. */}
-      <TodaysTasksCard />
+      <TeamWeekCard members={members} weekDays={data.weekDays} />
 
-      {/*
-        Independent columns (not rows) so a tall card never leaves a gap beside a
-        short one; the last card in each column stretches to square off the bottom.
-      */}
       <div className="grid grid-cols-1 gap-gutter lg:grid-cols-12">
         <div className="flex min-w-0 flex-col gap-gutter lg:col-span-7">
-          <DailyPerformanceCard />
+          <AttendanceHealthCard members={members} />
           <div className="flex-1 [&>*]:h-full">
-            <BlockersCard />
+            <UpcomingLeaveCard leaves={data.upcomingLeave} />
           </div>
         </div>
         <div className="flex min-w-0 flex-col gap-gutter lg:col-span-5 [&>*]:flex-1">
-          <TeamStatusTodayCard />
+          <TeamStatusTodayCard members={members} />
         </div>
       </div>
 

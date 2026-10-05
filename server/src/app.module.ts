@@ -8,6 +8,7 @@ import { AppService } from './app.service';
 import { AssetsModule } from './assets/assets.module';
 import { AttendanceModule } from './attendance/attendance.module';
 import { AuditModule } from './audit/audit.module';
+import { AuditFlagsModule } from './audit-flags/audit-flags.module';
 import { AuthModule } from './auth/auth.module';
 import { BillingModule } from './billing/billing.module';
 import { BoardsModule } from './boards/boards.module';
@@ -16,6 +17,7 @@ import { ChatModule } from './chat/chat.module';
 import { validateEnv } from './config/env.validation';
 import { EmployeesModule } from './employees/employees.module';
 import { LeaveModule } from './leave/leave.module';
+import { MyTeamModule } from './my-team/my-team.module';
 import { OrganizationModule } from './organization/organization.module';
 import { PayrollReportsModule } from './payroll-reports/payroll-reports.module';
 import { PrismaModule } from './prisma/prisma.module';
@@ -55,6 +57,8 @@ import { WorkSessionsModule } from './work-sessions/work-sessions.module';
     BillingModule,
     AssetsModule,
     ChatModule,
+    AuditFlagsModule,
+    MyTeamModule,
   ],
   controllers: [AppController],
   providers: [

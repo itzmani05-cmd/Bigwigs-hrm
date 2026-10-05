@@ -30,6 +30,7 @@ const STATUS_STYLES: Record<string, string> = {
   OVERDUE: 'bg-danger/10 text-danger-text',
   SENT: 'bg-info/10 text-info-text',
   NOT_CHECKED_IN: 'bg-on-surface-variant/10 text-on-surface-variant',
+  OFF: 'bg-on-surface-variant/10 text-on-surface-variant',
   ON_TRACK: 'bg-success/10 text-success-text',
   AT_RISK: 'bg-warning/10 text-warning-text',
   DELAYED: 'bg-danger/10 text-danger-text',
