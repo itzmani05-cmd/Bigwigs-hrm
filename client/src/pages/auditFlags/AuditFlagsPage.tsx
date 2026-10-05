@@ -1,6 +1,7 @@
-import { useQuery, useQueryClient } from '@tanstack/react-query'
-import { AlertTriangle, CheckCircle2, Download, Flag, ListFilter, RefreshCw, Users } from 'lucide-react'
-import { useState } from 'react'
+import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { AlertTriangle, CheckCircle2, Download, Flag, ListFilter, RefreshCw, ScanSearch, Users } from 'lucide-react'
+import { useEffect, useState } from 'react'
+import { toast } from 'sonner'
 import RequirePermission from '../../components/layout/RequirePermission'
 import AuditFlagDetailDrawer from '../../components/auditFlags/AuditFlagDetailDrawer'
 import AuditFlagsTable from '../../components/auditFlags/AuditFlagsTable'
@@ -8,18 +9,26 @@ import { Card } from '../../components/ui/Card'
 import { ErrorState } from '../../components/ui/States'
 import PageHeader from '../../components/ui/PageHeader'
 import StatTile from '../../components/ui/StatTile'
+import { useAuth } from '../../context/AuthContext'
+import { toastApiError } from '../../lib/api'
 import {
   FLAG_TYPE_LABELS,
-  MOCK_AUDIT_FLAG_DEPARTMENTS,
+  fetchAuditFlagFilterOptions,
   fetchAuditFlagSummary,
   fetchAuditFlags,
+  runAuditScan,
   type AuditFlag,
+  type AuditFlagFilters,
   type AuditFlagPriority,
   type AuditFlagStatus,
   type AuditFlagType,
-} from '../../lib/auditFlagsMock'
+} from '../../lib/auditFlagsApi'
+import { formatDateTime } from '../../lib/format'
 
 const PAGE_SIZE = 10
+const EXPORT_LIMIT = 100
+const EXPORT_MAX_ROWS = 5000
+const SEARCH_DEBOUNCE_MS = 300
 
 const FLAG_TYPE_OPTIONS = Object.entries(FLAG_TYPE_LABELS) as [AuditFlagType, string][]
 const PRIORITY_OPTIONS: AuditFlagPriority[] = ['HIGH', 'MEDIUM', 'LOW']
@@ -42,17 +51,29 @@ const SkeletonRows = () => (
   </div>
 )
 
+const fetchAllForExport = async (filters: Omit<AuditFlagFilters, 'page' | 'limit'>) => {
+  const rows: AuditFlag[] = []
+  for (let page = 1; rows.length < EXPORT_MAX_ROWS; page++) {
+    const result = await fetchAuditFlags({ ...filters, page, limit: EXPORT_LIMIT })
+    rows.push(...result.items)
+    if (rows.length >= result.total || result.items.length === 0) break
+  }
+  return rows
+}
+
 const exportToCsv = (flags: AuditFlag[]) => {
-  const header = ['Flag', 'Employee', 'Employee Code', 'Date', 'Type', 'Priority', 'Status', 'Assigned To']
+  const header = ['Flag', 'Employee', 'Employee Code', 'Department', 'Date', 'Type', 'Priority', 'Status', 'Assigned To', 'Reason']
   const rows = flags.map((flag) => [
-    flag.id,
+    flag.reference,
     flag.employeeName,
     flag.employeeCode,
+    flag.departmentName ?? '',
     flag.attendanceDate,
     FLAG_TYPE_LABELS[flag.flagType],
     flag.priority,
     flag.status,
     flag.assignedTo ?? '',
+    flag.reason,
   ])
   const csv = [header, ...rows]
     .map((row) => row.map((cell) => `"${String(cell).replace(/"/g, '""')}"`).join(','))
@@ -68,8 +89,12 @@ const exportToCsv = (flags: AuditFlag[]) => {
 
 const AuditFlagsPageContent = () => {
   const queryClient = useQueryClient()
+  const { hasPermission } = useAuth()
+  const canManage = hasPermission('audit-flags:manage')
   const [page, setPage] = useState(1)
   const [search, setSearch] = useState('')
+  const [debouncedSearch, setDebouncedSearch] = useState('')
+  const [exporting, setExporting] = useState(false)
   const [flagType, setFlagType] = useState<AuditFlagType | ''>('')
   const [priority, setPriority] = useState<AuditFlagPriority | ''>('')
   const [status, setStatus] = useState<AuditFlagStatus | ''>('')
@@ -79,34 +104,66 @@ const AuditFlagsPageContent = () => {
   const [mobileFiltersOpen, setMobileFiltersOpen] = useState(false)
   const [selectedFlag, setSelectedFlag] = useState<AuditFlag | null>(null)
 
-  const filters = { search, flagType, priority, status, departmentId, fromDate, toDate, page, limit: PAGE_SIZE }
-  const queryKey = ['audit-flags', filters]
+  useEffect(() => {
+    const timer = setTimeout(() => setDebouncedSearch(search.trim()), SEARCH_DEBOUNCE_MS)
+    return () => clearTimeout(timer)
+  }, [search])
+
+  const filters = {
+    search: debouncedSearch || undefined,
+    flagType: flagType || undefined,
+    priority: priority || undefined,
+    status: status || undefined,
+    departmentId: departmentId || undefined,
+    fromDate: fromDate || undefined,
+    toDate: toDate || undefined,
+  }
 
   const { data: summary, isLoading: summaryLoading } = useQuery({
     queryKey: ['audit-flags', 'summary'],
     queryFn: fetchAuditFlagSummary,
   })
 
-  const { data, isLoading, error, refetch, isFetching } = useQuery({
-    queryKey,
-    queryFn: () =>
-      fetchAuditFlags({
-        search: search || undefined,
-        flagType: flagType || undefined,
-        priority: priority || undefined,
-        status: status || undefined,
-        departmentId: departmentId || undefined,
-        fromDate: fromDate || undefined,
-        toDate: toDate || undefined,
-        page,
-        limit: PAGE_SIZE,
-      }),
+  const { data: filterOptions } = useQuery({
+    queryKey: ['audit-flags', 'filter-options'],
+    queryFn: fetchAuditFlagFilterOptions,
+    staleTime: 5 * 60_000,
   })
+
+  const { data, isLoading, error, refetch, isFetching } = useQuery({
+    queryKey: ['audit-flags', 'list', { ...filters, page }],
+    queryFn: () => fetchAuditFlags({ ...filters, page, limit: PAGE_SIZE }),
+    placeholderData: keepPreviousData,
+  })
+
+  const scanMutation = useMutation({
+    mutationFn: () => runAuditScan(),
+    onSuccess: (result) => {
+      queryClient.invalidateQueries({ queryKey: ['audit-flags'] })
+      toast.success(
+        `Scan complete: ${result.created} new flag${result.created === 1 ? '' : 's'}` +
+          (result.autoResolved ? `, ${result.autoResolved} auto-resolved` : ''),
+      )
+    },
+    onError: (err) => toastApiError(err, 'Could not run the audit scan.'),
+  })
+
+  const handleExport = async () => {
+    setExporting(true)
+    try {
+      exportToCsv(await fetchAllForExport(filters))
+    } catch (err) {
+      toastApiError(err, 'Could not export audit flags.')
+    } finally {
+      setExporting(false)
+    }
+  }
 
   const hasFilters = Boolean(search || flagType || priority || status || departmentId || fromDate || toDate)
 
   const resetFilters = () => {
     setSearch('')
+    setDebouncedSearch('')
     setFlagType('')
     setPriority('')
     setStatus('')
@@ -129,9 +186,24 @@ const AuditFlagsPageContent = () => {
     <div className="flex flex-col gap-6">
       <PageHeader
         title="Audit Flags"
-        subtitle="Review attendance and work-session records that require attention."
+        subtitle={
+          summary?.lastScan
+            ? `Review attendance and work-session records that require attention. Last scanned ${formatDateTime(summary.lastScan.finishedAt)}.`
+            : 'Review attendance and work-session records that require attention.'
+        }
         actions={
           <>
+            {canManage && (
+              <button
+                type="button"
+                onClick={() => scanMutation.mutate()}
+                disabled={scanMutation.isPending}
+                className="flex items-center gap-1.5 rounded-lg bg-primary px-3 py-2 text-sm font-semibold text-on-primary transition hover:bg-primary-container disabled:opacity-50"
+              >
+                <ScanSearch size={15} className={scanMutation.isPending ? 'animate-pulse' : undefined} />
+                {scanMutation.isPending ? 'Scanning…' : 'Run Scan'}
+              </button>
+            )}
             <button
               type="button"
               onClick={() => refetch()}
@@ -143,12 +215,12 @@ const AuditFlagsPageContent = () => {
             </button>
             <button
               type="button"
-              onClick={() => exportToCsv(data?.items ?? [])}
-              disabled={!data || data.items.length === 0}
+              onClick={() => void handleExport()}
+              disabled={!data || data.total === 0 || exporting}
               className="flex items-center gap-1.5 rounded-lg border border-border-base px-3 py-2 text-sm font-semibold text-on-surface-variant transition hover:bg-surface-container-low disabled:opacity-50"
             >
               <Download size={15} />
-              Export
+              {exporting ? 'Exporting…' : 'Export'}
             </button>
             <button
               type="button"
@@ -263,7 +335,7 @@ const AuditFlagsPageContent = () => {
             className={inputClass}
           >
             <option value="">All departments</option>
-            {MOCK_AUDIT_FLAG_DEPARTMENTS.map((department) => (
+            {(filterOptions?.departments ?? []).map((department) => (
               <option key={department.id} value={department.id}>
                 {department.name}
               </option>
@@ -368,14 +440,21 @@ const AuditFlagsPageContent = () => {
       </Card>
 
       {selectedFlag && (
-        <AuditFlagDetailDrawer flag={selectedFlag} onClose={() => setSelectedFlag(null)} onUpdate={handleUpdateFlag} />
+        <AuditFlagDetailDrawer
+          key={selectedFlag.id}
+          flag={selectedFlag}
+          canManage={canManage}
+          assignees={filterOptions?.assignees ?? []}
+          onClose={() => setSelectedFlag(null)}
+          onUpdate={handleUpdateFlag}
+        />
       )}
     </div>
   )
 }
 
 const AuditFlagsPage = () => (
-  <RequirePermission permission="attendance:read-all">
+  <RequirePermission permission="audit-flags:read">
     <AuditFlagsPageContent />
   </RequirePermission>
 )

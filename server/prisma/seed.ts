@@ -472,6 +472,17 @@ const permissionCatalog: Array<{
     action: 'moderate',
     description: 'Delete any message in company and project chat',
   },
+
+  {
+    module: 'audit-flags',
+    action: 'read',
+    description: 'View attendance audit flags',
+  },
+  {
+    module: 'audit-flags',
+    action: 'manage',
+    description: 'Review, assign, resolve and dismiss audit flags and run scans',
+  },
 ];
 
 // Invoice & Billing is company finance: Super Admin (via '*') and Admin only.
@@ -609,6 +620,8 @@ const rolePermissionMap: Record<
       ...billingPermissions,
       ...assetManagerPermissions,
       'chat:moderate',
+      'audit-flags:read',
+      'audit-flags:manage',
       ...selfServiceAssetPermissions,
       ...chatPermissions,
     ],
@@ -665,6 +678,8 @@ const rolePermissionMap: Record<
       'payroll-reports:read-all',
       ...assetManagerPermissions,
       'chat:moderate',
+      'audit-flags:read',
+      'audit-flags:manage',
       ...selfServiceAssetPermissions,
       ...chatPermissions,
     ],

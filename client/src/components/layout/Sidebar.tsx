@@ -234,7 +234,7 @@ const Sidebar = ({ mobileOpen = false, onClose }: { mobileOpen?: boolean; onClos
   // Administration tools, shown below the modules.
   const adminItems: NavItem[] = [
     { to: '/company-setup', label: 'Company Setup', icon: Building2, show: canUseCompanySetup(profile) },
-    { to: '/audit-flags', label: 'Audit Flags', icon: Flag, show: hasPermission('attendance:read-all') },
+    { to: '/audit-flags', label: 'Audit Flags', icon: Flag, show: hasPermission('audit-flags:read') },
     { to: '/roles', label: 'Roles & Permissions', icon: ShieldCheck, show: hasPermission('roles:read') },
   ].filter((item) => item.show)
 

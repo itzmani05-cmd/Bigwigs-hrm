@@ -1,4 +1,4 @@
-import type { AuditFlagPriority } from '../../lib/auditFlagsMock'
+import type { AuditFlagPriority } from '../../lib/auditFlagsApi'
 
 const PRIORITY_STYLES: Record<AuditFlagPriority, string> = {
   HIGH: 'bg-danger',

@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { toast } from 'sonner'
-import { useAuth } from '../../context/AuthContext'
-import { resolveAuditFlag, type AuditFlag } from '../../lib/auditFlagsMock'
+import { toastApiError } from '../../lib/api'
+import { resolveAuditFlag, type AuditFlag } from '../../lib/auditFlagsApi'
 import { Modal } from '../ui/Modal'
 
 const RESOLUTION_TYPES = [
@@ -24,7 +24,6 @@ const ResolveFlagModal = ({
   onClose: () => void
   onResolved: (flag: AuditFlag) => void
 }) => {
-  const { profile } = useAuth()
   const [resolutionType, setResolutionType] = useState(RESOLUTION_TYPES[0])
   const [note, setNote] = useState('')
   const [submitting, setSubmitting] = useState(false)
@@ -38,21 +37,20 @@ const ResolveFlagModal = ({
     try {
       const updated = await resolveAuditFlag(flag.id, {
         resolutionType,
-        note: note.trim(),
-        actor: profile?.user.fullName ?? profile?.user.email ?? 'You',
+        note: note.trim() || undefined,
       })
       toast.success('Audit flag resolved')
       onResolved(updated)
       onClose()
-    } catch {
-      toast.error('Could not resolve this flag.')
+    } catch (error) {
+      toastApiError(error, 'Could not resolve this flag.')
     } finally {
       setSubmitting(false)
     }
   }
 
   return (
-    <Modal title="Resolve Audit Flag" subtitle={flag.id} onClose={onClose}>
+    <Modal title="Resolve Audit Flag" subtitle={flag.reference} onClose={onClose}>
       <div className="flex flex-col gap-4">
         <label className="block">
           <span className="text-body-semibold mb-1 block text-on-surface">Resolution</span>

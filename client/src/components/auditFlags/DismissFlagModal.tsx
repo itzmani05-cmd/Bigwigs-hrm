@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { toast } from 'sonner'
-import { useAuth } from '../../context/AuthContext'
-import { dismissAuditFlag, type AuditFlag } from '../../lib/auditFlagsMock'
+import { toastApiError } from '../../lib/api'
+import { dismissAuditFlag, type AuditFlag } from '../../lib/auditFlagsApi'
 import { Modal } from '../ui/Modal'
 
 const DISMISS_REASONS = ['Not an issue', 'Expected behavior', 'Duplicate flag', 'Insufficient evidence', 'Other']
@@ -18,7 +18,6 @@ const DismissFlagModal = ({
   onClose: () => void
   onDismissed: (flag: AuditFlag) => void
 }) => {
-  const { profile } = useAuth()
   const [reason, setReason] = useState(DISMISS_REASONS[0])
   const [note, setNote] = useState('')
   const [submitting, setSubmitting] = useState(false)
@@ -28,21 +27,20 @@ const DismissFlagModal = ({
     try {
       const updated = await dismissAuditFlag(flag.id, {
         reason,
-        note: note.trim(),
-        actor: profile?.user.fullName ?? profile?.user.email ?? 'You',
+        note: note.trim() || undefined,
       })
       toast.success('Audit flag dismissed')
       onDismissed(updated)
       onClose()
-    } catch {
-      toast.error('Could not dismiss this flag.')
+    } catch (error) {
+      toastApiError(error, 'Could not dismiss this flag.')
     } finally {
       setSubmitting(false)
     }
   }
 
   return (
-    <Modal title="Dismiss Audit Flag" subtitle={flag.id} onClose={onClose}>
+    <Modal title="Dismiss Audit Flag" subtitle={flag.reference} onClose={onClose}>
       <div className="flex flex-col gap-4">
         <label className="block">
           <span className="text-body-semibold mb-1 block text-on-surface">Reason</span>

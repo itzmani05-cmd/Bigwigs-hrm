@@ -297,6 +297,11 @@ model User {
   deletedChatMessages ChatMessage[]   @relation("ChatMessageDeletedBy")
   chatReadStates      ChatReadState[]
 
+  assignedAuditFlags  AuditFlag[]      @relation("AuditFlagAssignee")
+  resolvedAuditFlags  AuditFlag[]      @relation("AuditFlagResolvedBy")
+  dismissedAuditFlags AuditFlag[]      @relation("AuditFlagDismissedBy")
+  auditFlagEvents     AuditFlagEvent[]
+
   createdClients Client[] @relation("ClientCreatedBy")
   updatedClients Client[] @relation("ClientUpdatedBy")
 
@@ -506,6 +511,7 @@ model Employee {
   assetAssignments          AssetAssignment[]
   reportedAssetMaintenances AssetMaintenance[]
   assetRequests             AssetRequest[]
+  auditFlags                AuditFlag[]
 
   @@index([departmentId])
   @@index([designationId])
@@ -687,6 +693,7 @@ model Attendance {
   workSessions      WorkSession[]
   breaks            Break[]
   payrollLopEntries PayrollLOP[]
+  auditFlags        AuditFlag[]
 
   @@unique([employeeId, attendanceDate])
   @@index([attendanceDate])
@@ -2480,4 +2487,97 @@ model ChatReadState {
   @@id([channelId, userId])
   @@index([userId])
   @@map("chat_read_states")
+}
+
+enum AuditFlagType {
+  MISSING_CHECK_OUT
+  DUPLICATE_CHECK_IN
+  SHORT_WORK_SESSION
+  OVERLAPPING_SESSIONS
+  SESSION_WITHOUT_ATTENDANCE
+  ATTENDANCE_WITHOUT_SESSION
+  ATTENDANCE_CORRECTION
+  MANUAL_ATTENDANCE_CHANGE
+  INVALID_SESSION_DURATION
+  ACTIVITY_INCONSISTENCY
+}
+
+enum AuditFlagPriority {
+  HIGH
+  MEDIUM
+  LOW
+}
+
+enum AuditFlagStatus {
+  OPEN
+  UNDER_REVIEW
+  RESOLVED
+  DISMISSED
+}
+
+model AuditFlag {
+  id        String @id @default(uuid()) @db.Uuid
+  reference Int    @unique @default(autoincrement())
+
+  type        AuditFlagType
+  priority    AuditFlagPriority
+  status      AuditFlagStatus   @default(OPEN)
+  fingerprint String            @db.VarChar(200)
+
+  employeeId     String   @map("employee_id") @db.Uuid
+  attendanceId   String?  @map("attendance_id") @db.Uuid
+  attendanceDate DateTime @map("attendance_date") @db.Date
+
+  reason  String
+  details Json?
+
+  assignedTo String?  @map("assigned_to") @db.Uuid
+  detectedAt DateTime @map("detected_at") @db.Timestamptz
+
+  resolutionType String?   @map("resolution_type") @db.VarChar(100)
+  resolutionNote String?   @map("resolution_note")
+  resolvedBy     String?   @map("resolved_by") @db.Uuid
+  resolvedAt     DateTime? @map("resolved_at") @db.Timestamptz
+
+  dismissalReason String?   @map("dismissal_reason") @db.VarChar(100)
+  dismissalNote   String?   @map("dismissal_note")
+  dismissedBy     String?   @map("dismissed_by") @db.Uuid
+  dismissedAt     DateTime? @map("dismissed_at") @db.Timestamptz
+
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt DateTime @updatedAt @map("updated_at") @db.Timestamptz
+
+  employee        Employee         @relation(fields: [employeeId], references: [id])
+  attendance      Attendance?      @relation(fields: [attendanceId], references: [id], onDelete: SetNull)
+  assignee        User?            @relation("AuditFlagAssignee", fields: [assignedTo], references: [id], onDelete: SetNull)
+  resolvedByUser  User?            @relation("AuditFlagResolvedBy", fields: [resolvedBy], references: [id], onDelete: SetNull)
+  dismissedByUser User?            @relation("AuditFlagDismissedBy", fields: [dismissedBy], references: [id], onDelete: SetNull)
+  events          AuditFlagEvent[]
+
+  @@unique([type, fingerprint])
+  @@index([status])
+  @@index([priority])
+  @@index([employeeId])
+  @@index([attendanceDate])
+  @@index([detectedAt])
+  @@index([assignedTo])
+  @@map("audit_flags")
+}
+
+model AuditFlagEvent {
+  id String @id @default(uuid()) @db.Uuid
+
+  flagId  String  @map("flag_id") @db.Uuid
+  actorId String? @map("actor_id") @db.Uuid
+
+  action String @db.VarChar(50)
+  label  String @db.VarChar(255)
+
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz
+
+  flag  AuditFlag @relation(fields: [flagId], references: [id], onDelete: Cascade)
+  actor User?     @relation(fields: [actorId], references: [id], onDelete: SetNull)
+
+  @@index([flagId, createdAt])
+  @@map("audit_flag_events")
 }

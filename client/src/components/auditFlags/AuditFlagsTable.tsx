@@ -1,11 +1,11 @@
 import { MoreVertical } from 'lucide-react'
-import { FLAG_TYPE_LABELS, type AuditFlag } from '../../lib/auditFlagsMock'
+import { FLAG_TYPE_LABELS, type AuditFlag } from '../../lib/auditFlagsApi'
 import Badge from '../ui/Badge'
 import PriorityIndicator from './PriorityIndicator'
-import { formatDate, formatTime } from '../../lib/format'
+import { formatDate, formatDateTime } from '../../lib/format'
 
 const dateOnly = (value: string) => formatDate(value)
-const timeOnly = (value: string) => formatTime(value)
+const detected = (value: string) => formatDateTime(value)
 
 const AuditFlagsTable = ({ flags, onSelect }: { flags: AuditFlag[]; onSelect: (flag: AuditFlag) => void }) => (
   <>
@@ -32,7 +32,7 @@ const AuditFlagsTable = ({ flags, onSelect }: { flags: AuditFlag[]; onSelect: (f
               onClick={() => onSelect(flag)}
               className="cursor-pointer hover:bg-surface-container-low"
             >
-              <td className="whitespace-nowrap px-5 py-3 font-semibold text-on-surface">{flag.id}</td>
+              <td className="whitespace-nowrap px-5 py-3 font-semibold text-on-surface">{flag.reference}</td>
               <td className="px-5 py-3">
                 <p className="font-semibold text-on-surface">{flag.employeeName}</p>
                 <p className="text-xs text-on-surface-variant">{flag.employeeCode}</p>
@@ -42,7 +42,7 @@ const AuditFlagsTable = ({ flags, onSelect }: { flags: AuditFlag[]; onSelect: (f
               <td className="whitespace-nowrap px-5 py-3">
                 <PriorityIndicator priority={flag.priority} />
               </td>
-              <td className="whitespace-nowrap px-5 py-3 text-on-surface-variant">{timeOnly(flag.detectedAt)}</td>
+              <td className="whitespace-nowrap px-5 py-3 text-on-surface-variant">{detected(flag.detectedAt)}</td>
               <td className="whitespace-nowrap px-5 py-3">
                 <Badge status={flag.status} />
               </td>
@@ -54,7 +54,7 @@ const AuditFlagsTable = ({ flags, onSelect }: { flags: AuditFlag[]; onSelect: (f
                     event.stopPropagation()
                     onSelect(flag)
                   }}
-                  aria-label={`Open ${flag.id}`}
+                  aria-label={`Open ${flag.reference}`}
                   className="rounded-lg p-1 text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface"
                 >
                   <MoreVertical size={16} />
@@ -76,7 +76,7 @@ const AuditFlagsTable = ({ flags, onSelect }: { flags: AuditFlag[]; onSelect: (f
             className="flex w-full flex-col gap-1.5 px-4 py-3 text-left hover:bg-surface-container-low"
           >
             <div className="flex items-center justify-between gap-2">
-              <span className="text-sm font-semibold text-on-surface">{flag.id}</span>
+              <span className="text-sm font-semibold text-on-surface">{flag.reference}</span>
               <Badge status={flag.status} />
             </div>
             <p className="text-sm text-on-surface">{flag.employeeName}</p>
