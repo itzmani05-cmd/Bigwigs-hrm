@@ -8,6 +8,7 @@ import { Card } from '../../components/ui/Card'
 import Badge from '../../components/ui/Badge'
 import Avatar from '../../components/ui/Avatar'
 import MiniRecordTable from '../../components/ui/MiniRecordTable'
+import { useBillingAccess } from '../../components/invoiceBilling/useBillingAccess'
 import { EmptyState, ErrorState, Spinner } from '../../components/ui/States'
 import InvoiceBreadcrumb from '../../components/invoiceBilling/InvoiceBreadcrumb'
 import SectionHeader, { ViewAllLink } from '../../components/invoiceBilling/SectionHeader'
@@ -32,6 +33,7 @@ const ClientDetailPage = () => {
   const navigate = useNavigate()
   const queryClient = useQueryClient()
   const confirm = useConfirm()
+  const can = useBillingAccess()
   const [tab, setTab] = useState<DetailTab>('Overview')
   const [showEdit, setShowEdit] = useState(false)
   const [showPayment, setShowPayment] = useState(false)
@@ -144,7 +146,7 @@ const ClientDetailPage = () => {
           </div>
         </div>
         <div className="flex shrink-0 flex-wrap items-center gap-2">
-          {canDelete && (
+          {canDelete && can.deleteClient && (
             <button
               type="button"
               onClick={async () => {
@@ -161,21 +163,25 @@ const ClientDetailPage = () => {
               Delete
             </button>
           )}
-          <button
-            type="button"
-            onClick={() => setShowEdit(true)}
-            className="rounded-lg border border-border-base bg-surface-container-lowest px-4 py-2 text-sm font-semibold text-on-surface"
-          >
-            Edit
-          </button>
-          <button
-            type="button"
-            onClick={() => setShowPayment(true)}
-            className="rounded-lg border border-border-base bg-surface-container-lowest px-4 py-2 text-sm font-semibold text-on-surface"
-          >
-            Record Payment
-          </button>
-          {isActive && (
+          {can.updateClient && (
+            <button
+              type="button"
+              onClick={() => setShowEdit(true)}
+              className="rounded-lg border border-border-base bg-surface-container-lowest px-4 py-2 text-sm font-semibold text-on-surface"
+            >
+              Edit
+            </button>
+          )}
+          {can.createPayment && (
+            <button
+              type="button"
+              onClick={() => setShowPayment(true)}
+              className="rounded-lg border border-border-base bg-surface-container-lowest px-4 py-2 text-sm font-semibold text-on-surface"
+            >
+              Record Payment
+            </button>
+          )}
+          {isActive && can.createInvoice && (
             <Link
               to={newInvoiceLink}
               className="rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-on-primary transition hover:bg-primary-container"
@@ -276,7 +282,7 @@ const ClientDetailPage = () => {
                 action={<ViewAllLink to={`/invoice-billing/invoices?clientId=${client.id}`} />}
               />
               <div className="mt-3 overflow-x-auto">{invoicesTable}</div>
-              {isActive && (
+              {isActive && can.createInvoice && (
                 <div className="mt-4 flex items-center gap-2 border-t border-border-base pt-4">
                   <Link
                     to={newInvoiceLink}

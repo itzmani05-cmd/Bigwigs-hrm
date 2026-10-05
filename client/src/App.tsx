@@ -22,7 +22,7 @@ import InvoicesPage from './pages/invoiceBilling/InvoicesPage'
 import PaymentsPage from './pages/invoiceBilling/PaymentsPage'
 import LeaveRequestPage from './pages/leave/LeaveRequestPage'
 import TeamApprovalsPage from './pages/leave/TeamApprovalsPage'
-import { BillingRoute, AssetsRoute } from './components/layout/ModuleRoutes'
+import { BillingRoute, AssetsRoute, ChatRoute, MyAssetsRoute } from './components/layout/ModuleRoutes'
 import MyTeamPage from './pages/team/MyTeamPage'
 import CompanySetupPage from './pages/companySetup/CompanySetupPage'
 import LoginPage from './pages/LoginPage'
@@ -65,17 +65,17 @@ const App = () => {
         <Route path="/leave/approvals" element={<TeamApprovalsPage />} />
         <Route path="/my-team" element={<MyTeamPage />} />
         <Route path="/company-setup" element={<CompanySetupPage />} />
-        <Route path="/invoice-billing" element={<BillingRoute><InvoiceOverviewPage /></BillingRoute>} />
-        <Route path="/invoice-billing/clients" element={<BillingRoute><ClientsPage /></BillingRoute>} />
-        <Route path="/invoice-billing/clients/:clientId" element={<BillingRoute><ClientDetailPage /></BillingRoute>} />
-        <Route path="/invoice-billing/invoices" element={<BillingRoute><InvoicesPage /></BillingRoute>} />
-        <Route path="/invoice-billing/invoices/:invoiceNo" element={<BillingRoute><InvoiceDetailPage /></BillingRoute>} />
-        <Route path="/invoice-billing/payments" element={<BillingRoute><PaymentsPage /></BillingRoute>} />
-        <Route path="/invoice-billing/reports" element={<BillingRoute><InvoiceReportsPage /></BillingRoute>} />
+        <Route path="/invoice-billing" element={<BillingRoute page="overview"><InvoiceOverviewPage /></BillingRoute>} />
+        <Route path="/invoice-billing/clients" element={<BillingRoute page="clients"><ClientsPage /></BillingRoute>} />
+        <Route path="/invoice-billing/clients/:clientId" element={<BillingRoute page="clients"><ClientDetailPage /></BillingRoute>} />
+        <Route path="/invoice-billing/invoices" element={<BillingRoute page="invoices"><InvoicesPage /></BillingRoute>} />
+        <Route path="/invoice-billing/invoices/:invoiceNo" element={<BillingRoute page="invoices"><InvoiceDetailPage /></BillingRoute>} />
+        <Route path="/invoice-billing/payments" element={<BillingRoute page="payments"><PaymentsPage /></BillingRoute>} />
+        <Route path="/invoice-billing/reports" element={<BillingRoute page="reports"><InvoiceReportsPage /></BillingRoute>} />
         <Route path="/calendar" element={<HolidaysEventsPage />} />
-        <Route path="/chat" element={<CompanyChatPage />} />
+        <Route path="/chat" element={<ChatRoute><CompanyChatPage /></ChatRoute>} />
         <Route path="/assets" element={<AssetsRoute><AssetManagementPage /></AssetsRoute>} />
-        <Route path="/my-assets" element={<MyAssetsPage />} />
+        <Route path="/my-assets" element={<MyAssetsRoute><MyAssetsPage /></MyAssetsRoute>} />
         <Route path="/projects" element={<ProjectsPage />} />
         <Route path="/projects/new" element={<NewProjectPage />} />
         <Route path="/projects/:projectId" element={<ProjectDetailPage />} />

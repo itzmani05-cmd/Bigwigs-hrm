@@ -1,6 +1,6 @@
 "use strict";
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.InvoicePaymentStatus = exports.InvoicePaymentMethod = exports.InvoiceStatus = exports.ClientStatus = exports.AssetRequestStatus = exports.AssetRequestType = exports.AssetMaintenanceStatus = exports.AssetCondition = exports.AssetStatus = exports.PayrollPaymentStatus = exports.PayrollPaymentMethod = exports.PayslipStatus = exports.PayrollAdjustmentStatus = exports.PayrollAdjustmentType = exports.TaxComputationStatus = exports.TaxDeclarationStatus = exports.TaxRegime = exports.ContributionSide = exports.StatutoryType = exports.LOPSource = exports.LOPCalculationMethod = exports.PayrollLineType = exports.SalaryCalculationType = exports.SalaryComponentType = exports.PayrollItemStatus = exports.PayrollRunStatus = exports.ProjectTargetStatus = exports.ProjectMemberRole = exports.Priority = exports.ProjectStatus = exports.UserSessionStatus = exports.LeaveStatus = exports.HalfDayType = exports.HolidayType = exports.AttendanceSource = exports.AttendanceStatus = exports.EmploymentType = exports.EmploymentStatus = void 0;
+exports.ChatChannelType = exports.InvoicePaymentStatus = exports.InvoicePaymentMethod = exports.InvoiceStatus = exports.ClientStatus = exports.AssetRequestStatus = exports.AssetRequestType = exports.AssetMaintenanceStatus = exports.AssetCondition = exports.AssetStatus = exports.PayrollPaymentStatus = exports.PayrollPaymentMethod = exports.PayslipStatus = exports.PayrollAdjustmentStatus = exports.PayrollAdjustmentType = exports.TaxComputationStatus = exports.TaxDeclarationStatus = exports.TaxRegime = exports.ContributionSide = exports.StatutoryType = exports.LOPSource = exports.LOPCalculationMethod = exports.PayrollLineType = exports.SalaryCalculationType = exports.SalaryComponentType = exports.PayrollItemStatus = exports.PayrollRunStatus = exports.ProjectTargetStatus = exports.ProjectMemberRole = exports.Priority = exports.ProjectStatus = exports.UserSessionStatus = exports.LeaveStatus = exports.HalfDayType = exports.HolidayType = exports.AttendanceSource = exports.AttendanceStatus = exports.EmploymentType = exports.EmploymentStatus = void 0;
 exports.EmploymentStatus = {
     ACTIVE: 'ACTIVE',
     INACTIVE: 'INACTIVE',
@@ -235,5 +235,9 @@ exports.InvoicePaymentStatus = {
     COMPLETED: 'COMPLETED',
     FAILED: 'FAILED',
     REVERSED: 'REVERSED'
+};
+exports.ChatChannelType = {
+    COMPANY: 'COMPANY',
+    PROJECT: 'PROJECT'
 };
 //# sourceMappingURL=enums.js.map

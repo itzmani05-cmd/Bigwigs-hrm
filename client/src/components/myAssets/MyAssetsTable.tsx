@@ -1,7 +1,8 @@
+import { assetSpecLine, type MyAsset } from '../../lib/assetsApi'
+import { formatDate } from '../../lib/format'
 import { Card, CardHeader } from '../ui/Card'
 import { EmptyState } from '../ui/States'
-import { STATUS_STYLES } from './constants'
-import type { MyAsset } from './types'
+import { myAssetStatus } from './constants'
 
 interface MyAssetsTableProps {
   assets: MyAsset[]
@@ -30,30 +31,33 @@ const MyAssetsTable = ({ assets, onViewDetails }: MyAssetsTableProps) => (
             </tr>
           </thead>
           <tbody className="divide-y divide-border-base">
-            {assets.map((asset) => (
-              <tr key={asset.id} className="hover:bg-surface-container-low">
-                <td className="px-5 py-3">
-                  <p className="font-semibold text-on-surface">{asset.name}</p>
-                  <p className="truncate text-xs text-on-surface-variant">{asset.specs}</p>
-                </td>
-                <td className="px-5 py-3 text-on-surface-variant">{asset.category}</td>
-                <td className="px-5 py-3 text-on-surface-variant">{asset.assignedDate}</td>
-                <td className="px-5 py-3">
-                  <span className={`inline-flex items-center rounded-full px-2.5 py-1 text-xs font-semibold ${STATUS_STYLES[asset.status]}`}>
-                    {asset.status}
-                  </span>
-                </td>
-                <td className="px-5 py-3 text-right">
-                  <button
-                    type="button"
-                    onClick={() => onViewDetails(asset.id)}
-                    className="rounded-lg border border-primary/30 px-3 py-1.5 text-xs font-bold text-primary transition hover:bg-primary/10"
-                  >
-                    View Details
-                  </button>
-                </td>
-              </tr>
-            ))}
+            {assets.map((asset) => {
+              const status = myAssetStatus(asset)
+              return (
+                <tr key={asset.id} className="hover:bg-surface-container-low">
+                  <td className="px-5 py-3">
+                    <p className="font-semibold text-on-surface">{asset.name}</p>
+                    <p className="truncate text-xs text-on-surface-variant">{assetSpecLine(asset)}</p>
+                  </td>
+                  <td className="px-5 py-3 text-on-surface-variant">{asset.category.name}</td>
+                  <td className="px-5 py-3 text-on-surface-variant">{formatDate(asset.assignedDate)}</td>
+                  <td className="px-5 py-3">
+                    <span className={`inline-flex items-center rounded-full px-2.5 py-1 text-xs font-semibold ${status.style}`}>
+                      {status.label}
+                    </span>
+                  </td>
+                  <td className="px-5 py-3 text-right">
+                    <button
+                      type="button"
+                      onClick={() => onViewDetails(asset.id)}
+                      className="rounded-lg border border-primary/30 px-3 py-1.5 text-xs font-bold text-primary transition hover:bg-primary/10"
+                    >
+                      View Details
+                    </button>
+                  </td>
+                </tr>
+              )
+            })}
           </tbody>
         </table>
       </div>

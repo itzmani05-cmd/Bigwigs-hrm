@@ -29,7 +29,9 @@ import { useState } from 'react'
 import { NavLink, useLocation, useNavigate } from 'react-router-dom'
 import logo from '../../assets/logo.png'
 import { useAuth } from '../../context/AuthContext'
-import { canManageAssets, canUseBilling, canUseCompanySetup } from '../../lib/access'
+import UnreadBadge from '../chat/UnreadBadge'
+import { useChatUnread } from '../chat/useChatUnread'
+import { BILLING_PAGE_PERMISSIONS, canManageAssets, canUseBilling, canUseCompanySetup, canUseMyAssets } from '../../lib/access'
 import { useRoleView } from '../../lib/roleView'
 
 interface NavItem {
@@ -37,6 +39,7 @@ interface NavItem {
   label: string
   icon: LucideIcon
   show?: boolean
+  badge?: number
 }
 
 interface PayrollNavItem {
@@ -57,12 +60,13 @@ const payrollNavItems: PayrollNavItem[] = [
   { to: '/payroll/reports', label: 'Reports' },
 ]
 
-const invoiceBillingNavItems: PayrollNavItem[] = [
-  { to: '/invoice-billing', label: 'Overview', end: true },
-  { to: '/invoice-billing/clients', label: 'Clients' },
-  { to: '/invoice-billing/invoices', label: 'Invoices' },
-  { to: '/invoice-billing/payments', label: 'Payments' },
-  { to: '/invoice-billing/reports', label: 'Reports' },
+/** Each billing page shows only to users holding its read permission. */
+const invoiceBillingNavItems = (hasPermission: (key: string) => boolean): PayrollNavItem[] => [
+  { to: '/invoice-billing', label: 'Overview', end: true, show: hasPermission(BILLING_PAGE_PERMISSIONS.overview) },
+  { to: '/invoice-billing/clients', label: 'Clients', show: hasPermission(BILLING_PAGE_PERMISSIONS.clients) },
+  { to: '/invoice-billing/invoices', label: 'Invoices', show: hasPermission(BILLING_PAGE_PERMISSIONS.invoices) },
+  { to: '/invoice-billing/payments', label: 'Payments', show: hasPermission(BILLING_PAGE_PERMISSIONS.payments) },
+  { to: '/invoice-billing/reports', label: 'Reports', show: hasPermission(BILLING_PAGE_PERMISSIONS.reports) },
 ]
 
 /** Planned modules: listed so users know they are coming, but not clickable yet. */
@@ -135,6 +139,7 @@ const NavGroup = ({ label, icon: Icon, items, active, open, onToggle, onNavigate
 
 const Sidebar = ({ mobileOpen = false, onClose }: { mobileOpen?: boolean; onClose?: () => void }) => {
   const { logout, hasPermission, profile } = useAuth()
+  const chatUnread = useChatUnread()
   const navigate = useNavigate()
   const location = useLocation()
   const payrollActive = location.pathname.startsWith('/payroll')
@@ -190,7 +195,7 @@ const Sidebar = ({ mobileOpen = false, onClose }: { mobileOpen?: boolean; onClos
       show: hasPermission('projects:read'),
     },
     { to: '/assets', label: 'Assets', icon: Box, show: canManageAssets(hasPermission) },
-    { to: '/my-assets', label: 'My Assets', icon: PackageCheck, show: Boolean(profile?.employeeId) },
+    { to: '/my-assets', label: 'My Assets', icon: PackageCheck, show: canUseMyAssets(hasPermission, profile) },
     {
       to: '/leave',
       label: 'Leave',
@@ -223,7 +228,7 @@ const Sidebar = ({ mobileOpen = false, onClose }: { mobileOpen?: boolean; onClos
         (hasPermission('holidays:read') || hasPermission('events:read')),
     },
     // Company-wide chat; each project's chat lives on its project page.
-    { to: '/chat', label: 'Chat', icon: MessagesSquare },
+    { to: '/chat', label: 'Chat', icon: MessagesSquare, show: hasPermission('chat:read'), badge: chatUnread.company },
   ]
 
   // Administration tools, shown below the modules.
@@ -281,6 +286,7 @@ const Sidebar = ({ mobileOpen = false, onClose }: { mobileOpen?: boolean; onClos
                   <>
                     <item.icon size={18} strokeWidth={isActive ? 2.25 : 1.75} className="shrink-0" />
                     <span className="truncate">{item.label}</span>
+                    {item.badge ? <UnreadBadge count={item.badge} className="ml-auto" /> : null}
                   </>
                 )}
               </NavLink>
@@ -298,11 +304,11 @@ const Sidebar = ({ mobileOpen = false, onClose }: { mobileOpen?: boolean; onClos
               />
             )}
 
-            {canUseBilling(profile) && (
+            {canUseBilling(hasPermission) && (
               <NavGroup
                 label="Invoice & Billing"
                 icon={Receipt}
-                items={invoiceBillingNavItems}
+                items={invoiceBillingNavItems(hasPermission)}
                 active={invoiceBillingActive}
                 open={invoiceBillingOpen}
                 onToggle={() => setInvoiceBillingOpen((open) => !open)}

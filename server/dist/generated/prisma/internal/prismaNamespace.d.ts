@@ -234,6 +234,9 @@ export declare const ModelName: {
     readonly Payment: "Payment";
     readonly PaymentAllocation: "PaymentAllocation";
     readonly BillingSequence: "BillingSequence";
+    readonly ChatChannel: "ChatChannel";
+    readonly ChatMessage: "ChatMessage";
+    readonly ChatReadState: "ChatReadState";
 };
 export type ModelName = (typeof ModelName)[keyof typeof ModelName];
 export interface TypeMapCb<GlobalOmitOptions = {}> extends runtime.Types.Utils.Fn<{
@@ -246,7 +249,7 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         omit: GlobalOmitOptions;
     };
     meta: {
-        modelProps: "role" | "permission" | "user" | "userRole" | "rolePermission" | "authSession" | "passwordResetToken" | "department" | "designation" | "shift" | "employee" | "team" | "teamMember" | "employeePersonalInfo" | "employeeEmergencyContact" | "employeeDocument" | "attendance" | "workSession" | "break" | "userSession" | "pageVisit" | "leaveType" | "leaveBalance" | "leaveWorkflow" | "leaveWorkflowStep" | "leaveRequest" | "leaveApproval" | "holiday" | "event" | "eventAttendee" | "auditLog" | "project" | "projectMember" | "projectTarget" | "board" | "boardGroup" | "task" | "taskAssignee" | "taskComment" | "taskAttachment" | "salaryComponent" | "salaryStructure" | "salaryStructureComponent" | "employeeSalary" | "employeeSalaryComponent" | "payrollRun" | "payrollItem" | "payrollLine" | "payrollLOP" | "payrollAdjustment" | "statutoryContribution" | "taxDeclaration" | "taxComputation" | "payrollTds" | "professionalTaxRule" | "payrollStatutoryRule" | "payslip" | "payrollOvertime" | "payrollPayment" | "assetCategory" | "assetLocation" | "assetVendor" | "asset" | "assetAssignment" | "assetMaintenance" | "assetRequest" | "assetDocument" | "clientIndustry" | "client" | "invoice" | "invoiceItem" | "payment" | "paymentAllocation" | "billingSequence";
+        modelProps: "role" | "permission" | "user" | "userRole" | "rolePermission" | "authSession" | "passwordResetToken" | "department" | "designation" | "shift" | "employee" | "team" | "teamMember" | "employeePersonalInfo" | "employeeEmergencyContact" | "employeeDocument" | "attendance" | "workSession" | "break" | "userSession" | "pageVisit" | "leaveType" | "leaveBalance" | "leaveWorkflow" | "leaveWorkflowStep" | "leaveRequest" | "leaveApproval" | "holiday" | "event" | "eventAttendee" | "auditLog" | "project" | "projectMember" | "projectTarget" | "board" | "boardGroup" | "task" | "taskAssignee" | "taskComment" | "taskAttachment" | "salaryComponent" | "salaryStructure" | "salaryStructureComponent" | "employeeSalary" | "employeeSalaryComponent" | "payrollRun" | "payrollItem" | "payrollLine" | "payrollLOP" | "payrollAdjustment" | "statutoryContribution" | "taxDeclaration" | "taxComputation" | "payrollTds" | "professionalTaxRule" | "payrollStatutoryRule" | "payslip" | "payrollOvertime" | "payrollPayment" | "assetCategory" | "assetLocation" | "assetVendor" | "asset" | "assetAssignment" | "assetMaintenance" | "assetRequest" | "assetDocument" | "clientIndustry" | "client" | "invoice" | "invoiceItem" | "payment" | "paymentAllocation" | "billingSequence" | "chatChannel" | "chatMessage" | "chatReadState";
         txIsolationLevel: TransactionIsolationLevel;
     };
     model: {
@@ -5726,6 +5729,228 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
                 };
             };
         };
+        ChatChannel: {
+            payload: Prisma.$ChatChannelPayload<ExtArgs>;
+            fields: Prisma.ChatChannelFieldRefs;
+            operations: {
+                findUnique: {
+                    args: Prisma.ChatChannelFindUniqueArgs<ExtArgs>;
+                    result: runtime.Types.Utils.PayloadToResult<Prisma.$ChatChannelPayload> | null;
+                };
+                findUniqueOrThrow: {
+                    args: Prisma.ChatChannelFindUniqueOrThrowArgs<ExtArgs>;
+                    result: runtime.Types.Utils.PayloadToResult<Prisma.$ChatChannelPayload>;
+                };
+                findFirst: {
+                    args: Prisma.ChatChannelFindFirstArgs<ExtArgs>;
+                    result: runtime.Types.Utils.PayloadToResult<Prisma.$ChatChannelPayload> | null;
+                };
+                findFirstOrThrow: {
+                    args: Prisma.ChatChannelFindFirstOrThrowArgs<ExtArgs>;
+                    result: runtime.Types.Utils.PayloadToResult<Prisma.$ChatChannelPayload>;
+                };
+                findMany: {
+                    args: Prisma.ChatChannelFindManyArgs<ExtArgs>;
+                    result: runtime.Types.Utils.PayloadToResult<Prisma.$ChatChannelPayload>[];
+                };
+                create: {
+                    args: Prisma.ChatChannelCreateArgs<ExtArgs>;
+                    result: runtime.Types.Utils.PayloadToResult<Prisma.$ChatChannelPayload>;
+                };
+                createMany: {
+                    args: Prisma.ChatChannelCreateManyArgs<ExtArgs>;
+                    result: BatchPayload;
+                };
+                createManyAndReturn: {
+                    args: Prisma.ChatChannelCreateManyAndReturnArgs<ExtArgs>;
+                    result: runtime.Types.Utils.PayloadToResult<Prisma.$ChatChannelPayload>[];
+                };
+                delete: {
+                    args: Prisma.ChatChannelDeleteArgs<ExtArgs>;
+                    result: runtime.Types.Utils.PayloadToResult<Prisma.$ChatChannelPayload>;
+                };
+                update: {
+                    args: Prisma.ChatChannelUpdateArgs<ExtArgs>;
+                    result: runtime.Types.Utils.PayloadToResult<Prisma.$ChatChannelPayload>;
+                };
+                deleteMany: {
+                    args: Prisma.ChatChannelDeleteManyArgs<ExtArgs>;
+                    result: BatchPayload;
+                };
+                updateMany: {
+                    args: Prisma.ChatChannelUpdateManyArgs<ExtArgs>;
+                    result: BatchPayload;
+                };
+                updateManyAndReturn: {
+                    args: Prisma.ChatChannelUpdateManyAndReturnArgs<ExtArgs>;
+                    result: runtime.Types.Utils.PayloadToResult<Prisma.$ChatChannelPayload>[];
+                };
+                upsert: {
+                    args: Prisma.ChatChannelUpsertArgs<ExtArgs>;
+                    result: runtime.Types.Utils.PayloadToResult<Prisma.$ChatChannelPayload>;
+                };
+                aggregate: {
+                    args: Prisma.ChatChannelAggregateArgs<ExtArgs>;
+                    result: runtime.Types.Utils.Optional<Prisma.AggregateChatChannel>;
+                };
+                groupBy: {
+                    args: Prisma.ChatChannelGroupByArgs<ExtArgs>;
+                    result: runtime.Types.Utils.Optional<Prisma.ChatChannelGroupByOutputType>[];
+                };
+                count: {
+                    args: Prisma.ChatChannelCountArgs<ExtArgs>;
+                    result: runtime.Types.Utils.Optional<Prisma.ChatChannelCountAggregateOutputType> | number;
+                };
+            };
+        };
+        ChatMessage: {
+            payload: Prisma.$ChatMessagePayload<ExtArgs>;
+            fields: Prisma.ChatMessageFieldRefs;
+            operations: {
+                findUnique: {
+                    args: Prisma.ChatMessageFindUniqueArgs<ExtArgs>;
+                    result: runtime.Types.Utils.PayloadToResult<Prisma.$ChatMessagePayload> | null;
+                };
+                findUniqueOrThrow: {
+                    args: Prisma.ChatMessageFindUniqueOrThrowArgs<ExtArgs>;
+                    result: runtime.Types.Utils.PayloadToResult<Prisma.$ChatMessagePayload>;
+                };
+                findFirst: {
+                    args: Prisma.ChatMessageFindFirstArgs<ExtArgs>;
+                    result: runtime.Types.Utils.PayloadToResult<Prisma.$ChatMessagePayload> | null;
+                };
+                findFirstOrThrow: {
+                    args: Prisma.ChatMessageFindFirstOrThrowArgs<ExtArgs>;
+                    result: runtime.Types.Utils.PayloadToResult<Prisma.$ChatMessagePayload>;
+                };
+                findMany: {
+                    args: Prisma.ChatMessageFindManyArgs<ExtArgs>;
+                    result: runtime.Types.Utils.PayloadToResult<Prisma.$ChatMessagePayload>[];
+                };
+                create: {
+                    args: Prisma.ChatMessageCreateArgs<ExtArgs>;
+                    result: runtime.Types.Utils.PayloadToResult<Prisma.$ChatMessagePayload>;
+                };
+                createMany: {
+                    args: Prisma.ChatMessageCreateManyArgs<ExtArgs>;
+                    result: BatchPayload;
+                };
+                createManyAndReturn: {
+                    args: Prisma.ChatMessageCreateManyAndReturnArgs<ExtArgs>;
+                    result: runtime.Types.Utils.PayloadToResult<Prisma.$ChatMessagePayload>[];
+                };
+                delete: {
+                    args: Prisma.ChatMessageDeleteArgs<ExtArgs>;
+                    result: runtime.Types.Utils.PayloadToResult<Prisma.$ChatMessagePayload>;
+                };
+                update: {
+                    args: Prisma.ChatMessageUpdateArgs<ExtArgs>;
+                    result: runtime.Types.Utils.PayloadToResult<Prisma.$ChatMessagePayload>;
+                };
+                deleteMany: {
+                    args: Prisma.ChatMessageDeleteManyArgs<ExtArgs>;
+                    result: BatchPayload;
+                };
+                updateMany: {
+                    args: Prisma.ChatMessageUpdateManyArgs<ExtArgs>;
+                    result: BatchPayload;
+                };
+                updateManyAndReturn: {
+                    args: Prisma.ChatMessageUpdateManyAndReturnArgs<ExtArgs>;
+                    result: runtime.Types.Utils.PayloadToResult<Prisma.$ChatMessagePayload>[];
+                };
+                upsert: {
+                    args: Prisma.ChatMessageUpsertArgs<ExtArgs>;
+                    result: runtime.Types.Utils.PayloadToResult<Prisma.$ChatMessagePayload>;
+                };
+                aggregate: {
+                    args: Prisma.ChatMessageAggregateArgs<ExtArgs>;
+                    result: runtime.Types.Utils.Optional<Prisma.AggregateChatMessage>;
+                };
+                groupBy: {
+                    args: Prisma.ChatMessageGroupByArgs<ExtArgs>;
+                    result: runtime.Types.Utils.Optional<Prisma.ChatMessageGroupByOutputType>[];
+                };
+                count: {
+                    args: Prisma.ChatMessageCountArgs<ExtArgs>;
+                    result: runtime.Types.Utils.Optional<Prisma.ChatMessageCountAggregateOutputType> | number;
+                };
+            };
+        };
+        ChatReadState: {
+            payload: Prisma.$ChatReadStatePayload<ExtArgs>;
+            fields: Prisma.ChatReadStateFieldRefs;
+            operations: {
+                findUnique: {
+                    args: Prisma.ChatReadStateFindUniqueArgs<ExtArgs>;
+                    result: runtime.Types.Utils.PayloadToResult<Prisma.$ChatReadStatePayload> | null;
+                };
+                findUniqueOrThrow: {
+                    args: Prisma.ChatReadStateFindUniqueOrThrowArgs<ExtArgs>;
+                    result: runtime.Types.Utils.PayloadToResult<Prisma.$ChatReadStatePayload>;
+                };
+                findFirst: {
+                    args: Prisma.ChatReadStateFindFirstArgs<ExtArgs>;
+                    result: runtime.Types.Utils.PayloadToResult<Prisma.$ChatReadStatePayload> | null;
+                };
+                findFirstOrThrow: {
+                    args: Prisma.ChatReadStateFindFirstOrThrowArgs<ExtArgs>;
+                    result: runtime.Types.Utils.PayloadToResult<Prisma.$ChatReadStatePayload>;
+                };
+                findMany: {
+                    args: Prisma.ChatReadStateFindManyArgs<ExtArgs>;
+                    result: runtime.Types.Utils.PayloadToResult<Prisma.$ChatReadStatePayload>[];
+                };
+                create: {
+                    args: Prisma.ChatReadStateCreateArgs<ExtArgs>;
+                    result: runtime.Types.Utils.PayloadToResult<Prisma.$ChatReadStatePayload>;
+                };
+                createMany: {
+                    args: Prisma.ChatReadStateCreateManyArgs<ExtArgs>;
+                    result: BatchPayload;
+                };
+                createManyAndReturn: {
+                    args: Prisma.ChatReadStateCreateManyAndReturnArgs<ExtArgs>;
+                    result: runtime.Types.Utils.PayloadToResult<Prisma.$ChatReadStatePayload>[];
+                };
+                delete: {
+                    args: Prisma.ChatReadStateDeleteArgs<ExtArgs>;
+                    result: runtime.Types.Utils.PayloadToResult<Prisma.$ChatReadStatePayload>;
+                };
+                update: {
+                    args: Prisma.ChatReadStateUpdateArgs<ExtArgs>;
+                    result: runtime.Types.Utils.PayloadToResult<Prisma.$ChatReadStatePayload>;
+                };
+                deleteMany: {
+                    args: Prisma.ChatReadStateDeleteManyArgs<ExtArgs>;
+                    result: BatchPayload;
+                };
+                updateMany: {
+                    args: Prisma.ChatReadStateUpdateManyArgs<ExtArgs>;
+                    result: BatchPayload;
+                };
+                updateManyAndReturn: {
+                    args: Prisma.ChatReadStateUpdateManyAndReturnArgs<ExtArgs>;
+                    result: runtime.Types.Utils.PayloadToResult<Prisma.$ChatReadStatePayload>[];
+                };
+                upsert: {
+                    args: Prisma.ChatReadStateUpsertArgs<ExtArgs>;
+                    result: runtime.Types.Utils.PayloadToResult<Prisma.$ChatReadStatePayload>;
+                };
+                aggregate: {
+                    args: Prisma.ChatReadStateAggregateArgs<ExtArgs>;
+                    result: runtime.Types.Utils.Optional<Prisma.AggregateChatReadState>;
+                };
+                groupBy: {
+                    args: Prisma.ChatReadStateGroupByArgs<ExtArgs>;
+                    result: runtime.Types.Utils.Optional<Prisma.ChatReadStateGroupByOutputType>[];
+                };
+                count: {
+                    args: Prisma.ChatReadStateCountArgs<ExtArgs>;
+                    result: runtime.Types.Utils.Optional<Prisma.ChatReadStateCountAggregateOutputType> | number;
+                };
+            };
+        };
     };
 } & {
     other: {
@@ -6787,6 +7012,32 @@ export declare const BillingSequenceScalarFieldEnum: {
     readonly updatedAt: "updatedAt";
 };
 export type BillingSequenceScalarFieldEnum = (typeof BillingSequenceScalarFieldEnum)[keyof typeof BillingSequenceScalarFieldEnum];
+export declare const ChatChannelScalarFieldEnum: {
+    readonly id: "id";
+    readonly type: "type";
+    readonly projectId: "projectId";
+    readonly name: "name";
+    readonly createdAt: "createdAt";
+    readonly updatedAt: "updatedAt";
+};
+export type ChatChannelScalarFieldEnum = (typeof ChatChannelScalarFieldEnum)[keyof typeof ChatChannelScalarFieldEnum];
+export declare const ChatMessageScalarFieldEnum: {
+    readonly id: "id";
+    readonly channelId: "channelId";
+    readonly authorId: "authorId";
+    readonly body: "body";
+    readonly editedAt: "editedAt";
+    readonly deletedAt: "deletedAt";
+    readonly deletedBy: "deletedBy";
+    readonly createdAt: "createdAt";
+};
+export type ChatMessageScalarFieldEnum = (typeof ChatMessageScalarFieldEnum)[keyof typeof ChatMessageScalarFieldEnum];
+export declare const ChatReadStateScalarFieldEnum: {
+    readonly channelId: "channelId";
+    readonly userId: "userId";
+    readonly lastReadAt: "lastReadAt";
+};
+export type ChatReadStateScalarFieldEnum = (typeof ChatReadStateScalarFieldEnum)[keyof typeof ChatReadStateScalarFieldEnum];
 export declare const SortOrder: {
     readonly asc: "asc";
     readonly desc: "desc";
@@ -6902,6 +7153,8 @@ export type EnumInvoicePaymentMethodFieldRefInput<$PrismaModel> = FieldRefInputT
 export type ListEnumInvoicePaymentMethodFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'InvoicePaymentMethod[]'>;
 export type EnumInvoicePaymentStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'InvoicePaymentStatus'>;
 export type ListEnumInvoicePaymentStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'InvoicePaymentStatus[]'>;
+export type EnumChatChannelTypeFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'ChatChannelType'>;
+export type ListEnumChatChannelTypeFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'ChatChannelType[]'>;
 export type FloatFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'Float'>;
 export type ListFloatFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'Float[]'>;
 export type BatchPayload = {
@@ -7006,6 +7259,9 @@ export type GlobalOmitConfig = {
     payment?: Prisma.PaymentOmit;
     paymentAllocation?: Prisma.PaymentAllocationOmit;
     billingSequence?: Prisma.BillingSequenceOmit;
+    chatChannel?: Prisma.ChatChannelOmit;
+    chatMessage?: Prisma.ChatMessageOmit;
+    chatReadState?: Prisma.ChatReadStateOmit;
 };
 export type LogLevel = 'info' | 'query' | 'warn' | 'error';
 export type LogDefinition = {

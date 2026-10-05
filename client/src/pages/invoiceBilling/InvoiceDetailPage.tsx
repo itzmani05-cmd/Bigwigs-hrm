@@ -23,6 +23,7 @@ import { toast } from 'sonner'
 import { Card } from '../../components/ui/Card'
 import Badge from '../../components/ui/Badge'
 import { Modal } from '../../components/ui/Modal'
+import { useBillingAccess } from '../../components/invoiceBilling/useBillingAccess'
 import { ErrorState, Spinner } from '../../components/ui/States'
 import InvoiceBreadcrumb from '../../components/invoiceBilling/InvoiceBreadcrumb'
 import InvoiceFormModal from '../../components/invoiceBilling/InvoiceFormModal'
@@ -212,6 +213,7 @@ const InvoiceDetailPage = () => {
   const queryClient = useQueryClient()
   const navigate = useNavigate()
   const confirm = useConfirm()
+  const can = useBillingAccess()
 
   const { data: invoice, isLoading, error } = useQuery({
     queryKey: invoiceQueryKey(invoiceNo),
@@ -288,7 +290,7 @@ const InvoiceDetailPage = () => {
   const { client } = invoice
   const isDraft = invoice.status === 'DRAFT'
   const isCancelled = invoice.status === 'CANCELLED'
-  const canTakePayment = ['SENT', 'PARTIALLY_PAID', 'OVERDUE'].includes(invoice.status)
+  const canTakePayment = can.createPayment && ['SENT', 'PARTIALLY_PAID', 'OVERDUE'].includes(invoice.status)
   const paidPct = invoice.grandTotal > 0 ? Math.min(100, Math.round((invoice.amountPaid / invoice.grandTotal) * 100)) : 0
   const due = dueLabel(invoice)
   const hasLineDiscount = invoice.items.some((item) => item.discount > 0)
@@ -305,8 +307,8 @@ const InvoiceDetailPage = () => {
 
   const moreItems: MenuItem[] = [
     { label: pdfBusy === 'download' ? 'Downloading...' : 'Download PDF', icon: Download, onClick: () => handlePdf(true), disabled: pdfBusy !== null },
-    ...(!isDraft && !isCancelled ? [{ label: 'Cancel Invoice', icon: Ban, onClick: () => setDialog('cancel'), danger: true }] : []),
-    ...(isDraft ? [{ label: 'Delete Draft', icon: Trash2, onClick: deleteDraft, danger: true, disabled: deleteMutation.isPending }] : []),
+    ...(!isDraft && !isCancelled && can.cancelInvoice ? [{ label: 'Cancel Invoice', icon: Ban, onClick: () => setDialog('cancel'), danger: true }] : []),
+    ...(isDraft && can.deleteInvoice ? [{ label: 'Delete Draft', icon: Trash2, onClick: deleteDraft, danger: true, disabled: deleteMutation.isPending }] : []),
   ]
 
   return (
@@ -329,7 +331,7 @@ const InvoiceDetailPage = () => {
           </p>
         </div>
         <div className="flex shrink-0 flex-wrap items-center gap-2">
-          {!isCancelled && (
+          {!isCancelled && can.updateInvoice && (
             <button type="button" onClick={() => setDialog('edit')} className={outlineButton}>
               <Pencil size={15} />
               Edit
@@ -340,7 +342,7 @@ const InvoiceDetailPage = () => {
             {pdfBusy === 'view' ? 'Opening...' : 'View PDF'}
           </button>
           <MoreMenu items={moreItems} />
-          {isDraft && (
+          {isDraft && can.sendInvoice && (
             <button type="button" onClick={() => sendMutation.mutate()} disabled={sendMutation.isPending} className={primaryButton}>
               <Send size={15} />
               {sendMutation.isPending ? 'Sending...' : 'Send Invoice'}

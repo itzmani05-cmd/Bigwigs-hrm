@@ -85,6 +85,9 @@ export declare const ModelName: {
     readonly Payment: "Payment";
     readonly PaymentAllocation: "PaymentAllocation";
     readonly BillingSequence: "BillingSequence";
+    readonly ChatChannel: "ChatChannel";
+    readonly ChatMessage: "ChatMessage";
+    readonly ChatReadState: "ChatReadState";
 };
 export type ModelName = (typeof ModelName)[keyof typeof ModelName];
 export declare const TransactionIsolationLevel: {
@@ -1124,6 +1127,32 @@ export declare const BillingSequenceScalarFieldEnum: {
     readonly updatedAt: "updatedAt";
 };
 export type BillingSequenceScalarFieldEnum = (typeof BillingSequenceScalarFieldEnum)[keyof typeof BillingSequenceScalarFieldEnum];
+export declare const ChatChannelScalarFieldEnum: {
+    readonly id: "id";
+    readonly type: "type";
+    readonly projectId: "projectId";
+    readonly name: "name";
+    readonly createdAt: "createdAt";
+    readonly updatedAt: "updatedAt";
+};
+export type ChatChannelScalarFieldEnum = (typeof ChatChannelScalarFieldEnum)[keyof typeof ChatChannelScalarFieldEnum];
+export declare const ChatMessageScalarFieldEnum: {
+    readonly id: "id";
+    readonly channelId: "channelId";
+    readonly authorId: "authorId";
+    readonly body: "body";
+    readonly editedAt: "editedAt";
+    readonly deletedAt: "deletedAt";
+    readonly deletedBy: "deletedBy";
+    readonly createdAt: "createdAt";
+};
+export type ChatMessageScalarFieldEnum = (typeof ChatMessageScalarFieldEnum)[keyof typeof ChatMessageScalarFieldEnum];
+export declare const ChatReadStateScalarFieldEnum: {
+    readonly channelId: "channelId";
+    readonly userId: "userId";
+    readonly lastReadAt: "lastReadAt";
+};
+export type ChatReadStateScalarFieldEnum = (typeof ChatReadStateScalarFieldEnum)[keyof typeof ChatReadStateScalarFieldEnum];
 export declare const SortOrder: {
     readonly asc: "asc";
     readonly desc: "desc";

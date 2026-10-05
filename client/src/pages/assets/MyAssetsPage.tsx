@@ -1,17 +1,29 @@
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { Plus } from 'lucide-react'
-import { useMemo, useState } from 'react'
-import AssetActionModal, { type AssetActionSubmission } from '../../components/myAssets/AssetActionModal'
+import { useState } from 'react'
+import { toast } from 'sonner'
+import AssetActionModal from '../../components/myAssets/AssetActionModal'
 import AssetDetailDrawer from '../../components/myAssets/AssetDetailDrawer'
 import HistoryTimeline from '../../components/myAssets/HistoryTimeline'
 import InfoCards from '../../components/myAssets/InfoCards'
-import { todayFormatted } from '../../components/myAssets/constants'
-import { INITIAL_HISTORY, INITIAL_MY_ASSETS, INITIAL_REQUESTS } from '../../components/myAssets/mockData'
 import MyAssetsStatsRow from '../../components/myAssets/MyAssetsStatsRow'
 import MyAssetsTable from '../../components/myAssets/MyAssetsTable'
 import MyAssetsTabsBar from '../../components/myAssets/MyAssetsTabsBar'
 import QuickActionsPanel from '../../components/myAssets/QuickActionsPanel'
 import RequestsTable from '../../components/myAssets/RequestsTable'
-import type { ActionModalMode, AssetRequest, HistoryEvent, MyAsset, MyAssetsTab } from '../../components/myAssets/types'
+import type { ActionModalMode, MyAssetsTab } from '../../components/myAssets/types'
+import { ErrorState, Spinner } from '../../components/ui/States'
+import { useConfirm } from '../../context/confirmContext'
+import { getApiErrorMessage, toastApiError } from '../../lib/api'
+import {
+  cancelMyAssetRequest,
+  createMyAssetRequest,
+  fetchMyAssets,
+  invalidateAssets,
+  REQUEST_TYPE_LABEL,
+  type AssetRequestItem,
+  type NewAssetRequest,
+} from '../../lib/assetsApi'
 
 interface ActionModalState {
   mode: ActionModalMode
@@ -19,106 +31,62 @@ interface ActionModalState {
 }
 
 const MyAssetsPage = () => {
-  const [assets, setAssets] = useState<MyAsset[]>(INITIAL_MY_ASSETS)
-  const [requests, setRequests] = useState<AssetRequest[]>(INITIAL_REQUESTS)
-  const [history, setHistory] = useState<HistoryEvent[]>(INITIAL_HISTORY)
+  const queryClient = useQueryClient()
+  const confirm = useConfirm()
   const [tab, setTab] = useState<MyAssetsTab>('My Assets')
   const [selectedAssetId, setSelectedAssetId] = useState<string | null>(null)
   const [actionModal, setActionModal] = useState<ActionModalState | null>(null)
 
+  const { data, isLoading, error } = useQuery({ queryKey: ['my-assets'], queryFn: fetchMyAssets })
+  const assets = data?.assets ?? []
   const selectedAsset = assets.find((a) => a.id === selectedAssetId) ?? null
 
-  const stats = useMemo(
-    () => ({
-      totalAssigned: assets.length,
-      inUse: assets.filter((a) => a.status === 'In Use').length,
-      underService: assets.filter((a) => a.status === 'Under Service').length,
-      dueForReturn: assets.filter((a) => a.dueForReturn).length,
-    }),
-    [assets],
-  )
-
-  const addHistory = (label: string) => {
-    setHistory((prev) => [{ id: `h-${Date.now()}`, label, date: todayFormatted() }, ...prev])
+  const stats = {
+    totalAssigned: assets.length,
+    inUse: assets.filter((a) => a.status === 'ASSIGNED').length,
+    underService: assets.filter((a) => a.status === 'UNDER_MAINTENANCE').length,
+    returnPending: assets.filter((a) => a.returnPending).length,
   }
+
+  const createMutation = useMutation({
+    mutationFn: createMyAssetRequest,
+    onSuccess: (request) => {
+      invalidateAssets(queryClient)
+      toast.success(`${REQUEST_TYPE_LABEL[request.requestType]} request submitted`)
+      setActionModal(null)
+      setTab('Requests')
+    },
+    onError: (err) => toastApiError(err, 'Could not submit the request.'),
+  })
+
+  const cancelMutation = useMutation({
+    mutationFn: (request: AssetRequestItem) => cancelMyAssetRequest(request.id),
+    onSuccess: () => {
+      invalidateAssets(queryClient)
+      toast.success('Request cancelled')
+    },
+    onError: (err) => toastApiError(err, 'Could not cancel the request.'),
+  })
 
   const openActionModal = (mode: ActionModalMode, presetAssetId?: string) => {
     setSelectedAssetId(null)
     setActionModal({ mode, presetAssetId })
   }
 
-  const handleActionSubmit = (data: AssetActionSubmission) => {
-    if (!actionModal) return
-    const { mode } = actionModal
-    const asset = data.assetId ? assets.find((a) => a.id === data.assetId) : undefined
-
-    if (mode === 'new') {
-      setRequests((prev) => [
-        {
-          id: `req-${Date.now()}`,
-          type: 'New Asset',
-          category: data.category,
-          reason: data.reason,
-          urgency: data.urgency,
-          status: 'Pending',
-          requestedDate: todayFormatted(),
-        },
-        ...prev,
-      ])
-    } else if (mode === 'issue' && asset) {
-      setAssets((prev) => prev.map((a) => (a.id === asset.id ? { ...a, status: 'Under Service' } : a)))
-      setRequests((prev) => [
-        {
-          id: `req-${Date.now()}`,
-          type: 'Report Issue',
-          assetName: asset.name,
-          reason: data.reason,
-          urgency: data.urgency,
-          status: 'Pending',
-          requestedDate: todayFormatted(),
-        },
-        ...prev,
-      ])
-      addHistory(`Reported an issue with ${asset.name}`)
-    } else if (mode === 'replacement' && asset) {
-      setRequests((prev) => [
-        {
-          id: `req-${Date.now()}`,
-          type: 'Replacement',
-          assetName: asset.name,
-          reason: data.reason,
-          urgency: data.urgency,
-          status: 'Pending',
-          requestedDate: todayFormatted(),
-        },
-        ...prev,
-      ])
-      addHistory(`Requested a replacement for ${asset.name}`)
-    } else if (mode === 'return' && asset) {
-      setAssets((prev) => prev.filter((a) => a.id !== asset.id))
-      setRequests((prev) => [
-        {
-          id: `req-${Date.now()}`,
-          type: 'Return',
-          assetName: asset.name,
-          reason: data.reason,
-          status: 'Approved',
-          requestedDate: todayFormatted(),
-        },
-        ...prev,
-      ])
-      addHistory(`Returned ${asset.name}`)
-    }
-
-    setActionModal(null)
-    setTab('Requests')
+  const cancelRequest = async (request: AssetRequestItem) => {
+    const ok = await confirm({
+      title: `Cancel this ${REQUEST_TYPE_LABEL[request.requestType].toLowerCase()} request?`,
+      confirmLabel: 'Cancel Request',
+      cancelLabel: 'Keep',
+    })
+    if (ok) cancelMutation.mutate(request)
   }
 
   return (
     <div className="space-y-6">
       <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
         <div>
-          <h1 className="text-page-title text-on-surface">Asset Management</h1>
+          <h1 className="text-page-title text-on-surface">My Assets</h1>
           <p className="text-sm text-on-surface-variant">
             View and manage the assets assigned to you. Raise a request for new assets or report an issue.
           </p>
@@ -126,33 +94,42 @@ const MyAssetsPage = () => {
         <button
           type="button"
           onClick={() => openActionModal('new')}
-          className="flex items-center justify-center gap-1.5 rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-on-primary transition hover:bg-primary-container"
+          disabled={!data}
+          className="flex items-center justify-center gap-1.5 rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-on-primary transition hover:bg-primary-container disabled:opacity-50"
         >
           <Plus size={16} />
           Request Asset
         </button>
       </div>
 
-      <MyAssetsStatsRow stats={stats} />
+      {isLoading ? (
+        <Spinner />
+      ) : error ? (
+        <ErrorState message={getApiErrorMessage(error, 'Could not load your assets.')} />
+      ) : (
+        <>
+          <MyAssetsStatsRow stats={stats} />
 
-      <MyAssetsTabsBar tab={tab} onChange={setTab} />
+          <MyAssetsTabsBar tab={tab} onChange={setTab} />
 
-      {tab === 'My Assets' && (
-        <div className="grid grid-cols-1 gap-gutter xl:grid-cols-3">
-          <div className="xl:col-span-2">
-            <MyAssetsTable assets={assets} onViewDetails={setSelectedAssetId} />
-          </div>
-          <div className="xl:col-span-1">
-            <QuickActionsPanel onSelect={(mode) => openActionModal(mode)} />
-          </div>
-        </div>
+          {tab === 'My Assets' && (
+            <div className="grid grid-cols-1 gap-gutter xl:grid-cols-3">
+              <div className="xl:col-span-2">
+                <MyAssetsTable assets={assets} onViewDetails={setSelectedAssetId} />
+              </div>
+              <div className="xl:col-span-1">
+                <QuickActionsPanel onSelect={(mode) => openActionModal(mode)} />
+              </div>
+            </div>
+          )}
+
+          {tab === 'Requests' && <RequestsTable requests={data?.requests ?? []} onCancel={cancelRequest} />}
+
+          {tab === 'History' && <HistoryTimeline events={data?.history ?? []} />}
+
+          {tab === 'My Assets' && <InfoCards />}
+        </>
       )}
-
-      {tab === 'Requests' && <RequestsTable requests={requests} />}
-
-      {tab === 'History' && <HistoryTimeline events={history} />}
-
-      {tab === 'My Assets' && <InfoCards />}
 
       {selectedAsset && (
         <AssetDetailDrawer
@@ -164,13 +141,15 @@ const MyAssetsPage = () => {
         />
       )}
 
-      {actionModal && (
+      {actionModal && data && (
         <AssetActionModal
           mode={actionModal.mode}
           assets={assets}
+          categories={data.categories}
           presetAssetId={actionModal.presetAssetId}
+          submitting={createMutation.isPending}
           onClose={() => setActionModal(null)}
-          onSubmit={handleActionSubmit}
+          onSubmit={(request: NewAssetRequest) => createMutation.mutate(request)}
         />
       )}
     </div>

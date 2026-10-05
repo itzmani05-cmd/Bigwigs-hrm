@@ -9,6 +9,7 @@ import TableFooter from '../../components/ui/TableFooter'
 import InvoiceBreadcrumb from '../../components/invoiceBilling/InvoiceBreadcrumb'
 import InvoiceFilterBar, { selectClass } from '../../components/invoiceBilling/InvoiceFilterBar'
 import InvoiceFormModal from '../../components/invoiceBilling/InvoiceFormModal'
+import { useBillingAccess } from '../../components/invoiceBilling/useBillingAccess'
 import { EmptyState, ErrorState, Spinner } from '../../components/ui/States'
 import { getApiErrorMessage, toastApiError } from '../../lib/api'
 import {
@@ -37,6 +38,7 @@ const STATUS_TABS: { label: string; value: '' | InvoiceStatus }[] = [
 
 const InvoicesPage = () => {
   const [searchParams, setSearchParams] = useSearchParams()
+  const can = useBillingAccess()
   const [search, setSearch] = useState('')
   const [debouncedSearch, setDebouncedSearch] = useState('')
   const [status, setStatus] = useState<'' | InvoiceStatus>('')
@@ -79,6 +81,7 @@ const InvoicesPage = () => {
   const { data: clients = [] } = useQuery({
     queryKey: ['clients', 'options', 'all'],
     queryFn: () => fetchClientOptions(false),
+    enabled: can.readClients,
   })
 
   const hasFilters = Boolean(search || status || clientId)
@@ -132,14 +135,16 @@ const InvoicesPage = () => {
             <Download size={16} className="text-on-surface-variant" />
             {exporting ? 'Exporting...' : 'Export'}
           </button>
-          <button
-            type="button"
-            onClick={() => setShowCreate(true)}
-            className="flex items-center gap-1.5 rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-on-primary transition hover:bg-primary-container"
-          >
-            <Plus size={16} />
-            Create Invoice
-          </button>
+          {can.createInvoice && (
+            <button
+              type="button"
+              onClick={() => setShowCreate(true)}
+              className="flex items-center gap-1.5 rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-on-primary transition hover:bg-primary-container"
+            >
+              <Plus size={16} />
+              Create Invoice
+            </button>
+          )}
         </div>
       </div>
 
@@ -178,21 +183,23 @@ const InvoicesPage = () => {
             </option>
           ))}
         </select>
-        <select
-          value={clientId}
-          onChange={(event) => {
-            setClientId(event.target.value)
-            setPage(1)
-          }}
-          className={selectClass}
-        >
-          <option value="">All Clients</option>
-          {clients.map((client) => (
-            <option key={client.id} value={client.id}>
-              {client.name}
-            </option>
-          ))}
-        </select>
+        {can.readClients && (
+          <select
+            value={clientId}
+            onChange={(event) => {
+              setClientId(event.target.value)
+              setPage(1)
+            }}
+            className={selectClass}
+          >
+            <option value="">All Clients</option>
+            {clients.map((client) => (
+              <option key={client.id} value={client.id}>
+                {client.name}
+              </option>
+            ))}
+          </select>
+        )}
       </InvoiceFilterBar>
 
       <div className="flex items-center gap-4 overflow-x-auto border-b border-border-base text-sm">
@@ -274,7 +281,7 @@ const InvoicesPage = () => {
         />
       </Card>
 
-      {showCreate && <InvoiceFormModal initialClientId={createForClientId} onClose={() => setShowCreate(false)} />}
+      {showCreate && can.createInvoice && <InvoiceFormModal initialClientId={createForClientId} onClose={() => setShowCreate(false)} />}
     </div>
   )
 }

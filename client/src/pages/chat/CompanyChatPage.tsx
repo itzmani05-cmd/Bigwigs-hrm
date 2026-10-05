@@ -1,34 +1,22 @@
+import { useQuery } from '@tanstack/react-query'
 import { Megaphone } from 'lucide-react'
-import { useState } from 'react'
-import ChatPanel from '../../components/chat/ChatPanel'
+import ChannelChat from '../../components/chat/ChannelChat'
 import PageHeader from '../../components/ui/PageHeader'
-import { useAuth } from '../../context/AuthContext'
-import { newMessageId, SAMPLE_COMPANY_MESSAGES, type ChatMessage } from '../../lib/chatMockData'
-import { profileName } from '../../lib/profileName'
+import { fetchCompanyChannel } from '../../lib/chatApi'
 
-/** One channel the whole company can read and post in. */
 const CompanyChatPage = () => {
-  const { profile } = useAuth()
-  const currentUserId = profile?.user.id ?? 'me'
-  const [messages, setMessages] = useState<ChatMessage[]>(SAMPLE_COMPANY_MESSAGES)
-
-  const send = (text: string) =>
-    setMessages((previous) => [
-      ...previous,
-      {
-        id: newMessageId(),
-        authorId: currentUserId,
-        authorName: profileName(profile) || 'You',
-        text,
-        sentAt: new Date().toISOString(),
-      },
-    ])
+  const { data: channel, isLoading, error } = useQuery({
+    queryKey: ['chat', 'channel', 'company'],
+    queryFn: fetchCompanyChannel,
+  })
 
   return (
-    // Fills the viewport below the top bar so only the message list scrolls.
     <div className="flex h-[calc(var(--app-vh)*100-8rem)] min-h-[32rem] flex-col gap-4">
       <PageHeader title="Company Chat" subtitle="One conversation for everyone in the company." />
-      <ChatPanel
+      <ChannelChat
+        channel={channel}
+        channelLoading={isLoading}
+        channelError={error}
         title="# company"
         subtitle="Everyone · announcements, questions and celebrations"
         leading={
@@ -36,9 +24,6 @@ const CompanyChatPage = () => {
             <Megaphone size={18} />
           </span>
         }
-        messages={messages}
-        currentUserId={currentUserId}
-        onSend={send}
         placeholder="Message everyone…"
       />
     </div>

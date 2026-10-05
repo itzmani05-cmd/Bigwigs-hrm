@@ -428,6 +428,50 @@ const permissionCatalog: Array<{
     action: 'read',
     description: 'View invoice & billing reports and the billing overview',
   },
+
+  { module: 'assets', action: 'read', description: 'View the company asset register' },
+  { module: 'assets', action: 'create', description: 'Add assets to the register' },
+  { module: 'assets', action: 'update', description: 'Edit assets and manage their documents' },
+  {
+    module: 'assets',
+    action: 'delete',
+    description: 'Delete assets that have no history',
+  },
+  {
+    module: 'assets',
+    action: 'assign',
+    description: 'Assign assets to employees and take them back',
+  },
+  {
+    module: 'assets',
+    action: 'maintain',
+    description: 'Send assets for repair and close repair jobs',
+  },
+  { module: 'assets', action: 'retire', description: 'Retire and restore assets' },
+  {
+    module: 'asset-setup',
+    action: 'manage',
+    description: 'Manage asset categories, locations and vendors',
+  },
+  {
+    module: 'asset-requests',
+    action: 'review',
+    description: 'Approve or reject employee asset requests',
+  },
+  { module: 'my-assets', action: 'read', description: 'View the assets assigned to you' },
+  {
+    module: 'my-assets',
+    action: 'request',
+    description: 'Request assets, report issues and ask for returns or replacements',
+  },
+
+  { module: 'chat', action: 'read', description: 'Read company and project chat' },
+  { module: 'chat', action: 'post', description: 'Post and edit your own chat messages' },
+  {
+    module: 'chat',
+    action: 'moderate',
+    description: 'Delete any message in company and project chat',
+  },
 ];
 
 // Invoice & Billing is company finance: Super Admin (via '*') and Admin only.
@@ -442,6 +486,18 @@ const billingPermissions = permissionCatalog
     ].includes(entry.module),
   )
   .map((entry) => `${entry.module}:${entry.action}`);
+
+// Running the asset register sits with Admin and HR; everyone else only
+// sees and requests their own assets.
+const assetManagerPermissions = permissionCatalog
+  .filter((entry) =>
+    ['assets', 'asset-setup', 'asset-requests'].includes(entry.module),
+  )
+  .map((entry) => `${entry.module}:${entry.action}`);
+
+const selfServiceAssetPermissions = ['my-assets:read', 'my-assets:request'];
+
+const chatPermissions = ['chat:read', 'chat:post'];
 
 const rolePermissionMap: Record<
   string,
@@ -551,6 +607,10 @@ const rolePermissionMap: Record<
       'activity:read',
       'activity:read-all',
       ...billingPermissions,
+      ...assetManagerPermissions,
+      'chat:moderate',
+      ...selfServiceAssetPermissions,
+      ...chatPermissions,
     ],
   },
   HR: {
@@ -603,6 +663,10 @@ const rolePermissionMap: Record<
       'activity:read-all',
       'payroll-reports:read',
       'payroll-reports:read-all',
+      ...assetManagerPermissions,
+      'chat:moderate',
+      ...selfServiceAssetPermissions,
+      ...chatPermissions,
     ],
   },
   'Project Manager': {
@@ -652,6 +716,8 @@ const rolePermissionMap: Record<
       'work-sessions:read',
       'work-sessions:manage',
       'activity:read',
+      ...selfServiceAssetPermissions,
+      ...chatPermissions,
     ],
   },
   'Team Leader': {
@@ -684,6 +750,8 @@ const rolePermissionMap: Record<
       'work-sessions:read',
       'work-sessions:manage',
       'activity:read',
+      ...selfServiceAssetPermissions,
+      ...chatPermissions,
     ],
   },
   Employee: {
@@ -723,6 +791,8 @@ const rolePermissionMap: Record<
       'work-sessions:manage',
       'activity:read',
       'payroll-reports:read',
+      ...selfServiceAssetPermissions,
+      ...chatPermissions,
     ],
   },
 };
@@ -807,6 +877,28 @@ async function main() {
     });
   }
   console.log(`Seeded ${clientIndustries.length} client industries`);
+
+  const assetCategories: Array<{ name: string; code: string }> = [
+    { name: 'Laptop', code: 'LAP' },
+    { name: 'Monitor', code: 'MON' },
+    { name: 'Keyboard', code: 'KBD' },
+    { name: 'Mouse', code: 'MSE' },
+    { name: 'Mobile', code: 'PHN' },
+    { name: 'Printer', code: 'PRN' },
+    { name: 'Chair', code: 'CHR' },
+    { name: 'Table', code: 'TBL' },
+    { name: 'Desk', code: 'DSK' },
+    { name: 'Cabinet', code: 'CAB' },
+  ];
+  for (const category of assetCategories) {
+    // Only create: an admin may have renamed or deactivated a default.
+    await prisma.assetCategory.upsert({
+      where: { code: category.code },
+      update: {},
+      create: category,
+    });
+  }
+  console.log(`Seeded ${assetCategories.length} asset categories`);
 
   const seedEmployee = await prisma.employee.findFirst({
     orderBy: { createdAt: 'asc' },

@@ -1,5 +1,5 @@
-import { Archive, Armchair, Keyboard, LampDesk, Laptop, Monitor, MousePointer2, Printer, RectangleHorizontal, Smartphone, type LucideIcon } from 'lucide-react'
-import type { AssetCategory, AssetStatus } from './types'
+import { Archive, Armchair, Box, Keyboard, LampDesk, Laptop, Monitor, MousePointer2, Printer, RectangleHorizontal, Smartphone, type LucideIcon } from 'lucide-react'
+import type { AssetRequestStatus, AssetStatus } from '../../lib/assetsApi'
 
 // Categories are kinds of thing, not states, so they use the neutral/categorical
 // palette — red/amber stay reserved for status (Maintenance, overdue...).
@@ -8,41 +8,35 @@ const ACCESSORY = 'bg-secondary/10 text-secondary'
 const FURNITURE = 'bg-tertiary/10 text-tertiary'
 const OFFICE = 'bg-on-surface-variant/10 text-on-surface-variant'
 
-export const CATEGORY_META: Record<AssetCategory, { icon: LucideIcon; tone: string }> = {
-  Laptop: { icon: Laptop, tone: IT },
-  Monitor: { icon: Monitor, tone: IT },
-  Mobile: { icon: Smartphone, tone: IT },
-  Keyboard: { icon: Keyboard, tone: ACCESSORY },
-  Mouse: { icon: MousePointer2, tone: ACCESSORY },
-  Printer: { icon: Printer, tone: OFFICE },
-  Chair: { icon: Armchair, tone: FURNITURE },
-  Table: { icon: RectangleHorizontal, tone: FURNITURE },
-  Desk: { icon: LampDesk, tone: FURNITURE },
-  Cabinet: { icon: Archive, tone: FURNITURE },
+// Keyed by the seeded category codes; categories added later fall back to a box.
+const CATEGORY_META: Record<string, { icon: LucideIcon; tone: string }> = {
+  LAP: { icon: Laptop, tone: IT },
+  MON: { icon: Monitor, tone: IT },
+  PHN: { icon: Smartphone, tone: IT },
+  KBD: { icon: Keyboard, tone: ACCESSORY },
+  MSE: { icon: MousePointer2, tone: ACCESSORY },
+  PRN: { icon: Printer, tone: OFFICE },
+  CHR: { icon: Armchair, tone: FURNITURE },
+  TBL: { icon: RectangleHorizontal, tone: FURNITURE },
+  DSK: { icon: LampDesk, tone: FURNITURE },
+  CAB: { icon: Archive, tone: FURNITURE },
 }
 
-export const CATEGORIES = Object.keys(CATEGORY_META) as AssetCategory[]
-
-export const STATUSES: AssetStatus[] = ['Assigned', 'In Stock', 'Maintenance', 'Retired']
+export const categoryMeta = (code: string | undefined) =>
+  (code && CATEGORY_META[code]) || { icon: Box, tone: OFFICE }
 
 export const STATUS_STYLES: Record<AssetStatus, string> = {
-  Assigned: 'bg-success/10 text-success-text',
-  'In Stock': 'bg-warning/10 text-warning-text',
-  Maintenance: 'bg-danger/10 text-danger-text',
-  Retired: 'bg-on-surface-variant/10 text-on-surface-variant',
+  ASSIGNED: 'bg-success/10 text-success-text',
+  IN_STOCK: 'bg-warning/10 text-warning-text',
+  UNDER_MAINTENANCE: 'bg-danger/10 text-danger-text',
+  RETIRED: 'bg-on-surface-variant/10 text-on-surface-variant',
 }
 
-export const CATEGORY_PREFIX: Record<AssetCategory, string> = {
-  Laptop: 'LAP',
-  Monitor: 'MON',
-  Keyboard: 'ACC',
-  Mouse: 'ACC',
-  Mobile: 'PHN',
-  Printer: 'PRN',
-  Chair: 'CHR',
-  Table: 'TBL',
-  Desk: 'DSK',
-  Cabinet: 'CAB',
+export const REQUEST_STATUS_STYLES: Record<AssetRequestStatus, string> = {
+  PENDING: 'bg-warning/10 text-warning-text',
+  APPROVED: 'bg-success/10 text-success-text',
+  REJECTED: 'bg-danger/10 text-danger-text',
+  CANCELLED: 'bg-on-surface-variant/10 text-on-surface-variant',
 }
 
 export const PAGE_SIZE = 8
@@ -52,3 +46,5 @@ export const selectClass =
 
 export const inputClass =
   'w-full rounded-lg border border-border-base bg-surface px-3 py-2 text-sm focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20'
+
+export const labelClass = 'mb-1 block text-xs font-semibold text-on-surface-variant'

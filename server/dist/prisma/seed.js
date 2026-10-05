@@ -389,6 +389,48 @@ const permissionCatalog = [
         action: 'read',
         description: 'View invoice & billing reports and the billing overview',
     },
+    { module: 'assets', action: 'read', description: 'View the company asset register' },
+    { module: 'assets', action: 'create', description: 'Add assets to the register' },
+    { module: 'assets', action: 'update', description: 'Edit assets and manage their documents' },
+    {
+        module: 'assets',
+        action: 'delete',
+        description: 'Delete assets that have no history',
+    },
+    {
+        module: 'assets',
+        action: 'assign',
+        description: 'Assign assets to employees and take them back',
+    },
+    {
+        module: 'assets',
+        action: 'maintain',
+        description: 'Send assets for repair and close repair jobs',
+    },
+    { module: 'assets', action: 'retire', description: 'Retire and restore assets' },
+    {
+        module: 'asset-setup',
+        action: 'manage',
+        description: 'Manage asset categories, locations and vendors',
+    },
+    {
+        module: 'asset-requests',
+        action: 'review',
+        description: 'Approve or reject employee asset requests',
+    },
+    { module: 'my-assets', action: 'read', description: 'View the assets assigned to you' },
+    {
+        module: 'my-assets',
+        action: 'request',
+        description: 'Request assets, report issues and ask for returns or replacements',
+    },
+    { module: 'chat', action: 'read', description: 'Read company and project chat' },
+    { module: 'chat', action: 'post', description: 'Post and edit your own chat messages' },
+    {
+        module: 'chat',
+        action: 'moderate',
+        description: 'Delete any message in company and project chat',
+    },
 ];
 const billingPermissions = permissionCatalog
     .filter((entry) => [
@@ -399,6 +441,11 @@ const billingPermissions = permissionCatalog
     'billing-reports',
 ].includes(entry.module))
     .map((entry) => `${entry.module}:${entry.action}`);
+const assetManagerPermissions = permissionCatalog
+    .filter((entry) => ['assets', 'asset-setup', 'asset-requests'].includes(entry.module))
+    .map((entry) => `${entry.module}:${entry.action}`);
+const selfServiceAssetPermissions = ['my-assets:read', 'my-assets:request'];
+const chatPermissions = ['chat:read', 'chat:post'];
 const rolePermissionMap = {
     'Super Admin': {
         description: 'Full system configuration, users, permissions, reports and company control',
@@ -503,6 +550,10 @@ const rolePermissionMap = {
             'activity:read',
             'activity:read-all',
             ...billingPermissions,
+            ...assetManagerPermissions,
+            'chat:moderate',
+            ...selfServiceAssetPermissions,
+            ...chatPermissions,
         ],
     },
     HR: {
@@ -555,6 +606,10 @@ const rolePermissionMap = {
             'activity:read-all',
             'payroll-reports:read',
             'payroll-reports:read-all',
+            ...assetManagerPermissions,
+            'chat:moderate',
+            ...selfServiceAssetPermissions,
+            ...chatPermissions,
         ],
     },
     'Project Manager': {
@@ -604,6 +659,8 @@ const rolePermissionMap = {
             'work-sessions:read',
             'work-sessions:manage',
             'activity:read',
+            ...selfServiceAssetPermissions,
+            ...chatPermissions,
         ],
     },
     'Team Leader': {
@@ -636,6 +693,8 @@ const rolePermissionMap = {
             'work-sessions:read',
             'work-sessions:manage',
             'activity:read',
+            ...selfServiceAssetPermissions,
+            ...chatPermissions,
         ],
     },
     Employee: {
@@ -674,6 +733,8 @@ const rolePermissionMap = {
             'work-sessions:manage',
             'activity:read',
             'payroll-reports:read',
+            ...selfServiceAssetPermissions,
+            ...chatPermissions,
         ],
     },
 };
@@ -739,6 +800,26 @@ async function main() {
         });
     }
     console.log(`Seeded ${clientIndustries.length} client industries`);
+    const assetCategories = [
+        { name: 'Laptop', code: 'LAP' },
+        { name: 'Monitor', code: 'MON' },
+        { name: 'Keyboard', code: 'KBD' },
+        { name: 'Mouse', code: 'MSE' },
+        { name: 'Mobile', code: 'PHN' },
+        { name: 'Printer', code: 'PRN' },
+        { name: 'Chair', code: 'CHR' },
+        { name: 'Table', code: 'TBL' },
+        { name: 'Desk', code: 'DSK' },
+        { name: 'Cabinet', code: 'CAB' },
+    ];
+    for (const category of assetCategories) {
+        await prisma.assetCategory.upsert({
+            where: { code: category.code },
+            update: {},
+            create: category,
+        });
+    }
+    console.log(`Seeded ${assetCategories.length} asset categories`);
     const seedEmployee = await prisma.employee.findFirst({
         orderBy: { createdAt: 'asc' },
     });

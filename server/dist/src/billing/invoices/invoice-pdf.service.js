@@ -8,6 +8,7 @@ var __decorate = (this && this.__decorate) || function (decorators, target, key,
 var __importDefault = (this && this.__importDefault) || function (mod) {
     return (mod && mod.__esModule) ? mod : { "default": mod };
 };
+var InvoicePdfService_1;
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.InvoicePdfService = void 0;
 const common_1 = require("@nestjs/common");
@@ -40,7 +41,18 @@ const seller = () => ({
     email: process.env.COMPANY_EMAIL,
     phone: process.env.COMPANY_PHONE,
 });
-let InvoicePdfService = class InvoicePdfService {
+let InvoicePdfService = InvoicePdfService_1 = class InvoicePdfService {
+    logger = new common_1.Logger(InvoicePdfService_1.name);
+    onModuleInit() {
+        const company = seller();
+        const missing = [
+            company.addressLines.length === 0 && 'COMPANY_ADDRESS',
+            !company.gstin && 'COMPANY_GSTIN',
+        ].filter(Boolean);
+        if (missing.length > 0) {
+            this.logger.warn(`Invoice PDFs will not show the company's ${missing.join(' and ')}. Set them in the server environment.`);
+        }
+    }
     render(invoice) {
         const doc = new pdfkit_1.default({ size: 'A4', margin: 48 });
         const chunks = [];
@@ -198,7 +210,7 @@ let InvoicePdfService = class InvoicePdfService {
     }
 };
 exports.InvoicePdfService = InvoicePdfService;
-exports.InvoicePdfService = InvoicePdfService = __decorate([
+exports.InvoicePdfService = InvoicePdfService = InvoicePdfService_1 = __decorate([
     (0, common_1.Injectable)()
 ], InvoicePdfService);
 //# sourceMappingURL=invoice-pdf.service.js.map

@@ -906,6 +906,21 @@ export type EnumInvoicePaymentStatusWithAggregatesFilter<$PrismaModel = never> =
     _min?: Prisma.NestedEnumInvoicePaymentStatusFilter<$PrismaModel>;
     _max?: Prisma.NestedEnumInvoicePaymentStatusFilter<$PrismaModel>;
 };
+export type EnumChatChannelTypeFilter<$PrismaModel = never> = {
+    equals?: $Enums.ChatChannelType | Prisma.EnumChatChannelTypeFieldRefInput<$PrismaModel>;
+    in?: $Enums.ChatChannelType[] | Prisma.ListEnumChatChannelTypeFieldRefInput<$PrismaModel>;
+    notIn?: $Enums.ChatChannelType[] | Prisma.ListEnumChatChannelTypeFieldRefInput<$PrismaModel>;
+    not?: Prisma.NestedEnumChatChannelTypeFilter<$PrismaModel> | $Enums.ChatChannelType;
+};
+export type EnumChatChannelTypeWithAggregatesFilter<$PrismaModel = never> = {
+    equals?: $Enums.ChatChannelType | Prisma.EnumChatChannelTypeFieldRefInput<$PrismaModel>;
+    in?: $Enums.ChatChannelType[] | Prisma.ListEnumChatChannelTypeFieldRefInput<$PrismaModel>;
+    notIn?: $Enums.ChatChannelType[] | Prisma.ListEnumChatChannelTypeFieldRefInput<$PrismaModel>;
+    not?: Prisma.NestedEnumChatChannelTypeWithAggregatesFilter<$PrismaModel> | $Enums.ChatChannelType;
+    _count?: Prisma.NestedIntFilter<$PrismaModel>;
+    _min?: Prisma.NestedEnumChatChannelTypeFilter<$PrismaModel>;
+    _max?: Prisma.NestedEnumChatChannelTypeFilter<$PrismaModel>;
+};
 export type NestedUuidFilter<$PrismaModel = never> = {
     equals?: string | Prisma.StringFieldRefInput<$PrismaModel>;
     in?: string[] | Prisma.ListStringFieldRefInput<$PrismaModel>;
@@ -1798,4 +1813,19 @@ export type NestedEnumInvoicePaymentStatusWithAggregatesFilter<$PrismaModel = ne
     _count?: Prisma.NestedIntFilter<$PrismaModel>;
     _min?: Prisma.NestedEnumInvoicePaymentStatusFilter<$PrismaModel>;
     _max?: Prisma.NestedEnumInvoicePaymentStatusFilter<$PrismaModel>;
+};
+export type NestedEnumChatChannelTypeFilter<$PrismaModel = never> = {
+    equals?: $Enums.ChatChannelType | Prisma.EnumChatChannelTypeFieldRefInput<$PrismaModel>;
+    in?: $Enums.ChatChannelType[] | Prisma.ListEnumChatChannelTypeFieldRefInput<$PrismaModel>;
+    notIn?: $Enums.ChatChannelType[] | Prisma.ListEnumChatChannelTypeFieldRefInput<$PrismaModel>;
+    not?: Prisma.NestedEnumChatChannelTypeFilter<$PrismaModel> | $Enums.ChatChannelType;
+};
+export type NestedEnumChatChannelTypeWithAggregatesFilter<$PrismaModel = never> = {
+    equals?: $Enums.ChatChannelType | Prisma.EnumChatChannelTypeFieldRefInput<$PrismaModel>;
+    in?: $Enums.ChatChannelType[] | Prisma.ListEnumChatChannelTypeFieldRefInput<$PrismaModel>;
+    notIn?: $Enums.ChatChannelType[] | Prisma.ListEnumChatChannelTypeFieldRefInput<$PrismaModel>;
+    not?: Prisma.NestedEnumChatChannelTypeWithAggregatesFilter<$PrismaModel> | $Enums.ChatChannelType;
+    _count?: Prisma.NestedIntFilter<$PrismaModel>;
+    _min?: Prisma.NestedEnumChatChannelTypeFilter<$PrismaModel>;
+    _max?: Prisma.NestedEnumChatChannelTypeFilter<$PrismaModel>;
 };

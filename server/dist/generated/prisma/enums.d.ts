@@ -271,3 +271,8 @@ export declare const InvoicePaymentStatus: {
     readonly REVERSED: "REVERSED";
 };
 export type InvoicePaymentStatus = (typeof InvoicePaymentStatus)[keyof typeof InvoicePaymentStatus];
+export declare const ChatChannelType: {
+    readonly COMPANY: "COMPANY";
+    readonly PROJECT: "PROJECT";
+};
+export type ChatChannelType = (typeof ChatChannelType)[keyof typeof ChatChannelType];

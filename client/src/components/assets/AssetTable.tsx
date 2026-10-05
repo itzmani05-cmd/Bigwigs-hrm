@@ -1,12 +1,17 @@
+import type { AssetListItem } from '../../lib/assetsApi'
+import { ASSET_STATUS_LABEL, assetSpecLine } from '../../lib/assetsApi'
 import { Card } from '../ui/Card'
-import { EmptyState } from '../ui/States'
+import { EmptyState, Spinner } from '../ui/States'
 import TableFooter from '../ui/TableFooter'
+import { availableActions } from './assetActions'
 import AssetRowActionsMenu from './AssetRowActionsMenu'
-import { CATEGORY_META, STATUS_STYLES } from './constants'
-import type { Asset } from './types'
+import { categoryMeta, STATUS_STYLES } from './constants'
+import type { AssetAction } from './types'
+import { useAssetAccess } from './useAssetAccess'
 
 interface AssetTableProps {
-  assets: Asset[]
+  assets: AssetListItem[]
+  loading: boolean
   selectedId: string | null
   total: number
   rangeStart: number
@@ -15,13 +20,12 @@ interface AssetTableProps {
   totalPages: number
   onPageChange: (page: number) => void
   onSelect: (id: string) => void
-  onMarkReturned: (id: string) => void
-  onSendForRepair: (id: string) => void
-  onRetire: (id: string) => void
+  onAction: (asset: AssetListItem, action: AssetAction) => void
 }
 
 const AssetTable = ({
   assets,
+  loading,
   selectedId,
   total,
   rangeStart,
@@ -30,86 +34,95 @@ const AssetTable = ({
   totalPages,
   onPageChange,
   onSelect,
-  onMarkReturned,
-  onSendForRepair,
-  onRetire,
-}: AssetTableProps) => (
-  <Card className="p-0">
-    {assets.length === 0 ? (
-      <EmptyState message="No assets found." />
-    ) : (
-      <div className="overflow-x-auto table-scroll">
-        <table className="w-full text-left text-sm">
-          <thead className="border-b border-border-base text-xs font-semibold uppercase text-on-surface-variant">
-            <tr>
-              <th className="px-5 py-3">Asset Name</th>
-              <th className="px-5 py-3">Category</th>
-              <th className="px-5 py-3">Assigned To</th>
-              <th className="px-5 py-3">Status</th>
-              <th className="px-5 py-3 text-right">Actions</th>
-            </tr>
-          </thead>
-          <tbody className="divide-y divide-border-base">
-            {assets.map((asset) => {
-              const meta = CATEGORY_META[asset.category]
-              const isSelected = asset.id === selectedId
-              return (
-                <tr
-                  key={asset.id}
-                  onClick={() => onSelect(asset.id)}
-                  className={`cursor-pointer transition hover:bg-surface-container-low ${isSelected ? 'bg-primary/5' : ''}`}
-                >
-                  <td className="px-5 py-3">
-                    <p className="font-semibold text-on-surface">{asset.name}</p>
-                    <p className="truncate text-xs text-on-surface-variant">{asset.specs}</p>
-                  </td>
-                  <td className="px-5 py-3">
-                    <span className={`inline-flex items-center rounded-full px-2.5 py-1 text-xs font-semibold ${meta.tone}`}>
-                      {asset.category}
-                    </span>
-                  </td>
-                  <td className="px-5 py-3">
-                    {asset.assignedTo ? (
-                      <div className="min-w-0">
-                        <p className="truncate font-medium text-on-surface">{asset.assignedTo.name}</p>
-                        <p className="truncate text-xs text-on-surface-variant">{asset.assignedTo.role}</p>
-                      </div>
-                    ) : (
-                      <span className="text-on-surface-variant">—</span>
-                    )}
-                  </td>
-                  <td className="px-5 py-3">
-                    <span className={`inline-flex items-center rounded-full px-2.5 py-1 text-xs font-semibold ${STATUS_STYLES[asset.status]}`}>
-                      {asset.status}
-                    </span>
-                  </td>
-                  <td className="px-5 py-3 text-right" onClick={(e) => e.stopPropagation()}>
-                    <AssetRowActionsMenu
-                      asset={asset}
-                      onView={() => onSelect(asset.id)}
-                      onMarkReturned={() => onMarkReturned(asset.id)}
-                      onSendForRepair={() => onSendForRepair(asset.id)}
-                      onRetire={() => onRetire(asset.id)}
-                    />
-                  </td>
-                </tr>
-              )
-            })}
-          </tbody>
-        </table>
-      </div>
-    )}
+  onAction,
+}: AssetTableProps) => {
+  const can = useAssetAccess()
 
-    <TableFooter
-      total={total}
-      rangeStart={rangeStart}
-      rangeEnd={rangeEnd}
-      noun="assets"
-      page={page}
-      totalPages={totalPages}
-      onPageChange={onPageChange}
-    />
-  </Card>
-)
+  return (
+    <Card className="p-0">
+      {loading ? (
+        <div className="flex justify-center py-12">
+          <Spinner />
+        </div>
+      ) : assets.length === 0 ? (
+        <EmptyState message="No assets found." />
+      ) : (
+        <div className="overflow-x-auto table-scroll">
+          <table className="w-full text-left text-sm">
+            <thead className="border-b border-border-base text-xs font-semibold uppercase text-on-surface-variant">
+              <tr>
+                <th className="px-5 py-3">Asset Name</th>
+                <th className="px-5 py-3">Category</th>
+                <th className="px-5 py-3">Assigned To</th>
+                <th className="px-5 py-3">Status</th>
+                <th className="px-5 py-3 text-right">Actions</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-border-base">
+              {assets.map((asset) => {
+                const holder = asset.currentAssignment?.employee
+                return (
+                  <tr
+                    key={asset.id}
+                    onClick={() => onSelect(asset.id)}
+                    className={`cursor-pointer transition hover:bg-surface-container-low ${asset.id === selectedId ? 'bg-primary/5' : ''}`}
+                  >
+                    <td className="px-5 py-3">
+                      <p className="font-semibold text-on-surface">{asset.name}</p>
+                      <p className="truncate text-xs text-on-surface-variant">
+                        {asset.assetTag} · {assetSpecLine(asset)}
+                      </p>
+                    </td>
+                    <td className="px-5 py-3">
+                      <span
+                        className={`inline-flex items-center rounded-full px-2.5 py-1 text-xs font-semibold ${categoryMeta(asset.category.code).tone}`}
+                      >
+                        {asset.category.name}
+                      </span>
+                    </td>
+                    <td className="px-5 py-3">
+                      {holder ? (
+                        <div className="min-w-0">
+                          <p className="truncate font-medium text-on-surface">{holder.name}</p>
+                          <p className="truncate text-xs text-on-surface-variant">
+                            {holder.designation?.name ?? holder.employeeCode}
+                          </p>
+                        </div>
+                      ) : (
+                        <span className="text-on-surface-variant">—</span>
+                      )}
+                    </td>
+                    <td className="px-5 py-3">
+                      <span className={`inline-flex items-center rounded-full px-2.5 py-1 text-xs font-semibold ${STATUS_STYLES[asset.status]}`}>
+                        {ASSET_STATUS_LABEL[asset.status]}
+                      </span>
+                    </td>
+                    <td className="px-5 py-3 text-right" onClick={(e) => e.stopPropagation()}>
+                      <AssetRowActionsMenu
+                        actions={availableActions(asset, can)}
+                        onView={() => onSelect(asset.id)}
+                        onAction={(action) => onAction(asset, action)}
+                      />
+                    </td>
+                  </tr>
+                )
+              })}
+            </tbody>
+          </table>
+        </div>
+      )}
+
+      <TableFooter
+        total={total}
+        rangeStart={rangeStart}
+        rangeEnd={rangeEnd}
+        noun="assets"
+        page={page}
+        totalPages={totalPages}
+        onPageChange={onPageChange}
+      />
+    </Card>
+  )
+}
 
 export default AssetTable

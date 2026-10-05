@@ -293,6 +293,10 @@ model User {
   reviewedAssetRequests  AssetRequest[]
   uploadedAssetDocuments AssetDocument[]
 
+  chatMessages        ChatMessage[]   @relation("ChatMessageAuthor")
+  deletedChatMessages ChatMessage[]   @relation("ChatMessageDeletedBy")
+  chatReadStates      ChatReadState[]
+
   createdClients Client[] @relation("ClientCreatedBy")
   updatedClients Client[] @relation("ClientUpdatedBy")
 
@@ -1082,6 +1086,7 @@ model Project {
   targets      ProjectTarget[]
   boards       Board[]
   invoiceItems InvoiceItem[]
+  chatChannel  ChatChannel?
 
   @@index([status])
   @@index([priority])
@@ -2415,4 +2420,64 @@ model BillingSequence {
   updatedAt DateTime @updatedAt @map("updated_at") @db.Timestamptz
 
   @@map("billing_sequences")
+}
+
+enum ChatChannelType {
+  COMPANY
+  PROJECT
+}
+
+model ChatChannel {
+  id String @id @default(uuid()) @db.Uuid
+
+  type      ChatChannelType
+  projectId String?         @unique @map("project_id") @db.Uuid
+  name      String          @db.VarChar(200)
+
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt DateTime @updatedAt @map("updated_at") @db.Timestamptz
+
+  project    Project?        @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  messages   ChatMessage[]
+  readStates ChatReadState[]
+
+  @@index([type])
+  @@map("chat_channels")
+}
+
+model ChatMessage {
+  id String @id @default(uuid()) @db.Uuid
+
+  channelId String @map("channel_id") @db.Uuid
+  authorId  String @map("author_id") @db.Uuid
+
+  body String
+
+  editedAt  DateTime? @map("edited_at") @db.Timestamptz
+  deletedAt DateTime? @map("deleted_at") @db.Timestamptz
+  deletedBy String?   @map("deleted_by") @db.Uuid
+
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz
+
+  channel       ChatChannel @relation(fields: [channelId], references: [id], onDelete: Cascade)
+  author        User        @relation("ChatMessageAuthor", fields: [authorId], references: [id])
+  deletedByUser User?       @relation("ChatMessageDeletedBy", fields: [deletedBy], references: [id])
+
+  @@index([channelId, createdAt])
+  @@index([authorId])
+  @@map("chat_messages")
+}
+
+model ChatReadState {
+  channelId String @map("channel_id") @db.Uuid
+  userId    String @map("user_id") @db.Uuid
+
+  lastReadAt DateTime @map("last_read_at") @db.Timestamptz
+
+  channel ChatChannel @relation(fields: [channelId], references: [id], onDelete: Cascade)
+  user    User        @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@id([channelId, userId])
+  @@index([userId])
+  @@map("chat_read_states")
 }

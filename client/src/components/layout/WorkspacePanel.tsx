@@ -19,6 +19,8 @@ import { Link, useLocation, useNavigate } from 'react-router-dom'
 import { toast } from 'sonner'
 import EditProjectModal from '../projects/EditProjectModal'
 import NewProjectModal from '../projects/NewProjectModal'
+import UnreadBadge from '../chat/UnreadBadge'
+import { useChatUnread } from '../chat/useChatUnread'
 import { useAuth } from '../../context/AuthContext'
 import { api, toastApiError } from '../../lib/api'
 import { projectLogoColor } from '../../lib/projectColor'
@@ -61,6 +63,7 @@ const WorkspaceProjectRow = ({
   project,
   isActive,
   isFavorite,
+  unread,
   canEdit,
   canDelete,
   onEdit,
@@ -72,6 +75,7 @@ const WorkspaceProjectRow = ({
   project: Project
   isActive: boolean
   isFavorite: boolean
+  unread: number
   canEdit: boolean
   canDelete: boolean
   onEdit: () => void
@@ -148,6 +152,7 @@ const WorkspaceProjectRow = ({
         </span>
         <span className="truncate">{project.name}</span>
         {isFavorite && <Star size={10} className="shrink-0 fill-warning text-warning-text" />}
+        <UnreadBadge count={unread} size="sm" className="ml-auto" />
       </Link>
       <div className="flex items-center pr-1">
         {canEdit && (
@@ -239,6 +244,7 @@ const WorkspaceProjectRow = ({
 /** Renders nothing when the current route isn't under /projects or the user lacks read access. */
 const WorkspacePanel = () => {
   const { hasPermission } = useAuth()
+  const chatUnread = useChatUnread()
   const navigate = useNavigate()
   const location = useLocation()
   const queryClient = useQueryClient()
@@ -435,6 +441,7 @@ const WorkspacePanel = () => {
                 project={project}
                 isActive={project.id === activeProjectId}
                 isFavorite={favoriteIds.has(project.id)}
+                unread={chatUnread.byProject.get(project.id) ?? 0}
                 canEdit={hasPermission('projects:update')}
                 canDelete={hasPermission('projects:delete')}
                 onEdit={() => setEditingProject(project)}

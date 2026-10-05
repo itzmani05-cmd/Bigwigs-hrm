@@ -6,6 +6,7 @@ import { z } from 'zod'
 import Modal from '../ui/Modal'
 import { api, toastApiError } from '../../lib/api'
 import type { Project } from '../../types/api'
+import { useProjectClientOptions } from './useProjectClientOptions'
 
 const STATUSES = ['PLANNING', 'ACTIVE', 'ON_HOLD', 'COMPLETED', 'CANCELLED'] as const
 const PRIORITIES = ['LOW', 'MEDIUM', 'HIGH', 'URGENT'] as const
@@ -18,6 +19,7 @@ const schema = z.object({
   priority: z.enum(PRIORITIES),
   startDate: z.string().optional(),
   endDate: z.string().optional(),
+  clientId: z.string().optional(),
 })
 
 type FormValues = z.infer<typeof schema>
@@ -43,6 +45,7 @@ const Field = ({
 
 const EditProjectModal = ({ project, onClose }: { project: Project; onClose: () => void }) => {
   const queryClient = useQueryClient()
+  const { canLink, clients } = useProjectClientOptions(project.client)
   const {
     register,
     handleSubmit,
@@ -57,21 +60,25 @@ const EditProjectModal = ({ project, onClose }: { project: Project; onClose: () 
       priority: project.priority as (typeof PRIORITIES)[number],
       startDate: project.startDate ? project.startDate.slice(0, 10) : '',
       endDate: project.endDate ? project.endDate.slice(0, 10) : '',
+      clientId: project.clientId ?? '',
     },
   })
 
   const updateMutation = useMutation({
-    mutationFn: async (values: FormValues) =>
+    mutationFn: async ({ clientId, ...values }: FormValues) =>
       (
         await api.patch<Project>(`/projects/${project.id}`, {
           ...values,
           startDate: values.startDate || undefined,
           endDate: values.endDate || undefined,
+          // null unlinks; users who can't see clients leave the link untouched.
+          ...(canLink ? { clientId: clientId || null } : {}),
         })
       ).data,
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['project', project.id] })
       queryClient.invalidateQueries({ queryKey: ['projects'] })
+      queryClient.invalidateQueries({ queryKey: ['clients'] })
       onClose()
       toast.success('Project updated')
     },
@@ -92,6 +99,19 @@ const EditProjectModal = ({ project, onClose }: { project: Project; onClose: () 
         <Field label="Description" error={errors.description?.message}>
           <textarea {...register('description')} rows={2} className={inputClass} />
         </Field>
+
+        {canLink && (
+          <Field label="Client (for billing)">
+            <select {...register('clientId')} className={inputClass}>
+              <option value="">No client (internal project)</option>
+              {clients.map((client) => (
+                <option key={client.id} value={client.id}>
+                  {client.name}
+                </option>
+              ))}
+            </select>
+          </Field>
+        )}
 
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
           <Field label="Status">

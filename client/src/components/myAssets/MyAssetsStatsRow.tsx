@@ -4,7 +4,7 @@ interface MyAssetsStats {
   totalAssigned: number
   inUse: number
   underService: number
-  dueForReturn: number
+  returnPending: number
 }
 
 const StatCard = ({
@@ -43,7 +43,7 @@ const MyAssetsStatsRow = ({ stats }: { stats: MyAssetsStats }) => (
     <StatCard icon={Box} tone="primary" value={stats.totalAssigned} label="Total Assigned" />
     <StatCard icon={CheckCircle2} tone="success" value={stats.inUse} label="In Use" />
     <StatCard icon={Wrench} tone="neutral" value={stats.underService} label="Under Service" />
-    <StatCard icon={Clock} tone="warning" value={stats.dueForReturn} label="Due for Return" />
+    <StatCard icon={Clock} tone="warning" value={stats.returnPending} label="Return Pending" />
   </div>
 )
 

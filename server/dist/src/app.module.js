@@ -14,12 +14,14 @@ const throttler_1 = require("@nestjs/throttler");
 const activity_module_1 = require("./activity/activity.module");
 const app_controller_1 = require("./app.controller");
 const app_service_1 = require("./app.service");
+const assets_module_1 = require("./assets/assets.module");
 const attendance_module_1 = require("./attendance/attendance.module");
 const audit_module_1 = require("./audit/audit.module");
 const auth_module_1 = require("./auth/auth.module");
 const billing_module_1 = require("./billing/billing.module");
 const boards_module_1 = require("./boards/boards.module");
 const calendar_module_1 = require("./calendar/calendar.module");
+const chat_module_1 = require("./chat/chat.module");
 const env_validation_1 = require("./config/env.validation");
 const employees_module_1 = require("./employees/employees.module");
 const leave_module_1 = require("./leave/leave.module");
@@ -63,6 +65,8 @@ exports.AppModule = AppModule = __decorate([
             activity_module_1.ActivityModule,
             payroll_reports_module_1.PayrollReportsModule,
             billing_module_1.BillingModule,
+            assets_module_1.AssetsModule,
+            chat_module_1.ChatModule,
         ],
         controllers: [app_controller_1.AppController],
         providers: [

@@ -1,4 +1,4 @@
-import { Injectable } from '@nestjs/common';
+import { Injectable, Logger, type OnModuleInit } from '@nestjs/common';
 import PDFDocument from 'pdfkit';
 import type { InvoicesService } from './invoices.service';
 
@@ -44,7 +44,23 @@ const seller = () => ({
 });
 
 @Injectable()
-export class InvoicePdfService {
+export class InvoicePdfService implements OnModuleInit {
+  private readonly logger = new Logger(InvoicePdfService.name);
+
+  /** A GST invoice must show the seller's address and GSTIN; flag a gap at startup, not on a client's PDF. */
+  onModuleInit() {
+    const company = seller();
+    const missing = [
+      company.addressLines.length === 0 && 'COMPANY_ADDRESS',
+      !company.gstin && 'COMPANY_GSTIN',
+    ].filter(Boolean);
+    if (missing.length > 0) {
+      this.logger.warn(
+        `Invoice PDFs will not show the company's ${missing.join(' and ')}. Set them in the server environment.`,
+      );
+    }
+  }
+
   render(invoice: InvoiceDetail): Promise<Buffer> {
     const doc = new PDFDocument({ size: 'A4', margin: 48 });
     const chunks: Buffer[] = [];

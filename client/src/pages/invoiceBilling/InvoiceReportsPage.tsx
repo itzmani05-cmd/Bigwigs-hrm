@@ -4,6 +4,7 @@ import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { Card } from '../../components/ui/Card'
 import StatTile from '../../components/ui/StatTile'
+import { useBillingAccess } from '../../components/invoiceBilling/useBillingAccess'
 import { ErrorState } from '../../components/ui/States'
 import InvoiceBreadcrumb from '../../components/invoiceBilling/InvoiceBreadcrumb'
 import InvoiceStatusDonut from '../../components/invoiceBilling/InvoiceStatusDonut'
@@ -182,6 +183,7 @@ const RevenueList = ({ title, icon: Icon, rows, loading, linkTo, emptyTitle, emp
 }
 
 const InvoiceReportsPage = () => {
+  const can = useBillingAccess()
   const [preset, setPreset] = useState<Preset>('This Month')
   const [range, setRange] = useState(() => presetRange('This Month'))
   const [status, setStatus] = useState<'' | InvoiceStatus>('')
@@ -227,10 +229,15 @@ const InvoiceReportsPage = () => {
     queryFn: () => fetchAging({ clientId: query.clientId, projectId: query.projectId }),
   })
 
-  const { data: clients = [] } = useQuery({ queryKey: ['clients', 'options', 'all'], queryFn: () => fetchClientOptions(false) })
+  const { data: clients = [] } = useQuery({
+    queryKey: ['clients', 'options', 'all'],
+    queryFn: () => fetchClientOptions(false),
+    enabled: can.readClients,
+  })
   const { data: projects = [] } = useQuery({
     queryKey: ['projects', 'invoice-options'],
     queryFn: () => api.get<PaginatedResult<Project>>('/projects', { params: { limit: 500 } }).then((res) => res.data.items),
+    enabled: can.readProjects,
   })
 
   const summary = summaryQ.data

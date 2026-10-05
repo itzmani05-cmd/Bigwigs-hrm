@@ -252,5 +252,14 @@ export interface PrismaClient<in LogOpts extends Prisma.LogLevel = never, in out
     get billingSequence(): Prisma.BillingSequenceDelegate<ExtArgs, {
         omit: OmitOpts;
     }>;
+    get chatChannel(): Prisma.ChatChannelDelegate<ExtArgs, {
+        omit: OmitOpts;
+    }>;
+    get chatMessage(): Prisma.ChatMessageDelegate<ExtArgs, {
+        omit: OmitOpts;
+    }>;
+    get chatReadState(): Prisma.ChatReadStateDelegate<ExtArgs, {
+        omit: OmitOpts;
+    }>;
 }
 export declare function getPrismaClientClass(): PrismaClientConstructor;

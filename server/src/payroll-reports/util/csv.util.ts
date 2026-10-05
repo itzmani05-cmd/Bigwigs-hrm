@@ -15,7 +15,14 @@ function toCsvField(
   if (value === null || value === undefined) {
     return '';
   }
-  const text = String(value);
+  let text = String(value);
+  // Spreadsheet formula injection: Excel/Sheets run a cell that starts with
+  // = + - @ (or a tab/CR) as a formula. Text fields such as a client name or
+  // note could carry one, so they are prefixed with ' to stay plain text.
+  // Numbers are left alone so negative amounts still export as numbers.
+  if (typeof value === 'string' && /^[=+\-@\t\r]/.test(text)) {
+    text = `'${text}`;
+  }
   if (/[",\n\r]/.test(text)) {
     return `"${text.replace(/"/g, '""')}"`;
   }

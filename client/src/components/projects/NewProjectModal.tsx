@@ -7,6 +7,7 @@ import { z } from 'zod'
 import Modal from '../ui/Modal'
 import { api, toastApiError } from '../../lib/api'
 import type { Project } from '../../types/api'
+import { useProjectClientOptions } from './useProjectClientOptions'
 
 const STATUSES = ['PLANNING', 'ACTIVE', 'ON_HOLD', 'COMPLETED', 'CANCELLED'] as const
 const PRIORITIES = ['LOW', 'MEDIUM', 'HIGH', 'URGENT'] as const
@@ -19,6 +20,7 @@ const schema = z.object({
   priority: z.enum(PRIORITIES).optional(),
   startDate: z.string().optional(),
   endDate: z.string().optional(),
+  clientId: z.string().optional(),
 })
 
 type FormValues = z.infer<typeof schema>
@@ -49,6 +51,7 @@ const Field = ({
 
 const NewProjectModal = ({ onClose }: { onClose: () => void }) => {
   const navigate = useNavigate()
+  const { canLink, clients } = useProjectClientOptions()
   const queryClient = useQueryClient()
   const {
     register,
@@ -57,12 +60,13 @@ const NewProjectModal = ({ onClose }: { onClose: () => void }) => {
   } = useForm<FormValues>({ resolver: zodResolver(schema) })
 
   const createMutation = useMutation({
-    mutationFn: async (values: FormValues) =>
+    mutationFn: async ({ clientId, ...values }: FormValues) =>
       (
         await api.post<Project>('/projects', {
           ...values,
           startDate: values.startDate || undefined,
           endDate: values.endDate || undefined,
+          clientId: canLink && clientId ? clientId : undefined,
         })
       ).data,
     onSuccess: (project) => {
@@ -88,6 +92,19 @@ const NewProjectModal = ({ onClose }: { onClose: () => void }) => {
         <Field label="Description" error={errors.description?.message}>
           <textarea {...register('description')} rows={3} className={inputClass} />
         </Field>
+
+        {canLink && (
+          <Field label="Client (for billing)">
+            <select {...register('clientId')} className={inputClass} defaultValue="">
+              <option value="">No client (internal project)</option>
+              {clients.map((client) => (
+                <option key={client.id} value={client.id}>
+                  {client.name}
+                </option>
+              ))}
+            </select>
+          </Field>
+        )}
 
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
           <Field label="Status">

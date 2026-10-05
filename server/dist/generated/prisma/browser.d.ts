@@ -76,3 +76,6 @@ export type InvoiceItem = Prisma.InvoiceItemModel;
 export type Payment = Prisma.PaymentModel;
 export type PaymentAllocation = Prisma.PaymentAllocationModel;
 export type BillingSequence = Prisma.BillingSequenceModel;
+export type ChatChannel = Prisma.ChatChannelModel;
+export type ChatMessage = Prisma.ChatMessageModel;
+export type ChatReadState = Prisma.ChatReadStateModel;

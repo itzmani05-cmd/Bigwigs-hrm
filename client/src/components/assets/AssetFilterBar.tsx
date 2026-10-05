@@ -1,11 +1,13 @@
 import { RefreshCw, Search } from 'lucide-react'
-import { CATEGORIES, selectClass } from './constants'
+import type { IdName } from '../../lib/assetsApi'
+import { selectClass } from './constants'
 
 interface AssetFilterBarProps {
   search: string
-  category: string
-  department: string
-  departments: string[]
+  categoryId: string
+  departmentId: string
+  categories: IdName[]
+  departments: IdName[]
   hasFilters: boolean
   onSearchChange: (value: string) => void
   onCategoryChange: (value: string) => void
@@ -15,8 +17,9 @@ interface AssetFilterBarProps {
 
 const AssetFilterBar = ({
   search,
-  category,
-  department,
+  categoryId,
+  departmentId,
+  categories,
   departments,
   hasFilters,
   onSearchChange,
@@ -31,23 +34,23 @@ const AssetFilterBar = ({
         <input
           value={search}
           onChange={(e) => onSearchChange(e.target.value)}
-          placeholder="Search by asset name, ID, employee..."
+          placeholder="Search by asset name, ID, serial, employee..."
           className="w-full rounded-lg border border-border-base bg-surface py-2 pl-9 pr-3 text-sm focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20"
         />
       </div>
-      <select value={category} onChange={(e) => onCategoryChange(e.target.value)} className={selectClass}>
+      <select value={categoryId} onChange={(e) => onCategoryChange(e.target.value)} className={selectClass}>
         <option value="">All Categories</option>
-        {CATEGORIES.map((c) => (
-          <option key={c} value={c}>
-            {c}
+        {categories.map((c) => (
+          <option key={c.id} value={c.id}>
+            {c.name}
           </option>
         ))}
       </select>
-      <select value={department} onChange={(e) => onDepartmentChange(e.target.value)} className={selectClass}>
+      <select value={departmentId} onChange={(e) => onDepartmentChange(e.target.value)} className={selectClass}>
         <option value="">All Departments</option>
         {departments.map((d) => (
-          <option key={d} value={d}>
-            {d}
+          <option key={d.id} value={d.id}>
+            {d.name}
           </option>
         ))}
       </select>

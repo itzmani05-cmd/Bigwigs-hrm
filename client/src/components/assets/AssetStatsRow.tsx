@@ -1,16 +1,25 @@
-import { AlertTriangle, Box, CheckCircle2, Clock, TrendingUp } from 'lucide-react'
+import { AlertTriangle, Box, CheckCircle2, Clock } from 'lucide-react'
+import type { AssetStatusCounts } from '../../lib/assetsApi'
 
-interface AssetStats {
-  totalCount: number
-  assigned: number
-  inStock: number
-  maintenance: number
-  assignedPct: number
-  inStockPct: number
-  maintenancePct: number
-}
+const pct = (part: number, whole: number) => (whole ? Math.round((part / whole) * 100) : 0)
 
-const AssetStatsRow = ({ stats }: { stats: AssetStats }) => (
+const AssetStatsRow = ({ counts }: { counts: AssetStatusCounts | undefined }) => {
+  const totalCount = counts?.ALL ?? 0
+  const assigned = counts?.ASSIGNED ?? 0
+  const inStock = counts?.IN_STOCK ?? 0
+  const maintenance = counts?.UNDER_MAINTENANCE ?? 0
+  const retired = counts?.RETIRED ?? 0
+  const stats = {
+    totalCount,
+    assigned,
+    inStock,
+    maintenance,
+    assignedPct: pct(assigned, totalCount),
+    inStockPct: pct(inStock, totalCount),
+    maintenancePct: pct(maintenance, totalCount),
+  }
+
+  return (
   <div className="grid grid-cols-2 gap-gutter lg:grid-cols-4">
     <div className="rounded-xl border border-primary/20 bg-primary/5 p-4">
       <div className="flex items-start gap-3">
@@ -22,8 +31,8 @@ const AssetStatsRow = ({ stats }: { stats: AssetStats }) => (
           <p className="mt-0.5 text-sm text-on-surface-variant">Total Assets</p>
         </div>
       </div>
-      <p className="mt-3 flex items-center gap-1 text-xs font-semibold text-success-text">
-        <TrendingUp size={12} /> 12% from last month
+      <p className="mt-3 text-xs text-on-surface-variant">
+        {retired > 0 ? `Includes ${retired} retired` : 'Across all categories'}
       </p>
     </div>
 
@@ -81,6 +90,7 @@ const AssetStatsRow = ({ stats }: { stats: AssetStats }) => (
       </div>
     </div>
   </div>
-)
+  )
+}
 
 export default AssetStatsRow

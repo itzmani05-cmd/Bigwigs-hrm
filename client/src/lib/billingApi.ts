@@ -402,6 +402,10 @@ export const createPayment = (payload: PaymentPayload) =>
 export const updatePaymentStatus = (paymentNo: string, status: PaymentStatus) =>
   api.patch<PaymentDetail>(`/payments/${encodeURIComponent(paymentNo)}`, { status }).then((res) => res.data)
 
+/** Replaces which invoices a payment pays and how much of it goes to each. */
+export const updatePaymentAllocations = (paymentNo: string, allocations: { invoiceId: string; amount: number }[]) =>
+  api.patch<PaymentDetail>(`/payments/${encodeURIComponent(paymentNo)}`, { allocations }).then((res) => res.data)
+
 export const deletePayment = (paymentNo: string) => api.delete(`/payments/${encodeURIComponent(paymentNo)}`)
 
 // ---------------------------------------------------------------------------

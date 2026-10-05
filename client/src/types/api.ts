@@ -239,6 +239,9 @@ export interface Project {
   startDate: string | null
   endDate: string | null
   ownerId: string | null
+  /** Billing client the project is delivered for (Invoice & Billing). */
+  clientId: string | null
+  client?: { id: string; name: string } | null
   isArchived: boolean
   createdBy: string
   updatedBy: string | null

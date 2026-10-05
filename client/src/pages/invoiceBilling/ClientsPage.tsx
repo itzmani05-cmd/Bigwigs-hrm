@@ -9,6 +9,7 @@ import TableFooter from '../../components/ui/TableFooter'
 import InvoiceBreadcrumb from '../../components/invoiceBilling/InvoiceBreadcrumb'
 import InvoiceFilterBar, { selectClass } from '../../components/invoiceBilling/InvoiceFilterBar'
 import ClientFormModal from '../../components/invoiceBilling/ClientFormModal'
+import { useBillingAccess } from '../../components/invoiceBilling/useBillingAccess'
 import { EmptyState, ErrorState, Spinner } from '../../components/ui/States'
 import { getApiErrorMessage } from '../../lib/api'
 import { fetchClientFilters, fetchClientOptions, fetchClients, formatInr, type ClientStatus } from '../../lib/billingApi'
@@ -18,6 +19,7 @@ const SEARCH_DEBOUNCE_MS = 300
 
 const ClientsPage = () => {
   const navigate = useNavigate()
+  const can = useBillingAccess()
   const [search, setSearch] = useState('')
   const [debouncedSearch, setDebouncedSearch] = useState('')
   const [status, setStatus] = useState<'' | ClientStatus>('')
@@ -81,14 +83,16 @@ const ClientsPage = () => {
             Manage your clients, billing information and track their projects and invoices.
           </p>
         </div>
-        <button
-          type="button"
-          onClick={() => setShowAdd(true)}
-          className="flex shrink-0 items-center gap-1.5 rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-on-primary transition hover:bg-primary-container"
-        >
-          <Plus size={16} />
-          Add Client
-        </button>
+        {can.createClient && (
+          <button
+            type="button"
+            onClick={() => setShowAdd(true)}
+            className="flex shrink-0 items-center gap-1.5 rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-on-primary transition hover:bg-primary-container"
+          >
+            <Plus size={16} />
+            Add Client
+          </button>
+        )}
       </div>
 
       <div className="grid grid-cols-2 gap-gutter lg:grid-cols-4">
@@ -228,7 +232,7 @@ const ClientsPage = () => {
         />
       </Card>
 
-      {showAdd && (
+      {showAdd && can.createClient && (
         <ClientFormModal onClose={() => setShowAdd(false)} onSaved={(client) => navigate(`/invoice-billing/clients/${client.id}`)} />
       )}
     </div>

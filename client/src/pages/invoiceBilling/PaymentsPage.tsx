@@ -9,7 +9,9 @@ import StatTile from '../../components/ui/StatTile'
 import TableFooter from '../../components/ui/TableFooter'
 import InvoiceBreadcrumb from '../../components/invoiceBilling/InvoiceBreadcrumb'
 import InvoiceFilterBar, { selectClass } from '../../components/invoiceBilling/InvoiceFilterBar'
+import ApplyAdvanceModal from '../../components/invoiceBilling/ApplyAdvanceModal'
 import RecordPaymentModal from '../../components/invoiceBilling/RecordPaymentModal'
+import { useBillingAccess } from '../../components/invoiceBilling/useBillingAccess'
 import { EmptyState, ErrorState, Spinner } from '../../components/ui/States'
 import { useConfirm } from '../../context/confirmContext'
 import { getApiErrorMessage, toastApiError } from '../../lib/api'
@@ -48,6 +50,8 @@ const statusBadge = (status: PaymentStatus) => ({
 const PaymentDetailPanel = ({ paymentNo, onDeleted }: { paymentNo: string; onDeleted: () => void }) => {
   const queryClient = useQueryClient()
   const confirm = useConfirm()
+  const can = useBillingAccess()
+  const [applying, setApplying] = useState(false)
   const { data: payment, isLoading, error } = useQuery({
     queryKey: ['payments', 'detail', paymentNo],
     queryFn: () => fetchPayment(paymentNo),
@@ -78,6 +82,12 @@ const PaymentDetailPanel = ({ paymentNo, onDeleted }: { paymentNo: string; onDel
   if (!payment) return <ErrorState message={getApiErrorMessage(error, 'Could not load this payment.')} />
 
   const badge = statusBadge(payment.status)
+  // Money left over on a live payment can still be applied to the client's invoices.
+  const canApply =
+    can.updatePayment &&
+    can.createPayment &&
+    (payment.status === 'COMPLETED' || payment.status === 'PENDING') &&
+    payment.unallocatedAmount > 0
   const busy = statusMutation.isPending || deleteMutation.isPending
   const markFailed = async () => {
     const ok = await confirm({
@@ -147,37 +157,43 @@ const PaymentDetailPanel = ({ paymentNo, onDeleted }: { paymentNo: string; onDel
           </div>
         )}
 
-        {(payment.status === 'PENDING' || payment.status === 'COMPLETED') && (
+        {(can.updatePayment || can.deletePayment) && (payment.status === 'PENDING' || payment.status === 'COMPLETED') && (
           <div className="mt-4 flex flex-wrap gap-2 border-t border-border-base pt-4">
             {payment.status === 'PENDING' && (
               <>
-                <button
-                  type="button"
-                  disabled={busy}
-                  onClick={() => statusMutation.mutate('COMPLETED')}
-                  className="rounded-lg bg-primary px-3 py-1.5 text-sm font-semibold text-on-primary transition hover:bg-primary-container disabled:opacity-50"
-                >
-                  Mark Cleared
-                </button>
-                <button
-                  type="button"
-                  disabled={busy}
-                  onClick={markFailed}
-                  className="rounded-lg border border-border-base px-3 py-1.5 text-sm font-semibold text-on-surface disabled:opacity-50"
-                >
-                  Mark Failed
-                </button>
-                <button
-                  type="button"
-                  disabled={busy}
-                  onClick={removePayment}
-                  className="rounded-lg border border-danger/30 px-3 py-1.5 text-sm font-semibold text-danger-text transition hover:bg-danger/10 disabled:opacity-50"
-                >
-                  Delete
-                </button>
+                {can.updatePayment && (
+                  <button
+                    type="button"
+                    disabled={busy}
+                    onClick={() => statusMutation.mutate('COMPLETED')}
+                    className="rounded-lg bg-primary px-3 py-1.5 text-sm font-semibold text-on-primary transition hover:bg-primary-container disabled:opacity-50"
+                  >
+                    Mark Cleared
+                  </button>
+                )}
+                {can.updatePayment && (
+                  <button
+                    type="button"
+                    disabled={busy}
+                    onClick={markFailed}
+                    className="rounded-lg border border-border-base px-3 py-1.5 text-sm font-semibold text-on-surface disabled:opacity-50"
+                  >
+                    Mark Failed
+                  </button>
+                )}
+                {can.deletePayment && (
+                  <button
+                    type="button"
+                    disabled={busy}
+                    onClick={removePayment}
+                    className="rounded-lg border border-danger/30 px-3 py-1.5 text-sm font-semibold text-danger-text transition hover:bg-danger/10 disabled:opacity-50"
+                  >
+                    Delete
+                  </button>
+                )}
               </>
             )}
-            {payment.status === 'COMPLETED' && (
+            {payment.status === 'COMPLETED' && can.updatePayment && (
               <button
                 type="button"
                 disabled={busy}
@@ -192,7 +208,26 @@ const PaymentDetailPanel = ({ paymentNo, onDeleted }: { paymentNo: string; onDel
       </div>
 
       <section className="border-t border-border-base px-5 py-4">
-        <h3 className="text-sm font-semibold text-on-surface">Applied to Invoices</h3>
+        <div className="flex items-center justify-between gap-2">
+          <h3 className="text-sm font-semibold text-on-surface">Applied to Invoices</h3>
+          {canApply && (
+            <button
+              type="button"
+              onClick={() => setApplying(true)}
+              className="text-caption font-semibold text-primary hover:underline"
+            >
+              {payment.allocations.length === 0 ? 'Apply to invoices' : 'Change'}
+            </button>
+          )}
+        </div>
+        {canApply && (
+          <div className="mt-2 flex items-center justify-between gap-2 rounded-lg bg-warning/10 px-3 py-2 text-sm text-warning-text">
+            <span>{formatInr(payment.unallocatedAmount)} not applied to any invoice yet.</span>
+            <button type="button" onClick={() => setApplying(true)} className="shrink-0 font-semibold underline">
+              Apply now
+            </button>
+          </div>
+        )}
         {payment.allocations.length === 0 ? (
           <p className="mt-2 text-sm text-on-surface-variant">Not applied to any invoice — kept as an advance.</p>
         ) : (
@@ -242,12 +277,15 @@ const PaymentDetailPanel = ({ paymentNo, onDeleted }: { paymentNo: string; onDel
           </ul>
         )}
       </section>
+
+      {applying && <ApplyAdvanceModal payment={payment} onClose={() => setApplying(false)} />}
     </Card>
   )
 }
 
 const PaymentsPage = () => {
   const [searchParams] = useSearchParams()
+  const can = useBillingAccess()
   const [search, setSearch] = useState('')
   const [debouncedSearch, setDebouncedSearch] = useState('')
   const [status, setStatus] = useState<'' | PaymentStatus>('')
@@ -279,6 +317,7 @@ const PaymentsPage = () => {
   const { data: clients = [] } = useQuery({
     queryKey: ['clients', 'options', 'all'],
     queryFn: () => fetchClientOptions(false),
+    enabled: can.readClients,
   })
 
   const hasFilters = Boolean(search || status || method || clientId)
@@ -331,14 +370,16 @@ const PaymentsPage = () => {
             <Download size={16} className="text-on-surface-variant" />
             {exporting ? 'Exporting...' : 'Export'}
           </button>
-          <button
-            type="button"
-            onClick={() => setShowRecord(true)}
-            className="flex items-center gap-1.5 rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-on-primary transition hover:bg-primary-container"
-          >
-            <Plus size={16} />
-            Record Payment
-          </button>
+          {can.createPayment && (
+            <button
+              type="button"
+              onClick={() => setShowRecord(true)}
+              className="flex items-center gap-1.5 rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-on-primary transition hover:bg-primary-container"
+            >
+              <Plus size={16} />
+              Record Payment
+            </button>
+          )}
         </div>
       </div>
 
@@ -458,7 +499,10 @@ const PaymentsPage = () => {
                           <td className="max-w-[240px] px-5 py-3">
                             <p className="truncate text-on-surface">{payment.client.name}</p>
                             <p className="truncate text-xs text-on-surface-variant">
-                              {payment.allocations.map((a) => a.invoiceNo).join(', ') || 'Advance (not applied)'}
+                              {payment.allocations.map((a) => a.invoiceNo).join(', ') || 'Not applied yet'}
+                              {payment.allocations.length > 0 && payment.unallocatedAmount > 0 && (
+                                <span className="text-warning-text"> · {formatInr(payment.unallocatedAmount)} unapplied</span>
+                              )}
                             </p>
                           </td>
                           <td className="whitespace-nowrap px-5 py-3">
@@ -508,7 +552,7 @@ const PaymentsPage = () => {
         </div>
       </div>
 
-      {showRecord && (
+      {showRecord && can.createPayment && (
         <RecordPaymentModal
           initialClientId={clientId || undefined}
           onClose={() => setShowRecord(false)}

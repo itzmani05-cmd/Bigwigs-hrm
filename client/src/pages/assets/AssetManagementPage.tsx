@@ -1,114 +1,144 @@
+import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { Plus } from 'lucide-react'
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useState } from 'react'
+import { toast } from 'sonner'
 import AddAssetModal from '../../components/assets/AddAssetModal'
 import AssetDetailPanel from '../../components/assets/AssetDetailPanel'
 import AssetFilterBar from '../../components/assets/AssetFilterBar'
+import AssetLifecycleModal, { type LifecycleMode } from '../../components/assets/AssetLifecycleModal'
+import AssetRequestsReview from '../../components/assets/AssetRequestsReview'
 import AssetStatsRow from '../../components/assets/AssetStatsRow'
 import AssetTable from '../../components/assets/AssetTable'
 import AssetTabsBar from '../../components/assets/AssetTabsBar'
-import { CATEGORY_PREFIX, PAGE_SIZE } from '../../components/assets/constants'
-import { INITIAL_ASSETS } from '../../components/assets/mockAssets'
-import type { Asset, DetailTab, Tab } from '../../components/assets/types'
+import { PAGE_SIZE } from '../../components/assets/constants'
+import { TAB_STATUS, type AssetAction, type DetailTab, type Tab } from '../../components/assets/types'
+import { useAssetAccess } from '../../components/assets/useAssetAccess'
+import { ErrorState } from '../../components/ui/States'
+import { useConfirm } from '../../context/confirmContext'
+import { getApiErrorMessage, toastApiError } from '../../lib/api'
+import {
+  fetchAssetFilters,
+  fetchAssetRequests,
+  fetchAssets,
+  invalidateAssets,
+  restoreAsset,
+  retireAsset,
+  type AssetListItem,
+} from '../../lib/assetsApi'
+
+const SEARCH_DEBOUNCE_MS = 300
+
+type LifecycleTarget = Pick<AssetListItem, 'id' | 'name' | 'assetTag' | 'currentAssignment'>
 
 const AssetManagementPage = () => {
-  const [assets, setAssets] = useState<Asset[]>(INITIAL_ASSETS)
+  const can = useAssetAccess()
+  const confirm = useConfirm()
+  const queryClient = useQueryClient()
   const [tab, setTab] = useState<Tab>('All Assets')
   const [search, setSearch] = useState('')
-  const [category, setCategory] = useState('')
-  const [department, setDepartment] = useState('')
+  const [debouncedSearch, setDebouncedSearch] = useState('')
+  const [categoryId, setCategoryId] = useState('')
+  const [departmentId, setDepartmentId] = useState('')
   const [page, setPage] = useState(1)
   // Nothing selected by default — the detail drawer opens when a row is clicked.
   const [selectedId, setSelectedId] = useState<string | null>(null)
   const [detailTab, setDetailTab] = useState<DetailTab>('Details')
   const [addOpen, setAddOpen] = useState(false)
+  const [lifecycle, setLifecycle] = useState<{ mode: LifecycleMode; asset: LifecycleTarget } | null>(null)
+
+  useEffect(() => {
+    const timer = setTimeout(() => setDebouncedSearch(search.trim()), SEARCH_DEBOUNCE_MS)
+    return () => clearTimeout(timer)
+  }, [search])
 
   useEffect(() => {
     if (!selectedId) return
-    const onKeyDown = (event: KeyboardEvent) => event.key === 'Escape' && setSelectedId(null)
+    const onKeyDown = (event: KeyboardEvent) => event.key === 'Escape' && !lifecycle && setSelectedId(null)
     document.addEventListener('keydown', onKeyDown)
     return () => document.removeEventListener('keydown', onKeyDown)
-  }, [selectedId])
+  }, [selectedId, lifecycle])
 
-  const departments = useMemo(
-    () => Array.from(new Set(assets.filter((a) => a.assignedTo).map((a) => a.assignedTo!.department))).sort(),
-    [assets],
-  )
-
-  const hasFilters = Boolean(search || category || department || tab !== 'All Assets')
-
-  const resetFilters = () => {
-    setSearch('')
-    setCategory('')
-    setDepartment('')
-    setTab('All Assets')
-    setPage(1)
+  const query = {
+    search: debouncedSearch || undefined,
+    status: TAB_STATUS[tab],
+    categoryId: categoryId || undefined,
+    departmentId: departmentId || undefined,
   }
 
-  const filtered = useMemo(() => {
-    return assets.filter((asset) => {
-      if (tab !== 'All Assets' && asset.status !== tab) return false
-      if (category && asset.category !== category) return false
-      if (department && asset.assignedTo?.department !== department) return false
-      if (search) {
-        const q = search.toLowerCase()
-        const haystack = `${asset.name} ${asset.assetId} ${asset.assignedTo?.name ?? ''}`.toLowerCase()
-        if (!haystack.includes(q)) return false
-      }
-      return true
-    })
-  }, [assets, tab, category, department, search])
+  const { data, isLoading, error } = useQuery({
+    queryKey: ['assets', 'list', { ...query, page }],
+    queryFn: () => fetchAssets({ ...query, page, limit: PAGE_SIZE }),
+    // Stays on in the Requests tab too: it feeds the stat tiles.
+    placeholderData: keepPreviousData,
+  })
+  const { data: filters } = useQuery({ queryKey: ['assets', 'filters'], queryFn: fetchAssetFilters })
+  const { data: pendingRequests } = useQuery({
+    queryKey: ['asset-requests', 'list', { status: 'PENDING', page: 1 }],
+    queryFn: () => fetchAssetRequests({ status: 'PENDING', page: 1, limit: PAGE_SIZE }),
+    enabled: can.reviewRequests,
+  })
 
-  const total = filtered.length
+  const statusMutation = useMutation({
+    mutationFn: ({ id, action }: { id: string; action: 'retire' | 'restore' }) =>
+      action === 'retire' ? retireAsset(id) : restoreAsset(id),
+    onSuccess: (asset, { action }) => {
+      invalidateAssets(queryClient)
+      toast.success(`${asset.name} ${action === 'retire' ? 'retired' : 'restored to stock'}`)
+    },
+    onError: (err) => toastApiError(err, 'Could not update the asset.'),
+  })
+
+  const hasFilters = Boolean(search || categoryId || departmentId || tab !== 'All Assets')
+  const items = data?.items ?? []
+  const total = data?.total ?? 0
   const totalPages = Math.max(1, Math.ceil(total / PAGE_SIZE))
   const currentPage = Math.min(page, totalPages)
   const rangeStart = total === 0 ? 0 : (currentPage - 1) * PAGE_SIZE + 1
   const rangeEnd = Math.min(currentPage * PAGE_SIZE, total)
-  const pageItems = filtered.slice((currentPage - 1) * PAGE_SIZE, currentPage * PAGE_SIZE)
 
-  const stats = useMemo(() => {
-    const totalCount = assets.length
-    const assigned = assets.filter((a) => a.status === 'Assigned').length
-    const inStock = assets.filter((a) => a.status === 'In Stock').length
-    const maintenance = assets.filter((a) => a.status === 'Maintenance').length
-    return {
-      totalCount,
-      assigned,
-      inStock,
-      maintenance,
-      assignedPct: totalCount ? Math.round((assigned / totalCount) * 100) : 0,
-      inStockPct: totalCount ? Math.round((inStock / totalCount) * 100) : 0,
-      maintenancePct: totalCount ? Math.round((maintenance / totalCount) * 100) : 0,
-    }
-  }, [assets])
-
-  const selected = assets.find((a) => a.id === selectedId) ?? null
-
-  const updateAsset = (id: string, patch: Partial<Asset>) => {
-    setAssets((prev) => prev.map((a) => (a.id === id ? { ...a, ...patch } : a)))
+  const counts = data?.statusCounts
+  const tabCounts: Partial<Record<Tab, number>> = {
+    ...(counts && {
+      'All Assets': counts.ALL,
+      Assigned: counts.ASSIGNED,
+      'In Stock': counts.IN_STOCK,
+      Maintenance: counts.UNDER_MAINTENANCE,
+      Retired: counts.RETIRED,
+    }),
+    ...(pendingRequests && { Requests: pendingRequests.pendingCount }),
   }
 
-  const markReturned = (id: string) => updateAsset(id, { status: 'In Stock', assignedTo: undefined })
-  const sendForRepair = (id: string) => updateAsset(id, { status: 'Maintenance' })
-  const retireAsset = (id: string) => updateAsset(id, { status: 'Retired', assignedTo: undefined })
-  const restoreAsset = (id: string) => updateAsset(id, { status: 'In Stock' })
+  const resetFilters = () => {
+    setSearch('')
+    setDebouncedSearch('')
+    setCategoryId('')
+    setDepartmentId('')
+    setTab('All Assets')
+    setPage(1)
+  }
 
   const selectAsset = (id: string) => {
     setSelectedId(id)
     setDetailTab('Details')
   }
 
-  const handleAddAsset = (asset: Omit<Asset, 'id' | 'assetId'>) => {
-    const prefix = CATEGORY_PREFIX[asset.category]
-    const nextNumber = assets.filter((a) => a.category === asset.category).length + 1
-    const newAsset: Asset = {
-      ...asset,
-      id: `new-${Date.now()}`,
-      assetId: `BW-${prefix}-${String(nextNumber).padStart(3, '0')}N`,
+  const runAction = async (asset: LifecycleTarget, action: AssetAction) => {
+    if (action === 'retire' || action === 'restore') {
+      const ok = await confirm(
+        action === 'retire'
+          ? {
+              title: `Retire ${asset.name}?`,
+              message: asset.currentAssignment
+                ? `It will be taken back from ${asset.currentAssignment.employee.name}, and any open repair job or pending request for it will be cancelled.`
+                : 'Any open repair job or pending request for it will be cancelled. You can restore it to stock later.',
+              confirmLabel: 'Retire Asset',
+            }
+          : { title: `Restore ${asset.name} to stock?`, confirmLabel: 'Restore', tone: 'primary' },
+      )
+      if (ok) statusMutation.mutate({ id: asset.id, action })
+      return
     }
-    setAssets((prev) => [newAsset, ...prev])
-    selectAsset(newAsset.id)
-    setPage(1)
-    setAddOpen(false)
+    setLifecycle({ mode: action, asset })
   }
 
   return (
@@ -120,84 +150,121 @@ const AssetManagementPage = () => {
             Track and manage company assets like laptops, accessories, and office equipment.
           </p>
         </div>
-        <button
-          type="button"
-          onClick={() => setAddOpen(true)}
-          className="flex items-center justify-center gap-1.5 rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-on-primary transition hover:bg-primary-container"
-        >
-          <Plus size={16} />
-          Add Asset
-        </button>
+        {can.create && (
+          <button
+            type="button"
+            onClick={() => setAddOpen(true)}
+            className="flex items-center justify-center gap-1.5 rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-on-primary transition hover:bg-primary-container"
+          >
+            <Plus size={16} />
+            Add Asset
+          </button>
+        )}
       </div>
 
-      <AssetStatsRow stats={stats} />
+      <AssetStatsRow counts={data?.stats} />
 
       <div className="space-y-4">
-          <AssetTabsBar
-            tab={tab}
-            onChange={(t) => {
-              setTab(t)
-              setPage(1)
-            }}
-          />
+        <AssetTabsBar
+          tab={tab}
+          counts={tabCounts}
+          hiddenTabs={can.reviewRequests ? [] : ['Requests']}
+          onChange={(t) => {
+            setTab(t)
+            setPage(1)
+          }}
+        />
 
-          <AssetFilterBar
-            search={search}
-            category={category}
-            department={department}
-            departments={departments}
-            hasFilters={hasFilters}
-            onSearchChange={(value) => {
-              setSearch(value)
-              setPage(1)
-            }}
-            onCategoryChange={(value) => {
-              setCategory(value)
-              setPage(1)
-            }}
-            onDepartmentChange={(value) => {
-              setDepartment(value)
-              setPage(1)
-            }}
-            onReset={resetFilters}
-          />
+        {tab === 'Requests' ? (
+          <AssetRequestsReview />
+        ) : (
+          <>
+            <AssetFilterBar
+              search={search}
+              categoryId={categoryId}
+              departmentId={departmentId}
+              categories={filters?.categories ?? []}
+              departments={filters?.departments ?? []}
+              hasFilters={hasFilters}
+              onSearchChange={(value) => {
+                setSearch(value)
+                setPage(1)
+              }}
+              onCategoryChange={(value) => {
+                setCategoryId(value)
+                setPage(1)
+              }}
+              onDepartmentChange={(value) => {
+                setDepartmentId(value)
+                setPage(1)
+              }}
+              onReset={resetFilters}
+            />
 
-          <AssetTable
-            assets={pageItems}
-            selectedId={selectedId}
-            total={total}
-            rangeStart={rangeStart}
-            rangeEnd={rangeEnd}
-            page={currentPage}
-            totalPages={totalPages}
-            onPageChange={setPage}
-            onSelect={selectAsset}
-            onMarkReturned={markReturned}
-            onSendForRepair={sendForRepair}
-            onRetire={retireAsset}
-          />
+            {error ? (
+              <ErrorState message={getApiErrorMessage(error, 'Could not load assets.')} />
+            ) : (
+              <AssetTable
+                assets={items}
+                loading={isLoading}
+                selectedId={selectedId}
+                total={total}
+                rangeStart={rangeStart}
+                rangeEnd={rangeEnd}
+                page={currentPage}
+                totalPages={totalPages}
+                onPageChange={setPage}
+                onSelect={selectAsset}
+                onAction={runAction}
+              />
+            )}
+          </>
+        )}
       </div>
 
       {/* Slide-over, so the table keeps its full width. */}
-      {selected && (
+      {selectedId && (
         <div className="fixed inset-0 z-50 flex justify-end" role="dialog" aria-modal="true">
           <div className="absolute inset-0 bg-scrim/50" onClick={() => setSelectedId(null)} aria-hidden="true" />
           <div className="relative h-full w-full max-w-md overflow-y-auto bg-surface p-3 shadow-xl">
             <AssetDetailPanel
-              asset={selected}
+              assetId={selectedId}
               detailTab={detailTab}
               onDetailTabChange={setDetailTab}
               onClose={() => setSelectedId(null)}
-              onMarkReturned={markReturned}
-              onSendForRepair={sendForRepair}
-              onRetire={retireAsset}
-              onRestore={restoreAsset}
+              onAction={runAction}
             />
           </div>
         </div>
       )}
 
-      {addOpen && <AddAssetModal onClose={() => setAddOpen(false)} onAdd={handleAddAsset} />}
+      {addOpen && (
+        <AddAssetModal
+          filters={filters}
+          onClose={() => setAddOpen(false)}
+          onCreated={(asset) => {
+            invalidateAssets(queryClient)
+            toast.success(`${asset.name} added as ${asset.assetTag}`)
+            setAddOpen(false)
+            setPage(1)
+            selectAsset(asset.id)
+          }}
+        />
+      )}
+
+      {lifecycle && (
+        <AssetLifecycleModal
+          mode={lifecycle.mode}
+          asset={lifecycle.asset}
+          filters={filters}
+          onClose={() => setLifecycle(null)}
+          onDone={(asset) => {
+            invalidateAssets(queryClient)
+            toast.success(`${asset.name} updated`)
+            setLifecycle(null)
+          }}
+        />
+      )}
     </div>
   )
 }

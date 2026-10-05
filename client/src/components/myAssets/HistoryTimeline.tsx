@@ -1,8 +1,9 @@
 import { Card, CardHeader } from '../ui/Card'
 import { EmptyState } from '../ui/States'
-import type { HistoryEvent } from './types'
+import type { MyAssetsOverview } from '../../lib/assetsApi'
+import { formatDate } from '../../lib/format'
 
-const HistoryTimeline = ({ events }: { events: HistoryEvent[] }) => (
+const HistoryTimeline = ({ events }: { events: MyAssetsOverview['history'] }) => (
   <Card>
     <CardHeader title="Activity History" subtitle="A timeline of actions on your assets." />
     {events.length === 0 ? (
@@ -17,7 +18,7 @@ const HistoryTimeline = ({ events }: { events: HistoryEvent[] }) => (
             </div>
             <div className="pb-1">
               <p className="text-sm font-medium text-on-surface">{event.label}</p>
-              <p className="text-xs text-on-surface-variant">{event.date}</p>
+              <p className="text-xs text-on-surface-variant">{formatDate(event.timestamp)}</p>
             </div>
           </li>
         ))}

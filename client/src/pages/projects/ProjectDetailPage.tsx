@@ -37,7 +37,8 @@ const ProjectDetailContent = ({ projectId }: { projectId: string }) => {
   const confirm = useConfirm()
   // Tab lives in the URL (?tab=chat) so the workspace panel can open a project straight on its chat.
   const [params, setParams] = useSearchParams()
-  const tab: Tab = TABS.find((item) => item.toLowerCase() === params.get('tab')) ?? 'Overview'
+  const visibleTabs = TABS.filter((item) => item !== 'Chat' || hasPermission('chat:read'))
+  const tab: Tab = visibleTabs.find((item) => item.toLowerCase() === params.get('tab')) ?? 'Overview'
   const setTab = (next: Tab) => setParams(next === 'Overview' ? {} : { tab: next.toLowerCase() }, { replace: true })
   const [editing, setEditing] = useState(false)
 
@@ -130,7 +131,7 @@ const ProjectDetailContent = ({ projectId }: { projectId: string }) => {
 
       {editing && <EditProjectModal project={project} onClose={() => setEditing(false)} />}
 
-      <Tabs tabs={TABS.map((item) => ({ id: item, label: item }))} value={tab} onChange={setTab} />
+      <Tabs tabs={visibleTabs.map((item) => ({ id: item, label: item }))} value={tab} onChange={setTab} />
 
       {tab === 'Overview' && <ProjectOverviewTab project={project} onOpenTab={setTab} />}
       {tab === 'Chat' && <ProjectChatTab key={project.id} project={project} />}

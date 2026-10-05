@@ -7,6 +7,7 @@ import { Card } from '../../components/ui/Card'
 import Badge from '../../components/ui/Badge'
 import StatTile from '../../components/ui/StatTile'
 import PageHeader from '../../components/ui/PageHeader'
+import { useBillingAccess } from '../../components/invoiceBilling/useBillingAccess'
 import { EmptyState, ErrorState, Spinner } from '../../components/ui/States'
 import InvoiceStatusDonut from '../../components/invoiceBilling/InvoiceStatusDonut'
 import { statusDonutEntries } from '../../components/invoiceBilling/invoiceStatusEntries'
@@ -21,6 +22,7 @@ type Tab = (typeof TABS)[number]
 
 const InvoiceOverviewPage = () => {
   const [tab, setTab] = useState<Tab>('Recent Invoices')
+  const can = useBillingAccess()
   const { data, isLoading, error } = useQuery({ queryKey: ['billing-reports', 'overview'], queryFn: fetchBillingOverview })
 
   const header = (
@@ -33,13 +35,15 @@ const InvoiceOverviewPage = () => {
             <CalendarClock size={16} className="text-on-surface-variant" />
             {format(new Date(), 'MMM yyyy')}
           </span>
-          <Link
-            to="/invoice-billing/invoices?new=1"
-            className="flex items-center gap-1.5 rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-on-primary transition hover:bg-primary-container"
-          >
-            <Plus size={16} />
-            Create Invoice
-          </Link>
+          {can.createInvoice && (
+            <Link
+              to="/invoice-billing/invoices?new=1"
+              className="flex items-center gap-1.5 rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-on-primary transition hover:bg-primary-container"
+            >
+              <Plus size={16} />
+              Create Invoice
+            </Link>
+          )}
         </>
       }
     />
@@ -266,18 +270,22 @@ const InvoiceOverviewPage = () => {
             </div>
           </div>
           <div className="flex shrink-0 items-center gap-2">
-            <Link
-              to="/invoice-billing/clients"
-              className="rounded-lg border border-border-base bg-surface-container-lowest px-4 py-2 text-sm font-semibold text-on-surface"
-            >
-              Add a client
-            </Link>
-            <Link
-              to="/invoice-billing/invoices?new=1"
-              className="rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-on-primary transition hover:bg-primary-container"
-            >
-              Create your first invoice
-            </Link>
+            {can.createClient && (
+              <Link
+                to="/invoice-billing/clients"
+                className="rounded-lg border border-border-base bg-surface-container-lowest px-4 py-2 text-sm font-semibold text-on-surface"
+              >
+                Add a client
+              </Link>
+            )}
+            {can.createInvoice && (
+              <Link
+                to="/invoice-billing/invoices?new=1"
+                className="rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-on-primary transition hover:bg-primary-container"
+              >
+                Create your first invoice
+              </Link>
+            )}
           </div>
         </Card>
       )}
