@@ -248,6 +248,8 @@ Log in again. From here, every further employee, role and setting can be managed
 | `npm run build` | Type-check and build for production |
 | `npm run preview` | Preview the production build |
 | `npm run lint` | Lint with Oxlint |
+| `npm test` | Run component and unit tests (Vitest + Testing Library) |
+| `npm run test:watch` | Run tests in watch mode |
 
 ---
 

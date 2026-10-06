@@ -99,3 +99,56 @@ describe('EmployeesService.create role assignment', () => {
     ).rejects.toBeInstanceOf(BadRequestException);
   });
 });
+
+describe('EmployeesService.update', () => {
+  const prisma = {
+    employee: {
+      findUnique: jest.fn().mockResolvedValue({ id: 'emp-1' }),
+      update: jest.fn().mockResolvedValue({ id: 'emp-1' }),
+    },
+  };
+
+  let service: EmployeesService;
+  beforeEach(() => {
+    jest.clearAllMocks();
+    service = new EmployeesService(prisma as any, {} as any);
+  });
+
+  it('refuses to make an employee their own reporting manager', async () => {
+    await expect(
+      service.update('emp-1', { reportingManagerId: 'emp-1' }, 'hr-user'),
+    ).rejects.toBeInstanceOf(BadRequestException);
+    expect(prisma.employee.update).not.toHaveBeenCalled();
+  });
+
+  it('clears optional fields sent as null, including the exit date', async () => {
+    await service.update(
+      'emp-1',
+      { departmentId: null, reportingManagerId: null, exitDate: null },
+      'hr-user',
+    );
+
+    expect(prisma.employee.update.mock.calls[0][0].data).toMatchObject({
+      departmentId: null,
+      reportingManagerId: null,
+      exitDate: null,
+      updatedBy: 'hr-user',
+    });
+  });
+
+  it('leaves the exit date alone when it is not sent', async () => {
+    await service.update('emp-1', { firstName: 'Priya' }, 'hr-user');
+
+    const { data } = prisma.employee.update.mock.calls[0][0];
+    expect(data.exitDate).toBeUndefined();
+    expect(data.firstName).toBe('Priya');
+  });
+
+  it('parses a sent exit date', async () => {
+    await service.update('emp-1', { exitDate: '2026-12-31' }, 'hr-user');
+
+    expect(prisma.employee.update.mock.calls[0][0].data.exitDate).toEqual(
+      new Date('2026-12-31'),
+    );
+  });
+});
