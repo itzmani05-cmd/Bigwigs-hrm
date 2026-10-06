@@ -1,0 +1,303 @@
+# BigWigs WorkOS
+
+**An all-in-one HR and workplace operations platform** — people, attendance, leave, payroll, projects, assets, billing and team chat in a single, role-aware workspace.
+
+![React](https://img.shields.io/badge/React-19-61DAFB?logo=react&logoColor=white)
+![TypeScript](https://img.shields.io/badge/TypeScript-strict-3178C6?logo=typescript&logoColor=white)
+![NestJS](https://img.shields.io/badge/NestJS-11-E0234E?logo=nestjs&logoColor=white)
+![Prisma](https://img.shields.io/badge/Prisma-7-2D3748?logo=prisma&logoColor=white)
+![PostgreSQL](https://img.shields.io/badge/PostgreSQL-Supabase-4169E1?logo=postgresql&logoColor=white)
+![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-4-06B6D4?logo=tailwindcss&logoColor=white)
+
+---
+
+## Table of contents
+
+- [Overview](#overview)
+- [Features](#features)
+- [Tech stack](#tech-stack)
+- [Architecture](#architecture)
+- [Getting started](#getting-started)
+- [Environment variables](#environment-variables)
+- [Available scripts](#available-scripts)
+- [Roles and permissions](#roles-and-permissions)
+- [API documentation](#api-documentation)
+- [Deployment](#deployment)
+- [Project documentation](#project-documentation)
+
+---
+
+## Overview
+
+BigWigs WorkOS replaces the spreadsheets and disconnected tools a growing company uses to run its people operations. Every screen is driven by a fine-grained permission model, so an employee, a team leader, HR and a super admin each see exactly the workspace their role needs — from the same application.
+
+The repository is a monorepo with two applications:
+
+| App | Path | Description |
+|---|---|---|
+| **Client** | [`client/`](client) | React single-page app (Vite) |
+| **Server** | [`server/`](server) | NestJS REST API with Prisma and PostgreSQL |
+
+---
+
+## Features
+
+### People
+- **Employee directory** with profiles, departments, designations, shifts and reporting lines
+- **Profile photos** and **employee documents** stored in private Supabase Storage, served through short-lived signed URLs
+- Personal information, emergency contacts and document verification
+- **Teams** with leaders and members, and an organisation-wide **Company Setup**
+
+### Time and attendance
+- Check-in / check-out with **work sessions** and automatic total-hours calculation
+- Team attendance view, manual corrections and **attendance audit flags**
+- Shift-aware late and early-leave detection
+
+### Leave
+- Configurable leave types and yearly allowances
+- Apply, approve, reject or send back — with per-employee balances
+- Company-wide request history for HR and managers
+
+### Payroll
+- Salary structures and components, statutory rules (PF, ESI, PT, TDS)
+- Payroll runs with payslips, tax declarations and reports
+- Self-service payslip and tax view for employees
+
+### Projects
+- Projects with members, a **kanban / table task board**, drag-and-drop ordering
+- Task assignees, comments and attachments
+- Project-manager and team-leader dashboards
+
+### Operations
+- **Asset management** — register, assign, return, maintain and retire company assets; employee asset requests
+- **Invoice and billing** — clients, invoices (with PDF generation), payments and reports
+- **Holidays and events** calendar with event attendees
+- **Company chat** with live updates (server-sent events)
+- Sticky notes, activity and presence tracking, and a full **audit log**
+
+### Platform
+- JWT authentication in an httpOnly cookie, with server-side session revocation
+- Password reset by email (SMTP)
+- Role-based access control at both the API and the UI level
+- Light and dark themes, responsive layout down to phone width
+
+---
+
+## Tech stack
+
+| Layer | Technology |
+|---|---|
+| Frontend | React 19, TypeScript, Vite, Tailwind CSS 4, TanStack Query, React Router 7, React Hook Form + Zod, dnd-kit, Recharts |
+| Backend | NestJS 11, Prisma 7, PostgreSQL, Passport JWT, class-validator, Swagger / OpenAPI |
+| Storage | Supabase Storage (private bucket, signed URLs) |
+| Email | Nodemailer over SMTP |
+| Hosting | Vercel (client), Render (server), Supabase (database and storage) |
+
+---
+
+## Architecture
+
+```
+┌──────────────────┐   HTTPS + httpOnly cookie   ┌──────────────────┐   Prisma   ┌──────────────┐
+│  React client    │ ──────────────────────────► │   NestJS API     │ ─────────► │  PostgreSQL  │
+│  (Vercel)        │ ◄── JSON / SSE (chat) ───── │   (Render)       │            │  (Supabase)  │
+└──────────────────┘                             └────────┬─────────┘            └──────────────┘
+        ▲                                                  │ service-role key
+        │            short-lived signed URL                ▼
+        └──────────────────────────────────────── ┌──────────────────┐
+                                                  │ Supabase Storage │
+                                                  └──────────────────┘
+```
+
+```
+bigwigshrm/
+├── client/                 # React SPA
+│   └── src/
+│       ├── pages/          # Route-level screens (lazy-loaded)
+│       ├── components/     # Feature and UI components
+│       ├── lib/            # API clients, formatting and access helpers
+│       ├── context/        # Auth and confirm-dialog providers
+│       └── types/          # Shared API types
+├── server/                 # NestJS API
+│   ├── prisma/             # Schema, migrations and seed
+│   └── src/                # One module per domain (auth, employees, payroll, …)
+└── data/docs/              # Setup, roles and API guides
+```
+
+Every API route is protected by `JwtAuthGuard` and `PermissionsGuard`, and declares the permission it needs (for example `employees:update`). The client reads the same permission keys from `/auth/me` to decide what to show.
+
+---
+
+## Getting started
+
+### Prerequisites
+
+- **Node.js** 20.19+ or 22.13+, and npm
+- A **PostgreSQL** database — a [Supabase](https://supabase.com) project is recommended, since it also provides file storage
+
+### 1. Clone and install
+
+```bash
+git clone https://github.com/itzmani05-cmd/Bigwigs-hrm.git
+cd Bigwigs-hrm
+
+cd server && npm install
+cd ../client && npm install
+```
+
+### 2. Configure the server
+
+```bash
+cd server
+cp .env.example .env
+```
+
+Fill in at least `DATABASE_URL`, `DIRECT_URL`, `JWT_SECRET` and `CLIENT_URL`. See [Environment variables](#environment-variables) for the full list.
+
+### 3. Set up the database
+
+```bash
+npm run prisma:generate   # generate the Prisma client
+npm run prisma:deploy     # apply all migrations
+```
+
+Seed the permission catalogue, the default roles and reference data:
+
+```bash
+npm run build
+node -r dotenv/config dist/prisma/seed.js
+```
+
+### 4. Start both apps
+
+```bash
+# terminal 1 — API on http://localhost:3000
+cd server
+npm run start:dev
+
+# terminal 2 — client on http://localhost:5133
+cd client
+npm run dev
+```
+
+### 5. Create the first administrator
+
+Sign up at **http://localhost:5133/signup**, then grant that account the Super Admin role directly in the database:
+
+```sql
+INSERT INTO user_roles (id, user_id, role_id, assigned_at)
+SELECT gen_random_uuid(), u.id, r.id, now()
+FROM users u, roles r
+WHERE u.email = 'you@company.com' AND r.name = 'Super Admin';
+```
+
+Log in again. From here, every further employee, role and setting can be managed from the app.
+
+---
+
+## Environment variables
+
+### Server (`server/.env`)
+
+| Variable | Required | Description |
+|---|:---:|---|
+| `DATABASE_URL` | ✅ | Runtime Postgres connection (may be pooled, e.g. Supabase port `6543`) |
+| `DIRECT_URL` | ✅ | Direct connection used by Prisma Migrate (Supabase port `5432`) |
+| `JWT_SECRET` | ✅ | Random string of at least 32 characters (`openssl rand -base64 48`) |
+| `JWT_EXPIRES_IN` | | Token lifetime, e.g. `1h` or `1d` |
+| `CLIENT_URL` | ✅ | Allowed CORS origin(s), comma-separated; also used in password-reset links |
+| `PORT` | | API port (default `3000`) |
+| `SUPABASE_URL` | ✅* | Supabase project URL — *required for documents and photos* |
+| `SUPABASE_SERVICE_ROLE_KEY` | ✅* | Supabase service-role key. **Server only — never expose to the client** |
+| `SUPABASE_EMPLOYEE_DOCUMENTS_BUCKET` | | Private bucket name (default `employee_details`) |
+| `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASSWORD` | | Outgoing email. Leave `SMTP_HOST` empty in development to log reset links instead |
+| `MAIL_FROM` | | Sender shown on emails (defaults to `SMTP_USER`) |
+| `COMPANY_TIMEZONE` | | IANA timezone for attendance days (default `Asia/Kolkata`) |
+| `UPLOADS_DIR` | | Local folder for task and asset attachments (default `./uploads`) |
+| `COMPANY_NAME`, `COMPANY_ADDRESS`, `COMPANY_GSTIN`, `COMPANY_EMAIL`, `COMPANY_PHONE` | | Issuer details printed on invoice PDFs |
+
+[`server/.env.example`](server/.env.example) documents every variable, including presence and heartbeat tuning.
+
+### Client (`client/.env`)
+
+| Variable | Description |
+|---|---|
+| `VITE_API_URL` | API base URL, e.g. `http://localhost:3000/api/v1` |
+
+---
+
+## Available scripts
+
+### Server
+
+| Command | Description |
+|---|---|
+| `npm run start:dev` | Start the API with hot reload |
+| `npm run build` | Compile to `dist/` |
+| `npm run start:prod` | Run the compiled API |
+| `npm run prisma:generate` | Generate the Prisma client |
+| `npm run prisma:deploy` | Apply database migrations |
+| `npm test` | Run unit tests (Jest) |
+| `npm run lint` | Lint and auto-fix with ESLint |
+
+### Client
+
+| Command | Description |
+|---|---|
+| `npm run dev` | Start the Vite dev server |
+| `npm run build` | Type-check and build for production |
+| `npm run preview` | Preview the production build |
+| `npm run lint` | Lint with Oxlint |
+
+---
+
+## Roles and permissions
+
+Access is controlled by `module:action` permissions (for example `leave-requests:approve`), grouped into roles. The seed creates these default roles:
+
+| Role | Primary access |
+|---|---|
+| **Super Admin** | Everything, including company setup, roles and permissions |
+| **Admin** | Operational management, billing and administration |
+| **HR** | Employees, attendance, leave, holidays, salary and payroll |
+| **Project Manager** | Projects, project teams and progress |
+| **Team Leader** | Team members, task allocation and daily performance |
+| **Employee** | Personal dashboard, attendance, leave, payslips and own assets |
+
+Roles and their permissions can be edited from **Roles & Permissions** in the app. See [`data/docs/roles.md`](data/docs/roles.md).
+
+---
+
+## API documentation
+
+With the server running, interactive Swagger documentation is available at:
+
+**http://localhost:3000/api/docs**
+
+All endpoints live under `/api/v1`. See [`data/docs/using-swagger.md`](data/docs/using-swagger.md) for authenticating in Swagger.
+
+---
+
+## Deployment
+
+| Component | Platform | Notes |
+|---|---|---|
+| Client | **Vercel** | Root directory `client/`. Set `VITE_API_URL` to the Render API URL. [`client/vercel.json`](client/vercel.json) rewrites all routes to the SPA. |
+| Server | **Render** | Root directory `server/`. Build command `npm install && npm run build:render` (generates Prisma, applies migrations, builds). Start command `npm run start:prod`. |
+| Database and storage | **Supabase** | Use the pooled URL for `DATABASE_URL` and the direct URL for `DIRECT_URL`. Create the private `employee_details` bucket. |
+
+On Render, set `NODE_ENV=production` and point `CLIENT_URL` at the Vercel URL. The client and API are on different sites, so the auth cookie is only sent cross-site (`SameSite=None; Secure`) in production mode — without it, logins will not stick.
+
+---
+
+## Project documentation
+
+| Document | Contents |
+|---|---|
+| [`data/docs/setup-guide.md`](data/docs/setup-guide.md) | Detailed local setup and troubleshooting |
+| [`data/docs/roles.md`](data/docs/roles.md) | Role responsibilities |
+| [`data/docs/using-swagger.md`](data/docs/using-swagger.md) | Testing the API through Swagger |
+
+---
+
+<p align="center">Built for BigWigs · © 2026</p>
