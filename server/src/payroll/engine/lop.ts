@@ -1,0 +1,159 @@
+import type {
+  AttendanceStatus,
+  LOPCalculationMethod,
+  LOPSource,
+} from '../../../generated/prisma/client';
+import { daysBetween, isWeekday } from '../../common/calendar-days';
+import type { PayrollPeriod } from './period';
+
+export interface AttendanceDay {
+  id: string;
+  /** YYYY-MM-DD */
+  date: string;
+  status: AttendanceStatus;
+}
+
+export interface ApprovedLeave {
+  id: string;
+  /** YYYY-MM-DD */
+  start: string;
+  /** YYYY-MM-DD */
+  end: string;
+  isHalfDay: boolean;
+  isPaid: boolean;
+}
+
+export interface LopEntryDraft {
+  date: string;
+  days: number;
+  source: LOPSource;
+  attendanceId?: string;
+  leaveRequestId?: string;
+  reason: string;
+}
+
+export interface DayLedger {
+  calendarDays: number;
+  workingDays: number;
+  /** Days the monthly salary is divided by: depends on the LOP method. */
+  basisDays: number;
+  presentDays: number;
+  absentDays: number;
+  paidLeaveDays: number;
+  unpaidLeaveDays: number;
+  halfDays: number;
+  lopDays: number;
+  paidDays: number;
+  lopEntries: LopEntryDraft[];
+}
+
+export interface LedgerInput {
+  period: PayrollPeriod;
+  method: LOPCalculationMethod;
+  /** First payable day (YYYY-MM-DD): the later of joining and salary start. */
+  joiningDate: string;
+  /** Last payable day (YYYY-MM-DD): the earlier of exit and salary end, if any. */
+  exitDate: string | null;
+  holidays: Set<string>;
+  attendance: AttendanceDay[];
+  leaves: ApprovedLeave[];
+}
+
+/**
+ * Builds the month's day-by-day pay ledger. Loss of pay comes from three
+ * places: days outside the payable window (joined, exited, or salary started
+ * or ended mid-month), approved unpaid leave, and attendance explicitly
+ * marked ABSENT on a working day.
+ * A working day with no attendance row is *not* treated as LOP — missing data
+ * shouldn't silently cut someone's salary; HR marks the absence instead.
+ */
+export function buildDayLedger(input: LedgerInput): DayLedger {
+  const { period, method, joiningDate, exitDate, holidays } = input;
+  const days = daysBetween(period.start, period.end);
+  const isWorkingDay = (key: string) => isWeekday(key) && !holidays.has(key);
+  const workingDays = days.filter(isWorkingDay).length;
+  const basisDays =
+    method === 'WORKING_DAYS'
+      ? workingDays
+      : method === 'FIXED_30_DAYS'
+        ? 30
+        : period.calendarDays;
+
+  const attendanceByDate = new Map(input.attendance.map((a) => [a.date, a]));
+  const leaveOn = (key: string) =>
+    input.leaves.find((leave) => leave.start <= key && key <= leave.end);
+
+  const ledger: DayLedger = {
+    calendarDays: period.calendarDays,
+    workingDays,
+    basisDays,
+    presentDays: 0,
+    absentDays: 0,
+    paidLeaveDays: 0,
+    unpaidLeaveDays: 0,
+    halfDays: 0,
+    lopDays: 0,
+    paidDays: basisDays,
+    lopEntries: [],
+  };
+
+  for (const key of days) {
+    const employed = key >= joiningDate && (!exitDate || key <= exitDate);
+    if (!employed) {
+      // Under WORKING_DAYS only working days are part of the basis.
+      if (method !== 'WORKING_DAYS' || isWorkingDay(key)) {
+        ledger.lopEntries.push({
+          date: key,
+          days: 1,
+          source: 'MANUAL',
+          reason:
+            key < joiningDate ? 'Not yet on payroll' : 'No longer on payroll',
+        });
+      }
+      continue;
+    }
+    if (!isWorkingDay(key)) continue;
+
+    const attendance = attendanceByDate.get(key);
+    const leave = leaveOn(key);
+    if (leave) {
+      const leaveDays = leave.isHalfDay ? 0.5 : 1;
+      if (leave.isHalfDay) ledger.halfDays += 1;
+      if (leave.isPaid) {
+        ledger.paidLeaveDays += leaveDays;
+      } else {
+        ledger.unpaidLeaveDays += leaveDays;
+        ledger.lopEntries.push({
+          date: key,
+          days: leaveDays,
+          source: leave.isHalfDay ? 'HALF_DAY' : 'UNPAID_LEAVE',
+          leaveRequestId: leave.id,
+          reason: leave.isHalfDay ? 'Unpaid half-day leave' : 'Unpaid leave',
+        });
+      }
+      // The other half of a half-day leave counts as worked if they showed up.
+      if (leave.isHalfDay && attendance && attendance.status !== 'ABSENT') {
+        ledger.presentDays += 0.5;
+      }
+      continue;
+    }
+
+    if (attendance?.status === 'ABSENT') {
+      ledger.absentDays += 1;
+      ledger.lopEntries.push({
+        date: key,
+        days: 1,
+        source: 'ABSENCE',
+        attendanceId: attendance.id,
+        reason: 'Marked absent',
+      });
+    } else if (attendance) {
+      ledger.presentDays += 1;
+    }
+  }
+
+  const lop = ledger.lopEntries.reduce((total, entry) => total + entry.days, 0);
+  ledger.lopDays = Math.min(lop, basisDays);
+  ledger.paidDays = Math.max(basisDays - ledger.lopDays, 0);
+  return ledger;
+}

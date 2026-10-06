@@ -8,7 +8,6 @@ import {
   Headset,
   IndianRupee,
   Landmark,
-  ShieldCheck,
   Wallet,
 } from 'lucide-react'
 import { useMemo, useState } from 'react'
@@ -23,7 +22,8 @@ import StatTile from '../../components/ui/StatTile'
 import TableFooter from '../../components/ui/TableFooter'
 import { useAuth } from '../../context/AuthContext'
 import { api, getApiErrorMessage, toastApiError } from '../../lib/api'
-import { formatInr } from '../../lib/payrollMockData'
+import { formatInr } from '../../lib/payrollApi'
+import MyTaxDeclaration from '../../components/payroll/MyTaxDeclaration'
 import {
   formatDate,
   fyLabel,
@@ -77,7 +77,7 @@ const LineTotals = ({ title, lines, total }: { title: string; lines: PayslipRow[
 )
 
 const MyPayslipsPageContent = () => {
-  const { profile } = useAuth()
+  const { profile, hasPermission } = useAuth()
   const fyOptions = useMemo(() => recentFyStartYears(4), [])
   const [fyStartYear, setFyStartYear] = useState(fyOptions[0])
   const [statusFilter, setStatusFilter] = useState<'' | 'PAID' | 'PENDING'>('')
@@ -337,23 +337,14 @@ const MyPayslipsPageContent = () => {
             </Card>
           )}
 
-          {tab === 'tax' && (
-            <Card className="flex flex-col items-center gap-2 px-5 py-10 text-center">
-              <span className="flex h-12 w-12 items-center justify-center rounded-full bg-info/10 text-info-text">
-                <ShieldCheck size={22} />
-              </span>
-              <p className="text-body-semibold text-on-surface">Tax declaration submissions aren&apos;t available here yet</p>
-              <p className="max-w-sm text-sm text-on-surface-variant">
+          {tab === 'tax' &&
+            (hasPermission('tax-declarations:submit') ? (
+              <MyTaxDeclaration />
+            ) : (
+              <Card className="px-5 py-10 text-center text-sm text-on-surface-variant">
                 Contact HR to submit or update your investment declarations for {fyLabel(fyStartYear)}.
-              </p>
-              <a
-                href="tel:+916369925623"
-                className="mt-2 rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-on-primary transition hover:bg-primary-container"
-              >
-                Contact HR
-              </a>
-            </Card>
-          )}
+              </Card>
+            ))}
         </div>
 
         <div className="flex flex-col gap-gutter lg:col-span-4">

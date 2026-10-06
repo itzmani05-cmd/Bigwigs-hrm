@@ -1,0 +1,313 @@
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { Trash2 } from 'lucide-react'
+import { useState, type ReactNode } from 'react'
+import { toast } from 'sonner'
+import { useAuth } from '../../context/AuthContext'
+import { getApiErrorMessage, toastApiError } from '../../lib/api'
+import { formatDate } from '../../lib/format'
+import {
+  ADJUSTMENT_TYPES,
+  addAdjustment,
+  fetchRunItem,
+  formatInr,
+  holdItem,
+  humanize,
+  releaseItem,
+  removeAdjustment,
+  type AdjustmentInput,
+  type ItemLine,
+  type RunItemDetail,
+  type RunStatus,
+} from '../../lib/payrollApi'
+import Badge from '../ui/Badge'
+import Drawer from '../ui/Drawer'
+import { DetailRowsSkeleton } from '../ui/Skeleton'
+import { ErrorState } from '../ui/States'
+import { payrollSelectClass } from './PayrollFilterBar'
+import { AmountRow, Field, inputClass, parseAmount, primaryButtonClass, secondaryButtonClass } from './ui'
+
+const Section = ({ title, children }: { title: string; children: ReactNode }) => (
+  <section>
+    <h3 className="mb-2 text-body-semibold text-on-surface">{title}</h3>
+    <div className="space-y-1.5 rounded-xl border border-border-base bg-surface-container-lowest p-4">{children}</div>
+  </section>
+)
+
+const Lines = ({ lines, total, totalLabel }: { lines: ItemLine[]; total: number; totalLabel: string }) => (
+  <>
+    {lines.length === 0 ? (
+      <p className="text-sm text-on-surface-variant">None</p>
+    ) : (
+      lines.map((line) => (
+        <div key={line.id}>
+          <AmountRow label={line.name} value={formatInr(line.amount)} />
+          {line.description && <p className="text-xs text-on-surface-variant">{line.description}</p>}
+        </div>
+      ))
+    )}
+    <div className="border-t border-dashed border-border-base pt-1.5">
+      <AmountRow label={totalLabel} value={formatInr(total)} strong />
+    </div>
+  </>
+)
+
+const AdjustmentForm = ({ onSubmit, pending }: { onSubmit: (input: AdjustmentInput) => void; pending: boolean }) => {
+  const [type, setType] = useState<AdjustmentInput['type']>('BONUS')
+  const [name, setName] = useState('')
+  const [amount, setAmount] = useState('')
+  const [isEarning, setIsEarning] = useState(true)
+  const [taxable, setTaxable] = useState(true)
+  const value = parseAmount(amount)
+  return (
+    <div className="space-y-2 rounded-xl border border-border-base p-3">
+      <div className="grid grid-cols-2 gap-2">
+        <Field label="Type">
+          <select
+            value={type}
+            onChange={(e) => {
+              const next = e.target.value as AdjustmentInput['type']
+              setType(next)
+              const deduction = ['RECOVERY', 'ADVANCE', 'LOAN'].includes(next)
+              setIsEarning(!deduction)
+              setTaxable(!deduction)
+            }}
+            className={`${payrollSelectClass} w-full`}
+          >
+            {ADJUSTMENT_TYPES.map((t) => (
+              <option key={t} value={t}>
+                {humanize(t)}
+              </option>
+            ))}
+          </select>
+        </Field>
+        <Field label="Amount">
+          <input value={amount} onChange={(e) => setAmount(e.target.value)} className={inputClass} inputMode="decimal" />
+        </Field>
+      </div>
+      <Field label="Description">
+        <input value={name} onChange={(e) => setName(e.target.value)} className={inputClass} placeholder="Festival bonus" />
+      </Field>
+      <div className="flex flex-wrap items-center gap-4 text-sm text-on-surface">
+        <label className="flex items-center gap-2">
+          <input type="radio" checked={isEarning} onChange={() => setIsEarning(true)} />
+          Adds to pay
+        </label>
+        <label className="flex items-center gap-2">
+          <input type="radio" checked={!isEarning} onChange={() => setIsEarning(false)} />
+          Deducts from pay
+        </label>
+        <label className="flex items-center gap-2">
+          <input type="checkbox" checked={taxable} onChange={(e) => setTaxable(e.target.checked)} />
+          Taxable
+        </label>
+      </div>
+      <div className="flex justify-end">
+        <button
+          type="button"
+          disabled={pending || !name.trim() || !value || Number.isNaN(value)}
+          onClick={() => onSubmit({ type, name: name.trim(), amount: value!, isEarning, taxable })}
+          className={primaryButtonClass}
+        >
+          {pending ? 'Recalculating…' : 'Add adjustment'}
+        </button>
+      </div>
+    </div>
+  )
+}
+
+const PayrollItemDrawer = ({
+  runId,
+  runStatus,
+  itemId,
+  onClose,
+  onItemReplaced,
+}: {
+  runId: string
+  runStatus: RunStatus
+  itemId: string
+  onClose: () => void
+  /** Adding/removing an adjustment recalculates the item, which gives it a new id. */
+  onItemReplaced: (newId: string) => void
+}) => {
+  const { hasPermission } = useAuth()
+  const canProcess = hasPermission('payroll:process')
+  const queryClient = useQueryClient()
+  const [adding, setAdding] = useState(false)
+
+  const { data, isLoading, error } = useQuery({
+    queryKey: ['payroll', 'run-item', runId, itemId],
+    queryFn: () => fetchRunItem(runId, itemId),
+  })
+
+  const onUpdated = (item: RunItemDetail, message: string) => {
+    queryClient.setQueryData(['payroll', 'run-item', runId, item.id], item)
+    queryClient.invalidateQueries({ queryKey: ['payroll', 'run', runId] })
+    queryClient.invalidateQueries({ queryKey: ['payroll', 'run-items', runId] })
+    queryClient.invalidateQueries({ queryKey: ['payroll', 'runs'] })
+    if (item.id !== itemId) onItemReplaced(item.id)
+    toast.success(message)
+  }
+  const holdMutation = useMutation({
+    mutationFn: () => (data?.status === 'HOLD' ? releaseItem(runId, itemId) : holdItem(runId, itemId)),
+    onSuccess: (item) => onUpdated(item, item.status === 'HOLD' ? 'Salary put on hold' : 'Salary released'),
+    onError: (err) => toastApiError(err, 'Could not update this employee.'),
+  })
+  const addMutation = useMutation({
+    mutationFn: (input: AdjustmentInput) => addAdjustment(runId, itemId, input),
+    onSuccess: (item) => {
+      setAdding(false)
+      onUpdated(item, 'Adjustment added')
+    },
+    onError: (err) => toastApiError(err, 'Could not add the adjustment.'),
+  })
+  const removeMutation = useMutation({
+    mutationFn: (adjustmentId: string) => removeAdjustment(runId, itemId, adjustmentId),
+    onSuccess: (item) => onUpdated(item, 'Adjustment removed'),
+    onError: (err) => toastApiError(err, 'Could not remove the adjustment.'),
+  })
+
+  const canAdjust = canProcess && runStatus === 'CALCULATED'
+  const canHold =
+    canProcess &&
+    (runStatus === 'CALCULATED' || runStatus === 'APPROVED' || (runStatus === 'FINALIZED' && data?.status === 'HOLD' && data.payments.length === 0))
+
+  return (
+    <Drawer
+      title={data?.employee.name ?? 'Employee'}
+      subtitle={data ? `${data.employee.employeeCode} · ${data.employee.department?.name ?? 'No department'}` : undefined}
+      headerActions={data && <Badge status={data.status} />}
+      onClose={onClose}
+      widthClassName="max-w-lg"
+      footer={
+        canHold &&
+        data && (
+          <div className="flex justify-end">
+            <button type="button" onClick={() => holdMutation.mutate()} disabled={holdMutation.isPending} className={secondaryButtonClass}>
+              {data.status === 'HOLD' ? (runStatus === 'FINALIZED' ? 'Release & queue payment' : 'Release salary') : 'Put salary on hold'}
+            </button>
+          </div>
+        )
+      }
+    >
+      {isLoading ? (
+        <DetailRowsSkeleton />
+      ) : error ? (
+        <ErrorState message={getApiErrorMessage(error, 'Could not load this payslip.')} />
+      ) : (
+        data && (
+          <div className="space-y-5">
+            <div className="flex items-center justify-between rounded-xl border border-primary/20 bg-primary/5 px-4 py-3">
+              <span className="text-sm font-semibold text-on-surface">Net salary</span>
+              <span className="text-lg font-bold text-primary">{formatInr(data.totals.netSalary)}</span>
+            </div>
+
+            <Section title="Attendance">
+              <AmountRow label="Paid days" value={`${data.attendance.paidDays} of ${data.attendance.calendarDays}`} />
+              <AmountRow label="Working days" value={data.attendance.workingDays} />
+              <AmountRow label="Present / Absent" value={`${data.attendance.presentDays} / ${data.attendance.absentDays}`} />
+              <AmountRow label="Paid / Unpaid leave" value={`${data.attendance.paidLeaveDays} / ${data.attendance.unpaidLeaveDays}`} />
+              {data.lop.days > 0 && (
+                <div className="mt-2 border-t border-dashed border-border-base pt-2">
+                  <AmountRow label={`Loss of pay (${data.lop.days} days)`} value={`− ${formatInr(data.lop.amount)}`} />
+                  {data.lop.entries.map((entry) => (
+                    <p key={`${entry.date}-${entry.source}`} className="text-xs text-on-surface-variant">
+                      {formatDate(entry.date)} · {entry.reason ?? humanize(entry.source)} · {entry.days} day
+                    </p>
+                  ))}
+                </div>
+              )}
+            </Section>
+
+            <Section title="Earnings">
+              <Lines lines={data.earnings} total={data.totals.totalEarnings} totalLabel="Total earnings" />
+            </Section>
+            <Section title="Deductions">
+              <Lines lines={data.deductions} total={data.totals.totalDeductions} totalLabel="Total deductions" />
+            </Section>
+
+            <section>
+              <div className="mb-2 flex items-center justify-between">
+                <h3 className="text-body-semibold text-on-surface">Adjustments</h3>
+                {canAdjust && !adding && (
+                  <button type="button" onClick={() => setAdding(true)} className="text-sm font-semibold text-primary hover:underline">
+                    + Add
+                  </button>
+                )}
+              </div>
+              {adding && <AdjustmentForm onSubmit={(input) => addMutation.mutate(input)} pending={addMutation.isPending} />}
+              {data.adjustments.length === 0 ? (
+                !adding && <p className="text-sm text-on-surface-variant">No bonuses, arrears or recoveries this month.</p>
+              ) : (
+                <ul className="mt-2 divide-y divide-border-base rounded-xl border border-border-base">
+                  {data.adjustments.map((a) => (
+                    <li key={a.id} className="flex items-center justify-between gap-2 px-4 py-2.5 text-sm">
+                      <div>
+                        <p className="font-semibold text-on-surface">{a.name}</p>
+                        <p className="text-xs text-on-surface-variant">
+                          {humanize(a.type)}
+                          {a.taxable ? ' · taxable' : ''}
+                        </p>
+                      </div>
+                      <span className="flex items-center gap-2">
+                        <span className={`font-semibold ${a.isEarning ? 'text-success-text' : 'text-danger-text'}`}>
+                          {a.isEarning ? '+' : '−'} {formatInr(a.amount)}
+                        </span>
+                        {canAdjust && (
+                          <button
+                            type="button"
+                            disabled={removeMutation.isPending}
+                            onClick={() => removeMutation.mutate(a.id)}
+                            className="rounded p-1 text-on-surface-variant hover:bg-danger/10 hover:text-danger-text"
+                            aria-label={`Remove ${a.name}`}
+                          >
+                            <Trash2 size={14} />
+                          </button>
+                        )}
+                      </span>
+                    </li>
+                  ))}
+                </ul>
+              )}
+              {!canAdjust && canProcess && runStatus === 'APPROVED' && (
+                <p className="mt-1 text-xs text-on-surface-variant">Reopen the run to change adjustments.</p>
+              )}
+            </section>
+
+            <Section title="Employer contributions">
+              <Lines lines={data.employerContributions} total={data.totals.totalEmployerContributions} totalLabel="Total" />
+            </Section>
+
+            {data.tds?.computation && (
+              <Section title={`Income tax (${data.tds.financialYear})`}>
+                <AmountRow label="Regime" value={humanize(data.tds.computation.regime)} />
+                <AmountRow label="Projected annual income" value={formatInr(data.tds.computation.annualGross)} />
+                <AmountRow
+                  label="Exemptions + deductions"
+                  value={formatInr(data.tds.computation.exemptions + data.tds.computation.deductions)}
+                />
+                <AmountRow label="Taxable income" value={formatInr(data.tds.computation.taxableIncome)} />
+                <AmountRow label="Annual tax" value={formatInr(data.tds.computation.totalTax)} />
+                <AmountRow label="TDS this month" value={formatInr(data.tds.amount)} strong />
+              </Section>
+            )}
+
+            {(data.payments.length > 0 || data.payslip) && (
+              <Section title="Payment">
+                {data.payments.map((p) => (
+                  <div key={p.id}>
+                    <AmountRow label={humanize(p.method)} value={<Badge status={p.status} />} />
+                    {p.transactionRef && <p className="text-xs text-on-surface-variant">Ref {p.transactionRef}</p>}
+                    {p.failureReason && <p className="text-xs text-danger-text">{p.failureReason}</p>}
+                  </div>
+                ))}
+                {data.payslip && <AmountRow label={`Payslip ${data.payslip.payslipNumber}`} value={<Badge status={data.payslip.status} />} />}
+              </Section>
+            )}
+          </div>
+        )
+      )}
+    </Drawer>
+  )
+}
+
+export default PayrollItemDrawer

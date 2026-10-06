@@ -41,8 +41,10 @@ const ProjectDetailContent = ({ projectId }: { projectId: string }) => {
   const visibleTabs = TABS.filter(
     (item) => (item !== 'Chat' || hasPermission('chat:read')) && (item !== 'Tasks' || hasPermission('tasks:read')),
   )
-  const tab: Tab = visibleTabs.find((item) => item.toLowerCase() === params.get('tab')) ?? 'Overview'
-  const setTab = (next: Tab) => setParams(next === 'Overview' ? {} : { tab: next.toLowerCase() }, { replace: true })
+  // Tasks is the landing tab; users without task access fall back to Overview.
+  const defaultTab: Tab = visibleTabs.includes('Tasks') ? 'Tasks' : 'Overview'
+  const tab: Tab = visibleTabs.find((item) => item.toLowerCase() === params.get('tab')) ?? defaultTab
+  const setTab = (next: Tab) => setParams(next === defaultTab ? {} : { tab: next.toLowerCase() }, { replace: true })
   const [editing, setEditing] = useState(false)
 
   const { data: project, isLoading, error } = useQuery({

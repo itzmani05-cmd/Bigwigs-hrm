@@ -384,6 +384,38 @@ const permissionCatalog: Array<{
     description:
       'View organization-wide payroll reports for any employee (register, department payroll, bank transfer file, statutory filings, summary)',
   },
+  {
+    module: 'payroll',
+    action: 'read',
+    description:
+      'View payroll runs, employee salaries, salary setup and tax declarations',
+  },
+  {
+    module: 'payroll',
+    action: 'manage',
+    description:
+      'Manage salary components, structures, statutory rules and employee salaries',
+  },
+  {
+    module: 'payroll',
+    action: 'process',
+    description: 'Create, calculate, adjust and cancel payroll runs',
+  },
+  {
+    module: 'payroll',
+    action: 'approve',
+    description: 'Approve, finalize and pay payroll runs, and publish payslips',
+  },
+  {
+    module: 'tax-declarations',
+    action: 'verify',
+    description: "Verify or reject employees' tax declarations, or file one for them",
+  },
+  {
+    module: 'tax-declarations',
+    action: 'submit',
+    description: 'File your own tax declaration',
+  },
 
   { module: 'clients', action: 'read', description: 'View billing clients' },
   { module: 'clients', action: 'create', description: 'Create billing clients' },
@@ -676,6 +708,12 @@ const rolePermissionMap: Record<
       'activity:read-all',
       'payroll-reports:read',
       'payroll-reports:read-all',
+      'payroll:read',
+      'payroll:manage',
+      'payroll:process',
+      'payroll:approve',
+      'tax-declarations:verify',
+      'tax-declarations:submit',
       ...assetManagerPermissions,
       'chat:moderate',
       'audit-flags:read',
@@ -806,6 +844,7 @@ const rolePermissionMap: Record<
       'work-sessions:manage',
       'activity:read',
       'payroll-reports:read',
+      'tax-declarations:submit',
       ...selfServiceAssetPermissions,
       ...chatPermissions,
     ],

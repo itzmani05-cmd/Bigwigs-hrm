@@ -1,56 +1,294 @@
-import { CheckCircle2, Clock, Plus, ShieldCheck, XCircle } from 'lucide-react'
-import { MoreHorizontal } from 'lucide-react'
-import { useMemo, useState } from 'react'
-import Badge from '../../components/ui/Badge'
-import { Card } from '../../components/ui/Card'
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { CheckCircle2, Clock, Pencil, Plus, ShieldCheck, Trash2, XCircle } from 'lucide-react'
+import { useState } from 'react'
+import { toast } from 'sonner'
+import RequirePermission from '../../components/layout/RequirePermission'
 import PayrollFilterBar, { payrollSelectClass } from '../../components/payroll/PayrollFilterBar'
 import PayrollPageHeader from '../../components/payroll/PayrollPageHeader'
+import { Field, inputClass, ModalActions, parseAmount, primaryButtonClass, useDebounced } from '../../components/payroll/ui'
+import Badge from '../../components/ui/Badge'
+import { Card } from '../../components/ui/Card'
+import { Modal } from '../../components/ui/Modal'
+import { TableSkeleton } from '../../components/ui/Skeleton'
 import StatTile from '../../components/ui/StatTile'
-import { EmptyState } from '../../components/ui/States'
-import { mockStatutoryRules } from '../../lib/payrollMockData'
+import { EmptyState, ErrorState } from '../../components/ui/States'
+import { useAuth } from '../../context/AuthContext'
+import { useConfirm } from '../../context/confirmContext'
+import { getApiErrorMessage, toastApiError } from '../../lib/api'
+import { formatDate } from '../../lib/format'
+import {
+  createProfessionalTaxRule,
+  createStatutoryRule,
+  deleteProfessionalTaxRule,
+  deleteStatutoryRule,
+  fetchStatutoryRules,
+  formatInr,
+  humanize,
+  updateProfessionalTaxRule,
+  updateStatutoryRule,
+  type StatutoryRuleRow,
+  type StatutoryType,
+} from '../../lib/payrollApi'
 
-const TYPES = ['PF', 'ESI', 'PROFESSIONAL_TAX', 'TDS']
+const TYPES: StatutoryType[] = ['PF', 'ESI', 'PROFESSIONAL_TAX', 'TDS', 'OTHER']
 
-const StatutoryRulesPage = () => {
+const rateText = (rule: StatutoryRuleRow) => {
+  if (rule.source === 'PROFESSIONAL_TAX') {
+    return `${formatInr(rule.taxAmount ?? 0)} / ${humanize(rule.frequency ?? 'MONTHLY').toLowerCase()}`
+  }
+  if (rule.type === 'TDS') return 'Income tax slabs'
+  const parts = []
+  if (rule.employeeRate !== null) parts.push(`${rule.employeeRate}% (Employee)`)
+  if (rule.employerRate !== null) parts.push(`${rule.employerRate}% (Employer)`)
+  return parts.join(' / ') || '—'
+}
+
+const thresholdText = (rule: StatutoryRuleRow) => {
+  if (rule.source === 'PROFESSIONAL_TAX') {
+    return rule.maximumSalary !== null
+      ? `${formatInr(rule.minimumSalary ?? 0)} – ${formatInr(rule.maximumSalary)}`
+      : `${formatInr(rule.minimumSalary ?? 0)} and above`
+  }
+  if (rule.wageCeiling === null) return '—'
+  return rule.type === 'ESI' ? `Gross up to ${formatInr(rule.wageCeiling)}` : `${formatInr(rule.wageCeiling)} wage ceiling`
+}
+
+const RuleModal = ({ rule, onClose }: { rule: StatutoryRuleRow | null; onClose: () => void }) => {
+  const queryClient = useQueryClient()
+  const [type, setType] = useState<StatutoryType>(rule?.type ?? 'PF')
+  const isPt = type === 'PROFESSIONAL_TAX'
+  const [name, setName] = useState(rule?.source === 'STATUTORY' ? rule.name : '')
+  const [ruleVersion, setRuleVersion] = useState(rule?.ruleVersion ?? '')
+  const [employeeRate, setEmployeeRate] = useState(rule?.employeeRate?.toString() ?? '')
+  const [employerRate, setEmployerRate] = useState(rule?.employerRate?.toString() ?? '')
+  const [wageCeiling, setWageCeiling] = useState(rule?.wageCeiling?.toString() ?? '')
+  const [stateCode, setStateCode] = useState(rule?.stateCode ?? '')
+  const [authorityName, setAuthorityName] = useState(rule?.source === 'PROFESSIONAL_TAX' ? rule.name.replace('Professional Tax - ', '') : '')
+  const [minimumSalary, setMinimumSalary] = useState(rule?.minimumSalary?.toString() ?? '')
+  const [maximumSalary, setMaximumSalary] = useState(rule?.maximumSalary?.toString() ?? '')
+  const [taxAmount, setTaxAmount] = useState(rule?.taxAmount?.toString() ?? '')
+  const [frequency, setFrequency] = useState<'MONTHLY' | 'HALF_YEARLY' | 'YEARLY'>(
+    (rule?.frequency as 'MONTHLY') ?? 'MONTHLY',
+  )
+  const [effectiveFrom, setEffectiveFrom] = useState(rule?.effectiveFrom ?? '')
+  const [effectiveTo, setEffectiveTo] = useState(rule?.effectiveTo ?? '')
+  const [isActive, setIsActive] = useState(rule?.isActive ?? true)
+  const [notes, setNotes] = useState(rule?.notes ?? '')
+
+  const numbers = [employeeRate, employerRate, wageCeiling, minimumSalary, maximumSalary, taxAmount].map(parseAmount)
+  const invalidNumber = numbers.some((n) => Number.isNaN(n))
+  const valid =
+    Boolean(effectiveFrom) &&
+    !invalidNumber &&
+    (isPt
+      ? stateCode.trim().length > 0 && numbers[3] !== undefined && numbers[5] !== undefined
+      : name.trim().length > 1 && ruleVersion.trim().length > 0)
+
+  const mutation = useMutation({
+    mutationFn: async () => {
+      const [er, err, ceiling, min, max, tax] = numbers
+      if (isPt) {
+        const input = {
+          stateCode: stateCode.trim(),
+          authorityName: authorityName.trim() || undefined,
+          minimumSalary: min!,
+          maximumSalary: max ?? null,
+          taxAmount: tax!,
+          frequency,
+          effectiveFrom,
+          effectiveTo: effectiveTo || null,
+          isActive,
+        }
+        return rule ? updateProfessionalTaxRule(rule.id, input) : createProfessionalTaxRule(input)
+      }
+      const input = {
+        type: type as Exclude<StatutoryType, 'PROFESSIONAL_TAX'>,
+        name: name.trim(),
+        ruleVersion: ruleVersion.trim(),
+        employeeRate: er ?? null,
+        employerRate: err ?? null,
+        wageCeiling: ceiling ?? null,
+        effectiveFrom,
+        effectiveTo: effectiveTo || null,
+        isActive,
+        notes: notes.trim() || undefined,
+      }
+      return rule ? updateStatutoryRule(rule.id, input) : createStatutoryRule(input)
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['payroll', 'statutory-rules'] })
+      toast.success(rule ? 'Rule updated' : 'Rule added')
+      onClose()
+    },
+    onError: (error) => toastApiError(error, 'Could not save the rule.'),
+  })
+
+  return (
+    <Modal title={rule ? 'Edit Statutory Rule' : 'Add Statutory Rule'} onClose={onClose}>
+      <div className="space-y-3">
+        <Field label="Type">
+          <select
+            value={type}
+            disabled={Boolean(rule)}
+            onChange={(e) => setType(e.target.value as StatutoryType)}
+            className={`${payrollSelectClass} w-full`}
+          >
+            {TYPES.map((t) => (
+              <option key={t} value={t}>
+                {humanize(t)}
+              </option>
+            ))}
+          </select>
+        </Field>
+
+        {isPt ? (
+          <>
+            <div className="grid grid-cols-2 gap-3">
+              <Field label="State code" hint="Matched against the employee's state">
+                <input value={stateCode} onChange={(e) => setStateCode(e.target.value.toUpperCase())} className={inputClass} placeholder="TN" />
+              </Field>
+              <Field label="State name">
+                <input value={authorityName} onChange={(e) => setAuthorityName(e.target.value)} className={inputClass} placeholder="Tamil Nadu" />
+              </Field>
+            </div>
+            <div className="grid grid-cols-3 gap-3">
+              <Field label="Min. monthly gross">
+                <input value={minimumSalary} onChange={(e) => setMinimumSalary(e.target.value)} className={inputClass} inputMode="decimal" />
+              </Field>
+              <Field label="Max. (optional)">
+                <input value={maximumSalary} onChange={(e) => setMaximumSalary(e.target.value)} className={inputClass} inputMode="decimal" />
+              </Field>
+              <Field label="Tax amount">
+                <input value={taxAmount} onChange={(e) => setTaxAmount(e.target.value)} className={inputClass} inputMode="decimal" />
+              </Field>
+            </div>
+            <Field label="Collected" hint="Half-yearly is deducted in September and March; yearly in March.">
+              <select value={frequency} onChange={(e) => setFrequency(e.target.value as 'MONTHLY')} className={`${payrollSelectClass} w-full`}>
+                <option value="MONTHLY">Monthly</option>
+                <option value="HALF_YEARLY">Half-yearly</option>
+                <option value="YEARLY">Yearly</option>
+              </select>
+            </Field>
+          </>
+        ) : (
+          <>
+            <div className="grid grid-cols-2 gap-3">
+              <Field label="Name">
+                <input value={name} onChange={(e) => setName(e.target.value)} className={inputClass} placeholder="Employees' Provident Fund" />
+              </Field>
+              <Field label="Rule version">
+                <input value={ruleVersion} onChange={(e) => setRuleVersion(e.target.value)} className={inputClass} placeholder="EPF-2025" />
+              </Field>
+            </div>
+            {type !== 'TDS' && (
+              <div className="grid grid-cols-3 gap-3">
+                <Field label="Employee rate %">
+                  <input value={employeeRate} onChange={(e) => setEmployeeRate(e.target.value)} className={inputClass} inputMode="decimal" />
+                </Field>
+                <Field label="Employer rate %">
+                  <input value={employerRate} onChange={(e) => setEmployerRate(e.target.value)} className={inputClass} inputMode="decimal" />
+                </Field>
+                <Field label={type === 'ESI' ? 'Gross ceiling' : 'Wage ceiling'}>
+                  <input value={wageCeiling} onChange={(e) => setWageCeiling(e.target.value)} className={inputClass} inputMode="decimal" />
+                </Field>
+              </div>
+            )}
+            {type === 'TDS' && (
+              <p className="rounded-lg bg-info/5 px-3 py-2 text-xs text-info-text">
+                TDS uses the income-tax slabs built into payroll. While this rule is active, TDS is deducted every month.
+              </p>
+            )}
+          </>
+        )}
+
+        <div className="grid grid-cols-2 gap-3">
+          <Field label="Effective from">
+            <input type="date" value={effectiveFrom} onChange={(e) => setEffectiveFrom(e.target.value)} className={inputClass} />
+          </Field>
+          <Field label="Effective to (optional)">
+            <input type="date" value={effectiveTo} onChange={(e) => setEffectiveTo(e.target.value)} className={inputClass} />
+          </Field>
+        </div>
+        {!isPt && (
+          <Field label="Notes">
+            <textarea value={notes} onChange={(e) => setNotes(e.target.value)} rows={2} className={inputClass} />
+          </Field>
+        )}
+        <label className="flex items-center gap-2 text-sm text-on-surface">
+          <input type="checkbox" checked={isActive} onChange={(e) => setIsActive(e.target.checked)} />
+          Active
+        </label>
+      </div>
+      <ModalActions
+        onCancel={onClose}
+        onSubmit={() => mutation.mutate()}
+        submitLabel={rule ? 'Save' : 'Add Rule'}
+        pending={mutation.isPending}
+        disabled={!valid}
+      />
+    </Modal>
+  )
+}
+
+const StatutoryRulesPageContent = () => {
+  const { hasPermission } = useAuth()
+  const canManage = hasPermission('payroll:manage')
+  const queryClient = useQueryClient()
+  const confirm = useConfirm()
   const [search, setSearch] = useState('')
   const [type, setType] = useState('')
-  const hasFilters = Boolean(search || type)
+  const [editing, setEditing] = useState<StatutoryRuleRow | null | 'new'>(null)
+  const debouncedSearch = useDebounced(search)
 
-  const filtered = useMemo(
-    () =>
-      mockStatutoryRules.filter((rule) => {
-        const matchesSearch = search ? rule.name.toLowerCase().includes(search.toLowerCase()) : true
-        const matchesType = type ? rule.type === type : true
-        return matchesSearch && matchesType
-      }),
-    [search, type],
-  )
+  const { data, isLoading, error } = useQuery({
+    queryKey: ['payroll', 'statutory-rules', { search: debouncedSearch, type }],
+    queryFn: () => fetchStatutoryRules({ search: debouncedSearch || undefined, type: type || undefined }),
+  })
 
-  const active = mockStatutoryRules.filter((r) => r.status === 'ACTIVE').length
-  const inactive = mockStatutoryRules.filter((r) => r.status === 'EXPIRED').length
+  const removeMutation = useMutation({
+    mutationFn: (rule: StatutoryRuleRow) =>
+      rule.source === 'PROFESSIONAL_TAX' ? deleteProfessionalTaxRule(rule.id) : deleteStatutoryRule(rule.id),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['payroll', 'statutory-rules'] })
+      toast.success('Rule deleted')
+    },
+    onError: (err) => toastApiError(err, 'Could not delete the rule.'),
+  })
+
+  const remove = async (rule: StatutoryRuleRow) => {
+    const ok = await confirm({
+      title: `Delete ${rule.name}?`,
+      message: 'Payroll already calculated keeps its own copy of the rates. Future runs will stop applying this rule.',
+      confirmLabel: 'Delete',
+      tone: 'danger',
+    })
+    if (ok) removeMutation.mutate(rule)
+  }
+
+  const items = data?.items ?? []
+  const stats = data?.stats
 
   return (
     <div className="space-y-6">
       <PayrollPageHeader
         trail={['Statutory Rules']}
         title="Statutory Rules"
-        subtitle="Configure PF, ESI, Professional Tax and other statutory rules used in payroll calculations."
+        subtitle="Configure PF, ESI, Professional Tax and TDS rules used in payroll calculations."
         actions={
-          <button
-            type="button"
-            className="flex items-center gap-1.5 rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-on-primary transition hover:bg-primary-container"
-          >
-            <Plus size={16} />
-            Add Statutory Rule
-          </button>
+          canManage && (
+            <button type="button" onClick={() => setEditing('new')} className={primaryButtonClass}>
+              <Plus size={16} />
+              Add Statutory Rule
+            </button>
+          )
         }
       />
 
       <div className="grid grid-cols-2 gap-gutter lg:grid-cols-4">
-        <StatTile icon={ShieldCheck} tone="primary" label="Total Rules" value={`${mockStatutoryRules.length}`} sublabel="All statutory rules" />
-        <StatTile icon={CheckCircle2} tone="success" label="Active Rules" value={`${active}`} sublabel="Currently applicable" />
-        <StatTile icon={Clock} tone="warning" label="Expiring Soon" value="1" sublabel="Within 30 days" />
-        <StatTile icon={XCircle} tone="danger" label="Inactive Rules" value={`${inactive}`} sublabel="Not in use" />
+        <StatTile icon={ShieldCheck} tone="primary" label="Total Rules" value={`${stats?.total ?? 0}`} sublabel="All statutory rules" loading={isLoading} />
+        <StatTile icon={CheckCircle2} tone="success" label="Active Rules" value={`${stats?.active ?? 0}`} sublabel="Currently applicable" loading={isLoading} />
+        <StatTile icon={Clock} tone="warning" label="Expiring Soon" value={`${stats?.expiringSoon ?? 0}`} sublabel="Within 30 days" loading={isLoading} />
+        <StatTile icon={XCircle} tone="danger" label="Inactive Rules" value={`${stats?.inactive ?? 0}`} sublabel="Expired or switched off" loading={isLoading} />
       </div>
 
       <PayrollFilterBar
@@ -61,69 +299,94 @@ const StatutoryRulesPage = () => {
           setSearch('')
           setType('')
         }}
-        hasFilters={hasFilters}
+        hasFilters={Boolean(search || type)}
       >
         <select value={type} onChange={(event) => setType(event.target.value)} className={payrollSelectClass}>
           <option value="">All Types</option>
           {TYPES.map((option) => (
             <option key={option} value={option}>
-              {option.replace(/_/g, ' ')}
+              {humanize(option)}
             </option>
           ))}
         </select>
       </PayrollFilterBar>
 
-      <Card className="p-0">
-        {filtered.length === 0 ? (
-          <EmptyState message="No statutory rules match your search or filters." />
-        ) : (
-          <div className="overflow-x-auto table-scroll">
-            <table className="w-full text-left text-sm">
-              <thead className="border-b border-border-base text-xs font-semibold uppercase text-on-surface-variant">
-                <tr>
-                  <th className="px-5 py-3">Name</th>
-                  <th className="px-5 py-3">Type</th>
-                  <th className="px-5 py-3">Applicability</th>
-                  <th className="px-5 py-3">Threshold / Range</th>
-                  <th className="px-5 py-3">Rate / Slab</th>
-                  <th className="px-5 py-3">Effective From</th>
-                  <th className="px-5 py-3">Effective To</th>
-                  <th className="px-5 py-3">Status</th>
-                  <th className="px-5 py-3" />
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-border-base">
-                {filtered.map((rule) => (
-                  <tr key={rule.name} className="hover:bg-surface-container-low">
-                    <td className="px-5 py-3 font-semibold text-on-surface">{rule.name}</td>
-                    <td className="px-5 py-3">
-                      <Badge status={rule.type} />
-                    </td>
-                    <td className="px-5 py-3 text-on-surface-variant">{rule.applicability}</td>
-                    <td className="px-5 py-3 text-on-surface-variant">{rule.thresholdRange}</td>
-                    <td className="px-5 py-3 text-on-surface-variant">{rule.rateSlab}</td>
-                    <td className="px-5 py-3 text-on-surface-variant">{rule.effectiveFrom}</td>
-                    <td className="px-5 py-3 text-on-surface-variant">{rule.effectiveTo}</td>
-                    <td className="px-5 py-3">
-                      <Badge status={rule.status} />
-                    </td>
-                    <td className="px-5 py-3 text-right">
-                      <button type="button" className="text-on-surface-variant hover:text-on-surface" aria-label="Row actions">
-                        <MoreHorizontal size={16} />
-                      </button>
-                    </td>
+      {error ? (
+        <ErrorState message={getApiErrorMessage(error, 'Could not load statutory rules.')} />
+      ) : (
+        <Card className="p-0">
+          {isLoading ? (
+            <TableSkeleton columns={7} />
+          ) : items.length === 0 ? (
+            <EmptyState message="No statutory rules match your search or filters." />
+          ) : (
+            <div className="overflow-x-auto table-scroll">
+              <table className="w-full text-left text-sm">
+                <thead className="border-b border-border-base text-xs font-semibold uppercase text-on-surface-variant">
+                  <tr>
+                    <th className="px-5 py-3">Name</th>
+                    <th className="px-5 py-3">Type</th>
+                    <th className="px-5 py-3">Threshold / Range</th>
+                    <th className="px-5 py-3">Rate / Amount</th>
+                    <th className="px-5 py-3">Effective From</th>
+                    <th className="px-5 py-3">Effective To</th>
+                    <th className="px-5 py-3">Status</th>
+                    {canManage && <th className="px-5 py-3" />}
                   </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        )}
-        <div className="border-t border-border-base px-5 py-3 text-caption text-on-surface-variant">
-          Showing 1 to {filtered.length} of {mockStatutoryRules.length} statutory rules
-        </div>
-      </Card>
+                </thead>
+                <tbody className="divide-y divide-border-base">
+                  {items.map((rule) => (
+                    <tr key={rule.id} className="hover:bg-surface-container-low">
+                      <td className="px-5 py-3">
+                        <p className="font-semibold text-on-surface">{rule.name}</p>
+                        {rule.ruleVersion && <p className="text-xs text-on-surface-variant">{rule.ruleVersion}</p>}
+                      </td>
+                      <td className="px-5 py-3"><Badge status={rule.type} /></td>
+                      <td className="px-5 py-3 text-on-surface-variant">{thresholdText(rule)}</td>
+                      <td className="px-5 py-3 text-on-surface-variant">{rateText(rule)}</td>
+                      <td className="px-5 py-3 text-on-surface-variant">{formatDate(rule.effectiveFrom)}</td>
+                      <td className="px-5 py-3 text-on-surface-variant">{formatDate(rule.effectiveTo)}</td>
+                      <td className="px-5 py-3"><Badge status={rule.status} /></td>
+                      {canManage && (
+                        <td className="px-5 py-3">
+                          <div className="flex justify-end gap-1">
+                            <button
+                              type="button"
+                              onClick={() => setEditing(rule)}
+                              className="rounded p-1.5 text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface"
+                              aria-label={`Edit ${rule.name}`}
+                            >
+                              <Pencil size={15} />
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => remove(rule)}
+                              className="rounded p-1.5 text-on-surface-variant hover:bg-danger/10 hover:text-danger-text"
+                              aria-label={`Delete ${rule.name}`}
+                            >
+                              <Trash2 size={15} />
+                            </button>
+                          </div>
+                        </td>
+                      )}
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          )}
+        </Card>
+      )}
+
+      {editing && <RuleModal rule={editing === 'new' ? null : editing} onClose={() => setEditing(null)} />}
     </div>
   )
 }
+
+const StatutoryRulesPage = () => (
+  <RequirePermission permission="payroll:read">
+    <StatutoryRulesPageContent />
+  </RequirePermission>
+)
 
 export default StatutoryRulesPage

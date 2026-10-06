@@ -39,6 +39,7 @@ const PayrollEmployeesPage = lazyPage(() => import('./pages/payroll/PayrollEmplo
 const PayrollLandingPage = lazyPage(() => import('./pages/payroll/PayrollLandingPage'))
 const PayrollReportsPage = lazyPage(() => import('./pages/payroll/PayrollReportsPage'))
 const PayrollRunsPage = lazyPage(() => import('./pages/payroll/PayrollRunsPage'))
+const PayrollRunDetailPage = lazyPage(() => import('./pages/payroll/PayrollRunDetailPage'))
 const SalaryStructuresPage = lazyPage(() => import('./pages/payroll/SalaryStructuresPage'))
 const StatutoryRulesPage = lazyPage(() => import('./pages/payroll/StatutoryRulesPage'))
 const TaxDeclarationsPage = lazyPage(() => import('./pages/payroll/TaxDeclarationsPage'))
@@ -86,6 +87,7 @@ const App = () => {
           <Route path="/projects/:projectId" element={<ProjectDetailPage />} />
           <Route path="/payroll" element={<PayrollLandingPage />} />
           <Route path="/payroll/runs" element={<PayrollRunsPage />} />
+          <Route path="/payroll/runs/:runId" element={<PayrollRunDetailPage />} />
           <Route path="/payroll/employees" element={<PayrollEmployeesPage />} />
           <Route path="/payroll/salary-structures" element={<SalaryStructuresPage />} />
           <Route path="/payroll/components" element={<ComponentsPage />} />

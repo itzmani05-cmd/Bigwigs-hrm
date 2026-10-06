@@ -1,142 +1,169 @@
-import { CalendarDays, CheckCircle2, Clock, FileText, Plus, XCircle } from 'lucide-react'
-import { useMemo, useState } from 'react'
-import { MoreHorizontal } from 'lucide-react'
-import Badge from '../../components/ui/Badge'
-import { Card } from '../../components/ui/Card'
+import { keepPreviousData, useQuery } from '@tanstack/react-query'
+import { CheckCircle2, ClipboardCheck, Clock, FileText, Plus, XCircle } from 'lucide-react'
+import { useState } from 'react'
+import { useNavigate } from 'react-router-dom'
+import RequirePermission from '../../components/layout/RequirePermission'
 import PayrollFilterBar, { payrollSelectClass } from '../../components/payroll/PayrollFilterBar'
 import PayrollPageHeader from '../../components/payroll/PayrollPageHeader'
+import CreateRunModal from '../../components/payroll/CreateRunModal'
+import { PAGE_SIZE, pageRange, primaryButtonClass, useDebounced } from '../../components/payroll/ui'
+import Badge from '../../components/ui/Badge'
+import { Card } from '../../components/ui/Card'
+import { TableSkeleton } from '../../components/ui/Skeleton'
 import StatTile from '../../components/ui/StatTile'
-import { EmptyState } from '../../components/ui/States'
-import { formatInr, mockPayrollRuns } from '../../lib/payrollMockData'
+import { EmptyState, ErrorState } from '../../components/ui/States'
+import TableFooter from '../../components/ui/TableFooter'
+import { useAuth } from '../../context/AuthContext'
+import { getApiErrorMessage } from '../../lib/api'
+import { formatDate, formatDateTime } from '../../lib/format'
+import { fetchRuns, formatInr, humanize, RUN_STATUSES } from '../../lib/payrollApi'
 
-const STATUSES = ['DRAFT', 'IN_PROGRESS', 'FINALIZED', 'CANCELLED']
-
-const PayrollRunsPage = () => {
+const PayrollRunsPageContent = () => {
+  const { hasPermission } = useAuth()
+  const navigate = useNavigate()
   const [search, setSearch] = useState('')
   const [status, setStatus] = useState('')
-  const hasFilters = Boolean(search || status)
+  const [page, setPage] = useState(1)
+  const [creating, setCreating] = useState(false)
+  const debouncedSearch = useDebounced(search)
 
-  const filteredRuns = useMemo(
-    () =>
-      mockPayrollRuns.filter((run) => {
-        const matchesSearch = search
-          ? `${run.month} ${run.year}`.toLowerCase().includes(search.toLowerCase())
-          : true
-        const matchesStatus = status ? run.status === status : true
-        return matchesSearch && matchesStatus
-      }),
-    [search, status],
-  )
+  const { data, isLoading, error } = useQuery({
+    queryKey: ['payroll', 'runs', { search: debouncedSearch, status, page }],
+    queryFn: () => fetchRuns({ search: debouncedSearch || undefined, status: status || undefined, page, limit: PAGE_SIZE }),
+    placeholderData: keepPreviousData,
+  })
 
-  const finalized = mockPayrollRuns.filter((r) => r.status === 'FINALIZED').length
-  const inProgress = mockPayrollRuns.filter((r) => r.status === 'IN_PROGRESS').length
-  const draft = mockPayrollRuns.filter((r) => r.status === 'DRAFT').length
-  const cancelled = mockPayrollRuns.filter((r) => r.status === 'CANCELLED').length
-  const pct = (n: number) => `${((n / mockPayrollRuns.length) * 100).toFixed(1)}%`
+  const items = data?.items ?? []
+  const stats = data?.stats
+  const total = data?.total ?? 0
+  const { rangeStart, rangeEnd, totalPages } = pageRange(page, PAGE_SIZE, total)
+  const pct = (n: number) => (stats?.total ? `${((n / stats.total) * 100).toFixed(1)}%` : '0%')
 
   return (
     <div className="space-y-6">
       <PayrollPageHeader
         trail={['Payroll Runs']}
         title="Payroll Runs"
-        subtitle="Create, manage and track monthly payroll runs for your organization."
+        subtitle="Create, calculate, approve and pay monthly payroll."
         actions={
-          <>
-            <button
-              type="button"
-              className="flex items-center gap-2 rounded-lg border border-border-base bg-surface-container-lowest px-3.5 py-2 text-sm font-semibold text-on-surface"
-            >
-              <CalendarDays size={16} className="text-on-surface-variant" />
-              Payroll Calendar
-            </button>
-            <button
-              type="button"
-              className="flex items-center gap-1.5 rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-on-primary transition hover:bg-primary-container"
-            >
+          hasPermission('payroll:process') && (
+            <button type="button" onClick={() => setCreating(true)} className={primaryButtonClass}>
               <Plus size={16} />
               Create Payroll Run
             </button>
-          </>
+          )
         }
       />
 
       <div className="grid grid-cols-2 gap-gutter lg:grid-cols-5">
-        <StatTile icon={FileText} tone="primary" label="Total Runs" value={`${mockPayrollRuns.length}`} sublabel="Last 12 months" />
-        <StatTile icon={CheckCircle2} tone="success" label="Finalized" value={`${finalized}`} sublabel={pct(finalized)} />
-        <StatTile icon={Clock} tone="warning" label="In Progress" value={`${inProgress}`} sublabel={pct(inProgress)} />
-        <StatTile icon={FileText} tone="neutral" label="Draft" value={`${draft}`} sublabel={pct(draft)} />
-        <StatTile icon={XCircle} tone="danger" label="Cancelled" value={`${cancelled}`} sublabel={pct(cancelled)} />
+        <StatTile icon={FileText} tone="primary" label="Total Runs" value={`${stats?.total ?? 0}`} sublabel="All time" loading={isLoading} />
+        <StatTile icon={CheckCircle2} tone="success" label="Finalized" value={`${stats?.finalized ?? 0}`} sublabel={pct(stats?.finalized ?? 0)} loading={isLoading} />
+        <StatTile
+          icon={ClipboardCheck}
+          tone="info"
+          label="Calculated / Approved"
+          value={`${(stats?.calculated ?? 0) + (stats?.approved ?? 0)}`}
+          sublabel="Awaiting finalization"
+          loading={isLoading}
+        />
+        <StatTile icon={Clock} tone="neutral" label="Draft" value={`${stats?.draft ?? 0}`} sublabel={pct(stats?.draft ?? 0)} loading={isLoading} />
+        <StatTile icon={XCircle} tone="danger" label="Cancelled" value={`${stats?.cancelled ?? 0}`} sublabel={pct(stats?.cancelled ?? 0)} loading={isLoading} />
       </div>
 
       <PayrollFilterBar
         searchValue={search}
-        onSearchChange={setSearch}
-        searchPlaceholder="Search payroll runs..."
+        onSearchChange={(v) => {
+          setSearch(v)
+          setPage(1)
+        }}
+        searchPlaceholder="Search by month or year..."
         onReset={() => {
           setSearch('')
           setStatus('')
+          setPage(1)
         }}
-        hasFilters={hasFilters}
+        hasFilters={Boolean(search || status)}
       >
-        <select value={status} onChange={(event) => setStatus(event.target.value)} className={payrollSelectClass}>
+        <select
+          value={status}
+          onChange={(event) => {
+            setStatus(event.target.value)
+            setPage(1)
+          }}
+          className={payrollSelectClass}
+        >
           <option value="">All Statuses</option>
-          {STATUSES.map((option) => (
+          {RUN_STATUSES.map((option) => (
             <option key={option} value={option}>
-              {option.replace(/_/g, ' ')}
+              {humanize(option)}
             </option>
           ))}
         </select>
       </PayrollFilterBar>
 
-      <Card className="p-0">
-        {filteredRuns.length === 0 ? (
-          <EmptyState message="No payroll runs match your search or filters." />
-        ) : (
-          <div className="overflow-x-auto table-scroll">
-            <table className="w-full text-left text-sm">
-              <thead className="border-b border-border-base text-xs font-semibold uppercase text-on-surface-variant">
-                <tr>
-                  <th className="px-5 py-3">Month</th>
-                  <th className="px-5 py-3">Year</th>
-                  <th className="px-5 py-3">Pay Period</th>
-                  <th className="px-5 py-3">Status</th>
-                  <th className="px-5 py-3">Employees</th>
-                  <th className="px-5 py-3">Net Salary</th>
-                  <th className="px-5 py-3">Created By</th>
-                  <th className="px-5 py-3">Created On</th>
-                  <th className="px-5 py-3" />
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-border-base">
-                {filteredRuns.map((run) => (
-                  <tr key={`${run.month}-${run.year}`} className="hover:bg-surface-container-low">
-                    <td className="px-5 py-3 font-semibold text-on-surface">{run.month}</td>
-                    <td className="px-5 py-3 text-on-surface-variant">{run.year}</td>
-                    <td className="px-5 py-3 text-on-surface-variant">{run.payPeriod}</td>
-                    <td className="px-5 py-3">
-                      <Badge status={run.status} />
-                    </td>
-                    <td className="px-5 py-3 text-on-surface-variant">{run.employees}</td>
-                    <td className="px-5 py-3 text-on-surface-variant">{formatInr(run.netSalary)}</td>
-                    <td className="px-5 py-3 text-on-surface-variant">{run.createdBy}</td>
-                    <td className="px-5 py-3 text-on-surface-variant">{run.createdOn}</td>
-                    <td className="px-5 py-3 text-right">
-                      <button type="button" className="text-on-surface-variant hover:text-on-surface" aria-label="Row actions">
-                        <MoreHorizontal size={16} />
-                      </button>
-                    </td>
+      {error ? (
+        <ErrorState message={getApiErrorMessage(error, 'Could not load payroll runs.')} />
+      ) : (
+        <Card className="p-0">
+          {isLoading ? (
+            <TableSkeleton columns={8} />
+          ) : items.length === 0 ? (
+            <EmptyState message={search || status ? 'No payroll runs match your search or filters.' : 'No payroll runs yet. Create one to get started.'} />
+          ) : (
+            <div className="overflow-x-auto table-scroll">
+              <table className="w-full text-left text-sm">
+                <thead className="border-b border-border-base text-xs font-semibold uppercase text-on-surface-variant">
+                  <tr>
+                    <th className="px-5 py-3">Month</th>
+                    <th className="px-5 py-3">Pay Period</th>
+                    <th className="px-5 py-3">Status</th>
+                    <th className="px-5 py-3">Employees</th>
+                    <th className="px-5 py-3">Net Salary</th>
+                    <th className="px-5 py-3">Deductions</th>
+                    <th className="px-5 py-3">Created By</th>
+                    <th className="px-5 py-3">Created On</th>
                   </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        )}
-        <div className="border-t border-border-base px-5 py-3 text-caption text-on-surface-variant">
-          Showing 1 to {filteredRuns.length} of {mockPayrollRuns.length} payroll runs
-        </div>
-      </Card>
+                </thead>
+                <tbody className="divide-y divide-border-base">
+                  {items.map((run) => (
+                    <tr key={run.id} onClick={() => navigate(`/payroll/runs/${run.id}`)} className="cursor-pointer hover:bg-surface-container-low">
+                      <td className="px-5 py-3 font-semibold text-on-surface">{run.label}</td>
+                      <td className="px-5 py-3 text-on-surface-variant">
+                        {formatDate(run.periodStart)} – {formatDate(run.periodEnd)}
+                      </td>
+                      <td className="px-5 py-3"><Badge status={run.status} /></td>
+                      <td className="px-5 py-3 text-on-surface-variant">{run.employees}</td>
+                      <td className="px-5 py-3 font-semibold text-on-surface">{formatInr(run.netSalary)}</td>
+                      <td className="px-5 py-3 text-on-surface-variant">{formatInr(run.totalDeductions)}</td>
+                      <td className="px-5 py-3 text-on-surface-variant">{run.createdBy ?? '—'}</td>
+                      <td className="px-5 py-3 text-on-surface-variant">{formatDateTime(run.createdAt)}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          )}
+          <TableFooter
+            total={total}
+            rangeStart={rangeStart}
+            rangeEnd={rangeEnd}
+            noun="payroll runs"
+            page={page}
+            totalPages={totalPages}
+            onPageChange={setPage}
+          />
+        </Card>
+      )}
+
+      {creating && <CreateRunModal onClose={() => setCreating(false)} />}
     </div>
   )
 }
+
+const PayrollRunsPage = () => (
+  <RequirePermission permission="payroll:read">
+    <PayrollRunsPageContent />
+  </RequirePermission>
+)
 
 export default PayrollRunsPage

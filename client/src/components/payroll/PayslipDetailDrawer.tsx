@@ -1,7 +1,7 @@
 import { Download } from 'lucide-react'
 import Badge from '../ui/Badge'
 import Drawer from '../ui/Drawer'
-import { formatInr } from '../../lib/payrollMockData'
+import { formatInr } from '../../lib/payrollApi'
 import { formatDate, monthLabel, type PayslipRow } from '../../lib/payslips'
 
 const SectionLabel = ({ children }: { children: string }) => (

@@ -2,8 +2,7 @@ export { formatDate } from './format'
 // Shared types/helpers for the self-service "My Payroll" experience. Backed
 // by the real `/payroll/reports/payslips` endpoint (self-service scoped —
 // PayrollReportAccessService restricts non-elevated callers to their own,
-// published payslips), unlike the rest of the Payroll module which still
-// renders mock data (see lib/payrollMockData.ts) until that backend lands.
+// published payslips). Payroll processing itself lives in lib/payrollApi.ts.
 
 export interface PayslipLine {
   code: string
