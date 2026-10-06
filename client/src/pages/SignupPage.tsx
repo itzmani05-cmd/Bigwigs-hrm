@@ -1,4 +1,5 @@
 import { zodResolver } from '@hookform/resolvers/zod'
+import { Loader2 } from 'lucide-react'
 import { useState } from 'react'
 import { useForm } from 'react-hook-form'
 import { Link, useNavigate } from 'react-router-dom'
@@ -23,6 +24,9 @@ const SignupPage = () => {
   const { register: registerAccount } = useAuth()
   const navigate = useNavigate()
   const [showPassword, setShowPassword] = useState(false)
+  // Stays true after a successful signup while the dashboard loads, so the
+  // button keeps showing progress instead of snapping back to "Sign Up".
+  const [redirecting, setRedirecting] = useState(false)
   const {
     register,
     handleSubmit,
@@ -32,6 +36,8 @@ const SignupPage = () => {
     defaultValues: { agree: false },
   })
 
+  const isLoading = isSubmitting || redirecting
+
   const onSubmit = async (values: SignupFormValues) => {
     try {
       await registerAccount({
@@ -39,6 +45,7 @@ const SignupPage = () => {
         email: values.email,
         password: values.password,
       })
+      setRedirecting(true)
       navigate('/dashboard', { replace: true })
     } catch (error) {
       toastApiError(error, 'Could not create your account.')
@@ -119,10 +126,18 @@ const SignupPage = () => {
         <div className="pt-2">
           <button
             type="submit"
-            disabled={isSubmitting}
-            className="flex w-full items-center justify-center rounded-lg border border-transparent bg-primary px-4 py-2 text-sm font-semibold text-on-primary shadow-sm transition-colors duration-200 hover:bg-surface-tint focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2 disabled:opacity-60"
+            disabled={isLoading}
+            aria-busy={isLoading}
+            className="flex w-full items-center justify-center gap-2 rounded-lg border border-transparent bg-primary px-4 py-2 text-sm font-semibold text-on-primary shadow-sm transition-colors duration-200 hover:bg-surface-tint focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2 disabled:cursor-wait disabled:opacity-80"
           >
-            Sign Up
+            {isLoading ? (
+              <>
+                <Loader2 size={18} className="animate-spin" aria-hidden="true" />
+                {redirecting ? 'Opening dashboard...' : 'Creating account...'}
+              </>
+            ) : (
+              'Sign Up'
+            )}
           </button>
         </div>
       </form>

@@ -1,4 +1,5 @@
 import { zodResolver } from '@hookform/resolvers/zod'
+import { Loader2 } from 'lucide-react'
 import { useState } from 'react'
 import { useForm } from 'react-hook-form'
 import { Link, useNavigate } from 'react-router-dom'
@@ -19,15 +20,21 @@ const LoginPage = () => {
   const { login } = useAuth()
   const navigate = useNavigate()
   const [showPassword, setShowPassword] = useState(false)
+  // Stays true after a successful login while the dashboard loads, so the
+  // button keeps showing progress instead of snapping back to "Login".
+  const [redirecting, setRedirecting] = useState(false)
   const {
     register,
     handleSubmit,
     formState: { errors, isSubmitting },
   } = useForm<LoginFormValues>({ resolver: zodResolver(loginSchema) })
 
+  const isLoading = isSubmitting || redirecting
+
   const onSubmit = async (values: LoginFormValues) => {
     try {
       await login(values)
+      setRedirecting(true)
       navigate('/dashboard', { replace: true })
     } catch (error) {
       toastApiError(error, 'Invalid email or password.')
@@ -77,11 +84,21 @@ const LoginPage = () => {
         />
         <button
           type="submit"
-          disabled={isSubmitting}
-          className="mt-6 flex w-full items-center justify-center gap-2 rounded bg-primary px-4 py-2 text-sm font-semibold text-on-primary transition-colors hover:bg-primary-container disabled:opacity-60"
+          disabled={isLoading}
+          aria-busy={isLoading}
+          className="mt-6 flex w-full items-center justify-center gap-2 rounded bg-primary px-4 py-2 text-sm font-semibold text-on-primary transition-colors hover:bg-primary-container disabled:cursor-wait disabled:opacity-80"
         >
-          Login
-          <span className="material-symbols-outlined text-[18px]">arrow_forward</span>
+          {isLoading ? (
+            <>
+              <Loader2 size={18} className="animate-spin" aria-hidden="true" />
+              {redirecting ? 'Opening dashboard...' : 'Signing in...'}
+            </>
+          ) : (
+            <>
+              Login
+              <span className="material-symbols-outlined text-[18px]">arrow_forward</span>
+            </>
+          )}
         </button>
       </form>
 
