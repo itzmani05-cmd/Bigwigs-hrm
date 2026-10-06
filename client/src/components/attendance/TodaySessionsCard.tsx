@@ -1,4 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { format } from 'date-fns'
+import { useState } from 'react'
 import { toast } from 'sonner'
 import { formatMinutes, minutesSince } from '../../lib/duration'
 import { api, toastApiError } from '../../lib/api'
@@ -13,10 +15,23 @@ import { useNowTick } from '../../hooks/useNowTick'
 import { Card } from '../ui/Card'
 import { ListSkeleton } from '../ui/Skeleton'
 import { formatTime } from '../../lib/format'
+import type { WorkSession } from '../../types/api'
+
+/** "09:30" in the browser's time zone, for a <input type="time">. */
+const toTimeInput = (iso: string) => format(new Date(iso), 'HH:mm')
+
+/** The session's own day at the given "HH:mm", as an ISO timestamp. */
+const atTime = (dayIso: string, hhmm: string) => {
+  const [hours, minutes] = hhmm.split(':').map(Number)
+  const date = new Date(dayIso)
+  date.setHours(hours, minutes, 0, 0)
+  return date.toISOString()
+}
 
 const TodaySessionsCard = () => {
   const queryClient = useQueryClient()
-  const { profile } = useAuth()
+  const { profile, hasPermission } = useAuth()
+  const canEditSessions = hasPermission('work-sessions:manage')
   const employeeId = profile?.employeeId
   useNowTick()
 
@@ -33,6 +48,7 @@ const TodaySessionsCard = () => {
   })
 
   const activeSession = sessions?.find((session) => !session.endedAt) ?? null
+  const [editing, setEditing] = useState<{ id: string; start: string; end: string } | null>(null)
 
   const invalidate = () => {
     if (today) queryClient.invalidateQueries({ queryKey: workSessionsQueryKey(today.id) })
@@ -55,6 +71,21 @@ const TodaySessionsCard = () => {
       toast.success('Work session ended')
     },
     onError: (error) => toastApiError(error, 'Could not end work session.'),
+  })
+
+  const updateMutation = useMutation({
+    mutationFn: ({ session, start, end }: { session: WorkSession; start: string; end: string }) =>
+      api.patch(`/work-sessions/${session.id}`, {
+        startedAt: atTime(session.startedAt, start),
+        // An active session only has a start time to correct.
+        endedAt: session.endedAt && end ? atTime(session.startedAt, end) : undefined,
+      }),
+    onSuccess: () => {
+      invalidate()
+      setEditing(null)
+      toast.success('Work session updated')
+    },
+    onError: (error) => toastApiError(error, 'Could not update work session.'),
   })
 
   const canStart = Boolean(today?.checkInAt) && !today?.checkOutAt && !activeSession
@@ -126,15 +157,80 @@ const TodaySessionsCard = () => {
                     </p>
                   </div>
                 </div>
-                {isActive && (
-                  <button
-                    type="button"
-                    onClick={() => endMutation.mutate(session.id)}
-                    disabled={endMutation.isPending}
-                    className="rounded-lg border border-danger/30 px-3 py-1.5 text-caption font-semibold text-danger-text transition-colors hover:bg-danger/5 disabled:cursor-not-allowed disabled:opacity-60"
+                <div className="flex items-center gap-2">
+                  {canEditSessions && editing?.id !== session.id && (
+                    <button
+                      type="button"
+                      onClick={() =>
+                        setEditing({
+                          id: session.id,
+                          start: toTimeInput(session.startedAt),
+                          end: session.endedAt ? toTimeInput(session.endedAt) : '',
+                        })
+                      }
+                      className="rounded-lg p-1.5 text-on-surface-variant transition-colors hover:bg-surface-container-high hover:text-primary"
+                      aria-label="Edit session times"
+                      title="Edit times"
+                    >
+                      <span className="material-symbols-outlined text-[18px]">edit</span>
+                    </button>
+                  )}
+                  {isActive && (
+                    <button
+                      type="button"
+                      onClick={() => endMutation.mutate(session.id)}
+                      disabled={endMutation.isPending}
+                      className="rounded-lg border border-danger/30 px-3 py-1.5 text-caption font-semibold text-danger-text transition-colors hover:bg-danger/5 disabled:cursor-not-allowed disabled:opacity-60"
+                    >
+                      End Session
+                    </button>
+                  )}
+                </div>
+                {editing?.id === session.id && (
+                  <form
+                    className="flex w-full flex-wrap items-end gap-2 border-t border-border-base pt-3"
+                    onSubmit={(event) => {
+                      event.preventDefault()
+                      updateMutation.mutate({ session, start: editing.start, end: editing.end })
+                    }}
                   >
-                    End Session
-                  </button>
+                    <label className="text-caption text-on-surface-variant">
+                      Start
+                      <input
+                        type="time"
+                        required
+                        value={editing.start}
+                        onChange={(event) => setEditing({ ...editing, start: event.target.value })}
+                        className="mt-1 block rounded-lg border border-border-base bg-surface-container-lowest px-2 py-1 text-sm text-on-surface"
+                      />
+                    </label>
+                    {session.endedAt && (
+                      <label className="text-caption text-on-surface-variant">
+                        End
+                        <input
+                          type="time"
+                          required
+                          value={editing.end}
+                          onChange={(event) => setEditing({ ...editing, end: event.target.value })}
+                          className="mt-1 block rounded-lg border border-border-base bg-surface-container-lowest px-2 py-1 text-sm text-on-surface"
+                        />
+                      </label>
+                    )}
+                    <button
+                      type="submit"
+                      disabled={updateMutation.isPending}
+                      className="rounded-lg bg-primary px-3 py-1.5 text-caption font-semibold text-on-primary hover:bg-primary-container disabled:opacity-60"
+                    >
+                      {updateMutation.isPending ? 'Saving...' : 'Save'}
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setEditing(null)}
+                      className="rounded-lg px-3 py-1.5 text-caption font-semibold text-on-surface-variant hover:bg-surface-container-high"
+                    >
+                      Cancel
+                    </button>
+                  </form>
                 )}
               </div>
             )

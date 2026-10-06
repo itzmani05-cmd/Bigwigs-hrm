@@ -1,5 +1,5 @@
 import { keepPreviousData, useQuery } from '@tanstack/react-query'
-import { IndianRupee, Plus, UserCheck, UserMinus, Users } from 'lucide-react'
+import { Factory, IndianRupee, Plus, UserCheck, UserMinus, Users } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { Card } from '../../components/ui/Card'
@@ -9,6 +9,8 @@ import TableFooter from '../../components/ui/TableFooter'
 import InvoiceBreadcrumb from '../../components/invoiceBilling/InvoiceBreadcrumb'
 import InvoiceFilterBar, { selectClass } from '../../components/invoiceBilling/InvoiceFilterBar'
 import ClientFormModal from '../../components/invoiceBilling/ClientFormModal'
+import { clientIndustriesConfig } from '../../components/invoiceBilling/clientIndustriesConfig'
+import SetupSection from '../../components/companySetup/SetupSection'
 import { useBillingAccess } from '../../components/invoiceBilling/useBillingAccess'
 import { EmptyState, ErrorState } from '../../components/ui/States'
 import { TableSkeleton } from '../../components/ui/Skeleton'
@@ -28,6 +30,7 @@ const ClientsPage = () => {
   const [location, setLocation] = useState('')
   const [page, setPage] = useState(1)
   const [showAdd, setShowAdd] = useState(false)
+  const [showIndustries, setShowIndustries] = useState(false)
 
   useEffect(() => {
     const timer = setTimeout(() => setDebouncedSearch(search.trim()), SEARCH_DEBOUNCE_MS)
@@ -84,17 +87,36 @@ const ClientsPage = () => {
             Manage your clients, billing information and track their projects and invoices.
           </p>
         </div>
-        {can.createClient && (
-          <button
-            type="button"
-            onClick={() => setShowAdd(true)}
-            className="flex shrink-0 items-center gap-1.5 rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-on-primary transition hover:bg-primary-container"
-          >
-            <Plus size={16} />
-            Add Client
-          </button>
-        )}
+        <div className="flex shrink-0 flex-wrap gap-2">
+          {can.manageIndustries && (
+            <button
+              type="button"
+              onClick={() => setShowIndustries((value) => !value)}
+              aria-expanded={showIndustries}
+              className={`flex items-center gap-1.5 rounded-lg border px-4 py-2 text-sm font-semibold transition ${
+                showIndustries
+                  ? 'border-primary bg-primary/10 text-primary'
+                  : 'border-border-base text-on-surface hover:bg-surface-container-low'
+              }`}
+            >
+              <Factory size={16} />
+              Industries
+            </button>
+          )}
+          {can.createClient && (
+            <button
+              type="button"
+              onClick={() => setShowAdd(true)}
+              className="flex items-center gap-1.5 rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-on-primary transition hover:bg-primary-container"
+            >
+              <Plus size={16} />
+              Add Client
+            </button>
+          )}
+        </div>
       </div>
+
+      {showIndustries && can.manageIndustries && <SetupSection config={clientIndustriesConfig} />}
 
       <div className="grid grid-cols-2 gap-gutter lg:grid-cols-4">
         <StatTile icon={Users} tone="primary" label="Total Clients" value={`${totalClients}`} />

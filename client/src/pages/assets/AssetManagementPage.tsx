@@ -10,6 +10,8 @@ import AssetRequestsReview from '../../components/assets/AssetRequestsReview'
 import AssetStatsRow from '../../components/assets/AssetStatsRow'
 import AssetTable from '../../components/assets/AssetTable'
 import AssetTabsBar from '../../components/assets/AssetTabsBar'
+import { assetCategoriesConfig, assetLocationsConfig, assetVendorsConfig } from '../../components/assets/assetSetupConfigs'
+import SetupSection from '../../components/companySetup/SetupSection'
 import { PAGE_SIZE } from '../../components/assets/constants'
 import { TAB_STATUS, type AssetAction, type DetailTab, type Tab } from '../../components/assets/types'
 import { useAssetAccess } from '../../components/assets/useAssetAccess'
@@ -44,6 +46,7 @@ const AssetManagementPage = () => {
   const [selectedId, setSelectedId] = useState<string | null>(null)
   const [detailTab, setDetailTab] = useState<DetailTab>('Details')
   const [addOpen, setAddOpen] = useState(false)
+  const [editingAsset, setEditingAsset] = useState<AssetListItem | null>(null)
   const [lifecycle, setLifecycle] = useState<{ mode: LifecycleMode; asset: LifecycleTarget } | null>(null)
 
   useEffect(() => {
@@ -168,7 +171,7 @@ const AssetManagementPage = () => {
         <AssetTabsBar
           tab={tab}
           counts={tabCounts}
-          hiddenTabs={can.reviewRequests ? [] : ['Requests']}
+          hiddenTabs={[...(can.reviewRequests ? [] : (['Requests'] as const)), ...(can.manageSetup ? [] : (['Setup'] as const))]}
           onChange={(t) => {
             setTab(t)
             setPage(1)
@@ -177,6 +180,12 @@ const AssetManagementPage = () => {
 
         {tab === 'Requests' ? (
           <AssetRequestsReview />
+        ) : tab === 'Setup' ? (
+          <div className="space-y-6">
+            <SetupSection config={assetCategoriesConfig} />
+            <SetupSection config={assetLocationsConfig} />
+            <SetupSection config={assetVendorsConfig} />
+          </div>
         ) : (
           <>
             <AssetFilterBar
@@ -233,6 +242,7 @@ const AssetManagementPage = () => {
               onDetailTabChange={setDetailTab}
               onClose={() => setSelectedId(null)}
               onAction={runAction}
+              onEdit={can.update ? setEditingAsset : undefined}
             />
           </div>
         </div>
@@ -242,12 +252,25 @@ const AssetManagementPage = () => {
         <AddAssetModal
           filters={filters}
           onClose={() => setAddOpen(false)}
-          onCreated={(asset) => {
+          onSaved={(asset) => {
             invalidateAssets(queryClient)
             toast.success(`${asset.name} added as ${asset.assetTag}`)
             setAddOpen(false)
             setPage(1)
             selectAsset(asset.id)
+          }}
+        />
+      )}
+
+      {editingAsset && (
+        <AddAssetModal
+          filters={filters}
+          asset={editingAsset}
+          onClose={() => setEditingAsset(null)}
+          onSaved={(asset) => {
+            invalidateAssets(queryClient)
+            toast.success(`${asset.name} updated`)
+            setEditingAsset(null)
           }}
         />
       )}

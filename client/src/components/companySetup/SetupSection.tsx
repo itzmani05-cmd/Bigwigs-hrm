@@ -47,6 +47,19 @@ export interface SetupConfig<T extends { id: string; name: string; isActive: boo
   toPayload: (values: FormValues) => Record<string, unknown>
   /** Optional block under the header (e.g. a summary). */
   summary?: (rows: T[]) => ReactNode
+  /** Query params for the list request, e.g. { includeInactive: true }. */
+  listParams?: Record<string, unknown>
+  /** Other cached queries that show these rows (e.g. dropdown options) to refresh after a change. */
+  relatedQueryKeys?: unknown[][]
+}
+
+/** Refreshes the section's own list and any related queries. */
+const invalidateSetup = (
+  queryClient: ReturnType<typeof useQueryClient>,
+  config: { queryKey: string; relatedQueryKeys?: unknown[][] },
+) => {
+  queryClient.invalidateQueries({ queryKey: [config.queryKey] })
+  config.relatedQueryKeys?.forEach((queryKey) => queryClient.invalidateQueries({ queryKey }))
 }
 
 const inputClass =
@@ -111,7 +124,7 @@ function SetupForm<T extends { id: string; name: string; isActive: boolean }>({
       return row ? api.patch(`${config.endpoint}/${row.id}`, body) : api.post(config.endpoint, body)
     },
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: [config.queryKey] })
+      invalidateSetup(queryClient, config)
       toast.success(row ? `${capitalize(config.noun)} updated` : `${capitalize(config.noun)} added`)
       onClose()
     },
@@ -212,13 +225,13 @@ function SetupSection<T extends { id: string; name: string; isActive: boolean }>
 
   const { data: rows, isLoading, error } = useQuery({
     queryKey: [config.queryKey],
-    queryFn: async () => (await api.get<T[]>(config.endpoint)).data,
+    queryFn: async () => (await api.get<T[]>(config.endpoint, { params: config.listParams })).data,
   })
 
   const toggle = useMutation({
     mutationFn: ({ id, isActive }: { id: string; isActive: boolean }) => api.patch(`${config.endpoint}/${id}`, { isActive }),
     onSuccess: (_data, { isActive }) => {
-      queryClient.invalidateQueries({ queryKey: [config.queryKey] })
+      invalidateSetup(queryClient, config)
       toast.success(`${capitalize(config.noun)} ${isActive ? 'activated' : 'deactivated'}`)
     },
     onError: (err) => toastApiError(err, `Could not update ${config.noun}.`),
@@ -227,7 +240,7 @@ function SetupSection<T extends { id: string; name: string; isActive: boolean }>
   const remove = useMutation({
     mutationFn: (id: string) => api.delete(`${config.endpoint}/${id}`),
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: [config.queryKey] })
+      invalidateSetup(queryClient, config)
       toast.success(`${capitalize(config.noun)} deleted`)
     },
     onError: (err) => toastApiError(err, `Could not delete ${config.noun}.`),

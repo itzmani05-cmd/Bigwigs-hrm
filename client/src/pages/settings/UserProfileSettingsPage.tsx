@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import UserActivityDetail from '../../components/activity/UserActivityDetail'
 import DocumentsSection from '../../components/employee/DocumentsSection'
 import EmergencyContactsSection from '../../components/employee/EmergencyContactsSection'
 import PersonalInfoSection from '../../components/employee/PersonalInfoSection'
@@ -11,6 +12,7 @@ const SETTINGS_TABS = [
   { id: 'personal-info', label: 'Personal info' },
   { id: 'emergency-contacts', label: 'Emergency contacts' },
   { id: 'documents', label: 'Documents' },
+  { id: 'activity', label: 'My activity' },
 ] as const
 
 type SettingsTab = (typeof SETTINGS_TABS)[number]['id']
@@ -30,13 +32,18 @@ const UserProfileSettingsPage = () => {
     <div className="flex flex-col gap-6">
       <PageHeader title="Profile & Settings" subtitle="Manage your personal information, emergency contacts and documents." />
 
-      <Tabs tabs={SETTINGS_TABS} value={tab} onChange={setTab} />
+      <Tabs
+        tabs={SETTINGS_TABS.filter((item) => item.id !== 'activity' || hasPermission('activity:read'))}
+        value={tab}
+        onChange={setTab}
+      />
 
       {tab === 'personal-info' && (
         <PersonalInfoSection employeeId={profile.employeeId} canEdit={hasPermission('employee-personal-info:update')} />
       )}
       {tab === 'emergency-contacts' && <EmergencyContactsSection employeeId={profile.employeeId} />}
       {tab === 'documents' && <DocumentsSection employeeId={profile.employeeId} />}
+      {tab === 'activity' && <UserActivityDetail selfUserId={profile.user.id} />}
     </div>
   )
 }

@@ -22,6 +22,7 @@ const AUTHOR_SELECT = {
   email: true,
   employee: {
     select: {
+      id: true,
       displayName: true,
       firstName: true,
       lastName: true,
@@ -69,6 +70,7 @@ const toMessage = (row: MessageRow): ChatMessageResponse => ({
   author: {
     id: row.author.id,
     name: authorName(row.author),
+    employeeId: row.author.employee?.id ?? null,
     profilePhotoUrl: row.author.employee?.profilePhotoUrl ?? null,
   },
   body: row.deletedAt ? null : row.body,

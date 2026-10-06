@@ -2,10 +2,12 @@ import { UnsupportedMediaTypeException } from '@nestjs/common';
 import type { Request } from 'express';
 import { memoryStorage } from 'multer';
 
+/** Private bucket holding employee documents and profile photos. */
 export const EMPLOYEE_DOCUMENTS_BUCKET = () =>
   process.env.SUPABASE_EMPLOYEE_DOCUMENTS_BUCKET ?? 'employee_details';
 
 export const MAX_DOCUMENT_SIZE_BYTES = 10 * 1024 * 1024;
+export const MAX_PHOTO_SIZE_BYTES = 5 * 1024 * 1024;
 
 export const ALLOWED_DOCUMENT_MIME_TYPES = new Set<string>([
   'application/pdf',
@@ -14,23 +16,41 @@ export const ALLOWED_DOCUMENT_MIME_TYPES = new Set<string>([
   'image/webp',
 ]);
 
-export const documentMulterOptions = {
+export const ALLOWED_PHOTO_MIME_TYPES = new Set<string>([
+  'image/png',
+  'image/jpeg',
+  'image/webp',
+]);
+
+/** Keeps uploads in memory so they can be streamed straight to Supabase. */
+const memoryUploadOptions = (
+  maxBytes: number,
+  allowed: Set<string>,
+  rejectMessage: string,
+) => ({
   storage: memoryStorage(),
-  limits: { fileSize: MAX_DOCUMENT_SIZE_BYTES },
+  limits: { fileSize: maxBytes },
   fileFilter: (
     _req: Request,
     file: Express.Multer.File,
     callback: (error: Error | null, accept: boolean) => void,
   ) => {
-    if (!ALLOWED_DOCUMENT_MIME_TYPES.has(file.mimetype)) {
-      callback(
-        new UnsupportedMediaTypeException(
-          'Only PDF, PNG, JPEG or WebP files are allowed',
-        ),
-        false,
-      );
+    if (!allowed.has(file.mimetype)) {
+      callback(new UnsupportedMediaTypeException(rejectMessage), false);
       return;
     }
     callback(null, true);
   },
-};
+});
+
+export const documentMulterOptions = memoryUploadOptions(
+  MAX_DOCUMENT_SIZE_BYTES,
+  ALLOWED_DOCUMENT_MIME_TYPES,
+  'Only PDF, PNG, JPEG or WebP files are allowed',
+);
+
+export const photoMulterOptions = memoryUploadOptions(
+  MAX_PHOTO_SIZE_BYTES,
+  ALLOWED_PHOTO_MIME_TYPES,
+  'Only PNG, JPEG or WebP images are allowed',
+);

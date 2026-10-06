@@ -1,9 +1,9 @@
 import type { AssetStatus } from '../../lib/assetsApi'
 
-export const TABS = ['All Assets', 'Assigned', 'In Stock', 'Maintenance', 'Retired', 'Requests'] as const
+export const TABS = ['All Assets', 'Assigned', 'In Stock', 'Maintenance', 'Retired', 'Requests', 'Setup'] as const
 export type Tab = (typeof TABS)[number]
 
-/** The status each register tab filters on; Requests is a separate list. */
+/** The status each register tab filters on; Requests and Setup are separate views. */
 export const TAB_STATUS: Partial<Record<Tab, AssetStatus>> = {
   Assigned: 'ASSIGNED',
   'In Stock': 'IN_STOCK',

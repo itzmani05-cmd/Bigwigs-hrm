@@ -1,4 +1,5 @@
 import {
+  Activity,
   Box,
   CalendarCheck2,
   ChevronDown,
@@ -15,6 +16,7 @@ import {
   Lock,
   LogOut,
   MessagesSquare,
+  Network,
   Orbit,
   PackageCheck,
   Receipt,
@@ -187,6 +189,18 @@ const Sidebar = ({ mobileOpen = false, onClose }: { mobileOpen?: boolean; onClos
       label: 'People',
       icon: Users,
       show: hasPermission('employees:read'),
+    },
+    {
+      to: '/teams',
+      label: 'Teams',
+      icon: Network,
+      show: hasPermission('teams:read'),
+    },
+    {
+      to: '/activity',
+      label: 'Activity',
+      icon: Activity,
+      show: hasPermission('activity:read-all'),
     },
     {
       to: '/projects',

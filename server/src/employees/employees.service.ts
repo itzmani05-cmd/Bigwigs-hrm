@@ -217,11 +217,22 @@ export class EmployeesService {
 
   async update(id: string, dto: UpdateEmployeeDto, updatedBy: string) {
     await this.get(id);
+    if (dto.reportingManagerId && dto.reportingManagerId === id) {
+      throw new BadRequestException(
+        'An employee cannot be their own reporting manager',
+      );
+    }
     return this.prisma.employee.update({
       where: { id },
       data: {
         ...dto,
-        exitDate: dto.exitDate ? new Date(dto.exitDate) : undefined,
+        // null clears the exit date; undefined leaves it unchanged.
+        exitDate:
+          dto.exitDate === null
+            ? null
+            : dto.exitDate
+              ? new Date(dto.exitDate)
+              : undefined,
         updatedBy,
       },
       include: EMPLOYEE_INCLUDE,

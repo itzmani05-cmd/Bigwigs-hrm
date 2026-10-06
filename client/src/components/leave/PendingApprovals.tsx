@@ -30,6 +30,7 @@ const PendingApprovals = () => {
       api.post(`/leave-requests/${id}/${action}`, { comments: comments[id] || undefined }),
     onSuccess: (_data, { action }) => {
       queryClient.invalidateQueries({ queryKey: ['leave-requests-pending'] })
+      queryClient.invalidateQueries({ queryKey: ['leave-requests-all'] })
       const label = action === 'approve' ? 'approved' : action === 'reject' ? 'rejected' : 'sent back'
       toast.success(`Leave request ${label}`)
     },

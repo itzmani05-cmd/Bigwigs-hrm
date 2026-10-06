@@ -3,6 +3,8 @@ import {
   Controller,
   Get,
   Param,
+  ParseEnumPipe,
+  ParseUUIDPipe,
   Patch,
   Post,
   Query,
@@ -48,8 +50,10 @@ export class LeaveRequestsController {
   @Get()
   @RequirePermissions('leave-requests:read')
   list(
-    @Query('employeeId') employeeId?: string,
-    @Query('status') status?: LeaveStatus,
+    @Query('employeeId', new ParseUUIDPipe({ optional: true }))
+    employeeId?: string,
+    @Query('status', new ParseEnumPipe(LeaveStatus, { optional: true }))
+    status?: LeaveStatus,
   ) {
     return this.leaveRequestsService.list(employeeId, status);
   }

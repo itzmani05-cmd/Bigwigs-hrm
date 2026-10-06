@@ -8,6 +8,11 @@ import LeaveBalancesSection from '../../components/employee/LeaveBalancesSection
 import PersonalInfoSection from '../../components/employee/PersonalInfoSection'
 import RequirePermission from '../../components/layout/RequirePermission'
 import EmployeeOverview from '../../components/employee/EmployeeOverview'
+import EditEmployeeModal from '../../components/employee/EditEmployeeModal'
+import EmployeeScheduleSection from '../../components/employee/EmployeeScheduleSection'
+import { PresenceBadge } from '../../components/activity/UserActivityDetail'
+import { fetchPresence } from '../../lib/activityApi'
+import ProfilePhotoEditor from '../../components/employee/ProfilePhotoEditor'
 import { ErrorState } from '../../components/ui/States'
 import { DetailPageSkeleton } from '../../components/ui/Skeleton'
 import Tabs from '../../components/ui/Tabs'
@@ -30,14 +35,15 @@ const InfoRow = ({ icon, label, value }: { icon: string; label: string; value: s
   </div>
 )
 
-const TABS = ['Overview', 'Personal Info', 'Emergency Contacts', 'Leave', 'Documents'] as const
+const TABS = ['Overview', 'Personal Info', 'Emergency Contacts', 'Leave', 'Upcoming', 'Documents'] as const
 type Tab = (typeof TABS)[number]
 
 const EmployeeDetailContent = ({ employeeId }: { employeeId: string }) => {
   const queryClient = useQueryClient()
   const confirm = useConfirm()
-  const { hasPermission } = useAuth()
+  const { hasPermission, profile } = useAuth()
   const [tab, setTab] = useState<Tab>('Overview')
+  const [editing, setEditing] = useState(false)
 
   const { data: employee, isLoading, error } = useQuery({
     queryKey: ['employee', employeeId],
@@ -45,6 +51,16 @@ const EmployeeDetailContent = ({ employeeId }: { employeeId: string }) => {
       const { data } = await api.get<Employee>(`/employees/${employeeId}`)
       return data
     },
+  })
+
+  // Presence is visible for yourself, or for everyone with activity:read-all.
+  const canSeePresence =
+    !!employee && hasPermission('activity:read') && (hasPermission('activity:read-all') || profile?.user.id === employee.userId)
+  const { data: presence } = useQuery({
+    queryKey: ['presence', 'user', employee?.userId],
+    queryFn: () => fetchPresence(employee!.userId),
+    enabled: canSeePresence,
+    refetchInterval: 60_000,
   })
 
   const canPersonalInfo = hasPermission('employee-personal-info:read')
@@ -99,19 +115,21 @@ const EmployeeDetailContent = ({ employeeId }: { employeeId: string }) => {
         <div className="flex w-full flex-col gap-6 xl:w-1/3">
           {/* Profile header */}
           <div className="flex flex-col items-center rounded-xl border border-border-base bg-surface-container-lowest p-5 shadow-sm text-center">
-            <div className="relative mb-4">
-              <div className="flex h-32 w-32 items-center justify-center overflow-hidden rounded-full border-4 border-surface bg-primary-container text-3xl font-bold text-on-primary shadow-sm">
-                {initials}
-              </div>
+            <div className="mb-4">
+              <ProfilePhotoEditor employee={employee} initials={initials}>
               <span
                 className={`absolute bottom-1 right-1 h-5 w-5 rounded-full border-2 border-surface ${
                   isActive ? 'bg-success' : 'bg-outline'
                 }`}
                 title={isActive ? 'Active' : 'Inactive'}
               />
+              </ProfilePhotoEditor>
             </div>
             <h1 className="text-page-title mb-1 text-on-surface">{employeeName(employee)}</h1>
-            <p className="mb-3 font-medium text-primary">{employee.designation?.name ?? 'No designation'}</p>
+            <p className="mb-1 font-medium text-primary">{employee.designation?.name ?? 'No designation'}</p>
+            <div className="mb-3 min-h-4">
+              {presence && <PresenceBadge status={presence.status} lastActiveAt={presence.lastActiveAt} />}
+            </div>
             <div className="mb-6 flex items-center gap-2">
               <span className="text-caption rounded border border-border-base bg-surface-container-high px-2 py-0.5 text-on-surface-variant">
                 ID: {employee.employeeCode}
@@ -145,6 +163,16 @@ const EmployeeDetailContent = ({ employeeId }: { employeeId: string }) => {
               >
                 <span className="material-symbols-outlined text-sm">power_settings_new</span>
                 {isActive ? 'Deactivate' : 'Activate'}
+              </button>
+            )}
+            {hasPermission('employees:update') && (
+              <button
+                type="button"
+                onClick={() => setEditing(true)}
+                className="text-body-semibold mt-2 flex w-full items-center justify-center gap-2 rounded-lg border border-border-base py-2 text-primary transition-colors hover:bg-primary/5"
+              >
+                <span className="material-symbols-outlined text-sm">edit</span>
+                Edit details
               </button>
             )}
           </div>
@@ -222,7 +250,7 @@ const EmployeeDetailContent = ({ employeeId }: { employeeId: string }) => {
         {/* Right column: tabs */}
         <div className="flex w-full flex-col xl:w-2/3">
           <Tabs
-            tabs={TABS.map((item) => ({ id: item, label: item }))}
+            tabs={TABS.filter((item) => item !== 'Upcoming' || hasPermission('calendar:read')).map((item) => ({ id: item, label: item }))}
             value={tab}
             onChange={setTab}
             className="mb-6"
@@ -234,9 +262,12 @@ const EmployeeDetailContent = ({ employeeId }: { employeeId: string }) => {
           )}
           {tab === 'Emergency Contacts' && <EmergencyContactsSection employeeId={employeeId} />}
           {tab === 'Leave' && <LeaveBalancesSection employeeId={employeeId} />}
+          {tab === 'Upcoming' && <EmployeeScheduleSection employeeId={employeeId} />}
           {tab === 'Documents' && <DocumentsSection employeeId={employeeId} />}
         </div>
       </div>
+
+      {editing && <EditEmployeeModal employee={employee} onClose={() => setEditing(false)} />}
     </div>
   )
 }

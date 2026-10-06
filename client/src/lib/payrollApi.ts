@@ -693,6 +693,8 @@ export const fetchTaxDeclarations = (params: {
 }) => api.get<TaxDeclarationList>('/payroll/tax-declarations', { params }).then((r) => r.data)
 export const saveDeclarationForEmployee = (employeeId: string, input: TaxDeclarationInput) =>
   api.put(`/payroll/tax-declarations/employees/${employeeId}`, input).then((r) => r.data)
+export const fetchDeclaration = (id: string) =>
+  api.get<TaxDeclaration & { employee: EmployeeBrief }>(`/payroll/tax-declarations/${id}`).then((r) => r.data)
 export const verifyDeclaration = (id: string) => api.post(`/payroll/tax-declarations/${id}/verify`)
 export const rejectDeclaration = (id: string, reason: string) =>
   api.post(`/payroll/tax-declarations/${id}/reject`, { reason })

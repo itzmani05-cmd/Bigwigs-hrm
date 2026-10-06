@@ -1,6 +1,8 @@
 import { Calendar, Menu, Moon, Search, Sun } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import { useAuth } from '../../context/AuthContext'
+import { employeePhotoSrc } from '../../lib/employeePhoto'
+import AvatarPhoto from '../ui/AvatarPhoto'
 import { initialsOf, profileName } from '../../lib/profileName'
 import { useTheme } from '../../lib/theme'
 import StickyNotesPopover from './StickyNotesPopover'
@@ -58,11 +60,12 @@ const TopBar = ({ onMenuClick }: { onMenuClick?: () => void }) => {
         <StickyNotesPopover />
         <Link
           to="/settings"
-          className="flex h-8 w-8 shrink-0 items-center justify-center overflow-hidden rounded-full bg-primary text-xs font-bold text-on-primary"
+          className="relative flex h-8 w-8 shrink-0 items-center justify-center overflow-hidden rounded-full bg-primary text-xs font-bold text-on-primary"
           title={name}
           aria-label={`${name} — profile`}
         >
           {initialsOf(name)}
+          <AvatarPhoto src={employeePhotoSrc(profile?.employeeId, profile?.profilePhotoUrl)} />
         </Link>
       </div>
     </header>

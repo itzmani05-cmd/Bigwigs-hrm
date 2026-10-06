@@ -3,6 +3,8 @@ import { DocumentsController } from './documents.controller';
 import { DocumentsService } from './documents.service';
 import { EmergencyContactsController } from './emergency-contacts.controller';
 import { EmergencyContactsService } from './emergency-contacts.service';
+import { EmployeePhotoController } from './employee-photo.controller';
+import { EmployeePhotoService } from './employee-photo.service';
 import { EmployeesController } from './employees.controller';
 import { EmployeesService } from './employees.service';
 import { PersonalInfoController } from './personal-info.controller';
@@ -14,12 +16,14 @@ import { PersonalInfoService } from './personal-info.service';
     PersonalInfoController,
     EmergencyContactsController,
     DocumentsController,
+    EmployeePhotoController,
   ],
   providers: [
     EmployeesService,
     PersonalInfoService,
     EmergencyContactsService,
     DocumentsService,
+    EmployeePhotoService,
   ],
   exports: [EmployeesService],
 })

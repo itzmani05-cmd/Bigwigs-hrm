@@ -8,6 +8,7 @@ import { formatDate, formatTime } from '../../lib/format'
 import Avatar from '../ui/Avatar'
 import { ChatSkeleton } from '../ui/Skeleton'
 import type { ConnectionState } from './useChatChannel'
+import { employeePhotoSrc } from '../../lib/employeePhoto'
 
 const GROUP_WINDOW_MINUTES = 5
 const NEAR_BOTTOM_PX = 120
@@ -237,7 +238,7 @@ const ChatPanel = ({
                       {mine ? null : continued ? (
                         <span className="w-9 shrink-0" aria-hidden="true" />
                       ) : (
-                        <Avatar name={message.author.name} seed={seedFor(message.author.id)} size="sm" />
+                        <Avatar name={message.author.name} src={employeePhotoSrc(message.author.employeeId, message.author.profilePhotoUrl)} seed={seedFor(message.author.id)} size="sm" />
                       )}
                       <div className={`flex min-w-0 max-w-[75%] flex-col ${mine ? 'items-end' : 'items-start'}`}>
                         {!continued && (

@@ -1,0 +1,127 @@
+import { useMutation, useQueryClient } from '@tanstack/react-query'
+import { Camera, Loader2, Trash2 } from 'lucide-react'
+import { useRef, type ReactNode } from 'react'
+import { toast } from 'sonner'
+import { ME_QUERY_KEY, useAuth } from '../../context/AuthContext'
+import { useConfirm } from '../../context/confirmContext'
+import { api, toastApiError } from '../../lib/api'
+import { employeePhotoSrc } from '../../lib/employeePhoto'
+import type { Employee } from '../../types/api'
+import AvatarPhoto from '../ui/AvatarPhoto'
+
+const MAX_PHOTO_SIZE_BYTES = 5 * 1024 * 1024
+const ACCEPTED_PHOTO_TYPES = 'image/png,image/jpeg,image/webp'
+
+interface ProfilePhotoEditorProps {
+  employee: Employee
+  initials: string
+  /** Extra overlay on the photo, e.g. a status dot. */
+  children?: ReactNode
+}
+
+/** Large profile photo with change/remove controls for whoever may edit it. */
+const ProfilePhotoEditor = ({ employee, initials, children }: ProfilePhotoEditorProps) => {
+  const queryClient = useQueryClient()
+  const confirm = useConfirm()
+  const { profile, hasPermission } = useAuth()
+  const inputRef = useRef<HTMLInputElement>(null)
+
+  const isSelf = !!profile?.employeeId && profile.employeeId === employee.id
+  const canEdit = isSelf || hasPermission('employees:update')
+
+  const onPhotoChanged = (profilePhotoUrl: string | null) => {
+    queryClient.setQueryData<Employee>(['employee', employee.id], (current) =>
+      current ? { ...current, profilePhotoUrl } : current,
+    )
+    queryClient.invalidateQueries({ queryKey: ['employees'] })
+    if (isSelf) queryClient.invalidateQueries({ queryKey: ME_QUERY_KEY })
+  }
+
+  const uploadMutation = useMutation({
+    mutationFn: async (file: File) => {
+      const formData = new FormData()
+      formData.append('file', file)
+      const { data } = await api.post<{ profilePhotoUrl: string }>(`/employees/${employee.id}/photo`, formData)
+      return data
+    },
+    onSuccess: (data) => {
+      onPhotoChanged(data.profilePhotoUrl)
+      toast.success('Photo updated')
+    },
+    onError: (error) => toastApiError(error, 'Could not upload photo.'),
+  })
+
+  const removeMutation = useMutation({
+    mutationFn: () => api.delete(`/employees/${employee.id}/photo`),
+    onSuccess: () => {
+      onPhotoChanged(null)
+      toast.success('Photo removed')
+    },
+    onError: (error) => toastApiError(error, 'Could not remove photo.'),
+  })
+
+  const onFileChosen = (file: File | undefined) => {
+    if (inputRef.current) inputRef.current.value = ''
+    if (!file) return
+    if (file.size > MAX_PHOTO_SIZE_BYTES) {
+      toast.error('Photo must be 5 MB or smaller')
+      return
+    }
+    uploadMutation.mutate(file)
+  }
+
+  const isBusy = uploadMutation.isPending || removeMutation.isPending
+
+  return (
+    <div className="flex flex-col items-center gap-2">
+      <div className="relative">
+        <div className="relative flex h-32 w-32 items-center justify-center overflow-hidden rounded-full border-4 border-surface bg-primary-container text-3xl font-bold text-on-primary shadow-sm">
+          {initials}
+          <AvatarPhoto src={employeePhotoSrc(employee.id, employee.profilePhotoUrl)} alt="" />
+          {isBusy && (
+            <div className="absolute inset-0 flex items-center justify-center bg-black/40">
+              <Loader2 size={28} className="animate-spin text-white" aria-label="Saving photo" />
+            </div>
+          )}
+        </div>
+        {canEdit && (
+          <>
+            <button
+              type="button"
+              onClick={() => inputRef.current?.click()}
+              disabled={isBusy}
+              className="absolute bottom-1 left-1 flex h-9 w-9 items-center justify-center rounded-full border-2 border-surface bg-primary text-on-primary shadow-sm hover:bg-primary-container disabled:opacity-60"
+              aria-label={employee.profilePhotoUrl ? 'Change photo' : 'Upload photo'}
+              title={employee.profilePhotoUrl ? 'Change photo' : 'Upload photo'}
+            >
+              <Camera size={16} />
+            </button>
+            <input
+              ref={inputRef}
+              type="file"
+              accept={ACCEPTED_PHOTO_TYPES}
+              className="hidden"
+              onChange={(event) => onFileChosen(event.target.files?.[0])}
+            />
+          </>
+        )}
+        {children}
+      </div>
+      {canEdit && employee.profilePhotoUrl && (
+        <button
+          type="button"
+          disabled={isBusy}
+          onClick={async () => {
+            if (await confirm({ title: 'Remove profile photo?', message: 'Their initials will be shown instead.', confirmLabel: 'Remove', tone: 'danger' }))
+              removeMutation.mutate()
+          }}
+          className="flex items-center gap-1 text-xs font-semibold text-on-surface-variant hover:text-danger-text disabled:opacity-60"
+        >
+          <Trash2 size={12} /> Remove photo
+        </button>
+      )}
+    </div>
+  )
+}
+
+export default ProfilePhotoEditor

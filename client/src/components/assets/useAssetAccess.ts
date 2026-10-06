@@ -15,6 +15,7 @@ export const useAssetAccess = () => {
     maintain: hasPermission('assets:maintain'),
     retire: hasPermission('assets:retire'),
     reviewRequests: hasPermission('asset-requests:review'),
+    manageSetup: hasPermission('asset-setup:manage'),
   }
 }
 

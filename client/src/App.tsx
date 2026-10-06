@@ -19,6 +19,7 @@ const EmployeeDetailPage = lazyPage(() => import('./pages/employees/EmployeeDeta
 const EmployeesPage = lazyPage(() => import('./pages/employees/EmployeesPage'))
 const NewEmployeePage = lazyPage(() => import('./pages/employees/NewEmployeePage'))
 const ForgotPasswordPage = lazyPage(() => import('./pages/ForgotPasswordPage'))
+const ResetPasswordPage = lazyPage(() => import('./pages/ResetPasswordPage'))
 const ClientDetailPage = lazyPage(() => import('./pages/invoiceBilling/ClientDetailPage'))
 const ClientsPage = lazyPage(() => import('./pages/invoiceBilling/ClientsPage'))
 const InvoiceDetailPage = lazyPage(() => import('./pages/invoiceBilling/InvoiceDetailPage'))
@@ -29,6 +30,8 @@ const PaymentsPage = lazyPage(() => import('./pages/invoiceBilling/PaymentsPage'
 const LeaveRequestPage = lazyPage(() => import('./pages/leave/LeaveRequestPage'))
 const TeamApprovalsPage = lazyPage(() => import('./pages/leave/TeamApprovalsPage'))
 const MyTeamPage = lazyPage(() => import('./pages/team/MyTeamPage'))
+const TeamsPage = lazyPage(() => import('./pages/teams/TeamsPage'))
+const ActivityPage = lazyPage(() => import('./pages/activity/ActivityPage'))
 const CompanySetupPage = lazyPage(() => import('./pages/companySetup/CompanySetupPage'))
 const LoginPage = lazyPage(() => import('./pages/LoginPage'))
 const NewProjectPage = lazyPage(() => import('./pages/projects/NewProjectPage'))
@@ -54,6 +57,7 @@ const App = () => {
         <Route path="/login" element={<LoginPage />} />
         <Route path="/signup" element={<SignupPage />} />
         <Route path="/forgot-password" element={<ForgotPasswordPage />} />
+        <Route path="/reset-password" element={<ResetPasswordPage />} />
         <Route
           element={
             <ProtectedRoute>
@@ -70,6 +74,8 @@ const App = () => {
           <Route path="/leave" element={<LeaveRequestPage />} />
           <Route path="/leave/approvals" element={<TeamApprovalsPage />} />
           <Route path="/my-team" element={<MyTeamPage />} />
+          <Route path="/teams" element={<TeamsPage />} />
+          <Route path="/activity" element={<ActivityPage />} />
           <Route path="/company-setup" element={<CompanySetupPage />} />
           <Route path="/invoice-billing" element={<BillingRoute page="overview"><InvoiceOverviewPage /></BillingRoute>} />
           <Route path="/invoice-billing/clients" element={<BillingRoute page="clients"><ClientsPage /></BillingRoute>} />

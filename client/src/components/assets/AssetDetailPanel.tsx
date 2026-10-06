@@ -1,5 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { Download, FileText, Trash2, Upload, X } from 'lucide-react'
+import { Download, FileText, Pencil, Trash2, Upload, X } from 'lucide-react'
 import { useRef, useState } from 'react'
 import { toast } from 'sonner'
 import { useConfirm } from '../../context/confirmContext'
@@ -24,6 +24,7 @@ import { ACTION_LABEL, availableActions } from './assetActions'
 import { categoryMeta, selectClass, STATUS_STYLES } from './constants'
 import { DETAIL_TABS, type AssetAction, type DetailTab } from './types'
 import { useAssetAccess } from './useAssetAccess'
+import { employeePhotoSrc } from '../../lib/employeePhoto'
 
 interface AssetDetailPanelProps {
   assetId: string
@@ -31,6 +32,8 @@ interface AssetDetailPanelProps {
   onDetailTabChange: (tab: DetailTab) => void
   onClose: () => void
   onAction: (asset: AssetDetail, action: AssetAction) => void
+  /** Opens the edit form; omitted when the user can't edit assets. */
+  onEdit?: (asset: AssetDetail) => void
 }
 
 const ACTION_STYLES: Record<AssetAction, string> = {
@@ -50,7 +53,7 @@ const formatSize = (bytes: number | null) => {
   return `${(bytes / (1024 * 1024)).toFixed(1)} MB`
 }
 
-const AssetDetailPanel = ({ assetId, detailTab, onDetailTabChange, onClose, onAction }: AssetDetailPanelProps) => {
+const AssetDetailPanel = ({ assetId, detailTab, onDetailTabChange, onClose, onAction, onEdit }: AssetDetailPanelProps) => {
   const can = useAssetAccess()
   const confirm = useConfirm()
   const queryClient = useQueryClient()
@@ -120,7 +123,20 @@ const AssetDetailPanel = ({ assetId, detailTab, onDetailTabChange, onClose, onAc
             </span>
           </div>
         </div>
-        {closeButton}
+        <div className="flex shrink-0 items-center gap-1">
+          {onEdit && (
+            <button
+              type="button"
+              onClick={() => onEdit(asset)}
+              className="rounded-lg p-1.5 text-on-surface-variant transition hover:bg-surface-container-low hover:text-primary"
+              aria-label={`Edit ${asset.name}`}
+              title="Edit asset"
+            >
+              <Pencil size={16} />
+            </button>
+          )}
+          {closeButton}
+        </div>
       </div>
 
       <div className="flex items-center gap-1 overflow-x-auto border-b border-border-base px-4">
@@ -177,7 +193,7 @@ const AssetDetailPanel = ({ assetId, detailTab, onDetailTabChange, onClose, onAc
             <div>
               <h3 className="text-sm font-bold text-on-surface">Current Assignment</h3>
               <div className="mt-3 flex items-center gap-3">
-                <Avatar name={holder.employee.name} size="md" />
+                <Avatar name={holder.employee.name} src={employeePhotoSrc(holder.employee.id, holder.employee.profilePhotoUrl)} size="md" />
                 <div className="min-w-0">
                   <p className="font-semibold text-on-surface">{holder.employee.name}</p>
                   <p className="text-xs text-on-surface-variant">

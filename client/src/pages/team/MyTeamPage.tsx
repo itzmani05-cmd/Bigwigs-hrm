@@ -25,6 +25,7 @@ import { getApiErrorMessage } from '../../lib/api'
 import { formatTime } from '../../lib/format'
 import { useRoleView } from '../../lib/roleView'
 import { useTeamOverview, type MemberStatus, type TeamMember } from '../../lib/teamApi'
+import { employeePhotoSrc } from '../../lib/employeePhoto'
 
 type Filter = 'ALL' | 'WORKING' | MemberStatus
 
@@ -58,7 +59,7 @@ const MemberDrawer = ({ member, weekDays, onClose }: { member: TeamMember; weekD
   <Drawer
     title={
       <span className="flex items-center gap-3">
-        <Avatar name={member.name} seed={seedFor(member.id)} />
+        <Avatar name={member.name} src={employeePhotoSrc(member.id, member.profilePhotoUrl)} seed={seedFor(member.id)} />
         <span>
           <span className="block">{member.name}</span>
           <span className="block text-sm font-normal text-on-surface-variant">
@@ -265,7 +266,7 @@ const MyTeamPageContent = () => {
                   <tr key={member.id} onClick={() => setSelectedId(member.id)} className="cursor-pointer hover:bg-surface-container-low">
                     <td className="px-5 py-3">
                       <div className="flex items-center gap-3">
-                        <Avatar name={member.name} seed={seedFor(member.id)} size="sm" />
+                        <Avatar name={member.name} src={employeePhotoSrc(member.id, member.profilePhotoUrl)} seed={seedFor(member.id)} size="sm" />
                         <div className="min-w-0">
                           <button
                             type="button"

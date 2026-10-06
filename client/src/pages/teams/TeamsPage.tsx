@@ -1,0 +1,449 @@
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { Loader2, Pencil, Plus, Trash2, UserMinus, UsersRound, X } from 'lucide-react'
+import { useState, type FormEvent } from 'react'
+import { toast } from 'sonner'
+import RequirePermission from '../../components/layout/RequirePermission'
+import Avatar from '../../components/ui/Avatar'
+import { Card } from '../../components/ui/Card'
+import { Modal } from '../../components/ui/Modal'
+import PageHeader from '../../components/ui/PageHeader'
+import { CardSkeleton, ListSkeleton } from '../../components/ui/Skeleton'
+import { EmptyState, ErrorState } from '../../components/ui/States'
+import { useAuth } from '../../context/AuthContext'
+import { useConfirm } from '../../context/confirmContext'
+import { api, getApiErrorMessage, toastApiError } from '../../lib/api'
+import { employeePhotoSrc } from '../../lib/employeePhoto'
+import {
+  addTeamMember,
+  createTeam,
+  deleteTeam,
+  fetchTeam,
+  fetchTeams,
+  personName,
+  removeTeamMember,
+  TEAMS_QUERY_KEY,
+  updateTeam,
+  type OrgTeam,
+} from '../../lib/teamsApi'
+import type { Department, Employee, PaginatedResult } from '../../types/api'
+
+const inputClass =
+  'w-full rounded-lg border border-border-base bg-surface-container-lowest px-3 py-2 text-sm text-on-surface focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20'
+const labelClass = 'mb-1 block text-sm font-semibold text-on-surface'
+
+const useDirectory = () =>
+  useQuery({
+    queryKey: ['employees', 'directory', 'active'],
+    queryFn: async () =>
+      (await api.get<PaginatedResult<Employee>>('/employees', { params: { limit: 500, employmentStatus: 'ACTIVE' } })).data.items,
+  })
+
+const TeamFormModal = ({ team, onClose }: { team: OrgTeam | null; onClose: () => void }) => {
+  const queryClient = useQueryClient()
+  const [name, setName] = useState(team?.name ?? '')
+  const [code, setCode] = useState(team?.code ?? '')
+  const [description, setDescription] = useState(team?.description ?? '')
+  const [departmentId, setDepartmentId] = useState(team?.departmentId ?? '')
+  const [teamLeaderId, setTeamLeaderId] = useState(team?.teamLeaderId ?? '')
+
+  const { data: departments } = useQuery({
+    queryKey: ['departments'],
+    queryFn: async () => (await api.get<Department[]>('/departments')).data,
+  })
+  const { data: employees } = useDirectory()
+
+  const save = useMutation({
+    mutationFn: () => {
+      const body = {
+        name: name.trim(),
+        code: code.trim().toUpperCase(),
+        description: description.trim() || undefined,
+        departmentId: departmentId || undefined,
+        teamLeaderId: teamLeaderId || undefined,
+      }
+      return team
+        ? updateTeam(team.id, {
+            ...body,
+            // Emptied fields are cleared on the server.
+            description: body.description ?? null,
+            departmentId: body.departmentId ?? null,
+            teamLeaderId: body.teamLeaderId ?? null,
+          })
+        : createTeam(body)
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: TEAMS_QUERY_KEY })
+      toast.success(team ? 'Team updated' : 'Team created')
+      onClose()
+    },
+    onError: (error) => toastApiError(error, 'Could not save the team.'),
+  })
+
+  const valid = name.trim().length >= 2 && code.trim().length >= 2
+
+  const onSubmit = (event: FormEvent) => {
+    event.preventDefault()
+    if (valid) save.mutate()
+  }
+
+  return (
+    <Modal title={team ? `Edit ${team.name}` : 'New team'} subtitle="A group of people who work together, usually under a team leader." onClose={onClose}>
+      <form className="grid grid-cols-2 gap-3" onSubmit={onSubmit}>
+        <label className="col-span-2 sm:col-span-1">
+          <span className={labelClass}>Name *</span>
+          <input className={inputClass} value={name} onChange={(e) => setName(e.target.value)} placeholder="e.g. Platform" />
+        </label>
+        <label className="col-span-2 sm:col-span-1">
+          <span className={labelClass}>Code *</span>
+          <input className={inputClass} value={code} onChange={(e) => setCode(e.target.value)} placeholder="e.g. PLAT" />
+        </label>
+        <label className="col-span-2 sm:col-span-1">
+          <span className={labelClass}>Department</span>
+          <select className={inputClass} value={departmentId} onChange={(e) => setDepartmentId(e.target.value)}>
+            <option value="">None</option>
+            {(departments ?? [])
+              .filter((department) => department.isActive || department.id === team?.departmentId)
+              .map((department) => (
+                <option key={department.id} value={department.id}>
+                  {department.name}
+                </option>
+              ))}
+          </select>
+        </label>
+        <label className="col-span-2 sm:col-span-1">
+          <span className={labelClass}>Team leader</span>
+          <select className={inputClass} value={teamLeaderId} onChange={(e) => setTeamLeaderId(e.target.value)}>
+            <option value="">None</option>
+            {team?.teamLeader && !(employees ?? []).some((employee) => employee.id === team.teamLeader!.id) && (
+              <option value={team.teamLeader.id}>{personName(team.teamLeader)}</option>
+            )}
+            {(employees ?? []).map((employee) => (
+              <option key={employee.id} value={employee.id}>
+                {personName(employee)} ({employee.employeeCode})
+              </option>
+            ))}
+          </select>
+        </label>
+        <label className="col-span-2">
+          <span className={labelClass}>Description</span>
+          <textarea
+            className={inputClass}
+            rows={2}
+            value={description}
+            onChange={(e) => setDescription(e.target.value)}
+            placeholder="What this team works on (optional)"
+          />
+        </label>
+        <div className="col-span-2 flex justify-end gap-2 pt-2">
+          <button type="button" onClick={onClose} className="rounded-lg px-4 py-2 text-sm font-semibold text-on-surface-variant hover:bg-surface-container-low">
+            Cancel
+          </button>
+          <button
+            type="submit"
+            disabled={!valid || save.isPending}
+            className="flex items-center gap-2 rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-on-primary hover:bg-primary-container disabled:opacity-60"
+          >
+            {save.isPending && <Loader2 size={16} className="animate-spin" aria-hidden="true" />}
+            {team ? 'Save changes' : 'Create team'}
+          </button>
+        </div>
+      </form>
+    </Modal>
+  )
+}
+
+const TeamMembersPanel = ({ teamId, onClose }: { teamId: string; onClose: () => void }) => {
+  const queryClient = useQueryClient()
+  const confirm = useConfirm()
+  const { hasPermission } = useAuth()
+  const canManageMembers = hasPermission('teams:manage-members')
+  const [newMemberId, setNewMemberId] = useState('')
+
+  const teamKey = [...TEAMS_QUERY_KEY, teamId]
+  const { data: team, isLoading, error } = useQuery({ queryKey: teamKey, queryFn: () => fetchTeam(teamId) })
+  const { data: employees } = useDirectory()
+
+  const refresh = () => queryClient.invalidateQueries({ queryKey: TEAMS_QUERY_KEY })
+
+  const add = useMutation({
+    mutationFn: (employeeId: string) => addTeamMember(teamId, employeeId),
+    onSuccess: () => {
+      refresh()
+      setNewMemberId('')
+      toast.success('Member added')
+    },
+    onError: (err) => toastApiError(err, 'Could not add member.'),
+  })
+
+  const remove = useMutation({
+    mutationFn: (employeeId: string) => removeTeamMember(teamId, employeeId),
+    onSuccess: () => {
+      refresh()
+      toast.success('Member removed')
+    },
+    onError: (err) => toastApiError(err, 'Could not remove member.'),
+  })
+
+  const memberIds = new Set(team?.members.map((member) => member.employee.id))
+  const candidates = (employees ?? []).filter((employee) => !memberIds.has(employee.id))
+
+  return (
+    <div className="fixed inset-0 z-50 flex justify-end" role="dialog" aria-modal="true" aria-label="Team members">
+      <div className="absolute inset-0 bg-scrim/50" onClick={onClose} aria-hidden="true" />
+      <div className="relative flex h-full w-full max-w-md flex-col overflow-y-auto bg-surface shadow-xl">
+        <div className="flex items-start justify-between gap-2 border-b border-border-base p-5">
+          <div className="min-w-0">
+            <h2 className="text-base font-bold text-on-surface">{team?.name ?? 'Team'}</h2>
+            {team && (
+              <p className="text-sm text-on-surface-variant">
+                {team.code}
+                {team.department ? ` · ${team.department.name}` : ''}
+                {team.teamLeader ? ` · Led by ${personName(team.teamLeader)}` : ''}
+              </p>
+            )}
+          </div>
+          <button type="button" onClick={onClose} className="rounded-lg p-1.5 text-on-surface-variant hover:bg-surface-container-low" aria-label="Close">
+            <X size={18} />
+          </button>
+        </div>
+
+        <div className="flex-1 space-y-4 p-5">
+          {team?.description && <p className="text-sm text-on-surface-variant">{team.description}</p>}
+
+          {canManageMembers && (
+            <form
+              className="flex gap-2"
+              onSubmit={(event) => {
+                event.preventDefault()
+                if (newMemberId) add.mutate(newMemberId)
+              }}
+            >
+              <select className={inputClass} value={newMemberId} onChange={(e) => setNewMemberId(e.target.value)} aria-label="Employee to add">
+                <option value="">Add a member…</option>
+                {candidates.map((employee) => (
+                  <option key={employee.id} value={employee.id}>
+                    {personName(employee)} ({employee.employeeCode})
+                  </option>
+                ))}
+              </select>
+              <button
+                type="submit"
+                disabled={!newMemberId || add.isPending}
+                className="shrink-0 rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-on-primary hover:bg-primary-container disabled:opacity-60"
+              >
+                Add
+              </button>
+            </form>
+          )}
+
+          {isLoading ? (
+            <ListSkeleton rows={4} label="Loading members" />
+          ) : error || !team ? (
+            <ErrorState message={getApiErrorMessage(error, 'Could not load this team.')} />
+          ) : team.members.length === 0 ? (
+            <EmptyState message="No members yet." />
+          ) : (
+            <ul className="divide-y divide-border-base">
+              {team.members.map(({ employee, joinedAt }) => (
+                <li key={employee.id} className="flex items-center justify-between gap-3 py-3">
+                  <div className="flex min-w-0 items-center gap-3">
+                    <Avatar name={personName(employee)} src={employeePhotoSrc(employee.id, employee.profilePhotoUrl)} size="sm" />
+                    <div className="min-w-0">
+                      <p className="truncate text-sm font-semibold text-on-surface">
+                        {personName(employee)}
+                        {team.teamLeaderId === employee.id && <span className="ml-1.5 text-xs font-semibold text-primary">Leader</span>}
+                      </p>
+                      <p className="text-xs text-on-surface-variant">
+                        {employee.employeeCode} · joined {joinedAt.slice(0, 10)}
+                      </p>
+                    </div>
+                  </div>
+                  {canManageMembers && (
+                    <button
+                      type="button"
+                      disabled={remove.isPending}
+                      onClick={async () => {
+                        if (
+                          await confirm({
+                            title: `Remove ${personName(employee)} from ${team.name}?`,
+                            confirmLabel: 'Remove',
+                            tone: 'danger',
+                          })
+                        )
+                          remove.mutate(employee.id)
+                      }}
+                      className="rounded-lg p-2 text-on-surface-variant hover:bg-danger/10 hover:text-danger-text"
+                      aria-label={`Remove ${personName(employee)}`}
+                    >
+                      <UserMinus size={16} />
+                    </button>
+                  )}
+                </li>
+              ))}
+            </ul>
+          )}
+        </div>
+      </div>
+    </div>
+  )
+}
+
+const TeamsContent = () => {
+  const queryClient = useQueryClient()
+  const confirm = useConfirm()
+  const { hasPermission } = useAuth()
+  const can = {
+    create: hasPermission('teams:create'),
+    update: hasPermission('teams:update'),
+    remove: hasPermission('teams:delete'),
+  }
+  const [editing, setEditing] = useState<OrgTeam | 'new' | null>(null)
+  const [openTeamId, setOpenTeamId] = useState<string | null>(null)
+
+  const { data: teams, isLoading, error } = useQuery({ queryKey: TEAMS_QUERY_KEY, queryFn: fetchTeams })
+
+  const toggleActive = useMutation({
+    mutationFn: (team: OrgTeam) => updateTeam(team.id, { isActive: !team.isActive }),
+    onSuccess: (_data, team) => {
+      queryClient.invalidateQueries({ queryKey: TEAMS_QUERY_KEY })
+      toast.success(team.isActive ? 'Team deactivated' : 'Team activated')
+    },
+    onError: (err) => toastApiError(err, 'Could not update the team.'),
+  })
+
+  const remove = useMutation({
+    mutationFn: (id: string) => deleteTeam(id),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: TEAMS_QUERY_KEY })
+      toast.success('Team deleted')
+    },
+    onError: (err) => toastApiError(err, 'Could not delete the team.'),
+  })
+
+  return (
+    <div className="space-y-6">
+      <PageHeader
+        title="Teams"
+        subtitle="Groups of people who work together, with a leader and members."
+        actions={
+          can.create && (
+            <button
+              type="button"
+              onClick={() => setEditing('new')}
+              className="flex items-center gap-1.5 rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-on-primary hover:bg-primary-container"
+            >
+              <Plus size={16} /> New team
+            </button>
+          )
+        }
+      />
+
+      {isLoading ? (
+        <div className="grid grid-cols-1 gap-gutter md:grid-cols-2 xl:grid-cols-3">
+          {Array.from({ length: 3 }, (_, index) => (
+            <CardSkeleton key={index} />
+          ))}
+        </div>
+      ) : error ? (
+        <ErrorState message={getApiErrorMessage(error, 'Could not load teams.')} />
+      ) : !teams || teams.length === 0 ? (
+        <Card>
+          <EmptyState message={can.create ? 'No teams yet. Create one to group people together.' : 'No teams yet.'} />
+        </Card>
+      ) : (
+        <div className="grid grid-cols-1 gap-gutter md:grid-cols-2 xl:grid-cols-3">
+          {teams.map((team) => (
+            <Card key={team.id} className={`flex flex-col gap-3 ${team.isActive ? '' : 'opacity-60'}`}>
+              <div className="flex items-start justify-between gap-2">
+                <div className="min-w-0">
+                  <p className="truncate font-bold text-on-surface">{team.name}</p>
+                  <p className="text-xs text-on-surface-variant">
+                    <span className="font-mono">{team.code}</span>
+                    {team.department ? ` · ${team.department.name}` : ''}
+                  </p>
+                </div>
+                {!team.isActive && (
+                  <span className="shrink-0 rounded-full bg-on-surface-variant/10 px-2 py-0.5 text-xs font-semibold text-on-surface-variant">
+                    Inactive
+                  </span>
+                )}
+              </div>
+              {team.description && <p className="line-clamp-2 text-sm text-on-surface-variant">{team.description}</p>}
+              <div className="flex items-center gap-2 text-sm text-on-surface-variant">
+                {team.teamLeader ? (
+                  <>
+                    <Avatar
+                      name={personName(team.teamLeader)}
+                      src={employeePhotoSrc(team.teamLeader.id, team.teamLeader.profilePhotoUrl)}
+                      size="sm"
+                      className="h-7 w-7 text-[10px]"
+                    />
+                    <span className="truncate">{personName(team.teamLeader)}</span>
+                  </>
+                ) : (
+                  <span>No team leader</span>
+                )}
+              </div>
+              <div className="mt-auto flex items-center justify-between gap-2 border-t border-border-base pt-3">
+                <button
+                  type="button"
+                  onClick={() => setOpenTeamId(team.id)}
+                  className="flex items-center gap-1.5 text-sm font-semibold text-primary hover:underline"
+                >
+                  <UsersRound size={16} />
+                  {team._count.members} {team._count.members === 1 ? 'member' : 'members'}
+                </button>
+                <div className="flex items-center gap-1">
+                  {can.update && (
+                    <>
+                      <button
+                        type="button"
+                        onClick={() => toggleActive.mutate(team)}
+                        disabled={toggleActive.isPending}
+                        className="rounded-lg px-2 py-1 text-xs font-semibold text-on-surface-variant hover:bg-surface-container-low"
+                      >
+                        {team.isActive ? 'Deactivate' : 'Activate'}
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setEditing(team)}
+                        className="rounded-lg p-2 text-on-surface-variant hover:bg-primary/5 hover:text-primary"
+                        aria-label={`Edit ${team.name}`}
+                      >
+                        <Pencil size={15} />
+                      </button>
+                    </>
+                  )}
+                  {can.remove && (
+                    <button
+                      type="button"
+                      onClick={async () => {
+                        if (await confirm({ title: `Delete ${team.name}?`, message: 'This cannot be undone.', confirmLabel: 'Delete', tone: 'danger' }))
+                          remove.mutate(team.id)
+                      }}
+                      className="rounded-lg p-2 text-on-surface-variant hover:bg-danger/10 hover:text-danger-text"
+                      aria-label={`Delete ${team.name}`}
+                    >
+                      <Trash2 size={15} />
+                    </button>
+                  )}
+                </div>
+              </div>
+            </Card>
+          ))}
+        </div>
+      )}
+
+      {editing && <TeamFormModal team={editing === 'new' ? null : editing} onClose={() => setEditing(null)} />}
+      {openTeamId && <TeamMembersPanel teamId={openTeamId} onClose={() => setOpenTeamId(null)} />}
+    </div>
+  )
+}
+
+const TeamsPage = () => (
+  <RequirePermission permission="teams:read">
+    <TeamsContent />
+  </RequirePermission>
+)
+
+export default TeamsPage

@@ -8,13 +8,26 @@ import type { AddTeamMemberDto } from './dto/add-team-member.dto';
 import type { CreateTeamDto } from './dto/create-team.dto';
 import type { UpdateTeamDto } from './dto/update-team.dto';
 
+const PERSON_SELECT = {
+  id: true,
+  employeeCode: true,
+  firstName: true,
+  lastName: true,
+  displayName: true,
+  profilePhotoUrl: true,
+} as const;
+
 @Injectable()
 export class TeamsService {
   constructor(private readonly prisma: PrismaService) {}
 
   list() {
     return this.prisma.team.findMany({
-      include: { department: true, teamLeader: true },
+      include: {
+        department: { select: { id: true, name: true } },
+        teamLeader: { select: PERSON_SELECT },
+        _count: { select: { members: { where: { isActive: true } } } },
+      },
       orderBy: { name: 'asc' },
     });
   }
@@ -23,9 +36,14 @@ export class TeamsService {
     const team = await this.prisma.team.findUnique({
       where: { id },
       include: {
-        department: true,
-        teamLeader: true,
-        members: { include: { employee: true } },
+        department: { select: { id: true, name: true } },
+        teamLeader: { select: PERSON_SELECT },
+        // Former members are kept as history rows; only show current ones.
+        members: {
+          where: { isActive: true },
+          include: { employee: { select: PERSON_SELECT } },
+          orderBy: { joinedAt: 'asc' },
+        },
       },
     });
     if (!team) {
@@ -48,20 +66,36 @@ export class TeamsService {
   }
 
   async remove(id: string) {
-    await this.get(id);
-    await this.prisma.team.delete({ where: { id } });
+    const team = await this.get(id);
+    if (team.members.length > 0) {
+      throw new ConflictException(
+        'Remove the members from this team (or deactivate it) before deleting it',
+      );
+    }
+    // Past-membership rows reference the team, so they go with it.
+    await this.prisma.$transaction([
+      this.prisma.teamMember.deleteMany({ where: { teamId: id } }),
+      this.prisma.team.delete({ where: { id } }),
+    ]);
   }
 
   async listMembers(teamId: string) {
     await this.get(teamId);
     return this.prisma.teamMember.findMany({
       where: { teamId, isActive: true },
-      include: { employee: true },
+      include: { employee: { select: PERSON_SELECT } },
     });
   }
 
   async addMember(teamId: string, dto: AddTeamMemberDto) {
     await this.get(teamId);
+    const employee = await this.prisma.employee.findUnique({
+      where: { id: dto.employeeId },
+      select: { id: true },
+    });
+    if (!employee) {
+      throw new NotFoundException('Employee not found');
+    }
 
     const active = await this.prisma.teamMember.findFirst({
       where: { teamId, employeeId: dto.employeeId, isActive: true },

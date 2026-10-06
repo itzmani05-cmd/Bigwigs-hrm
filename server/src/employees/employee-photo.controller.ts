@@ -1,0 +1,86 @@
+import {
+  BadRequestException,
+  Controller,
+  Delete,
+  Get,
+  NotFoundException,
+  Param,
+  Post,
+  Res,
+  UploadedFile,
+  UseFilters,
+  UseGuards,
+  UseInterceptors,
+} from '@nestjs/common';
+import { FileInterceptor } from '@nestjs/platform-express';
+import { ApiConsumes, ApiTags } from '@nestjs/swagger';
+import type { Response } from 'express';
+import { AuditService } from '../audit/audit.service';
+import { CurrentUser } from '../auth/current-user.decorator';
+import { JwtAuthGuard } from '../auth/jwt-auth.guard';
+import type { User } from '../../generated/prisma/client';
+import { MulterExceptionFilter } from '../tasks/multer-exception.filter';
+import { photoMulterOptions } from './documents.storage';
+import { EmployeePhotoService } from './employee-photo.service';
+
+// Any signed-in user may see colleagues' photos (they appear across the app);
+// changing one is checked in the service (own photo, or employees:update).
+@ApiTags('employee-photo')
+@UseGuards(JwtAuthGuard)
+@Controller('employees/:employeeId/photo')
+export class EmployeePhotoController {
+  constructor(
+    private readonly photoService: EmployeePhotoService,
+    private readonly auditService: AuditService,
+  ) {}
+
+  /** Redirects to the image itself, so this URL works directly as an <img src>. */
+  @Get()
+  async get(@Param('employeeId') employeeId: string, @Res() res: Response) {
+    const url = await this.photoService.getPhotoUrl(employeeId);
+    if (!url) throw new NotFoundException('No profile photo');
+    // The client puts the photo's key in the URL, so a new photo is a new URL
+    // and the browser may reuse this redirect while the signed URL is valid.
+    res.setHeader('Cache-Control', 'private, max-age=1800');
+    res.redirect(302, url);
+  }
+
+  @Post()
+  @ApiConsumes('multipart/form-data')
+  @UseFilters(MulterExceptionFilter)
+  @UseInterceptors(FileInterceptor('file', photoMulterOptions))
+  async upload(
+    @Param('employeeId') employeeId: string,
+    @UploadedFile() file: Express.Multer.File | undefined,
+    @CurrentUser() currentUser: User,
+  ) {
+    if (!file) throw new BadRequestException('An image is required');
+    const result = await this.photoService.upload(
+      employeeId,
+      file,
+      currentUser,
+    );
+    await this.auditService.log({
+      actorId: currentUser.id,
+      action: 'EMPLOYEE_PHOTO_UPDATED',
+      entityType: 'Employee',
+      entityId: employeeId,
+    });
+    return result;
+  }
+
+  @Delete()
+  async remove(
+    @Param('employeeId') employeeId: string,
+    @CurrentUser() currentUser: User,
+  ) {
+    await this.photoService.remove(employeeId, currentUser);
+    await this.auditService.log({
+      actorId: currentUser.id,
+      action: 'EMPLOYEE_PHOTO_REMOVED',
+      entityType: 'Employee',
+      entityId: employeeId,
+    });
+    return { message: 'Photo removed' };
+  }
+}

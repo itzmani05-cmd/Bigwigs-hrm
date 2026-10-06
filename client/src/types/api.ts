@@ -17,6 +17,8 @@ export interface CurrentUserProfile {
   roles?: string[]
   /** Linked employee's name, when the account has an employee profile. */
   displayName?: string | null
+  /** Storage key of the linked employee's profile photo, if any. */
+  profilePhotoUrl?: string | null
 }
 
 export interface Department {

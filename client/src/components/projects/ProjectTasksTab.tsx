@@ -114,8 +114,11 @@ const ProjectTasksTab = ({ projectId }: { projectId: string }) => {
   const refreshTasks = () => queryClient.invalidateQueries({ queryKey: tasksKey })
 
   const moveMutation = useMutation({
-    mutationFn: async ({ taskId, groupId, position }: { taskId: string; groupId: string; position: number }) =>
-      (await api.patch(`/tasks/${taskId}/move`, { groupId, position })).data,
+    mutationFn: async ({ taskId, groupId, position, sameGroup }: { taskId: string; groupId: string; position: number; sameGroup: boolean }) =>
+      // Within a column it's a reorder; across columns it's a move.
+      sameGroup
+        ? (await api.patch(`/tasks/${taskId}/reorder`, { position })).data
+        : (await api.patch(`/tasks/${taskId}/move`, { groupId, position })).data,
     onMutate: async ({ taskId, groupId, position }) => {
       await queryClient.cancelQueries({ queryKey: tasksKey })
       const previous = queryClient.getQueryData<Task[]>(tasksKey)
@@ -266,6 +269,7 @@ const ProjectTasksTab = ({ projectId }: { projectId: string }) => {
       taskId: activeId,
       groupId: targetGroupId,
       position: newIndex < 0 ? destination.length : newIndex,
+      sameGroup: activeTask.groupId === targetGroupId,
     })
   }
 

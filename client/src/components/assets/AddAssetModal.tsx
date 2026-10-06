@@ -1,30 +1,48 @@
 import { useMutation } from '@tanstack/react-query'
 import { useState } from 'react'
 import { toastApiError } from '../../lib/api'
-import { ASSET_CONDITION_LABEL, createAsset, type AssetCondition, type AssetFilters, type AssetListItem } from '../../lib/assetsApi'
+import {
+  ASSET_CONDITION_LABEL,
+  createAsset,
+  updateAsset,
+  type AssetCondition,
+  type AssetFilters,
+  type AssetInput,
+  type AssetListItem,
+  type AssetUpdate,
+} from '../../lib/assetsApi'
 import { Modal } from '../ui/Modal'
 import { inputClass, labelClass, selectClass } from './constants'
 
 interface AddAssetModalProps {
   filters: AssetFilters | undefined
+  /** When given, the modal edits this asset instead of adding a new one. */
+  asset?: AssetListItem
   onClose: () => void
-  onCreated: (asset: AssetListItem) => void
+  onSaved: (asset: AssetListItem) => void
 }
 
-const AddAssetModal = ({ filters, onClose, onCreated }: AddAssetModalProps) => {
-  const categories = filters?.categories ?? []
-  const [name, setName] = useState('')
-  const [categoryId, setCategoryId] = useState('')
-  const [brand, setBrand] = useState('')
-  const [model, setModel] = useState('')
-  const [serialNumber, setSerialNumber] = useState('')
-  const [condition, setCondition] = useState<AssetCondition>('NEW')
-  const [purchaseDate, setPurchaseDate] = useState('')
-  const [purchaseCost, setPurchaseCost] = useState('')
-  const [warrantyExpiresAt, setWarrantyExpiresAt] = useState('')
-  const [purchaseVendorId, setPurchaseVendorId] = useState('')
-  const [currentLocationId, setCurrentLocationId] = useState('')
-  const [specification, setSpecification] = useState('')
+/** Includes an inactive current value so editing never silently drops it. */
+const withCurrent = <T extends { id: string; name: string }>(options: T[], current: { id: string; name: string } | null | undefined) =>
+  current && !options.some((option) => option.id === current.id) ? [...options, current as T] : options
+
+const AddAssetModal = ({ filters, asset, onClose, onSaved }: AddAssetModalProps) => {
+  const isEdit = Boolean(asset)
+  const categories = withCurrent(filters?.categories ?? [], asset?.category)
+  const vendors = withCurrent(filters?.vendors ?? [], asset?.purchaseVendor)
+  const locations = withCurrent(filters?.locations ?? [], asset?.location)
+  const [name, setName] = useState(asset?.name ?? '')
+  const [categoryId, setCategoryId] = useState(asset?.category.id ?? '')
+  const [brand, setBrand] = useState(asset?.brand ?? '')
+  const [model, setModel] = useState(asset?.model ?? '')
+  const [serialNumber, setSerialNumber] = useState(asset?.serialNumber ?? '')
+  const [condition, setCondition] = useState<AssetCondition>(asset?.condition ?? 'NEW')
+  const [purchaseDate, setPurchaseDate] = useState(asset?.purchaseDate?.slice(0, 10) ?? '')
+  const [purchaseCost, setPurchaseCost] = useState(asset?.purchaseCost != null ? String(asset.purchaseCost) : '')
+  const [warrantyExpiresAt, setWarrantyExpiresAt] = useState(asset?.warrantyExpiresAt?.slice(0, 10) ?? '')
+  const [purchaseVendorId, setPurchaseVendorId] = useState(asset?.purchaseVendor?.id ?? '')
+  const [currentLocationId, setCurrentLocationId] = useState(asset?.location?.id ?? '')
+  const [specification, setSpecification] = useState(asset?.specification ?? '')
 
   const effectiveCategoryId = categoryId || categories[0]?.id || ''
   const cost = purchaseCost.replace(/,/g, '').trim()
@@ -33,27 +51,59 @@ const AddAssetModal = ({ filters, onClose, onCreated }: AddAssetModalProps) => {
   const canSubmit = name.trim().length >= 2 && Boolean(effectiveCategoryId) && costValid && warrantyValid
 
   const mutation = useMutation({
-    mutationFn: () =>
-      createAsset({
+    mutationFn: async () => {
+      const values: Omit<AssetInput, 'assetTag'> = {
         name: name.trim(),
         categoryId: effectiveCategoryId,
-        brand: brand || undefined,
-        model: model || undefined,
-        serialNumber: serialNumber || undefined,
-        specification: specification || undefined,
+        brand: brand.trim() || undefined,
+        model: model.trim() || undefined,
+        serialNumber: serialNumber.trim() || undefined,
+        specification: specification.trim() || undefined,
         condition,
         purchaseDate: purchaseDate || undefined,
         purchaseCost: cost ? Number(cost) : undefined,
         warrantyExpiresAt: warrantyExpiresAt || undefined,
         purchaseVendorId: purchaseVendorId || undefined,
         currentLocationId: currentLocationId || undefined,
-      }),
-    onSuccess: onCreated,
-    onError: (err) => toastApiError(err, 'Could not add the asset.'),
+      }
+      if (!asset) return createAsset(values)
+
+      // Send only what changed (an emptied field becomes null to clear it), so
+      // an untouched vendor or location that was since deactivated still saves.
+      const original: Record<keyof typeof values, unknown> = {
+        name: asset.name,
+        categoryId: asset.category.id,
+        brand: asset.brand ?? undefined,
+        model: asset.model ?? undefined,
+        serialNumber: asset.serialNumber ?? undefined,
+        specification: asset.specification ?? undefined,
+        condition: asset.condition,
+        purchaseDate: asset.purchaseDate?.slice(0, 10) ?? undefined,
+        purchaseCost: asset.purchaseCost ?? undefined,
+        warrantyExpiresAt: asset.warrantyExpiresAt?.slice(0, 10) ?? undefined,
+        purchaseVendorId: asset.purchaseVendor?.id ?? undefined,
+        currentLocationId: asset.location?.id ?? undefined,
+      }
+      const changes: Record<string, unknown> = {}
+      for (const key of Object.keys(values) as Array<keyof typeof values>) {
+        if (values[key] !== original[key]) changes[key] = values[key] ?? null
+      }
+      return updateAsset(asset.id, changes as AssetUpdate)
+    },
+    onSuccess: onSaved,
+    onError: (err) => toastApiError(err, isEdit ? 'Could not save the asset.' : 'Could not add the asset.'),
   })
 
   return (
-    <Modal title="Add Asset" subtitle="Register a new asset into inventory. The asset ID is generated from the category." onClose={onClose}>
+    <Modal
+      title={asset ? `Edit ${asset.assetTag}` : 'Add Asset'}
+      subtitle={
+        asset
+          ? 'Update the asset record. Its asset ID stays the same.'
+          : 'Register a new asset into inventory. The asset ID is generated from the category.'
+      }
+      onClose={onClose}
+    >
       <div className="space-y-3">
         <div>
           <label className={labelClass}>Asset Name</label>
@@ -132,7 +182,7 @@ const AddAssetModal = ({ filters, onClose, onCreated }: AddAssetModalProps) => {
             <label className={labelClass}>Vendor</label>
             <select value={purchaseVendorId} onChange={(e) => setPurchaseVendorId(e.target.value)} className={`${selectClass} w-full`}>
               <option value="">—</option>
-              {(filters?.vendors ?? []).map((v) => (
+              {vendors.map((v) => (
                 <option key={v.id} value={v.id}>
                   {v.name}
                 </option>
@@ -144,7 +194,7 @@ const AddAssetModal = ({ filters, onClose, onCreated }: AddAssetModalProps) => {
           <label className={labelClass}>Location</label>
           <select value={currentLocationId} onChange={(e) => setCurrentLocationId(e.target.value)} className={`${selectClass} w-full`}>
             <option value="">—</option>
-            {(filters?.locations ?? []).map((l) => (
+            {locations.map((l) => (
               <option key={l.id} value={l.id}>
                 {l.name}
               </option>
@@ -166,7 +216,7 @@ const AddAssetModal = ({ filters, onClose, onCreated }: AddAssetModalProps) => {
           disabled={!canSubmit || mutation.isPending}
           className="rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-on-primary transition hover:bg-primary-container disabled:cursor-not-allowed disabled:opacity-50"
         >
-          {mutation.isPending ? 'Adding...' : 'Add Asset'}
+          {mutation.isPending ? (isEdit ? 'Saving...' : 'Adding...') : isEdit ? 'Save Changes' : 'Add Asset'}
         </button>
       </div>
     </Modal>

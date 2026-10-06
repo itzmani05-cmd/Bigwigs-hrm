@@ -28,6 +28,7 @@ import { ErrorState } from '../../components/ui/States'
 import { DetailPageSkeleton } from '../../components/ui/Skeleton'
 import InvoiceBreadcrumb from '../../components/invoiceBilling/InvoiceBreadcrumb'
 import InvoiceFormModal from '../../components/invoiceBilling/InvoiceFormModal'
+import InvoiceAuditTrail from '../../components/invoiceBilling/InvoiceAuditTrail'
 import RecordPaymentModal from '../../components/invoiceBilling/RecordPaymentModal'
 import { billingInputClass } from '../../components/invoiceBilling/formStyles'
 import { useConfirm } from '../../context/confirmContext'
@@ -640,6 +641,8 @@ const InvoiceDetailPage = () => {
               ))}
             </ol>
           </Card>
+
+          <InvoiceAuditTrail invoiceNo={invoice.invoiceNo} />
         </div>
       </div>
 

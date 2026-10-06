@@ -1,6 +1,6 @@
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { Plus, Star, Trash2 } from 'lucide-react'
+import { Pencil, Plus, Star, Trash2 } from 'lucide-react'
 import { useState } from 'react'
 import { useForm } from 'react-hook-form'
 import { toast } from 'sonner'
@@ -30,9 +30,12 @@ const EmergencyContactsSection = ({ employeeId }: { employeeId: string }) => {
   const queryClient = useQueryClient()
   const { hasPermission } = useAuth()
   const [showForm, setShowForm] = useState(false)
+  // The contact being edited; null while adding a new one.
+  const [editingId, setEditingId] = useState<string | null>(null)
 
   const canView = hasPermission('employee-emergency-contacts:read')
   const canCreate = hasPermission('employee-emergency-contacts:create')
+  const canUpdate = hasPermission('employee-emergency-contacts:update')
   const canDelete = hasPermission('employee-emergency-contacts:delete')
 
   const queryKey = ['emergency-contacts', employeeId]
@@ -53,18 +56,48 @@ const EmergencyContactsSection = ({ employeeId }: { employeeId: string }) => {
     formState: { errors },
   } = useForm<FormValues>({ resolver: zodResolver(schema) })
 
-  const createMutation = useMutation({
+  const closeForm = () => {
+    reset({ name: '', relationship: '', phone: '', alternatePhone: '', address: '', isPrimary: false })
+    setEditingId(null)
+    setShowForm(false)
+  }
+
+  const openAddForm = () => {
+    if (showForm && !editingId) {
+      closeForm()
+      return
+    }
+    reset({ name: '', relationship: '', phone: '', alternatePhone: '', address: '', isPrimary: false })
+    setEditingId(null)
+    setShowForm(true)
+  }
+
+  const openEditForm = (contact: EmergencyContact) => {
+    reset({
+      name: contact.name,
+      relationship: contact.relationship,
+      phone: contact.phone,
+      alternatePhone: contact.alternatePhone ?? '',
+      address: contact.address ?? '',
+      isPrimary: contact.isPrimary,
+    })
+    setEditingId(contact.id)
+    setShowForm(true)
+  }
+
+  const saveMutation = useMutation({
     mutationFn: async (values: FormValues) => {
-      const { data } = await api.post(`/employees/${employeeId}/emergency-contacts`, values)
+      const { data } = editingId
+        ? await api.patch(`/employees/${employeeId}/emergency-contacts/${editingId}`, values)
+        : await api.post(`/employees/${employeeId}/emergency-contacts`, values)
       return data
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey })
-      reset()
-      setShowForm(false)
-      toast.success('Emergency contact added')
+      toast.success(editingId ? 'Emergency contact updated' : 'Emergency contact added')
+      closeForm()
     },
-    onError: (error) => toastApiError(error, 'Could not add contact.'),
+    onError: (error) => toastApiError(error, editingId ? 'Could not update contact.' : 'Could not add contact.'),
   })
 
   const deleteMutation = useMutation({
@@ -88,7 +121,7 @@ const EmergencyContactsSection = ({ employeeId }: { employeeId: string }) => {
           canCreate && (
             <button
               type="button"
-              onClick={() => setShowForm((prev) => !prev)}
+              onClick={openAddForm}
               className="flex items-center gap-1.5 rounded-lg border border-border-base px-3 py-1.5 text-sm font-semibold text-primary hover:bg-primary/5"
             >
               <Plus size={16} /> Add Contact
@@ -100,8 +133,11 @@ const EmergencyContactsSection = ({ employeeId }: { employeeId: string }) => {
       {showForm && (
         <form
           className="mb-5 grid grid-cols-1 gap-3 rounded-lg border border-border-base p-4 sm:grid-cols-2"
-          onSubmit={handleSubmit((values) => createMutation.mutate(values))}
+          onSubmit={handleSubmit((values) => saveMutation.mutate(values))}
         >
+          <p className="text-sm font-semibold text-on-surface sm:col-span-2">
+            {editingId ? 'Edit contact' : 'New contact'}
+          </p>
           <input className={inputClass} placeholder="Full name" {...register('name')} />
           <input className={inputClass} placeholder="Relationship" {...register('relationship')} />
           <input className={inputClass} placeholder="Phone" {...register('phone')} />
@@ -123,14 +159,14 @@ const EmergencyContactsSection = ({ employeeId }: { employeeId: string }) => {
           <div className="flex gap-2 sm:col-span-2">
             <button
               type="submit"
-              disabled={createMutation.isPending}
+              disabled={saveMutation.isPending}
               className="rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-on-primary hover:bg-primary-container disabled:opacity-60"
             >
-              {createMutation.isPending ? 'Saving...' : 'Save Contact'}
+              {saveMutation.isPending ? 'Saving...' : editingId ? 'Update Contact' : 'Save Contact'}
             </button>
             <button
               type="button"
-              onClick={() => setShowForm(false)}
+              onClick={closeForm}
               className="rounded-lg px-4 py-2 text-sm font-semibold text-on-surface-variant hover:bg-surface-container-low"
             >
               Cancel
@@ -160,16 +196,31 @@ const EmergencyContactsSection = ({ employeeId }: { employeeId: string }) => {
                 </p>
                 {contact.address && <p className="text-xs text-on-surface-variant">{contact.address}</p>}
               </div>
-              {canDelete && (
-                <button
-                  type="button"
-                  onClick={() => deleteMutation.mutate(contact.id)}
-                  className="rounded-lg p-2 text-on-surface-variant hover:bg-danger/10 hover:text-danger-text"
-                  aria-label="Delete contact"
-                >
-                  <Trash2 size={16} />
-                </button>
-              )}
+              <div className="flex items-center gap-1">
+                {canUpdate && (
+                  <button
+                    type="button"
+                    onClick={() => openEditForm(contact)}
+                    className="rounded-lg p-2 text-on-surface-variant hover:bg-primary/5 hover:text-primary"
+                    aria-label={`Edit ${contact.name}`}
+                  >
+                    <Pencil size={16} />
+                  </button>
+                )}
+                {canDelete && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      if (editingId === contact.id) closeForm()
+                      deleteMutation.mutate(contact.id)
+                    }}
+                    className="rounded-lg p-2 text-on-surface-variant hover:bg-danger/10 hover:text-danger-text"
+                    aria-label={`Delete ${contact.name}`}
+                  >
+                    <Trash2 size={16} />
+                  </button>
+                )}
+              </div>
             </li>
           ))}
         </ul>

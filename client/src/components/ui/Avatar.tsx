@@ -23,21 +23,26 @@ const initialsOf = (name: string) =>
     .slice(0, 2)
     .toUpperCase()
 
+import AvatarPhoto from './AvatarPhoto'
+
 interface AvatarProps {
   name: string
+  /** Profile photo URL (see employeePhotoSrc); falls back to initials. */
+  src?: string | null
   /** Picks the palette color; defaults to the name's length so the same name is always the same color. */
   seed?: number
   size?: keyof typeof SIZES
   className?: string
 }
 
-const Avatar = ({ name, seed, size = 'md', className = '' }: AvatarProps) => {
+const Avatar = ({ name, src, seed, size = 'md', className = '' }: AvatarProps) => {
   const index = (seed ?? name.length) % PALETTE.length
   return (
     <span
-      className={`flex shrink-0 items-center justify-center rounded-full font-bold ${SIZES[size]} ${PALETTE[index]} ${className}`}
+      className={`relative flex shrink-0 items-center overflow-hidden justify-center rounded-full font-bold ${SIZES[size]} ${PALETTE[index]} ${className}`}
     >
       {initialsOf(name)}
+      <AvatarPhoto src={src} />
     </span>
   )
 }

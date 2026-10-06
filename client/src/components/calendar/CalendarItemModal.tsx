@@ -12,6 +12,7 @@ import { holidayTypeBadgeClass } from '../../lib/holidayType'
 import { Modal } from '../ui/Modal'
 import { itemTitle } from './calendarItems'
 import EventForm from './EventForm'
+import EventAttendees from './EventAttendees'
 import HolidayForm from './HolidayForm'
 
 const Row = ({ icon, children }: { icon: ReactNode; children: ReactNode }) => (
@@ -126,6 +127,7 @@ const CalendarItemModal = ({ item, onClose }: { item: CalendarItem; onClose: () 
               </Row>
             )}
             {item.event.description && <p className="whitespace-pre-wrap text-sm text-on-surface-variant">{item.event.description}</p>}
+            <EventAttendees eventId={item.event.id} />
           </>
         )}
 

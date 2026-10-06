@@ -22,6 +22,8 @@ import { useAuth } from '../../context/AuthContext'
 import { api, getApiErrorMessage, toastApiError } from '../../lib/api'
 import type { Department, Designation, Employee, PaginatedResult } from '../../types/api'
 import { formatDate } from '../../lib/format'
+import AvatarPhoto from '../../components/ui/AvatarPhoto'
+import { employeePhotoSrc } from '../../lib/employeePhoto'
 
 const roleNames = (employee: Employee) =>
   (employee.user.userRoles ?? []).map((grant) => grant.role.name).join(', ')
@@ -361,9 +363,10 @@ const EmployeesPageContent = () => {
             {items.map((employee, index) => (
               <li key={employee.id} className="flex items-start gap-3 px-4 py-3">
                 <span
-                  className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-xs font-bold ${AVATAR_PALETTE[index % AVATAR_PALETTE.length]}`}
+                  className={`relative flex h-9 w-9 shrink-0 items-center justify-center overflow-hidden rounded-full text-xs font-bold ${AVATAR_PALETTE[index % AVATAR_PALETTE.length]}`}
                 >
                   {initials(employeeName(employee))}
+                  <AvatarPhoto src={employeePhotoSrc(employee.id, employee.profilePhotoUrl)} />
                 </span>
                 <div className="min-w-0 flex-1">
                   <div className="flex items-center justify-between gap-2">
@@ -402,9 +405,10 @@ const EmployeesPageContent = () => {
                     <td className="px-5 py-3">
                       <div className="flex items-center gap-3">
                         <span
-                          className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-xs font-bold ${AVATAR_PALETTE[index % AVATAR_PALETTE.length]}`}
+                          className={`relative flex h-9 w-9 shrink-0 items-center justify-center overflow-hidden rounded-full text-xs font-bold ${AVATAR_PALETTE[index % AVATAR_PALETTE.length]}`}
                         >
                           {initials(employeeName(employee))}
+                          <AvatarPhoto src={employeePhotoSrc(employee.id, employee.profilePhotoUrl)} />
                         </span>
                         <div className="min-w-0">
                           <Link

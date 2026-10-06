@@ -41,6 +41,7 @@ import {
   fyLabel,
   humanize,
   recentFinancialYears,
+  fetchDeclaration,
   rejectDeclaration,
   saveDeclarationForEmployee,
   verifyDeclaration,
@@ -116,7 +117,7 @@ const FileDeclarationModal = ({
 
 const DeclarationDrawer = ({
   employee,
-  declaration,
+  declaration: listedDeclaration,
   financialYear,
   onClose,
   onEdit,
@@ -132,6 +133,13 @@ const DeclarationDrawer = ({
   const queryClient = useQueryClient()
   const [rejecting, setRejecting] = useState(false)
   const [reason, setReason] = useState('')
+
+  // Show the list row straight away, then the full record (latest status and review).
+  const { data: fresh } = useQuery({
+    queryKey: ['payroll', 'tax-declarations', 'detail', listedDeclaration.id],
+    queryFn: () => fetchDeclaration(listedDeclaration.id),
+  })
+  const declaration: TaxDeclaration = fresh ?? listedDeclaration
 
   const done = (message: string) => {
     queryClient.invalidateQueries({ queryKey: ['payroll', 'tax-declarations'] })

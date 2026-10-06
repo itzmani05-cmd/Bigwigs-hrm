@@ -31,6 +31,8 @@ export interface CurrentUserProfile {
   roles: string[];
   /** The linked employee's name (display name, else first + last), if any. */
   displayName: string | null;
+  /** Set when the linked employee has a profile photo. */
+  profilePhotoUrl: string | null;
 }
 
 interface RequestMeta {
@@ -162,6 +164,7 @@ export class AuthService {
           [employee.firstName, employee.lastName].filter(Boolean).join(' ') ||
           null
         : null,
+      profilePhotoUrl: employee?.profilePhotoUrl ?? null,
     };
   }
 

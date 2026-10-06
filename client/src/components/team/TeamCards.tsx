@@ -2,6 +2,7 @@ import { CalendarDays, ChevronRight, ListChecks } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import type { PortfolioProject, TeamLeave, TeamMember, UpcomingTask } from '../../lib/teamApi'
 import { formatTime } from '../../lib/format'
+import { employeePhotoSrc } from '../../lib/employeePhoto'
 import Avatar from '../ui/Avatar'
 import Badge from '../ui/Badge'
 import { Card, CardHeader } from '../ui/Card'
@@ -162,7 +163,7 @@ export const TeamAllocationCard = ({ members }: { members: TeamMember[] }) => {
         <ul className="space-y-3.5">
           {sorted.slice(0, 8).map((member) => (
             <li key={member.id} className="flex items-center gap-3">
-              <Avatar name={member.name} seed={seedFor(member.id)} size="sm" />
+              <Avatar name={member.name} src={employeePhotoSrc(member.id, member.profilePhotoUrl)} seed={seedFor(member.id)} size="sm" />
               <div className="min-w-0 flex-1">
                 <div className="mb-1 flex items-center justify-between gap-2 text-sm">
                   <span className="truncate font-semibold text-on-surface">{member.name}</span>
@@ -189,7 +190,7 @@ export const TeamStatusTodayCard = ({ members }: { members: TeamMember[] }) => (
       <ul className="divide-y divide-border-base">
         {members.map((member) => (
           <li key={member.id} className="flex items-center gap-3 py-2.5 first:pt-0 last:pb-0">
-            <Avatar name={member.name} seed={seedFor(member.id)} size="sm" />
+            <Avatar name={member.name} src={employeePhotoSrc(member.id, member.profilePhotoUrl)} seed={seedFor(member.id)} size="sm" />
             <div className="min-w-0 flex-1">
               <p className="truncate text-sm font-semibold text-on-surface">{member.name}</p>
               <p className="truncate text-xs text-on-surface-variant">{member.designation ?? member.employeeCode}</p>
@@ -294,7 +295,7 @@ export const AttendanceHealthCard = ({ members }: { members: TeamMember[] }) => 
         <ul className="grid grid-cols-1 gap-x-6 gap-y-3.5 sm:grid-cols-2">
           {sorted.map((member) => (
             <li key={member.id} className="flex items-center gap-3">
-              <Avatar name={member.name} seed={seedFor(member.id)} size="sm" />
+              <Avatar name={member.name} src={employeePhotoSrc(member.id, member.profilePhotoUrl)} seed={seedFor(member.id)} size="sm" />
               <div className="min-w-0 flex-1">
                 <div className="mb-1 flex items-center justify-between gap-2 text-sm">
                   <span className="truncate font-semibold text-on-surface">{member.name}</span>

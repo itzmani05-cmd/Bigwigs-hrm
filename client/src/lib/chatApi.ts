@@ -3,6 +3,7 @@ import { api } from './api'
 export interface ChatAuthor {
   id: string
   name: string
+  employeeId: string | null
   profilePhotoUrl: string | null
 }
 

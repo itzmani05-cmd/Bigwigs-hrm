@@ -237,6 +237,12 @@ export const fetchAssignableEmployees = (search: string) =>
 
 export const createAsset = (input: AssetInput) => api.post<AssetListItem>('/assets', input).then((res) => res.data)
 
+/** Changed fields only; null clears an optional field. The asset tag never changes. */
+export type AssetUpdate = { [K in keyof Omit<AssetInput, 'assetTag'>]?: AssetInput[K] | null }
+
+export const updateAsset = (id: string, input: AssetUpdate) =>
+  api.patch<AssetDetail>(`/assets/${id}`, input).then((res) => res.data)
+
 export const deleteAsset = (id: string) => api.delete(`/assets/${id}`)
 
 export const assignAsset = (id: string, input: { employeeId: string; assignedDate?: string; locationId?: string; notes?: string }) =>
