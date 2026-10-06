@@ -1,4 +1,5 @@
 import {
+  BadRequestException,
   Body,
   Controller,
   Delete,
@@ -6,17 +7,23 @@ import {
   Param,
   Patch,
   Post,
+  UploadedFile,
+  UseFilters,
   UseGuards,
+  UseInterceptors,
 } from '@nestjs/common';
-import { ApiTags } from '@nestjs/swagger';
+import { FileInterceptor } from '@nestjs/platform-express';
+import { ApiConsumes, ApiTags } from '@nestjs/swagger';
 import { AuditService } from '../audit/audit.service';
 import { CurrentUser } from '../auth/current-user.decorator';
 import { JwtAuthGuard } from '../auth/jwt-auth.guard';
 import type { User } from '../../generated/prisma/client';
 import { PermissionsGuard } from '../rbac/permissions.guard';
 import { RequirePermissions } from '../rbac/require-permissions.decorator';
+import { MulterExceptionFilter } from '../tasks/multer-exception.filter';
 import { CreateDocumentDto } from './dto/create-document.dto';
 import { DocumentsService } from './documents.service';
+import { documentMulterOptions } from './documents.storage';
 
 @ApiTags('employee-documents')
 @UseGuards(JwtAuthGuard, PermissionsGuard)
@@ -35,12 +42,41 @@ export class DocumentsController {
 
   @Post()
   @RequirePermissions('employee-documents:create')
-  create(
+  @ApiConsumes('multipart/form-data')
+  @UseFilters(MulterExceptionFilter)
+  @UseInterceptors(FileInterceptor('file', documentMulterOptions))
+  async create(
     @Param('employeeId') employeeId: string,
     @Body() dto: CreateDocumentDto,
+    @UploadedFile() file: Express.Multer.File | undefined,
     @CurrentUser() currentUser: User,
   ) {
-    return this.documentsService.create(employeeId, dto, currentUser.id);
+    if (!file) {
+      throw new BadRequestException('A file is required');
+    }
+    const document = await this.documentsService.create(
+      employeeId,
+      dto,
+      file,
+      currentUser.id,
+    );
+    await this.auditService.log({
+      actorId: currentUser.id,
+      action: 'DOCUMENT_UPLOADED',
+      entityType: 'EmployeeDocument',
+      entityId: document.id,
+      metadata: { employeeId, documentType: document.documentType },
+    });
+    return document;
+  }
+
+  @Get(':documentId/url')
+  @RequirePermissions('employee-documents:read')
+  getFileUrl(
+    @Param('employeeId') employeeId: string,
+    @Param('documentId') documentId: string,
+  ) {
+    return this.documentsService.getFileUrl(employeeId, documentId);
   }
 
   @Patch(':documentId/verify')

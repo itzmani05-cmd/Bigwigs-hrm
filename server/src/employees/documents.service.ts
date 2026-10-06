@@ -1,10 +1,19 @@
+import { randomUUID } from 'crypto';
+import { extname } from 'path';
 import { Injectable, NotFoundException } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service';
+import { SupabaseStorageService } from '../storage/supabase-storage.service';
 import type { CreateDocumentDto } from './dto/create-document.dto';
+import { EMPLOYEE_DOCUMENTS_BUCKET } from './documents.storage';
+
+const isExternalUrl = (path: string) => /^https?:\/\//i.test(path);
 
 @Injectable()
 export class DocumentsService {
-  constructor(private readonly prisma: PrismaService) {}
+  constructor(
+    private readonly prisma: PrismaService,
+    private readonly storage: SupabaseStorageService,
+  ) {}
 
   private async assertEmployeeExists(employeeId: string) {
     const employee = await this.prisma.employee.findUnique({
@@ -23,21 +32,50 @@ export class DocumentsService {
     });
   }
 
-  async create(employeeId: string, dto: CreateDocumentDto, uploadedBy: string) {
+  async create(
+    employeeId: string,
+    dto: CreateDocumentDto,
+    file: Express.Multer.File,
+    uploadedBy: string,
+  ) {
     await this.assertEmployeeExists(employeeId);
-    return this.prisma.employeeDocument.create({
-      data: {
-        employeeId,
-        documentType: dto.documentType,
-        documentName: dto.documentName,
-        storagePath: dto.storagePath,
-        fileSize: dto.fileSize,
-        mimeType: dto.mimeType,
-        expiresAt: dto.expiresAt ? new Date(dto.expiresAt) : undefined,
-        uploadedBy,
-        uploadedAt: new Date(),
-      },
-    });
+
+    // Never trust the original filename as a storage key � always a fresh random one.
+    const storagePath = `${employeeId}/${randomUUID()}${extname(file.originalname).toLowerCase()}`;
+    const bucket = EMPLOYEE_DOCUMENTS_BUCKET();
+    await this.storage.upload(bucket, storagePath, file.buffer, file.mimetype);
+
+    try {
+      return await this.prisma.employeeDocument.create({
+        data: {
+          employeeId,
+          documentType: dto.documentType,
+          documentName: dto.documentName,
+          storagePath,
+          fileSize: file.size,
+          mimeType: file.mimetype,
+          expiresAt: dto.expiresAt ? new Date(dto.expiresAt) : undefined,
+          uploadedBy,
+          uploadedAt: new Date(),
+        },
+      });
+    } catch (error) {
+      await this.storage.remove(bucket, [storagePath]);
+      throw error;
+    }
+  }
+
+  /** Short-lived URL the browser can open to view/download the file. */
+  async getFileUrl(employeeId: string, documentId: string) {
+    const document = await this.getOwned(employeeId, documentId);
+    if (isExternalUrl(document.storagePath)) {
+      return { url: document.storagePath };
+    }
+    const url = await this.storage.createSignedUrl(
+      EMPLOYEE_DOCUMENTS_BUCKET(),
+      document.storagePath,
+    );
+    return { url };
   }
 
   async verify(employeeId: string, documentId: string, verifiedBy: string) {
@@ -49,8 +87,13 @@ export class DocumentsService {
   }
 
   async remove(employeeId: string, documentId: string) {
-    await this.getOwned(employeeId, documentId);
+    const document = await this.getOwned(employeeId, documentId);
     await this.prisma.employeeDocument.delete({ where: { id: documentId } });
+    if (!isExternalUrl(document.storagePath)) {
+      await this.storage.remove(EMPLOYEE_DOCUMENTS_BUCKET(), [
+        document.storagePath,
+      ]);
+    }
   }
 
   private async getOwned(employeeId: string, documentId: string) {

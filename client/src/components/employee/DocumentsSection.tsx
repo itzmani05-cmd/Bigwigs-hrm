@@ -12,11 +12,16 @@ import { Card, CardHeader } from '../ui/Card'
 import { EmptyState, ErrorState } from '../ui/States'
 import { ListSkeleton } from '../ui/Skeleton'
 
+const MAX_FILE_SIZE_BYTES = 10 * 1024 * 1024
+const ACCEPTED_FILE_TYPES = 'application/pdf,image/png,image/jpeg,image/webp'
+
 const schema = z.object({
   documentType: z.string().min(1, 'Document type is required'),
   documentName: z.string().min(1, 'Document name is required'),
-  storagePath: z.string().min(1, 'File URL is required'),
-  mimeType: z.string().optional(),
+  file: z
+    .custom<FileList>()
+    .refine((files) => files instanceof FileList && files.length === 1, 'Choose a file to upload')
+    .refine((files) => !files?.[0] || files[0].size <= MAX_FILE_SIZE_BYTES, 'File must be 10 MB or smaller'),
   expiresAt: z.string().optional(),
 })
 
@@ -63,20 +68,39 @@ const DocumentsSection = ({ employeeId }: { employeeId: string }) => {
 
   const createMutation = useMutation({
     mutationFn: async (values: FormValues) => {
-      const { data } = await api.post(`/employees/${employeeId}/documents`, {
-        ...values,
-        expiresAt: values.expiresAt || undefined,
-      })
+      const formData = new FormData()
+      formData.append('documentType', values.documentType)
+      formData.append('documentName', values.documentName)
+      if (values.expiresAt) formData.append('expiresAt', values.expiresAt)
+      formData.append('file', values.file[0])
+      const { data } = await api.post(`/employees/${employeeId}/documents`, formData)
       return data
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey })
       reset()
       setShowForm(false)
-      toast.success('Document added')
+      toast.success('Document uploaded')
     },
-    onError: (error) => toastApiError(error, 'Could not add document.'),
+    onError: (error) => toastApiError(error, 'Could not upload document.'),
   })
+
+  const openDocument = async (documentId: string) => {
+    // Open the tab synchronously so popup blockers allow it, then point it at the signed URL.
+    const tab = window.open('', '_blank')
+    try {
+      const { data } = await api.get<{ url: string }>(`/employees/${employeeId}/documents/${documentId}/url`)
+      if (tab) {
+        tab.opener = null
+        tab.location.href = data.url
+      } else {
+        window.location.href = data.url
+      }
+    } catch (error) {
+      tab?.close()
+      toastApiError(error, 'Could not open document.')
+    }
+  }
 
   const verifyMutation = useMutation({
     mutationFn: (documentId: string) =>
@@ -133,19 +157,22 @@ const DocumentsSection = ({ employeeId }: { employeeId: string }) => {
             ))}
           </select>
           <input className={inputClass} placeholder="Document name" {...register('documentName')} />
-          <input
-            className={`${inputClass} sm:col-span-2`}
-            placeholder="File URL (storage path)"
-            {...register('storagePath')}
-          />
-          <input className={inputClass} placeholder="MIME type (optional)" {...register('mimeType')} />
+          <label className="block sm:col-span-2">
+            <span className="mb-1 block text-xs text-on-surface-variant">File (PDF, PNG, JPEG or WebP, max 10 MB)</span>
+            <input
+              type="file"
+              accept={ACCEPTED_FILE_TYPES}
+              className={`${inputClass} file:mr-3 file:rounded-md file:border-0 file:bg-primary/10 file:px-3 file:py-1 file:text-sm file:font-semibold file:text-primary`}
+              {...register('file')}
+            />
+          </label>
           <label className="block">
             <span className="mb-1 block text-xs text-on-surface-variant">Expires on (optional)</span>
             <input type="date" className={inputClass} {...register('expiresAt')} />
           </label>
-          {(errors.documentType || errors.documentName || errors.storagePath) && (
+          {(errors.documentType || errors.documentName || errors.file) && (
             <p className="text-sm text-danger-text sm:col-span-2">
-              {errors.documentType?.message || errors.documentName?.message || errors.storagePath?.message}
+              {errors.documentType?.message || errors.documentName?.message || errors.file?.message}
             </p>
           )}
           <div className="flex gap-2 sm:col-span-2">
@@ -154,7 +181,7 @@ const DocumentsSection = ({ employeeId }: { employeeId: string }) => {
               disabled={createMutation.isPending}
               className="rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-on-primary hover:bg-primary-container disabled:opacity-60"
             >
-              {createMutation.isPending ? 'Saving...' : 'Save Document'}
+              {createMutation.isPending ? 'Uploading...' : 'Upload Document'}
             </button>
             <button
               type="button"
@@ -180,14 +207,13 @@ const DocumentsSection = ({ employeeId }: { employeeId: string }) => {
               <div className="flex items-start gap-3">
                 <FileText size={18} className="mt-0.5 text-on-surface-variant" />
                 <div>
-                  <a
-                    href={doc.storagePath}
-                    target="_blank"
-                    rel="noreferrer"
-                    className="text-sm font-semibold text-on-surface hover:underline"
+                  <button
+                    type="button"
+                    onClick={() => openDocument(doc.id)}
+                    className="text-left text-sm font-semibold text-on-surface hover:underline"
                   >
                     {doc.documentName}
-                  </a>
+                  </button>
                   <p className="text-xs text-on-surface-variant">
                     {documentTypeOptions.find((option) => option.value === doc.documentType)?.label ??
                       doc.documentType}

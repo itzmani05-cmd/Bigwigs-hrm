@@ -1,5 +1,6 @@
-import { IsInt, IsOptional, IsString, MinLength } from 'class-validator';
+import { IsOptional, IsString, MinLength } from 'class-validator';
 
+/** Multipart form fields sent alongside the uploaded `file`. */
 export class CreateDocumentDto {
   @IsString()
   @MinLength(1)
@@ -8,18 +9,6 @@ export class CreateDocumentDto {
   @IsString()
   @MinLength(1)
   documentName: string;
-
-  @IsString()
-  @MinLength(1)
-  storagePath: string;
-
-  @IsOptional()
-  @IsInt()
-  fileSize?: number;
-
-  @IsOptional()
-  @IsString()
-  mimeType?: string;
 
   @IsOptional()
   @IsString()

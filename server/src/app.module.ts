@@ -25,6 +25,7 @@ import { PrismaModule } from './prisma/prisma.module';
 import { ProjectsModule } from './projects/projects.module';
 import { RbacModule } from './rbac/rbac.module';
 import { StickyNotesModule } from './sticky-notes/sticky-notes.module';
+import { StorageModule } from './storage/storage.module';
 import { TasksModule } from './tasks/tasks.module';
 import { WorkSessionsModule } from './work-sessions/work-sessions.module';
 
@@ -42,6 +43,7 @@ import { WorkSessionsModule } from './work-sessions/work-sessions.module';
       },
     ]),
     PrismaModule,
+    StorageModule,
     AuditModule,
     RbacModule,
     AuthModule,
