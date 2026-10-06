@@ -87,7 +87,7 @@ export interface PortfolioProject {
   healthReason: string
   progress: number | null
   timeElapsed: number | null
-  members: IdName[]
+  members: Array<IdName & { profilePhotoUrl: string | null }>
   tasks: { total: number; open: number; overdue: number }
 }
 

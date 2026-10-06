@@ -10,6 +10,8 @@ import { api, getApiErrorMessage, toastApiError } from '../../lib/api'
 import type { ProjectMember, Task, TaskAttachment, TaskComment } from '../../types/api'
 import { formatDate, formatDateTime } from '../../lib/format'
 import { useConfirm } from '../../context/confirmContext'
+import AvatarPhoto from '../ui/AvatarPhoto'
+import { employeePhotoSrc } from '../../lib/employeePhoto'
 
 const PRIORITIES = ['LOW', 'MEDIUM', 'HIGH', 'URGENT']
 
@@ -257,8 +259,9 @@ const TaskDetailModal = ({ taskId, onClose }: { taskId: string; onClose: () => v
                     const isEditing = editingCommentId === comment.id
                     return (
                       <div key={comment.id} className="flex gap-2">
-                        <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-primary-container text-[10px] font-bold text-on-primary">
+                        <div className="relative flex h-7 w-7 shrink-0 items-center justify-center overflow-hidden rounded-full bg-primary-container text-[10px] font-bold text-on-primary">
                           {initials(personName(comment.author))}
+                          <AvatarPhoto src={employeePhotoSrc(comment.author.id, comment.author.profilePhotoUrl)} />
                         </div>
                         <div className="flex-1 rounded-lg bg-surface-container-low px-3 py-2">
                           <div className="flex items-center justify-between gap-2">
@@ -457,8 +460,9 @@ const TaskDetailModal = ({ taskId, onClose }: { taskId: string; onClose: () => v
                 {task.assignees.map((assignee) => (
                   <div key={assignee.id} className="flex items-center justify-between gap-2">
                     <div className="flex items-center gap-2">
-                      <div className="flex h-6 w-6 items-center justify-center rounded-full bg-primary-container text-[10px] font-bold text-on-primary">
+                      <div className="relative flex h-6 w-6 items-center justify-center overflow-hidden rounded-full bg-primary-container text-[10px] font-bold text-on-primary">
                         {initials(personName(assignee.employee))}
+                        <AvatarPhoto src={employeePhotoSrc(assignee.employee.id, assignee.employee.profilePhotoUrl)} />
                       </div>
                       <span className="text-sm text-on-surface">{personName(assignee.employee)}</span>
                     </div>

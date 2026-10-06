@@ -17,6 +17,7 @@ import { fetchTeamAttendance, monthRange, todayKeyInCompanyZone } from '../../li
 import { formatMinutes } from '../../lib/duration'
 import type { Attendance, Department, Employee, PaginatedResult } from '../../types/api'
 import { formatDate, formatTime } from '../../lib/format'
+import { employeePhotoSrc } from '../../lib/employeePhoto'
 
 const PAGE_SIZE = 15
 
@@ -290,7 +291,7 @@ const TeamAttendancePageContent = () => {
           <ul className="divide-y divide-border-base md:hidden">
             {data.items.map((record, index) => (
               <li key={record.id} className="flex items-start gap-3 px-4 py-3">
-                <Avatar name={record.employee ? employeeName(record.employee) : '?'} seed={index} size="sm" />
+                <Avatar name={record.employee ? employeeName(record.employee) : '?'} src={employeePhotoSrc(record.employee?.id, record.employee?.profilePhotoUrl)} seed={index} size="sm" />
                 <div className="min-w-0 flex-1">
                   <div className="flex items-center justify-between gap-2">
                     <p className="truncate font-semibold text-on-surface">
@@ -333,7 +334,7 @@ const TeamAttendancePageContent = () => {
                     <td className="px-5 py-3">
                       {record.employee ? (
                         <div className="flex items-center gap-3">
-                          <Avatar name={employeeName(record.employee)} size="sm" />
+                          <Avatar name={employeeName(record.employee)} src={employeePhotoSrc(record.employee.id, record.employee.profilePhotoUrl)} size="sm" />
                           <div className="min-w-0">
                             <p className="font-semibold text-on-surface">{employeeName(record.employee)}</p>
                             <p className="truncate text-xs text-on-surface-variant">{record.employee.employeeCode}</p>
@@ -418,7 +419,7 @@ const TeamAttendancePageContent = () => {
           <ul className="divide-y divide-border-base border-t border-border-base">
             {notCheckedIn.map((employee, index) => (
               <li key={employee.id} className="flex items-center gap-3 px-5 py-3">
-                <Avatar name={employeeName(employee)} seed={index} size="sm" />
+                <Avatar name={employeeName(employee)} src={employeePhotoSrc(employee.id, employee.profilePhotoUrl)} seed={index} size="sm" />
                 <div className="min-w-0 flex-1">
                   <p className="truncate text-sm font-semibold text-on-surface">{employeeName(employee)}</p>
                   <p className="truncate text-xs text-on-surface-variant">

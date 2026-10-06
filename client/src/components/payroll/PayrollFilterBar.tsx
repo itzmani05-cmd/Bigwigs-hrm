@@ -1,4 +1,4 @@
-import { Search, SlidersHorizontal } from 'lucide-react'
+import { Search } from 'lucide-react'
 import type { ReactNode } from 'react'
 
 export const payrollSelectClass =
@@ -44,13 +44,6 @@ const PayrollFilterBar = ({
         className="rounded-lg px-3 py-2 text-caption font-semibold text-on-surface-variant transition hover:text-primary disabled:cursor-not-allowed disabled:opacity-50"
       >
         Reset
-      </button>
-      <button
-        type="button"
-        className="flex items-center gap-1.5 rounded-lg border border-primary/30 bg-primary/10 px-3.5 py-2 text-caption font-semibold text-primary transition hover:bg-primary/20"
-      >
-        <SlidersHorizontal size={14} />
-        Filter
       </button>
     </div>
   </div>

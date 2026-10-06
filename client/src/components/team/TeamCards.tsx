@@ -104,7 +104,7 @@ export const ProjectPortfolioCard = ({ projects }: { projects: PortfolioProject[
                   <div className="flex -space-x-2">
                     {project.members.slice(0, 5).map((member) => (
                       <span key={member.id} title={member.name} className="rounded-full ring-2 ring-surface-container-lowest">
-                        <Avatar name={member.name} seed={seedFor(member.id)} size="sm" className="h-7 w-7 text-[10px]" />
+                        <Avatar name={member.name} src={employeePhotoSrc(member.id, member.profilePhotoUrl)} seed={seedFor(member.id)} size="sm" className="h-7 w-7 text-[10px]" />
                       </span>
                     ))}
                     {project.members.length > 5 && (

@@ -11,6 +11,7 @@ import { Card, CardHeader } from '../ui/Card'
 import ProgressBar from '../ui/ProgressBar'
 import { EmptyState, ErrorState } from '../ui/States'
 import { ListSkeleton, Skeleton, SkeletonRegion } from '../ui/Skeleton'
+import { employeePhotoSrc } from '../../lib/employeePhoto'
 
 const personName = (person: { firstName: string; lastName: string | null; displayName?: string | null }) =>
   person.displayName || [person.firstName, person.lastName].filter(Boolean).join(' ')
@@ -117,7 +118,7 @@ export const TodayAttendanceSummaryCard = () => {
               {latest.map((record, index) =>
                 record.employee ? (
                   <li key={record.id} className="flex items-center gap-3 py-2">
-                    <Avatar name={personName(record.employee)} seed={index} size="sm" />
+                    <Avatar name={personName(record.employee)} src={employeePhotoSrc(record.employee.id, record.employee.profilePhotoUrl)} seed={index} size="sm" />
                     <span className="min-w-0 flex-1 truncate text-sm font-semibold text-on-surface">
                       {personName(record.employee)}
                     </span>
@@ -211,7 +212,7 @@ export const NewJoinersCard = () => {
           {joiners.map((employee, index) => (
             <li key={employee.id}>
               <Link to={`/employees/${employee.id}`} className="flex items-center gap-3 py-2.5 hover:text-primary">
-                <Avatar name={personName(employee)} seed={index} size="sm" />
+                <Avatar name={personName(employee)} src={employeePhotoSrc(employee.id, employee.profilePhotoUrl)} seed={index} size="sm" />
                 <div className="min-w-0 flex-1">
                   <p className="truncate text-sm font-semibold text-on-surface">{personName(employee)}</p>
                   <p className="truncate text-xs text-on-surface-variant">

@@ -9,7 +9,8 @@ const GUIDELINES = [
   'For any asset related queries, contact IT Support.',
 ]
 
-const InfoCards = () => (
+/** `onContactSupport` opens the "Report an issue" request, which goes to the asset team. */
+const InfoCards = ({ onContactSupport }: { onContactSupport: () => void }) => (
   <div className="grid grid-cols-1 gap-gutter lg:grid-cols-2">
     <Card>
       <div className="flex items-center gap-2">
@@ -36,6 +37,7 @@ const InfoCards = () => (
       </p>
       <button
         type="button"
+        onClick={onContactSupport}
         className="mt-4 w-full rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-on-primary transition hover:bg-primary-container"
       >
         Contact IT Support

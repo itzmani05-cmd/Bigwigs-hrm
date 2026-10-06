@@ -133,7 +133,7 @@ const MyAssetsPage = () => {
 
           {tab === 'History' && <HistoryTimeline events={data?.history ?? []} />}
 
-          {tab === 'My Assets' && <InfoCards />}
+          {tab === 'My Assets' && <InfoCards onContactSupport={() => openActionModal('issue')} />}
         </>
       )}
 

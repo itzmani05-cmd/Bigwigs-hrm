@@ -31,6 +31,7 @@ const ATTENDANCE_INCLUDE = {
       firstName: true,
       lastName: true,
       displayName: true,
+      profilePhotoUrl: true,
       departmentId: true,
       shiftId: true,
     },

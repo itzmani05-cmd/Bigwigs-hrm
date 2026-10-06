@@ -396,6 +396,7 @@ export interface AttendanceEmployeeRef {
   firstName: string
   lastName: string | null
   displayName: string | null
+  profilePhotoUrl?: string | null
   departmentId: string | null
   shiftId: string | null
 }

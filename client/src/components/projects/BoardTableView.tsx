@@ -1,6 +1,8 @@
 import { ChevronDown, ChevronRight, ChevronUp, Pencil, Plus, Trash2 } from 'lucide-react'
 import { useState } from 'react'
 import type { BoardGroup, Task } from '../../types/api'
+import AvatarPhoto from '../ui/AvatarPhoto'
+import { employeePhotoSrc } from '../../lib/employeePhoto'
 
 const initials = (name: string) =>
   name
@@ -226,9 +228,10 @@ const GroupTable = ({
                               <div
                                 key={assignee.id}
                                 title={assigneeName(assignee.employee)}
-                                className="flex h-7 w-7 items-center justify-center rounded-full border-2 border-surface bg-primary-container text-[10px] font-bold text-on-primary-container"
+                                className="relative flex h-7 w-7 items-center justify-center overflow-hidden rounded-full border-2 border-surface bg-primary-container text-[10px] font-bold text-on-primary-container"
                               >
                                 {initials(assigneeName(assignee.employee))}
+                                <AvatarPhoto src={employeePhotoSrc(assignee.employee.id, assignee.employee.profilePhotoUrl)} />
                               </div>
                             ))
                           )}

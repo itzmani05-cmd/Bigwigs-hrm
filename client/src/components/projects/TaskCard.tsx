@@ -4,6 +4,7 @@ import { CalendarDays, CheckCircle2, Flag, MessageSquare, Paperclip } from 'luci
 import { daysFromToday, formatShortDate } from '../team/teamFormat'
 import Avatar from '../ui/Avatar'
 import type { Task } from '../../types/api'
+import { employeePhotoSrc } from '../../lib/employeePhoto'
 
 const assigneeName = (employee: Task['assignees'][number]['employee']) =>
   employee.displayName || [employee.firstName, employee.lastName].filter(Boolean).join(' ')
@@ -90,7 +91,7 @@ export const TaskCardView = ({ task, done = false, lifted = false }: TaskCardVie
                 title={assigneeName(assignee.employee)}
                 className="rounded-full ring-2 ring-surface-container-lowest"
               >
-                <Avatar name={assigneeName(assignee.employee)} seed={index} size="sm" className="h-6 w-6 text-[10px]" />
+                <Avatar name={assigneeName(assignee.employee)} src={employeePhotoSrc(assignee.employee.id, assignee.employee.profilePhotoUrl)} seed={index} size="sm" className="h-6 w-6 text-[10px]" />
               </span>
             ))}
             {extraAssignees > 0 && (

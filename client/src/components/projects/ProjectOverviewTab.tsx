@@ -9,6 +9,7 @@ import { CardSkeleton, StatTilesSkeleton } from '../ui/Skeleton'
 import { api, getApiErrorMessage } from '../../lib/api'
 import type { Project, ProjectSummary } from '../../types/api'
 import { formatDate } from '../../lib/format'
+import { employeePhotoSrc } from '../../lib/employeePhoto'
 
 const personName = (person: { firstName: string; lastName: string | null; displayName: string | null }) =>
   person.displayName || [person.firstName, person.lastName].filter(Boolean).join(' ')
@@ -238,7 +239,7 @@ const ProjectOverviewTab = ({ project, onOpenTab }: { project: Project; onOpenTa
                   return (
                     <li key={member.employee.id} className="flex flex-wrap items-center gap-x-4 gap-y-2 px-5 py-3 sm:flex-nowrap">
                       <div className="flex min-w-0 flex-1 items-center gap-3">
-                        <Avatar name={name} seed={seedFor(member.employee.id)} size="sm" />
+                        <Avatar name={name} src={employeePhotoSrc(member.employee.id, member.employee.profilePhotoUrl)} seed={seedFor(member.employee.id)} size="sm" />
                         <div className="min-w-0">
                           <p className="truncate text-sm font-semibold text-on-surface">{name}</p>
                           <p className="truncate text-xs text-on-surface-variant">
@@ -309,7 +310,7 @@ const ProjectOverviewTab = ({ project, onOpenTab }: { project: Project; onOpenTa
               <DetailRow label="Owner">
                 {project.owner ? (
                   <span className="inline-flex items-center gap-2">
-                    <Avatar name={personName(project.owner)} seed={seedFor(project.owner.id)} size="sm" className="h-6 w-6 text-[10px]" />
+                    <Avatar name={personName(project.owner)} src={employeePhotoSrc(project.owner.id, project.owner.profilePhotoUrl)} seed={seedFor(project.owner.id)} size="sm" className="h-6 w-6 text-[10px]" />
                     {personName(project.owner)}
                   </span>
                 ) : (

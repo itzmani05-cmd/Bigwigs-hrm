@@ -392,6 +392,7 @@ export class MyTeamService {
                 firstName: true,
                 lastName: true,
                 displayName: true,
+                profilePhotoUrl: true,
               },
             },
           },
@@ -502,6 +503,7 @@ export class MyTeamService {
         members: project.members.map((member) => ({
           id: member.employee.id,
           name: nameOf(member.employee),
+          profilePhotoUrl: member.employee.profilePhotoUrl,
         })),
         tasks: { total, open: open.length, overdue: overdue.length },
       };

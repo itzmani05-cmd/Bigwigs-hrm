@@ -12,6 +12,7 @@ import { useAuth } from '../../context/AuthContext'
 import { api, getApiErrorMessage, toastApiError } from '../../lib/api'
 import { formatDate } from '../../lib/format'
 import type { Employee, PaginatedResult, ProjectMember } from '../../types/api'
+import { employeePhotoSrc } from '../../lib/employeePhoto'
 
 const ROLES = ['OWNER', 'MANAGER', 'MEMBER', 'VIEWER'] as const
 type Role = (typeof ROLES)[number]
@@ -113,7 +114,7 @@ const AddMemberModal = ({
                         selected ? 'bg-primary/10' : 'hover:bg-surface-container-low'
                       }`}
                     >
-                      <Avatar name={personName(employee)} seed={seedFor(employee.id)} size="sm" />
+                      <Avatar name={personName(employee)} src={employeePhotoSrc(employee.id, employee.profilePhotoUrl)} seed={seedFor(employee.id)} size="sm" />
                       <span className="min-w-0 flex-1">
                         <span className="block truncate text-sm font-semibold text-on-surface">{personName(employee)}</span>
                         <span className="block truncate text-xs text-on-surface-variant">
@@ -318,7 +319,7 @@ const ProjectMembersTab = ({ projectId }: { projectId: string }) => {
               return (
                 <li key={member.id} className="flex flex-wrap items-center gap-x-4 gap-y-3 px-5 py-3.5 sm:flex-nowrap">
                   <div className="flex min-w-0 flex-1 items-center gap-3">
-                    <Avatar name={name} seed={seedFor(member.employeeId)} />
+                    <Avatar name={name} src={employeePhotoSrc(member.employeeId, member.employee.profilePhotoUrl)} seed={seedFor(member.employeeId)} />
                     <div className="min-w-0">
                       <p className="flex items-center gap-2 truncate text-sm font-semibold text-on-surface">
                         {canOpenProfiles ? (
