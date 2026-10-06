@@ -25,6 +25,7 @@ import { categoryMeta, selectClass, STATUS_STYLES } from './constants'
 import { DETAIL_TABS, type AssetAction, type DetailTab } from './types'
 import { useAssetAccess } from './useAssetAccess'
 import { employeePhotoSrc } from '../../lib/employeePhoto'
+import { MAX_UPLOAD_LABEL, uploadSizeError } from '../../lib/uploads'
 
 interface AssetDetailPanelProps {
   assetId: string
@@ -287,7 +288,7 @@ const AssetDetailPanel = ({
                   className="flex flex-1 items-center justify-center gap-1.5 rounded-lg border border-primary/30 px-3 py-2 text-sm font-semibold text-primary transition hover:bg-primary/10 disabled:opacity-50"
                 >
                   <Upload size={14} />
-                  {uploadMutation.isPending ? 'Uploading...' : 'Upload File'}
+                  {uploadMutation.isPending ? 'Uploading...' : `Upload File (max ${MAX_UPLOAD_LABEL})`}
                 </button>
                 <input
                   ref={fileInput}
@@ -295,8 +296,11 @@ const AssetDetailPanel = ({
                   className="hidden"
                   onChange={(e) => {
                     const file = e.target.files?.[0]
-                    if (file) uploadMutation.mutate(file)
                     e.target.value = ''
+                    if (!file) return
+                    const tooLarge = uploadSizeError(file)
+                    if (tooLarge) toast.error(tooLarge)
+                    else uploadMutation.mutate(file)
                   }}
                 />
               </div>

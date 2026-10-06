@@ -11,8 +11,8 @@ import type { EmployeeDocument } from '../../types/api'
 import { Card, CardHeader } from '../ui/Card'
 import { EmptyState, ErrorState } from '../ui/States'
 import { ListSkeleton } from '../ui/Skeleton'
+import { MAX_UPLOAD_BYTES, MAX_UPLOAD_LABEL } from '../../lib/uploads'
 
-const MAX_FILE_SIZE_BYTES = 10 * 1024 * 1024
 const ACCEPTED_FILE_TYPES = 'application/pdf,image/png,image/jpeg,image/webp'
 
 const schema = z.object({
@@ -21,7 +21,7 @@ const schema = z.object({
   file: z
     .custom<FileList>()
     .refine((files) => files instanceof FileList && files.length === 1, 'Choose a file to upload')
-    .refine((files) => !files?.[0] || files[0].size <= MAX_FILE_SIZE_BYTES, 'File must be 10 MB or smaller'),
+    .refine((files) => !files?.[0] || files[0].size <= MAX_UPLOAD_BYTES, `File must be ${MAX_UPLOAD_LABEL} or smaller`),
   expiresAt: z.string().optional(),
 })
 
@@ -158,7 +158,7 @@ const DocumentsSection = ({ employeeId }: { employeeId: string }) => {
           </select>
           <input className={inputClass} placeholder="Document name" {...register('documentName')} />
           <label className="block sm:col-span-2">
-            <span className="mb-1 block text-xs text-on-surface-variant">File (PDF, PNG, JPEG or WebP, max 10 MB)</span>
+            <span className="mb-1 block text-xs text-on-surface-variant">File (PDF, PNG, JPEG or WebP, max {MAX_UPLOAD_LABEL})</span>
             <input
               type="file"
               accept={ACCEPTED_FILE_TYPES}

@@ -1,13 +1,14 @@
 import { UnsupportedMediaTypeException } from '@nestjs/common';
 import type { Request } from 'express';
 import { memoryStorage } from 'multer';
+import { MAX_UPLOAD_SIZE_BYTES } from '../common/upload-limits';
 
 /** Private bucket holding employee documents and profile photos. */
 export const EMPLOYEE_DOCUMENTS_BUCKET = () =>
   process.env.SUPABASE_EMPLOYEE_DOCUMENTS_BUCKET ?? 'employee_details';
 
-export const MAX_DOCUMENT_SIZE_BYTES = 10 * 1024 * 1024;
-export const MAX_PHOTO_SIZE_BYTES = 5 * 1024 * 1024;
+export const MAX_DOCUMENT_SIZE_BYTES = MAX_UPLOAD_SIZE_BYTES;
+export const MAX_PHOTO_SIZE_BYTES = MAX_UPLOAD_SIZE_BYTES;
 
 export const ALLOWED_DOCUMENT_MIME_TYPES = new Set<string>([
   'application/pdf',

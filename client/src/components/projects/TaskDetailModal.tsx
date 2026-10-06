@@ -12,6 +12,7 @@ import { formatDate, formatDateTime } from '../../lib/format'
 import { useConfirm } from '../../context/confirmContext'
 import AvatarPhoto from '../ui/AvatarPhoto'
 import { employeePhotoSrc } from '../../lib/employeePhoto'
+import { MAX_UPLOAD_LABEL, uploadSizeError } from '../../lib/uploads'
 
 const PRIORITIES = ['LOW', 'MEDIUM', 'HIGH', 'URGENT']
 
@@ -407,8 +408,11 @@ const TaskDetailModal = ({ taskId, onClose }: { taskId: string; onClose: () => v
                 className="hidden"
                 onChange={(event) => {
                   const file = event.target.files?.[0]
-                  if (file) uploadMutation.mutate(file)
                   event.target.value = ''
+                  if (!file) return
+                  const tooLarge = uploadSizeError(file)
+                  if (tooLarge) toast.error(tooLarge)
+                  else uploadMutation.mutate(file)
                 }}
               />
               <button
@@ -418,7 +422,7 @@ const TaskDetailModal = ({ taskId, onClose }: { taskId: string; onClose: () => v
                 className="mt-2 flex items-center gap-1.5 rounded-lg border border-dashed border-border-base px-3 py-2 text-xs font-semibold text-on-surface-variant transition hover:border-primary hover:text-primary disabled:opacity-60"
               >
                 <Paperclip size={14} />
-                {uploadMutation.isPending ? 'Uploading...' : 'Upload file'}
+                {uploadMutation.isPending ? 'Uploading...' : `Upload file (max ${MAX_UPLOAD_LABEL})`}
               </button>
             </div>
           </div>

@@ -4,8 +4,10 @@ import { diskStorage } from 'multer';
 import { extname, resolve } from 'path';
 import { UnsupportedMediaTypeException } from '@nestjs/common';
 import type { Request } from 'express';
+import { MAX_UPLOAD_SIZE_BYTES } from '../common/upload-limits';
 
-export const MAX_ATTACHMENT_SIZE_BYTES = 25 * 1024 * 1024;
+/** Also used for asset documents, which share these upload options. */
+export const MAX_ATTACHMENT_SIZE_BYTES = MAX_UPLOAD_SIZE_BYTES;
 
 export const ALLOWED_ATTACHMENT_MIME_TYPES = new Set<string>([
   'image/png',

@@ -8,8 +8,8 @@ import { api, toastApiError } from '../../lib/api'
 import { employeePhotoSrc } from '../../lib/employeePhoto'
 import type { Employee } from '../../types/api'
 import AvatarPhoto from '../ui/AvatarPhoto'
+import { MAX_UPLOAD_LABEL, uploadSizeError } from '../../lib/uploads'
 
-const MAX_PHOTO_SIZE_BYTES = 5 * 1024 * 1024
 const ACCEPTED_PHOTO_TYPES = 'image/png,image/jpeg,image/webp'
 
 interface ProfilePhotoEditorProps {
@@ -63,8 +63,9 @@ const ProfilePhotoEditor = ({ employee, initials, children }: ProfilePhotoEditor
   const onFileChosen = (file: File | undefined) => {
     if (inputRef.current) inputRef.current.value = ''
     if (!file) return
-    if (file.size > MAX_PHOTO_SIZE_BYTES) {
-      toast.error('Photo must be 5 MB or smaller')
+    const tooLarge = uploadSizeError(file)
+    if (tooLarge) {
+      toast.error(tooLarge)
       return
     }
     uploadMutation.mutate(file)
@@ -92,7 +93,7 @@ const ProfilePhotoEditor = ({ employee, initials, children }: ProfilePhotoEditor
               disabled={isBusy}
               className="absolute bottom-1 left-1 flex h-9 w-9 items-center justify-center rounded-full border-2 border-surface bg-primary text-on-primary shadow-sm hover:bg-primary-container disabled:opacity-60"
               aria-label={employee.profilePhotoUrl ? 'Change photo' : 'Upload photo'}
-              title={employee.profilePhotoUrl ? 'Change photo' : 'Upload photo'}
+              title={`${employee.profilePhotoUrl ? 'Change photo' : 'Upload photo'} (max ${MAX_UPLOAD_LABEL})`}
             >
               <Camera size={16} />
             </button>
