@@ -3,11 +3,13 @@ import { Trash2 } from 'lucide-react'
 import { useState, type ReactNode } from 'react'
 import { toast } from 'sonner'
 import { useAuth } from '../../context/AuthContext'
+import { useConfirm } from '../../context/confirmContext'
 import { getApiErrorMessage, toastApiError } from '../../lib/api'
 import { formatDate } from '../../lib/format'
 import {
   ADJUSTMENT_TYPES,
   addAdjustment,
+  failPayment,
   fetchRunItem,
   formatInr,
   holdItem,
@@ -24,7 +26,7 @@ import Drawer from '../ui/Drawer'
 import { DetailRowsSkeleton } from '../ui/Skeleton'
 import { ErrorState } from '../ui/States'
 import { payrollSelectClass } from './PayrollFilterBar'
-import { AmountRow, Field, inputClass, parseAmount, primaryButtonClass, secondaryButtonClass } from './ui'
+import { AmountRow, dangerButtonClass, Field, inputClass, parseAmount, primaryButtonClass, secondaryButtonClass } from './ui'
 
 const Section = ({ title, children }: { title: string; children: ReactNode }) => (
   <section>
@@ -131,8 +133,12 @@ const PayrollItemDrawer = ({
 }) => {
   const { hasPermission } = useAuth()
   const canProcess = hasPermission('payroll:process')
+  // Marking a payment failed sits with payroll approvers, like marking it paid.
+  const canApprove = hasPermission('payroll:approve')
+  const confirm = useConfirm()
   const queryClient = useQueryClient()
   const [adding, setAdding] = useState(false)
+  const [failing, setFailing] = useState<{ paymentId: string; reason: string } | null>(null)
 
   const { data, isLoading, error } = useQuery({
     queryKey: ['payroll', 'run-item', runId, itemId],
@@ -165,6 +171,30 @@ const PayrollItemDrawer = ({
     onSuccess: (item) => onUpdated(item, 'Adjustment removed'),
     onError: (err) => toastApiError(err, 'Could not remove the adjustment.'),
   })
+
+  const failMutation = useMutation({
+    mutationFn: ({ paymentId, reason }: { paymentId: string; reason: string }) => failPayment(runId, paymentId, reason),
+    onSuccess: () => {
+      setFailing(null)
+      queryClient.invalidateQueries({ queryKey: ['payroll', 'run-item', runId, itemId] })
+      queryClient.invalidateQueries({ queryKey: ['payroll', 'run', runId] })
+      queryClient.invalidateQueries({ queryKey: ['payroll', 'run-items', runId] })
+      queryClient.invalidateQueries({ queryKey: ['payroll', 'runs'] })
+      toast.success('Payment marked as failed')
+    },
+    onError: (err) => toastApiError(err, 'Could not mark the payment as failed.'),
+  })
+
+  const submitFailure = async () => {
+    if (!failing || !failing.reason.trim()) return
+    const ok = await confirm({
+      title: 'Mark this payment as failed?',
+      message: 'It will be recorded as failed with your reason, and can be paid again with "Mark Payments Paid".',
+      confirmLabel: 'Mark as Failed',
+      tone: 'danger',
+    })
+    if (ok) failMutation.mutate({ paymentId: failing.paymentId, reason: failing.reason.trim() })
+  }
 
   const canAdjust = canProcess && runStatus === 'CALCULATED'
   const canHold =
@@ -298,6 +328,49 @@ const PayrollItemDrawer = ({
                     <AmountRow label={humanize(p.method)} value={<Badge status={p.status} />} />
                     {p.transactionRef && <p className="text-xs text-on-surface-variant">Ref {p.transactionRef}</p>}
                     {p.failureReason && <p className="text-xs text-danger-text">{p.failureReason}</p>}
+                    {/* Only a payment still waiting can fail; paid and reversed ones are settled. */}
+                    {canApprove && (p.status === 'PENDING' || p.status === 'PROCESSING') && failing?.paymentId !== p.id && (
+                      <button
+                        type="button"
+                        onClick={() => setFailing({ paymentId: p.id, reason: '' })}
+                        className="mt-1 text-xs font-semibold text-danger-text hover:underline"
+                      >
+                        Mark as failed
+                      </button>
+                    )}
+                    {failing?.paymentId === p.id && (
+                      <form
+                        className="mt-2 space-y-2"
+                        onSubmit={(event) => {
+                          event.preventDefault()
+                          void submitFailure()
+                        }}
+                      >
+                        <Field label="Reason for failure">
+                          <input
+                            autoFocus
+                            required
+                            maxLength={500}
+                            value={failing.reason}
+                            onChange={(event) => setFailing({ ...failing, reason: event.target.value })}
+                            placeholder="e.g. Bank rejected — invalid account number"
+                            className={inputClass}
+                          />
+                        </Field>
+                        <div className="flex justify-end gap-2">
+                          <button type="button" onClick={() => setFailing(null)} className={secondaryButtonClass}>
+                            Cancel
+                          </button>
+                          <button
+                            type="submit"
+                            disabled={!failing.reason.trim() || failMutation.isPending}
+                            className={dangerButtonClass}
+                          >
+                            {failMutation.isPending ? 'Saving...' : 'Mark as Failed'}
+                          </button>
+                        </div>
+                      </form>
+                    )}
                   </div>
                 ))}
                 {data.payslip && <AmountRow label={`Payslip ${data.payslip.payslipNumber}`} value={<Badge status={data.payslip.status} />} />}

@@ -1,8 +1,7 @@
 import type { Prisma } from '../../../generated/prisma/client';
 
 /**
- * Prisma `Decimal` values serialize to strings over JSON (see
- * project-targets.service.ts) — reports convert every Decimal to a plain
+ * Prisma `Decimal` values serialize to strings over JSON — reports convert every Decimal to a plain
  * number exactly once, at the edge of the report builder, so the rest of the
  * report/export code can do plain arithmetic.
  */

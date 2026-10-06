@@ -299,23 +299,6 @@ export interface ProjectMember {
   employee: ProjectMemberEmployee
 }
 
-export interface ProjectTarget {
-  id: string
-  projectId: string
-  title: string
-  description: string | null
-  targetValue: number
-  currentValue: number
-  unit: string | null
-  startDate: string | null
-  dueDate: string | null
-  status: string
-  percentComplete: number
-  createdBy: string
-  createdAt: string
-  updatedAt: string
-}
-
 export interface BoardGroup {
   id: string
   boardId: string
@@ -431,13 +414,6 @@ export interface WorkSession {
   source: string
   createdAt: string
   updatedAt: string
-}
-
-export interface ActivityPresence {
-  userId: string
-  status: 'ONLINE' | 'OFFLINE'
-  lastActiveAt: string | null
-  currentPath: string | null
 }
 
 export interface Permission {

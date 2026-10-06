@@ -10,7 +10,6 @@ import { RbacService } from '../rbac/rbac.service';
 export const ATTENDANCE_READ_ALL_PERMISSION = 'attendance:read-all';
 export const WORK_SESSIONS_READ_ALL_PERMISSION = 'work-sessions:read-all';
 export const ACTIVITY_READ_ALL_PERMISSION = 'activity:read-all';
-export const ATTENDANCE_CORRECT_PERMISSION = 'attendance:correct';
 
 @Injectable()
 export class AttendanceAccessService {

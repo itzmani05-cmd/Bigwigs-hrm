@@ -149,9 +149,3 @@ export const PAYROLL_REPORT_CATALOG: readonly PayrollReportMetadata[] = [
     supportsSelfAccess: true,
   },
 ] as const;
-
-export function findReportMetadata(
-  id: string,
-): PayrollReportMetadata | undefined {
-  return PAYROLL_REPORT_CATALOG.find((report) => report.id === id);
-}

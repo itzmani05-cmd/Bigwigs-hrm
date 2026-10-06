@@ -1,4 +1,5 @@
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import axios from 'axios'
 import { Plus } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { toast } from 'sonner'
@@ -25,6 +26,7 @@ import {
   invalidateAssets,
   restoreAsset,
   retireAsset,
+  deleteAsset,
   type AssetListItem,
 } from '../../lib/assetsApi'
 
@@ -90,6 +92,35 @@ const AssetManagementPage = () => {
     },
     onError: (err) => toastApiError(err, 'Could not update the asset.'),
   })
+
+  const deleteMutation = useMutation({
+    mutationFn: (asset: Pick<AssetListItem, 'id' | 'name'>) => deleteAsset(asset.id),
+    onSuccess: (_data, asset) => {
+      setSelectedId(null)
+      invalidateAssets(queryClient)
+      toast.success(`${asset.name} deleted`)
+    },
+    onError: (err) => {
+      // 409: the asset was assigned, repaired, requested or has files, so the
+      // server keeps it for the audit trail.
+      if (axios.isAxiosError(err) && err.response?.status === 409) {
+        toast.error('This asset has history, so it can’t be deleted. Retire it instead to keep its record.')
+        return
+      }
+      toastApiError(err, 'Could not delete the asset.')
+    },
+  })
+
+  const confirmDelete = async (asset: Pick<AssetListItem, 'id' | 'name' | 'assetTag'>) => {
+    const ok = await confirm({
+      title: `Delete ${asset.name} (${asset.assetTag})?`,
+      message:
+        'This permanently removes the asset. Only assets that were never assigned, repaired, requested or given files can be deleted — otherwise retire it instead.',
+      confirmLabel: 'Delete Asset',
+      tone: 'danger',
+    })
+    if (ok) deleteMutation.mutate(asset)
+  }
 
   const hasFilters = Boolean(search || categoryId || departmentId || tab !== 'All Assets')
   const items = data?.items ?? []
@@ -243,6 +274,8 @@ const AssetManagementPage = () => {
               onClose={() => setSelectedId(null)}
               onAction={runAction}
               onEdit={can.update ? setEditingAsset : undefined}
+              onDelete={can.remove ? (asset) => void confirmDelete(asset) : undefined}
+              deleting={deleteMutation.isPending}
             />
           </div>
         </div>

@@ -34,6 +34,9 @@ interface AssetDetailPanelProps {
   onAction: (asset: AssetDetail, action: AssetAction) => void
   /** Opens the edit form; omitted when the user can't edit assets. */
   onEdit?: (asset: AssetDetail) => void
+  /** Asks to delete the asset; omitted when the user can't delete assets. */
+  onDelete?: (asset: AssetDetail) => void
+  deleting?: boolean
 }
 
 const ACTION_STYLES: Record<AssetAction, string> = {
@@ -53,7 +56,16 @@ const formatSize = (bytes: number | null) => {
   return `${(bytes / (1024 * 1024)).toFixed(1)} MB`
 }
 
-const AssetDetailPanel = ({ assetId, detailTab, onDetailTabChange, onClose, onAction, onEdit }: AssetDetailPanelProps) => {
+const AssetDetailPanel = ({
+  assetId,
+  detailTab,
+  onDetailTabChange,
+  onClose,
+  onAction,
+  onEdit,
+  onDelete,
+  deleting,
+}: AssetDetailPanelProps) => {
   const can = useAssetAccess()
   const confirm = useConfirm()
   const queryClient = useQueryClient()
@@ -133,6 +145,18 @@ const AssetDetailPanel = ({ assetId, detailTab, onDetailTabChange, onClose, onAc
               title="Edit asset"
             >
               <Pencil size={16} />
+            </button>
+          )}
+          {onDelete && (
+            <button
+              type="button"
+              onClick={() => onDelete(asset)}
+              disabled={deleting}
+              className="rounded-lg p-1.5 text-on-surface-variant transition hover:bg-danger/10 hover:text-danger-text disabled:opacity-50"
+              aria-label={`Delete ${asset.name}`}
+              title="Delete asset"
+            >
+              <Trash2 size={16} />
             </button>
           )}
           {closeButton}

@@ -578,8 +578,6 @@ export const createRun = (input: {
   lopCalculationMethod?: LopMethod
   notes?: string
 }) => api.post<RunDetail>('/payroll/runs', input).then((r) => r.data)
-export const updateRun = (id: string, input: { payDate?: string | null; lopCalculationMethod?: LopMethod; notes?: string | null }) =>
-  api.patch<RunDetail>(`/payroll/runs/${id}`, input).then((r) => r.data)
 export const deleteRun = (id: string) => api.delete(`/payroll/runs/${id}`)
 export const calculateRun = (id: string) =>
   api
