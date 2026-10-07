@@ -6,3 +6,6 @@ node_modules
 
 # Local task-attachment storage
 /uploads
+
+# Build output (Render builds it on deploy)
+/dist
