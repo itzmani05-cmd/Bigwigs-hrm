@@ -276,6 +276,8 @@ With the server running, interactive Swagger documentation is available at:
 
 **http://localhost:3000/api/docs**
 
+Swagger is turned off when `NODE_ENV=production`, so the deployed API does not expose it.
+
 All endpoints live under `/api/v1`. See [`data/docs/using-swagger.md`](data/docs/using-swagger.md) for authenticating in Swagger.
 
 ---
