@@ -1,12 +1,17 @@
 import { ValidationPipe } from '@nestjs/common';
 import { NestFactory } from '@nestjs/core';
+import { NestExpressApplication } from '@nestjs/platform-express';
 import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
 import cookieParser from 'cookie-parser';
 import { AppModule } from './app.module';
 import { apiCompression } from './common/compression';
 
 async function bootstrap() {
-  const app = await NestFactory.create(AppModule);
+  const app = await NestFactory.create<NestExpressApplication>(AppModule);
+
+  // Render sits behind a proxy; trust its X-Forwarded-For so rate limiting
+  // keys on the real client IP instead of the proxy's.
+  app.set('trust proxy', 1);
 
   app.use(apiCompression());
   app.use(cookieParser());
