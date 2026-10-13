@@ -21,7 +21,7 @@ const TeamApprovalsPage = () => {
   return (
     <RequirePermission permission="leave-requests:approve">
       <div className="flex flex-col gap-6">
-        <PageHeader title="Team Approvals" subtitle="Leave requests awaiting a decision, and the full request history." />
+        <PageHeader title="Leave Approvals" subtitle="Leave requests awaiting a decision, and the full request history." />
         {canSeeAll && <Tabs tabs={TABS} value={tab} onChange={setTab} />}
         {tab === 'all' && canSeeAll ? <AllLeaveRequests /> : <PendingApprovals />}
       </div>

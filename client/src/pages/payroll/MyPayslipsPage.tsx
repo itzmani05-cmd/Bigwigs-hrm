@@ -22,7 +22,8 @@ import StatTile from '../../components/ui/StatTile'
 import TableFooter from '../../components/ui/TableFooter'
 import { useAuth } from '../../context/AuthContext'
 import { api, getApiErrorMessage, toastApiError } from '../../lib/api'
-import { formatInr } from '../../lib/payrollApi'
+import { fetchEmployeeBankDetails } from '../../lib/bankDetailsApi'
+import { fetchMyDeclaration, financialYearOf, formatInr } from '../../lib/payrollApi'
 import MyTaxDeclaration from '../../components/payroll/MyTaxDeclaration'
 import {
   formatDate,
@@ -78,6 +79,22 @@ const LineTotals = ({ title, lines, total }: { title: string; lines: PayslipRow[
 
 const MyPayslipsPageContent = () => {
   const { profile, hasPermission } = useAuth()
+
+  const canSeeTax = hasPermission('tax-declarations:submit')
+  const taxYear = financialYearOf()
+  const { data: taxData, isLoading: taxLoading } = useQuery({
+    queryKey: ['my-tax-declaration', taxYear],
+    queryFn: () => fetchMyDeclaration(taxYear),
+    enabled: canSeeTax,
+  })
+  const taxDeclaration = taxData?.declaration
+
+  const canReadBank = hasPermission('employee-bank-details:read') && Boolean(profile?.employeeId)
+  const { data: bank, isLoading: bankLoading } = useQuery({
+    queryKey: ['bank-details', profile?.employeeId],
+    queryFn: () => fetchEmployeeBankDetails(profile!.employeeId!),
+    enabled: canReadBank,
+  })
   const fyOptions = useMemo(() => recentFyStartYears(4), [])
   const [fyStartYear, setFyStartYear] = useState(fyOptions[0])
   const [statusFilter, setStatusFilter] = useState<'' | 'PAID' | 'PENDING'>('')
@@ -353,9 +370,28 @@ const MyPayslipsPageContent = () => {
               <h2 className="text-section-heading text-on-surface">Bank Information</h2>
               <Landmark size={18} className="text-on-surface-variant" />
             </div>
-            <p className="mt-3 text-sm text-on-surface-variant">
-              No bank details on file yet. Contact HR to add the account your salary should be paid to.
-            </p>
+            {bankLoading ? (
+              <p className="mt-3 text-sm text-on-surface-variant">Loading…</p>
+            ) : bank?.current ? (
+              <dl className="mt-3 space-y-1 text-sm">
+                <dd className="font-semibold text-on-surface">{bank.current.accountHolderName}</dd>
+                <dd className="text-on-surface-variant">
+                  {bank.current.bankName}
+                  {bank.current.branchName ? ` · ${bank.current.branchName}` : ''}
+                </dd>
+                <dd className="font-mono text-on-surface">{bank.current.accountNumberMasked}</dd>
+                <dd className="text-on-surface-variant">
+                  {bank.current.ifsc} · {bank.current.accountType === 'SAVINGS' ? 'Savings' : 'Current'}
+                </dd>
+                {bank.pending && <dd className="pt-1 text-xs text-warning-text">A change is waiting for HR approval.</dd>}
+              </dl>
+            ) : (
+              <p className="mt-3 text-sm text-on-surface-variant">
+                {bank?.pending
+                  ? 'Your bank details are waiting for HR approval.'
+                  : 'No bank details on file yet. Add them under Settings → Bank Details.'}
+              </p>
+            )}
           </Card>
 
           <Card>
@@ -363,9 +399,32 @@ const MyPayslipsPageContent = () => {
               <h2 className="text-section-heading text-on-surface">Tax Information</h2>
               <Banknote size={18} className="text-on-surface-variant" />
             </div>
-            <p className="mt-3 text-sm text-on-surface-variant">
-              Your PAN and tax regime aren&apos;t on file yet. Contact HR to get these set up.
-            </p>
+            {!canSeeTax ? (
+              <p className="mt-3 text-sm text-on-surface-variant">Contact HR for your tax details.</p>
+            ) : taxLoading ? (
+              <p className="mt-3 text-sm text-on-surface-variant">Loading…</p>
+            ) : taxDeclaration ? (
+              <dl className="mt-3 space-y-1 text-sm">
+                <div className="flex justify-between gap-3">
+                  <dt className="text-on-surface-variant">Tax regime</dt>
+                  <dd className="font-semibold text-on-surface">{taxDeclaration.taxRegime === 'NEW' ? 'New regime' : 'Old regime'}</dd>
+                </div>
+                <div className="flex justify-between gap-3">
+                  <dt className="text-on-surface-variant">Financial year</dt>
+                  <dd className="text-on-surface">{fyLabel(Number(taxYear.slice(0, 4)))}</dd>
+                </div>
+                <div className="flex justify-between gap-3">
+                  <dt className="text-on-surface-variant">Declaration</dt>
+                  <dd>
+                    <Badge status={taxDeclaration.status} />
+                  </dd>
+                </div>
+              </dl>
+            ) : (
+              <p className="mt-3 text-sm text-on-surface-variant">
+                You haven&apos;t chosen a tax regime for {fyLabel(Number(taxYear.slice(0, 4)))} yet. Submit one under the Tax Declarations tab.
+              </p>
+            )}
           </Card>
 
           <Card className="border-primary/20 bg-primary/5">

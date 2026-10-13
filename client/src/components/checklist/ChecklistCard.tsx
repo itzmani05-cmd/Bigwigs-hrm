@@ -1,4 +1,4 @@
-import { CheckCircle2, Circle, ClipboardCheck, Lock, SkipForward } from 'lucide-react'
+import { CheckCircle2, Circle, ClipboardCheck, SkipForward } from 'lucide-react'
 import { formatDate } from '../../lib/format'
 import { Card, CardHeader } from '../ui/Card'
 
@@ -106,11 +106,6 @@ const ChecklistCard = ({ title, checklist, canUpdate, allowSkip = true, updating
                     <span className={item.overdue ? 'font-semibold text-danger-text' : undefined}>
                       {item.overdue ? 'Overdue · ' : 'Due '}
                       {formatDate(item.dueDate)}
-                    </span>
-                  )}
-                  {auto && (
-                    <span className="flex items-center gap-1">
-                      <Lock size={11} /> Verified by system
                     </span>
                   )}
                 </p>

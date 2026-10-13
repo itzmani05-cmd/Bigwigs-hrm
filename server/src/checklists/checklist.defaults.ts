@@ -81,13 +81,6 @@ export const DEFAULT_ITEMS: Record<ChecklistType, DefaultChecklistItem[]> = {
       assigneeRole: 'EMPLOYEE',
       dueOffsetDays: 7,
     },
-    {
-      title: 'Introduction with team and buddy',
-      kind: 'MANUAL',
-      assigneeRole: 'MANAGER',
-      dueOffsetDays: 3,
-      isRequired: false,
-    },
   ],
   // Offsets are days from the last working day; the access item stays last.
   OFFBOARDING: [

@@ -259,7 +259,7 @@ const Sidebar = ({ mobileOpen = false, onClose }: { mobileOpen?: boolean; onClos
     },
     {
       to: '/leave/approvals',
-      label: 'Team Approvals',
+      label: 'Leave Approvals',
       icon: ClipboardList,
       show: hasPermission('leave-requests:approve'),
     },

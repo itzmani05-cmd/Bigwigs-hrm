@@ -1,5 +1,6 @@
 import { MoreVertical } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
+import { createPortal } from 'react-dom'
 import { ACTION_LABEL } from './assetActions'
 import type { AssetAction } from './types'
 
@@ -11,15 +12,34 @@ interface AssetRowActionsMenuProps {
 
 const AssetRowActionsMenu = ({ actions, onView, onAction }: AssetRowActionsMenuProps) => {
   const [open, setOpen] = useState(false)
-  const ref = useRef<HTMLDivElement>(null)
+  const [position, setPosition] = useState<{ top: number; right: number } | null>(null)
+  const buttonRef = useRef<HTMLButtonElement>(null)
+  const menuRef = useRef<HTMLDivElement>(null)
+
+  // The menu is rendered in a portal: inside the table's scroll container it would be clipped.
+  const toggle = () => {
+    if (!open && buttonRef.current) {
+      const rect = buttonRef.current.getBoundingClientRect()
+      setPosition({ top: rect.bottom + 4, right: window.innerWidth - rect.right })
+    }
+    setOpen((value) => !value)
+  }
 
   useEffect(() => {
     if (!open) return
+    const close = () => setOpen(false)
     const onClickOutside = (event: MouseEvent) => {
-      if (ref.current && !ref.current.contains(event.target as Node)) setOpen(false)
+      const target = event.target as Node
+      if (!buttonRef.current?.contains(target) && !menuRef.current?.contains(target)) close()
     }
     document.addEventListener('mousedown', onClickOutside)
-    return () => document.removeEventListener('mousedown', onClickOutside)
+    window.addEventListener('resize', close)
+    window.addEventListener('scroll', close, true)
+    return () => {
+      document.removeEventListener('mousedown', onClickOutside)
+      window.removeEventListener('resize', close)
+      window.removeEventListener('scroll', close, true)
+    }
   }, [open])
 
   const pick = (handler: () => void) => () => {
@@ -28,17 +48,24 @@ const AssetRowActionsMenu = ({ actions, onView, onAction }: AssetRowActionsMenuP
   }
 
   return (
-    <div className="relative inline-block text-left" ref={ref}>
+    <div className="inline-block text-left">
       <button
+        ref={buttonRef}
         type="button"
-        onClick={() => setOpen((v) => !v)}
+        onClick={toggle}
         className="rounded-md p-1.5 text-on-surface-variant transition hover:bg-surface-container-low hover:text-on-surface"
         aria-label="Row actions"
       >
         <MoreVertical size={16} />
       </button>
-      {open && (
-        <div className="absolute right-0 z-10 mt-1 w-48 rounded-lg border border-border-base bg-surface-container-lowest py-1 shadow-lg">
+      {open &&
+        position &&
+        createPortal(
+        <div
+          ref={menuRef}
+          style={{ position: 'fixed', top: position.top, right: position.right }}
+          className="z-50 w-48 rounded-lg border border-border-base bg-surface-container-lowest py-1 shadow-lg"
+        >
           <button
             type="button"
             onClick={pick(onView)}
@@ -58,7 +85,8 @@ const AssetRowActionsMenu = ({ actions, onView, onAction }: AssetRowActionsMenuP
               {ACTION_LABEL[action]}
             </button>
           ))}
-        </div>
+        </div>,
+        document.body,
       )}
     </div>
   )
