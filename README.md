@@ -205,6 +205,7 @@ Log in again. From here, every further employee, role and setting can be managed
 | `DIRECT_URL` | ✅ | Direct connection used by Prisma Migrate (Supabase port `5432`) |
 | `JWT_SECRET` | ✅ | Random string of at least 32 characters (`openssl rand -base64 48`) |
 | `JWT_EXPIRES_IN` | | Token lifetime, e.g. `1h` or `1d` |
+| `BANK_DATA_KEY` | production | Encrypts employee bank account numbers (32 bytes, base64 or hex: `openssl rand -base64 32`). Never change it once data exists |
 | `CLIENT_URL` | ✅ | Allowed CORS origin(s), comma-separated; also used in password-reset links |
 | `PORT` | | API port (default `3000`) |
 | `SUPABASE_URL` | ✅* | Supabase project URL — *required for documents and photos* |

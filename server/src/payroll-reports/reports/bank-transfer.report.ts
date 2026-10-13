@@ -1,4 +1,5 @@
 import type { Prisma } from '../../../generated/prisma/client';
+import { decryptAccountNumber } from '../../bank-details/bank-crypto';
 import type { PrismaService } from '../../prisma/prisma.service';
 import type { QueryPayrollReportDto } from '../dto/query-payroll-report.dto';
 import { decimalToNumber } from '../util/decimal.util';
@@ -78,21 +79,45 @@ export async function generateBankTransferReport(
     prisma.payrollPayment.aggregate({ where, _sum: { amount: true } }),
   ]);
 
-  const rows = items.map((payment) => ({
-    employeeId: payment.payrollItem.employee.id,
-    employeeCode: payment.payrollItem.employee.employeeCode,
-    employeeName: employeeDisplayName(payment.payrollItem.employee),
-    payrollRunId: payment.payrollItem.payrollRun.id,
-    payrollMonth: payment.payrollItem.payrollRun.payrollMonth,
-    payrollYear: payment.payrollItem.payrollRun.payrollYear,
-    // Never the full account number — only the last 4 digits are ever
-    // persisted (see PayrollPayment.bankAccountLast4 in the schema).
-    bankAccountLast4: payment.bankAccountLast4,
-    amount: decimalToNumber(payment.amount),
-    paymentMethod: payment.method,
-    transactionReference: payment.transactionRef,
-    paymentStatus: payment.status,
-  }));
+  // Approved bank details for everyone on this page, decrypted for the file.
+  const bankDetails = new Map(
+    (
+      await prisma.employeeBankDetail.findMany({
+        where: {
+          employeeId: {
+            in: items.map((payment) => payment.payrollItem.employee.id),
+          },
+        },
+      })
+    ).map((detail) => [detail.employeeId, detail]),
+  );
+
+  const rows = items.map((payment) => {
+    const bank = bankDetails.get(payment.payrollItem.employee.id);
+    return {
+      employeeId: payment.payrollItem.employee.id,
+      employeeCode: payment.payrollItem.employee.employeeCode,
+      employeeName: employeeDisplayName(payment.payrollItem.employee),
+      payrollRunId: payment.payrollItem.payrollRun.id,
+      payrollMonth: payment.payrollItem.payrollRun.payrollMonth,
+      payrollYear: payment.payrollItem.payrollRun.payrollYear,
+      // The transfer file needs the real destination account. Only the CSV export
+      // is served, it requires payroll-reports:read-all, and every export is
+      // audited (see PayrollReportsController.run).
+      bankDetailsStatus: bank ? ('OK' as const) : ('MISSING' as const),
+      accountHolderName: bank?.accountHolderName ?? null,
+      bankName: bank?.bankName ?? null,
+      branchName: bank?.branchName ?? null,
+      accountNumber: bank ? decryptAccountNumber(bank.accountNumberEnc) : null,
+      ifsc: bank?.ifsc ?? null,
+      accountType: bank?.accountType ?? null,
+      bankAccountLast4: payment.bankAccountLast4 ?? bank?.accountLast4 ?? null,
+      amount: decimalToNumber(payment.amount),
+      paymentMethod: payment.method,
+      transactionReference: payment.transactionRef,
+      paymentStatus: payment.status,
+    };
+  });
 
   return {
     items: rows,
@@ -116,7 +141,18 @@ export const BANK_TRANSFER_CSV_COLUMNS: {
 }[] = [
   { header: 'Employee Code', value: (r) => r.employeeCode },
   { header: 'Employee Name', value: (r) => r.employeeName },
+  { header: 'Account Holder', value: (r) => r.accountHolderName ?? '' },
+  { header: 'Bank', value: (r) => r.bankName ?? '' },
+  { header: 'Branch', value: (r) => r.branchName ?? '' },
+  { header: 'Account Number', value: (r) => r.accountNumber ?? '' },
+  { header: 'IFSC', value: (r) => r.ifsc ?? '' },
+  { header: 'Account Type', value: (r) => r.accountType ?? '' },
   { header: 'Bank Account (Last 4)', value: (r) => r.bankAccountLast4 ?? '' },
+  {
+    header: 'Bank Details',
+    value: (r) =>
+      r.bankDetailsStatus === 'OK' ? 'OK' : 'MISSING - do not pay',
+  },
   { header: 'Amount', value: (r) => r.amount },
   { header: 'Payment Method', value: (r) => r.paymentMethod },
   {

@@ -280,6 +280,10 @@ model User {
   createdEmployees Employee[] @relation("EmployeeCreatedBy")
   updatedEmployees Employee[] @relation("EmployeeUpdatedBy")
 
+  bankChangeRequested BankDetailChangeRequest[] @relation("BankChangeRequestedBy")
+  bankChangeDecided   BankDetailChangeRequest[] @relation("BankChangeDecidedBy")
+  bankDetailsApproved EmployeeBankDetail[]      @relation("BankDetailApprovedBy")
+
   uploadedDocuments EmployeeDocument[] @relation("DocumentUploadedBy")
   verifiedDocuments EmployeeDocument[] @relation("DocumentVerifiedBy")
 
@@ -500,6 +504,8 @@ model Employee {
   teamMemberships           TeamMember[]
   personalInfo              EmployeePersonalInfo?
   emergencyContacts         EmployeeEmergencyContact[]
+  bankDetail                EmployeeBankDetail?
+  bankChangeRequests        BankDetailChangeRequest[]
   documents                 EmployeeDocument[]
   attendances               Attendance[]
   workSessions              WorkSession[]
@@ -2932,4 +2938,78 @@ model ExitLetter {
 
   @@unique([exitId, type])
   @@map("exit_letters")
+}
+
+enum BankAccountType {
+  SAVINGS
+  CURRENT
+}
+
+enum BankChangeStatus {
+  PENDING
+  APPROVED
+  REJECTED
+  CANCELLED
+}
+
+/// The bank account an employee is paid into. Only ever written when HR
+/// approves a BankDetailChangeRequest. The account number is stored encrypted
+/// (see bank-details/bank-crypto.ts); `accountLast4` is kept in the clear for
+/// masked display.
+model EmployeeBankDetail {
+  id String @id @default(uuid()) @db.Uuid
+
+  employeeId String @unique @map("employee_id") @db.Uuid
+
+  accountHolderName String          @map("account_holder_name") @db.VarChar(150)
+  bankName          String          @map("bank_name") @db.VarChar(150)
+  branchName        String?         @map("branch_name") @db.VarChar(150)
+  accountNumberEnc  String          @map("account_number_enc")
+  accountLast4      String          @map("account_last4") @db.VarChar(4)
+  ifsc              String          @db.VarChar(11)
+  accountType       BankAccountType @default(SAVINGS) @map("account_type")
+
+  approvedById String?   @map("approved_by") @db.Uuid
+  approvedAt   DateTime? @map("approved_at") @db.Timestamptz
+
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt DateTime @updatedAt @map("updated_at") @db.Timestamptz
+
+  employee   Employee @relation(fields: [employeeId], references: [id])
+  approvedBy User?    @relation("BankDetailApprovedBy", fields: [approvedById], references: [id])
+
+  @@map("employee_bank_details")
+}
+
+/// A proposed change to an employee's bank account. Nothing reaches payroll
+/// until someone other than the requester approves it.
+model BankDetailChangeRequest {
+  id String @id @default(uuid()) @db.Uuid
+
+  employeeId String @map("employee_id") @db.Uuid
+
+  accountHolderName String          @map("account_holder_name") @db.VarChar(150)
+  bankName          String          @map("bank_name") @db.VarChar(150)
+  branchName        String?         @map("branch_name") @db.VarChar(150)
+  accountNumberEnc  String          @map("account_number_enc")
+  accountLast4      String          @map("account_last4") @db.VarChar(4)
+  ifsc              String          @db.VarChar(11)
+  accountType       BankAccountType @default(SAVINGS) @map("account_type")
+
+  status BankChangeStatus @default(PENDING)
+
+  requestedById String   @map("requested_by") @db.Uuid
+  requestedAt   DateTime @default(now()) @map("requested_at") @db.Timestamptz
+
+  decidedById  String?   @map("decided_by") @db.Uuid
+  decidedAt    DateTime? @map("decided_at") @db.Timestamptz
+  decisionNote String?   @map("decision_note")
+
+  employee    Employee @relation(fields: [employeeId], references: [id])
+  requestedBy User     @relation("BankChangeRequestedBy", fields: [requestedById], references: [id])
+  decidedBy   User?    @relation("BankChangeDecidedBy", fields: [decidedById], references: [id])
+
+  @@index([employeeId, status])
+  @@index([status, requestedAt])
+  @@map("bank_detail_change_requests")
 }

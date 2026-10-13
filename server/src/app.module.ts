@@ -10,6 +10,7 @@ import { AttendanceModule } from './attendance/attendance.module';
 import { AuditModule } from './audit/audit.module';
 import { AuditFlagsModule } from './audit-flags/audit-flags.module';
 import { AuthModule } from './auth/auth.module';
+import { BankDetailsModule } from './bank-details/bank-details.module';
 import { BillingModule } from './billing/billing.module';
 import { BoardsModule } from './boards/boards.module';
 import { CalendarModule } from './calendar/calendar.module';
@@ -52,6 +53,7 @@ import { WorkSessionsModule } from './work-sessions/work-sessions.module';
     RbacModule,
     AuthModule,
     EmployeesModule,
+    BankDetailsModule,
     OrganizationModule,
     LeaveModule,
     CalendarModule,

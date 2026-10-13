@@ -2,6 +2,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { toast } from 'sonner'
+import BankDetailsSection from '../../components/employee/BankDetailsSection'
 import DocumentsSection from '../../components/employee/DocumentsSection'
 import EmergencyContactsSection from '../../components/employee/EmergencyContactsSection'
 import LeaveBalancesSection from '../../components/employee/LeaveBalancesSection'
@@ -36,7 +37,7 @@ const InfoRow = ({ icon, label, value }: { icon: string; label: string; value: s
   </div>
 )
 
-const TABS = ['Overview', 'Personal Info', 'Emergency Contacts', 'Leave', 'Upcoming', 'Documents', 'Onboarding'] as const
+const TABS = ['Overview', 'Personal Info', 'Emergency Contacts', 'Bank Details', 'Leave', 'Upcoming', 'Documents', 'Onboarding'] as const
 type Tab = (typeof TABS)[number]
 
 const EmployeeDetailContent = ({ employeeId }: { employeeId: string }) => {
@@ -253,6 +254,7 @@ const EmployeeDetailContent = ({ employeeId }: { employeeId: string }) => {
           <Tabs
             tabs={TABS.filter(
               (item) =>
+                (item !== 'Bank Details' || hasPermission('employee-bank-details:read')) &&
                 (item !== 'Upcoming' || hasPermission('calendar:read')) &&
                 (item !== 'Onboarding' || hasPermission('checklists:read')),
             ).map((item) => ({ id: item, label: item }))}
@@ -266,6 +268,12 @@ const EmployeeDetailContent = ({ employeeId }: { employeeId: string }) => {
             <PersonalInfoSection employeeId={employeeId} canEdit={hasPermission('employee-personal-info:update')} />
           )}
           {tab === 'Emergency Contacts' && <EmergencyContactsSection employeeId={employeeId} />}
+          {tab === 'Bank Details' && (
+            <BankDetailsSection
+              employeeId={employeeId}
+              canRequest={employeeId === profile?.employeeId || hasPermission('employee-bank-details:approve')}
+            />
+          )}
           {tab === 'Leave' && <LeaveBalancesSection employeeId={employeeId} />}
           {tab === 'Upcoming' && <EmployeeScheduleSection employeeId={employeeId} />}
           {tab === 'Documents' && <DocumentsSection employeeId={employeeId} />}

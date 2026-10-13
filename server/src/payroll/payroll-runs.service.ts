@@ -349,10 +349,20 @@ export class PayrollRunsService {
       where: { payrollRunId: id, status: { not: 'HOLD' } },
       select: {
         id: true,
+        employeeId: true,
         netSalary: true,
         employee: { select: { employeeCode: true } },
       },
     });
+    // Where the money goes is recorded (last 4 digits only) as a snapshot.
+    const bankLast4 = new Map(
+      (
+        await this.prisma.employeeBankDetail.findMany({
+          where: { employeeId: { in: items.map((item) => item.employeeId) } },
+          select: { employeeId: true, accountLast4: true },
+        })
+      ).map((detail) => [detail.employeeId, detail.accountLast4]),
+    );
 
     await this.prisma.$transaction(async (tx) => {
       await tx.payrollPayment.createMany({
@@ -360,6 +370,7 @@ export class PayrollRunsService {
           payrollItemId: item.id,
           amount: item.netSalary,
           method: paymentMethod ?? 'BANK_TRANSFER',
+          bankAccountLast4: bankLast4.get(item.employeeId) ?? null,
         })),
       });
       await tx.payslip.createMany({

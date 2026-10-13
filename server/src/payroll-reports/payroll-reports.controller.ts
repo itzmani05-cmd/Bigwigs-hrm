@@ -289,6 +289,8 @@ export class PayrollReportsController {
           filters: query,
           format: 'csv',
           success: true,
+          // Flag exports that contain full bank account numbers.
+          includesBankAccountNumbers: reportId === 'bank-transfer',
         },
       });
 

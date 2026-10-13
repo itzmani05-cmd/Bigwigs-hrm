@@ -72,7 +72,7 @@ export const PAYROLL_REPORT_CATALOG: readonly PayrollReportMetadata[] = [
     id: 'bank-transfer',
     name: 'Bank Transfer File',
     description:
-      'Payable bank-transfer records for a payroll run (masked account numbers). Generating this file never changes payment status.',
+      'Payable bank-transfer records for a payroll run, with the approved account number and IFSC. Employees without approved bank details are marked MISSING. Generating this file never changes payment status.',
     category: 'FINANCE',
     supportedFormats: ['CSV'],
     permission: PAYROLL_REPORTS_READ_ALL_PERMISSION,

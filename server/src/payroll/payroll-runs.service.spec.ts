@@ -192,6 +192,7 @@ const makeService = (run: object | null = RUN) => {
       update: jest.fn().mockResolvedValue({}),
     },
     payrollPayment: { groupBy: jest.fn().mockResolvedValue([]) },
+    employeeBankDetail: { findMany: jest.fn().mockResolvedValue([]) },
     payslip: { groupBy: jest.fn().mockResolvedValue([]) },
     auditLog: { findMany: jest.fn().mockResolvedValue([]) },
     $transaction: jest.fn(async (arg: unknown) =>
@@ -420,8 +421,22 @@ describe('PayrollRunsService lifecycle rules', () => {
   it('finalizes by queueing a payment and payslip per employee not on hold, then locking the run', async () => {
     const { service, prisma } = makeService({ ...RUN, status: 'APPROVED' });
     prisma.payrollItem.findMany.mockResolvedValue([
-      { id: 'item-1', netSalary: 48500, employee: { employeeCode: 'BW-001' } },
-      { id: 'item-2', netSalary: 30000, employee: { employeeCode: 'BW-002' } },
+      {
+        id: 'item-1',
+        employeeId: 'emp-1',
+        netSalary: 48500,
+        employee: { employeeCode: 'BW-001' },
+      },
+      {
+        id: 'item-2',
+        employeeId: 'emp-2',
+        netSalary: 30000,
+        employee: { employeeCode: 'BW-002' },
+      },
+    ]);
+    // Only the first employee has approved bank details.
+    prisma.employeeBankDetail.findMany.mockResolvedValue([
+      { employeeId: 'emp-1', accountLast4: '6789' },
     ]);
     const order: string[] = [];
     const tx = {
@@ -444,8 +459,18 @@ describe('PayrollRunsService lifecycle rules', () => {
     );
     expect(tx.payrollPayment.createMany).toHaveBeenCalledWith({
       data: [
-        { payrollItemId: 'item-1', amount: 48500, method: 'BANK_TRANSFER' },
-        { payrollItemId: 'item-2', amount: 30000, method: 'BANK_TRANSFER' },
+        {
+          payrollItemId: 'item-1',
+          amount: 48500,
+          method: 'BANK_TRANSFER',
+          bankAccountLast4: '6789',
+        },
+        {
+          payrollItemId: 'item-2',
+          amount: 30000,
+          method: 'BANK_TRANSFER',
+          bankAccountLast4: null,
+        },
       ],
     });
     expect(tx.payslip.createMany).toHaveBeenCalledWith({

@@ -17,6 +17,8 @@ export const NotificationType = {
   ASSET_REQUEST_DECIDED: 'ASSET_REQUEST_DECIDED',
   EXIT_SUBMITTED: 'EXIT_SUBMITTED',
   EXIT_DECIDED: 'EXIT_DECIDED',
+  BANK_DETAILS_REQUESTED: 'BANK_DETAILS_REQUESTED',
+  BANK_DETAILS_DECIDED: 'BANK_DETAILS_DECIDED',
 } as const;
 
 interface PersonName {
@@ -419,6 +421,70 @@ export class NotificationEventsService {
         link: '/settings',
         entityType: 'EmployeeDocument',
         entityId: document.id,
+      });
+    });
+  }
+
+  // --- Bank details ----------------------------------------------------------
+
+  bankDetailsRequested(requestId: string) {
+    return this.safely('bankDetailsRequested', async () => {
+      const request = await this.prisma.bankDetailChangeRequest.findUnique({
+        where: { id: requestId },
+        select: {
+          id: true,
+          requestedById: true,
+          employee: {
+            select: {
+              firstName: true,
+              lastName: true,
+              displayName: true,
+            },
+          },
+        },
+      });
+      if (!request) return;
+      const approvers = await this.notifications.usersWithPermission(
+        'employee-bank-details:approve',
+      );
+      // Never ask someone to approve their own change.
+      await this.notifications.notify(
+        approvers.filter((id) => id !== request.requestedById),
+        {
+          type: NotificationType.BANK_DETAILS_REQUESTED,
+          title: `Bank details change from ${personName(request.employee)}`,
+          body: 'Review and approve before the next payroll run.',
+          link: '/bank-approvals',
+          entityType: 'BankDetailChangeRequest',
+          entityId: request.id,
+        },
+      );
+    });
+  }
+
+  bankDetailsDecided(requestId: string) {
+    return this.safely('bankDetailsDecided', async () => {
+      const request = await this.prisma.bankDetailChangeRequest.findUnique({
+        where: { id: requestId },
+        select: {
+          id: true,
+          status: true,
+          decisionNote: true,
+          employee: { select: { userId: true } },
+        },
+      });
+      if (!request || request.status === 'PENDING') return;
+      const approved = request.status === 'APPROVED';
+      await this.notifications.notify([request.employee.userId], {
+        type: NotificationType.BANK_DETAILS_DECIDED,
+        title: approved
+          ? 'Your bank details change was approved'
+          : 'Your bank details change was not approved',
+        body: request.decisionNote ? preview(request.decisionNote) : undefined,
+        link: '/settings',
+        entityType: 'BankDetailChangeRequest',
+        entityId: request.id,
+        email: true,
       });
     });
   }

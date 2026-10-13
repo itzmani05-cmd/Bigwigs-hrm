@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import UserActivityDetail from '../../components/activity/UserActivityDetail'
+import BankDetailsSection from '../../components/employee/BankDetailsSection'
 import DocumentsSection from '../../components/employee/DocumentsSection'
 import EmergencyContactsSection from '../../components/employee/EmergencyContactsSection'
 import PersonalInfoSection from '../../components/employee/PersonalInfoSection'
@@ -11,6 +12,7 @@ import NotFoundPage from '../NotFoundPage'
 const SETTINGS_TABS = [
   { id: 'personal-info', label: 'Personal info' },
   { id: 'emergency-contacts', label: 'Emergency contacts' },
+  { id: 'bank-details', label: 'Bank details' },
   { id: 'documents', label: 'Documents' },
   { id: 'activity', label: 'My activity' },
 ] as const
@@ -33,7 +35,11 @@ const UserProfileSettingsPage = () => {
       <PageHeader title="Profile & Settings" subtitle="Manage your personal information, emergency contacts and documents." />
 
       <Tabs
-        tabs={SETTINGS_TABS.filter((item) => item.id !== 'activity' || hasPermission('activity:read'))}
+        tabs={SETTINGS_TABS.filter(
+          (item) =>
+            (item.id !== 'activity' || hasPermission('activity:read')) &&
+            (item.id !== 'bank-details' || hasPermission('employee-bank-details:read')),
+        )}
         value={tab}
         onChange={setTab}
       />
@@ -42,6 +48,7 @@ const UserProfileSettingsPage = () => {
         <PersonalInfoSection employeeId={profile.employeeId} canEdit={hasPermission('employee-personal-info:update')} />
       )}
       {tab === 'emergency-contacts' && <EmergencyContactsSection employeeId={profile.employeeId} />}
+      {tab === 'bank-details' && <BankDetailsSection employeeId={profile.employeeId} canRequest />}
       {tab === 'documents' && <DocumentsSection employeeId={profile.employeeId} />}
       {tab === 'activity' && <UserActivityDetail selfUserId={profile.user.id} />}
     </div>
