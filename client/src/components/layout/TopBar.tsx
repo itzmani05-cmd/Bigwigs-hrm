@@ -20,7 +20,7 @@ const TopBar = ({ onMenuClick }: { onMenuClick?: () => void }) => {
   const name = profileName(profile)
 
   return (
-    <header className="sticky top-0 z-10 flex h-16 shrink-0 items-center justify-between gap-4 border-b border-border-base bg-surface px-4 md:px-margin-page">
+    <header className="sticky top-0 z-10 flex h-16 shrink-0 items-center justify-between gap-4 border-b border-border-base bg-header px-4 shadow-[0_1px_3px_rgb(15_23_42/0.06)] md:px-margin-page">
       <div className="flex items-center gap-3 md:gap-6">
         <button
           type="button"
@@ -34,7 +34,7 @@ const TopBar = ({ onMenuClick }: { onMenuClick?: () => void }) => {
       </div>
 
       <div className="hidden min-w-0 flex-1 justify-center px-4 md:flex">
-        <div className="flex w-full max-w-sm items-center gap-2 rounded-full border border-border-base bg-surface-container-low px-4 py-2">
+        <div className="flex w-full max-w-sm items-center gap-2 rounded-full border border-border-base bg-surface-container-low px-4 py-2 transition-colors focus-within:border-primary focus-within:bg-surface-container-lowest">
           <Search size={16} strokeWidth={1.5} className="shrink-0 text-on-surface-variant" />
           <input
             type="text"

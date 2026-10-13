@@ -1,12 +1,24 @@
 import { randomUUID } from 'crypto';
 import { extname } from 'path';
-import { Injectable, NotFoundException } from '@nestjs/common';
+import {
+  ForbiddenException,
+  Injectable,
+  NotFoundException,
+} from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service';
 import { SupabaseStorageService } from '../storage/supabase-storage.service';
 import type { CreateDocumentDto } from './dto/create-document.dto';
 import { EMPLOYEE_DOCUMENTS_BUCKET } from './documents.storage';
 
 const isExternalUrl = (path: string) => /^https?:\/\//i.test(path);
+
+// fileSize is a Prisma BigInt; native JSON.stringify cannot serialize BigInt.
+const serializeDocument = <T extends { fileSize: bigint | null }>(
+  document: T,
+) => ({
+  ...document,
+  fileSize: document.fileSize === null ? null : Number(document.fileSize),
+});
 
 @Injectable()
 export class DocumentsService {
@@ -26,10 +38,11 @@ export class DocumentsService {
 
   async list(employeeId: string) {
     await this.assertEmployeeExists(employeeId);
-    return this.prisma.employeeDocument.findMany({
+    const documents = await this.prisma.employeeDocument.findMany({
       where: { employeeId },
       orderBy: { uploadedAt: 'desc' },
     });
+    return documents.map(serializeDocument);
   }
 
   async create(
@@ -46,7 +59,7 @@ export class DocumentsService {
     await this.storage.upload(bucket, storagePath, file.buffer, file.mimetype);
 
     try {
-      return await this.prisma.employeeDocument.create({
+      const document = await this.prisma.employeeDocument.create({
         data: {
           employeeId,
           documentType: dto.documentType,
@@ -59,6 +72,7 @@ export class DocumentsService {
           uploadedAt: new Date(),
         },
       });
+      return serializeDocument(document);
     } catch (error) {
       await this.storage.remove(bucket, [storagePath]);
       throw error;
@@ -80,10 +94,11 @@ export class DocumentsService {
 
   async verify(employeeId: string, documentId: string, verifiedBy: string) {
     await this.getOwned(employeeId, documentId);
-    return this.prisma.employeeDocument.update({
+    const updated = await this.prisma.employeeDocument.update({
       where: { id: documentId },
       data: { isVerified: true, verifiedBy, verifiedAt: new Date() },
     });
+    return serializeDocument(updated);
   }
 
   async remove(employeeId: string, documentId: string) {
@@ -94,6 +109,27 @@ export class DocumentsService {
         document.storagePath,
       ]);
     }
+  }
+
+  /**
+   * Lets an uploader take back their own mistake: only documents they
+   * uploaded themselves and that HR has not verified yet.
+   */
+  async removeOwnUnverified(
+    employeeId: string,
+    documentId: string,
+    userId: string,
+  ) {
+    const document = await this.getOwned(employeeId, documentId);
+    if (document.uploadedBy !== userId) {
+      throw new ForbiddenException(
+        'You can only delete documents you uploaded',
+      );
+    }
+    if (document.isVerified) {
+      throw new ForbiddenException('Verified documents cannot be deleted');
+    }
+    await this.remove(employeeId, documentId);
   }
 
   private async getOwned(employeeId: string, documentId: string) {

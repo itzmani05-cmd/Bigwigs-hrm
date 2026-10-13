@@ -70,6 +70,17 @@
   --color-danger-text: #b91c1c;
   --color-info-text: #1d4ed8;
 
+  /* App chrome: a deep navy sidebar (same in both themes) and a clean white header. */
+  --color-sidebar: #0f1b33;
+  --color-sidebar-border: #1d2c4b;
+  --color-sidebar-text: #a9b6cf;
+  --color-sidebar-text-strong: #ffffff;
+  --color-sidebar-muted: #6b7a99;
+  --color-sidebar-hover: rgb(255 255 255 / 0.07);
+  --color-sidebar-active: rgb(96 165 250 / 0.16);
+  --color-sidebar-accent: #60a5fa;
+  --color-header: #ffffff;
+
   /* Modal / drawer / mobile-nav backdrop. */
   --color-scrim: #0b1220;
 
@@ -199,6 +210,10 @@
   --color-warning-text: #fcd34d;
   --color-danger-text: #fca5a5;
   --color-info-text: #93c5fd;
+
+  --color-sidebar: #0b1424;
+  --color-sidebar-border: #1a2742;
+  --color-header: #151d2b;
 
   --color-scrim: #000000;
 }

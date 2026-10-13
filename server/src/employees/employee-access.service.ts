@@ -16,6 +16,11 @@ export class EmployeeAccessService {
     private readonly rbac: RbacService,
   ) {}
 
+  async hasPermission(user: User, key: string): Promise<boolean> {
+    const keys = await this.rbac.getUserPermissionKeys(user.id);
+    return keys.has(key);
+  }
+
   async assertSelfOrElevated(
     user: User,
     employeeId: string,

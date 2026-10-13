@@ -86,8 +86,8 @@ const comingSoonItems: { label: string; icon: LucideIcon }[] = [
 const topLevelClass = (active: boolean) =>
   `flex h-10 items-center gap-3 rounded-r-md border-l-[3px] pl-3.5 pr-3 text-sm transition-colors duration-150 ease-in-out ${
     active
-      ? 'border-primary bg-primary-container/10 text-body-semibold text-primary'
-      : 'border-transparent text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface'
+      ? 'border-sidebar-accent bg-sidebar-active text-body-semibold text-sidebar-text-strong'
+      : 'border-transparent text-sidebar-text hover:bg-sidebar-hover hover:text-sidebar-text-strong'
   }`
 
 interface NavGroupProps {
@@ -118,7 +118,7 @@ const NavGroup = ({ label, icon: Icon, items, active, open, onToggle, onNavigate
     >
       <div className="overflow-hidden">
         {/* Guide line sits under the parent icon so the sub-items read as its children. */}
-        <div className="ml-[26px] mt-0.5 mb-1 flex flex-col border-l border-border-base pl-2">
+        <div className="ml-[26px] mt-0.5 mb-1 flex flex-col border-l border-sidebar-border pl-2">
           {items
             .filter((item) => item.show !== false)
             .map((item) => (
@@ -131,8 +131,8 @@ const NavGroup = ({ label, icon: Icon, items, active, open, onToggle, onNavigate
                 className={({ isActive }) =>
                   `block h-8 truncate rounded-md px-2.5 text-[13px] leading-8 transition-colors duration-150 ease-in-out ${
                     isActive
-                      ? 'bg-primary-container/10 font-semibold text-primary'
-                      : 'text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface'
+                      ? 'bg-sidebar-active font-semibold text-sidebar-text-strong'
+                      : 'text-sidebar-text hover:bg-sidebar-hover hover:text-sidebar-text-strong'
                   }`
                 }
               >
@@ -314,22 +314,22 @@ const Sidebar = ({ mobileOpen = false, onClose }: { mobileOpen?: boolean; onClos
         />
       )}
       <aside
-        className={`fixed inset-y-0 left-0 z-40 flex w-64 max-w-[calc(var(--app-vw)*80)] min-h-0 -translate-x-full flex-col bg-surface transition-transform duration-200 ease-in-out md:static md:z-auto md:w-sidebar-expanded md:translate-x-0 md:flex ${
+        className={`fixed inset-y-0 left-0 z-40 flex w-64 max-w-[calc(var(--app-vw)*80)] min-h-0 -translate-x-full flex-col bg-sidebar transition-transform duration-200 ease-in-out md:static md:z-auto md:w-sidebar-expanded md:translate-x-0 md:flex ${
           mobileOpen ? 'translate-x-0' : ''
         }`}
       >
         <div className="flex h-16 shrink-0 items-center justify-between gap-2 px-2">
-          <img src={logo} alt="Bigwigs WorkOS" title="Bigwigs WorkOS" className="app-logo ml-3 h-13 w-auto object-contain" />
+          <img src={logo} alt="Bigwigs WorkOS" title="Bigwigs WorkOS" className="app-logo ml-2 h-11 w-auto rounded-lg bg-white object-contain px-2 py-1" />
           <button
             type="button"
             onClick={onClose}
             aria-label="Close navigation"
-            className="flex h-9 w-9 items-center justify-center rounded-lg text-on-surface-variant hover:bg-surface-container-high md:hidden"
+            className="flex h-9 w-9 items-center justify-center rounded-lg text-sidebar-text hover:bg-sidebar-hover md:hidden"
           >
             <X size={18} />
           </button>
         </div>
-        <div className="flex min-h-0 flex-1 flex-col border-r border-border-base">
+        <div className="flex min-h-0 flex-1 flex-col border-r border-sidebar-border">
           {/* shrink-0 on children: when a group expands, the nav scrolls instead of squashing the items above it. */}
           <nav className="slim-scrollbar flex flex-1 flex-col gap-0.5 overflow-y-auto px-3 py-3 [&>*]:shrink-0">
             {visibleItems.map((item) => (
@@ -379,7 +379,7 @@ const Sidebar = ({ mobileOpen = false, onClose }: { mobileOpen?: boolean; onClos
                 key={item.label}
                 aria-disabled="true"
                 title="Coming soon"
-                className="flex h-10 cursor-not-allowed items-center gap-3 rounded-r-md border-l-[3px] border-transparent pl-3.5 pr-3 text-sm text-on-surface-variant/50"
+                className="flex h-10 cursor-not-allowed items-center gap-3 rounded-r-md border-l-[3px] border-transparent pl-3.5 pr-3 text-sm text-sidebar-muted/70"
               >
                 <item.icon size={18} strokeWidth={1.75} className="shrink-0" />
                 <span className="flex-1 truncate">{item.label}</span>
@@ -388,8 +388,8 @@ const Sidebar = ({ mobileOpen = false, onClose }: { mobileOpen?: boolean; onClos
             ))}
 
             {adminItems.length > 0 && (
-              <div className="mt-3 flex flex-col gap-0.5 border-t border-border-base pt-3">
-                <p className="px-3.5 pb-1 text-[11px] font-semibold uppercase tracking-wide text-outline">Administration</p>
+              <div className="mt-3 flex flex-col gap-0.5 border-t border-sidebar-border pt-3">
+                <p className="px-3.5 pb-1 text-[11px] font-semibold uppercase tracking-wide text-sidebar-muted">Administration</p>
                 {adminItems.map((item) => (
                   <NavLink
                     key={item.to}
@@ -408,12 +408,12 @@ const Sidebar = ({ mobileOpen = false, onClose }: { mobileOpen?: boolean; onClos
               </div>
             )}
           </nav>
-          <div className="flex shrink-0 flex-col gap-0.5 border-t border-border-base px-3 py-3">
+          <div className="flex shrink-0 flex-col gap-0.5 border-t border-sidebar-border px-3 py-3">
             {profile?.employeeId && (
               <NavLink
                 to="/settings"
                 onClick={onClose}
-                className="flex h-10 items-center gap-3 rounded-md pl-3.5 pr-3 text-sm text-on-surface-variant transition-colors duration-150 ease-in-out hover:bg-surface-container-high hover:text-on-surface"
+                className="flex h-10 items-center gap-3 rounded-md pl-3.5 pr-3 text-sm text-sidebar-text transition-colors duration-150 ease-in-out hover:bg-sidebar-hover hover:text-sidebar-text-strong"
               >
                 <UserCircle2 size={18} strokeWidth={1.75} className="shrink-0" />
                 Profile
@@ -422,7 +422,7 @@ const Sidebar = ({ mobileOpen = false, onClose }: { mobileOpen?: boolean; onClos
             <button
               type="button"
               onClick={handleLogout}
-              className="flex h-10 items-center gap-3 rounded-md pl-3.5 pr-3 text-left text-sm text-on-surface-variant transition-colors duration-150 ease-in-out hover:bg-surface-container-high hover:text-on-surface"
+              className="flex h-10 items-center gap-3 rounded-md pl-3.5 pr-3 text-left text-sm text-sidebar-text transition-colors duration-150 ease-in-out hover:bg-sidebar-hover hover:text-sidebar-text-strong"
             >
               <LogOut size={18} strokeWidth={1.75} className="shrink-0" />
               Logout

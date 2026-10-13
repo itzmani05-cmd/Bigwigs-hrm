@@ -193,7 +193,7 @@ export class EmployeesService {
         },
       });
 
-      return tx.employee.create({
+      const employee = await tx.employee.create({
         data: {
           userId: user.id,
           employeeCode: dto.employeeCode,
@@ -212,6 +212,25 @@ export class EmployeesService {
         },
         include: EMPLOYEE_INCLUDE,
       });
+
+      // Give the new joiner this year's default leave for every active leave type.
+      const leaveTypes = await tx.leaveType.findMany({
+        where: { isActive: true, defaultDaysPerYear: { gt: 0 } },
+      });
+      if (leaveTypes.length > 0) {
+        await tx.leaveBalance.createMany({
+          data: leaveTypes.map((leaveType) => ({
+            employeeId: employee.id,
+            leaveTypeId: leaveType.id,
+            year: new Date().getFullYear(),
+            allocatedDays: leaveType.defaultDaysPerYear,
+            remainingDays: leaveType.defaultDaysPerYear,
+          })),
+          skipDuplicates: true,
+        });
+      }
+
+      return employee;
     });
   }
 

@@ -13,7 +13,11 @@ describe('EmployeesService.create role assignment', () => {
 
   const userRoleCreate = jest.fn();
   const employeeCreate = jest.fn().mockResolvedValue({ id: 'emp-new' });
+  const leaveTypeFindMany = jest.fn().mockResolvedValue([]);
+  const leaveBalanceCreateMany = jest.fn();
   const tx = {
+    leaveType: { findMany: leaveTypeFindMany },
+    leaveBalance: { createMany: leaveBalanceCreateMany },
     user: { create: jest.fn().mockResolvedValue({ id: 'user-new' }) },
     userRole: { create: userRoleCreate },
     employee: { create: employeeCreate },
@@ -64,6 +68,23 @@ describe('EmployeesService.create role assignment', () => {
       userId: 'user-new',
       roleId: 'r-emp',
       assignedBy: 'hr-user',
+    });
+  });
+
+  it('allocates default leave for every active leave type to the new employee', async () => {
+    asHr();
+    leaveTypeFindMany.mockResolvedValueOnce([
+      { id: 'lt-casual', defaultDaysPerYear: 12 },
+      { id: 'lt-sick', defaultDaysPerYear: 8 },
+    ]);
+    await service.create(dto, 'hr-user');
+    const { data } = leaveBalanceCreateMany.mock.calls[0][0];
+    expect(data).toHaveLength(2);
+    expect(data[0]).toMatchObject({
+      employeeId: 'emp-new',
+      leaveTypeId: 'lt-casual',
+      allocatedDays: 12,
+      remainingDays: 12,
     });
   });
 

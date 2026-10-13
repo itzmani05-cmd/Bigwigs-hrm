@@ -17,7 +17,6 @@ const ACCEPTED_FILE_TYPES = 'application/pdf,image/png,image/jpeg,image/webp'
 
 const schema = z.object({
   documentType: z.string().min(1, 'Document type is required'),
-  documentName: z.string().min(1, 'Document name is required'),
   file: z
     .custom<FileList>()
     .refine((files) => files instanceof FileList && files.length === 1, 'Choose a file to upload')
@@ -38,15 +37,22 @@ const documentTypeOptions = [
   { value: 'PAN_CARD', label: 'PAN Card' },
 ]
 
+const documentTypeLabel = (type: string) =>
+  documentTypeOptions.find((option) => option.value === type)?.label ?? type
+
 const DocumentsSection = ({ employeeId }: { employeeId: string }) => {
   const queryClient = useQueryClient()
-  const { hasPermission } = useAuth()
+  const { hasPermission, profile } = useAuth()
   const [showForm, setShowForm] = useState(false)
 
   const canView = hasPermission('employee-documents:read')
   const canCreate = hasPermission('employee-documents:create')
   const canVerify = hasPermission('employee-documents:verify')
   const canDelete = hasPermission('employee-documents:delete')
+
+  // Uploaders can take back their own mistakes until HR verifies the document.
+  const canDeleteDoc = (doc: EmployeeDocument) =>
+    canDelete || (canCreate && !doc.isVerified && doc.uploadedBy === profile?.user.id)
 
   const queryKey = ['documents', employeeId]
 
@@ -70,7 +76,7 @@ const DocumentsSection = ({ employeeId }: { employeeId: string }) => {
     mutationFn: async (values: FormValues) => {
       const formData = new FormData()
       formData.append('documentType', values.documentType)
-      formData.append('documentName', values.documentName)
+      formData.append('documentName', documentTypeLabel(values.documentType))
       if (values.expiresAt) formData.append('expiresAt', values.expiresAt)
       formData.append('file', values.file[0])
       const { data } = await api.post(`/employees/${employeeId}/documents`, formData)
@@ -159,10 +165,6 @@ const DocumentsSection = ({ employeeId }: { employeeId: string }) => {
               ))}
             </select>
           </label>
-          <label className="block">
-            <span className="mb-1 block text-xs font-semibold text-on-surface">Document name</span>
-            <input className={inputClass} placeholder="e.g. Aadhar card (front)" {...register('documentName')} />
-          </label>
           <label className="block sm:col-span-2">
             <span className="mb-1 block text-xs font-semibold text-on-surface">File <span className="font-normal text-on-surface-variant">(PDF, PNG, JPEG or WebP, max {MAX_UPLOAD_LABEL})</span></span>
             <input
@@ -176,9 +178,9 @@ const DocumentsSection = ({ employeeId }: { employeeId: string }) => {
             <span className="mb-1 block text-xs font-semibold text-on-surface">Expires on <span className="font-normal text-on-surface-variant">(optional)</span></span>
             <input type="date" className={inputClass} {...register('expiresAt')} />
           </label>
-          {(errors.documentType || errors.documentName || errors.file) && (
+          {(errors.documentType || errors.file) && (
             <p className="text-sm text-danger-text sm:col-span-2">
-              {errors.documentType?.message || errors.documentName?.message || errors.file?.message}
+              {errors.documentType?.message || errors.file?.message}
             </p>
           )}
           <div className="flex gap-2 sm:col-span-2">
@@ -224,13 +226,11 @@ const DocumentsSection = ({ employeeId }: { employeeId: string }) => {
                     onClick={() => openDocument(doc.id)}
                     className="text-left text-sm font-semibold text-on-surface hover:underline"
                   >
-                    {doc.documentName}
+                    {documentTypeLabel(doc.documentType)}
                   </button>
-                  <p className="text-xs text-on-surface-variant">
-                    {documentTypeOptions.find((option) => option.value === doc.documentType)?.label ??
-                      doc.documentType}
-                    {doc.expiresAt ? ` · Expires ${doc.expiresAt.slice(0, 10)}` : ''}
-                  </p>
+                  {doc.expiresAt && (
+                    <p className="text-xs text-on-surface-variant">Expires {doc.expiresAt.slice(0, 10)}</p>
+                  )}
                 </div>
               </div>
               <div className="flex items-center gap-2">
@@ -249,10 +249,14 @@ const DocumentsSection = ({ employeeId }: { employeeId: string }) => {
                     </button>
                   )
                 )}
-                {canDelete && (
+                {canDeleteDoc(doc) && (
                   <button
                     type="button"
-                    onClick={() => deleteMutation.mutate(doc.id)}
+                    onClick={() => {
+                      if (window.confirm('Delete this document? You can upload it again afterwards.')) {
+                        deleteMutation.mutate(doc.id)
+                      }
+                    }}
                     className="rounded-lg p-2 text-on-surface-variant hover:bg-danger/10 hover:text-danger-text"
                     aria-label="Delete document"
                   >

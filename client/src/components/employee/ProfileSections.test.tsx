@@ -76,19 +76,19 @@ describe('DocumentsSection', () => {
     await userEvent.click(screen.getByRole('button', { name: /Add Document/ }))
 
     expect(screen.getByLabelText('Document type')).toBeInTheDocument()
-    expect(screen.getByLabelText('Document name')).toBeInTheDocument()
+    expect(screen.queryByLabelText('Document name')).not.toBeInTheDocument()
     expect(screen.getByLabelText(/^File/)).toBeInTheDocument()
   })
 
-  it('shows names of uploaded documents but no upload button to read-only users', async () => {
+  it('shows types of uploaded documents but no upload button to read-only users', async () => {
     permissions.add('employee-documents:read')
     vi.spyOn(api, 'get').mockResolvedValue({
       data: [{ id: 'd1', documentName: 'My Aadhar', documentType: 'AADHAR_CARD', isVerified: false, expiresAt: null }],
     })
     renderWithProviders(<DocumentsSection employeeId="emp-1" />)
 
-    expect(await screen.findByText('My Aadhar')).toBeInTheDocument()
-    expect(screen.getByText('Aadhar Card')).toBeInTheDocument()
+    expect(await screen.findByText('Aadhar Card')).toBeInTheDocument()
+    expect(screen.queryByText('My Aadhar')).not.toBeInTheDocument()
     expect(screen.queryByRole('button', { name: /Add Document/ })).not.toBeInTheDocument()
   })
 })

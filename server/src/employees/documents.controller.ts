@@ -3,6 +3,7 @@ import {
   Body,
   Controller,
   Delete,
+  ForbiddenException,
   Get,
   Param,
   Patch,
@@ -128,13 +129,42 @@ export class DocumentsController {
     return document;
   }
 
+  /**
+   * HR (employee-documents:delete) can remove any document. Anyone else who can
+   * upload may remove only their own not-yet-verified uploads.
+   */
   @Delete(':documentId')
-  @RequirePermissions('employee-documents:delete')
   async remove(
     @Param('employeeId') employeeId: string,
     @Param('documentId') documentId: string,
+    @CurrentUser() currentUser: User,
   ) {
-    await this.documentsService.remove(employeeId, documentId);
+    if (
+      await this.access.hasPermission(currentUser, 'employee-documents:delete')
+    ) {
+      await this.documentsService.remove(employeeId, documentId);
+    } else {
+      if (
+        !(await this.access.hasPermission(
+          currentUser,
+          'employee-documents:create',
+        ))
+      ) {
+        throw new ForbiddenException(
+          'Missing permission(s): employee-documents:delete',
+        );
+      }
+      await this.access.assertSelfOrElevated(
+        currentUser,
+        employeeId,
+        ELEVATED_DOCUMENT_KEYS,
+      );
+      await this.documentsService.removeOwnUnverified(
+        employeeId,
+        documentId,
+        currentUser.id,
+      );
+    }
     return { message: 'Document deleted' };
   }
 }

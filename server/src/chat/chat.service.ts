@@ -15,6 +15,7 @@ import type { QueryMessagesDto } from './dto/chat.dto';
 
 export const CHAT_MODERATE_PERMISSION = 'chat:moderate';
 export const CHAT_POST_PERMISSION = 'chat:post';
+const ASSISTANT_EMAIL = 'hr-assistant@system.invalid';
 
 const AUTHOR_SELECT = {
   id: true,
@@ -214,6 +215,37 @@ export class ChatService {
     return message;
   }
 
+  /**
+   * Posts an automatic message to the company channel as the HR assistant.
+   * Skips (returns false) if the same text was already posted since `since`.
+   */
+  async announce(body: string, since: Date): Promise<boolean> {
+    const channel = await this.ensureCompanyChannel();
+    const bot = await this.ensureAssistantUser();
+
+    const duplicate = await this.prisma.chatMessage.findFirst({
+      where: {
+        channelId: channel.id,
+        authorId: bot.id,
+        body,
+        createdAt: { gte: since },
+      },
+      select: { id: true },
+    });
+    if (duplicate) return false;
+
+    const row = await this.prisma.chatMessage.create({
+      data: { channelId: channel.id, authorId: bot.id, body },
+      include: MESSAGE_INCLUDE,
+    });
+    this.events.publish({
+      type: 'message.created',
+      channelId: channel.id,
+      message: toMessage(row),
+    });
+    return true;
+  }
+
   async update(messageId: string, userId: string, body: string) {
     const existing = await this.findMessage(messageId);
     await this.accessibleChannel(existing.channelId, userId);
@@ -315,6 +347,23 @@ export class ChatService {
       where: { channelId_userId: { channelId, userId } },
       create: { channelId, userId, lastReadAt: at },
       update: { lastReadAt: at },
+    });
+  }
+
+  /** A login-less user that authors automatic messages. */
+  private async ensureAssistantUser() {
+    return this.prisma.user.upsert({
+      where: { email: ASSISTANT_EMAIL },
+      create: {
+        email: ASSISTANT_EMAIL,
+        fullName: 'HR Assistant',
+        // Not a valid hash and the account is inactive, so nobody can sign in.
+        passwordHash: '!',
+        isActive: false,
+        isVerified: true,
+      },
+      update: {},
+      select: { id: true },
     });
   }
 

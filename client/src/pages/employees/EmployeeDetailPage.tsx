@@ -37,7 +37,7 @@ const InfoRow = ({ icon, label, value }: { icon: string; label: string; value: s
   </div>
 )
 
-const TABS = ['Overview', 'Personal Info', 'Emergency Contacts', 'Bank Details', 'Leave', 'Upcoming', 'Documents', 'Onboarding'] as const
+const TABS = ['Overview', 'Profile', 'Leave', 'Upcoming', 'Documents', 'Onboarding'] as const
 type Tab = (typeof TABS)[number]
 
 const EmployeeDetailContent = ({ employeeId }: { employeeId: string }) => {
@@ -254,7 +254,6 @@ const EmployeeDetailContent = ({ employeeId }: { employeeId: string }) => {
           <Tabs
             tabs={TABS.filter(
               (item) =>
-                (item !== 'Bank Details' || hasPermission('employee-bank-details:read')) &&
                 (item !== 'Upcoming' || hasPermission('calendar:read')) &&
                 (item !== 'Onboarding' || hasPermission('checklists:read')),
             ).map((item) => ({ id: item, label: item }))}
@@ -264,15 +263,17 @@ const EmployeeDetailContent = ({ employeeId }: { employeeId: string }) => {
           />
 
           {tab === 'Overview' && <EmployeeOverview employee={employee} />}
-          {tab === 'Personal Info' && (
-            <PersonalInfoSection employeeId={employeeId} canEdit={hasPermission('employee-personal-info:update')} />
-          )}
-          {tab === 'Emergency Contacts' && <EmergencyContactsSection employeeId={employeeId} />}
-          {tab === 'Bank Details' && (
-            <BankDetailsSection
-              employeeId={employeeId}
-              canRequest={employeeId === profile?.employeeId || hasPermission('employee-bank-details:approve')}
-            />
+          {tab === 'Profile' && (
+            <div className="flex flex-col gap-6">
+              <PersonalInfoSection employeeId={employeeId} canEdit={hasPermission('employee-personal-info:update')} />
+              <EmergencyContactsSection employeeId={employeeId} />
+              {hasPermission('employee-bank-details:read') && (
+                <BankDetailsSection
+                  employeeId={employeeId}
+                  canRequest={employeeId === profile?.employeeId || hasPermission('employee-bank-details:approve')}
+                />
+              )}
+            </div>
           )}
           {tab === 'Leave' && <LeaveBalancesSection employeeId={employeeId} />}
           {tab === 'Upcoming' && <EmployeeScheduleSection employeeId={employeeId} />}
