@@ -146,19 +146,25 @@ const DocumentsSection = ({ employeeId }: { employeeId: string }) => {
           className="mb-5 grid grid-cols-1 gap-3 rounded-lg border border-border-base p-4 sm:grid-cols-2"
           onSubmit={handleSubmit((values) => createMutation.mutate(values))}
         >
-          <select className={inputClass} defaultValue="" {...register('documentType')}>
-            <option value="" disabled>
-              Select document type
-            </option>
-            {documentTypeOptions.map((option) => (
-              <option key={option.value} value={option.value}>
-                {option.label}
+          <label className="block">
+            <span className="mb-1 block text-xs font-semibold text-on-surface">Document type</span>
+            <select className={inputClass} defaultValue="" {...register('documentType')}>
+              <option value="" disabled>
+                Select document type
               </option>
-            ))}
-          </select>
-          <input className={inputClass} placeholder="Document name" {...register('documentName')} />
+              {documentTypeOptions.map((option) => (
+                <option key={option.value} value={option.value}>
+                  {option.label}
+                </option>
+              ))}
+            </select>
+          </label>
+          <label className="block">
+            <span className="mb-1 block text-xs font-semibold text-on-surface">Document name</span>
+            <input className={inputClass} placeholder="e.g. Aadhar card (front)" {...register('documentName')} />
+          </label>
           <label className="block sm:col-span-2">
-            <span className="mb-1 block text-xs text-on-surface-variant">File (PDF, PNG, JPEG or WebP, max {MAX_UPLOAD_LABEL})</span>
+            <span className="mb-1 block text-xs font-semibold text-on-surface">File <span className="font-normal text-on-surface-variant">(PDF, PNG, JPEG or WebP, max {MAX_UPLOAD_LABEL})</span></span>
             <input
               type="file"
               accept={ACCEPTED_FILE_TYPES}
@@ -167,7 +173,7 @@ const DocumentsSection = ({ employeeId }: { employeeId: string }) => {
             />
           </label>
           <label className="block">
-            <span className="mb-1 block text-xs text-on-surface-variant">Expires on (optional)</span>
+            <span className="mb-1 block text-xs font-semibold text-on-surface">Expires on <span className="font-normal text-on-surface-variant">(optional)</span></span>
             <input type="date" className={inputClass} {...register('expiresAt')} />
           </label>
           {(errors.documentType || errors.documentName || errors.file) && (
@@ -199,7 +205,13 @@ const DocumentsSection = ({ employeeId }: { employeeId: string }) => {
       ) : error ? (
         <ErrorState message={getApiErrorMessage(error, 'Could not load documents.')} />
       ) : !data || data.length === 0 ? (
-        <EmptyState message="No documents uploaded yet." />
+        <EmptyState
+          message={
+            canCreate
+              ? 'No documents uploaded yet. Use "Add Document" to upload one.'
+              : 'No documents uploaded yet.'
+          }
+        />
       ) : (
         <ul className="divide-y divide-border-base">
           {data.map((doc) => (

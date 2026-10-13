@@ -23,6 +23,10 @@ import { RequirePermissions } from '../rbac/require-permissions.decorator';
 import { MulterExceptionFilter } from '../tasks/multer-exception.filter';
 import { CreateDocumentDto } from './dto/create-document.dto';
 import { DocumentsService } from './documents.service';
+import {
+  ELEVATED_DOCUMENT_KEYS,
+  EmployeeAccessService,
+} from './employee-access.service';
 import { documentMulterOptions } from './documents.storage';
 import { NotificationEventsService } from '../notifications/notification-events.service';
 import { VerifiedUploadPipe } from '../common/verified-upload.pipe';
@@ -35,11 +39,20 @@ export class DocumentsController {
     private readonly documentsService: DocumentsService,
     private readonly auditService: AuditService,
     private readonly notificationEvents: NotificationEventsService,
+    private readonly access: EmployeeAccessService,
   ) {}
 
   @Get()
   @RequirePermissions('employee-documents:read')
-  list(@Param('employeeId') employeeId: string) {
+  async list(
+    @Param('employeeId') employeeId: string,
+    @CurrentUser() currentUser: User,
+  ) {
+    await this.access.assertSelfOrElevated(
+      currentUser,
+      employeeId,
+      ELEVATED_DOCUMENT_KEYS,
+    );
     return this.documentsService.list(employeeId);
   }
 
@@ -54,6 +67,11 @@ export class DocumentsController {
     @UploadedFile(VerifiedUploadPipe) file: Express.Multer.File | undefined,
     @CurrentUser() currentUser: User,
   ) {
+    await this.access.assertSelfOrElevated(
+      currentUser,
+      employeeId,
+      ELEVATED_DOCUMENT_KEYS,
+    );
     if (!file) {
       throw new BadRequestException('A file is required');
     }
@@ -75,10 +93,16 @@ export class DocumentsController {
 
   @Get(':documentId/url')
   @RequirePermissions('employee-documents:read')
-  getFileUrl(
+  async getFileUrl(
     @Param('employeeId') employeeId: string,
     @Param('documentId') documentId: string,
+    @CurrentUser() currentUser: User,
   ) {
+    await this.access.assertSelfOrElevated(
+      currentUser,
+      employeeId,
+      ELEVATED_DOCUMENT_KEYS,
+    );
     return this.documentsService.getFileUrl(employeeId, documentId);
   }
 

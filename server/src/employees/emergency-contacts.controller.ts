@@ -9,11 +9,17 @@ import {
   UseGuards,
 } from '@nestjs/common';
 import { ApiTags } from '@nestjs/swagger';
+import { CurrentUser } from '../auth/current-user.decorator';
 import { JwtAuthGuard } from '../auth/jwt-auth.guard';
+import type { User } from '../../generated/prisma/client';
 import { PermissionsGuard } from '../rbac/permissions.guard';
 import { RequirePermissions } from '../rbac/require-permissions.decorator';
 import { CreateEmergencyContactDto } from './dto/create-emergency-contact.dto';
 import { UpdateEmergencyContactDto } from './dto/update-emergency-contact.dto';
+import {
+  ELEVATED_EMPLOYEE_KEYS,
+  EmployeeAccessService,
+} from './employee-access.service';
 import { EmergencyContactsService } from './emergency-contacts.service';
 
 @ApiTags('employee-emergency-contacts')
@@ -22,30 +28,51 @@ import { EmergencyContactsService } from './emergency-contacts.service';
 export class EmergencyContactsController {
   constructor(
     private readonly emergencyContactsService: EmergencyContactsService,
+    private readonly access: EmployeeAccessService,
   ) {}
 
   @Get()
   @RequirePermissions('employee-emergency-contacts:read')
-  list(@Param('employeeId') employeeId: string) {
+  async list(
+    @Param('employeeId') employeeId: string,
+    @CurrentUser() currentUser: User,
+  ) {
+    await this.access.assertSelfOrElevated(
+      currentUser,
+      employeeId,
+      ELEVATED_EMPLOYEE_KEYS,
+    );
     return this.emergencyContactsService.list(employeeId);
   }
 
   @Post()
   @RequirePermissions('employee-emergency-contacts:create')
-  create(
+  async create(
     @Param('employeeId') employeeId: string,
     @Body() dto: CreateEmergencyContactDto,
+    @CurrentUser() currentUser: User,
   ) {
+    await this.access.assertSelfOrElevated(
+      currentUser,
+      employeeId,
+      ELEVATED_EMPLOYEE_KEYS,
+    );
     return this.emergencyContactsService.create(employeeId, dto);
   }
 
   @Patch(':contactId')
   @RequirePermissions('employee-emergency-contacts:update')
-  update(
+  async update(
     @Param('employeeId') employeeId: string,
     @Param('contactId') contactId: string,
     @Body() dto: UpdateEmergencyContactDto,
+    @CurrentUser() currentUser: User,
   ) {
+    await this.access.assertSelfOrElevated(
+      currentUser,
+      employeeId,
+      ELEVATED_EMPLOYEE_KEYS,
+    );
     return this.emergencyContactsService.update(employeeId, contactId, dto);
   }
 
@@ -54,7 +81,13 @@ export class EmergencyContactsController {
   async remove(
     @Param('employeeId') employeeId: string,
     @Param('contactId') contactId: string,
+    @CurrentUser() currentUser: User,
   ) {
+    await this.access.assertSelfOrElevated(
+      currentUser,
+      employeeId,
+      ELEVATED_EMPLOYEE_KEYS,
+    );
     await this.emergencyContactsService.remove(employeeId, contactId);
     return { message: 'Emergency contact deleted' };
   }

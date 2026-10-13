@@ -1,12 +1,13 @@
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { useEffect } from 'react'
+import { useEffect, useState } from 'react'
 import { useForm } from 'react-hook-form'
 import { toast } from 'sonner'
 import { z } from 'zod'
 import { useAuth } from '../../context/AuthContext'
 import { api, getApiErrorMessage, toastApiError } from '../../lib/api'
 import type { PersonalInfo } from '../../types/api'
+import { Pencil } from 'lucide-react'
 import { Card, CardHeader } from '../ui/Card'
 import { ErrorState } from '../ui/States'
 import { CardSkeleton, Skeleton } from '../ui/Skeleton'
@@ -52,6 +53,7 @@ const Field = ({
 const PersonalInfoSection = ({ employeeId, canEdit }: { employeeId: string; canEdit: boolean }) => {
   const queryClient = useQueryClient()
   const { hasPermission } = useAuth()
+  const [isEditing, setIsEditing] = useState(false)
 
   const canView = hasPermission('employee-personal-info:read')
 
@@ -69,7 +71,7 @@ const PersonalInfoSection = ({ employeeId, canEdit }: { employeeId: string; canE
     defaultValues: {},
   })
 
-  useEffect(() => {
+  const resetToSaved = () => {
     if (data) {
       reset({
         dateOfBirth: data.dateOfBirth?.slice(0, 10) ?? '',
@@ -85,8 +87,16 @@ const PersonalInfoSection = ({ employeeId, canEdit }: { employeeId: string; canE
         country: data.country ?? '',
         postalCode: data.postalCode ?? '',
       })
+    } else {
+      reset({})
     }
-  }, [data, reset])
+  }
+
+  // Load the saved values; never overwrite what someone is typing.
+  useEffect(() => {
+    if (!isEditing) resetToSaved()
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [data, isEditing])
 
   const mutation = useMutation({
     mutationFn: async (values: FormValues) => {
@@ -98,6 +108,7 @@ const PersonalInfoSection = ({ employeeId, canEdit }: { employeeId: string; canE
     },
     onSuccess: (data) => {
       queryClient.setQueryData(['personal-info', employeeId], data)
+      setIsEditing(false)
       toast.success('Personal information saved')
     },
     onError: (error) => toastApiError(error, 'Could not save personal information.'),
@@ -124,16 +135,28 @@ const PersonalInfoSection = ({ employeeId, canEdit }: { employeeId: string; canE
       <CardHeader
         title="Personal Information"
         subtitle="Contact details, address and personal identifiers."
+        action={
+          canEdit &&
+          !isEditing && (
+            <button
+              type="button"
+              onClick={() => setIsEditing(true)}
+              className="flex items-center gap-1.5 rounded-lg border border-border-base px-3 py-1.5 text-sm font-semibold text-primary hover:bg-primary/5"
+            >
+              <Pencil size={14} /> Edit
+            </button>
+          )
+        }
       />
       <form
         className="grid grid-cols-1 gap-4 sm:grid-cols-2"
         onSubmit={handleSubmit((values) => mutation.mutate(values))}
       >
         <Field label="Date of Birth">
-          <input type="date" className={inputClass} disabled={!canEdit} {...register('dateOfBirth')} />
+          <input type="date" className={inputClass} disabled={!isEditing} {...register('dateOfBirth')} />
         </Field>
         <Field label="Gender">
-          <select className={inputClass} disabled={!canEdit} {...register('gender')}>
+          <select className={inputClass} disabled={!isEditing} {...register('gender')}>
             <option value="">Select</option>
             <option value="MALE">Male</option>
             <option value="FEMALE">Female</option>
@@ -141,7 +164,7 @@ const PersonalInfoSection = ({ employeeId, canEdit }: { employeeId: string; canE
           </select>
         </Field>
         <Field label="Marital Status">
-          <select className={inputClass} disabled={!canEdit} {...register('maritalStatus')}>
+          <select className={inputClass} disabled={!isEditing} {...register('maritalStatus')}>
             <option value="">Select</option>
             <option value="SINGLE">Single</option>
             <option value="MARRIED">Married</option>
@@ -149,41 +172,49 @@ const PersonalInfoSection = ({ employeeId, canEdit }: { employeeId: string; canE
           </select>
         </Field>
         <Field label="Personal Email">
-          <input type="email" className={inputClass} disabled={!canEdit} {...register('personalEmail')} />
+          <input type="email" className={inputClass} disabled={!isEditing} {...register('personalEmail')} />
         </Field>
         <Field label="Phone">
-          <input type="tel" className={inputClass} disabled={!canEdit} {...register('phone')} />
+          <input type="tel" className={inputClass} disabled={!isEditing} {...register('phone')} />
         </Field>
         <Field label="Alternate Phone">
-          <input type="tel" className={inputClass} disabled={!canEdit} {...register('alternatePhone')} />
+          <input type="tel" className={inputClass} disabled={!isEditing} {...register('alternatePhone')} />
         </Field>
         <Field label="Address Line 1">
-          <input className={inputClass} disabled={!canEdit} {...register('addressLine1')} />
+          <input className={inputClass} disabled={!isEditing} {...register('addressLine1')} />
         </Field>
         <Field label="Address Line 2">
-          <input className={inputClass} disabled={!canEdit} {...register('addressLine2')} />
+          <input className={inputClass} disabled={!isEditing} {...register('addressLine2')} />
         </Field>
         <Field label="City">
-          <input className={inputClass} disabled={!canEdit} {...register('city')} />
+          <input className={inputClass} disabled={!isEditing} {...register('city')} />
         </Field>
         <Field label="State">
-          <input className={inputClass} disabled={!canEdit} {...register('state')} />
+          <input className={inputClass} disabled={!isEditing} {...register('state')} />
         </Field>
         <Field label="Country">
-          <input className={inputClass} disabled={!canEdit} {...register('country')} />
+          <input className={inputClass} disabled={!isEditing} {...register('country')} />
         </Field>
         <Field label="Postal Code">
-          <input className={inputClass} disabled={!canEdit} {...register('postalCode')} />
+          <input className={inputClass} disabled={!isEditing} {...register('postalCode')} />
         </Field>
 
-        {canEdit && (
-          <div className="sm:col-span-2">
+        {canEdit && isEditing && (
+          <div className="flex gap-2 sm:col-span-2">
             <button
               type="submit"
               disabled={mutation.isPending}
               className="rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-on-primary transition hover:bg-primary-container disabled:opacity-60"
             >
               {mutation.isPending ? 'Saving...' : 'Save Changes'}
+            </button>
+            <button
+              type="button"
+              disabled={mutation.isPending}
+              onClick={() => setIsEditing(false)}
+              className="rounded-lg px-4 py-2 text-sm font-semibold text-on-surface-variant hover:bg-surface-container-low disabled:opacity-60"
+            >
+              Cancel
             </button>
           </div>
         )}

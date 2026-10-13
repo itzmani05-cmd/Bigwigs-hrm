@@ -6,6 +6,7 @@ import { useForm } from 'react-hook-form'
 import { toast } from 'sonner'
 import { z } from 'zod'
 import { useAuth } from '../../context/AuthContext'
+import { useConfirm } from '../../context/confirmContext'
 import { api, getApiErrorMessage, toastApiError } from '../../lib/api'
 import type { EmergencyContact } from '../../types/api'
 import { Card, CardHeader } from '../ui/Card'
@@ -26,9 +27,17 @@ type FormValues = z.infer<typeof schema>
 const inputClass =
   'w-full rounded-lg border border-border-base bg-surface-container-lowest px-3 py-2 text-sm text-on-surface focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20'
 
+const Field = ({ label, className = '', children }: { label: string; className?: string; children: React.ReactNode }) => (
+  <label className={`block ${className}`}>
+    <span className="mb-1 block text-xs font-semibold text-on-surface">{label}</span>
+    {children}
+  </label>
+)
+
 const EmergencyContactsSection = ({ employeeId }: { employeeId: string }) => {
   const queryClient = useQueryClient()
   const { hasPermission } = useAuth()
+  const confirm = useConfirm()
   const [showForm, setShowForm] = useState(false)
   // The contact being edited; null while adding a new one.
   const [editingId, setEditingId] = useState<string | null>(null)
@@ -138,15 +147,21 @@ const EmergencyContactsSection = ({ employeeId }: { employeeId: string }) => {
           <p className="text-sm font-semibold text-on-surface sm:col-span-2">
             {editingId ? 'Edit contact' : 'New contact'}
           </p>
-          <input className={inputClass} placeholder="Full name" {...register('name')} />
-          <input className={inputClass} placeholder="Relationship" {...register('relationship')} />
-          <input className={inputClass} placeholder="Phone" {...register('phone')} />
-          <input className={inputClass} placeholder="Alternate phone (optional)" {...register('alternatePhone')} />
-          <input
-            className={`${inputClass} sm:col-span-2`}
-            placeholder="Address (optional)"
-            {...register('address')}
-          />
+          <Field label="Full name">
+            <input className={inputClass} placeholder="e.g. Asha Raman" autoFocus {...register('name')} />
+          </Field>
+          <Field label="Relationship">
+            <input className={inputClass} placeholder="e.g. Spouse, Parent" {...register('relationship')} />
+          </Field>
+          <Field label="Phone">
+            <input type="tel" className={inputClass} placeholder="Mobile number" {...register('phone')} />
+          </Field>
+          <Field label="Alternate phone (optional)">
+            <input type="tel" className={inputClass} {...register('alternatePhone')} />
+          </Field>
+          <Field label="Address (optional)" className="sm:col-span-2">
+            <input className={inputClass} {...register('address')} />
+          </Field>
           <label className="flex items-center gap-2 text-sm text-on-surface-variant sm:col-span-2">
             <input type="checkbox" {...register('isPrimary')} />
             Set as primary contact
@@ -180,11 +195,20 @@ const EmergencyContactsSection = ({ employeeId }: { employeeId: string }) => {
       ) : error ? (
         <ErrorState message={getApiErrorMessage(error, 'Could not load emergency contacts.')} />
       ) : !data || data.length === 0 ? (
-        <EmptyState message="No emergency contacts added yet." />
+        <EmptyState
+          message={
+            canCreate
+              ? 'No emergency contacts added yet. Use "Add Contact" to add one.'
+              : 'No emergency contacts added yet.'
+          }
+        />
       ) : (
         <ul className="divide-y divide-border-base">
           {data.map((contact) => (
-            <li key={contact.id} className="flex items-center justify-between gap-3 py-3">
+            <li
+              key={contact.id}
+              className={`flex items-center justify-between gap-3 py-3 ${editingId === contact.id ? 'bg-primary/5' : ''}`}
+            >
               <div>
                 <p className="flex items-center gap-1.5 text-sm font-semibold text-on-surface">
                   {contact.name}
@@ -201,16 +225,23 @@ const EmergencyContactsSection = ({ employeeId }: { employeeId: string }) => {
                   <button
                     type="button"
                     onClick={() => openEditForm(contact)}
-                    className="rounded-lg p-2 text-on-surface-variant hover:bg-primary/5 hover:text-primary"
+                    className="flex items-center gap-1 rounded-lg px-2.5 py-1.5 text-xs font-semibold text-primary hover:bg-primary/5"
                     aria-label={`Edit ${contact.name}`}
                   >
-                    <Pencil size={16} />
+                    <Pencil size={14} /> Edit
                   </button>
                 )}
                 {canDelete && (
                   <button
                     type="button"
-                    onClick={() => {
+                    onClick={async () => {
+                      const ok = await confirm({
+                        title: `Delete ${contact.name}?`,
+                        message: 'This emergency contact will be removed from the profile.',
+                        confirmLabel: 'Delete',
+                        tone: 'danger',
+                      })
+                      if (!ok) return
                       if (editingId === contact.id) closeForm()
                       deleteMutation.mutate(contact.id)
                     }}
