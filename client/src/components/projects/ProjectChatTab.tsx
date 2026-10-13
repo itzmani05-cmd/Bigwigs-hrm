@@ -19,7 +19,7 @@ const ProjectChatTab = ({ project }: { project: Project }) => {
         channelLoading={isLoading}
         channelError={error}
         title={`${project.name} chat`}
-        subtitle={`${members} member${members === 1 ? '' : 's'} · only project members can see this`}
+        subtitle={`${members} member${members === 1 ? '' : 's'}`}
         leading={
           <span
             className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-lg text-sm font-bold ${projectLogoColor(project.id)}`}

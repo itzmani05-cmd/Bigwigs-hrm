@@ -18,6 +18,7 @@ import { RequirePermissions } from '../rbac/require-permissions.decorator';
 import { CreateTaskCommentDto } from './dto/create-task-comment.dto';
 import { UpdateTaskCommentDto } from './dto/update-task-comment.dto';
 import { TaskCommentsService } from './task-comments.service';
+import { NotificationEventsService } from '../notifications/notification-events.service';
 
 @ApiTags('task-comments')
 @UseGuards(JwtAuthGuard, PermissionsGuard)
@@ -26,6 +27,7 @@ export class TaskCommentsController {
   constructor(
     private readonly commentsService: TaskCommentsService,
     private readonly auditService: AuditService,
+    private readonly notificationEvents: NotificationEventsService,
   ) {}
 
   @Get('tasks/:taskId/comments')
@@ -53,6 +55,11 @@ export class TaskCommentsController {
       entityId: taskId,
       metadata: { commentId: comment.id },
     });
+    void this.notificationEvents.taskCommented(
+      taskId,
+      currentUser.id,
+      dto.content,
+    );
     return comment;
   }
 

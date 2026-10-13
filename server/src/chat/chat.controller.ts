@@ -22,6 +22,7 @@ import { PermissionsGuard } from '../rbac/permissions.guard';
 import { RequirePermissions } from '../rbac/require-permissions.decorator';
 import { ChatService } from './chat.service';
 import { MessageBodyDto, QueryMessagesDto } from './dto/chat.dto';
+import { NotificationEventsService } from '../notifications/notification-events.service';
 
 @ApiTags('chat')
 @UseGuards(JwtAuthGuard, PermissionsGuard)
@@ -30,6 +31,7 @@ export class ChatController {
   constructor(
     private readonly chatService: ChatService,
     private readonly auditService: AuditService,
+    private readonly notificationEvents: NotificationEventsService,
   ) {}
 
   @Get('channels')
@@ -74,12 +76,23 @@ export class ChatController {
 
   @Post('channels/:channelId/messages')
   @RequirePermissions('chat:read', 'chat:post')
-  send(
+  async send(
     @Param('channelId', ParseUUIDPipe) channelId: string,
     @Body() dto: MessageBodyDto,
     @CurrentUser() currentUser: User,
   ) {
-    return this.chatService.send(channelId, currentUser.id, dto.body);
+    const message = await this.chatService.send(
+      channelId,
+      currentUser.id,
+      dto.body,
+    );
+    void this.notificationEvents.chatMessageSent(
+      channelId,
+      message.id,
+      currentUser.id,
+      dto.body,
+    );
+    return message;
   }
 
   @Post('channels/:channelId/read')

@@ -471,6 +471,33 @@ const permissionCatalog: Array<{
     description: 'Request assets, report issues and ask for returns or replacements',
   },
 
+  {
+    module: 'checklists',
+    action: 'read',
+    description: 'View onboarding and offboarding checklists',
+  },
+  {
+    module: 'checklists',
+    action: 'update',
+    description: 'Complete, skip or block checklist items',
+  },
+  {
+    module: 'checklists',
+    action: 'manage',
+    description: 'Start checklists for employees',
+  },
+
+  {
+    module: 'exit',
+    action: 'submit',
+    description: 'Submit, view and withdraw your own resignation',
+  },
+  {
+    module: 'exit',
+    action: 'manage',
+    description: 'Approve exits, run offboarding and revoke access',
+  },
+
   { module: 'chat', action: 'read', description: 'Read company and project chat' },
   { module: 'chat', action: 'post', description: 'Post and edit your own chat messages' },
   {
@@ -516,6 +543,12 @@ const selfServiceAssetPermissions = ['my-assets:read', 'my-assets:request'];
 
 const chatPermissions = ['chat:read', 'chat:post'];
 
+const checklistPermissions = [
+  'checklists:read',
+  'checklists:update',
+  'checklists:manage',
+];
+
 const rolePermissionMap: Record<
   string,
   { description: string; permissions: string[] | '*' }
@@ -528,6 +561,9 @@ const rolePermissionMap: Record<
   Admin: {
     description: 'Operational management and approved administrative functions',
     permissions: [
+      'exit:submit',
+      ...checklistPermissions,
+      'exit:manage',
       'employees:read',
       'employees:create',
       'employees:update',
@@ -627,6 +663,9 @@ const rolePermissionMap: Record<
   HR: {
     description: 'Employees, attendance, leave, holidays, salary and payroll',
     permissions: [
+      'exit:submit',
+      ...checklistPermissions,
+      'exit:manage',
       'employees:read',
       'employees:create',
       'employees:update',
@@ -691,6 +730,7 @@ const rolePermissionMap: Record<
   'Project Manager': {
     description: 'Projects, project teams, targets and project progress',
     permissions: [
+      'exit:submit',
       'employees:read',
       'teams:read',
       'teams:update',
@@ -734,6 +774,7 @@ const rolePermissionMap: Record<
   'Team Leader': {
     description: 'Team members, task allocation, targets and daily performance',
     permissions: [
+      'exit:submit',
       'employees:read',
       'teams:read',
       'teams:manage-members',
@@ -767,6 +808,7 @@ const rolePermissionMap: Record<
     description:
       'Personal dashboard, assigned work, attendance, leave and payslips',
     permissions: [
+      'exit:submit',
       'employee-personal-info:read',
       'employee-personal-info:update',
       'employee-emergency-contacts:read',

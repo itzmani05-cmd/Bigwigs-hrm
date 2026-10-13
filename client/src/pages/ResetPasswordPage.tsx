@@ -1,17 +1,21 @@
 import { zodResolver } from '@hookform/resolvers/zod'
-import { Loader2 } from 'lucide-react'
 import { useState } from 'react'
 import { useForm } from 'react-hook-form'
 import { Link, useNavigate, useSearchParams } from 'react-router-dom'
 import { toast } from 'sonner'
 import { z } from 'zod'
+import AuthButton from '../components/auth/AuthButton'
 import AuthLayout from '../components/auth/AuthLayout'
+import FormAlert from '../components/auth/FormAlert'
 import FormField from '../components/auth/FormField'
-import { api, toastApiError } from '../lib/api'
+import PasswordStrengthMeter from '../components/auth/PasswordStrengthMeter'
+import PasswordToggle from '../components/auth/PasswordToggle'
+import { api, getApiErrorMessage } from '../lib/api'
+import { newPasswordSchema } from '../lib/passwordRules'
 
 const resetPasswordSchema = z
   .object({
-    password: z.string().min(8, 'Must be at least 8 characters.'),
+    password: newPasswordSchema,
     confirmPassword: z.string().min(1, 'Please confirm your new password'),
   })
   .refine((values) => values.password === values.confirmPassword, {
@@ -26,19 +30,24 @@ const ResetPasswordPage = () => {
   const token = searchParams.get('token') ?? ''
   const navigate = useNavigate()
   const [showPassword, setShowPassword] = useState(false)
+  const [formError, setFormError] = useState<string | null>(null)
   const {
     register,
     handleSubmit,
+    watch,
     formState: { errors, isSubmitting },
   } = useForm<ResetPasswordFormValues>({ resolver: zodResolver(resetPasswordSchema) })
 
+  const password = watch('password') ?? ''
+
   const onSubmit = async (values: ResetPasswordFormValues) => {
+    setFormError(null)
     try {
       await api.post('/auth/reset-password', { token, password: values.password })
       toast.success('Password updated. Log in with your new password.')
       navigate('/login', { replace: true })
     } catch (error) {
-      toastApiError(error, 'Could not reset your password.')
+      setFormError(getApiErrorMessage(error, 'Could not reset your password.'))
     }
   }
 
@@ -68,21 +77,13 @@ const ResetPasswordPage = () => {
     )
   }
 
-  const visibilityToggle = (
-    <button
-      type="button"
-      onClick={() => setShowPassword((value) => !value)}
-      className="cursor-pointer text-outline transition-colors hover:text-on-surface"
-      tabIndex={-1}
-      aria-label={showPassword ? 'Hide password' : 'Show password'}
-    >
-      <span className="material-symbols-outlined text-[20px]">{showPassword ? 'visibility_off' : 'visibility'}</span>
-    </button>
-  )
+  const visibilityToggle = <PasswordToggle visible={showPassword} onToggle={() => setShowPassword((value) => !value)} />
 
   return (
     <AuthLayout title="Choose a new password" subtitle="Reset links expire 30 minutes after they're sent.">
       <form className="w-full space-y-5" onSubmit={handleSubmit(onSubmit)} noValidate>
+        <FormAlert message={formError} />
+        <div>
         <FormField
           id="password"
           label="New Password"
@@ -90,11 +91,15 @@ const ResetPasswordPage = () => {
           type={showPassword ? 'text' : 'password'}
           placeholder="••••••••"
           autoComplete="new-password"
+          autoFocus
+          hint="At least 8 characters, with a letter and a number."
           icon={<span className="material-symbols-outlined text-[20px]">lock</span>}
           error={errors.password?.message}
           rightElement={visibilityToggle}
           {...register('password')}
         />
+        <PasswordStrengthMeter password={password} />
+        </div>
         <FormField
           id="confirmPassword"
           label="Confirm New Password"
@@ -106,21 +111,9 @@ const ResetPasswordPage = () => {
           error={errors.confirmPassword?.message}
           {...register('confirmPassword')}
         />
-        <button
-          type="submit"
-          disabled={isSubmitting}
-          aria-busy={isSubmitting}
-          className="flex w-full items-center justify-center gap-2 rounded border border-transparent bg-primary px-4 py-2 text-sm font-semibold text-on-primary shadow-sm transition-colors hover:bg-surface-tint focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2 disabled:cursor-wait disabled:opacity-80"
-        >
-          {isSubmitting ? (
-            <>
-              <Loader2 size={18} className="animate-spin" aria-hidden="true" />
-              Updating password...
-            </>
-          ) : (
-            'Update Password'
-          )}
-        </button>
+        <AuthButton loading={isSubmitting} loadingText="Updating password...">
+          Update Password
+        </AuthButton>
       </form>
       {footer}
     </AuthLayout>

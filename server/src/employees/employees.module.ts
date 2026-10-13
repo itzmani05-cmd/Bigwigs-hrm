@@ -1,4 +1,5 @@
 import { Module } from '@nestjs/common';
+import { ChecklistsModule } from '../checklists/checklists.module';
 import { DocumentsController } from './documents.controller';
 import { DocumentsService } from './documents.service';
 import { EmergencyContactsController } from './emergency-contacts.controller';
@@ -11,6 +12,7 @@ import { PersonalInfoController } from './personal-info.controller';
 import { PersonalInfoService } from './personal-info.service';
 
 @Module({
+  imports: [ChecklistsModule],
   controllers: [
     EmployeesController,
     PersonalInfoController,

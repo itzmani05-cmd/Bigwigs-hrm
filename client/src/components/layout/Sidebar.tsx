@@ -21,12 +21,16 @@ import {
   PackageCheck,
   Receipt,
   UserCircle2,
+  UserMinus,
+  UserRoundX,
+  ListChecks,
   UsersRound,
   Users,
   Wallet,
   X,
   type LucideIcon,
 } from 'lucide-react'
+import { useQuery } from '@tanstack/react-query'
 import { useState } from 'react'
 import { NavLink, useLocation, useNavigate } from 'react-router-dom'
 import logo from '../../assets/logo.png'
@@ -34,6 +38,7 @@ import { useAuth } from '../../context/AuthContext'
 import UnreadBadge from '../chat/UnreadBadge'
 import { useChatUnread } from '../chat/useChatUnread'
 import { BILLING_PAGE_PERMISSIONS, canManageAssets, canUseBilling, canUseCompanySetup, canUseMyAssets } from '../../lib/access'
+import { fetchMyOnboarding, MY_ONBOARDING_KEY } from '../../lib/checklistApi'
 import { useRoleView } from '../../lib/roleView'
 
 interface NavItem {
@@ -164,6 +169,14 @@ const Sidebar = ({ mobileOpen = false, onClose }: { mobileOpen?: boolean; onClos
   const isSuperAdmin = hasPermission('roles:create')
   const roleView = useRoleView()
 
+  // The Onboarding entry only shows for a new joiner whose checklist is still open.
+  const { data: onboarding } = useQuery({
+    queryKey: MY_ONBOARDING_KEY,
+    queryFn: fetchMyOnboarding,
+    enabled: Boolean(profile?.employeeId) && !isSuperAdmin,
+    staleTime: 5 * 60_000,
+  })
+
   const navItems: NavItem[] = [
     { to: '/dashboard', label: 'Dashboard', icon: LayoutDashboard },
     {
@@ -210,6 +223,30 @@ const Sidebar = ({ mobileOpen = false, onClose }: { mobileOpen?: boolean; onClos
     },
     { to: '/assets', label: 'Assets', icon: Box, show: canManageAssets(hasPermission) },
     { to: '/my-assets', label: 'My Assets', icon: PackageCheck, show: canUseMyAssets(hasPermission, profile) },
+    {
+      to: '/onboarding',
+      label: 'Onboarding',
+      icon: ListChecks,
+      show: onboarding?.status === 'IN_PROGRESS',
+    },
+    {
+      to: '/checklist-templates',
+      label: 'Checklists',
+      icon: ListChecks,
+      show: hasPermission('checklists:manage'),
+    },
+    {
+      to: '/exit',
+      label: 'Resignation',
+      icon: UserMinus,
+      show: !isSuperAdmin && Boolean(profile?.employeeId) && hasPermission('exit:submit'),
+    },
+    {
+      to: '/offboarding',
+      label: 'Offboarding',
+      icon: UserRoundX,
+      show: hasPermission('exit:manage'),
+    },
     {
       to: '/leave',
       label: 'Leave',
@@ -287,7 +324,7 @@ const Sidebar = ({ mobileOpen = false, onClose }: { mobileOpen?: boolean; onClos
         </div>
         <div className="flex min-h-0 flex-1 flex-col border-r border-border-base">
           {/* shrink-0 on children: when a group expands, the nav scrolls instead of squashing the items above it. */}
-          <nav className="flex flex-1 flex-col gap-0.5 overflow-y-auto px-3 py-3 [&>*]:shrink-0">
+          <nav className="slim-scrollbar flex flex-1 flex-col gap-0.5 overflow-y-auto px-3 py-3 [&>*]:shrink-0">
             {visibleItems.map((item) => (
               <NavLink
                 key={item.to}

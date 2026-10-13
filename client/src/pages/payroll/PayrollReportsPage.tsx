@@ -16,7 +16,6 @@ interface ReportType {
   name: string
   description: string
   category: 'PAYROLL' | 'STATUTORY' | 'FINANCE'
-  supportedFormats: Array<'JSON' | 'CSV'>
   permitted: boolean
 }
 
@@ -96,7 +95,7 @@ const PayrollReportsPageContent = () => {
   const handleGenerate = async (report: ReportType) => {
     setGeneratingId(report.id)
     try {
-      const params: Record<string, string | number> = { format: 'csv' }
+      const params: Record<string, string | number> = {}
       if (report.id === 'tds') {
         params.financialYear = currentFinancialYear()
       } else {
@@ -190,7 +189,6 @@ const PayrollReportsPageContent = () => {
                   <th className="px-5 py-3">Report Name</th>
                   <th className="px-5 py-3">Description</th>
                   <th className="px-5 py-3">Category</th>
-                  <th className="px-5 py-3">Formats</th>
                   <th className="px-5 py-3" />
                 </tr>
               </thead>
@@ -213,7 +211,6 @@ const PayrollReportsPageContent = () => {
                           {meta.label}
                         </span>
                       </td>
-                      <td className="px-5 py-3 text-on-surface-variant">{report.supportedFormats.join(' / ')}</td>
                       <td className="px-5 py-3 text-right">
                         <button
                           type="button"

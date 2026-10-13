@@ -25,6 +25,21 @@ export const ChatRoute = ({ children }: { children: ReactNode }) => {
   return <RequireAccess allowed={hasPermission('chat:read')}>{children}</RequireAccess>
 }
 
+export const ExitRoute = ({ children }: { children: ReactNode }) => {
+  const { hasPermission, profile } = useAuth()
+  return <RequireAccess allowed={Boolean(profile?.employeeId) && hasPermission('exit:submit')}>{children}</RequireAccess>
+}
+
+export const ChecklistTemplatesRoute = ({ children }: { children: ReactNode }) => {
+  const { hasPermission } = useAuth()
+  return <RequireAccess allowed={hasPermission('checklists:manage')}>{children}</RequireAccess>
+}
+
+export const OffboardingRoute = ({ children }: { children: ReactNode }) => {
+  const { hasPermission } = useAuth()
+  return <RequireAccess allowed={hasPermission('exit:manage')}>{children}</RequireAccess>
+}
+
 export const MyAssetsRoute = ({ children }: { children: ReactNode }) => {
   const { hasPermission, profile } = useAuth()
   return <RequireAccess allowed={canUseMyAssets(hasPermission, profile)}>{children}</RequireAccess>

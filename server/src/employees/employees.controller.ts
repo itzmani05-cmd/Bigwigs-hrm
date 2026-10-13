@@ -10,6 +10,7 @@ import {
 } from '@nestjs/common';
 import { ApiTags } from '@nestjs/swagger';
 import { AuditService } from '../audit/audit.service';
+import { ChecklistsService } from '../checklists/checklists.service';
 import { CurrentUser } from '../auth/current-user.decorator';
 import { JwtAuthGuard } from '../auth/jwt-auth.guard';
 import { PermissionsGuard } from '../rbac/permissions.guard';
@@ -27,6 +28,7 @@ export class EmployeesController {
   constructor(
     private readonly employeesService: EmployeesService,
     private readonly auditService: AuditService,
+    private readonly checklists: ChecklistsService,
   ) {}
 
   @Get()
@@ -61,6 +63,7 @@ export class EmployeesController {
       entityId: employee.id,
       metadata: { roleId: dto.roleId ?? null },
     });
+    await this.checklists.startQuietly(employee.id, 'ONBOARDING');
     return employee;
   }
 

@@ -262,6 +262,10 @@ model User {
   isVerified  Boolean   @default(false) @map("is_verified")
   lastLoginAt DateTime? @map("last_login_at") @db.Timestamptz
 
+  // Brute-force protection: consecutive wrong passwords and the lockout end.
+  failedLoginAttempts Int       @default(0) @map("failed_login_attempts")
+  lockedUntil         DateTime? @map("locked_until") @db.Timestamptz
+
   createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz
   updatedAt DateTime @updatedAt @map("updated_at") @db.Timestamptz
 
@@ -302,7 +306,8 @@ model User {
   dismissedAuditFlags AuditFlag[]      @relation("AuditFlagDismissedBy")
   auditFlagEvents     AuditFlagEvent[]
 
-  stickyNotes StickyNote[]
+  stickyNotes   StickyNote[]
+  notifications Notification[]
 
   createdClients Client[] @relation("ClientCreatedBy")
   updatedClients Client[] @relation("ClientUpdatedBy")
@@ -517,6 +522,8 @@ model Employee {
   reportedAssetMaintenances AssetMaintenance[]
   assetRequests             AssetRequest[]
   auditFlags                AuditFlag[]
+  checklists                EmployeeChecklist[]
+  exits                     EmployeeExit[]
 
   @@index([departmentId])
   @@index([designationId])
@@ -2636,4 +2643,293 @@ model StickyNote {
 
   @@index([userId, isArchived])
   @@map("sticky_notes")
+}
+
+/// In-app notification for one user (leave, payroll, tasks, chat mentions,
+/// documents, asset requests). `link` is the client route to open.
+model Notification {
+  id String @id @default(uuid()) @db.Uuid
+
+  userId String @map("user_id") @db.Uuid
+
+  type  String  @db.VarChar(60)
+  title String  @db.VarChar(200)
+  body  String?
+  link  String? @db.VarChar(300)
+
+  entityType String? @map("entity_type") @db.VarChar(60)
+  entityId   String? @map("entity_id") @db.Uuid
+
+  readAt    DateTime? @map("read_at") @db.Timestamptz
+  createdAt DateTime  @default(now()) @map("created_at") @db.Timestamptz
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, createdAt])
+  @@index([userId, readAt])
+  @@index([type, entityId])
+  @@map("notifications")
+}
+
+enum ChecklistType {
+  ONBOARDING
+  OFFBOARDING
+}
+
+enum ChecklistStatus {
+  IN_PROGRESS
+  COMPLETED
+  CANCELLED
+}
+
+enum ChecklistItemStatus {
+  PENDING
+  DONE
+  SKIPPED
+  BLOCKED
+}
+
+enum ChecklistItemKind {
+  MANUAL
+  AUTO
+}
+
+/// Admin-editable blueprint. Items are copied into an employee's checklist when
+/// it starts, so editing a template never changes checklists already running.
+model ChecklistTemplate {
+  id String @id @default(uuid()) @db.Uuid
+
+  type      ChecklistType
+  name      String        @db.VarChar(150)
+  isDefault Boolean       @default(false) @map("is_default")
+  isActive  Boolean       @default(true) @map("is_active")
+
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt DateTime @updatedAt @map("updated_at") @db.Timestamptz
+
+  items      ChecklistTemplateItem[]
+  checklists EmployeeChecklist[]
+
+  @@index([type, isDefault])
+  @@map("checklist_templates")
+}
+
+model ChecklistTemplateItem {
+  id String @id @default(uuid()) @db.Uuid
+
+  templateId String @map("template_id") @db.Uuid
+
+  title         String            @db.VarChar(200)
+  description   String?
+  sortOrder     Int               @default(0) @map("sort_order")
+  kind          ChecklistItemKind @default(MANUAL)
+  /// Key into the server's auto-check registry; only used when kind = AUTO.
+  autoCheckKey  String?           @map("auto_check_key") @db.VarChar(60)
+  assigneeRole  String?           @map("assignee_role") @db.VarChar(30)
+  /// Days after the joining date (onboarding) or last working day (offboarding).
+  dueOffsetDays Int?              @map("due_offset_days")
+  isRequired    Boolean           @default(true) @map("is_required")
+
+  template ChecklistTemplate @relation(fields: [templateId], references: [id], onDelete: Cascade)
+
+  @@index([templateId, sortOrder])
+  @@map("checklist_template_items")
+}
+
+model EmployeeChecklist {
+  id String @id @default(uuid()) @db.Uuid
+
+  employeeId String          @map("employee_id") @db.Uuid
+  templateId String?         @map("template_id") @db.Uuid
+  type       ChecklistType
+  status     ChecklistStatus @default(IN_PROGRESS)
+
+  startedAt   DateTime  @default(now()) @map("started_at") @db.Timestamptz
+  completedAt DateTime? @map("completed_at") @db.Timestamptz
+  completedBy String?   @map("completed_by") @db.Uuid
+
+  employee Employee                @relation(fields: [employeeId], references: [id])
+  template ChecklistTemplate?      @relation(fields: [templateId], references: [id], onDelete: SetNull)
+  items    EmployeeChecklistItem[]
+
+  @@unique([employeeId, type])
+  @@index([type, status])
+  @@map("employee_checklists")
+}
+
+model EmployeeChecklistItem {
+  id String @id @default(uuid()) @db.Uuid
+
+  checklistId String @map("checklist_id") @db.Uuid
+
+  title        String            @db.VarChar(200)
+  description  String?
+  sortOrder    Int               @default(0) @map("sort_order")
+  kind         ChecklistItemKind @default(MANUAL)
+  autoCheckKey String?           @map("auto_check_key") @db.VarChar(60)
+  assigneeRole String?           @map("assignee_role") @db.VarChar(30)
+  isRequired   Boolean           @default(true) @map("is_required")
+  dueDate      DateTime?         @map("due_date") @db.Date
+
+  status      ChecklistItemStatus @default(PENDING)
+  completedAt DateTime?           @map("completed_at") @db.Timestamptz
+  completedBy String?             @map("completed_by") @db.Uuid
+  note        String?
+
+  checklist EmployeeChecklist @relation(fields: [checklistId], references: [id], onDelete: Cascade)
+
+  @@index([checklistId, sortOrder])
+  @@map("employee_checklist_items")
+}
+
+enum ExitType {
+  RESIGNATION
+  TERMINATION
+  RETIREMENT
+  END_OF_CONTRACT
+}
+
+enum ExitStatus {
+  SUBMITTED
+  MANAGER_APPROVED
+  REJECTED
+  WITHDRAWN
+  NOTICE_PERIOD
+  CLEARED
+  CLOSED
+}
+
+/// One employee leaving. Open exits (SUBMITTED .. CLEARED) are limited to one
+/// per employee by the service; a rejected or withdrawn one can be followed by
+/// a new submission.
+model EmployeeExit {
+  id String @id @default(uuid()) @db.Uuid
+
+  employeeId String     @map("employee_id") @db.Uuid
+  type       ExitType   @default(RESIGNATION)
+  status     ExitStatus @default(SUBMITTED)
+
+  reason      String
+  submittedBy String   @map("submitted_by") @db.Uuid
+  submittedAt DateTime @default(now()) @map("submitted_at") @db.Timestamptz
+
+  noticeDays       Int       @map("notice_days")
+  requestedLastDay DateTime  @map("requested_last_day") @db.Date
+  approvedLastDay  DateTime? @map("approved_last_day") @db.Date
+
+  managerApprovedBy String?   @map("manager_approved_by") @db.Uuid
+  managerApprovedAt DateTime? @map("manager_approved_at") @db.Timestamptz
+
+  approvedBy String?   @map("approved_by") @db.Uuid
+  approvedAt DateTime? @map("approved_at") @db.Timestamptz
+
+  rejectedBy   String?   @map("rejected_by") @db.Uuid
+  rejectedAt   DateTime? @map("rejected_at") @db.Timestamptz
+  decisionNote String?   @map("decision_note")
+
+  withdrawnAt DateTime? @map("withdrawn_at") @db.Timestamptz
+
+  accessRevokedBy String?   @map("access_revoked_by") @db.Uuid
+  accessRevokedAt DateTime? @map("access_revoked_at") @db.Timestamptz
+
+  closedBy String?   @map("closed_by") @db.Uuid
+  closedAt DateTime? @map("closed_at") @db.Timestamptz
+
+  settlement FinalSettlement?
+  letters    ExitLetter[]
+
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt DateTime @updatedAt @map("updated_at") @db.Timestamptz
+
+  employee Employee @relation(fields: [employeeId], references: [id])
+
+  @@index([employeeId, status])
+  @@index([status])
+  @@map("employee_exits")
+}
+
+enum SettlementStatus {
+  DRAFT
+  APPROVED
+  PAID
+}
+
+enum SettlementLineType {
+  EARNING
+  DEDUCTION
+}
+
+/// Full and final settlement for one exit: what the company owes the leaver
+/// (earnings) minus what they owe back (deductions). A negative net means the
+/// employee owes money. Lines marked `isAuto` are suggestions that Recalculate
+/// regenerates; manual lines and edits to them are kept.
+model FinalSettlement {
+  id String @id @default(uuid()) @db.Uuid
+
+  exitId String @unique @map("exit_id") @db.Uuid
+
+  status    SettlementStatus @default(DRAFT)
+  netAmount Decimal          @default(0) @map("net_amount") @db.Decimal(14, 2)
+  notes     String?
+
+  preparedBy String? @map("prepared_by") @db.Uuid
+
+  approvedBy String?   @map("approved_by") @db.Uuid
+  approvedAt DateTime? @map("approved_at") @db.Timestamptz
+
+  paidBy           String?   @map("paid_by") @db.Uuid
+  paidAt           DateTime? @map("paid_at") @db.Timestamptz
+  paymentReference String?   @map("payment_reference") @db.VarChar(120)
+
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt DateTime @updatedAt @map("updated_at") @db.Timestamptz
+
+  exit  EmployeeExit          @relation(fields: [exitId], references: [id], onDelete: Cascade)
+  lines FinalSettlementLine[]
+
+  @@map("final_settlements")
+}
+
+model FinalSettlementLine {
+  id String @id @default(uuid()) @db.Uuid
+
+  settlementId String @map("settlement_id") @db.Uuid
+
+  type   SettlementLineType
+  code   String             @db.VarChar(40)
+  label  String             @db.VarChar(200)
+  amount Decimal            @db.Decimal(14, 2)
+  note   String?
+
+  isAuto    Boolean @default(false) @map("is_auto")
+  sortOrder Int     @default(0) @map("sort_order")
+
+  settlement FinalSettlement @relation(fields: [settlementId], references: [id], onDelete: Cascade)
+
+  @@index([settlementId, sortOrder])
+  @@map("final_settlement_lines")
+}
+
+enum ExitLetterType {
+  RELIEVING
+  EXPERIENCE
+}
+
+/// Record that a letter was issued for an exit. The PDF itself is rendered on
+/// demand from the exit's data, so this row fixes the reference number and
+/// issue date that every later download shows.
+model ExitLetter {
+  id String @id @default(uuid()) @db.Uuid
+
+  exitId String         @map("exit_id") @db.Uuid
+  type   ExitLetterType
+
+  referenceNo String   @unique @map("reference_no") @db.VarChar(60)
+  issuedAt    DateTime @default(now()) @map("issued_at") @db.Timestamptz
+  issuedBy    String   @map("issued_by") @db.Uuid
+
+  exit EmployeeExit @relation(fields: [exitId], references: [id], onDelete: Cascade)
+
+  @@unique([exitId, type])
+  @@map("exit_letters")
 }

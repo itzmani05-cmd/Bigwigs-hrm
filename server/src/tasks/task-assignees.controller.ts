@@ -16,6 +16,7 @@ import { PermissionsGuard } from '../rbac/permissions.guard';
 import { RequirePermissions } from '../rbac/require-permissions.decorator';
 import { AddTaskAssigneeDto } from './dto/add-task-assignee.dto';
 import { TaskAssigneesService } from './task-assignees.service';
+import { NotificationEventsService } from '../notifications/notification-events.service';
 
 @ApiTags('task-assignees')
 @UseGuards(JwtAuthGuard, PermissionsGuard)
@@ -24,6 +25,7 @@ export class TaskAssigneesController {
   constructor(
     private readonly assigneesService: TaskAssigneesService,
     private readonly auditService: AuditService,
+    private readonly notificationEvents: NotificationEventsService,
   ) {}
 
   @Get()
@@ -51,6 +53,11 @@ export class TaskAssigneesController {
       entityId: taskId,
       metadata: { employeeId: dto.employeeId },
     });
+    void this.notificationEvents.taskAssigned(
+      taskId,
+      dto.employeeId,
+      currentUser.id,
+    );
     return assignee;
   }
 

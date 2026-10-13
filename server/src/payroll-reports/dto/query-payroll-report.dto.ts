@@ -19,8 +19,6 @@ import {
   PayrollRunStatus,
 } from '../../../generated/prisma/client';
 
-export type ReportFormat = 'json' | 'csv';
-
 /**
  * Shared filters for every payroll report endpoint. Not every field is
  * meaningful for every report (e.g. `financialYear` only applies to the TDS
@@ -100,10 +98,6 @@ export class QueryPayrollReportDto extends PaginationQueryDto {
     message: 'financialYear must be in the form YYYY-YYYY',
   })
   financialYear?: string;
-
-  @IsOptional()
-  @IsIn(['json', 'csv'])
-  format?: ReportFormat = 'json';
 
   @IsOptional()
   @IsString()

@@ -6,6 +6,7 @@ import { AuthController } from './auth.controller';
 import { AuthService } from './auth.service';
 import { JwtStrategy } from './jwt.strategy';
 import { MailService } from './mail.service';
+import { getSessionLifetimeMs } from './session-config';
 
 @Module({
   imports: [
@@ -16,8 +17,9 @@ import { MailService } from './mail.service';
       useFactory: (config: ConfigService) => ({
         secret: config.getOrThrow<string>('JWT_SECRET'),
         signOptions: {
-          expiresIn: (config.get<string>('JWT_EXPIRES_IN') ??
-            '1d') as JwtSignOptions['expiresIn'],
+          expiresIn: Math.floor(
+            getSessionLifetimeMs() / 1000,
+          ) as JwtSignOptions['expiresIn'],
         },
       }),
     }),

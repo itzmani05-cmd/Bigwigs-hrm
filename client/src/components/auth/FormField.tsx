@@ -26,6 +26,8 @@ const FormField = forwardRef<HTMLInputElement, FormFieldProps>(
     },
     ref,
   ) => {
+    const messageId = id ? `${id}-message` : undefined
+
     return (
       <div>
         <div className="flex items-center justify-between gap-3">
@@ -57,6 +59,8 @@ const FormField = forwardRef<HTMLInputElement, FormFieldProps>(
           <input
             id={id}
             ref={ref}
+            aria-invalid={error ? true : undefined}
+            aria-describedby={error || hint ? messageId : undefined}
             {...props}
             className={`w-full rounded border border-border-base bg-surface py-2 pl-10 ${
               rightElement ? 'pr-10' : 'pr-3'
@@ -73,11 +77,11 @@ const FormField = forwardRef<HTMLInputElement, FormFieldProps>(
         </div>
 
         {error ? (
-          <p className="mt-1.5 text-xs text-danger-text">
+          <p id={messageId} role="alert" className="mt-1.5 text-xs text-danger-text">
             {error}
           </p>
         ) : hint ? (
-          <p className="mt-1.5 text-xs text-on-surface-variant">
+          <p id={messageId} className="mt-1.5 text-xs text-on-surface-variant">
             {hint}
           </p>
         ) : null}

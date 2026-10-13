@@ -37,6 +37,7 @@ import {
   PAYROLL_PROCESS,
   PAYROLL_READ,
 } from './payroll.permissions';
+import { NotificationEventsService } from '../notifications/notification-events.service';
 
 class OverviewQueryDto {
   @IsOptional()
@@ -61,6 +62,7 @@ export class PayrollRunsController {
   constructor(
     private readonly runs: PayrollRunsService,
     private readonly overview: PayrollOverviewService,
+    private readonly notificationEvents: NotificationEventsService,
   ) {}
 
   @Get('overview')
@@ -213,22 +215,30 @@ export class PayrollRunsController {
 
   @Post('runs/:id/payments/:paymentId/fail')
   @RequirePermissions(PAYROLL_APPROVE)
-  failPayment(
+  async failPayment(
     @Param('id', ParseUUIDPipe) id: string,
     @Param('paymentId', ParseUUIDPipe) paymentId: string,
     @Body() dto: FailPaymentDto,
     @CurrentUser() user: User,
   ) {
-    return this.runs.failPayment(id, paymentId, dto.reason, user.id);
+    const run = await this.runs.failPayment(id, paymentId, dto.reason, user.id);
+    void this.notificationEvents.paymentFailed(paymentId, dto.reason);
+    return run;
   }
 
   @Post('runs/:id/payslips/publish')
   @RequirePermissions(PAYROLL_APPROVE)
-  publishPayslips(
+  async publishPayslips(
     @Param('id', ParseUUIDPipe) id: string,
     @Body() dto: PublishPayslipsDto,
     @CurrentUser() user: User,
   ) {
-    return this.runs.publishPayslips(id, dto.payrollItemIds, user.id);
+    const result = await this.runs.publishPayslips(
+      id,
+      dto.payrollItemIds,
+      user.id,
+    );
+    void this.notificationEvents.payslipsPublished(id);
+    return result;
   }
 }

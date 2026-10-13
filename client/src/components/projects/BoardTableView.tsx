@@ -321,7 +321,7 @@ const BoardTableView = ({
   onDeleteGroup: (groupId: string, name: string) => void
   onMoveGroup: (groupId: string, direction: -1 | 1) => void
 }) => (
-  <div className="flex-1 space-y-8 overflow-y-auto pb-4">
+  <div className="slim-scrollbar flex-1 space-y-8 overflow-y-auto pb-4">
     {groups.map((group, index) => (
       <GroupTable
         key={group.id}

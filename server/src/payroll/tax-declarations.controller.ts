@@ -28,12 +28,16 @@ import {
   TAX_DECLARATIONS_VERIFY,
 } from './payroll.permissions';
 import { TaxDeclarationsService } from './tax-declarations.service';
+import { NotificationEventsService } from '../notifications/notification-events.service';
 
 @ApiTags('tax-declarations')
 @UseGuards(JwtAuthGuard, PermissionsGuard)
 @Controller('payroll')
 export class TaxDeclarationsController {
-  constructor(private readonly declarations: TaxDeclarationsService) {}
+  constructor(
+    private readonly declarations: TaxDeclarationsService,
+    private readonly notificationEvents: NotificationEventsService,
+  ) {}
 
   // --- Self-service ---------------------------------------------------------
 
@@ -82,17 +86,28 @@ export class TaxDeclarationsController {
 
   @Post('tax-declarations/:id/verify')
   @RequirePermissions(TAX_DECLARATIONS_VERIFY)
-  verify(@Param('id', ParseUUIDPipe) id: string, @CurrentUser() user: User) {
-    return this.declarations.verify(id, user.id);
+  async verify(
+    @Param('id', ParseUUIDPipe) id: string,
+    @CurrentUser() user: User,
+  ) {
+    const declaration = await this.declarations.verify(id, user.id);
+    void this.notificationEvents.taxDeclarationReviewed(id, 'VERIFIED');
+    return declaration;
   }
 
   @Post('tax-declarations/:id/reject')
   @RequirePermissions(TAX_DECLARATIONS_VERIFY)
-  reject(
+  async reject(
     @Param('id', ParseUUIDPipe) id: string,
     @Body() dto: RejectTaxDeclarationDto,
     @CurrentUser() user: User,
   ) {
-    return this.declarations.reject(id, dto.reason, user.id);
+    const declaration = await this.declarations.reject(id, dto.reason, user.id);
+    void this.notificationEvents.taxDeclarationReviewed(
+      id,
+      'REJECTED',
+      dto.reason,
+    );
+    return declaration;
   }
 }

@@ -1,13 +1,15 @@
 import { zodResolver } from '@hookform/resolvers/zod'
-import { Loader2 } from 'lucide-react'
 import { useState } from 'react'
 import { useForm } from 'react-hook-form'
-import { Link, useNavigate } from 'react-router-dom'
+import { Link, useLocation, useNavigate } from 'react-router-dom'
 import { z } from 'zod'
+import AuthButton from '../components/auth/AuthButton'
 import AuthLayout from '../components/auth/AuthLayout'
+import FormAlert from '../components/auth/FormAlert'
 import FormField from '../components/auth/FormField'
+import PasswordToggle from '../components/auth/PasswordToggle'
 import { useAuth } from '../context/AuthContext'
-import { toastApiError } from '../lib/api'
+import { getApiErrorMessage } from '../lib/api'
 
 const loginSchema = z.object({
   email: z.string().min(1, 'Email is required').email('Enter a valid email address'),
@@ -16,9 +18,17 @@ const loginSchema = z.object({
 
 type LoginFormValues = z.infer<typeof loginSchema>
 
+/** Only follow same-app paths, so a crafted link can't redirect off-site. */
+const getRedirectTarget = (from: unknown) =>
+  typeof from === 'string' && from.startsWith('/') && !from.startsWith('//') && !from.startsWith('/login')
+    ? from
+    : '/dashboard'
+
 const LoginPage = () => {
   const { login } = useAuth()
   const navigate = useNavigate()
+  const location = useLocation()
+  const [formError, setFormError] = useState<string | null>(null)
   const [showPassword, setShowPassword] = useState(false)
   // Stays true after a successful login while the dashboard loads, so the
   // button keeps showing progress instead of snapping back to "Login".
@@ -32,23 +42,27 @@ const LoginPage = () => {
   const isLoading = isSubmitting || redirecting
 
   const onSubmit = async (values: LoginFormValues) => {
+    setFormError(null)
     try {
       await login(values)
       setRedirecting(true)
-      navigate('/dashboard', { replace: true })
+      navigate(getRedirectTarget((location.state as { from?: unknown } | null)?.from), { replace: true })
     } catch (error) {
-      toastApiError(error, 'Invalid email or password.')
+      setFormError(getApiErrorMessage(error, 'Invalid email or password.'))
     }
   }
 
   return (
     <AuthLayout title="Welcome back" subtitle="Enter your details to access your enterprise workspace.">
       <form className="w-full space-y-4" onSubmit={handleSubmit(onSubmit)} noValidate>
+        <FormAlert message={formError} />
         <FormField
           id="email"
           label="Email"
           required
           type="email"
+          autoComplete="email"
+          autoFocus
           placeholder="name@company.com"
           icon={<span className="material-symbols-outlined text-[20px]">mail</span>}
           error={errors.email?.message}
@@ -59,6 +73,7 @@ const LoginPage = () => {
           label="Password"
           required
           type={showPassword ? 'text' : 'password'}
+          autoComplete="current-password"
           placeholder="••••••••"
           icon={<span className="material-symbols-outlined text-[20px]">lock</span>}
           error={errors.password?.message}
@@ -67,39 +82,17 @@ const LoginPage = () => {
               Forgot Password?
             </Link>
           }
-          rightElement={
-            <button
-              type="button"
-              onClick={() => setShowPassword((value) => !value)}
-              className="cursor-pointer text-outline transition-colors hover:text-on-surface"
-              tabIndex={-1}
-              aria-label={showPassword ? 'Hide password' : 'Show password'}
-            >
-              <span className="material-symbols-outlined text-[20px]">
-                {showPassword ? 'visibility_off' : 'visibility'}
-              </span>
-            </button>
-          }
+          rightElement={<PasswordToggle visible={showPassword} onToggle={() => setShowPassword((value) => !value)} />}
           {...register('password')}
         />
-        <button
-          type="submit"
-          disabled={isLoading}
-          aria-busy={isLoading}
-          className="mt-6 flex w-full items-center justify-center gap-2 rounded bg-primary px-4 py-2 text-sm font-semibold text-on-primary transition-colors hover:bg-primary-container disabled:cursor-wait disabled:opacity-80"
+        <AuthButton
+          loading={isLoading}
+          loadingText={redirecting ? 'Opening dashboard...' : 'Signing in...'}
+          className="mt-6"
         >
-          {isLoading ? (
-            <>
-              <Loader2 size={18} className="animate-spin" aria-hidden="true" />
-              {redirecting ? 'Opening dashboard...' : 'Signing in...'}
-            </>
-          ) : (
-            <>
-              Login
-              <span className="material-symbols-outlined text-[18px]">arrow_forward</span>
-            </>
-          )}
-        </button>
+          Login
+          <span className="material-symbols-outlined text-[18px]">arrow_forward</span>
+        </AuthButton>
       </form>
 
       <div className="mt-8 text-center text-sm text-on-surface-variant">

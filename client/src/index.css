@@ -266,6 +266,41 @@ body {
   scrollbar-width: none;
 }
 
+/* Slim scrollbar: thumb is invisible until the area is hovered/focused, then follows the theme. */
+.slim-scrollbar {
+  scrollbar-width: thin;
+  scrollbar-color: transparent transparent;
+  scrollbar-gutter: stable;
+}
+
+.slim-scrollbar:hover,
+.slim-scrollbar:focus-within {
+  scrollbar-color: var(--color-outline-variant) transparent;
+}
+
+.slim-scrollbar::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+.slim-scrollbar::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.slim-scrollbar::-webkit-scrollbar-thumb {
+  background: transparent;
+  border-radius: 9999px;
+}
+
+.slim-scrollbar:hover::-webkit-scrollbar-thumb,
+.slim-scrollbar:focus-within::-webkit-scrollbar-thumb {
+  background: var(--color-outline-variant);
+}
+
+.slim-scrollbar::-webkit-scrollbar-thumb:hover {
+  background: var(--color-outline);
+}
+
 /*
  * Horizontal scroll hint for wide tables: a soft shadow appears on whichever
  * edge has more columns hidden (pure CSS "scrolling shadows"; the solid

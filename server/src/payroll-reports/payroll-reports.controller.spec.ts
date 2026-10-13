@@ -13,7 +13,6 @@ describe('PayrollReportsController', () => {
     return {
       setHeader: jest.fn(),
       send: jest.fn(),
-      json: jest.fn(),
     } as any;
   }
 
@@ -22,33 +21,6 @@ describe('PayrollReportsController', () => {
   beforeEach(() => {
     jest.clearAllMocks();
     controller = new PayrollReportsController(reportsService, auditService);
-  });
-
-  it('returns JSON and logs a successful audit entry when format is json (default)', async () => {
-    const payload = {
-      items: [{ employeeCode: 'E001' }],
-      total: 1,
-      page: 1,
-      limit: 20,
-    };
-    generatePayslipReport.mockResolvedValue(payload);
-    const res = mockResponse();
-
-    await controller.payslips({ format: 'json' } as any, currentUser, res);
-
-    expect(res.json).toHaveBeenCalledWith(payload);
-    expect(res.send).not.toHaveBeenCalled();
-    expect(log).toHaveBeenCalledWith(
-      expect.objectContaining({
-        actorId: 'user-1',
-        action: 'PAYROLL_REPORT_GENERATED',
-        entityType: 'PayrollReport',
-        metadata: expect.objectContaining({
-          reportType: 'payslips',
-          success: true,
-        }),
-      }),
-    );
   });
 
   it('renders CSV with attachment headers and never writes report row data into the audit log', async () => {
@@ -77,7 +49,7 @@ describe('PayrollReportsController', () => {
     generatePayslipReport.mockResolvedValue(payload);
     const res = mockResponse();
 
-    await controller.payslips({ format: 'csv' } as any, currentUser, res);
+    await controller.payslips({} as any, currentUser, res);
 
     expect(res.setHeader).toHaveBeenCalledWith(
       'Content-Type',
@@ -88,7 +60,6 @@ describe('PayrollReportsController', () => {
       expect.stringContaining('attachment; filename="payslips-'),
     );
     expect(res.send).toHaveBeenCalledWith(expect.stringContaining('E001'));
-    expect(res.json).not.toHaveBeenCalled();
 
     const loggedMetadata = log.mock.calls[0][0].metadata;
     expect(JSON.stringify(loggedMetadata)).not.toContain('50000');
@@ -108,7 +79,6 @@ describe('PayrollReportsController', () => {
         metadata: expect.objectContaining({ success: false }),
       }),
     );
-    expect(res.json).not.toHaveBeenCalled();
     expect(res.send).not.toHaveBeenCalled();
   });
 });

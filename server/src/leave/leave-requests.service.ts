@@ -15,6 +15,13 @@ import type { ApplyLeaveDto } from './dto/apply-leave.dto';
 import type { DecideLeaveDto } from './dto/decide-leave.dto';
 
 const MAX_LEAVE_SPAN_DAYS = 366;
+const DEFAULT_LIST_LIMIT = 200;
+const MAX_LIST_LIMIT = 500;
+
+export interface LeavePaging {
+  page?: number;
+  limit?: number;
+}
 
 const REQUEST_INCLUDE = {
   employee: true,
@@ -137,11 +144,22 @@ export class LeaveRequestsService {
     });
   }
 
-  list(employeeId?: string, status?: LeaveStatus) {
+  /**
+   * Newest first. History only grows, so a page is always returned: 200 rows
+   * unless `limit` (max 500) and `page` say otherwise.
+   */
+  list(employeeId?: string, status?: LeaveStatus, paging: LeavePaging = {}) {
+    const limit = Math.min(
+      Math.max(paging.limit ?? DEFAULT_LIST_LIMIT, 1),
+      MAX_LIST_LIMIT,
+    );
+    const page = Math.max(paging.page ?? 1, 1);
     return this.prisma.leaveRequest.findMany({
       where: { employeeId, status },
       include: REQUEST_INCLUDE,
-      orderBy: { appliedAt: 'desc' },
+      orderBy: [{ appliedAt: 'desc' }, { id: 'asc' }],
+      skip: (page - 1) * limit,
+      take: limit,
     });
   }
 

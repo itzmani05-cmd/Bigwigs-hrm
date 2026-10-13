@@ -24,6 +24,8 @@ import { MulterExceptionFilter } from '../tasks/multer-exception.filter';
 import { CreateDocumentDto } from './dto/create-document.dto';
 import { DocumentsService } from './documents.service';
 import { documentMulterOptions } from './documents.storage';
+import { NotificationEventsService } from '../notifications/notification-events.service';
+import { VerifiedUploadPipe } from '../common/verified-upload.pipe';
 
 @ApiTags('employee-documents')
 @UseGuards(JwtAuthGuard, PermissionsGuard)
@@ -32,6 +34,7 @@ export class DocumentsController {
   constructor(
     private readonly documentsService: DocumentsService,
     private readonly auditService: AuditService,
+    private readonly notificationEvents: NotificationEventsService,
   ) {}
 
   @Get()
@@ -48,7 +51,7 @@ export class DocumentsController {
   async create(
     @Param('employeeId') employeeId: string,
     @Body() dto: CreateDocumentDto,
-    @UploadedFile() file: Express.Multer.File | undefined,
+    @UploadedFile(VerifiedUploadPipe) file: Express.Multer.File | undefined,
     @CurrentUser() currentUser: User,
   ) {
     if (!file) {
@@ -97,6 +100,7 @@ export class DocumentsController {
       entityType: 'EmployeeDocument',
       entityId: documentId,
     });
+    void this.notificationEvents.documentVerified(documentId);
     return document;
   }
 

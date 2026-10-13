@@ -36,6 +36,7 @@ import {
 import { CreateAssetDto } from './dto/create-asset.dto';
 import { QueryAssetsDto } from './dto/query-assets.dto';
 import { UpdateAssetDto } from './dto/update-asset.dto';
+import { VerifiedUploadPipe } from '../common/verified-upload.pipe';
 
 @ApiTags('assets')
 @UseGuards(JwtAuthGuard, PermissionsGuard)
@@ -222,7 +223,7 @@ export class AssetsController {
   @UseInterceptors(FileInterceptor('file', attachmentMulterOptions))
   async uploadDocument(
     @Param('id', ParseUUIDPipe) id: string,
-    @UploadedFile() file: Express.Multer.File | undefined,
+    @UploadedFile(VerifiedUploadPipe) file: Express.Multer.File | undefined,
     @Body() dto: UploadAssetDocumentDto,
     @CurrentUser() currentUser: User,
   ) {

@@ -14,6 +14,7 @@ export interface ApiErrorBody {
 
 export const getApiErrorMessage = (error: unknown, fallback = 'Something went wrong.'): string => {
   if (axios.isAxiosError<ApiErrorBody>(error)) {
+    if (error.response?.status === 429) return 'Too many attempts. Please wait a minute and try again.'
     const message = error.response?.data?.message
     if (Array.isArray(message)) return message.join(', ')
     if (message) return message

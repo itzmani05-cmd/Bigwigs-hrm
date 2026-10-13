@@ -8,13 +8,14 @@ import LoginPage from './LoginPage'
 const login = vi.fn()
 vi.mock('../context/AuthContext', () => ({ useAuth: () => ({ login }) }))
 
-const renderLogin = () =>
+const renderLogin = (route: string | { pathname: string; state?: unknown } = '/login') =>
   renderWithProviders(
     <Routes>
       <Route path="/login" element={<LoginPage />} />
       <Route path="/dashboard" element={<p>Dashboard</p>} />
+      <Route path="/payroll/runs" element={<p>Payroll runs</p>} />
     </Routes>,
-    { route: '/login' },
+    { route: route as string },
   )
 
 const fillAndSubmit = async () => {
@@ -62,5 +63,24 @@ describe('LoginPage', () => {
     expect(await screen.findByText('Email is required')).toBeInTheDocument()
     expect(screen.getByText('Password is required')).toBeInTheDocument()
     expect(login).not.toHaveBeenCalled()
+  })
+
+  it('shows a failed login inline as well as in a toast', async () => {
+    login.mockImplementation(() => Promise.reject(new Error('nope')))
+    renderLogin()
+    await fillAndSubmit()
+
+    expect(await screen.findByRole('alert')).toHaveTextContent('Invalid email or password.')
+  })
+
+  it('has the right autocomplete hints for password managers', () => {
+    renderLogin()
+    expect(screen.getByLabelText(/^Email/)).toHaveAttribute('autocomplete', 'email')
+    expect(screen.getByLabelText(/^Password/)).toHaveAttribute('autocomplete', 'current-password')
+  })
+
+  it('lets keyboard users reach the show-password button', () => {
+    renderLogin()
+    expect(screen.getByRole('button', { name: 'Show password' })).not.toHaveAttribute('tabindex', '-1')
   })
 })

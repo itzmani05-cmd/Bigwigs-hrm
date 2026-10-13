@@ -10,7 +10,7 @@ export interface PayrollReportMetadata {
   name: string;
   description: string;
   category: ReportCategory;
-  supportedFormats: Array<'JSON' | 'CSV'>;
+  supportedFormats: Array<'CSV'>;
   /** Every report requires at least this permission. */
   permission: string;
   /**
@@ -34,7 +34,7 @@ export const PAYROLL_REPORT_CATALOG: readonly PayrollReportMetadata[] = [
     description:
       'Complete per-employee payroll register for a payroll run: attendance, earnings, deductions, statutory contributions and net pay.',
     category: 'PAYROLL',
-    supportedFormats: ['JSON', 'CSV'],
+    supportedFormats: ['CSV'],
     permission: PAYROLL_REPORTS_READ_ALL_PERMISSION,
     supportsSelfAccess: false,
   },
@@ -44,7 +44,7 @@ export const PAYROLL_REPORT_CATALOG: readonly PayrollReportMetadata[] = [
     description:
       'Individual, multi-employee or full payroll-run payslip breakdown with earnings, deductions, statutory contributions and CTC.',
     category: 'PAYROLL',
-    supportedFormats: ['JSON', 'CSV'],
+    supportedFormats: ['CSV'],
     permission: PAYROLL_REPORTS_READ_PERMISSION,
     supportsSelfAccess: true,
   },
@@ -54,7 +54,7 @@ export const PAYROLL_REPORT_CATALOG: readonly PayrollReportMetadata[] = [
     description:
       'Current and historical salary structure assignment per employee with monthly/annual gross and CTC.',
     category: 'PAYROLL',
-    supportedFormats: ['JSON', 'CSV'],
+    supportedFormats: ['CSV'],
     permission: PAYROLL_REPORTS_READ_PERMISSION,
     supportsSelfAccess: true,
   },
@@ -64,7 +64,7 @@ export const PAYROLL_REPORT_CATALOG: readonly PayrollReportMetadata[] = [
     description:
       'Payroll totals aggregated by department for a payroll run, with an organization-level total.',
     category: 'PAYROLL',
-    supportedFormats: ['JSON', 'CSV'],
+    supportedFormats: ['CSV'],
     permission: PAYROLL_REPORTS_READ_ALL_PERMISSION,
     supportsSelfAccess: false,
   },
@@ -74,7 +74,7 @@ export const PAYROLL_REPORT_CATALOG: readonly PayrollReportMetadata[] = [
     description:
       'Payable bank-transfer records for a payroll run (masked account numbers). Generating this file never changes payment status.',
     category: 'FINANCE',
-    supportedFormats: ['JSON', 'CSV'],
+    supportedFormats: ['CSV'],
     permission: PAYROLL_REPORTS_READ_ALL_PERMISSION,
     supportsSelfAccess: false,
   },
@@ -84,7 +84,7 @@ export const PAYROLL_REPORT_CATALOG: readonly PayrollReportMetadata[] = [
     description:
       'Provident Fund wage base and employee/employer contributions as calculated by payroll, by payroll run.',
     category: 'STATUTORY',
-    supportedFormats: ['JSON', 'CSV'],
+    supportedFormats: ['CSV'],
     permission: PAYROLL_REPORTS_READ_PERMISSION,
     supportsSelfAccess: true,
   },
@@ -94,7 +94,7 @@ export const PAYROLL_REPORT_CATALOG: readonly PayrollReportMetadata[] = [
     description:
       'ESI wage base and employee/employer contributions as calculated by payroll, by payroll run.',
     category: 'STATUTORY',
-    supportedFormats: ['JSON', 'CSV'],
+    supportedFormats: ['CSV'],
     permission: PAYROLL_REPORTS_READ_PERMISSION,
     supportsSelfAccess: true,
   },
@@ -104,7 +104,7 @@ export const PAYROLL_REPORT_CATALOG: readonly PayrollReportMetadata[] = [
     description:
       'Professional tax deducted per employee as calculated by payroll, by payroll run.',
     category: 'STATUTORY',
-    supportedFormats: ['JSON', 'CSV'],
+    supportedFormats: ['CSV'],
     permission: PAYROLL_REPORTS_READ_PERMISSION,
     supportsSelfAccess: true,
   },
@@ -114,7 +114,7 @@ export const PAYROLL_REPORT_CATALOG: readonly PayrollReportMetadata[] = [
     description:
       'Annual tax computation and monthly TDS deducted per employee for a financial year, as calculated by the tax computation service.',
     category: 'STATUTORY',
-    supportedFormats: ['JSON', 'CSV'],
+    supportedFormats: ['CSV'],
     permission: PAYROLL_REPORTS_READ_PERMISSION,
     supportsSelfAccess: true,
   },
@@ -124,7 +124,7 @@ export const PAYROLL_REPORT_CATALOG: readonly PayrollReportMetadata[] = [
     description:
       'Monthly/annual CTC and employer contribution breakdown per employee for a payroll run.',
     category: 'FINANCE',
-    supportedFormats: ['JSON', 'CSV'],
+    supportedFormats: ['CSV'],
     permission: PAYROLL_REPORTS_READ_PERMISSION,
     supportsSelfAccess: true,
   },
@@ -134,7 +134,7 @@ export const PAYROLL_REPORT_CATALOG: readonly PayrollReportMetadata[] = [
     description:
       'Loan/advance-related payroll deductions. The schema has no dedicated loan ledger, so this reports the raw LOAN/ADVANCE payroll adjustments rather than a computed outstanding balance.',
     category: 'FINANCE',
-    supportedFormats: ['JSON', 'CSV'],
+    supportedFormats: ['CSV'],
     permission: PAYROLL_REPORTS_READ_PERMISSION,
     supportsSelfAccess: true,
   },
@@ -144,7 +144,7 @@ export const PAYROLL_REPORT_CATALOG: readonly PayrollReportMetadata[] = [
     description:
       'Loss-of-pay days and amount per employee for a payroll run, with a breakdown by LOP source.',
     category: 'PAYROLL',
-    supportedFormats: ['JSON', 'CSV'],
+    supportedFormats: ['CSV'],
     permission: PAYROLL_REPORTS_READ_PERMISSION,
     supportsSelfAccess: true,
   },

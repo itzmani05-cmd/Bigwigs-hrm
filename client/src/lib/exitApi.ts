@@ -1,0 +1,130 @@
+import type { Checklist } from '../components/checklist/ChecklistCard'
+import { api } from './api'
+
+export type ExitStatus =
+  | 'SUBMITTED'
+  | 'MANAGER_APPROVED'
+  | 'REJECTED'
+  | 'WITHDRAWN'
+  | 'NOTICE_PERIOD'
+  | 'CLEARED'
+  | 'CLOSED'
+
+export type ExitType = 'RESIGNATION' | 'TERMINATION' | 'RETIREMENT' | 'END_OF_CONTRACT'
+
+export interface EmployeeExit {
+  id: string
+  employeeId: string
+  type: ExitType
+  status: ExitStatus
+  reason: string
+  submittedAt: string
+  noticeDays: number
+  requestedLastDay: string
+  approvedLastDay: string | null
+  decisionNote: string | null
+  managerApprovedAt: string | null
+  accessRevokedAt: string | null
+  employee: {
+    id: string
+    employeeCode: string
+    name: string
+    department: string | null
+    designation: string | null
+    reportingManager: { id: string; name: string } | null
+  }
+}
+
+export interface EmployeeExitDetail extends EmployeeExit {
+  checklist: Checklist | null
+}
+
+/** Statuses in which the person is still leaving. */
+export const OPEN_EXIT_STATUSES: ExitStatus[] = ['SUBMITTED', 'MANAGER_APPROVED', 'NOTICE_PERIOD', 'CLEARED']
+
+export const EXIT_STATUS_LABEL: Record<ExitStatus, string> = {
+  SUBMITTED: 'Awaiting manager',
+  MANAGER_APPROVED: 'Awaiting HR',
+  REJECTED: 'Rejected',
+  WITHDRAWN: 'Withdrawn',
+  NOTICE_PERIOD: 'Notice period',
+  CLEARED: 'Access revoked',
+  CLOSED: 'Closed',
+}
+
+/** Maps an exit status to a colour in the shared Badge. */
+export const EXIT_BADGE_STATUS: Record<ExitStatus, string> = {
+  SUBMITTED: 'PENDING',
+  MANAGER_APPROVED: 'UNDER_REVIEW',
+  REJECTED: 'REJECTED',
+  WITHDRAWN: 'CANCELLED',
+  NOTICE_PERIOD: 'IN_PROGRESS',
+  CLEARED: 'RESOLVED',
+  CLOSED: 'COMPLETED',
+}
+
+export const EXIT_TYPE_LABEL: Record<ExitType, string> = {
+  RESIGNATION: 'Resignation',
+  TERMINATION: 'Termination',
+  RETIREMENT: 'Retirement',
+  END_OF_CONTRACT: 'End of contract',
+}
+
+export const fetchMyExit = async () => (await api.get<EmployeeExitDetail | null>('/exits/mine')).data
+export const fetchTeamExits = async () => (await api.get<EmployeeExit[]>('/exits/team')).data
+export const fetchExits = async (status?: ExitStatus) =>
+  (await api.get<EmployeeExit[]>('/exits', { params: status ? { status } : undefined })).data
+export const fetchExit = async (id: string) => (await api.get<EmployeeExitDetail>(`/exits/${id}`)).data
+
+export const submitExit = async (body: { reason: string; requestedLastDay?: string }) =>
+  (await api.post<EmployeeExit>('/exits', body)).data
+export const managerApproveExit = async (id: string) => (await api.post<EmployeeExit>(`/exits/${id}/manager-approve`)).data
+export const approveExit = async (id: string, body: { lastWorkingDay?: string; noticeDays?: number }) =>
+  (await api.post<EmployeeExitDetail>(`/exits/${id}/approve`, body)).data
+export const rejectExit = async (id: string, note: string) => (await api.post<EmployeeExit>(`/exits/${id}/reject`, { note })).data
+export const withdrawExit = async (id: string) => (await api.post<EmployeeExit>(`/exits/${id}/withdraw`)).data
+export const revokeExitAccess = async (id: string, early: boolean) =>
+  (await api.post<EmployeeExitDetail>(`/exits/${id}/revoke-access`, { early })).data
+export const closeExit = async (id: string) => (await api.post<EmployeeExitDetail>(`/exits/${id}/close`)).data
+
+export type SettlementStatus = 'DRAFT' | 'APPROVED' | 'PAID'
+
+export interface SettlementLine {
+  id: string
+  type: 'EARNING' | 'DEDUCTION'
+  code: string
+  label: string
+  amount: number
+  note: string | null
+  isAuto: boolean
+}
+
+export interface Settlement {
+  id: string
+  exitId: string
+  status: SettlementStatus
+  netAmount: number
+  approvedAt: string | null
+  paidAt: string | null
+  paymentReference: string | null
+  lines: SettlementLine[]
+}
+
+export const fetchSettlement = async (exitId: string) =>
+  (await api.get<Settlement | null>(`/exits/${exitId}/settlement`)).data
+export const generateSettlement = async (exitId: string) =>
+  (await api.post<Settlement>(`/exits/${exitId}/settlement`)).data
+export const recalculateSettlement = async (exitId: string) =>
+  (await api.post<Settlement>(`/exits/${exitId}/settlement/recalculate`)).data
+export const addSettlementLine = async (
+  exitId: string,
+  body: { type: 'EARNING' | 'DEDUCTION'; label: string; amount: number },
+) => (await api.post<Settlement>(`/exits/${exitId}/settlement/lines`, body)).data
+export const updateSettlementLine = async (lineId: string, body: { label?: string; amount?: number }) =>
+  (await api.patch<Settlement>(`/exits/settlement-lines/${lineId}`, body)).data
+export const removeSettlementLine = async (lineId: string) =>
+  (await api.delete<Settlement>(`/exits/settlement-lines/${lineId}`)).data
+export const approveSettlement = async (exitId: string) =>
+  (await api.post<Settlement>(`/exits/${exitId}/settlement/approve`)).data
+export const markSettlementPaid = async (exitId: string, reference: string) =>
+  (await api.post<Settlement>(`/exits/${exitId}/settlement/pay`, { reference })).data

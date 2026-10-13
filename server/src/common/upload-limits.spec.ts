@@ -55,10 +55,17 @@ describe('upload size limit', () => {
     afterAll(() => app.close());
     beforeEach(() => photoService.upload.mockClear());
 
+    // Uploads must carry a real PNG header to pass the content check.
+    const pngOfSize = (bytes: number) => {
+      const file = Buffer.alloc(bytes);
+      Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]).copy(file);
+      return file;
+    };
+
     const upload = (bytes: number) =>
       request(app.getHttpServer())
         .post('/employees/emp-1/photo')
-        .attach('file', Buffer.alloc(bytes), {
+        .attach('file', pngOfSize(bytes), {
           filename: 'me.png',
           contentType: 'image/png',
         });

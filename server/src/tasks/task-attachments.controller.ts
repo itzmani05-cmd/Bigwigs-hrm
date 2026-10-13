@@ -22,6 +22,7 @@ import { RequirePermissions } from '../rbac/require-permissions.decorator';
 import { MulterExceptionFilter } from './multer-exception.filter';
 import { attachmentMulterOptions } from './task-attachments.storage';
 import { TaskAttachmentsService } from './task-attachments.service';
+import { VerifiedUploadPipe } from '../common/verified-upload.pipe';
 
 @ApiTags('task-attachments')
 @UseGuards(JwtAuthGuard, PermissionsGuard)
@@ -44,7 +45,7 @@ export class TaskAttachmentsController {
   @UseInterceptors(FileInterceptor('file', attachmentMulterOptions))
   async create(
     @Param('taskId') taskId: string,
-    @UploadedFile() file: Express.Multer.File | undefined,
+    @UploadedFile(VerifiedUploadPipe) file: Express.Multer.File | undefined,
     @CurrentUser() currentUser: User,
   ) {
     if (!file) {

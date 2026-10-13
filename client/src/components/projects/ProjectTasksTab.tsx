@@ -406,7 +406,7 @@ const ProjectTasksTab = ({ projectId }: { projectId: string }) => {
           onDragCancel={() => setDraggingId(null)}
         >
           {/* Fixed-height lane so each column scrolls on its own and the board scrolls sideways. */}
-          <div className="-mx-1 flex h-[calc(var(--app-vh)*100-22rem)] min-h-[26rem] items-stretch gap-3 overflow-x-auto px-1 pb-3">
+          <div className="slim-scrollbar -mx-1 flex h-[calc(var(--app-vh)*100-22rem)] min-h-[26rem] items-stretch gap-3 overflow-x-auto px-1 pb-3">
             {groups.map((group, index) => (
               <BoardGroupColumn
                 key={group.id}

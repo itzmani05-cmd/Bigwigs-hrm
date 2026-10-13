@@ -21,6 +21,7 @@ import {
   QueryAssetRequestsDto,
   ReviewAssetRequestDto,
 } from './dto/asset-requests.dto';
+import { NotificationEventsService } from '../notifications/notification-events.service';
 
 /** Asset managers review what employees ask for. */
 @ApiTags('asset-requests')
@@ -30,6 +31,7 @@ export class AssetRequestsController {
   constructor(
     private readonly requestsService: AssetRequestsService,
     private readonly auditService: AuditService,
+    private readonly notificationEvents: NotificationEventsService,
   ) {}
 
   @Get()
@@ -60,6 +62,11 @@ export class AssetRequestsController {
         assetId: request.asset?.id,
       },
     });
+    void this.notificationEvents.assetRequestDecided(
+      id,
+      'APPROVED',
+      dto.comments,
+    );
     return request;
   }
 
@@ -81,6 +88,11 @@ export class AssetRequestsController {
       entityType: 'AssetRequest',
       entityId: id,
     });
+    void this.notificationEvents.assetRequestDecided(
+      id,
+      'REJECTED',
+      dto.comments,
+    );
     return request;
   }
 }
@@ -90,7 +102,10 @@ export class AssetRequestsController {
 @UseGuards(JwtAuthGuard, PermissionsGuard)
 @Controller('my-assets')
 export class MyAssetsController {
-  constructor(private readonly requestsService: AssetRequestsService) {}
+  constructor(
+    private readonly requestsService: AssetRequestsService,
+    private readonly notificationEvents: NotificationEventsService,
+  ) {}
 
   @Get()
   @RequirePermissions('my-assets:read')
@@ -100,11 +115,16 @@ export class MyAssetsController {
 
   @Post('requests')
   @RequirePermissions('my-assets:request')
-  createRequest(
+  async createRequest(
     @Body() dto: CreateAssetRequestDto,
     @CurrentUser() currentUser: User,
   ) {
-    return this.requestsService.createRequest(currentUser.id, dto);
+    const request = await this.requestsService.createRequest(
+      currentUser.id,
+      dto,
+    );
+    void this.notificationEvents.assetRequested(request.id);
+    return request;
   }
 
   @Post('requests/:id/cancel')

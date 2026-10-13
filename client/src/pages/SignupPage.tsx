@@ -1,22 +1,33 @@
 import { zodResolver } from '@hookform/resolvers/zod'
-import { Loader2 } from 'lucide-react'
+import axios from 'axios'
 import { useState } from 'react'
 import { useForm } from 'react-hook-form'
 import { Link, useNavigate } from 'react-router-dom'
 import { z } from 'zod'
+import AuthButton from '../components/auth/AuthButton'
 import AuthLayout from '../components/auth/AuthLayout'
+import FormAlert from '../components/auth/FormAlert'
 import FormField from '../components/auth/FormField'
+import PasswordStrengthMeter from '../components/auth/PasswordStrengthMeter'
+import PasswordToggle from '../components/auth/PasswordToggle'
 import { useAuth } from '../context/AuthContext'
-import { toastApiError } from '../lib/api'
+import { getApiErrorMessage } from '../lib/api'
+import { newPasswordSchema } from '../lib/passwordRules'
 
-const signupSchema = z.object({
-  fullName: z.string().min(1, 'Full name is required'),
-  email: z.string().min(1, 'Work email is required').email('Enter a valid email address'),
-  password: z.string().min(8, 'Must be at least 8 characters.'),
-  agree: z.boolean().refine((value) => value === true, {
-    message: 'You must agree to the Terms of Service and Privacy Policy',
-  }),
-})
+const signupSchema = z
+  .object({
+    fullName: z.string().trim().min(1, 'Full name is required'),
+    email: z.string().trim().min(1, 'Work email is required').email('Enter a valid email address'),
+    password: newPasswordSchema,
+    confirmPassword: z.string().min(1, 'Please confirm your password'),
+    agree: z.boolean().refine((value) => value === true, {
+      message: 'You must agree to the Terms of Service and Privacy Policy',
+    }),
+  })
+  .refine((values) => values.password === values.confirmPassword, {
+    message: 'Passwords do not match',
+    path: ['confirmPassword'],
+  })
 
 type SignupFormValues = z.infer<typeof signupSchema>
 
@@ -24,12 +35,15 @@ const SignupPage = () => {
   const { register: registerAccount } = useAuth()
   const navigate = useNavigate()
   const [showPassword, setShowPassword] = useState(false)
+  const [formError, setFormError] = useState<string | null>(null)
   // Stays true after a successful signup while the dashboard loads, so the
   // button keeps showing progress instead of snapping back to "Sign Up".
   const [redirecting, setRedirecting] = useState(false)
   const {
     register,
     handleSubmit,
+    setError,
+    watch,
     formState: { errors, isSubmitting },
   } = useForm<SignupFormValues>({
     resolver: zodResolver(signupSchema),
@@ -37,8 +51,10 @@ const SignupPage = () => {
   })
 
   const isLoading = isSubmitting || redirecting
+  const password = watch('password') ?? ''
 
   const onSubmit = async (values: SignupFormValues) => {
+    setFormError(null)
     try {
       await registerAccount({
         fullName: values.fullName,
@@ -48,18 +64,29 @@ const SignupPage = () => {
       setRedirecting(true)
       navigate('/dashboard', { replace: true })
     } catch (error) {
-      toastApiError(error, 'Could not create your account.')
+      const status = axios.isAxiosError(error) ? error.response?.status : undefined
+      const message = getApiErrorMessage(error, 'Could not create your account.')
+      if (status === 409) {
+        setError('email', { message: 'An account with this email already exists. Try logging in instead.' })
+      } else if (status === 403) {
+        setError('email', { message })
+      } else {
+        setFormError(message)
+      }
     }
   }
 
   return (
     <AuthLayout title="Create your account" subtitle="Join BIGWIGS WORKOS and streamline your enterprise.">
       <form className="w-full space-y-5" onSubmit={handleSubmit(onSubmit)} noValidate>
+        <FormAlert message={formError} />
         <FormField
           id="fullName"
           label="Full Name"
           required
           type="text"
+          autoComplete="name"
+          autoFocus
           placeholder="Jane Doe"
           icon={<span className="material-symbols-outlined text-[20px]">person</span>}
           error={errors.fullName?.message}
@@ -70,34 +97,38 @@ const SignupPage = () => {
           label="Work Email"
           required
           type="email"
+          autoComplete="email"
           placeholder="jane@company.com"
           icon={<span className="material-symbols-outlined text-[20px]">mail</span>}
           error={errors.email?.message}
           {...register('email')}
         />
+        <div>
+          <FormField
+            id="password"
+            label="Password"
+            required
+            type={showPassword ? 'text' : 'password'}
+            autoComplete="new-password"
+            placeholder="••••••••"
+            icon={<span className="material-symbols-outlined text-[20px]">lock</span>}
+            error={errors.password?.message}
+            hint="At least 8 characters, with a letter and a number."
+            rightElement={<PasswordToggle visible={showPassword} onToggle={() => setShowPassword((value) => !value)} />}
+            {...register('password')}
+          />
+          <PasswordStrengthMeter password={password} />
+        </div>
         <FormField
-          id="password"
-          label="Password"
+          id="confirmPassword"
+          label="Confirm Password"
           required
           type={showPassword ? 'text' : 'password'}
+          autoComplete="new-password"
           placeholder="••••••••"
           icon={<span className="material-symbols-outlined text-[20px]">lock</span>}
-          error={errors.password?.message}
-          hint={!errors.password ? 'Must be at least 8 characters long.' : undefined}
-          rightElement={
-            <button
-              type="button"
-              onClick={() => setShowPassword((value) => !value)}
-              className="cursor-pointer text-outline transition-colors hover:text-on-surface"
-              tabIndex={-1}
-              aria-label={showPassword ? 'Hide password' : 'Show password'}
-            >
-              <span className="material-symbols-outlined text-[20px]">
-                {showPassword ? 'visibility_off' : 'visibility'}
-              </span>
-            </button>
-          }
-          {...register('password')}
+          error={errors.confirmPassword?.message}
+          {...register('confirmPassword')}
         />
 
         <div className="flex items-start">
@@ -106,39 +137,40 @@ const SignupPage = () => {
               type="checkbox"
               id="agree"
               className="h-4 w-4 rounded-sm border-border-base bg-surface text-primary focus:ring-primary"
+              aria-invalid={errors.agree ? true : undefined}
               {...register('agree')}
             />
           </div>
           <label htmlFor="agree" className="ml-2 text-sm text-on-surface-variant">
             I agree to the{' '}
-            <a href="#" className="font-semibold text-primary transition-colors hover:text-primary-container">
+            <Link
+              to="/terms"
+              target="_blank"
+              className="font-semibold text-primary transition-colors hover:text-primary-container"
+            >
               Terms of Service
-            </a>{' '}
+            </Link>{' '}
             and{' '}
-            <a href="#" className="font-semibold text-primary transition-colors hover:text-primary-container">
+            <Link
+              to="/privacy"
+              target="_blank"
+              className="font-semibold text-primary transition-colors hover:text-primary-container"
+            >
               Privacy Policy
-            </a>
+            </Link>
             .
           </label>
         </div>
-        {errors.agree && <p className="-mt-3 text-xs text-danger-text">{errors.agree.message}</p>}
+        {errors.agree && (
+          <p role="alert" className="-mt-3 text-xs text-danger-text">
+            {errors.agree.message}
+          </p>
+        )}
 
         <div className="pt-2">
-          <button
-            type="submit"
-            disabled={isLoading}
-            aria-busy={isLoading}
-            className="flex w-full items-center justify-center gap-2 rounded-lg border border-transparent bg-primary px-4 py-2 text-sm font-semibold text-on-primary shadow-sm transition-colors duration-200 hover:bg-surface-tint focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2 disabled:cursor-wait disabled:opacity-80"
-          >
-            {isLoading ? (
-              <>
-                <Loader2 size={18} className="animate-spin" aria-hidden="true" />
-                {redirecting ? 'Opening dashboard...' : 'Creating account...'}
-              </>
-            ) : (
-              'Sign Up'
-            )}
-          </button>
+          <AuthButton loading={isLoading} loadingText={redirecting ? 'Opening dashboard...' : 'Creating account...'}>
+            Sign Up
+          </AuthButton>
         </div>
       </form>
 

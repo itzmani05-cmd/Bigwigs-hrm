@@ -3,7 +3,7 @@ import { Navigate, Route, Routes } from 'react-router-dom'
 import AppShell from './components/layout/AppShell'
 import ProtectedRoute from './components/layout/ProtectedRoute'
 import { lazyPage } from './lib/lazyPage'
-import { BillingRoute, AssetsRoute, ChatRoute, MyAssetsRoute } from './components/layout/ModuleRoutes'
+import { BillingRoute, AssetsRoute, ChatRoute, ChecklistTemplatesRoute, ExitRoute, MyAssetsRoute, OffboardingRoute } from './components/layout/ModuleRoutes'
 
 // Each page is its own chunk, downloaded the first time it's opened. AppShell
 // shows a skeleton while a page chunk loads (see its Suspense boundary).
@@ -13,6 +13,10 @@ const AuditFlagsPage = lazyPage(() => import('./pages/auditFlags/AuditFlagsPage'
 const AssetManagementPage = lazyPage(() => import('./pages/assets/AssetManagementPage'))
 const MyAssetsPage = lazyPage(() => import('./pages/assets/MyAssetsPage'))
 const HolidaysEventsPage = lazyPage(() => import('./pages/calendar/HolidaysEventsPage'))
+const MyOnboardingPage = lazyPage(() => import('./pages/onboarding/MyOnboardingPage'))
+const ChecklistTemplatesPage = lazyPage(() => import('./pages/onboarding/ChecklistTemplatesPage'))
+const ExitPage = lazyPage(() => import('./pages/exit/ExitPage'))
+const OffboardingPage = lazyPage(() => import('./pages/exit/OffboardingPage'))
 const CompanyChatPage = lazyPage(() => import('./pages/chat/CompanyChatPage'))
 const SuperAdminDashboardPage = lazyPage(() => import('./pages/dashboard/SuperAdminDashboardPage'))
 const EmployeeDetailPage = lazyPage(() => import('./pages/employees/EmployeeDetailPage'))
@@ -49,6 +53,7 @@ const TaxDeclarationsPage = lazyPage(() => import('./pages/payroll/TaxDeclaratio
 const RolesPermissionsPage = lazyPage(() => import('./pages/roles/RolesPermissionsPage'))
 const UserProfileSettingsPage = lazyPage(() => import('./pages/settings/UserProfileSettingsPage'))
 const SignupPage = lazyPage(() => import('./pages/SignupPage'))
+const LegalPage = lazyPage(() => import('./pages/LegalPage'))
 
 const App = () => {
   return (
@@ -56,6 +61,8 @@ const App = () => {
       <Routes>
         <Route path="/login" element={<LoginPage />} />
         <Route path="/signup" element={<SignupPage />} />
+        <Route path="/terms" element={<LegalPage />} />
+        <Route path="/privacy" element={<LegalPage />} />
         <Route path="/forgot-password" element={<ForgotPasswordPage />} />
         <Route path="/reset-password" element={<ResetPasswordPage />} />
         <Route
@@ -85,6 +92,10 @@ const App = () => {
           <Route path="/invoice-billing/payments" element={<BillingRoute page="payments"><PaymentsPage /></BillingRoute>} />
           <Route path="/invoice-billing/reports" element={<BillingRoute page="reports"><InvoiceReportsPage /></BillingRoute>} />
           <Route path="/calendar" element={<HolidaysEventsPage />} />
+          <Route path="/onboarding" element={<MyOnboardingPage />} />
+          <Route path="/checklist-templates" element={<ChecklistTemplatesRoute><ChecklistTemplatesPage /></ChecklistTemplatesRoute>} />
+          <Route path="/exit" element={<ExitRoute><ExitPage /></ExitRoute>} />
+          <Route path="/offboarding" element={<OffboardingRoute><OffboardingPage /></OffboardingRoute>} />
           <Route path="/chat" element={<ChatRoute><CompanyChatPage /></ChatRoute>} />
           <Route path="/assets" element={<AssetsRoute><AssetManagementPage /></AssetsRoute>} />
           <Route path="/my-assets" element={<MyAssetsRoute><MyAssetsPage /></MyAssetsRoute>} />

@@ -4,6 +4,7 @@ import {
   Get,
   Param,
   ParseEnumPipe,
+  ParseIntPipe,
   ParseUUIDPipe,
   Patch,
   Post,
@@ -21,6 +22,7 @@ import { RequirePermissions } from '../rbac/require-permissions.decorator';
 import { ApplyLeaveDto } from './dto/apply-leave.dto';
 import { DecideLeaveDto } from './dto/decide-leave.dto';
 import { LeaveRequestsService } from './leave-requests.service';
+import { NotificationEventsService } from '../notifications/notification-events.service';
 
 @ApiTags('leave-requests')
 @UseGuards(JwtAuthGuard, PermissionsGuard)
@@ -29,6 +31,7 @@ export class LeaveRequestsController {
   constructor(
     private readonly leaveRequestsService: LeaveRequestsService,
     private readonly auditService: AuditService,
+    private readonly notificationEvents: NotificationEventsService,
   ) {}
 
   @Post()
@@ -44,6 +47,7 @@ export class LeaveRequestsController {
       entityType: 'LeaveRequest',
       entityId: leaveRequest.id,
     });
+    void this.notificationEvents.leaveRequested(leaveRequest.id);
     return leaveRequest;
   }
 
@@ -54,8 +58,10 @@ export class LeaveRequestsController {
     employeeId?: string,
     @Query('status', new ParseEnumPipe(LeaveStatus, { optional: true }))
     status?: LeaveStatus,
+    @Query('page', new ParseIntPipe({ optional: true })) page?: number,
+    @Query('limit', new ParseIntPipe({ optional: true })) limit?: number,
   ) {
-    return this.leaveRequestsService.list(employeeId, status);
+    return this.leaveRequestsService.list(employeeId, status, { page, limit });
   }
 
   @Get('me')
@@ -110,6 +116,7 @@ export class LeaveRequestsController {
       entityType: 'LeaveRequest',
       entityId: id,
     });
+    void this.notificationEvents.leaveDecided(id, 'APPROVED', dto.comments);
     return leaveRequest;
   }
 
@@ -131,6 +138,7 @@ export class LeaveRequestsController {
       entityType: 'LeaveRequest',
       entityId: id,
     });
+    void this.notificationEvents.leaveDecided(id, 'REJECTED', dto.comments);
     return leaveRequest;
   }
 
@@ -152,6 +160,7 @@ export class LeaveRequestsController {
       entityType: 'LeaveRequest',
       entityId: id,
     });
+    void this.notificationEvents.leaveDecided(id, 'SENT_BACK', dto.comments);
     return leaveRequest;
   }
 }

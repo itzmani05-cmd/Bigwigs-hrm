@@ -20,6 +20,7 @@ import { LoginDto } from './dto/login.dto';
 import { RegisterDto } from './dto/register.dto';
 import { ResetPasswordDto } from './dto/reset-password.dto';
 import { JwtAuthGuard } from './jwt-auth.guard';
+import { getSessionLifetimeMs } from './session-config';
 
 const ACCESS_TOKEN_COOKIE = 'access_token';
 const IS_PRODUCTION = process.env.NODE_ENV === 'production';
@@ -31,7 +32,6 @@ const AUTH_COOKIE_OPTIONS: CookieOptions = {
   sameSite: IS_PRODUCTION ? 'none' : 'lax',
   path: '/',
 };
-const ACCESS_TOKEN_MAX_AGE_MS = 24 * 60 * 60 * 1000;
 
 // Sensitive auth endpoints get a much tighter limit than the app-wide
 // default to blunt credential-stuffing / brute-force / mail-bomb abuse.
@@ -114,7 +114,7 @@ export class AuthController {
   private setAuthCookie(res: Response, token: string) {
     res.cookie(ACCESS_TOKEN_COOKIE, token, {
       ...AUTH_COOKIE_OPTIONS,
-      maxAge: ACCESS_TOKEN_MAX_AGE_MS,
+      maxAge: getSessionLifetimeMs(),
     });
   }
 }

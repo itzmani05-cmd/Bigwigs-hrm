@@ -176,7 +176,7 @@ const BoardGroupColumn = ({
         </div>
       </header>
 
-      <div ref={setNodeRef} className="min-h-24 flex-1 space-y-2 overflow-y-auto px-2 pb-2">
+      <div ref={setNodeRef} className="slim-scrollbar min-h-24 flex-1 space-y-2 overflow-y-auto px-2 pb-2">
         <SortableContext items={tasks.map((task) => task.id)} strategy={verticalListSortingStrategy}>
           {tasks.map((task) => (
             <TaskCard key={task.id} task={task} done={group.isDone} onClick={() => onTaskClick(task)} />

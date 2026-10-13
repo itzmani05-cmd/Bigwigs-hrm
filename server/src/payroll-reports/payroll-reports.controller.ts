@@ -266,8 +266,8 @@ export class PayrollReportsController {
 
   /**
    * Shared execute -> respond -> audit-log pipeline for every tabular report
-   * endpoint. Runs the report, renders it as JSON or CSV depending on
-   * `query.format`, and always records an audit log entry — including on
+   * endpoint. Runs the report, renders it as CSV, and always records an
+   * audit log entry — including on
    * failure — without ever writing the report's row data into the log.
    */
   private async run<T extends { items: unknown[] }>(
@@ -286,23 +286,19 @@ export class PayrollReportsController {
         entityType: 'PayrollReport',
         metadata: {
           reportType: reportId,
-          filters: this.serializableFilters(query),
-          format: query.format ?? 'json',
+          filters: query,
+          format: 'csv',
           success: true,
         },
       });
 
-      if (query.format === 'csv') {
-        const csv = toCsv(result.items, csvColumns);
-        res.setHeader('Content-Type', 'text/csv; charset=utf-8');
-        res.setHeader(
-          'Content-Disposition',
-          `attachment; filename="${reportFileName(reportId, 'csv')}"`,
-        );
-        res.send(csv);
-        return;
-      }
-      res.json(result);
+      const csv = toCsv(result.items, csvColumns);
+      res.setHeader('Content-Type', 'text/csv; charset=utf-8');
+      res.setHeader(
+        'Content-Disposition',
+        `attachment; filename="${reportFileName(reportId, 'csv')}"`,
+      );
+      res.send(csv);
     } catch (error) {
       await this.auditService.log({
         actorId: currentUser.id,
@@ -310,8 +306,8 @@ export class PayrollReportsController {
         entityType: 'PayrollReport',
         metadata: {
           reportType: reportId,
-          filters: this.serializableFilters(query),
-          format: query.format ?? 'json',
+          filters: query,
+          format: 'csv',
           success: false,
         },
       });
@@ -319,9 +315,4 @@ export class PayrollReportsController {
     }
   }
 
-  private serializableFilters(query: QueryPayrollReportDto) {
-    const { format, ...filters } = query;
-    void format;
-    return filters;
-  }
 }

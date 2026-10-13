@@ -22,6 +22,7 @@ import type { User } from '../../generated/prisma/client';
 import { MulterExceptionFilter } from '../tasks/multer-exception.filter';
 import { photoMulterOptions } from './documents.storage';
 import { EmployeePhotoService } from './employee-photo.service';
+import { VerifiedUploadPipe } from '../common/verified-upload.pipe';
 
 // Any signed-in user may see colleagues' photos (they appear across the app);
 // changing one is checked in the service (own photo, or employees:update).
@@ -51,7 +52,7 @@ export class EmployeePhotoController {
   @UseInterceptors(FileInterceptor('file', photoMulterOptions))
   async upload(
     @Param('employeeId') employeeId: string,
-    @UploadedFile() file: Express.Multer.File | undefined,
+    @UploadedFile(VerifiedUploadPipe) file: Express.Multer.File | undefined,
     @CurrentUser() currentUser: User,
   ) {
     if (!file) throw new BadRequestException('An image is required');

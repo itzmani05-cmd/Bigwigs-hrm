@@ -14,6 +14,8 @@ import { BillingModule } from './billing/billing.module';
 import { BoardsModule } from './boards/boards.module';
 import { CalendarModule } from './calendar/calendar.module';
 import { ChatModule } from './chat/chat.module';
+import { ChecklistsModule } from './checklists/checklists.module';
+import { ExitsModule } from './exits/exits.module';
 import { validateEnv } from './config/env.validation';
 import { EmployeesModule } from './employees/employees.module';
 import { LeaveModule } from './leave/leave.module';
@@ -26,6 +28,7 @@ import { ProjectsModule } from './projects/projects.module';
 import { RbacModule } from './rbac/rbac.module';
 import { StickyNotesModule } from './sticky-notes/sticky-notes.module';
 import { StorageModule } from './storage/storage.module';
+import { NotificationsModule } from './notifications/notifications.module';
 import { TasksModule } from './tasks/tasks.module';
 import { WorkSessionsModule } from './work-sessions/work-sessions.module';
 
@@ -44,6 +47,7 @@ import { WorkSessionsModule } from './work-sessions/work-sessions.module';
     ]),
     PrismaModule,
     StorageModule,
+    NotificationsModule,
     AuditModule,
     RbacModule,
     AuthModule,
@@ -62,6 +66,8 @@ import { WorkSessionsModule } from './work-sessions/work-sessions.module';
     BillingModule,
     AssetsModule,
     ChatModule,
+    ChecklistsModule,
+    ExitsModule,
     AuditFlagsModule,
     MyTeamModule,
     StickyNotesModule,

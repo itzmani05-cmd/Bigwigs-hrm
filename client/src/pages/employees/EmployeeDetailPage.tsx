@@ -5,6 +5,7 @@ import { toast } from 'sonner'
 import DocumentsSection from '../../components/employee/DocumentsSection'
 import EmergencyContactsSection from '../../components/employee/EmergencyContactsSection'
 import LeaveBalancesSection from '../../components/employee/LeaveBalancesSection'
+import OnboardingChecklistSection from '../../components/employee/OnboardingChecklistSection'
 import PersonalInfoSection from '../../components/employee/PersonalInfoSection'
 import RequirePermission from '../../components/layout/RequirePermission'
 import EmployeeOverview from '../../components/employee/EmployeeOverview'
@@ -35,7 +36,7 @@ const InfoRow = ({ icon, label, value }: { icon: string; label: string; value: s
   </div>
 )
 
-const TABS = ['Overview', 'Personal Info', 'Emergency Contacts', 'Leave', 'Upcoming', 'Documents'] as const
+const TABS = ['Overview', 'Personal Info', 'Emergency Contacts', 'Leave', 'Upcoming', 'Documents', 'Onboarding'] as const
 type Tab = (typeof TABS)[number]
 
 const EmployeeDetailContent = ({ employeeId }: { employeeId: string }) => {
@@ -250,7 +251,11 @@ const EmployeeDetailContent = ({ employeeId }: { employeeId: string }) => {
         {/* Right column: tabs */}
         <div className="flex w-full flex-col xl:w-2/3">
           <Tabs
-            tabs={TABS.filter((item) => item !== 'Upcoming' || hasPermission('calendar:read')).map((item) => ({ id: item, label: item }))}
+            tabs={TABS.filter(
+              (item) =>
+                (item !== 'Upcoming' || hasPermission('calendar:read')) &&
+                (item !== 'Onboarding' || hasPermission('checklists:read')),
+            ).map((item) => ({ id: item, label: item }))}
             value={tab}
             onChange={setTab}
             className="mb-6"
@@ -264,6 +269,7 @@ const EmployeeDetailContent = ({ employeeId }: { employeeId: string }) => {
           {tab === 'Leave' && <LeaveBalancesSection employeeId={employeeId} />}
           {tab === 'Upcoming' && <EmployeeScheduleSection employeeId={employeeId} />}
           {tab === 'Documents' && <DocumentsSection employeeId={employeeId} />}
+          {tab === 'Onboarding' && <OnboardingChecklistSection employeeId={employeeId} />}
         </div>
       </div>
 
