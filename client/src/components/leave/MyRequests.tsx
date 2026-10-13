@@ -121,7 +121,7 @@ const MyRequests = () => {
                           type="button"
                           onClick={() => cancelMutation.mutate(request.id)}
                           disabled={cancelMutation.isPending}
-                          className="text-caption font-semibold text-danger-text opacity-0 transition-opacity hover:underline disabled:opacity-60 group-hover:opacity-100"
+                          className="rounded-md border border-danger/30 px-2.5 py-1 text-caption font-semibold text-danger-text transition-colors hover:bg-danger/10 disabled:opacity-60"
                         >
                           Cancel
                         </button>

@@ -70,26 +70,49 @@ const LeaveBalances = ({ employeeId }: { employeeId: string }) => {
         <div className="mt-6 grid grid-cols-1 gap-gutter sm:grid-cols-2 lg:grid-cols-4">
           {data!.map((balance) => {
             const total = Number(balance.allocatedDays) + Number(balance.carriedForwardDays)
-            const pct = total > 0 ? Math.min(100, Math.round((Number(balance.remainingDays) / total) * 100)) : 0
+            const remaining = Number(balance.remainingDays)
+            const used = Number(balance.usedDays)
+            const pending = Number(balance.pendingDays)
+            const pct = (days: number) => (total > 0 ? Math.min(100, (days / total) * 100) : 0)
+            const low = total > 0 && remaining / total <= 0.2
             return (
               <div
                 key={balance.id}
-                className="flex h-32 flex-col justify-between rounded-xl border border-border-base bg-surface p-4 transition-colors hover:border-primary/30"
+                className="flex flex-col gap-4 rounded-xl border border-border-base bg-surface-container-lowest p-4 shadow-sm transition-colors hover:border-primary/30"
               >
-                <div className="flex items-center justify-between">
-                  <span className="text-body-semibold text-on-surface">{balance.leaveType.name}</span>
-                  <span className="material-symbols-outlined text-[18px] text-primary">
-                    {LEAVE_TYPE_ICONS[balance.leaveType.code] ?? 'event'}
+                <div className="flex items-center gap-3">
+                  <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-primary">
+                    <span className="material-symbols-outlined text-[20px]">
+                      {LEAVE_TYPE_ICONS[balance.leaveType.code] ?? 'event'}
+                    </span>
                   </span>
+                  <div className="min-w-0">
+                    <p className="truncate text-body-semibold text-on-surface">{balance.leaveType.name}</p>
+                    <p className="text-caption text-on-surface-variant">{balance.year}</p>
+                  </div>
                 </div>
-                <div>
-                  <div className="text-section-heading text-on-surface">
-                    {Number(balance.remainingDays)}
-                    <span className="text-body ml-1 text-on-surface-variant">days</span>
-                  </div>
-                  <div className="mt-2 h-1 w-full rounded-full bg-surface-variant">
-                    <div className="h-1 rounded-full bg-primary" style={{ width: `${pct}%` }} />
-                  </div>
+
+                <div className="flex items-baseline gap-1.5">
+                  <span className={`text-page-title ${low ? 'text-danger-text' : 'text-on-surface'}`}>{remaining}</span>
+                  <span className="text-body text-on-surface-variant">of {total} days left</span>
+                </div>
+
+                <div
+                  className="flex h-2 w-full overflow-hidden rounded-full bg-surface-variant"
+                  role="img"
+                  aria-label={`${used} used, ${pending} pending, ${remaining} remaining of ${total} days`}
+                >
+                  <div className="h-2 bg-primary" style={{ width: `${pct(used)}%` }} />
+                  <div className="h-2 bg-warning" style={{ width: `${pct(pending)}%` }} />
+                </div>
+
+                <div className="flex items-center justify-between text-caption text-on-surface-variant">
+                  <span className="flex items-center gap-1.5">
+                    <span className="h-2 w-2 rounded-full bg-primary" aria-hidden="true" /> Used {used}
+                  </span>
+                  <span className="flex items-center gap-1.5">
+                    <span className="h-2 w-2 rounded-full bg-warning" aria-hidden="true" /> Pending {pending}
+                  </span>
                 </div>
               </div>
             )
