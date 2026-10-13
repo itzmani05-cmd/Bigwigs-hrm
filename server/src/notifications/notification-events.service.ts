@@ -434,6 +434,7 @@ export class NotificationEventsService {
         select: {
           id: true,
           requestedById: true,
+          employeeId: true,
           employee: {
             select: {
               firstName: true,
@@ -454,7 +455,7 @@ export class NotificationEventsService {
           type: NotificationType.BANK_DETAILS_REQUESTED,
           title: `Bank details change from ${personName(request.employee)}`,
           body: 'Review and approve before the next payroll run.',
-          link: '/bank-approvals',
+          link: `/employees/${request.employeeId}`,
           entityType: 'BankDetailChangeRequest',
           entityId: request.id,
         },

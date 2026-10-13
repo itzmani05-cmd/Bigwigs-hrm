@@ -254,6 +254,12 @@ const EmployeeDetailContent = ({ employeeId }: { employeeId: string }) => {
           <Tabs
             tabs={TABS.filter(
               (item) =>
+                (item !== 'Profile' ||
+                  hasPermission('employee-personal-info:read') ||
+                  hasPermission('employee-emergency-contacts:read') ||
+                  hasPermission('employee-bank-details:read')) &&
+                (item !== 'Leave' || hasPermission('leave-balances:read')) &&
+                (item !== 'Documents' || hasPermission('employee-documents:read')) &&
                 (item !== 'Upcoming' || hasPermission('calendar:read')) &&
                 (item !== 'Onboarding' || hasPermission('checklists:read')),
             ).map((item) => ({ id: item, label: item }))}
@@ -270,7 +276,7 @@ const EmployeeDetailContent = ({ employeeId }: { employeeId: string }) => {
               {hasPermission('employee-bank-details:read') && (
                 <BankDetailsSection
                   employeeId={employeeId}
-                  canRequest={employeeId === profile?.employeeId || hasPermission('employee-bank-details:approve')}
+                  canRequest={employeeId === profile?.employeeId}
                 />
               )}
             </div>

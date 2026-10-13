@@ -36,16 +36,18 @@ const Field = ({ label, className = '', children }: { label: string; className?:
 
 const EmergencyContactsSection = ({ employeeId }: { employeeId: string }) => {
   const queryClient = useQueryClient()
-  const { hasPermission } = useAuth()
+  const { hasPermission, profile } = useAuth()
   const confirm = useConfirm()
   const [showForm, setShowForm] = useState(false)
   // The contact being edited; null while adding a new one.
   const [editingId, setEditingId] = useState<string | null>(null)
 
   const canView = hasPermission('employee-emergency-contacts:read')
-  const canCreate = hasPermission('employee-emergency-contacts:create')
-  const canUpdate = hasPermission('employee-emergency-contacts:update')
-  const canDelete = hasPermission('employee-emergency-contacts:delete')
+  // Contacts are the employee's own to manage; others (e.g. HR) can only view.
+  const isOwnRecord = profile?.employeeId === employeeId
+  const canCreate = isOwnRecord && hasPermission('employee-emergency-contacts:create')
+  const canUpdate = isOwnRecord && hasPermission('employee-emergency-contacts:update')
+  const canDelete = isOwnRecord && hasPermission('employee-emergency-contacts:delete')
 
   const queryKey = ['emergency-contacts', employeeId]
 

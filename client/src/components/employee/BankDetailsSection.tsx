@@ -1,6 +1,6 @@
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { Clock, Landmark, Pencil } from 'lucide-react'
+import { Clock, Eye, EyeOff, Landmark, Pencil } from 'lucide-react'
 import { useState } from 'react'
 import { useForm } from 'react-hook-form'
 import { toast } from 'sonner'
@@ -9,9 +9,11 @@ import { useAuth } from '../../context/AuthContext'
 import { getApiErrorMessage, toastApiError } from '../../lib/api'
 import {
   cancelBankDetailsChange,
+  decideBankRequest,
   fetchEmployeeBankDetails,
   IFSC_PATTERN,
   requestBankDetailsChange,
+  revealBankRequest,
   type MaskedBankDetails,
 } from '../../lib/bankDetailsApi'
 import { formatDate } from '../../lib/format'
@@ -105,9 +107,13 @@ const BankDetailsSection = ({ employeeId, canRequest }: { employeeId: string; ca
   const queryClient = useQueryClient()
   const { hasPermission } = useAuth()
   const [isEditing, setIsEditing] = useState(false)
+  const [revealed, setRevealed] = useState<string | null>(null)
+  const [note, setNote] = useState('')
 
   const canView = hasPermission('employee-bank-details:read')
   const canEditHere = canRequest && hasPermission('employee-bank-details:update')
+  // Approvers review other people's requests right here; the requester can't approve their own.
+  const canDecide = hasPermission('employee-bank-details:approve') && !canRequest
   const queryKey = ['bank-details', employeeId]
 
   const { data, isLoading, error } = useQuery({
@@ -164,6 +170,24 @@ const BankDetailsSection = ({ employeeId, canRequest }: { employeeId: string; ca
     onError: (error) => toastApiError(error, 'Could not cancel the request.'),
   })
 
+  const revealMutation = useMutation({
+    mutationFn: (requestId: string) => revealBankRequest(requestId),
+    onSuccess: (result) => setRevealed(result.accountNumber),
+    onError: (error) => toastApiError(error, 'Could not show the full account number.'),
+  })
+
+  const decideMutation = useMutation({
+    mutationFn: ({ requestId, action }: { requestId: string; action: 'approve' | 'reject' }) =>
+      decideBankRequest(requestId, action, note.trim()),
+    onSuccess: (_result, { action }) => {
+      queryClient.invalidateQueries({ queryKey })
+      setRevealed(null)
+      setNote('')
+      toast.success(action === 'approve' ? 'Bank details approved' : 'Bank details rejected')
+    },
+    onError: (error) => toastApiError(error, 'Could not save your decision.'),
+  })
+
   if (!canView) return null
   if (isLoading) return <CardSkeleton label="Loading bank details" />
   if (error) return <ErrorState message={getApiErrorMessage(error, 'Could not load bank details.')} />
@@ -199,10 +223,53 @@ const BankDetailsSection = ({ employeeId, canRequest }: { employeeId: string; ca
             <Clock size={16} className="mt-0.5 shrink-0 text-warning-text" />
             <span>
               <strong>Waiting for HR approval</strong> since {formatDate(data.pending.requestedAt)} — new account{' '}
-              {data.pending.accountNumberMasked} at {data.pending.bankName}.{' '}
-              {data.current ? 'Your current details stay in use until it is approved.' : ''}
+              <span className="font-mono">{revealed ?? data.pending.accountNumberMasked}</span> at{' '}
+              {data.pending.bankName} ({data.pending.ifsc}).{' '}
+              {data.current ? 'The current details stay in use until it is approved.' : ''}
             </span>
           </div>
+          {canDecide && (
+            <div className="w-full space-y-3">
+              <div className="flex flex-wrap items-center gap-3">
+                <button
+                  type="button"
+                  onClick={() => (revealed ? setRevealed(null) : revealMutation.mutate(data.pending!.id))}
+                  disabled={revealMutation.isPending}
+                  className="flex items-center gap-1.5 text-xs font-semibold text-primary hover:underline disabled:opacity-60"
+                >
+                  {revealed ? <EyeOff size={14} /> : <Eye size={14} />}
+                  {revealed ? 'Hide full account number' : 'Show full account number'}
+                </button>
+                <span className="text-xs text-on-surface-variant">Viewing the full number is recorded in the audit log.</span>
+              </div>
+              <input
+                className={inputClass}
+                placeholder="Note (required to reject)"
+                aria-label="Decision note"
+                value={note}
+                onChange={(event) => setNote(event.target.value)}
+              />
+              <div className="flex gap-2">
+                <button
+                  type="button"
+                  disabled={decideMutation.isPending}
+                  onClick={() => decideMutation.mutate({ requestId: data.pending!.id, action: 'approve' })}
+                  className="rounded-md bg-success-text px-3 py-1.5 text-xs font-bold text-on-primary hover:opacity-90 disabled:opacity-60"
+                >
+                  Approve
+                </button>
+                <button
+                  type="button"
+                  disabled={decideMutation.isPending || !note.trim()}
+                  title={note.trim() ? undefined : 'Add a note explaining why'}
+                  onClick={() => decideMutation.mutate({ requestId: data.pending!.id, action: 'reject' })}
+                  className="rounded-md bg-danger-text px-3 py-1.5 text-xs font-bold text-on-primary hover:opacity-90 disabled:opacity-60"
+                >
+                  Reject
+                </button>
+              </div>
+            </div>
+          )}
           {canEditHere && (
             <button
               type="button"

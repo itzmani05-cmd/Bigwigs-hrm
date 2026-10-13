@@ -23,7 +23,6 @@ import {
   UserCircle2,
   UserMinus,
   UserRoundX,
-  Landmark,
   ListChecks,
   UsersRound,
   Users,
@@ -241,12 +240,6 @@ const Sidebar = ({ mobileOpen = false, onClose }: { mobileOpen?: boolean; onClos
       label: 'Resignation',
       icon: UserMinus,
       show: !isSuperAdmin && Boolean(profile?.employeeId) && hasPermission('exit:submit'),
-    },
-    {
-      to: '/bank-approvals',
-      label: 'Bank Approvals',
-      icon: Landmark,
-      show: hasPermission('employee-bank-details:approve'),
     },
     {
       to: '/offboarding',

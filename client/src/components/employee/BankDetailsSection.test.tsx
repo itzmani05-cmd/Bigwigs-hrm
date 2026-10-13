@@ -171,4 +171,39 @@ describe('BankDetailsSection', () => {
     renderWithProviders(<BankDetailsSection employeeId="emp-1" canRequest />)
     expect(screen.queryByText('Bank Details')).not.toBeInTheDocument()
   })
+
+  describe('approver reviewing someone else', () => {
+    const pending = {
+      ...current,
+      id: 'req-1',
+      status: 'PENDING' as const,
+      requestedAt: '2026-10-10T00:00:00.000Z',
+      decidedAt: null,
+      decisionNote: null,
+      accountNumberMasked: 'XXXXXX1111',
+    }
+
+    it('approves a pending request from the profile', async () => {
+      permissions.add('employee-bank-details:approve')
+      await setup(view({ pending }), false)
+      const post = vi.spyOn(api, 'post').mockResolvedValue({ data: {} })
+
+      await userEvent.click(screen.getByRole('button', { name: 'Approve' }))
+      await waitFor(() => expect(post).toHaveBeenCalledWith('/bank-detail-requests/req-1/approve', { note: undefined }))
+    })
+
+    it('needs a note to reject', async () => {
+      permissions.add('employee-bank-details:approve')
+      await setup(view({ pending }), false)
+
+      expect(screen.getByRole('button', { name: 'Reject' })).toBeDisabled()
+      await userEvent.type(screen.getByLabelText('Decision note'), 'Wrong IFSC')
+      expect(screen.getByRole('button', { name: 'Reject' })).toBeEnabled()
+    })
+
+    it('shows no approve buttons without the approve permission or on your own record', async () => {
+      await setup(view({ pending }), false)
+      expect(screen.queryByRole('button', { name: 'Approve' })).not.toBeInTheDocument()
+    })
+  })
 })

@@ -55,7 +55,7 @@ export class EmergencyContactsController {
     await this.access.assertSelfOrElevated(
       currentUser,
       employeeId,
-      ELEVATED_EMPLOYEE_KEYS,
+      [], // writes are for the employee's own record only
     );
     return this.emergencyContactsService.create(employeeId, dto);
   }
@@ -71,7 +71,7 @@ export class EmergencyContactsController {
     await this.access.assertSelfOrElevated(
       currentUser,
       employeeId,
-      ELEVATED_EMPLOYEE_KEYS,
+      [], // writes are for the employee's own record only
     );
     return this.emergencyContactsService.update(employeeId, contactId, dto);
   }
@@ -86,7 +86,7 @@ export class EmergencyContactsController {
     await this.access.assertSelfOrElevated(
       currentUser,
       employeeId,
-      ELEVATED_EMPLOYEE_KEYS,
+      [], // writes are for the employee's own record only
     );
     await this.emergencyContactsService.remove(employeeId, contactId);
     return { message: 'Emergency contact deleted' };

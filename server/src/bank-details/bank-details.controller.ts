@@ -53,7 +53,8 @@ export class BankDetailsController {
     @Body() dto: RequestBankDetailsChangeDto,
     @CurrentUser() currentUser: User,
   ) {
-    await this.access.assertSelfOrElevated(currentUser, employeeId, ELEVATED);
+    // Requests are made by the employee themselves; approvers only review them.
+    await this.access.assertSelfOrElevated(currentUser, employeeId, []);
     const request = await this.bankDetails.requestChange(
       employeeId,
       dto,
@@ -79,7 +80,8 @@ export class BankDetailsController {
     @Param('requestId', ParseUUIDPipe) requestId: string,
     @CurrentUser() currentUser: User,
   ) {
-    await this.access.assertSelfOrElevated(currentUser, employeeId, ELEVATED);
+    // Requests are made by the employee themselves; approvers only review them.
+    await this.access.assertSelfOrElevated(currentUser, employeeId, []);
     await this.bankDetails.cancel(employeeId, requestId, currentUser.id);
     await this.audit.log({
       actorId: currentUser.id,

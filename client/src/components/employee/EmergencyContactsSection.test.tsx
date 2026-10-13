@@ -7,8 +7,12 @@ import { renderWithProviders } from '../../test/utils'
 import EmergencyContactsSection from './EmergencyContactsSection'
 
 const permissions = new Set<string>()
+let ownEmployeeId = 'emp-1'
 vi.mock('../../context/AuthContext', () => ({
-  useAuth: () => ({ hasPermission: (key: string) => permissions.has(key) }),
+  useAuth: () => ({
+    hasPermission: (key: string) => permissions.has(key),
+    profile: { employeeId: ownEmployeeId },
+  }),
 }))
 
 const confirm = vi.fn()
@@ -32,6 +36,7 @@ const renderSection = () =>
 
 beforeEach(() => {
   permissions.clear()
+  ownEmployeeId = 'emp-1'
   for (const action of ['read', 'create', 'update', 'delete']) permissions.add(`employee-emergency-contacts:${action}`)
   confirm.mockReset()
   confirm.mockResolvedValue(true)
@@ -111,5 +116,16 @@ describe('EmergencyContactsSection', () => {
     expect(screen.queryByRole('button', { name: /Add Contact/ })).not.toBeInTheDocument()
     expect(screen.queryByRole('button', { name: /Edit Asha/ })).not.toBeInTheDocument()
     expect(screen.queryByRole('button', { name: /Delete Asha/ })).not.toBeInTheDocument()
+  })
+
+  it("hides add, edit and delete on someone else's record", async () => {
+    ownEmployeeId = 'emp-9'
+    vi.spyOn(api, 'get').mockResolvedValue({ data: [contact] })
+    renderSection()
+
+    expect(await screen.findByText('Asha Raman')).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: /Add Contact/ })).not.toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: /Edit/ })).not.toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: /Delete/ })).not.toBeInTheDocument()
   })
 })

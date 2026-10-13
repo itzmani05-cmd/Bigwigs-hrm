@@ -17,7 +17,6 @@ const MyOnboardingPage = lazyPage(() => import('./pages/onboarding/MyOnboardingP
 const ChecklistTemplatesPage = lazyPage(() => import('./pages/onboarding/ChecklistTemplatesPage'))
 const ExitPage = lazyPage(() => import('./pages/exit/ExitPage'))
 const OffboardingPage = lazyPage(() => import('./pages/exit/OffboardingPage'))
-const BankApprovalsPage = lazyPage(() => import('./pages/bankDetails/BankApprovalsPage'))
 const CompanyChatPage = lazyPage(() => import('./pages/chat/CompanyChatPage'))
 const SuperAdminDashboardPage = lazyPage(() => import('./pages/dashboard/SuperAdminDashboardPage'))
 const EmployeeDetailPage = lazyPage(() => import('./pages/employees/EmployeeDetailPage'))
@@ -96,7 +95,6 @@ const App = () => {
           <Route path="/onboarding" element={<MyOnboardingPage />} />
           <Route path="/checklist-templates" element={<ChecklistTemplatesRoute><ChecklistTemplatesPage /></ChecklistTemplatesRoute>} />
           <Route path="/exit" element={<ExitRoute><ExitPage /></ExitRoute>} />
-          <Route path="/bank-approvals" element={<BankApprovalsPage />} />
           <Route path="/offboarding" element={<OffboardingRoute><OffboardingPage /></OffboardingRoute>} />
           <Route path="/chat" element={<ChatRoute><CompanyChatPage /></ChatRoute>} />
           <Route path="/assets" element={<AssetsRoute><AssetManagementPage /></AssetsRoute>} />
