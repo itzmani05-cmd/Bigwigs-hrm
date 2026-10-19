@@ -1,4 +1,8 @@
-import { ForbiddenException, UnauthorizedException } from '@nestjs/common';
+import {
+  BadRequestException,
+  ForbiddenException,
+  UnauthorizedException,
+} from '@nestjs/common';
 import * as bcrypt from 'bcryptjs';
 import { AuthService } from './auth.service';
 
@@ -148,6 +152,149 @@ describe('AuthService', () => {
       await expect(
         service.validateUser('no@x.com', 'whatever1'),
       ).rejects.toBeInstanceOf(UnauthorizedException);
+    });
+  });
+
+  describe('login', () => {
+    const activeUser = () => ({
+      id: 'u1',
+      email: 'a@x.com',
+      isActive: true,
+      passwordHash: bcrypt.hashSync('Correct1', 4),
+      failedLoginAttempts: 0,
+      lockedUntil: null,
+    });
+
+    it('issues a token, stores only its hash, and never returns the password hash', async () => {
+      const { service, prisma } = makeService();
+      prisma.user.findFirst.mockResolvedValue(activeUser());
+
+      const result = await service.login(
+        { email: 'a@x.com', password: 'Correct1' },
+        { ipAddress: '1.2.3.4', userAgent: 'jest' },
+      );
+
+      expect(result.accessToken).toBe('jwt');
+      expect(result.user).not.toHaveProperty('passwordHash');
+      const session = prisma.authSession.create.mock.calls[0][0].data;
+      expect(session).toMatchObject({
+        userId: 'u1',
+        ipAddress: '1.2.3.4',
+        userAgent: 'jest',
+      });
+      expect(session.tokenHash).toBe(service.hashToken('jwt'));
+      expect(session.tokenHash).not.toBe('jwt');
+      expect(session.expiresAt.getTime()).toBeGreaterThan(Date.now());
+      expect(prisma.user.update).toHaveBeenCalledWith({
+        where: { id: 'u1' },
+        data: { lastLoginAt: expect.any(Date) },
+      });
+    });
+
+    it('rejects a deactivated account even with the right password', async () => {
+      const { service, prisma } = makeService();
+      prisma.user.findFirst.mockResolvedValue({
+        ...activeUser(),
+        isActive: false,
+      });
+
+      await expect(
+        service.login({ email: 'a@x.com', password: 'Correct1' }),
+      ).rejects.toBeInstanceOf(UnauthorizedException);
+      expect(prisma.authSession.create).not.toHaveBeenCalled();
+    });
+
+    it('gives the same error for a wrong password and an unknown email', async () => {
+      const { service, prisma } = makeService();
+      prisma.user.findFirst.mockResolvedValueOnce(activeUser());
+      const wrongPassword = await service
+        .login({ email: 'a@x.com', password: 'nope1234' })
+        .catch((error: Error) => error);
+      prisma.user.findFirst.mockResolvedValueOnce(null);
+      const unknownEmail = await service
+        .login({ email: 'no@x.com', password: 'nope1234' })
+        .catch((error: Error) => error);
+
+      expect((wrongPassword as Error).message).toBe(
+        (unknownEmail as Error).message,
+      );
+      expect(prisma.authSession.create).not.toHaveBeenCalled();
+    });
+
+    it('revokes the session on logout', async () => {
+      const { service, prisma } = makeService();
+
+      await service.logout('jwt');
+
+      expect(prisma.authSession.updateMany).toHaveBeenCalledWith({
+        where: { tokenHash: service.hashToken('jwt'), revokedAt: null },
+        data: { revokedAt: expect.any(Date) },
+      });
+    });
+  });
+
+  describe('reset password token checks', () => {
+    const attempt = (token: object | null) => {
+      const ctx = makeService();
+      ctx.prisma.passwordResetToken.findUnique.mockResolvedValue(token);
+      return {
+        ...ctx,
+        result: ctx.service.resetPassword({
+          token: 'raw',
+          password: 'NewPassword1',
+        }),
+      };
+    };
+
+    it.each([
+      ['unknown', null],
+      [
+        'already used',
+        {
+          userId: 'u1',
+          usedAt: new Date(),
+          expiresAt: new Date(Date.now() + 60_000),
+        },
+      ],
+      [
+        'expired',
+        { userId: 'u1', usedAt: null, expiresAt: new Date(Date.now() - 1000) },
+      ],
+    ])('rejects a %s token and changes nothing', async (_label, token) => {
+      const { result, prisma, mail } = attempt(token);
+
+      await expect(result).rejects.toBeInstanceOf(BadRequestException);
+      expect(prisma.$transaction).not.toHaveBeenCalled();
+      expect(mail.sendPasswordChangedEmail).not.toHaveBeenCalled();
+    });
+
+    it('looks the token up by its hash, never the raw value', async () => {
+      const { service, prisma } = makeService();
+      prisma.passwordResetToken.findUnique.mockResolvedValue(null);
+
+      await service
+        .resetPassword({ token: 'raw', password: 'NewPassword1' })
+        .catch(() => undefined);
+
+      expect(prisma.passwordResetToken.findUnique).toHaveBeenCalledWith({
+        where: { tokenHash: service.hashToken('raw') },
+      });
+    });
+
+    it('clears a lockout and the failure count when the password is reset', async () => {
+      const { service, prisma } = makeService();
+      prisma.passwordResetToken.findUnique.mockResolvedValue({
+        userId: 'u1',
+        usedAt: null,
+        expiresAt: new Date(Date.now() + 60_000),
+      });
+
+      await service.resetPassword({ token: 'raw', password: 'NewPassword1' });
+
+      const data = prisma.user.update.mock.calls[0][0].data;
+      expect(data).toMatchObject({ failedLoginAttempts: 0, lockedUntil: null });
+      expect(data.passwordHash).not.toBe('NewPassword1');
+      expect(bcrypt.compareSync('NewPassword1', data.passwordHash)).toBe(true);
     });
   });
 

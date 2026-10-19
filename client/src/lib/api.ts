@@ -28,6 +28,8 @@ api.interceptors.response.use(
   },
 )
 
+const RATE_LIMITER_TEXT = /throttler|too many requests/i
+
 export interface ApiErrorBody {
   message?: string | string[]
   error?: string
@@ -36,8 +38,11 @@ export interface ApiErrorBody {
 
 export const getApiErrorMessage = (error: unknown, fallback = 'Something went wrong.'): string => {
   if (axios.isAxiosError<ApiErrorBody>(error)) {
-    if (error.response?.status === 429) return 'Too many attempts. Please wait a minute and try again.'
     const message = error.response?.data?.message
+    // The rate limiter's own text is unfriendly, but a sign-in lockout says how long to wait.
+    if (error.response?.status === 429 && (typeof message !== 'string' || RATE_LIMITER_TEXT.test(message))) {
+      return 'Too many attempts. Please wait a minute and try again.'
+    }
     if (Array.isArray(message)) return message.join(', ')
     if (message) return message
   }

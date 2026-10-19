@@ -10,6 +10,7 @@ const renderPage = () =>
   renderWithProviders(
     <Routes>
       <Route path="/forgot-password" element={<ForgotPasswordPage />} />
+      <Route path="/login" element={<p>Login page</p>} />
     </Routes>,
     { route: '/forgot-password' },
   )
@@ -61,5 +62,33 @@ describe('ForgotPasswordPage', () => {
 
     await waitFor(() => expect(screen.getByRole('button', { name: 'Send Reset Link' })).toBeEnabled())
     expect(screen.queryByText(/is on its way/)).not.toBeInTheDocument()
+  })
+
+  it('requires an email', async () => {
+    const post = vi.spyOn(api, 'post')
+    renderPage()
+    await userEvent.click(screen.getByRole('button', { name: 'Send Reset Link' }))
+
+    expect(await screen.findByText(/enter a valid email|email is required/i)).toBeInTheDocument()
+    expect(post).not.toHaveBeenCalled()
+  })
+
+  it('gives the same confirmation whatever the account (no account enumeration)', async () => {
+    // The API answers 200 for known and unknown addresses alike; the page must not hint at which.
+    vi.spyOn(api, 'post').mockResolvedValue({
+      data: { message: 'If an account exists for that email, a reset link has been sent.' },
+    })
+    renderPage()
+    await submit('nobody@company.com')
+
+    expect(await screen.findByText('nobody@company.com')).toBeInTheDocument()
+    expect(screen.queryByText(/not found|no account|does not exist/i)).not.toBeInTheDocument()
+  })
+
+  it('goes back to the login page', async () => {
+    renderPage()
+    await userEvent.click(screen.getByRole('link', { name: /Back to Login/ }))
+
+    expect(await screen.findByText('Login page')).toBeInTheDocument()
   })
 })
