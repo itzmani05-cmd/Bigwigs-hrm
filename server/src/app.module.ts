@@ -24,6 +24,7 @@ import { MyTeamModule } from './my-team/my-team.module';
 import { OrganizationModule } from './organization/organization.module';
 import { PayrollModule } from './payroll/payroll.module';
 import { PayrollReportsModule } from './payroll-reports/payroll-reports.module';
+import { PoliciesModule } from './policies/policies.module';
 import { PrismaModule } from './prisma/prisma.module';
 import { ProjectsModule } from './projects/projects.module';
 import { RbacModule } from './rbac/rbac.module';
@@ -73,6 +74,7 @@ import { WorkSessionsModule } from './work-sessions/work-sessions.module';
     AuditFlagsModule,
     MyTeamModule,
     StickyNotesModule,
+    PoliciesModule,
   ],
   controllers: [AppController],
   providers: [

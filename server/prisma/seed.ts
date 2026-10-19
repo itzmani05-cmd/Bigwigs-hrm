@@ -84,6 +84,18 @@ const permissionCatalog: Array<{
   },
 
   {
+    module: 'policies',
+    action: 'read',
+    description: 'View and download company policy documents',
+  },
+  {
+    module: 'policies',
+    action: 'manage',
+    description:
+      'Upload, edit, replace and delete company policy documents (leave, overtime, shift...)',
+  },
+
+  {
     module: 'employee-bank-details',
     action: 'read',
     description: 'View employee bank details (account number masked)',
@@ -635,6 +647,8 @@ const rolePermissionMap: Record<
       'events:delete',
       'events:manage-attendees',
       'calendar:read',
+      'policies:read',
+      'policies:manage',
       'user-roles:assign',
       'user-roles:remove',
       'audit-logs:read',
@@ -722,6 +736,8 @@ const rolePermissionMap: Record<
       'holidays:update',
       'holidays:delete',
       'calendar:read',
+      'policies:read',
+      'policies:manage',
       'attendance:read',
       'attendance:read-all',
       'attendance:check-in',
@@ -760,6 +776,7 @@ const rolePermissionMap: Record<
       'leave-requests:approve',
       'leave-balances:read',
       'calendar:read',
+      'policies:read',
       'holidays:read',
       'events:read',
       'projects:read',
@@ -802,6 +819,7 @@ const rolePermissionMap: Record<
       'leave-requests:read',
       'leave-requests:approve',
       'calendar:read',
+      'policies:read',
       'holidays:read',
       'projects:read',
       'project-members:read',
@@ -847,6 +865,7 @@ const rolePermissionMap: Record<
       'holidays:read',
       'events:read',
       'calendar:read',
+      'policies:read',
       'projects:read',
       'project-members:read',
       'board-groups:read',

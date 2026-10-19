@@ -311,6 +311,7 @@ model User {
   auditFlagEvents     AuditFlagEvent[]
 
   stickyNotes   StickyNote[]
+  policyDocuments PolicyDocument[] @relation("PolicyDocumentUploadedBy")
   notifications Notification[]
 
   createdClients Client[] @relation("ClientCreatedBy")
@@ -2651,6 +2652,33 @@ model StickyNote {
 
   @@index([userId, isArchived])
   @@map("sticky_notes")
+}
+
+/// A company-wide policy file (leave, overtime, shift, conduct...) that HR
+/// uploads once and every employee can read. Not tied to any one employee.
+model PolicyDocument {
+  id String @id @default(uuid()) @db.Uuid
+
+  title       String  @db.VarChar(200)
+  /// Free text so HR can add their own; the UI suggests the usual ones.
+  category    String  @db.VarChar(100)
+  description String?
+
+  fileName    String  @map("file_name") @db.VarChar(255)
+  storagePath String  @map("storage_path")
+  fileSize    BigInt? @map("file_size")
+  mimeType    String? @map("mime_type") @db.VarChar(100)
+
+  uploadedBy String @map("uploaded_by") @db.Uuid
+
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt DateTime @updatedAt @map("updated_at") @db.Timestamptz
+
+  uploadedByUser User @relation("PolicyDocumentUploadedBy", fields: [uploadedBy], references: [id])
+
+  @@index([category])
+  @@index([updatedAt])
+  @@map("policy_documents")
 }
 
 /// In-app notification for one user (leave, payroll, tasks, chat mentions,

@@ -16,6 +16,9 @@ import { MAX_UPLOAD_SIZE_LABEL } from '../common/upload-limits';
  */
 @Catch(MulterError, PayloadTooLargeException)
 export class MulterExceptionFilter implements ExceptionFilter {
+  /** What the message tells the user the size limit is; routes with their own limit override it. */
+  protected readonly sizeLabel: string = MAX_UPLOAD_SIZE_LABEL;
+
   catch(
     exception: MulterError | PayloadTooLargeException,
     host: ArgumentsHost,
@@ -28,7 +31,7 @@ export class MulterExceptionFilter implements ExceptionFilter {
     if (tooLarge) {
       response.status(HttpStatus.PAYLOAD_TOO_LARGE).json({
         statusCode: HttpStatus.PAYLOAD_TOO_LARGE,
-        message: `File is too large. The maximum size is ${MAX_UPLOAD_SIZE_LABEL}.`,
+        message: `File is too large. The maximum size is ${this.sizeLabel}.`,
         error: 'Payload Too Large',
       });
       return;
