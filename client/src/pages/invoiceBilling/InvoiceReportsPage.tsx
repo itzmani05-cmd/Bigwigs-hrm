@@ -1,6 +1,6 @@
 import { keepPreviousData, useQuery } from '@tanstack/react-query'
 import { CreditCard, Download, FileText, FolderKanban, Hourglass, Users } from 'lucide-react'
-import { useState } from 'react'
+import { lazy, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { Card } from '../../components/ui/Card'
 import StatTile from '../../components/ui/StatTile'
@@ -8,9 +8,8 @@ import { useBillingAccess } from '../../components/invoiceBilling/useBillingAcce
 import { ErrorState } from '../../components/ui/States'
 import { ListSkeleton } from '../../components/ui/Skeleton'
 import InvoiceBreadcrumb from '../../components/invoiceBilling/InvoiceBreadcrumb'
-import InvoiceStatusDonut from '../../components/invoiceBilling/InvoiceStatusDonut'
 import { statusDonutEntries } from '../../components/invoiceBilling/invoiceStatusEntries'
-import RevenueBarChart from '../../components/invoiceBilling/RevenueBarChart'
+import LazyChart from '../../components/ui/LazyChart'
 import { selectClass } from '../../components/invoiceBilling/InvoiceFilterBar'
 import SectionHeader from '../../components/invoiceBilling/SectionHeader'
 import { api, getApiErrorMessage, toastApiError } from '../../lib/api'
@@ -33,6 +32,9 @@ import {
   type RevenueRow,
 } from '../../lib/billingApi'
 import type { PaginatedResult, Project } from '../../types/api'
+
+const InvoiceStatusDonut = lazy(() => import('../../components/invoiceBilling/InvoiceStatusDonut'))
+const RevenueBarChart = lazy(() => import('../../components/invoiceBilling/RevenueBarChart'))
 
 const GROUP_BY_OPTIONS: { value: GroupBy; label: string }[] = [
   { value: 'day', label: 'Day' },
@@ -421,17 +423,21 @@ const InvoiceReportsPage = () => {
 
       <div className="grid grid-cols-1 gap-gutter lg:grid-cols-12">
         <Card className="lg:col-span-5">
-          <RevenueBarChart title="Invoiced vs Received" data={trendQ.data?.items ?? []} heightClass="h-64" barSize={12} />
+          <LazyChart heightClass="h-64">
+            <RevenueBarChart title="Invoiced vs Received" data={trendQ.data?.items ?? []} heightClass="h-64" barSize={12} />
+          </LazyChart>
         </Card>
 
         <Card className="lg:col-span-4">
-          <InvoiceStatusDonut
-            data={statusDonutEntries(statusQ.data)}
-            total={statusQ.data?.total ?? 0}
-            heightClass="h-40"
-            innerRadius={50}
-            outerRadius={70}
-          />
+          <LazyChart heightClass="h-40">
+            <InvoiceStatusDonut
+              data={statusDonutEntries(statusQ.data)}
+              total={statusQ.data?.total ?? 0}
+              heightClass="h-40"
+              innerRadius={50}
+              outerRadius={70}
+            />
+          </LazyChart>
         </Card>
 
         <Card className="lg:col-span-3">

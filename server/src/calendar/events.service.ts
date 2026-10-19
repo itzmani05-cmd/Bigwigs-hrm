@@ -5,6 +5,7 @@ import {
   NotFoundException,
 } from '@nestjs/common';
 import type { Prisma } from '../../generated/prisma/client';
+import { CALENDAR_LIST_LIMIT } from '../common/calendar-days';
 import { PrismaService } from '../prisma/prisma.service';
 import type { AddAttendeeDto } from './dto/add-attendee.dto';
 import type { ListCalendarItemsDto } from './dto/calendar-query.dto';
@@ -41,6 +42,7 @@ export class EventsService {
           : undefined,
       },
       orderBy: { startAt: 'asc' },
+      take: CALENDAR_LIST_LIMIT,
     });
   }
 

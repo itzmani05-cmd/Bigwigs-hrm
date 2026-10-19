@@ -6,6 +6,28 @@ export const api = axios.create({
   withCredentials: true,
 })
 
+// Auth endpoints answer 401 for ordinary reasons (wrong password, not signed in
+// yet), which are handled where they happen, not as an expired session.
+const AUTH_PATHS = ['/auth/login', '/auth/register', '/auth/me', '/auth/logout', '/auth/forgot-password', '/auth/reset-password']
+
+let onUnauthorized: (() => void) | null = null
+
+/** Registers what to do when a request fails because the session ended. */
+export const setUnauthorizedHandler = (handler: (() => void) | null) => {
+  onUnauthorized = handler
+}
+
+api.interceptors.response.use(
+  (response) => response,
+  (error: unknown) => {
+    if (axios.isAxiosError(error) && error.response?.status === 401) {
+      const url = error.config?.url ?? ''
+      if (!AUTH_PATHS.some((path) => url.startsWith(path))) onUnauthorized?.()
+    }
+    return Promise.reject(error)
+  },
+)
+
 export interface ApiErrorBody {
   message?: string | string[]
   error?: string

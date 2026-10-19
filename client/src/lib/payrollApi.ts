@@ -621,9 +621,18 @@ export interface PayrollOverview {
   }
   currentRun: RunSummary | null
   timeline: Timeline
-  chart: Array<{ month: number; year: number; label: string; netSalary: number; deductions: number; employerContribution: number }>
+  chart: PayrollChartPoint[]
   recentRuns: RunSummary[]
   reminders: Array<{ type: string; label: string; description: string; count?: number }>
+}
+
+export interface PayrollChartPoint {
+  month: number
+  year: number
+  label: string
+  netSalary: number
+  deductions: number
+  employerContribution: number
 }
 
 export const fetchOverview = (month: number, year: number) =>

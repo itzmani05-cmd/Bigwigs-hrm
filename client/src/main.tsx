@@ -4,6 +4,7 @@ import { createRoot } from 'react-dom/client'
 import { BrowserRouter } from 'react-router-dom'
 import { Toaster } from 'sonner'
 import App from './App.tsx'
+import ErrorBoundary from './components/ui/ErrorBoundary'
 import { ConfirmProvider } from './components/ui/ConfirmProvider'
 import { AuthProvider } from './context/AuthContext'
 import './index.css'
@@ -27,9 +28,11 @@ createRoot(document.getElementById('root')!).render(
     <QueryClientProvider client={queryClient}>
       <BrowserRouter>
         <AuthProvider>
-          <ConfirmProvider>
-            <App />
-          </ConfirmProvider>
+          <ErrorBoundary fullScreen>
+            <ConfirmProvider>
+              <App />
+            </ConfirmProvider>
+          </ErrorBoundary>
           <Toaster
             position="top-right"
             closeButton

@@ -4,7 +4,11 @@ import {
   Injectable,
   NotFoundException,
 } from '@nestjs/common';
-import { dateToKey, keyToDate } from '../common/calendar-days';
+import {
+  CALENDAR_LIST_LIMIT,
+  dateToKey,
+  keyToDate,
+} from '../common/calendar-days';
 import { PrismaService } from '../prisma/prisma.service';
 import type { ListCalendarItemsDto } from './dto/calendar-query.dto';
 import type { CreateHolidayDto } from './dto/create-holiday.dto';
@@ -37,6 +41,7 @@ export class HolidaysService {
             : undefined,
       },
       orderBy: { holidayDate: 'asc' },
+      take: CALENDAR_LIST_LIMIT,
     });
   }
 

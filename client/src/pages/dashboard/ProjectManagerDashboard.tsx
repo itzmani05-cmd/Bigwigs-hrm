@@ -1,7 +1,8 @@
 import { CalendarClock, FolderKanban, ListChecks, Users } from 'lucide-react'
+import { lazy } from 'react'
 import DashboardGreeting from '../../components/dashboard/DashboardGreeting'
 import PendingApprovalsCard from '../../components/dashboard/PendingApprovalsCard'
-import AttendanceTrendCard from '../../components/team/AttendanceTrendCard'
+import LazyChart from '../../components/ui/LazyChart'
 import {
   UpcomingTasksCard,
   ProjectPortfolioCard,
@@ -13,6 +14,8 @@ import { CardSkeleton, ListSkeleton, StatTilesSkeleton } from '../../components/
 import StatTile from '../../components/ui/StatTile'
 import { getApiErrorMessage } from '../../lib/api'
 import { useMyProjects, useTeamOverview } from '../../lib/teamApi'
+
+const AttendanceTrendCard = lazy(() => import('../../components/team/AttendanceTrendCard'))
 
 const ProjectManagerDashboard = () => {
   const team = useTeamOverview()
@@ -85,7 +88,9 @@ const ProjectManagerDashboard = () => {
       <div className="grid grid-cols-1 gap-gutter lg:grid-cols-12">
         <div className="flex min-w-0 flex-col gap-gutter lg:col-span-8">
           <ProjectPortfolioCard projects={portfolio.data.projects} />
-          <AttendanceTrendCard trend={team.data.trend} />
+          <LazyChart heightClass="h-72">
+            <AttendanceTrendCard trend={team.data.trend} />
+          </LazyChart>
           <div className="flex-1 [&>*]:h-full">
             <UpcomingLeaveCard leaves={team.data.upcomingLeave} />
           </div>

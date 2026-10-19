@@ -11,8 +11,6 @@ import {
   type BillingDb,
   computeLine,
   computeTotals,
-  dateKey,
-  daysBetween,
   dec,
   isUuid,
   lockInvoices,
@@ -29,73 +27,17 @@ import type {
 } from './dto/create-invoice.dto';
 import type { QueryInvoicesDto } from './dto/query-invoices.dto';
 import type { UpdateInvoiceDto } from './dto/update-invoice.dto';
-
-const LIST_INCLUDE = {
-  client: { select: { id: true, name: true } },
-  items: {
-    orderBy: { displayOrder: 'asc' },
-    select: { project: { select: { id: true, name: true } } },
-  },
-} as const satisfies Prisma.InvoiceInclude;
-
-const DETAIL_INCLUDE = {
-  client: {
-    include: { industry: { select: { id: true, name: true, label: true } } },
-  },
-  items: {
-    orderBy: { displayOrder: 'asc' },
-    include: {
-      project: { select: { id: true, name: true, projectCode: true } },
-    },
-  },
-  allocations: {
-    orderBy: { createdAt: 'asc' },
-    include: {
-      payment: {
-        select: {
-          id: true,
-          paymentNo: true,
-          paymentDate: true,
-          amount: true,
-          method: true,
-          referenceNo: true,
-          status: true,
-          createdAt: true,
-          updatedAt: true,
-        },
-      },
-    },
-  },
-  createdByUser: { select: { id: true, email: true } },
-} as const satisfies Prisma.InvoiceInclude;
-
-type ListRow = Prisma.InvoiceGetPayload<{ include: typeof LIST_INCLUDE }>;
-type DetailRow = Prisma.InvoiceGetPayload<{ include: typeof DETAIL_INCLUDE }>;
+import {
+  DETAIL_INCLUDE,
+  LIST_INCLUDE,
+  toDetail,
+  toListItem,
+} from './invoice.mappers';
 
 /** Allocations from these payments tie an invoice's amounts down. */
 const LIVE_PAYMENT_STATUSES = ['PENDING', 'COMPLETED'] as const;
 
 const EXPORT_LIMIT = 10_000;
-
-const uniqueProjects = (
-  items: { project: { id: string; name: string } | null }[],
-) => {
-  const seen = new Map<string, { id: string; name: string }>();
-  for (const item of items) {
-    if (item.project) seen.set(item.project.id, item.project);
-  }
-  return [...seen.values()];
-};
-
-export interface TimelineEvent {
-  type:
-    'CREATED' | 'SENT' | 'PAYMENT' | 'PAYMENT_REVERSED' | 'PAID' | 'CANCELLED';
-  label: string;
-  timestamp: Date;
-  amount?: number;
-  reference?: string;
-  tone: 'success' | 'info' | 'danger';
-}
 
 @Injectable()
 export class InvoicesService {
@@ -158,7 +100,7 @@ export class InvoicesService {
     const today = todayKey();
 
     return {
-      items: rows.map((row) => this.toListItem(row, today)),
+      items: rows.map((row) => toListItem(row, today)),
       total,
       page,
       limit,
@@ -186,7 +128,7 @@ export class InvoicesService {
     });
     const today = todayKey();
     return toCsv(
-      rows.map((row) => this.toListItem(row, today)),
+      rows.map((row) => toListItem(row, today)),
       [
         { header: 'Invoice No', value: (r) => r.invoiceNo },
         { header: 'Client', value: (r) => r.client.name },
@@ -216,7 +158,7 @@ export class InvoicesService {
       include: DETAIL_INCLUDE,
     });
     if (!invoice) throw notFound('Invoice');
-    return this.toDetail(invoice);
+    return toDetail(invoice);
   }
 
   /**
@@ -592,152 +534,5 @@ export class InvoicesService {
         `Project "${foreign.name}" belongs to a different client`,
       );
     }
-  }
-
-  private toListItem(row: ListRow, today: string) {
-    const balanceDue = dec(row.grandTotal).sub(row.amountPaid);
-    const overdueDays =
-      row.status === 'OVERDUE' ? daysBetween(row.dueDate, toDbDate(today)) : 0;
-    return {
-      id: row.id,
-      invoiceNo: row.invoiceNo,
-      client: row.client,
-      projects: uniqueProjects(row.items),
-      invoiceDate: dateKey(row.invoiceDate),
-      dueDate: dateKey(row.dueDate),
-      status: row.status,
-      subtotal: money(row.subtotal),
-      discountTotal: money(row.discountTotal),
-      taxTotal: money(row.taxTotal),
-      grandTotal: money(row.grandTotal),
-      amountPaid: money(row.amountPaid),
-      balanceDue: money(balanceDue),
-      daysOverdue: overdueDays,
-      sentAt: row.sentAt,
-      paidAt: row.paidAt,
-      createdAt: row.createdAt,
-    };
-  }
-
-  private toDetail(row: DetailRow) {
-    const today = todayKey();
-    const { client } = row;
-    const taxRates = [
-      ...new Set(row.items.map((item) => dec(item.taxRate).toNumber())),
-    ];
-
-    return {
-      ...this.toListItem(row, today),
-      notes: row.notes,
-      terms: row.terms,
-      cancelledAt: row.cancelledAt,
-      cancellationReason: row.cancellationReason,
-      updatedAt: row.updatedAt,
-      createdBy: row.createdByUser,
-      // A single rate is the common case (e.g. "GST (18%)" in the summary).
-      taxRate: taxRates.length === 1 ? taxRates[0] : null,
-      client: {
-        id: client.id,
-        name: client.name,
-        contactPerson: client.contactPerson,
-        email: client.email,
-        phone: client.phone,
-        gstin: client.gstin,
-        industry: client.industry,
-        billingAddressLines: [
-          client.billingAddressLine1,
-          client.billingAddressLine2,
-          [client.billingCity, client.billingPostalCode]
-            .filter(Boolean)
-            .join(' - '),
-          [client.billingState, client.billingCountry]
-            .filter(Boolean)
-            .join(', '),
-        ].filter((line): line is string => Boolean(line)),
-      },
-      items: row.items.map((item) => ({
-        id: item.id,
-        description: item.description,
-        project: item.project,
-        quantity: dec(item.quantity).toNumber(),
-        unitRate: money(item.unitRate),
-        discount: money(item.discount),
-        taxRate: dec(item.taxRate).toNumber(),
-        lineSubtotal: money(item.lineSubtotal),
-        lineTax: money(item.lineTax),
-        lineTotal: money(item.lineTotal),
-      })),
-      payments: row.allocations.map((allocation) => ({
-        paymentId: allocation.payment.id,
-        paymentNo: allocation.payment.paymentNo,
-        paymentDate: dateKey(allocation.payment.paymentDate),
-        method: allocation.payment.method,
-        referenceNo: allocation.payment.referenceNo,
-        status: allocation.payment.status,
-        paymentAmount: money(allocation.payment.amount),
-        amountApplied: money(allocation.amountApplied),
-      })),
-      timeline: this.timeline(row),
-    };
-  }
-
-  /** Newest first, built from the invoice's own timestamps and its payments. */
-  private timeline(row: DetailRow): TimelineEvent[] {
-    const events: TimelineEvent[] = [
-      {
-        type: 'CREATED',
-        label: 'Invoice created',
-        timestamp: row.createdAt,
-        tone: 'info',
-      },
-    ];
-    if (row.sentAt) {
-      events.push({
-        type: 'SENT',
-        label: 'Invoice sent to client',
-        timestamp: row.sentAt,
-        tone: 'info',
-      });
-    }
-    for (const allocation of row.allocations) {
-      const { payment } = allocation;
-      if (payment.status === 'COMPLETED' || payment.status === 'REVERSED') {
-        events.push({
-          type: 'PAYMENT',
-          label: 'Payment recorded',
-          timestamp: payment.createdAt,
-          amount: money(allocation.amountApplied),
-          reference: payment.paymentNo,
-          tone: 'success',
-        });
-      }
-      if (payment.status === 'REVERSED') {
-        events.push({
-          type: 'PAYMENT_REVERSED',
-          label: 'Payment reversed',
-          timestamp: payment.updatedAt,
-          amount: money(allocation.amountApplied),
-          reference: payment.paymentNo,
-          tone: 'danger',
-        });
-      }
-    }
-    if (row.paidAt) {
-      events.push({
-        type: 'PAID',
-        label: 'Invoice marked as Paid',
-        timestamp: row.paidAt,
-        tone: 'success',
-      });
-    }
-    if (row.cancelledAt) {
-      events.push({
-        type: 'CANCELLED',
-        label: 'Invoice cancelled',
-        timestamp: row.cancelledAt,
-        tone: 'danger',
-      });
-    }
-    return events.sort((a, b) => b.timestamp.getTime() - a.timestamp.getTime());
   }
 }

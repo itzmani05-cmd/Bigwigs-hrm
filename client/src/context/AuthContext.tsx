@@ -1,6 +1,7 @@
 import { useQuery, useQueryClient } from '@tanstack/react-query'
-import { createContext, useContext, useMemo, type ReactNode } from 'react'
-import { api } from '../lib/api'
+import { createContext, useContext, useEffect, useMemo, type ReactNode } from 'react'
+import { toast } from 'sonner'
+import { api, setUnauthorizedHandler } from '../lib/api'
 import type { CurrentUserProfile } from '../types/api'
 
 interface LoginPayload {
@@ -43,6 +44,19 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
   })
 
   const profile = data ?? null
+
+  // A 401 on a normal request means the session ended (expired or revoked).
+  // Clearing the profile sends ProtectedRoute to the login page, which brings
+  // the user back to where they were after signing in.
+  useEffect(() => {
+    setUnauthorizedHandler(() => {
+      if (!queryClient.getQueryData(ME_QUERY_KEY)) return
+      queryClient.setQueryData(ME_QUERY_KEY, null)
+      queryClient.removeQueries({ predicate: (query) => query.queryKey[0] !== ME_QUERY_KEY[0] })
+      toast.info('Your session has ended. Please sign in again.')
+    })
+    return () => setUnauthorizedHandler(null)
+  }, [queryClient])
 
   const value = useMemo<AuthContextValue>(
     () => ({

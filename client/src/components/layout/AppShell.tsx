@@ -1,6 +1,7 @@
 import { Suspense, useEffect, useRef, useState } from 'react'
 import { Outlet, useLocation } from 'react-router-dom'
 import { useActivityTracking } from '../../hooks/useActivityTracking'
+import ErrorBoundary from '../ui/ErrorBoundary'
 import { PageSkeleton } from '../ui/Skeleton'
 import GlobalFooter from './GlobalFooter'
 import Sidebar from './Sidebar'
@@ -34,9 +35,11 @@ const AppShell = () => {
             <div className="flex min-h-full flex-1 flex-col">
               <div className="flex-1 p-4 md:p-margin-page">
                 <div className="mx-auto flex h-full w-full max-w-7xl flex-col">
-                  <Suspense fallback={<PageSkeleton />}>
-                    <Outlet />
-                  </Suspense>
+                  <ErrorBoundary resetKey={pathname}>
+                    <Suspense fallback={<PageSkeleton />}>
+                      <Outlet />
+                    </Suspense>
+                  </ErrorBoundary>
                 </div>
               </div>
               {!hideFooter && <GlobalFooter />}

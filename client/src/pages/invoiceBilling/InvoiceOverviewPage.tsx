@@ -1,7 +1,7 @@
 import { useQuery } from '@tanstack/react-query'
 import { format } from 'date-fns'
 import { CalendarClock, Clock3, FileText, IndianRupee, Plus, ShieldAlert, Wallet } from 'lucide-react'
-import { useState } from 'react'
+import { lazy, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { Card } from '../../components/ui/Card'
 import Badge from '../../components/ui/Badge'
@@ -10,13 +10,15 @@ import PageHeader from '../../components/ui/PageHeader'
 import { useBillingAccess } from '../../components/invoiceBilling/useBillingAccess'
 import { EmptyState, ErrorState } from '../../components/ui/States'
 import { CardSkeleton, ChartSkeleton, ListSkeleton, StatTilesSkeleton } from '../../components/ui/Skeleton'
-import InvoiceStatusDonut from '../../components/invoiceBilling/InvoiceStatusDonut'
 import { statusDonutEntries } from '../../components/invoiceBilling/invoiceStatusEntries'
-import RevenueBarChart from '../../components/invoiceBilling/RevenueBarChart'
+import LazyChart from '../../components/ui/LazyChart'
 import SectionHeader, { ViewAllLink } from '../../components/invoiceBilling/SectionHeader'
 import { getApiErrorMessage } from '../../lib/api'
 import { PAYMENT_METHOD_LABEL, fetchBillingOverview, formatInr, trendOf } from '../../lib/billingApi'
 import { formatDate } from '../../lib/format'
+
+const InvoiceStatusDonut = lazy(() => import('../../components/invoiceBilling/InvoiceStatusDonut'))
+const RevenueBarChart = lazy(() => import('../../components/invoiceBilling/RevenueBarChart'))
 
 const TABS = ['Recent Invoices', 'Overdue Invoices', 'Recent Payments'] as const
 type Tab = (typeof TABS)[number]
@@ -117,11 +119,15 @@ const InvoiceOverviewPage = () => {
 
       <div className="grid grid-cols-1 gap-gutter lg:grid-cols-12">
         <Card className="lg:col-span-5">
-          <RevenueBarChart title={`Revenue Trend ${new Date().getFullYear()}`} data={data.revenueTrend.items} />
+          <LazyChart heightClass="h-72">
+            <RevenueBarChart title={`Revenue Trend ${new Date().getFullYear()}`} data={data.revenueTrend.items} />
+          </LazyChart>
         </Card>
 
         <Card className="lg:col-span-3">
-          <InvoiceStatusDonut data={statusDonutEntries(data.statusBreakdown)} total={data.statusBreakdown.total} />
+          <LazyChart>
+            <InvoiceStatusDonut data={statusDonutEntries(data.statusBreakdown)} total={data.statusBreakdown.total} />
+          </LazyChart>
         </Card>
 
         <Card className="lg:col-span-4">

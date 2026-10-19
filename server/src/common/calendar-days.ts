@@ -66,3 +66,9 @@ export const workingDayKeys = (
   holidays: Set<string>,
 ) =>
   daysBetween(from, to).filter((key) => isWeekday(key) && !holidays.has(key));
+
+/**
+ * Safety cap for calendar lists. Callers normally pass a from/to window; this
+ * only stops a request without one from loading every row ever created.
+ */
+export const CALENDAR_LIST_LIMIT = 1000;
