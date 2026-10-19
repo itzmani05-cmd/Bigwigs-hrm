@@ -4,6 +4,7 @@ import BankDetailsSection from '../../components/employee/BankDetailsSection'
 import DocumentsSection from '../../components/employee/DocumentsSection'
 import EmergencyContactsSection from '../../components/employee/EmergencyContactsSection'
 import PersonalInfoSection from '../../components/employee/PersonalInfoSection'
+import TeamSection from '../../components/employee/TeamSection'
 import PageHeader from '../../components/ui/PageHeader'
 import Tabs from '../../components/ui/Tabs'
 import { useAuth } from '../../context/AuthContext'
@@ -13,6 +14,7 @@ const SETTINGS_TABS = [
   { id: 'personal-info', label: 'Personal info' },
   { id: 'emergency-contacts', label: 'Emergency contacts' },
   { id: 'bank-details', label: 'Bank details' },
+  { id: 'team', label: 'My team' },
   { id: 'documents', label: 'Documents' },
   { id: 'activity', label: 'My activity' },
 ] as const
@@ -49,6 +51,7 @@ const UserProfileSettingsPage = () => {
       )}
       {tab === 'emergency-contacts' && <EmergencyContactsSection employeeId={profile.employeeId} />}
       {tab === 'bank-details' && <BankDetailsSection employeeId={profile.employeeId} canRequest />}
+      {tab === 'team' && <TeamSection employeeId={profile.employeeId} />}
       {tab === 'documents' && <DocumentsSection employeeId={profile.employeeId} />}
       {tab === 'activity' && <UserActivityDetail selfUserId={profile.user.id} />}
     </div>

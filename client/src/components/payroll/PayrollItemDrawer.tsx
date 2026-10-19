@@ -26,7 +26,8 @@ import Drawer from '../ui/Drawer'
 import { DetailRowsSkeleton } from '../ui/Skeleton'
 import { ErrorState } from '../ui/States'
 import { payrollSelectClass } from './PayrollFilterBar'
-import { AmountRow, dangerButtonClass, Field, inputClass, parseAmount, primaryButtonClass, secondaryButtonClass } from './ui'
+import { AmountRow, dangerButtonClass, Field, inputClass, primaryButtonClass, secondaryButtonClass } from './ui'
+import { parseAmount } from './payrollHelpers'
 
 const Section = ({ title, children }: { title: string; children: ReactNode }) => (
   <section>

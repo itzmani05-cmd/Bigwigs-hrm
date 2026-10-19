@@ -1,6 +1,6 @@
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useState } from 'react'
-import { useForm } from 'react-hook-form'
+import { useForm, useWatch } from 'react-hook-form'
 import { Link, useNavigate, useSearchParams } from 'react-router-dom'
 import { toast } from 'sonner'
 import { z } from 'zod'
@@ -34,11 +34,11 @@ const ResetPasswordPage = () => {
   const {
     register,
     handleSubmit,
-    watch,
+    control,
     formState: { errors, isSubmitting },
   } = useForm<ResetPasswordFormValues>({ resolver: zodResolver(resetPasswordSchema) })
 
-  const password = watch('password') ?? ''
+  const password = useWatch({ control, name: 'password' }) ?? ''
 
   const onSubmit = async (values: ResetPasswordFormValues) => {
     setFormError(null)

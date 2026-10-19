@@ -96,6 +96,7 @@ export interface PersonalInfo {
   personalEmail: string | null
   phone: string | null
   alternatePhone: string | null
+  panNumber: string | null
   addressLine1: string | null
   addressLine2: string | null
   city: string | null

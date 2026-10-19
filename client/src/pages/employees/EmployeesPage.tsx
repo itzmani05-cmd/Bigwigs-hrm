@@ -12,6 +12,7 @@ import {
 import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { toast } from 'sonner'
+import PendingBankChanges from '../../components/employee/PendingBankChanges'
 import RequirePermission from '../../components/layout/RequirePermission'
 import Badge from '../../components/ui/Badge'
 import { Card } from '../../components/ui/Card'
@@ -298,6 +299,8 @@ const EmployeesPageContent = () => {
           sublabel={departmentNames || undefined}
         />
       </div>
+
+      <PendingBankChanges />
 
       <div className="flex flex-col gap-3 rounded-xl border border-border-base bg-surface-container-lowest p-3.5 lg:flex-row lg:flex-wrap lg:items-center lg:justify-between">
         <div className="flex flex-1 flex-col gap-3 lg:flex-row lg:flex-wrap lg:items-center">

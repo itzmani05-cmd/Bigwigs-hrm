@@ -40,6 +40,12 @@ const documentTypeOptions = [
 const documentTypeLabel = (type: string) =>
   documentTypeOptions.find((option) => option.value === type)?.label ?? type
 
+/** Sends a tab opened with window.open to `url`, cutting it off from this page first. */
+const pointTabAt = (tab: Window, url: string) => {
+  tab.opener = null
+  tab.location.href = url
+}
+
 const DocumentsSection = ({ employeeId }: { employeeId: string }) => {
   const queryClient = useQueryClient()
   const { hasPermission, profile } = useAuth()
@@ -97,10 +103,9 @@ const DocumentsSection = ({ employeeId }: { employeeId: string }) => {
     try {
       const { data } = await api.get<{ url: string }>(`/employees/${employeeId}/documents/${documentId}/url`)
       if (tab) {
-        tab.opener = null
-        tab.location.href = data.url
+        pointTabAt(tab, data.url)
       } else {
-        window.location.href = data.url
+        window.location.assign(data.url)
       }
     } catch (error) {
       tab?.close()

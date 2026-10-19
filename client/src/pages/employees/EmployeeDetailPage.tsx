@@ -8,6 +8,7 @@ import EmergencyContactsSection from '../../components/employee/EmergencyContact
 import LeaveBalancesSection from '../../components/employee/LeaveBalancesSection'
 import OnboardingChecklistSection from '../../components/employee/OnboardingChecklistSection'
 import PersonalInfoSection from '../../components/employee/PersonalInfoSection'
+import TeamSection from '../../components/employee/TeamSection'
 import RequirePermission from '../../components/layout/RequirePermission'
 import EmployeeOverview from '../../components/employee/EmployeeOverview'
 import EditEmployeeModal from '../../components/employee/EditEmployeeModal'
@@ -37,7 +38,7 @@ const InfoRow = ({ icon, label, value }: { icon: string; label: string; value: s
   </div>
 )
 
-const TABS = ['Overview', 'Profile', 'Leave', 'Upcoming', 'Documents', 'Onboarding'] as const
+const TABS = ['Overview', 'Profile', 'Team', 'Leave', 'Upcoming', 'Documents', 'Onboarding'] as const
 type Tab = (typeof TABS)[number]
 
 const EmployeeDetailContent = ({ employeeId }: { employeeId: string }) => {
@@ -281,6 +282,7 @@ const EmployeeDetailContent = ({ employeeId }: { employeeId: string }) => {
               )}
             </div>
           )}
+          {tab === 'Team' && <TeamSection employeeId={employeeId} />}
           {tab === 'Leave' && <LeaveBalancesSection employeeId={employeeId} />}
           {tab === 'Upcoming' && <EmployeeScheduleSection employeeId={employeeId} />}
           {tab === 'Documents' && <DocumentsSection employeeId={employeeId} />}

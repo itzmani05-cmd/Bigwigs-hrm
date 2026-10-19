@@ -1,6 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { ArrowDown, ArrowUp, Plus, Trash2 } from 'lucide-react'
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
 import { toast } from 'sonner'
 import { Card } from '../../components/ui/Card'
 import PageHeader from '../../components/ui/PageHeader'
@@ -54,7 +54,11 @@ const TemplateEditor = ({
   const dirty = JSON.stringify(items) !== JSON.stringify(template.items)
 
   // Pick up the saved list after a save or a refetch.
-  useEffect(() => setItems(template.items), [template])
+  const [itemsSource, setItemsSource] = useState(template)
+  if (template !== itemsSource) {
+    setItemsSource(template)
+    setItems(template.items)
+  }
 
   const save = useMutation({
     mutationFn: () => saveTemplateItems(template.id, items),

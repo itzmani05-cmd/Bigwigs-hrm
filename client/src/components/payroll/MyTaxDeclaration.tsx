@@ -1,5 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
 import { toast } from 'sonner'
 import { getApiErrorMessage, toastApiError } from '../../lib/api'
 import { formatDate, formatDateTime } from '../../lib/format'
@@ -36,9 +36,11 @@ const MyTaxDeclaration = () => {
     queryFn: () => fetchMyDeclaration(financialYear),
   })
   // Reset the form whenever a different year (or fresh server data) loads.
-  useEffect(() => {
-    if (data) setDraft(draftFrom(data.declaration))
-  }, [data])
+  const [draftSource, setDraftSource] = useState<typeof data>()
+  if (data && data !== draftSource) {
+    setDraftSource(data)
+    setDraft(draftFrom(data.declaration))
+  }
 
   const onSaved = (result: MyDeclaration, message: string) => {
     queryClient.setQueryData(['my-tax-declaration', financialYear], result)

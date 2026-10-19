@@ -16,7 +16,7 @@ export const PresenceBadge = ({ status, lastActiveAt }: { status: PresenceStatus
         ? 'Online'
         : lastActiveAt
           ? `Last seen ${formatDistanceToNow(new Date(lastActiveAt), { addSuffix: true })}`
-          : 'Never signed in'}
+          : 'No activity recorded yet'}
     </span>
   </span>
 )

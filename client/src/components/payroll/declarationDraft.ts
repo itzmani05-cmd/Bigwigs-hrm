@@ -4,7 +4,7 @@ import {
   type TaxDeclaration,
   type TaxDeclarationInput,
 } from '../../lib/payrollApi'
-import { parseAmount } from './ui'
+import { parseAmount } from './payrollHelpers'
 
 /** Regime choice plus the old-regime amounts, as typed (the new regime allows none of them). */
 export interface DeclarationDraft {

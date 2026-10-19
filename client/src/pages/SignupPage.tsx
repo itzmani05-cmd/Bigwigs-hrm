@@ -1,7 +1,7 @@
 import { zodResolver } from '@hookform/resolvers/zod'
 import axios from 'axios'
 import { useState } from 'react'
-import { useForm } from 'react-hook-form'
+import { useForm, useWatch } from 'react-hook-form'
 import { Link, useNavigate } from 'react-router-dom'
 import { z } from 'zod'
 import AuthButton from '../components/auth/AuthButton'
@@ -43,7 +43,7 @@ const SignupPage = () => {
     register,
     handleSubmit,
     setError,
-    watch,
+    control,
     formState: { errors, isSubmitting },
   } = useForm<SignupFormValues>({
     resolver: zodResolver(signupSchema),
@@ -51,7 +51,7 @@ const SignupPage = () => {
   })
 
   const isLoading = isSubmitting || redirecting
-  const password = watch('password') ?? ''
+  const password = useWatch({ control, name: 'password' }) ?? ''
 
   const onSubmit = async (values: SignupFormValues) => {
     setFormError(null)

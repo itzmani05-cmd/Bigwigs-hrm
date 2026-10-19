@@ -1,4 +1,4 @@
-import { useEffect, useState, type ReactNode } from 'react'
+import type { ReactNode } from 'react'
 import { avatarPalette, initials } from '../../lib/payrollApi'
 
 export const inputClass =
@@ -10,23 +10,6 @@ export const secondaryButtonClass =
   'flex items-center gap-1.5 rounded-lg border border-border-base bg-surface-container-lowest px-3.5 py-2 text-sm font-semibold text-on-surface transition hover:bg-surface-container-low disabled:cursor-not-allowed disabled:opacity-50'
 export const dangerButtonClass =
   'flex items-center gap-1.5 rounded-lg border border-danger/30 px-3.5 py-2 text-sm font-semibold text-danger-text transition hover:bg-danger/10 disabled:cursor-not-allowed disabled:opacity-50'
-
-export const PAGE_SIZE = 10
-
-export const useDebounced = <T,>(value: T, delay = 300) => {
-  const [debounced, setDebounced] = useState(value)
-  useEffect(() => {
-    const timer = setTimeout(() => setDebounced(value), delay)
-    return () => clearTimeout(timer)
-  }, [value, delay])
-  return debounced
-}
-
-export const pageRange = (page: number, limit: number, total: number) => ({
-  rangeStart: total === 0 ? 0 : (page - 1) * limit + 1,
-  rangeEnd: Math.min(page * limit, total),
-  totalPages: Math.max(1, Math.ceil(total / limit)),
-})
 
 export const Field = ({ label, hint, children }: { label: string; hint?: string; children: ReactNode }) => (
   <div>
@@ -84,10 +67,3 @@ export const AmountRow = ({ label, value, strong }: { label: ReactNode; value: R
   </div>
 )
 
-/** Parses a money/percentage text box; '' stays undefined. */
-export const parseAmount = (text: string): number | undefined => {
-  const clean = text.replace(/,/g, '').trim()
-  if (clean === '') return undefined
-  const value = Number(clean)
-  return Number.isFinite(value) && value >= 0 ? value : Number.NaN
-}

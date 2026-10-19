@@ -7,15 +7,8 @@ import RequirePermission from '../../components/layout/RequirePermission'
 import PayrollFilterBar, { payrollSelectClass } from '../../components/payroll/PayrollFilterBar'
 import PayrollItemDrawer from '../../components/payroll/PayrollItemDrawer'
 import PayrollPageHeader from '../../components/payroll/PayrollPageHeader'
-import {
-  dangerButtonClass,
-  EmployeeCell,
-  PAGE_SIZE,
-  pageRange,
-  primaryButtonClass,
-  secondaryButtonClass,
-  useDebounced,
-} from '../../components/payroll/ui'
+import { dangerButtonClass, EmployeeCell, primaryButtonClass, secondaryButtonClass } from '../../components/payroll/ui'
+import { PAGE_SIZE, pageRange, useDebounced } from '../../components/payroll/payrollHelpers'
 import Badge from '../../components/ui/Badge'
 import { Card } from '../../components/ui/Card'
 import { DetailPageSkeleton, TableSkeleton } from '../../components/ui/Skeleton'

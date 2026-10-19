@@ -1,5 +1,6 @@
 import { MapPin, Store, Tags } from 'lucide-react'
 import type { FormValues, SetupConfig } from '../companySetup/SetupSection'
+import { AssetCountCell, Primary, type AssetCount } from './assetSetupCells'
 
 const text = (values: FormValues, key: string) => String(values[key] ?? '').trim()
 const optionalText = (values: FormValues, key: string) => text(values, key) || undefined
@@ -8,10 +9,6 @@ const MANAGE = 'asset-setup:manage'
 const permissions = { create: MANAGE, update: MANAGE, delete: MANAGE }
 // The register's filter dropdowns and add/edit forms read these lists too.
 const relatedQueryKeys = [['assets', 'filters']]
-
-interface AssetCount {
-  _count?: { assets: number }
-}
 
 export interface AssetCategoryRow extends AssetCount {
   id: string
@@ -36,19 +33,6 @@ export interface AssetVendorRow extends AssetCount {
   address: string | null
   isActive: boolean
 }
-
-const AssetCountCell = ({ row }: { row: AssetCount }) => (
-  <span className="whitespace-nowrap text-on-surface-variant">
-    {row._count?.assets ?? 0} {row._count?.assets === 1 ? 'asset' : 'assets'}
-  </span>
-)
-
-const Primary = ({ title, detail }: { title: string; detail?: string | null }) => (
-  <div className="min-w-0">
-    <p className="font-semibold text-on-surface">{title}</p>
-    {detail && <p className="truncate text-xs text-on-surface-variant">{detail}</p>}
-  </div>
-)
 
 export const assetCategoriesConfig: SetupConfig<AssetCategoryRow> = {
   endpoint: '/asset-categories',

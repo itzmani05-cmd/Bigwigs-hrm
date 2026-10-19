@@ -33,7 +33,7 @@ import {
   sortByPeriodDesc,
   type PayslipRow,
 } from '../../lib/payslips'
-import type { PaginatedResult } from '../../types/api'
+import type { PaginatedResult, PersonalInfo } from '../../types/api'
 import Tabs from '../../components/ui/Tabs'
 
 const PAGE_SIZE = 6
@@ -88,6 +88,14 @@ const MyPayslipsPageContent = () => {
     enabled: canSeeTax,
   })
   const taxDeclaration = taxData?.declaration
+
+  const canReadPersonalInfo = hasPermission('employee-personal-info:read') && Boolean(profile?.employeeId)
+  const { data: personalInfo } = useQuery({
+    queryKey: ['personal-info', profile?.employeeId],
+    queryFn: async () => (await api.get<PersonalInfo | null>(`/employees/${profile!.employeeId}/personal-info`)).data,
+    enabled: canReadPersonalInfo,
+  })
+  const maskedPan = personalInfo?.panNumber ? `XXXXX${personalInfo.panNumber.slice(5)}` : null
 
   const canReadBank = hasPermission('employee-bank-details:read') && Boolean(profile?.employeeId)
   const { data: bank, isLoading: bankLoading } = useQuery({
@@ -406,6 +414,10 @@ const MyPayslipsPageContent = () => {
             ) : taxDeclaration ? (
               <dl className="mt-3 space-y-1 text-sm">
                 <div className="flex justify-between gap-3">
+                  <dt className="text-on-surface-variant">PAN</dt>
+                  <dd className="font-mono text-on-surface">{maskedPan ?? 'Not added'}</dd>
+                </div>
+                <div className="flex justify-between gap-3">
                   <dt className="text-on-surface-variant">Tax regime</dt>
                   <dd className="font-semibold text-on-surface">{taxDeclaration.taxRegime === 'NEW' ? 'New regime' : 'Old regime'}</dd>
                 </div>
@@ -421,9 +433,15 @@ const MyPayslipsPageContent = () => {
                 </div>
               </dl>
             ) : (
-              <p className="mt-3 text-sm text-on-surface-variant">
-                You haven&apos;t chosen a tax regime for {fyLabel(Number(taxYear.slice(0, 4)))} yet. Submit one under the Tax Declarations tab.
-              </p>
+              <div className="mt-3 space-y-2 text-sm">
+                <div className="flex justify-between gap-3">
+                  <span className="text-on-surface-variant">PAN</span>
+                  <span className="font-mono text-on-surface">{maskedPan ?? 'Not added'}</span>
+                </div>
+                <p className="text-on-surface-variant">
+                  You haven&apos;t chosen a tax regime for {fyLabel(Number(taxYear.slice(0, 4)))} yet. Submit one under the Tax Declarations tab.
+                </p>
+              </div>
             )}
           </Card>
 

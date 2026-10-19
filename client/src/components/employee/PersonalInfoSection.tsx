@@ -24,6 +24,12 @@ const schema = z.object({
     }),
   phone: z.string().optional(),
   alternatePhone: z.string().optional(),
+  panNumber: z
+    .string()
+    .optional()
+    .refine((value) => !value || /^[A-Z]{5}[0-9]{4}[A-Z]$/.test(value.replace(/\s/g, '').toUpperCase()), {
+      message: 'PAN must look like ABCDE1234F',
+    }),
   addressLine1: z.string().optional(),
   addressLine2: z.string().optional(),
   city: z.string().optional(),
@@ -39,14 +45,21 @@ const inputClass =
 
 const Field = ({
   label,
+  error,
   children,
 }: {
   label: string
+  error?: string
   children: React.ReactNode
 }) => (
   <label className="block">
     <span className="mb-1 block text-sm font-semibold text-on-surface">{label}</span>
     {children}
+    {error && (
+      <span role="alert" className="mt-1 block text-xs text-danger-text">
+        {error}
+      </span>
+    )}
   </label>
 )
 
@@ -66,7 +79,12 @@ const PersonalInfoSection = ({ employeeId, canEdit }: { employeeId: string; canE
     enabled: canView,
   })
 
-  const { register, handleSubmit, reset } = useForm<FormValues>({
+  const {
+    register,
+    handleSubmit,
+    reset,
+    formState: { errors },
+  } = useForm<FormValues>({
     resolver: zodResolver(schema),
     defaultValues: {},
   })
@@ -80,6 +98,7 @@ const PersonalInfoSection = ({ employeeId, canEdit }: { employeeId: string; canE
         personalEmail: data.personalEmail ?? '',
         phone: data.phone ?? '',
         alternatePhone: data.alternatePhone ?? '',
+        panNumber: data.panNumber ?? '',
         addressLine1: data.addressLine1 ?? '',
         addressLine2: data.addressLine2 ?? '',
         city: data.city ?? '',
@@ -101,7 +120,8 @@ const PersonalInfoSection = ({ employeeId, canEdit }: { employeeId: string; canE
   const mutation = useMutation({
     mutationFn: async (values: FormValues) => {
       const payload = Object.fromEntries(
-        Object.entries(values).map(([key, value]) => [key, value === '' ? undefined : value]),
+        // An empty PAN is sent as-is so it can be cleared; other empty fields are left unchanged.
+        Object.entries(values).map(([key, value]) => [key, value === '' && key !== 'panNumber' ? undefined : value]),
       )
       const { data } = await api.put<PersonalInfo>(`/employees/${employeeId}/personal-info`, payload)
       return data
@@ -171,7 +191,7 @@ const PersonalInfoSection = ({ employeeId, canEdit }: { employeeId: string; canE
             <option value="OTHER">Other</option>
           </select>
         </Field>
-        <Field label="Personal Email">
+        <Field label="Personal Email" error={errors.personalEmail?.message}>
           <input type="email" className={inputClass} disabled={!isEditing} {...register('personalEmail')} />
         </Field>
         <Field label="Phone">
@@ -179,6 +199,16 @@ const PersonalInfoSection = ({ employeeId, canEdit }: { employeeId: string; canE
         </Field>
         <Field label="Alternate Phone">
           <input type="tel" className={inputClass} disabled={!isEditing} {...register('alternatePhone')} />
+        </Field>
+        <Field label="PAN" error={errors.panNumber?.message}>
+          <input
+            className={`${inputClass} uppercase`}
+            maxLength={10}
+            autoComplete="off"
+            placeholder="ABCDE1234F"
+            disabled={!isEditing}
+            {...register('panNumber')}
+          />
         </Field>
         <Field label="Address Line 1">
           <input className={inputClass} disabled={!isEditing} {...register('addressLine1')} />

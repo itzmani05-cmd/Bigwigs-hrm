@@ -2,7 +2,7 @@ import { zodResolver } from '@hookform/resolvers/zod'
 import { useMutation, useQuery } from '@tanstack/react-query'
 import { ChevronRight, Eye, EyeOff, RefreshCw } from 'lucide-react'
 import { useEffect, useState } from 'react'
-import { useForm } from 'react-hook-form'
+import { useForm, useWatch } from 'react-hook-form'
 import { Link, useNavigate } from 'react-router-dom'
 import { toast } from 'sonner'
 import { z } from 'zod'
@@ -77,7 +77,7 @@ const NewEmployeePageContent = () => {
     register,
     handleSubmit,
     setValue,
-    watch,
+    control,
     formState: { errors, isSubmitting },
   } = useForm<FormValues>({ resolver: zodResolver(schema) })
 
@@ -99,7 +99,8 @@ const NewEmployeePageContent = () => {
     queryKey: ['employees', 'assignable-roles'],
     queryFn: async () => (await api.get<AssignableRole[]>('/employees/assignable-roles')).data,
   })
-  const roleId = watch('roleId')
+  const roleId = useWatch({ control, name: 'roleId' })
+  const passwordValue = useWatch({ control, name: 'password' })
   const selectedRole = roles?.find((role) => role.id === roleId)
 
   useEffect(() => {
@@ -194,7 +195,7 @@ const NewEmployeePageContent = () => {
                 <RefreshCw size={14} />
               </button>
             </div>
-            {watch('password') && (
+            {passwordValue && (
               <span className="mt-1 block text-xs text-on-surface-variant">
                 Share this password with the employee - It won&apos;t be shown again after saving.
               </span>

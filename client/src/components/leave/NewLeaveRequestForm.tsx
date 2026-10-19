@@ -1,7 +1,7 @@
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { Calendar, FilePlus, Plane, Send } from 'lucide-react'
-import { useForm } from 'react-hook-form'
+import { useForm, useWatch } from 'react-hook-form'
 import { toast } from 'sonner'
 import { z } from 'zod'
 import { api, toastApiError } from '../../lib/api'
@@ -49,13 +49,13 @@ const NewLeaveRequestForm = ({ employeeId }: { employeeId: string }) => {
   const {
     register,
     handleSubmit,
-    watch,
+    control,
     reset,
     formState: { errors },
   } = useForm<ApplyFormValues>({ resolver: zodResolver(applySchema) })
 
-  const isHalfDay = watch('isHalfDay')
-  const reasonLength = (watch('reason') ?? '').length
+  const isHalfDay = useWatch({ control, name: 'isHalfDay' })
+  const reasonLength = (useWatch({ control, name: 'reason' }) ?? '').length
 
   const mutation = useMutation({
     mutationFn: async (values: ApplyFormValues) => {

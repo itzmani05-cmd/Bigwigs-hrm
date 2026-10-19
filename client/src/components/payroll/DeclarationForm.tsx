@@ -1,6 +1,7 @@
 import { DECLARATION_FIELDS, formatInr } from '../../lib/payrollApi'
 import type { DeclarationDraft } from './declarationDraft'
-import { Field, inputClass, parseAmount } from './ui'
+import { Field, inputClass } from './ui'
+import { parseAmount } from './payrollHelpers'
 
 const DeclarationForm = ({
   draft,
