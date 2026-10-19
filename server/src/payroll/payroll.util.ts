@@ -154,3 +154,28 @@ export const paginate = (page = 1, limit = 20) => ({
   skip: (page - 1) * limit,
   take: limit,
 });
+
+/**
+ * Runs `fn` while holding a Postgres advisory lock called `key`. Callers using
+ * the same key take turns (across server instances too); the lock is released
+ * when `fn` finishes. `fn` does its own work on other connections: the
+ * transaction here exists only to hold the lock.
+ */
+export const withAdvisoryLock = <T>(
+  prisma: PrismaService,
+  key: string,
+  fn: () => Promise<T>,
+): Promise<T> =>
+  prisma.$transaction(
+    async (tx) => {
+      await lockKey(tx, key);
+      return fn();
+    },
+    { timeout: 300_000, maxWait: 60_000 },
+  );
+
+/** Takes the advisory lock `key` until the end of the transaction `tx`. */
+export const lockKey = (
+  tx: Pick<Prisma.TransactionClient, '$executeRaw'>,
+  key: string,
+) => tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${key}))`;

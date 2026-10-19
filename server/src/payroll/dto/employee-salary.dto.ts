@@ -15,6 +15,7 @@ import {
 } from 'class-validator';
 import { PaginationQueryDto } from '../../common/dto/pagination-query.dto';
 import { EmploymentStatus } from '../../../generated/prisma/client';
+import { MAX_MONTHLY_AMOUNT } from './limits';
 
 export class QueryPayrollEmployeesDto extends PaginationQueryDto {
   @IsOptional()
@@ -44,6 +45,7 @@ export class SalaryComponentOverrideDto {
   @Type(() => Number)
   @IsNumber({ maxDecimalPlaces: 2 })
   @Min(0)
+  @Max(MAX_MONTHLY_AMOUNT)
   fixedAmount?: number;
 
   @IsOptional()
@@ -61,6 +63,7 @@ export class AssignSalaryDto {
   @Type(() => Number)
   @IsNumber({ maxDecimalPlaces: 2 })
   @Min(0)
+  @Max(MAX_MONTHLY_AMOUNT)
   monthlyGross!: number;
 
   /** Defaults to gross plus the structure's employer contributions. */
@@ -68,6 +71,7 @@ export class AssignSalaryDto {
   @Type(() => Number)
   @IsNumber({ maxDecimalPlaces: 2 })
   @Min(0)
+  @Max(MAX_MONTHLY_AMOUNT)
   monthlyCtc?: number;
 
   @IsDateString()

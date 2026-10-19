@@ -8,11 +8,13 @@ import {
   IsString,
   IsUUID,
   Matches,
+  Max,
   MaxLength,
   Min,
 } from 'class-validator';
 import { PaginationQueryDto } from '../../common/dto/pagination-query.dto';
 import { TaxRegime } from '../../../generated/prisma/client';
+import { MAX_ANNUAL_AMOUNT } from './limits';
 
 const FY_PATTERN = /^\d{4}-\d{4}$/;
 const FY_MESSAGE = 'financialYear must be in the form YYYY-YYYY';
@@ -22,6 +24,7 @@ const Amount = () => (target: object, key: string) => {
   Type(() => Number)(target, key);
   IsNumber({ maxDecimalPlaces: 2 })(target, key);
   Min(0)(target, key);
+  Max(MAX_ANNUAL_AMOUNT)(target, key);
 };
 
 export class FinancialYearQueryDto {

@@ -15,6 +15,7 @@ import {
 } from 'class-validator';
 import { upperCode } from './transforms';
 import { StatutoryType } from '../../../generated/prisma/client';
+import { MAX_MONTHLY_AMOUNT } from './limits';
 
 export class CreateStatutoryRuleDto {
   /** PROFESSIONAL_TAX slabs are managed under /professional-tax-rules. */
@@ -57,6 +58,7 @@ export class CreateStatutoryRuleDto {
   @Type(() => Number)
   @IsNumber({ maxDecimalPlaces: 2 })
   @Min(0)
+  @Max(MAX_MONTHLY_AMOUNT)
   wageCeiling?: number | null;
 
   @IsOptional()
@@ -97,17 +99,20 @@ export class CreateProfessionalTaxRuleDto {
   @Type(() => Number)
   @IsNumber({ maxDecimalPlaces: 2 })
   @Min(0)
+  @Max(MAX_MONTHLY_AMOUNT)
   minimumSalary!: number;
 
   @IsOptional()
   @Type(() => Number)
   @IsNumber({ maxDecimalPlaces: 2 })
   @Min(0)
+  @Max(MAX_MONTHLY_AMOUNT)
   maximumSalary?: number | null;
 
   @Type(() => Number)
   @IsNumber({ maxDecimalPlaces: 2 })
   @Min(0)
+  @Max(MAX_MONTHLY_AMOUNT)
   taxAmount!: number;
 
   @IsIn(['MONTHLY', 'HALF_YEARLY', 'YEARLY'])

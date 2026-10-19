@@ -23,6 +23,7 @@ import {
   PayrollPaymentMethod,
   PayrollRunStatus,
 } from '../../../generated/prisma/client';
+import { MAX_ADJUSTMENT_AMOUNT } from './limits';
 
 export class QueryPayrollRunsDto extends PaginationQueryDto {
   @IsOptional()
@@ -103,6 +104,7 @@ export class CreateAdjustmentDto {
   @Type(() => Number)
   @IsNumber({ maxDecimalPlaces: 2 })
   @Min(0.01)
+  @Max(MAX_ADJUSTMENT_AMOUNT)
   amount!: number;
 
   /** true adds to pay (bonus, arrear); false deducts (recovery, advance). */

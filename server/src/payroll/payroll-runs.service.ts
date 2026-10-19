@@ -4,11 +4,11 @@ import {
   Injectable,
   NotFoundException,
 } from '@nestjs/common';
+import { Prisma } from '../../generated/prisma/client';
 import type {
   PayrollPaymentMethod,
   PayrollRun,
   PayrollRunStatus,
-  Prisma,
 } from '../../generated/prisma/client';
 import { AuditService } from '../audit/audit.service';
 import { PrismaService } from '../prisma/prisma.service';
@@ -37,6 +37,7 @@ import {
   num,
   paginate,
   toDate,
+  withAdvisoryLock,
 } from './payroll.util';
 
 export { TIMELINE_STEPS, timelineStep } from './payroll-runs.mappers';
@@ -57,6 +58,32 @@ const RUN_AUDIT_ACTIONS = {
   cancelled: 'PAYROLL_RUN_CANCELLED',
 } as const;
 
+/**
+ * Makes calls on the same payroll run take turns. Two people approving,
+ * finalizing or adjusting one run at once used to collide in the database and
+ * fail with a 500; now the second waits, then sees the run's new state and
+ * gets the proper 4xx. The first argument must be the run id.
+ */
+function OneAtATimePerRun() {
+  return <A extends unknown[], R>(
+    _target: PayrollRunsService,
+    _key: string,
+    descriptor: TypedPropertyDescriptor<(id: string, ...args: A) => Promise<R>>,
+  ) => {
+    const original = descriptor.value!;
+    descriptor.value = function (
+      this: PayrollRunsService,
+      id: string,
+      ...args: A
+    ) {
+      return this.withRunLock(
+        id,
+        () => original.call(this, id, ...args) as Promise<R>,
+      );
+    };
+  };
+}
+
 @Injectable()
 export class PayrollRunsService {
   constructor(
@@ -64,6 +91,11 @@ export class PayrollRunsService {
     private readonly calculation: PayrollCalculationService,
     private readonly audit: AuditService,
   ) {}
+
+  /** Runs `fn` once any other operation on this run has finished. */
+  withRunLock<T>(id: string, fn: () => Promise<T>): Promise<T> {
+    return withAdvisoryLock(this.prisma, `payroll-run:${id}`, fn);
+  }
 
   async list(query: QueryPayrollRunsDto) {
     const search = query.search?.trim().toLowerCase();
@@ -217,7 +249,15 @@ export class PayrollRunsService {
 
   // --- Lifecycle ------------------------------------------------------------
 
-  async create(dto: CreatePayrollRunDto, actorId: string) {
+  create(dto: CreatePayrollRunDto, actorId: string) {
+    return withAdvisoryLock(
+      this.prisma,
+      `payroll-run-month:${dto.payrollYear}-${dto.payrollMonth}`,
+      () => this.createUnlocked(dto, actorId),
+    );
+  }
+
+  private async createUnlocked(dto: CreatePayrollRunDto, actorId: string) {
     const period = payrollPeriod(dto.payrollMonth, dto.payrollYear);
     const existing = await this.prisma.payrollRun.findUnique({
       where: {
@@ -254,18 +294,32 @@ export class PayrollRunsService {
           });
           return tx.payrollRun.update({ where: { id: existing.id }, data });
         })
-      : await this.prisma.payrollRun.create({
-          data: {
-            payrollMonth: dto.payrollMonth,
-            payrollYear: dto.payrollYear,
-            ...data,
-          },
-        });
+      : await this.prisma.payrollRun
+          .create({
+            data: {
+              payrollMonth: dto.payrollMonth,
+              payrollYear: dto.payrollYear,
+              ...data,
+            },
+          })
+          .catch((error: unknown) => {
+            // Another server instance created it between our check and insert.
+            if (
+              error instanceof Prisma.PrismaClientKnownRequestError &&
+              error.code === 'P2002'
+            ) {
+              throw new ConflictException(
+                `A payroll run for ${monthLabel(dto.payrollMonth, dto.payrollYear)} already exists`,
+              );
+            }
+            throw error;
+          });
 
     await this.log(actorId, RUN_AUDIT_ACTIONS.created, run);
     return this.get(run.id);
   }
 
+  @OneAtATimePerRun()
   async update(id: string, dto: UpdatePayrollRunDto, actorId: string) {
     const run = await this.findOrThrow(id);
     this.assertStatus(run, ['DRAFT', 'CALCULATED'], 'edited');
@@ -286,7 +340,9 @@ export class PayrollRunsService {
       },
     });
     if (methodChanged && run.status === 'CALCULATED') {
-      await this.calculation.calculate(id);
+      await this.calculation.calculate(id, undefined, {
+        alreadyLocked: true,
+      });
       await this.log(actorId, RUN_AUDIT_ACTIONS.calculated, run, {
         reason: 'LOP method changed',
       });
@@ -294,9 +350,12 @@ export class PayrollRunsService {
     return this.get(id);
   }
 
+  @OneAtATimePerRun()
   async calculate(id: string, actorId: string) {
     const run = await this.findOrThrow(id);
-    const result = await this.calculation.calculate(id);
+    const result = await this.calculation.calculate(id, undefined, {
+      alreadyLocked: true,
+    });
     await this.log(actorId, RUN_AUDIT_ACTIONS.calculated, run, {
       calculated: result.calculated,
       skipped: result.skipped.length,
@@ -304,6 +363,7 @@ export class PayrollRunsService {
     return { run: await this.get(id), ...result };
   }
 
+  @OneAtATimePerRun()
   async approve(id: string, actorId: string) {
     const run = await this.findOrThrow(id);
     this.assertStatus(run, ['CALCULATED'], 'approved');
@@ -323,6 +383,7 @@ export class PayrollRunsService {
     return this.get(id);
   }
 
+  @OneAtATimePerRun()
   async reopen(id: string, actorId: string) {
     const run = await this.findOrThrow(id);
     this.assertStatus(run, ['APPROVED'], 'reopened');
@@ -338,6 +399,7 @@ export class PayrollRunsService {
    * Locks the run (the database refuses any later change to its items) and
    * queues a payment and payslip for every employee not on hold.
    */
+  @OneAtATimePerRun()
   async finalize(
     id: string,
     paymentMethod: PayrollPaymentMethod | undefined,
@@ -392,6 +454,7 @@ export class PayrollRunsService {
     return this.get(id);
   }
 
+  @OneAtATimePerRun()
   async cancel(id: string, actorId: string) {
     const run = await this.findOrThrow(id);
     this.assertStatus(run, ['DRAFT', 'CALCULATED', 'APPROVED'], 'cancelled');
@@ -406,6 +469,7 @@ export class PayrollRunsService {
     return this.get(id);
   }
 
+  @OneAtATimePerRun()
   async remove(id: string) {
     const run = await this.findOrThrow(id);
     this.assertStatus(run, ['DRAFT', 'CANCELLED'], 'deleted');
@@ -414,6 +478,7 @@ export class PayrollRunsService {
 
   // --- Items ----------------------------------------------------------------
 
+  @OneAtATimePerRun()
   async hold(id: string, itemId: string) {
     const run = await this.findOrThrow(id);
     this.assertStatus(run, ['CALCULATED', 'APPROVED'], 'changed');
@@ -431,6 +496,7 @@ export class PayrollRunsService {
    * back; after, the item is locked, so releasing queues its payment and
    * payslip instead.
    */
+  @OneAtATimePerRun()
   async release(id: string, itemId: string, actorId: string) {
     const run = await this.findOrThrow(id);
     this.assertStatus(run, ['CALCULATED', 'APPROVED', 'FINALIZED'], 'changed');
@@ -491,6 +557,7 @@ export class PayrollRunsService {
     return this.item(id, itemId);
   }
 
+  @OneAtATimePerRun()
   async addAdjustment(
     id: string,
     itemId: string,
@@ -518,6 +585,7 @@ export class PayrollRunsService {
       [item.employeeId],
       {
         keepFailed: true,
+        alreadyLocked: true,
       },
     );
     if (skipped.length) {
@@ -545,6 +613,7 @@ export class PayrollRunsService {
     return this.currentItem(id, item.employeeId);
   }
 
+  @OneAtATimePerRun()
   async removeAdjustment(
     id: string,
     itemId: string,
@@ -564,6 +633,7 @@ export class PayrollRunsService {
       [item.employeeId],
       {
         keepFailed: true,
+        alreadyLocked: true,
       },
     );
     if (skipped.length) {

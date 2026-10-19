@@ -1,4 +1,5 @@
 import { ConflictException, NotFoundException } from '@nestjs/common';
+import { Prisma } from '../../generated/prisma/client';
 import {
   PayrollRunsService,
   TIMELINE_STEPS,
@@ -198,11 +199,16 @@ const makeService = (run: object | null = RUN) => {
     $transaction: jest.fn((arg: unknown) =>
       Array.isArray(arg)
         ? Promise.all(arg)
-        : Promise.resolve((arg as (tx: unknown) => unknown)({})),
+        : Promise.resolve(
+            (arg as (tx: unknown) => unknown)({
+              $executeRaw: jest.fn().mockResolvedValue(0),
+            }),
+          ),
     ),
   };
   const calculation = {
     readiness: jest.fn().mockResolvedValue({ ready: true }),
+    calculate: jest.fn().mockResolvedValue({ calculated: 0, skipped: [] }),
   };
   const audit = { log: jest.fn().mockResolvedValue(undefined) };
   const service = new PayrollRunsService(
@@ -210,7 +216,7 @@ const makeService = (run: object | null = RUN) => {
     calculation as never,
     audit as never,
   );
-  return { service, prisma, audit };
+  return { service, prisma, audit, calculation };
 };
 
 describe('timelineStep', () => {
@@ -440,6 +446,7 @@ describe('PayrollRunsService lifecycle rules', () => {
     ]);
     const order: string[] = [];
     const tx = {
+      $executeRaw: jest.fn().mockResolvedValue(0),
       payrollPayment: {
         createMany: jest.fn(() => Promise.resolve(order.push('payments'))),
       },
@@ -508,5 +515,117 @@ describe('PayrollRunsService lifecycle rules', () => {
     prisma.payrollItem.findFirst.mockResolvedValue({ ...ITEM, status: 'HOLD' });
     await service.hold('run-1', 'item-1');
     expect(prisma.payrollItem.update).not.toHaveBeenCalled();
+  });
+});
+
+describe('PayrollRunsService taking turns', () => {
+  /** Makes every transaction run its callback, and records each advisory lock taken. */
+  const recordLocks = (prisma: ReturnType<typeof makeService>['prisma']) => {
+    const keys: unknown[] = [];
+    prisma.$transaction.mockImplementation((arg: unknown) =>
+      Array.isArray(arg)
+        ? Promise.all(arg)
+        : Promise.resolve(
+            (arg as (tx: unknown) => unknown)({
+              $executeRaw: jest.fn((_sql: unknown, key: unknown) => {
+                keys.push(key);
+                return Promise.resolve(0);
+              }),
+            }),
+          ),
+    );
+    return keys;
+  };
+
+  it.each([
+    ['approve', (s: PayrollRunsService) => s.approve('run-1', 'u1')],
+    ['reopen', (s: PayrollRunsService) => s.reopen('run-1', 'u1')],
+    ['cancel', (s: PayrollRunsService) => s.cancel('run-1', 'u1')],
+    ['delete', (s: PayrollRunsService) => s.remove('run-1')],
+    ['hold', (s: PayrollRunsService) => s.hold('run-1', 'item-1')],
+    ['release', (s: PayrollRunsService) => s.release('run-1', 'item-1', 'u1')],
+    ['calculate', (s: PayrollRunsService) => s.calculate('run-1', 'u1')],
+    [
+      'finalize',
+      (s: PayrollRunsService) => s.finalize('run-1', undefined, 'u1'),
+    ],
+    [
+      'add an adjustment',
+      (s: PayrollRunsService) =>
+        s.addAdjustment(
+          'run-1',
+          'item-1',
+          { type: 'BONUS', name: 'x', amount: 5, isEarning: true },
+          'u1',
+        ),
+    ],
+    [
+      'remove an adjustment',
+      (s: PayrollRunsService) =>
+        s.removeAdjustment('run-1', 'item-1', 'adj-1', 'u1'),
+    ],
+    ['update', (s: PayrollRunsService) => s.update('run-1', {}, 'u1')],
+  ])('%s waits for other work on the same run', async (_name, call) => {
+    const { service, prisma } = makeService({ ...RUN, status: 'CALCULATED' });
+    const keys = recordLocks(prisma);
+
+    await call(service).catch(() => undefined);
+
+    expect(keys[0]).toBe('payroll-run:run-1');
+  });
+
+  it('lets different runs go at the same time (different lock keys)', async () => {
+    const { service, prisma } = makeService({ ...RUN, status: 'CALCULATED' });
+    const keys = recordLocks(prisma);
+
+    await service.hold('run-1', 'item-1');
+    await service.hold('run-2', 'item-1');
+
+    expect(keys).toEqual(['payroll-run:run-1', 'payroll-run:run-2']);
+  });
+
+  it('tells the nested calculation the lock is already held', async () => {
+    const { service, calculation } = makeService({
+      ...RUN,
+      status: 'CALCULATED',
+    });
+    await service.calculate('run-1', 'u1');
+    // Waiting for a lock it already holds would deadlock.
+    expect(calculation.calculate).toHaveBeenCalledWith('run-1', undefined, {
+      alreadyLocked: true,
+    });
+  });
+
+  it('creates one run per month at a time', async () => {
+    const { service, prisma } = makeService(null);
+    const keys = recordLocks(prisma);
+    Object.assign(prisma.payrollRun, {
+      findUnique: jest.fn().mockResolvedValue(null),
+      create: jest.fn().mockResolvedValue({ id: 'new-run' }),
+    });
+
+    await service
+      .create({ payrollMonth: 5, payrollYear: 2026 }, 'u1')
+      .catch(() => undefined);
+
+    expect(keys[0]).toBe('payroll-run-month:2026-5');
+  });
+
+  it('answers 409, not 500, if the insert still collides with another instance', async () => {
+    const { service, prisma } = makeService(null);
+    recordLocks(prisma);
+    Object.assign(prisma.payrollRun, {
+      findUnique: jest.fn().mockResolvedValue(null),
+      create: jest.fn().mockRejectedValue(
+        new Prisma.PrismaClientKnownRequestError('dup', {
+          code: 'P2002',
+          clientVersion: 'x',
+        }),
+      ),
+    });
+
+    await expect(
+      service.create({ payrollMonth: 5, payrollYear: 2026 }, 'u1'),
+    ).rejects.toBeInstanceOf(ConflictException);
   });
 });

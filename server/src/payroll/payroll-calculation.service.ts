@@ -37,7 +37,7 @@ import {
   employeeRuleRows,
   type EmployeeSalaryWithComponents,
 } from './payroll-employees.service';
-import { employeeName, num, numOrNull, toDate } from './payroll.util';
+import { employeeName, lockKey, num, numOrNull, toDate } from './payroll.util';
 import { declarationAmounts } from './tax-declarations.service';
 
 /** Components the engine writes lines for, created on first use. */
@@ -163,11 +163,13 @@ export class PayrollCalculationService {
    * Existing items for those employees are replaced; their adjustments are
    * carried over to the new items. With `keepFailed`, an employee whose
    * calculation fails keeps their previous item instead of dropping out.
+   * Calculations of one run take turns; a caller that already holds the run's
+   * lock passes `alreadyLocked` (waiting for it again would deadlock).
    */
   async calculate(
     runId: string,
     employeeIds?: string[],
-    options: { keepFailed?: boolean } = {},
+    options: { keepFailed?: boolean; alreadyLocked?: boolean } = {},
   ) {
     const run = await this.prisma.payrollRun.findUnique({
       where: { id: runId },
@@ -454,6 +456,7 @@ export class PayrollCalculationService {
 
     await this.prisma.$transaction(
       async (tx) => {
+        if (!options.alreadyLocked) await lockKey(tx, `payroll-run:${runId}`);
         const replaced = options.keepFailed
           ? results.map((r) => r.employeeId)
           : employeeIds;

@@ -22,6 +22,7 @@ import {
 import { upperCode } from './transforms';
 import { PaginationQueryDto } from '../../common/dto/pagination-query.dto';
 import { SalaryCalculationType } from '../../../generated/prisma/client';
+import { MAX_MONTHLY_AMOUNT } from './limits';
 
 export class StructureComponentDto {
   @IsUUID()
@@ -39,6 +40,7 @@ export class StructureComponentDto {
   @Type(() => Number)
   @IsNumber({ maxDecimalPlaces: 2 })
   @Min(0)
+  @Max(MAX_MONTHLY_AMOUNT)
   fixedAmount?: number;
 
   @IsOptional()
@@ -114,5 +116,6 @@ export class PreviewSalaryDto {
   @Type(() => Number)
   @IsNumber({ maxDecimalPlaces: 2 })
   @Min(0)
+  @Max(MAX_MONTHLY_AMOUNT)
   monthlyGross!: number;
 }
