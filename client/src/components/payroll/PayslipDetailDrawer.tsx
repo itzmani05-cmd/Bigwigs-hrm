@@ -27,11 +27,16 @@ const PayslipDetailDrawer = ({
   onClose,
   onDownload,
   isDownloading,
+  onDownloadPdf,
+  isDownloadingPdf,
 }: {
   row: PayslipRow
   onClose: () => void
+  /** The CSV export, kept for people who want the figures in a spreadsheet. */
   onDownload: (row: PayslipRow) => void
   isDownloading: boolean
+  onDownloadPdf: (row: PayslipRow) => void
+  isDownloadingPdf: boolean
 }) => (
   <Drawer
     title={monthLabel(row.payPeriod.payrollMonth, row.payPeriod.payrollYear)}
@@ -43,15 +48,25 @@ const PayslipDetailDrawer = ({
     }
     onClose={onClose}
     footer={
-      <button
-        type="button"
-        onClick={() => onDownload(row)}
-        disabled={isDownloading}
-        className="flex w-full items-center justify-center gap-2 rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-on-primary transition hover:bg-primary-container disabled:cursor-not-allowed disabled:opacity-60"
-      >
-        <Download size={16} />
-        {isDownloading ? 'Preparing…' : 'Download Payslip (CSV)'}
-      </button>
+      <div className="flex flex-col gap-2">
+        <button
+          type="button"
+          onClick={() => onDownloadPdf(row)}
+          disabled={isDownloadingPdf}
+          className="flex w-full items-center justify-center gap-2 rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-on-primary transition hover:bg-primary-container disabled:cursor-not-allowed disabled:opacity-60"
+        >
+          <Download size={16} />
+          {isDownloadingPdf ? 'Preparing…' : 'Download Payslip (PDF)'}
+        </button>
+        <button
+          type="button"
+          onClick={() => onDownload(row)}
+          disabled={isDownloading}
+          className="flex w-full items-center justify-center gap-2 rounded-lg border border-border-base px-4 py-2 text-sm font-semibold text-on-surface-variant transition hover:bg-surface-container-low disabled:cursor-not-allowed disabled:opacity-60"
+        >
+          {isDownloading ? 'Preparing…' : 'Download as CSV'}
+        </button>
+      </div>
     }
   >
     <div className="flex flex-col gap-5">

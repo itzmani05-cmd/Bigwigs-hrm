@@ -1,3 +1,5 @@
+import { api } from './api'
+
 export { formatDate } from './format'
 // Shared types/helpers for the self-service "My Payroll" experience. Backed
 // by the real `/payroll/reports/payslips` endpoint (self-service scoped —
@@ -12,6 +14,8 @@ export interface PayslipLine {
 }
 
 export interface PayslipRow {
+  /** What the PDF payslip is fetched by. */
+  payrollItemId: string
   employeeId: string
   employeeCode: string
   employeeName: string
@@ -44,6 +48,40 @@ export interface PayslipRow {
   netSalary: number
   monthlyCtc: number
 }
+
+/**
+ * Opens (or saves) the PDF salary slip. The tab is opened before the request
+ * so popup blockers allow it; the file itself comes with the session cookie.
+ */
+export const openPayslipPdf = async (payrollItemId: string, options: { download?: boolean } = {}) => {
+  const download = options.download ?? false
+  const tab = download ? null : window.open('', '_blank')
+  try {
+    const res = await api.get<Blob>(`/payroll/reports/payslips/${payrollItemId}/pdf`, {
+      params: download ? { download: 'true' } : undefined,
+      responseType: 'blob',
+    })
+    const url = URL.createObjectURL(res.data)
+    if (download) {
+      const link = document.createElement('a')
+      link.href = url
+      link.download = fileNameFrom(res.headers['content-disposition']) ?? 'payslip.pdf'
+      link.click()
+    } else if (tab) {
+      tab.opener = null
+      tab.location.href = url
+    } else {
+      window.location.assign(url)
+    }
+    setTimeout(() => URL.revokeObjectURL(url), 60_000)
+  } catch (error) {
+    tab?.close()
+    throw error
+  }
+}
+
+const fileNameFrom = (header: unknown) =>
+  typeof header === 'string' ? /filename="([^"]+)"/.exec(header)?.[1] : undefined
 
 export const MONTH_NAMES = [
   'January', 'February', 'March', 'April', 'May', 'June',

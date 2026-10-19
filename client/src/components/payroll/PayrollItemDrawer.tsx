@@ -1,5 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { Trash2 } from 'lucide-react'
+import { FileText, Trash2 } from 'lucide-react'
 import { useState, type ReactNode } from 'react'
 import { toast } from 'sonner'
 import { useAuth } from '../../context/AuthContext'
@@ -27,6 +27,7 @@ import { DetailRowsSkeleton } from '../ui/Skeleton'
 import { ErrorState } from '../ui/States'
 import { payrollSelectClass } from './PayrollFilterBar'
 import { AmountRow, dangerButtonClass, Field, inputClass, primaryButtonClass, secondaryButtonClass } from './ui'
+import { openPayslipPdf } from '../../lib/payslips'
 import { parseAmount } from './payrollHelpers'
 
 const Section = ({ title, children }: { title: string; children: ReactNode }) => (
@@ -136,10 +137,24 @@ const PayrollItemDrawer = ({
   const canProcess = hasPermission('payroll:process')
   // Marking a payment failed sits with payroll approvers, like marking it paid.
   const canApprove = hasPermission('payroll:approve')
+  // Printing a payslip for someone else needs the organisation-wide report permission.
+  const canViewPayslips = hasPermission('payroll-reports:read-all')
   const confirm = useConfirm()
   const queryClient = useQueryClient()
   const [adding, setAdding] = useState(false)
+  const [openingPdf, setOpeningPdf] = useState(false)
   const [failing, setFailing] = useState<{ paymentId: string; reason: string } | null>(null)
+
+  const viewPdf = async (payrollItemId: string) => {
+    setOpeningPdf(true)
+    try {
+      await openPayslipPdf(payrollItemId)
+    } catch (error) {
+      toastApiError(error, 'Could not open the payslip.')
+    } finally {
+      setOpeningPdf(false)
+    }
+  }
 
   const { data, isLoading, error } = useQuery({
     queryKey: ['payroll', 'run-item', runId, itemId],
@@ -375,6 +390,17 @@ const PayrollItemDrawer = ({
                   </div>
                 ))}
                 {data.payslip && <AmountRow label={`Payslip ${data.payslip.payslipNumber}`} value={<Badge status={data.payslip.status} />} />}
+                {data.payslip && canViewPayslips && (
+                  <button
+                    type="button"
+                    disabled={openingPdf}
+                    onClick={() => void viewPdf(data.id)}
+                    className="mt-1 flex items-center gap-1.5 text-xs font-semibold text-primary hover:underline disabled:opacity-60"
+                  >
+                    <FileText size={14} />
+                    {openingPdf ? 'Opening…' : 'View payslip PDF'}
+                  </button>
+                )}
               </Section>
             )}
           </div>

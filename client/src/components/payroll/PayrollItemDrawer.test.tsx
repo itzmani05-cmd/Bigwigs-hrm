@@ -14,6 +14,12 @@ vi.mock('../../lib/payrollApi', async (importOriginal) => ({
   failPayment,
 }))
 
+const { openPayslipPdf } = vi.hoisted(() => ({ openPayslipPdf: vi.fn() }))
+vi.mock('../../lib/payslips', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('../../lib/payslips')>()),
+  openPayslipPdf,
+}))
+
 const permissions = new Set<string>()
 vi.mock('../../context/AuthContext', () => ({
   useAuth: () => ({ hasPermission: (key: string) => permissions.has(key) }),
@@ -120,5 +126,63 @@ describe('PayrollItemDrawer — mark payment as failed', () => {
 
     await waitFor(() => expect(confirm).toHaveBeenCalled())
     expect(failPayment).not.toHaveBeenCalled()
+  })
+})
+
+describe('PayrollItemDrawer — payslip PDF', () => {
+  const withPayslip = (status = 'PUBLISHED') =>
+    ({ ...item('PAID'), payslip: { id: 'ps-1', payslipNumber: 'PS-202610-BW-001', status, publishedAt: null } }) as unknown as RunItemDetail
+
+  beforeEach(() => {
+    permissions.clear()
+    fetchRunItem.mockReset()
+    openPayslipPdf.mockReset().mockResolvedValue(undefined)
+  })
+
+  it('opens the payslip for someone who can read organisation-wide payroll reports', async () => {
+    permissions.add('payroll-reports:read-all')
+    fetchRunItem.mockResolvedValue(withPayslip())
+    renderDrawer(drawer)
+
+    await userEvent.click(await screen.findByRole('button', { name: 'View payslip PDF' }))
+
+    // Addressed by the payroll item's id, which is what the server looks up.
+    await waitFor(() => expect(openPayslipPdf).toHaveBeenCalledWith('item-1'))
+  })
+
+  it('also works for a payslip not yet published (HR can preview it)', async () => {
+    permissions.add('payroll-reports:read-all')
+    fetchRunItem.mockResolvedValue(withPayslip('GENERATED'))
+    renderDrawer(drawer)
+    expect(await screen.findByRole('button', { name: 'View payslip PDF' })).toBeInTheDocument()
+  })
+
+  it('is hidden without that permission', async () => {
+    permissions.add('payroll:approve')
+    fetchRunItem.mockResolvedValue(withPayslip())
+    renderDrawer(drawer)
+
+    await screen.findByText(/Payslip PS-202610-BW-001/)
+    expect(screen.queryByRole('button', { name: 'View payslip PDF' })).not.toBeInTheDocument()
+  })
+
+  it('is hidden when there is no payslip yet (the run is not finalized)', async () => {
+    permissions.add('payroll-reports:read-all')
+    fetchRunItem.mockResolvedValue(item('PENDING'))
+    renderDrawer(drawer)
+
+    await screen.findByText('Payment')
+    expect(screen.queryByRole('button', { name: 'View payslip PDF' })).not.toBeInTheDocument()
+  })
+
+  it('shows a busy button, then recovers if it cannot be opened', async () => {
+    permissions.add('payroll-reports:read-all')
+    fetchRunItem.mockResolvedValue(withPayslip())
+    openPayslipPdf.mockRejectedValue(new Error('nope'))
+    renderDrawer(drawer)
+
+    await userEvent.click(await screen.findByRole('button', { name: 'View payslip PDF' }))
+
+    await waitFor(() => expect(screen.getByRole('button', { name: 'View payslip PDF' })).toBeEnabled())
   })
 })

@@ -29,6 +29,7 @@ import {
   formatDate,
   fyLabel,
   monthLabel,
+  openPayslipPdf,
   recentFyStartYears,
   sortByPeriodDesc,
   type PayslipRow,
@@ -110,6 +111,7 @@ const MyPayslipsPageContent = () => {
   const [tab, setTab] = useState<(typeof TABS)[number]['id']>('payslips')
   const [selectedRow, setSelectedRow] = useState<PayslipRow | null>(null)
   const [downloadingRunId, setDownloadingRunId] = useState<string | null>(null)
+  const [pdfItemId, setPdfItemId] = useState<string | null>(null)
 
   const payslipsQuery = useQuery({
     queryKey: ['my-payslips', fyStartYear],
@@ -119,6 +121,8 @@ const MyPayslipsPageContent = () => {
           periodStart: `${fyStartYear}-04-01`,
           periodEnd: `${fyStartYear + 1}-03-31`,
           limit: 100,
+          // The list is shown on screen, so ask for rows; without this the server sends a CSV file.
+          format: 'json',
         },
       })
       return data
@@ -158,6 +162,17 @@ const MyPayslipsPageContent = () => {
   const handleStatusChange = (value: string) => {
     setStatusFilter(value as '' | 'PAID' | 'PENDING')
     setPage(1)
+  }
+
+  const handlePdf = async (row: PayslipRow) => {
+    setPdfItemId(row.payrollItemId)
+    try {
+      await openPayslipPdf(row.payrollItemId, { download: true })
+    } catch (error) {
+      toastApiError(error, 'Could not download this payslip.')
+    } finally {
+      setPdfItemId(null)
+    }
   }
 
   const handleDownload = async (row: PayslipRow) => {
@@ -305,12 +320,13 @@ const MyPayslipsPageContent = () => {
                                 </button>
                                 <button
                                   type="button"
-                                  onClick={() => handleDownload(row)}
-                                  disabled={downloadingRunId === row.payPeriod.payrollRunId}
+                                  onClick={() => handlePdf(row)}
+                                  disabled={pdfItemId === row.payrollItemId}
+                                  aria-label={`Download payslip PDF for ${monthLabel(row.payPeriod.payrollMonth, row.payPeriod.payrollYear)}`}
                                   className="flex items-center gap-1.5 text-caption font-semibold text-on-surface-variant hover:text-primary disabled:opacity-50"
                                 >
                                   <Download size={14} />
-                                  {downloadingRunId === row.payPeriod.payrollRunId ? 'Preparing…' : 'Download'}
+                                  {pdfItemId === row.payrollItemId ? 'Preparing…' : 'Download PDF'}
                                 </button>
                               </div>
                             </td>
@@ -473,6 +489,8 @@ const MyPayslipsPageContent = () => {
           onClose={() => setSelectedRow(null)}
           onDownload={handleDownload}
           isDownloading={downloadingRunId === selectedRow.payPeriod.payrollRunId}
+          onDownloadPdf={handlePdf}
+          isDownloadingPdf={pdfItemId === selectedRow.payrollItemId}
         />
       )}
     </div>
