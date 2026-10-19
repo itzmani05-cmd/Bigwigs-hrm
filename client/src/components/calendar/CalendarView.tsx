@@ -93,7 +93,7 @@ const MonthGrid = ({
                     onClick={() => onSelectItem(item)}
                     className={`truncate rounded px-1 py-0.5 text-left text-[10px] font-semibold transition hover:opacity-80 ${itemChipClass(item).chip}`}
                   >
-                    {item.kind === 'birthday' ? `🎂 ${item.birthday.name}` : item.kind === 'leave' ? `${item.leave.employeeName}` : itemTitle(item)}
+                    {item.kind === 'birthday' ? `${item.birthday.name}'s birthday` : item.kind === 'leave' ? `${item.leave.employeeName}` : itemTitle(item)}
                   </button>
                 ))}
                 {hidden > 0 && (

@@ -1,8 +1,6 @@
-import { CalendarClock, FolderKanban, ListChecks, Users } from 'lucide-react'
-import { lazy } from 'react'
+import AttendanceTrendCard from '../../components/team/AttendanceTrendCard'
 import DashboardGreeting from '../../components/dashboard/DashboardGreeting'
 import PendingApprovalsCard from '../../components/dashboard/PendingApprovalsCard'
-import LazyChart from '../../components/ui/LazyChart'
 import {
   UpcomingTasksCard,
   ProjectPortfolioCard,
@@ -14,8 +12,6 @@ import { CardSkeleton, ListSkeleton, StatTilesSkeleton } from '../../components/
 import StatTile from '../../components/ui/StatTile'
 import { getApiErrorMessage } from '../../lib/api'
 import { useMyProjects, useTeamOverview } from '../../lib/teamApi'
-
-const AttendanceTrendCard = lazy(() => import('../../components/team/AttendanceTrendCard'))
 
 const ProjectManagerDashboard = () => {
   const team = useTeamOverview()
@@ -56,29 +52,22 @@ const ProjectManagerDashboard = () => {
 
       <div className="grid grid-cols-2 gap-gutter lg:grid-cols-4">
         <StatTile
-          icon={FolderKanban}
-          tone="primary"
           value={summary.activeProjects}
           label="Active projects"
-          sublabel={summary.needAttention ? `${summary.needAttention} need attention` : 'All on track'}
+          sublabel={summary.needAttention ? `${summary.needAttention} need attention` : undefined}
         />
         <StatTile
-          icon={ListChecks}
-          tone="info"
           value={summary.openTasks}
           label="Open tasks"
-          sublabel={summary.overdueTasks ? `${summary.overdueTasks} overdue` : 'Across active projects'}
+          sublabel={summary.overdueTasks ? `${summary.overdueTasks} overdue` : undefined}
+          alert={summary.overdueTasks > 0}
         />
         <StatTile
-          icon={CalendarClock}
-          tone="warning"
           value={summary.tasksDueThisWeek}
           label="Tasks due this week"
           sublabel="Due in the next 7 days"
         />
         <StatTile
-          icon={Users}
-          tone="success"
           value={`${teamSummary.working}/${teamSummary.total}`}
           label="Team working today"
           sublabel={teamSummary.onLeave ? `${teamSummary.onLeave} on leave` : undefined}
@@ -88,9 +77,7 @@ const ProjectManagerDashboard = () => {
       <div className="grid grid-cols-1 gap-gutter lg:grid-cols-12">
         <div className="flex min-w-0 flex-col gap-gutter lg:col-span-8">
           <ProjectPortfolioCard projects={portfolio.data.projects} />
-          <LazyChart heightClass="h-72">
-            <AttendanceTrendCard trend={team.data.trend} />
-          </LazyChart>
+          <AttendanceTrendCard trend={team.data.trend} />
           <div className="flex-1 [&>*]:h-full">
             <UpcomingLeaveCard leaves={team.data.upcomingLeave} />
           </div>

@@ -51,7 +51,7 @@ const PendingApprovals = () => {
       ) : error ? (
         <ErrorState message={getApiErrorMessage(error, 'Could not load pending approvals.')} />
       ) : !data || data.length === 0 ? (
-        <EmptyState message="No pending approvals." />
+        <EmptyState message="No approvals waiting." hint="Leave requests from your team appear here for your decision." />
       ) : (
         <ul className="grid grid-cols-1 gap-4 md:grid-cols-2">
           {data.map((request) => (

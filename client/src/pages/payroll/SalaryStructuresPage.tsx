@@ -1,5 +1,5 @@
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { CheckCircle2, Clock, Layers, Pencil, Plus, Trash2, Users, X } from 'lucide-react'
+import { Pencil, Plus, Trash2, X } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { toast } from 'sonner'
 import RequirePermission from '../../components/layout/RequirePermission'
@@ -11,7 +11,6 @@ import Badge from '../../components/ui/Badge'
 import { Card } from '../../components/ui/Card'
 import { Modal } from '../../components/ui/Modal'
 import { TableSkeleton } from '../../components/ui/Skeleton'
-import StatTile from '../../components/ui/StatTile'
 import { EmptyState, ErrorState } from '../../components/ui/States'
 import TableFooter from '../../components/ui/TableFooter'
 import { useAuth } from '../../context/AuthContext'
@@ -326,7 +325,6 @@ const SalaryStructuresPageContent = () => {
   })
 
   const items = data?.items ?? []
-  const stats = data?.stats
   const total = data?.total ?? 0
   const { rangeStart, rangeEnd, totalPages } = pageRange(page, PAGE_SIZE, total)
 
@@ -345,13 +343,6 @@ const SalaryStructuresPageContent = () => {
           )
         }
       />
-
-      <div className="grid grid-cols-2 gap-gutter lg:grid-cols-4">
-        <StatTile icon={Layers} tone="primary" label="Total Structures" value={`${stats?.total ?? 0}`} sublabel="All salary structures" loading={isLoading} />
-        <StatTile icon={CheckCircle2} tone="success" label="Active Structures" value={`${stats?.active ?? 0}`} sublabel="Currently in use" loading={isLoading} />
-        <StatTile icon={Clock} tone="warning" label="Inactive Structures" value={`${stats?.inactive ?? 0}`} sublabel="Not in use" loading={isLoading} />
-        <StatTile icon={Users} tone="danger" label="Assigned Employees" value={`${stats?.assignedEmployees ?? 0}`} sublabel="Across all structures" loading={isLoading} />
-      </div>
 
       <PayrollFilterBar
         searchValue={search}
@@ -388,7 +379,7 @@ const SalaryStructuresPageContent = () => {
           {isLoading ? (
             <TableSkeleton columns={7} />
           ) : items.length === 0 ? (
-            <EmptyState message="No salary structures match your search or filters." />
+            <EmptyState message="No salary structures match." hint="Try a different search, or clear the filters." />
           ) : (
             <div className="overflow-x-auto table-scroll">
               <table className="w-full text-left text-sm">

@@ -1,10 +1,9 @@
 import { keepPreviousData, useQuery } from '@tanstack/react-query'
-import { Factory, IndianRupee, Plus, UserCheck, UserMinus, Users } from 'lucide-react'
+import { Factory, Plus } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { Card } from '../../components/ui/Card'
 import Badge from '../../components/ui/Badge'
-import StatTile from '../../components/ui/StatTile'
 import TableFooter from '../../components/ui/TableFooter'
 import InvoiceBreadcrumb from '../../components/invoiceBilling/InvoiceBreadcrumb'
 import InvoiceFilterBar, { selectClass } from '../../components/invoiceBilling/InvoiceFilterBar'
@@ -12,10 +11,10 @@ import ClientFormModal from '../../components/invoiceBilling/ClientFormModal'
 import { clientIndustriesConfig } from '../../components/invoiceBilling/clientIndustriesConfig'
 import SetupSection from '../../components/companySetup/SetupSection'
 import { useBillingAccess } from '../../components/invoiceBilling/useBillingAccess'
-import { EmptyState, ErrorState } from '../../components/ui/States'
+import { EmptyState, ErrorState, emptyActionClass, emptyLinkClass } from '../../components/ui/States'
 import { TableSkeleton } from '../../components/ui/Skeleton'
 import { getApiErrorMessage } from '../../lib/api'
-import { fetchClientFilters, fetchClientOptions, fetchClients, formatInr, type ClientStatus } from '../../lib/billingApi'
+import { fetchClientFilters, fetchClients, formatInr, type ClientStatus } from '../../lib/billingApi'
 
 const PAGE_SIZE = 10
 const SEARCH_DEBOUNCE_MS = 300
@@ -49,11 +48,6 @@ const ClientsPage = () => {
     queryFn: () => fetchClients({ ...filters, page, limit: PAGE_SIZE }),
     placeholderData: keepPreviousData,
   })
-  // Unfiltered totals for the stat tiles.
-  const { data: allClients } = useQuery({
-    queryKey: ['clients', 'options', 'all'],
-    queryFn: () => fetchClientOptions(false),
-  })
   const { data: filterOptions } = useQuery({ queryKey: ['clients', 'filters'], queryFn: fetchClientFilters })
 
   const hasFilters = Boolean(search || status || industryId || location)
@@ -63,10 +57,6 @@ const ClientsPage = () => {
   const currentPage = Math.min(page, totalPages)
   const rangeStart = total === 0 ? 0 : (currentPage - 1) * PAGE_SIZE + 1
   const rangeEnd = Math.min(currentPage * PAGE_SIZE, total)
-
-  const totalClients = allClients?.length ?? 0
-  const activeClients = data?.activeCount ?? 0
-  const totalBilled = (allClients ?? []).reduce((sum, c) => sum + c.totalBilled, 0)
 
   const resetFilters = () => {
     setSearch('')
@@ -117,19 +107,6 @@ const ClientsPage = () => {
       </div>
 
       {showIndustries && can.manageIndustries && <SetupSection config={clientIndustriesConfig} />}
-
-      <div className="grid grid-cols-2 gap-gutter lg:grid-cols-4">
-        <StatTile icon={Users} tone="primary" label="Total Clients" value={`${totalClients}`} />
-        <StatTile icon={UserCheck} tone="success" label="Active Clients" value={`${activeClients}`} />
-        <StatTile icon={UserMinus} tone="warning" label="Inactive Clients" value={`${Math.max(0, totalClients - activeClients)}`} />
-        <StatTile
-          icon={IndianRupee}
-          tone="danger"
-          label="Total Billed"
-          value={formatInr(totalBilled)}
-          sublabel="Issued invoices, all time"
-        />
-      </div>
 
       <InvoiceFilterBar
         searchValue={search}
@@ -191,7 +168,29 @@ const ClientsPage = () => {
         {isLoading ? (
           <TableSkeleton columns={6} rows={8} label="Loading clients" />
         ) : items.length === 0 ? (
-          <EmptyState message={hasFilters ? 'No clients match these filters.' : 'No clients yet. Click Add Client to create one.'} />
+          hasFilters ? (
+            <EmptyState
+              message="No clients match these filters."
+              hint="Try a different search, or clear the filters."
+              action={
+                <button type="button" onClick={resetFilters} className={emptyLinkClass}>
+                  Clear filters
+                </button>
+              }
+            />
+          ) : (
+            <EmptyState
+              message="No clients yet."
+              hint="Add a client before you create invoices for them."
+              action={
+                can.createClient ? (
+                  <button type="button" onClick={() => setShowAdd(true)} className={emptyActionClass}>
+                    Add client
+                  </button>
+                ) : undefined
+              }
+            />
+          )
         ) : (
           <div className="overflow-x-auto table-scroll">
             <table className="w-full text-left text-sm">

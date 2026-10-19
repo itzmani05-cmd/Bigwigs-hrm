@@ -1,6 +1,6 @@
 import { keepPreviousData, useQuery } from '@tanstack/react-query'
-import { CreditCard, Download, FileText, FolderKanban, Hourglass, Users } from 'lucide-react'
-import { lazy, useState } from 'react'
+import { Download, FolderKanban, Users } from 'lucide-react'
+import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { Card } from '../../components/ui/Card'
 import StatTile from '../../components/ui/StatTile'
@@ -9,7 +9,8 @@ import { ErrorState } from '../../components/ui/States'
 import { ListSkeleton } from '../../components/ui/Skeleton'
 import InvoiceBreadcrumb from '../../components/invoiceBilling/InvoiceBreadcrumb'
 import { statusDonutEntries } from '../../components/invoiceBilling/invoiceStatusEntries'
-import LazyChart from '../../components/ui/LazyChart'
+import InvoiceStatusPanel from '../../components/invoiceBilling/InvoiceStatusPanel'
+import RevenueTrend from '../../components/invoiceBilling/RevenueTrend'
 import { selectClass } from '../../components/invoiceBilling/InvoiceFilterBar'
 import SectionHeader from '../../components/invoiceBilling/SectionHeader'
 import { api, getApiErrorMessage, toastApiError } from '../../lib/api'
@@ -32,9 +33,6 @@ import {
   type RevenueRow,
 } from '../../lib/billingApi'
 import type { PaginatedResult, Project } from '../../types/api'
-
-const InvoiceStatusDonut = lazy(() => import('../../components/invoiceBilling/InvoiceStatusDonut'))
-const RevenueBarChart = lazy(() => import('../../components/invoiceBilling/RevenueBarChart'))
 
 const GROUP_BY_OPTIONS: { value: GroupBy; label: string }[] = [
   { value: 'day', label: 'Day' },
@@ -388,56 +386,40 @@ const InvoiceReportsPage = () => {
 
       {firstError && <ErrorState message={getApiErrorMessage(firstError, 'Could not load the report.')} />}
 
-      <div className="grid grid-cols-2 gap-gutter lg:grid-cols-4">
+      <div className="grid grid-cols-2 gap-gutter lg:grid-cols-3">
         <StatTile
-          icon={FileText}
-          tone="primary"
           label="Total Invoiced"
           value={formatInr(summary?.totalInvoiced.value ?? 0)}
           sublabel={`${summary?.totalInvoiced.count ?? 0} invoices · vs previous period`}
           trend={summary ? trendOf(summary.totalInvoiced.changePct) : undefined}
         />
         <StatTile
-          icon={CreditCard}
-          tone="success"
           label="Total Received"
           value={formatInr(summary?.totalPaid.value ?? 0)}
           sublabel="vs previous period"
           trend={summary ? trendOf(summary.totalPaid.changePct) : undefined}
         />
         <StatTile
-          icon={Hourglass}
-          tone="warning"
           label="Outstanding Today"
           value={formatInr(summary?.outstanding.value ?? 0)}
           sublabel={`${summary?.overdue.count ?? 0} overdue · ${formatInr(summary?.overdue.value ?? 0)}`}
-        />
-        <StatTile
-          icon={Users}
-          tone="secondary"
-          label="Active Clients"
-          value={`${summary?.clients.active ?? 0}`}
-          sublabel={`${summary?.clients.new.value ?? 0} new in period`}
+          alert={(summary?.overdue.count ?? 0) > 0}
         />
       </div>
 
       <div className="grid grid-cols-1 gap-gutter lg:grid-cols-12">
         <Card className="lg:col-span-5">
-          <LazyChart heightClass="h-64">
-            <RevenueBarChart title="Invoiced vs Received" data={trendQ.data?.items ?? []} heightClass="h-64" barSize={12} />
-          </LazyChart>
+          <RevenueTrend title="Invoiced vs Received" data={trendQ.data?.items ?? []} heightClass="h-64" barSize={12} />
         </Card>
 
         <Card className="lg:col-span-4">
-          <LazyChart heightClass="h-40">
-            <InvoiceStatusDonut
-              data={statusDonutEntries(statusQ.data)}
-              total={statusQ.data?.total ?? 0}
-              heightClass="h-40"
-              innerRadius={50}
-              outerRadius={70}
-            />
-          </LazyChart>
+          <InvoiceStatusPanel
+            data={statusDonutEntries(statusQ.data)}
+            total={statusQ.data?.total ?? 0}
+            heightClass="h-40"
+            innerRadius={50}
+            outerRadius={70}
+          />
         </Card>
 
         <Card className="lg:col-span-3">

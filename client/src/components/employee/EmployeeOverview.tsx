@@ -1,6 +1,5 @@
 import { useQuery } from '@tanstack/react-query'
 import { differenceInMonths } from 'date-fns'
-import { Briefcase, Clock, ShieldCheck, Sparkles } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import { useAuth } from '../../context/AuthContext'
 import { fetchAttendanceForMonth } from '../../lib/attendanceQueries'
@@ -48,16 +47,14 @@ const EmployeeOverview = ({ employee }: { employee: Employee }) => {
   return (
     <div className="space-y-6">
       <div className="grid grid-cols-2 gap-gutter">
-        <StatTile icon={ShieldCheck} tone="primary" value={roles[0] ?? 'No role'} label="Role" sublabel={roles.slice(1).join(', ') || undefined} />
-        <StatTile icon={Briefcase} tone="info" value={formatEnum(employee.employmentType)} label="Employment type" />
+        <StatTile value={roles[0] ?? 'No role'} label="Role" sublabel={roles.slice(1).join(', ') || undefined} />
+        <StatTile value={formatEnum(employee.employmentType)} label="Employment type" />
         <StatTile
-          icon={Clock}
-          tone="warning"
           value={employee.shift?.name ?? 'No shift'}
           label="Shift"
           sublabel={employee.shift ? `${employee.shift.startTime.slice(11, 16)} – ${employee.shift.endTime.slice(11, 16)}` : undefined}
         />
-        <StatTile icon={Sparkles} tone="success" value={tenure(employee.joiningDate)} label="Tenure" sublabel={`Joined ${formatDate(employee.joiningDate)}`} />
+        <StatTile value={tenure(employee.joiningDate)} label="Tenure" sublabel={`Joined ${formatDate(employee.joiningDate)}`} />
       </div>
 
       <Card>

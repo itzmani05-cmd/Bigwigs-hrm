@@ -1,5 +1,5 @@
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { CheckCircle2, Clock, Download, FileText, Plus, XCircle } from 'lucide-react'
+import { Download, Plus } from 'lucide-react'
 import { useState } from 'react'
 import { toast } from 'sonner'
 import RequirePermission from '../../components/layout/RequirePermission'
@@ -14,7 +14,7 @@ import { Card } from '../../components/ui/Card'
 import Drawer from '../../components/ui/Drawer'
 import { Modal } from '../../components/ui/Modal'
 import { TableSkeleton } from '../../components/ui/Skeleton'
-import StatTile from '../../components/ui/StatTile'
+import PageSummary from '../../components/ui/PageSummary'
 import { EmptyState, ErrorState } from '../../components/ui/States'
 import TableFooter from '../../components/ui/TableFooter'
 import { useAuth } from '../../context/AuthContext'
@@ -248,7 +248,6 @@ const TaxDeclarationsPageContent = () => {
   const stats = data?.stats
   const total = data?.total ?? 0
   const { rangeStart, rangeEnd, totalPages } = pageRange(page, PAGE_SIZE, total)
-  const pct = (n: number) => (stats?.totalEmployees ? `${((n / stats.totalEmployees) * 100).toFixed(1)}%` : '0%')
   const withPageReset = (setter: (v: string) => void) => (v: string) => {
     setter(v)
     setPage(1)
@@ -303,26 +302,14 @@ const TaxDeclarationsPageContent = () => {
         }
       />
 
-      <div className="grid grid-cols-2 gap-gutter lg:grid-cols-4">
-        <StatTile icon={FileText} tone="primary" label="Employees" value={`${stats?.totalEmployees ?? 0}`} sublabel={fyLabel(financialYear)} loading={isLoading} />
-        <StatTile
-          icon={CheckCircle2}
-          tone="success"
-          label="Verified"
-          value={`${stats?.verified ?? 0}`}
-          sublabel={`${stats?.submitted ?? 0} awaiting review`}
-          loading={isLoading}
-        />
-        <StatTile
-          icon={Clock}
-          tone="warning"
-          label="Not Submitted"
-          value={`${(stats?.notSubmitted ?? 0) + (stats?.draft ?? 0)}`}
-          sublabel={pct((stats?.notSubmitted ?? 0) + (stats?.draft ?? 0))}
-          loading={isLoading}
-        />
-        <StatTile icon={XCircle} tone="danger" label="Rejected" value={`${stats?.rejected ?? 0}`} sublabel={pct(stats?.rejected ?? 0)} loading={isLoading} />
-      </div>
+      <PageSummary
+        className="-mt-3"
+        items={[
+          { label: 'awaiting review', value: stats?.submitted ?? 0, alert: true },
+          { label: 'not submitted', value: (stats?.notSubmitted ?? 0) + (stats?.draft ?? 0) },
+          { label: 'rejected', value: stats?.rejected ?? 0 },
+        ]}
+      />
 
       <PayrollFilterBar
         searchValue={search}
@@ -358,7 +345,7 @@ const TaxDeclarationsPageContent = () => {
           {isLoading ? (
             <TableSkeleton columns={7} />
           ) : items.length === 0 ? (
-            <EmptyState message="No employees match your search or filters." />
+            <EmptyState message="No employees match." hint="Try a different search, or clear the filters." />
           ) : (
             <div className="overflow-x-auto table-scroll">
               <table className="w-full text-left text-sm">

@@ -1,5 +1,5 @@
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { AlertTriangle, CheckCircle2, Download, Flag, ListFilter, RefreshCw, ScanSearch, Users } from 'lucide-react'
+import { CheckCircle2, Download, ListFilter, RefreshCw, ScanSearch } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { toast } from 'sonner'
 import RequirePermission from '../../components/layout/RequirePermission'
@@ -9,7 +9,7 @@ import { Card } from '../../components/ui/Card'
 import { ErrorState } from '../../components/ui/States'
 import { TableSkeleton } from '../../components/ui/Skeleton'
 import PageHeader from '../../components/ui/PageHeader'
-import StatTile from '../../components/ui/StatTile'
+import PageSummary from '../../components/ui/PageSummary'
 import { useAuth } from '../../context/AuthContext'
 import { toastApiError } from '../../lib/api'
 import {
@@ -106,7 +106,7 @@ const AuditFlagsPageContent = () => {
     toDate: toDate || undefined,
   }
 
-  const { data: summary, isLoading: summaryLoading } = useQuery({
+  const { data: summary } = useQuery({
     queryKey: ['audit-flags', 'summary'],
     queryFn: fetchAuditFlagSummary,
   })
@@ -225,40 +225,13 @@ const AuditFlagsPageContent = () => {
         }
       />
 
-      <div className="grid grid-cols-2 gap-gutter lg:grid-cols-4">
-        <StatTile
-          icon={Flag}
-          tone="warning"
-          value={summary?.openCount ?? 0}
-          loading={summaryLoading}
-          label="Open flags"
-          sublabel="Needs review"
-        />
-        <StatTile
-          icon={AlertTriangle}
-          tone="danger"
-          value={summary?.highPriorityOpenCount ?? 0}
-          loading={summaryLoading}
-          label="High priority"
-          sublabel="Requires action"
-        />
-        <StatTile
-          icon={CheckCircle2}
-          tone="success"
-          value={summary?.resolvedThisMonthCount ?? 0}
-          loading={summaryLoading}
-          label="Resolved"
-          sublabel="This month"
-        />
-        <StatTile
-          icon={Users}
-          tone="info"
-          value={summary?.employeesWithOpenFlagsCount ?? 0}
-          loading={summaryLoading}
-          label="Employees"
-          sublabel="With open flags"
-        />
-      </div>
+      <PageSummary
+        className="-mt-3"
+        items={[
+          { label: 'open flags', value: summary?.openCount ?? 0 },
+          { label: 'high priority', value: summary?.highPriorityOpenCount ?? 0, alert: true },
+        ]}
+      />
 
       <Card className={`${mobileFiltersOpen ? 'block' : 'hidden'} md:block`}>
         <div className="flex flex-wrap items-center gap-3">

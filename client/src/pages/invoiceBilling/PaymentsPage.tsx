@@ -1,18 +1,17 @@
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { Clock3, CreditCard, Download, Hash, Plus, Users } from 'lucide-react'
+import { CreditCard, Download, Plus } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
 import { toast } from 'sonner'
 import { Card } from '../../components/ui/Card'
 import Badge from '../../components/ui/Badge'
-import StatTile from '../../components/ui/StatTile'
 import TableFooter from '../../components/ui/TableFooter'
 import InvoiceBreadcrumb from '../../components/invoiceBilling/InvoiceBreadcrumb'
 import InvoiceFilterBar, { selectClass } from '../../components/invoiceBilling/InvoiceFilterBar'
 import ApplyAdvanceModal from '../../components/invoiceBilling/ApplyAdvanceModal'
 import RecordPaymentModal from '../../components/invoiceBilling/RecordPaymentModal'
 import { useBillingAccess } from '../../components/invoiceBilling/useBillingAccess'
-import { EmptyState, ErrorState } from '../../components/ui/States'
+import { EmptyState, ErrorState, emptyActionClass, emptyLinkClass } from '../../components/ui/States'
 import { CardSkeleton, DetailRowsSkeleton, TableSkeleton } from '../../components/ui/Skeleton'
 import { useConfirm } from '../../context/confirmContext'
 import { getApiErrorMessage, toastApiError } from '../../lib/api'
@@ -328,7 +327,6 @@ const PaymentsPage = () => {
   const currentPage = Math.min(page, totalPages)
   const rangeStart = total === 0 ? 0 : (currentPage - 1) * PAGE_SIZE + 1
   const rangeEnd = Math.min(currentPage * PAGE_SIZE, total)
-  const summary = data?.summary
 
   // Show the first row until the user picks one.
   const activeNo = selectedNo ?? items[0]?.paymentNo ?? null
@@ -382,25 +380,6 @@ const PaymentsPage = () => {
             </button>
           )}
         </div>
-      </div>
-
-      <div className="grid grid-cols-2 gap-gutter lg:grid-cols-4">
-        <StatTile
-          icon={CreditCard}
-          tone="success"
-          label="Total Received"
-          value={formatInr(summary?.totalReceived ?? 0)}
-          sublabel="Completed payments"
-        />
-        <StatTile
-          icon={Clock3}
-          tone="warning"
-          label="Pending Clearance"
-          value={formatInr(summary?.pendingAmount ?? 0)}
-          sublabel={`${summary?.byStatus.PENDING?.count ?? 0} payments`}
-        />
-        <StatTile icon={Users} tone="secondary" label="Clients Paid" value={`${summary?.clientsPaid ?? 0}`} />
-        <StatTile icon={Hash} tone="info" label="Payments" value={`${total}`} sublabel={hasFilters ? 'Matching filters' : 'All time'} />
       </div>
 
       <InvoiceFilterBar
@@ -469,7 +448,29 @@ const PaymentsPage = () => {
             {isLoading ? (
               <TableSkeleton columns={5} rows={8} label="Loading payments" />
             ) : items.length === 0 ? (
-              <EmptyState message={hasFilters ? 'No payments match these filters.' : 'No payments yet. Click Record Payment to add one.'} />
+              hasFilters ? (
+                <EmptyState
+                  message="No payments match these filters."
+                  hint="Try a different search, or clear the filters."
+                  action={
+                    <button type="button" onClick={resetFilters} className={emptyLinkClass}>
+                      Clear filters
+                    </button>
+                  }
+                />
+              ) : (
+                <EmptyState
+                  message="No payments yet."
+                  hint="Record a payment when a client pays an invoice."
+                  action={
+                    can.createPayment ? (
+                      <button type="button" onClick={() => setShowRecord(true)} className={emptyActionClass}>
+                        Record payment
+                      </button>
+                    ) : undefined
+                  }
+                />
+              )
             ) : (
               <div className="overflow-x-auto table-scroll">
                 <table className="w-full text-left text-sm">

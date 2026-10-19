@@ -23,7 +23,8 @@ describe('PendingApprovals', () => {
   it('shows an empty state when nothing is waiting', async () => {
     vi.spyOn(api, 'get').mockResolvedValue({ data: [] })
     renderWithProviders(<PendingApprovals />)
-    expect(await screen.findByText('No pending approvals.')).toBeInTheDocument()
+    expect(await screen.findByText('No approvals waiting.')).toBeInTheDocument()
+    expect(screen.getByText('Leave requests from your team appear here for your decision.')).toBeInTheDocument()
   })
 
   it('lists pending requests with who, what and why', async () => {

@@ -10,15 +10,12 @@ import {
   ShieldCheck,
   Building2,
   Fingerprint,
-  Handshake,
   FolderKanban,
   LayoutDashboard,
-  Lock,
   LogOut,
   MessagesSquare,
   ScrollText,
   Network,
-  Orbit,
   PackageCheck,
   Receipt,
   UserCircle2,
@@ -32,9 +29,9 @@ import {
   type LucideIcon,
 } from 'lucide-react'
 import { useQuery } from '@tanstack/react-query'
-import { useState } from 'react'
+import { useState, type ReactNode } from 'react'
 import { NavLink, useLocation, useNavigate } from 'react-router-dom'
-import logo from '../../assets/logo.png'
+import logo from '../../assets/logoOnDark.png'
 import { useAuth } from '../../context/AuthContext'
 import UnreadBadge from '../chat/UnreadBadge'
 import { useChatUnread } from '../chat/useChatUnread'
@@ -42,10 +39,50 @@ import { BILLING_PAGE_PERMISSIONS, canManageAssets, canUseBilling, canUseCompany
 import { fetchMyOnboarding, MY_ONBOARDING_KEY } from '../../lib/checklistApi'
 import { useRoleView } from '../../lib/roleView'
 
+/**
+ * The sidebar is grouped by who a page is for, so a long list reads as a few
+ * short ones: your own things, shared work, managing people, company-wide
+ * tools. A section with nothing visible to the user is left out entirely.
+ */
+type SectionId = 'main' | 'mine' | 'work' | 'people' | 'company'
+
+/** Order of pages inside a section: what people open most comes first. */
+const NAV_ORDER = [
+  '/dashboard',
+  '/attendance',
+  '/leave',
+  '/payroll',
+  '/my-assets',
+  '/onboarding',
+  '/exit',
+  '/my-team',
+  '/projects',
+  '/chat',
+  '/attendance/team',
+  '/employees',
+  '/teams',
+  '/leave/approvals',
+  '/activity',
+  '/checklist-templates',
+  '/offboarding',
+  '/policies',
+  '/calendar',
+  '/assets',
+]
+
+const SECTIONS: { id: SectionId; label?: string }[] = [
+  { id: 'main' },
+  { id: 'mine', label: 'My work' },
+  { id: 'work', label: 'Work' },
+  { id: 'people', label: 'People' },
+  { id: 'company', label: 'Company' },
+]
+
 interface NavItem {
   to: string
   label: string
   icon: LucideIcon
+  section: SectionId
   show?: boolean
   badge?: number
 }
@@ -77,18 +114,16 @@ const invoiceBillingNavItems = (hasPermission: (key: string) => boolean): Payrol
   { to: '/invoice-billing/reports', label: 'Reports', show: hasPermission(BILLING_PAGE_PERMISSIONS.reports) },
 ]
 
-/** Planned modules: listed so users know they are coming, but not clickable yet. */
-const comingSoonItems: { label: string; icon: LucideIcon }[] = [
-  { label: 'CRM', icon: Handshake },
-  { label: 'Employee 360°', icon: Orbit },
-]
-
 const topLevelClass = (active: boolean) =>
-  `flex h-10 items-center gap-3 rounded-r-md border-l-[3px] pl-3.5 pr-3 text-sm transition-colors duration-150 ease-in-out ${
+  `flex h-9 items-center gap-3 rounded-r-md border-l-[3px] pl-3.5 pr-3 text-sm transition-colors duration-150 ease-in-out ${
     active
       ? 'border-sidebar-accent bg-sidebar-active text-body-semibold text-sidebar-text-strong'
       : 'border-transparent text-sidebar-text hover:bg-sidebar-hover hover:text-sidebar-text-strong'
   }`
+
+const SectionLabel = ({ children }: { children: ReactNode }) => (
+  <p className="px-3.5 pb-1 pt-3 text-[11px] font-semibold uppercase tracking-wide text-sidebar-muted">{children}</p>
+)
 
 interface NavGroupProps {
   label: string
@@ -179,77 +214,89 @@ const Sidebar = ({ mobileOpen = false, onClose }: { mobileOpen?: boolean; onClos
   })
 
   const navItems: NavItem[] = [
-    { to: '/dashboard', label: 'Dashboard', icon: LayoutDashboard },
+    { to: '/dashboard', label: 'Dashboard', icon: LayoutDashboard, section: 'main' },
     {
       to: '/attendance',
+      section: 'mine',
       label: 'Attendance',
       icon: Fingerprint,
       show: hasPermission('attendance:read') && !isSuperAdmin,
     },
     {
       to: '/attendance/team',
+      section: 'people',
       label: 'Team Attendance',
       icon: ClipboardCheck,
       show: hasPermission('attendance:read-all'),
     },
     {
       to: '/my-team',
+      section: 'work',
       label: 'My Team',
       icon: UsersRound,
       show: roleView === 'project-manager' || roleView === 'team-leader',
     },
     {
       to: '/employees',
+      section: 'people',
       label: 'People',
       icon: Users,
       show: hasPermission('employees:read'),
     },
     {
       to: '/teams',
+      section: 'people',
       label: 'Teams',
       icon: Network,
       show: hasPermission('teams:read'),
     },
     {
       to: '/activity',
+      section: 'people',
       label: 'Activity',
       icon: Activity,
       show: hasPermission('activity:read-all'),
     },
     {
       to: '/projects',
+      section: 'work',
       label: 'Projects',
       icon: FolderKanban,
       show: hasPermission('projects:read'),
     },
-    { to: '/assets', label: 'Assets', icon: Box, show: canManageAssets(hasPermission) },
-    { to: '/my-assets', label: 'My Assets', icon: PackageCheck, show: canUseMyAssets(hasPermission, profile) },
+    { to: '/assets', label: 'Assets', icon: Box, section: 'company', show: canManageAssets(hasPermission) },
+    { to: '/my-assets', label: 'My Assets', icon: PackageCheck, section: 'mine', show: canUseMyAssets(hasPermission, profile) },
     {
       to: '/onboarding',
+      section: 'mine',
       label: 'Onboarding',
       icon: ListChecks,
       show: onboarding?.status === 'IN_PROGRESS',
     },
     {
       to: '/checklist-templates',
+      section: 'people',
       label: 'Checklists',
       icon: ListChecks,
       show: hasPermission('checklists:manage'),
     },
     {
       to: '/exit',
+      section: 'mine',
       label: 'Resignation',
       icon: UserMinus,
       show: !isSuperAdmin && Boolean(profile?.employeeId) && hasPermission('exit:submit'),
     },
     {
       to: '/offboarding',
+      section: 'people',
       label: 'Offboarding',
       icon: UserRoundX,
       show: hasPermission('exit:manage'),
     },
     {
       to: '/leave',
+      section: 'mine',
       label: 'Leave',
       icon: CalendarCheck2,
       // Leave is personal: only for users linked to an employee record, never the Super Admin account.
@@ -260,18 +307,21 @@ const Sidebar = ({ mobileOpen = false, onClose }: { mobileOpen?: boolean; onClos
     },
     {
       to: '/leave/approvals',
+      section: 'people',
       label: 'Leave Approvals',
       icon: ClipboardList,
       show: hasPermission('leave-requests:approve'),
     },
     {
       to: '/payroll',
+      section: 'mine',
       label: 'Payroll',
       icon: Wallet,
       show: hasPermission('payroll-reports:read') && !hasPermission('payroll-reports:read-all'),
     },
     {
       to: '/calendar',
+      section: 'company',
       label: 'Holidays & Events',
       icon: CalendarDays,
       // Hidden for Super Admin / Admin; they still reach the calendar from the top-bar icon.
@@ -279,19 +329,21 @@ const Sidebar = ({ mobileOpen = false, onClose }: { mobileOpen?: boolean; onClos
         !profile?.roles?.some((role) => role === 'Super Admin' || role === 'Admin') &&
         (hasPermission('holidays:read') || hasPermission('events:read')),
     },
-    { to: '/policies', label: 'Policies', icon: ScrollText, show: hasPermission('policies:read') },
+    { to: '/policies', label: 'Policies', icon: ScrollText, section: 'company', show: hasPermission('policies:read') },
     // Company-wide chat; each project's chat lives on its project page.
-    { to: '/chat', label: 'Chat', icon: MessagesSquare, show: hasPermission('chat:read'), badge: chatUnread.company },
+    { to: '/chat', label: 'Chat', icon: MessagesSquare, section: 'work', show: hasPermission('chat:read'), badge: chatUnread.company },
   ]
 
   // Administration tools, shown below the modules.
-  const adminItems: NavItem[] = [
+  const adminItems: Omit<NavItem, 'section'>[] = [
     { to: '/company-setup', label: 'Company Setup', icon: Building2, show: canUseCompanySetup(profile) },
     { to: '/audit-flags', label: 'Audit Flags', icon: Flag, show: hasPermission('audit-flags:read') },
     { to: '/roles', label: 'Roles & Permissions', icon: ShieldCheck, show: hasPermission('roles:read') },
   ].filter((item) => item.show)
 
-  const visibleItems = navItems.filter((item) => item.show !== false)
+  const visibleItems = navItems
+    .filter((item) => item.show !== false)
+    .sort((a, b) => NAV_ORDER.indexOf(a.to) - NAV_ORDER.indexOf(b.to))
 
   const handleLogout = async () => {
     onClose?.()
@@ -314,7 +366,7 @@ const Sidebar = ({ mobileOpen = false, onClose }: { mobileOpen?: boolean; onClos
         }`}
       >
         <div className="flex h-16 shrink-0 items-center justify-between gap-2 px-2">
-          <img src={logo} alt="Bigwigs WorkOS" title="Bigwigs WorkOS" className="app-logo ml-2 h-11 w-auto rounded-lg bg-white object-contain px-2 py-1" />
+          <img src={logo} alt="Bigwigs WorkOS" title="Bigwigs WorkOS" className="ml-3 h-11 w-auto object-contain" />
           <button
             type="button"
             onClick={onClose}
@@ -327,60 +379,56 @@ const Sidebar = ({ mobileOpen = false, onClose }: { mobileOpen?: boolean; onClos
         <div className="flex min-h-0 flex-1 flex-col border-r border-sidebar-border">
           {/* shrink-0 on children: when a group expands, the nav scrolls instead of squashing the items above it. */}
           <nav className="slim-scrollbar flex flex-1 flex-col gap-0.5 overflow-y-auto px-3 py-3 [&>*]:shrink-0">
-            {visibleItems.map((item) => (
-              <NavLink
-                key={item.to}
-                to={item.to}
-                end={item.to === '/attendance' || item.to === '/leave'}
-                onClick={onClose}
-                className={({ isActive }) => topLevelClass(isActive)}
-              >
-                {({ isActive }) => (
-                  <>
-                    <item.icon size={18} strokeWidth={isActive ? 2.25 : 1.75} className="shrink-0" />
-                    <span className="truncate">{item.label}</span>
-                    {item.badge ? <UnreadBadge count={item.badge} className="ml-auto" /> : null}
-                  </>
-                )}
-              </NavLink>
-            ))}
-
-            {hasPermission('payroll-reports:read-all') && (
-              <NavGroup
-                label="Payroll"
-                icon={Wallet}
-                items={payrollNavItems}
-                active={payrollActive}
-                open={payrollOpen}
-                onToggle={() => setPayrollOpen((open) => !open)}
-                onNavigate={onClose}
-              />
-            )}
-
-            {canUseBilling(hasPermission) && (
-              <NavGroup
-                label="Invoice & Billing"
-                icon={Receipt}
-                items={invoiceBillingNavItems(hasPermission)}
-                active={invoiceBillingActive}
-                open={invoiceBillingOpen}
-                onToggle={() => setInvoiceBillingOpen((open) => !open)}
-                onNavigate={onClose}
-              />
-            )}
-
-            {comingSoonItems.map((item) => (
-              <div
-                key={item.label}
-                aria-disabled="true"
-                title="Coming soon"
-                className="flex h-10 cursor-not-allowed items-center gap-3 rounded-r-md border-l-[3px] border-transparent pl-3.5 pr-3 text-sm text-sidebar-muted/70"
-              >
-                <item.icon size={18} strokeWidth={1.75} className="shrink-0" />
-                <span className="flex-1 truncate">{item.label}</span>
-                <Lock size={14} className="shrink-0" aria-label="Locked" />
-              </div>
-            ))}
+            {SECTIONS.map(({ id, label }) => {
+              const items = visibleItems.filter((item) => item.section === id)
+              const showPayroll = id === 'people' && hasPermission('payroll-reports:read-all')
+              const showBilling = id === 'company' && canUseBilling(hasPermission)
+              if (items.length === 0 && !showPayroll && !showBilling) return null
+              return (
+                <div key={id} role="group" aria-label={label ?? 'Main'} className="flex flex-col gap-0.5">
+                  {label && <SectionLabel>{label}</SectionLabel>}
+                  {items.map((item) => (
+                    <NavLink
+                      key={item.to}
+                      to={item.to}
+                      end={item.to === '/attendance' || item.to === '/leave'}
+                      onClick={onClose}
+                      className={({ isActive }) => topLevelClass(isActive)}
+                    >
+                      {({ isActive }) => (
+                        <>
+                          <item.icon size={18} strokeWidth={isActive ? 2.25 : 1.75} className="shrink-0" />
+                          <span className="truncate">{item.label}</span>
+                          {item.badge ? <UnreadBadge count={item.badge} className="ml-auto" /> : null}
+                        </>
+                      )}
+                    </NavLink>
+                  ))}
+                  {showPayroll && (
+                    <NavGroup
+                      label="Payroll"
+                      icon={Wallet}
+                      items={payrollNavItems}
+                      active={payrollActive}
+                      open={payrollOpen}
+                      onToggle={() => setPayrollOpen((open) => !open)}
+                      onNavigate={onClose}
+                    />
+                  )}
+                  {showBilling && (
+                    <NavGroup
+                      label="Invoice & Billing"
+                      icon={Receipt}
+                      items={invoiceBillingNavItems(hasPermission)}
+                      active={invoiceBillingActive}
+                      open={invoiceBillingOpen}
+                      onToggle={() => setInvoiceBillingOpen((open) => !open)}
+                      onNavigate={onClose}
+                    />
+                  )}
+                </div>
+              )
+            })}
 
             {adminItems.length > 0 && (
               <div className="mt-3 flex flex-col gap-0.5 border-t border-sidebar-border pt-3">

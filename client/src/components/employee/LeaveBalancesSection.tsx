@@ -201,7 +201,7 @@ const LeaveBalancesSection = ({ employeeId }: { employeeId: string }) => {
       ) : error ? (
         <ErrorState message={getApiErrorMessage(error, 'Could not load leave balances.')} />
       ) : balances.length === 0 ? (
-        <EmptyState message="No leave balances allocated yet." />
+        <EmptyState message="No leave balances yet." hint="Balances appear here once HR allocates leave for the year." />
       ) : (
         <div className="overflow-x-auto table-scroll">
           <table className="w-full text-left text-sm">

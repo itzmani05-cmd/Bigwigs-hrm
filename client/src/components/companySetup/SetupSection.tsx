@@ -6,7 +6,7 @@ import { useAuth } from '../../context/AuthContext'
 import { api, getApiErrorMessage, toastApiError } from '../../lib/api'
 import { Card } from '../ui/Card'
 import { Modal } from '../ui/Modal'
-import { EmptyState, ErrorState } from '../ui/States'
+import { EmptyState, ErrorState, emptyActionClass } from '../ui/States'
 import { TableSkeleton } from '../ui/Skeleton'
 import { useConfirm } from '../../context/confirmContext'
 
@@ -289,7 +289,17 @@ function SetupSection<T extends { id: string; name: string; isActive: boolean }>
           <ErrorState message={getApiErrorMessage(error, `Could not load ${config.title.toLowerCase()}.`)} />
         </div>
       ) : !rows || rows.length === 0 ? (
-        <EmptyState message={`No ${config.title.toLowerCase()} yet${canCreate ? ` — add your first ${config.noun}.` : '.'}`} />
+        <EmptyState
+          message={`No ${config.title.toLowerCase()} yet.`}
+          hint={canCreate ? `Add your first ${config.noun} to get started.` : 'Ask an administrator to set these up.'}
+          action={
+            canCreate ? (
+              <button type="button" onClick={() => setEditing('new')} className={emptyActionClass}>
+                Add {config.noun}
+              </button>
+            ) : undefined
+          }
+        />
       ) : (
         <div className="table-scroll overflow-x-auto">
           <table className="w-full min-w-[640px] text-left text-sm">

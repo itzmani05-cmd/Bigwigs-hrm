@@ -44,7 +44,7 @@ const AssetTable = ({
       {loading ? (
         <TableSkeleton columns={6} label="Loading assets" />
       ) : assets.length === 0 ? (
-        <EmptyState message="No assets found." />
+        <EmptyState message="No assets found." hint="Try a different search or filter." />
       ) : (
         <div className="overflow-x-auto table-scroll">
           <table className="w-full text-left text-sm">

@@ -1,10 +1,7 @@
 import DashboardGreeting from '../../components/dashboard/DashboardGreeting'
-import DepartmentsStatCard from '../../components/dashboard/DepartmentsStatCard'
 import PendingApprovalsCard from '../../components/dashboard/PendingApprovalsCard'
-import PendingApprovalsStatCard from '../../components/dashboard/PendingApprovalsStatCard'
 import RecentActivityCard from '../../components/dashboard/RecentActivityCard'
 import UpcomingHolidaysCard from '../../components/dashboard/UpcomingHolidaysCard'
-import WorkforceStatCards from '../../components/dashboard/WorkforceStatCards'
 import {
   DepartmentHeadcountCard,
   NewJoinersCard,
@@ -50,12 +47,6 @@ const SuperAdminDashboardPage = () => {
     <div className="space-y-6">
       <DashboardGreeting />
 
-      <div className="grid grid-cols-2 gap-gutter lg:grid-cols-4">
-        <WorkforceStatCards />
-        <DepartmentsStatCard />
-        <PendingApprovalsStatCard />
-      </div>
-
       {/*
         Two independent columns so a tall card never leaves a gap beside a short
         one; the last card in each column stretches to square off the bottom.
@@ -66,7 +57,7 @@ const SuperAdminDashboardPage = () => {
           <TodayAttendanceSummaryCard />
           <div className="flex-1 [&>*]:h-full">{canAudit ? <RecentActivityCard /> : <NewJoinersCard />}</div>
         </div>
-        <div className="flex min-w-0 flex-col gap-gutter lg:col-span-5">
+        <div className="order-first flex min-w-0 flex-col gap-gutter lg:order-none lg:col-span-5">
           <PendingApprovalsCard />
           <UpcomingHolidaysCard />
           <div className="flex-1 [&>*]:h-full">

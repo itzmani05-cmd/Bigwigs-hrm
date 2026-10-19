@@ -106,7 +106,7 @@ const AttendanceHistoryCard = () => {
       ) : error ? (
         <ErrorState message={getApiErrorMessage(error, 'Could not load attendance history.')} />
       ) : !data || data.items.length === 0 ? (
-        <EmptyState message="No attendance records for this period." />
+        <EmptyState message="No attendance records for this period." hint="Pick a different month or date range." />
       ) : (
         <div className="overflow-x-auto table-scroll">
           <table className="w-full min-w-[560px] text-left text-sm">

@@ -77,7 +77,7 @@ const SignupPage = () => {
   }
 
   return (
-    <AuthLayout title="Create your account" subtitle="Join BIGWIGS WORKOS and streamline your enterprise.">
+    <AuthLayout title="Create your account" subtitle="Sign up with your work email.">
       <form className="w-full space-y-5" onSubmit={handleSubmit(onSubmit)} noValidate>
         <FormAlert message={formError} />
         <FormField

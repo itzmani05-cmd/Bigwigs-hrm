@@ -8,7 +8,7 @@ import { Card } from '../../components/ui/Card'
 import { Modal } from '../../components/ui/Modal'
 import PageHeader from '../../components/ui/PageHeader'
 import { CardSkeleton, ListSkeleton } from '../../components/ui/Skeleton'
-import { EmptyState, ErrorState } from '../../components/ui/States'
+import { EmptyState, ErrorState, emptyActionClass } from '../../components/ui/States'
 import { useAuth } from '../../context/AuthContext'
 import { useConfirm } from '../../context/confirmContext'
 import { api, getApiErrorMessage, toastApiError } from '../../lib/api'
@@ -348,7 +348,17 @@ const TeamsContent = () => {
         <ErrorState message={getApiErrorMessage(error, 'Could not load teams.')} />
       ) : !teams || teams.length === 0 ? (
         <Card>
-          <EmptyState message={can.create ? 'No teams yet. Create one to group people together.' : 'No teams yet.'} />
+          <EmptyState
+            message="No teams yet."
+            hint={can.create ? 'Teams group people under a leader, so work and reports follow how you are organised.' : 'Teams appear here once they are created.'}
+            action={
+              can.create ? (
+                <button type="button" onClick={() => setEditing('new')} className={emptyActionClass}>
+                  Create team
+                </button>
+              ) : undefined
+            }
+          />
         </Card>
       ) : (
         <div className="grid grid-cols-1 gap-gutter md:grid-cols-2 xl:grid-cols-3">

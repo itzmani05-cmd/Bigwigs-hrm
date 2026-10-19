@@ -1,14 +1,12 @@
 import { useQuery } from '@tanstack/react-query'
-import { BarChart3, Clock, Download, FileStack, Landmark, ShieldCheck } from 'lucide-react'
+import { FileStack, Landmark, ShieldCheck } from 'lucide-react'
 import { useMemo, useState } from 'react'
 import RequirePermission from '../../components/layout/RequirePermission'
 import PayrollFilterBar from '../../components/payroll/PayrollFilterBar'
 import PayrollPageHeader from '../../components/payroll/PayrollPageHeader'
-import StatTile from '../../components/ui/StatTile'
 import { Card } from '../../components/ui/Card'
 import { EmptyState, ErrorState } from '../../components/ui/States'
 import { TableSkeleton } from '../../components/ui/Skeleton'
-import { useAuth } from '../../context/AuthContext'
 import { api, getApiErrorMessage, toastApiError } from '../../lib/api'
 
 interface ReportType {
@@ -17,13 +15,6 @@ interface ReportType {
   description: string
   category: 'PAYROLL' | 'STATUTORY' | 'FINANCE'
   permitted: boolean
-}
-
-interface ReportSummary {
-  totalReports: number
-  generatedThisMonth: number
-  scheduledReports: number | null
-  mostUsedReport: string | null
 }
 
 const CATEGORY_META: Record<ReportType['category'], { label: string; icon: typeof FileStack; iconClass: string }> = {
@@ -55,8 +46,6 @@ const downloadBlob = (blob: Blob, filename: string) => {
 }
 
 const PayrollReportsPageContent = () => {
-  const { hasPermission } = useAuth()
-  const canReadAll = hasPermission('payroll-reports:read-all')
   const [tab, setTab] = useState<(typeof TABS)[number]['id']>('ALL')
   const [search, setSearch] = useState('')
   const [generatingId, setGeneratingId] = useState<string | null>(null)
@@ -64,12 +53,6 @@ const PayrollReportsPageContent = () => {
   const typesQuery = useQuery({
     queryKey: ['payroll-reports', 'types'],
     queryFn: async () => (await api.get<ReportType[]>('/payroll/reports/types')).data,
-  })
-
-  const summaryQuery = useQuery({
-    queryKey: ['payroll-reports', 'summary'],
-    queryFn: async () => (await api.get<ReportSummary>('/payroll/reports/summary')).data,
-    enabled: canReadAll,
   })
 
   const reports = useMemo(() => typesQuery.data ?? [], [typesQuery.data])
@@ -85,12 +68,6 @@ const PayrollReportsPageContent = () => {
       }),
     [reports, tab, search],
   )
-
-  const mostUsedReportName = useMemo(() => {
-    const id = summaryQuery.data?.mostUsedReport
-    if (!id) return '—'
-    return reports.find((report) => report.id === id)?.name ?? id
-  }, [summaryQuery.data, reports])
 
   const handleGenerate = async (report: ReportType) => {
     setGeneratingId(report.id)
@@ -123,40 +100,6 @@ const PayrollReportsPageContent = () => {
         subtitle="Generate and download payroll reports for payroll processing, compliance and analysis."
       />
 
-      <div className="grid grid-cols-2 gap-gutter lg:grid-cols-4">
-        <StatTile
-          icon={FileStack}
-          tone="primary"
-          label="Total Reports"
-          value={`${reports.length}`}
-          loading={typesQuery.isLoading}
-          sublabel="Available reports"
-        />
-        <StatTile
-          icon={Download}
-          tone="success"
-          label="Generated This Month"
-          value={summaryQuery.data ? `${summaryQuery.data.generatedThisMonth}` : canReadAll ? '—' : 'N/A'}
-          loading={canReadAll && summaryQuery.isLoading}
-          sublabel={canReadAll ? 'Organization-wide' : 'Requires elevated access'}
-        />
-        <StatTile
-          icon={Clock}
-          tone="warning"
-          label="Scheduled Reports"
-          value="—"
-          sublabel="Not available yet"
-        />
-        <StatTile
-          icon={BarChart3}
-          tone="secondary"
-          label="Most Used Report"
-          value={canReadAll ? mostUsedReportName : 'N/A'}
-          loading={canReadAll && summaryQuery.isLoading}
-          sublabel={canReadAll ? 'This month' : 'Requires elevated access'}
-        />
-      </div>
-
       <div className="flex flex-wrap gap-1 rounded-lg border border-border-base bg-surface-container-lowest p-1">
         {TABS.map((item) => (
           <button
@@ -180,7 +123,7 @@ const PayrollReportsPageContent = () => {
         ) : typesQuery.error ? (
           <ErrorState message={getApiErrorMessage(typesQuery.error, 'Could not load payroll reports.')} />
         ) : filtered.length === 0 ? (
-          <EmptyState message="No reports match your search or filters." />
+          <EmptyState message="No reports match." hint="Try a different search, or clear the filters." />
         ) : (
           <div className="overflow-x-auto table-scroll">
             <table className="w-full text-left text-sm">

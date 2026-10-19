@@ -1,5 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { CheckCircle2, Clock, Pencil, Plus, ShieldCheck, Trash2, XCircle } from 'lucide-react'
+import { Pencil, Plus, Trash2 } from 'lucide-react'
 import { useState } from 'react'
 import { toast } from 'sonner'
 import RequirePermission from '../../components/layout/RequirePermission'
@@ -11,7 +11,7 @@ import Badge from '../../components/ui/Badge'
 import { Card } from '../../components/ui/Card'
 import { Modal } from '../../components/ui/Modal'
 import { TableSkeleton } from '../../components/ui/Skeleton'
-import StatTile from '../../components/ui/StatTile'
+import PageSummary from '../../components/ui/PageSummary'
 import { EmptyState, ErrorState } from '../../components/ui/States'
 import { useAuth } from '../../context/AuthContext'
 import { useConfirm } from '../../context/confirmContext'
@@ -285,12 +285,10 @@ const StatutoryRulesPageContent = () => {
         }
       />
 
-      <div className="grid grid-cols-2 gap-gutter lg:grid-cols-4">
-        <StatTile icon={ShieldCheck} tone="primary" label="Total Rules" value={`${stats?.total ?? 0}`} sublabel="All statutory rules" loading={isLoading} />
-        <StatTile icon={CheckCircle2} tone="success" label="Active Rules" value={`${stats?.active ?? 0}`} sublabel="Currently applicable" loading={isLoading} />
-        <StatTile icon={Clock} tone="warning" label="Expiring Soon" value={`${stats?.expiringSoon ?? 0}`} sublabel="Within 30 days" loading={isLoading} />
-        <StatTile icon={XCircle} tone="danger" label="Inactive Rules" value={`${stats?.inactive ?? 0}`} sublabel="Expired or switched off" loading={isLoading} />
-      </div>
+      <PageSummary
+        className="-mt-3"
+        items={[{ label: 'expiring within 30 days', value: stats?.expiringSoon ?? 0, alert: true }]}
+      />
 
       <PayrollFilterBar
         searchValue={search}
@@ -319,7 +317,7 @@ const StatutoryRulesPageContent = () => {
           {isLoading ? (
             <TableSkeleton columns={7} />
           ) : items.length === 0 ? (
-            <EmptyState message="No statutory rules match your search or filters." />
+            <EmptyState message="No statutory rules match." hint="Try a different search, or clear the filters." />
           ) : (
             <div className="overflow-x-auto table-scroll">
               <table className="w-full text-left text-sm">

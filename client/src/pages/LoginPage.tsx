@@ -53,7 +53,7 @@ const LoginPage = () => {
   }
 
   return (
-    <AuthLayout title="Welcome back" subtitle="Enter your details to access your enterprise workspace.">
+    <AuthLayout title="Sign in" subtitle="Use your work email and password.">
       <form className="w-full space-y-4" onSubmit={handleSubmit(onSubmit)} noValidate>
         <FormAlert message={formError} />
         <FormField

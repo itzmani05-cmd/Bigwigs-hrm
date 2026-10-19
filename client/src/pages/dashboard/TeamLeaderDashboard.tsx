@@ -1,4 +1,3 @@
-import { CalendarDays, CalendarOff, Clock3, UserCheck } from 'lucide-react'
 import DashboardGreeting from '../../components/dashboard/DashboardGreeting'
 import PendingApprovalsCard from '../../components/dashboard/PendingApprovalsCard'
 import {
@@ -51,22 +50,16 @@ const TeamLeaderDashboard = () => {
 
       <div className="grid grid-cols-2 gap-gutter lg:grid-cols-4">
         <StatTile
-          icon={UserCheck}
-          tone="success"
           value={`${summary.working}/${summary.total}`}
           label="Present today"
           sublabel={summary.late ? `${summary.late} checked in late` : 'Everyone on time'}
         />
         <StatTile
-          icon={CalendarOff}
-          tone="warning"
           value={away}
           label="On leave / absent"
           sublabel={summary.notCheckedIn ? `${summary.notCheckedIn} not checked in yet` : undefined}
         />
         <StatTile
-          icon={Clock3}
-          tone="primary"
           value={`${summary.hoursThisWeek}h`}
           label="Hours this week"
           sublabel={
@@ -74,8 +67,6 @@ const TeamLeaderDashboard = () => {
           }
         />
         <StatTile
-          icon={CalendarDays}
-          tone="info"
           value={data.upcomingLeave.length}
           label="Upcoming leave"
           sublabel="Next 14 days"

@@ -1,5 +1,5 @@
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { Download, Plus, UserCheck, UserMinus, UserX, Users } from 'lucide-react'
+import { Download, Plus } from 'lucide-react'
 import { useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import { toast } from 'sonner'
@@ -13,7 +13,7 @@ import { Card } from '../../components/ui/Card'
 import Drawer from '../../components/ui/Drawer'
 import { Modal } from '../../components/ui/Modal'
 import { DetailRowsSkeleton, TableSkeleton } from '../../components/ui/Skeleton'
-import StatTile from '../../components/ui/StatTile'
+import PageSummary from '../../components/ui/PageSummary'
 import { EmptyState, ErrorState } from '../../components/ui/States'
 import TableFooter from '../../components/ui/TableFooter'
 import { useAuth } from '../../context/AuthContext'
@@ -375,7 +375,6 @@ const PayrollEmployeesPageContent = () => {
   const stats = data?.stats
   const total = data?.total ?? 0
   const { rangeStart, rangeEnd, totalPages } = pageRange(page, PAGE_SIZE, total)
-  const pct = (n: number) => (stats?.total ? `${((n / stats.total) * 100).toFixed(1)}%` : '0%')
   const resetPage = <T,>(setter: (v: T) => void) => (v: T) => {
     setter(v)
     setPage(1)
@@ -420,12 +419,10 @@ const PayrollEmployeesPageContent = () => {
         }
       />
 
-      <div className="grid grid-cols-2 gap-gutter lg:grid-cols-4">
-        <StatTile icon={Users} tone="primary" label="In Payroll" value={`${stats?.inPayroll ?? 0}`} sublabel={`${stats?.notInPayroll ?? 0} without a salary`} loading={isLoading} />
-        <StatTile icon={UserCheck} tone="success" label="Active" value={`${stats?.active ?? 0}`} sublabel={pct(stats?.active ?? 0)} loading={isLoading} />
-        <StatTile icon={UserMinus} tone="warning" label="On Leave" value={`${stats?.onLeave ?? 0}`} sublabel={pct(stats?.onLeave ?? 0)} loading={isLoading} />
-        <StatTile icon={UserX} tone="danger" label="Inactive" value={`${stats?.inactive ?? 0}`} sublabel={pct(stats?.inactive ?? 0)} loading={isLoading} />
-      </div>
+      <PageSummary
+        className="-mt-3"
+        items={[{ label: 'without a salary, so left out of payroll runs', value: stats?.notInPayroll ?? 0, alert: true }]}
+      />
 
       <PayrollFilterBar
         searchValue={search}
@@ -470,7 +467,7 @@ const PayrollEmployeesPageContent = () => {
           {isLoading ? (
             <TableSkeleton columns={7} />
           ) : items.length === 0 ? (
-            <EmptyState message="No employees match your search or filters." />
+            <EmptyState message="No employees match." hint="Try a different search, or clear the filters." />
           ) : (
             <div className="overflow-x-auto table-scroll">
               <table className="w-full text-left text-sm">

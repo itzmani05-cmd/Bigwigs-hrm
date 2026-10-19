@@ -42,7 +42,7 @@ const UpcomingHolidaysCard = () => {
       ) : holidays.error ? (
         <ErrorState message="Could not load holidays." />
       ) : upcomingHolidays.length === 0 ? (
-        <EmptyState message="No upcoming holidays." />
+        <EmptyState message="No upcoming holidays." hint="Holidays added under Holidays & Events show up here." />
       ) : (
         upcomingHolidays.map((holiday) => {
           const holidayDate = new Date(holiday.holidayDate)

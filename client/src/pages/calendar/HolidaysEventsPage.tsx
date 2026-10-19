@@ -3,7 +3,6 @@ import { Plus } from 'lucide-react'
 import { useMemo, useState } from 'react'
 import { buildBirthdayMap, buildDayMap } from '../../components/calendar/calendarItems'
 import CalendarItemModal from '../../components/calendar/CalendarItemModal'
-import CalendarStatsRow from '../../components/calendar/CalendarStatsRow'
 import CalendarView from '../../components/calendar/CalendarView'
 import DayItemsModal from '../../components/calendar/DayItemsModal'
 import EventForm from '../../components/calendar/EventForm'
@@ -45,8 +44,6 @@ const HolidaysEventsPage = () => {
   const events = useMemo(() => data?.events ?? [], [data])
   const dayMap = useMemo(() => buildDayMap(holidays, events, data?.leaves ?? []), [holidays, events, data])
   const birthdayMap = useMemo(() => buildBirthdayMap(birthdays ?? []), [birthdays])
-
-  const yearEvents = events.filter((event) => new Date(event.startAt).getFullYear() === year)
 
   return (
     <div className="mx-auto flex w-full max-w-container-max flex-col gap-6">
@@ -98,7 +95,6 @@ const HolidaysEventsPage = () => {
         <ErrorState message={getApiErrorMessage(error, 'Could not load the calendar.')} />
       ) : (
         <>
-          <CalendarStatsRow year={year} holidays={holidays} events={yearEvents} />
           <CalendarView
             anchor={anchor}
             onAnchorChange={setAnchor}

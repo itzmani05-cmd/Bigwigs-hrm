@@ -111,18 +111,27 @@ describe('PoliciesPage', () => {
       await waitFor(() => expect(tab.close).toHaveBeenCalled())
     })
 
-    it('says so when nothing has been published', async () => {
+    it('tells an employee nothing is published yet, and who will add it', async () => {
       respondWith([])
       show()
-      expect(await screen.findByText('No policies have been published yet.')).toBeInTheDocument()
+      expect(await screen.findByText('No policies yet.')).toBeInTheDocument()
+      expect(screen.getByText('HR will publish company policies here when they are ready.')).toBeInTheDocument()
       expect(screen.queryByRole('searchbox')).not.toBeInTheDocument()
+      // Nothing for them to do, so no button.
+      expect(screen.queryByRole('button', { name: 'Upload policy' })).not.toBeInTheDocument()
     })
 
-    it('invites a manager to add the first policy', async () => {
+    it('gives a manager a button to add the first policy, which opens the upload form', async () => {
       permissions.add('policies:manage')
       respondWith([])
       show()
-      expect(await screen.findByText(/Use "Upload policy" to add the first one/)).toBeInTheDocument()
+
+      expect(await screen.findByText(/Every employee can read them here/)).toBeInTheDocument()
+      // The header button and the one in the empty state both start an upload.
+      const buttons = screen.getAllByRole('button', { name: /Upload policy/ })
+      expect(buttons).toHaveLength(2)
+      await userEvent.click(buttons[1])
+      expect(await screen.findByRole('dialog')).toBeInTheDocument()
     })
 
     it('shows an error when the list cannot be loaded', async () => {

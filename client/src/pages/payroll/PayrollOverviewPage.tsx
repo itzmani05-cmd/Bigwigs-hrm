@@ -1,5 +1,5 @@
 import { keepPreviousData, useQuery } from '@tanstack/react-query'
-import { Banknote, CalendarClock, Clock, FileCheck2, FileText, IndianRupee, Plus, Send, Users } from 'lucide-react'
+import { Banknote, CalendarClock, Clock, FileCheck2, Plus, Send } from 'lucide-react'
 import { lazy, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import RequirePermission from '../../components/layout/RequirePermission'
@@ -10,10 +10,11 @@ import { Card } from '../../components/ui/Card'
 import LazyChart from '../../components/ui/LazyChart'
 import { ChartSkeleton, TableSkeleton } from '../../components/ui/Skeleton'
 import StatTile from '../../components/ui/StatTile'
-import { EmptyState, ErrorState } from '../../components/ui/States'
+import { ChartEmpty, EmptyState, ErrorState, emptyLinkClass } from '../../components/ui/States'
 import { useAuth } from '../../context/AuthContext'
 import { getApiErrorMessage } from '../../lib/api'
 import { formatDateTime } from '../../lib/format'
+import { hasPayrollSummary } from '../../lib/chartData'
 import { fetchOverview, formatInr, TIMELINE_LABEL } from '../../lib/payrollApi'
 
 const PayrollSummaryChart = lazy(() => import('../../components/payroll/PayrollSummaryChart'))
@@ -86,31 +87,24 @@ const PayrollOverviewContent = () => {
         </div>
       </div>
 
-      <div className="grid grid-cols-2 gap-gutter lg:grid-cols-5">
+      <div className="grid grid-cols-2 gap-gutter lg:grid-cols-3">
         <StatTile
-          icon={Users}
-          tone="primary"
           label="Employees in Payroll"
           value={`${stats?.employeesInPayroll ?? 0}`}
           sublabel={`${stats?.activeEmployees ?? 0} active · ${stats?.inactiveEmployees ?? 0} other`}
           loading={isLoading}
         />
         <StatTile
-          icon={IndianRupee}
-          tone="success"
           label="Payroll This Month"
           value={formatInr(stats?.payrollThisMonth ?? 0)}
           sublabel={run ? run.status.toLowerCase().replace(/_/g, ' ') : 'Not yet processed'}
           loading={isLoading}
         />
-        <StatTile icon={FileText} tone="secondary" label="Total Deductions" value={formatInr(stats?.totalDeductions ?? 0)} sublabel="PF, ESI, PT, TDS" loading={isLoading} />
-        <StatTile icon={Banknote} tone="warning" label="Employer Contribution" value={formatInr(stats?.employerContribution ?? 0)} sublabel="PF, ESI, etc." loading={isLoading} />
         <StatTile
-          icon={Clock}
-          tone="danger"
           label="Pending Payments"
           value={`${stats?.pendingPayments ?? 0}`}
-          sublabel={stats?.pendingPayments ? formatInr(stats.pendingPaymentAmount) : 'All payments completed'}
+          sublabel={stats?.pendingPayments ? formatInr(stats.pendingPaymentAmount) : undefined}
+          alert={(stats?.pendingPayments ?? 0) > 0}
           loading={isLoading}
         />
       </div>
@@ -158,10 +152,16 @@ const PayrollOverviewContent = () => {
           <div className="mt-4 h-72">
             {isLoading ? (
               <ChartSkeleton className="h-72" />
-            ) : (
+            ) : hasPayrollSummary(data?.chart ?? []) ? (
               <LazyChart heightClass="h-72">
                 <PayrollSummaryChart data={data?.chart ?? []} />
               </LazyChart>
+            ) : (
+              <ChartEmpty
+                message="No payroll yet"
+                hint="The last six months of net pay, deductions and employer cost show here after your first run is calculated."
+                heightClass="h-72"
+              />
             )}
           </div>
         </Card>
@@ -178,7 +178,15 @@ const PayrollOverviewContent = () => {
           {isLoading ? (
             <TableSkeleton columns={5} rows={4} />
           ) : (data?.recentRuns ?? []).length === 0 ? (
-            <EmptyState message="No payroll runs yet." />
+            <EmptyState
+              message="No payroll runs yet."
+              hint="Create a run for the month to calculate salaries."
+              action={
+                <Link to="/payroll/runs" className={emptyLinkClass}>
+                  Open payroll runs
+                </Link>
+              }
+            />
           ) : (
             <div className="mt-4 overflow-x-auto table-scroll">
               <table className="w-full text-left text-sm">
@@ -211,7 +219,7 @@ const PayrollOverviewContent = () => {
           <h2 className="text-section-heading text-on-surface">Important Reminders</h2>
           <div className="mt-3 flex flex-col divide-y divide-border-base">
             {(data?.reminders ?? []).length === 0 ? (
-              <p className="py-3 text-sm text-on-surface-variant">You&apos;re all caught up.</p>
+              <p className="py-3 text-sm text-on-surface-variant">Nothing is waiting on you.</p>
             ) : (
               data?.reminders.map((reminder) => {
                 const style = REMINDER_STYLE[reminder.type] ?? REMINDER_STYLE.RUN_IN_PROGRESS

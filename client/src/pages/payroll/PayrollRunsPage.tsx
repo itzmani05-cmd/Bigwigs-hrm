@@ -1,5 +1,5 @@
 import { keepPreviousData, useQuery } from '@tanstack/react-query'
-import { CheckCircle2, ClipboardCheck, Clock, FileText, Plus, XCircle } from 'lucide-react'
+import { Plus } from 'lucide-react'
 import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import RequirePermission from '../../components/layout/RequirePermission'
@@ -11,8 +11,8 @@ import { PAGE_SIZE, pageRange, useDebounced } from '../../components/payroll/pay
 import Badge from '../../components/ui/Badge'
 import { Card } from '../../components/ui/Card'
 import { TableSkeleton } from '../../components/ui/Skeleton'
-import StatTile from '../../components/ui/StatTile'
-import { EmptyState, ErrorState } from '../../components/ui/States'
+import PageSummary from '../../components/ui/PageSummary'
+import { EmptyState, ErrorState, emptyActionClass } from '../../components/ui/States'
 import TableFooter from '../../components/ui/TableFooter'
 import { useAuth } from '../../context/AuthContext'
 import { getApiErrorMessage } from '../../lib/api'
@@ -38,7 +38,6 @@ const PayrollRunsPageContent = () => {
   const stats = data?.stats
   const total = data?.total ?? 0
   const { rangeStart, rangeEnd, totalPages } = pageRange(page, PAGE_SIZE, total)
-  const pct = (n: number) => (stats?.total ? `${((n / stats.total) * 100).toFixed(1)}%` : '0%')
 
   return (
     <div className="space-y-6">
@@ -56,20 +55,10 @@ const PayrollRunsPageContent = () => {
         }
       />
 
-      <div className="grid grid-cols-2 gap-gutter lg:grid-cols-5">
-        <StatTile icon={FileText} tone="primary" label="Total Runs" value={`${stats?.total ?? 0}`} sublabel="All time" loading={isLoading} />
-        <StatTile icon={CheckCircle2} tone="success" label="Finalized" value={`${stats?.finalized ?? 0}`} sublabel={pct(stats?.finalized ?? 0)} loading={isLoading} />
-        <StatTile
-          icon={ClipboardCheck}
-          tone="info"
-          label="Calculated / Approved"
-          value={`${(stats?.calculated ?? 0) + (stats?.approved ?? 0)}`}
-          sublabel="Awaiting finalization"
-          loading={isLoading}
-        />
-        <StatTile icon={Clock} tone="neutral" label="Draft" value={`${stats?.draft ?? 0}`} sublabel={pct(stats?.draft ?? 0)} loading={isLoading} />
-        <StatTile icon={XCircle} tone="danger" label="Cancelled" value={`${stats?.cancelled ?? 0}`} sublabel={pct(stats?.cancelled ?? 0)} loading={isLoading} />
-      </div>
+      <PageSummary
+        className="-mt-3"
+        items={[{ label: 'awaiting finalization', value: (stats?.calculated ?? 0) + (stats?.approved ?? 0) }]}
+      />
 
       <PayrollFilterBar
         searchValue={search}
@@ -109,7 +98,21 @@ const PayrollRunsPageContent = () => {
           {isLoading ? (
             <TableSkeleton columns={8} />
           ) : items.length === 0 ? (
-            <EmptyState message={search || status ? 'No payroll runs match your search or filters.' : 'No payroll runs yet. Create one to get started.'} />
+            search || status ? (
+              <EmptyState message="No payroll runs match." hint="Try a different month, or clear the filters." />
+            ) : (
+              <EmptyState
+                message="No payroll runs yet."
+                hint="A run calculates everyone's salary for a month. You then approve it, pay it and publish the payslips."
+                action={
+                  hasPermission('payroll:process') ? (
+                    <button type="button" onClick={() => setCreating(true)} className={emptyActionClass}>
+                      Create payroll run
+                    </button>
+                  ) : undefined
+                }
+              />
+            )
           ) : (
             <div className="overflow-x-auto table-scroll">
               <table className="w-full text-left text-sm">

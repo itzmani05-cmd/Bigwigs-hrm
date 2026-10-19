@@ -1,4 +1,4 @@
-import { CalendarOff, Clock3, Mail, Phone, Search, UserCheck, Users } from 'lucide-react'
+import { Mail, Phone, Search } from 'lucide-react'
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import RequirePermission from '../../components/layout/RequirePermission'
@@ -196,18 +196,14 @@ const MyTeamPageContent = () => {
       </header>
 
       <div className="grid grid-cols-2 gap-gutter lg:grid-cols-4">
-        <StatTile icon={Users} tone="primary" value={summary.total} label="Team members" />
+        <StatTile value={summary.total} label="Team members" />
         <StatTile
-          icon={UserCheck}
-          tone="success"
           value={summary.working}
           label="Working today"
           sublabel={summary.late ? `${summary.late} late` : undefined}
         />
-        <StatTile icon={CalendarOff} tone="warning" value={summary.onLeave} label="On leave" />
+        <StatTile value={summary.onLeave} label="On leave" />
         <StatTile
-          icon={Clock3}
-          tone="info"
           value={rateLabel(summary.averageAttendanceRate)}
           label="Avg attendance"
           sublabel="Last 30 days"
@@ -244,9 +240,9 @@ const MyTeamPageContent = () => {
         </div>
 
         {data.members.length === 0 ? (
-          <EmptyState message="Nobody reports to you yet. Team members appear here when you lead a team, have direct reports, or manage a project." />
+          <EmptyState message="Nobody reports to you yet." hint="Team members appear here when you lead a team, have direct reports, or manage a project." />
         ) : members.length === 0 ? (
-          <EmptyState message="No team members match these filters." />
+          <EmptyState message="No team members match these filters." hint="Try a different search, or clear the filters." />
         ) : (
           <div className="overflow-x-auto table-scroll">
             <table className="w-full min-w-[820px] text-left text-sm">

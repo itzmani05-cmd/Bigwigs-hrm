@@ -1,15 +1,5 @@
 import { useQuery } from '@tanstack/react-query'
-import {
-  Banknote,
-  CalendarClock,
-  Download,
-  Eye,
-  FileText,
-  Headset,
-  IndianRupee,
-  Landmark,
-  Wallet,
-} from 'lucide-react'
+import { Banknote, CalendarClock, Download, Eye, Headset, Landmark } from 'lucide-react'
 import { useMemo, useState } from 'react'
 import PayslipDetailDrawer from '../../components/payroll/PayslipDetailDrawer'
 import { payrollSelectClass } from '../../components/payroll/PayrollFilterBar'
@@ -223,29 +213,21 @@ const MyPayslipsPageContent = () => {
 
       <div className="grid grid-cols-2 gap-gutter lg:grid-cols-4">
         <StatTile
-          icon={Wallet}
-          tone="success"
           label="Last Paid Salary"
           value={latest ? formatInr(latest.netSalary) : '—'}
           sublabel={latest ? monthLabel(latest.payPeriod.payrollMonth, latest.payPeriod.payrollYear) : 'No payslips yet'}
         />
         <StatTile
-          icon={CalendarClock}
-          tone="warning"
           label="Next Payroll Date"
           value={formatDate(nextPayrollDate)}
           sublabel={hasCurrentMonthPayslip ? 'Upcoming' : 'Processing this month'}
         />
         <StatTile
-          icon={IndianRupee}
-          tone="primary"
           label="Total Earnings (YTD)"
           value={formatInr(ytdEarnings)}
           sublabel={fyLabel(fyStartYear)}
         />
         <StatTile
-          icon={FileText}
-          tone="secondary"
           label="Total Deductions (YTD)"
           value={formatInr(ytdDeductions)}
           sublabel={fyLabel(fyStartYear)}

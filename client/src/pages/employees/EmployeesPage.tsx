@@ -1,14 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import {
-  Building2,
-  Clock,
-  MoreHorizontal,
-  RefreshCw,
-  Search,
-  UserCheck,
-  UserPlus,
-  Users,
-} from 'lucide-react'
+import { MoreHorizontal, RefreshCw, Search, UserPlus } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { toast } from 'sonner'
@@ -16,9 +7,8 @@ import PendingBankChanges from '../../components/employee/PendingBankChanges'
 import RequirePermission from '../../components/layout/RequirePermission'
 import Badge from '../../components/ui/Badge'
 import { Card } from '../../components/ui/Card'
-import { EmptyState, ErrorState } from '../../components/ui/States'
+import { EmptyState, ErrorState, emptyActionClass, emptyLinkClass } from '../../components/ui/States'
 import { TableSkeleton } from '../../components/ui/Skeleton'
-import StatTile from '../../components/ui/StatTile'
 import { useAuth } from '../../context/AuthContext'
 import { api, getApiErrorMessage, toastApiError } from '../../lib/api'
 import type { Department, Designation, Employee, PaginatedResult } from '../../types/api'
@@ -197,23 +187,6 @@ const EmployeesPageContent = () => {
     },
   })
 
-  const totalQuery = useQuery({
-    queryKey: ['stat-employees-total'],
-    queryFn: async () => (await api.get<PaginatedResult<unknown>>('/employees', { params: { limit: 1 } })).data.total,
-  })
-  const activeQuery = useQuery({
-    queryKey: ['stat-employees-active'],
-    queryFn: async () =>
-      (await api.get<PaginatedResult<unknown>>('/employees', { params: { limit: 1, employmentStatus: 'ACTIVE' } }))
-        .data.total,
-  })
-  const onLeaveQuery = useQuery({
-    queryKey: ['stat-employees-onleave'],
-    queryFn: async () =>
-      (await api.get<PaginatedResult<unknown>>('/employees', { params: { limit: 1, employmentStatus: 'ON_LEAVE' } }))
-        .data.total,
-  })
-
   const canDepartments = hasPermission('departments:read')
   const departmentsQuery = useQuery({
     queryKey: ['departments'],
@@ -232,28 +205,18 @@ const EmployeesPageContent = () => {
       api.patch<Employee>(`/employees/${employeeId}/${activate ? 'activate' : 'deactivate'}`),
     onSuccess: (_res, { activate }) => {
       queryClient.invalidateQueries({ queryKey: ['employees'] })
-      queryClient.invalidateQueries({ queryKey: ['stat-employees-active'] })
-      queryClient.invalidateQueries({ queryKey: ['stat-employees-onleave'] })
       toast.success(activate ? 'Employee activated' : 'Employee deactivated')
     },
     onError: (error) => toastApiError(error, 'Could not update employee status.'),
   })
 
   const departments = departmentsQuery.data ?? []
-  const departmentNames = departments
-    .slice(0, 3)
-    .map((d) => d.name)
-    .join(', ')
-
   const total = data?.total ?? 0
   const totalPages = Math.max(1, Math.ceil(total / PAGE_SIZE))
   const rangeStart = total === 0 ? 0 : (page - 1) * PAGE_SIZE + 1
   const rangeEnd = Math.min(page * PAGE_SIZE, total)
 
   const items = data?.items ?? []
-
-  const activePct = totalQuery.data ? Math.round(((activeQuery.data ?? 0) / totalQuery.data) * 100) : 0
-  const onLeavePct = totalQuery.data ? Math.round(((onLeaveQuery.data ?? 0) / totalQuery.data) * 100) : 0
 
   return (
     <div className="space-y-6">
@@ -273,31 +236,6 @@ const EmployeesPageContent = () => {
             Add Employee
           </Link>
         )}
-      </div>
-
-      <div className="grid grid-cols-2 gap-gutter lg:grid-cols-4">
-        <StatTile icon={Users} tone="primary" value={totalQuery.data ?? '—'} label="Total Employees" />
-        <StatTile
-          icon={UserCheck}
-          tone="success"
-          value={activeQuery.data ?? '—'}
-          label="Active Employees"
-          sublabel={totalQuery.data ? `${activePct}% of total` : undefined}
-        />
-        <StatTile
-          icon={Clock}
-          tone="warning"
-          value={onLeaveQuery.data ?? '—'}
-          label="On Leave"
-          sublabel={totalQuery.data ? `${onLeavePct}% of total` : undefined}
-        />
-        <StatTile
-          icon={Building2}
-          tone="secondary"
-          value={departments.length || '—'}
-          label="Departments"
-          sublabel={departmentNames || undefined}
-        />
       </div>
 
       <PendingBankChanges />
@@ -358,7 +296,33 @@ const EmployeesPageContent = () => {
         ) : error ? (
           <ErrorState message={getApiErrorMessage(error, 'Could not load employees.')} />
         ) : items.length === 0 ? (
-          <EmptyState message="No employees found." />
+          hasFilters ? (
+            <EmptyState
+              message="No one matches these filters."
+              hint="Try a different search, or clear the filters."
+              action={
+                <button type="button" onClick={resetFilters} className={emptyLinkClass}>
+                  Clear filters
+                </button>
+              }
+            />
+          ) : (
+            <EmptyState
+              message="No employees yet."
+              hint={
+                hasPermission('employees:create')
+                  ? 'Add the first person to start your team directory.'
+                  : 'People appear here once they have been added.'
+              }
+              action={
+                hasPermission('employees:create') ? (
+                  <Link to="/employees/new" className={emptyActionClass}>
+                    Add employee
+                  </Link>
+                ) : undefined
+              }
+            />
+          )
         ) : (
           <>
           {/* Phones: a card list instead of a table that would be cut off. */}

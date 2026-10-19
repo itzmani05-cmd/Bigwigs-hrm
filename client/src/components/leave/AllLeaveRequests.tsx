@@ -66,7 +66,7 @@ const AllLeaveRequests = () => {
         </div>
       ) : rows.length === 0 ? (
         <div className="p-5">
-          <EmptyState message="No leave requests match." />
+          <EmptyState message="No leave requests match." hint="Try a different status or date range." />
         </div>
       ) : (
         <div className="table-scroll overflow-x-auto">

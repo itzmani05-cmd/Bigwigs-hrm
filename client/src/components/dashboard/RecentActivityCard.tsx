@@ -43,7 +43,7 @@ const RecentActivityCard = () => {
       ) : auditLogs.error ? (
         <ErrorState message="Could not load recent activity." />
       ) : !auditLogs.data || auditLogs.data.length === 0 ? (
-        <EmptyState message="No activity recorded yet." />
+        <EmptyState message="No activity yet." hint="Approvals, payroll runs and other changes are listed here as they happen." />
       ) : (
         <ul className="mt-4 flex flex-col divide-y divide-border-base">
           {auditLogs.data.map((log) => {

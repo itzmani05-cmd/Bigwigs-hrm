@@ -6,7 +6,7 @@ import PolicyFormModal from '../../components/policies/PolicyFormModal'
 import { Card } from '../../components/ui/Card'
 import PageHeader from '../../components/ui/PageHeader'
 import { ListSkeleton } from '../../components/ui/Skeleton'
-import { EmptyState, ErrorState } from '../../components/ui/States'
+import { EmptyState, ErrorState, emptyActionClass } from '../../components/ui/States'
 import { useAuth } from '../../context/AuthContext'
 import { useConfirm } from '../../context/confirmContext'
 import { getApiErrorMessage, toastApiError } from '../../lib/api'
@@ -141,16 +141,24 @@ const PoliciesPage = () => {
       ) : total === 0 ? (
         <Card>
           <EmptyState
-            message={
+            message="No policies yet."
+            hint={
               canManage
-                ? 'No policies yet. Use "Upload policy" to add the first one.'
-                : 'No policies have been published yet.'
+                ? 'Upload your leave, overtime and shift policies. Every employee can read them here.'
+                : 'HR will publish company policies here when they are ready.'
+            }
+            action={
+              canManage ? (
+                <button type="button" onClick={() => setEditing('new')} className={emptyActionClass}>
+                  Upload policy
+                </button>
+              ) : undefined
             }
           />
         </Card>
       ) : groups.length === 0 ? (
         <Card>
-          <EmptyState message="No policies match your search." />
+          <EmptyState message="No policies match your search." hint="Try different words, or pick another category." />
         </Card>
       ) : (
         groups.map(([name, policies]) => (

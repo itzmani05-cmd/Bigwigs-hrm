@@ -322,7 +322,7 @@ const OffboardingPage = () => {
             <ErrorState message={getApiErrorMessage(error, 'Could not load exits.')} />
           </div>
         ) : exits.length === 0 ? (
-          <EmptyState message="No exits to show." />
+          <EmptyState message="No exits to show." hint="Resignations and exits that are started appear here." />
         ) : (
           <div className="overflow-x-auto table-scroll">
             <table className="w-full text-left text-sm">

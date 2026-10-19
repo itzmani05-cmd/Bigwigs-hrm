@@ -1,16 +1,15 @@
 import { keepPreviousData, useQuery } from '@tanstack/react-query'
-import { CreditCard, Download, FileText, Hourglass, IndianRupee, Plus } from 'lucide-react'
+import { Download, Plus } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
 import { Card } from '../../components/ui/Card'
 import Badge from '../../components/ui/Badge'
-import StatTile from '../../components/ui/StatTile'
 import TableFooter from '../../components/ui/TableFooter'
 import InvoiceBreadcrumb from '../../components/invoiceBilling/InvoiceBreadcrumb'
 import InvoiceFilterBar, { selectClass } from '../../components/invoiceBilling/InvoiceFilterBar'
 import InvoiceFormModal from '../../components/invoiceBilling/InvoiceFormModal'
 import { useBillingAccess } from '../../components/invoiceBilling/useBillingAccess'
-import { EmptyState, ErrorState } from '../../components/ui/States'
+import { EmptyState, ErrorState, emptyActionClass, emptyLinkClass } from '../../components/ui/States'
 import { TableSkeleton } from '../../components/ui/Skeleton'
 import { getApiErrorMessage, toastApiError } from '../../lib/api'
 import {
@@ -92,7 +91,6 @@ const InvoicesPage = () => {
   const currentPage = Math.min(page, totalPages)
   const rangeStart = total === 0 ? 0 : (currentPage - 1) * PAGE_SIZE + 1
   const rangeEnd = Math.min(currentPage * PAGE_SIZE, total)
-  const summary = data?.summary
 
   const resetFilters = () => {
     setSearch('')
@@ -147,19 +145,6 @@ const InvoicesPage = () => {
             </button>
           )}
         </div>
-      </div>
-
-      <div className="grid grid-cols-2 gap-gutter lg:grid-cols-4">
-        <StatTile
-          icon={FileText}
-          tone="primary"
-          label="Issued Invoices"
-          value={`${summary?.issuedCount ?? 0}`}
-          sublabel="Excludes drafts and cancelled"
-        />
-        <StatTile icon={IndianRupee} tone="warning" label="Total Amount" value={formatInr(summary?.totalAmount ?? 0)} />
-        <StatTile icon={CreditCard} tone="info" label="Paid Amount" value={formatInr(summary?.paidAmount ?? 0)} />
-        <StatTile icon={Hourglass} tone="danger" label="Outstanding" value={formatInr(summary?.outstanding ?? 0)} />
       </div>
 
       <InvoiceFilterBar
@@ -224,7 +209,29 @@ const InvoicesPage = () => {
         {isLoading ? (
           <TableSkeleton columns={7} rows={8} label="Loading invoices" />
         ) : items.length === 0 ? (
-          <EmptyState message={hasFilters ? 'No invoices match these filters.' : 'No invoices yet. Click Create Invoice to add one.'} />
+          hasFilters ? (
+            <EmptyState
+              message="No invoices match these filters."
+              hint="Try a different search, or clear the filters."
+              action={
+                <button type="button" onClick={resetFilters} className={emptyLinkClass}>
+                  Clear filters
+                </button>
+              }
+            />
+          ) : (
+            <EmptyState
+              message="No invoices yet."
+              hint="Create an invoice for a client to start tracking what you are owed."
+              action={
+                can.createInvoice ? (
+                  <button type="button" onClick={() => setShowCreate(true)} className={emptyActionClass}>
+                    Create invoice
+                  </button>
+                ) : undefined
+              }
+            />
+          )
         ) : (
           <div className="overflow-x-auto table-scroll">
             <table className="w-full text-left text-sm">

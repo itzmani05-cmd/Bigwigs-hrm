@@ -36,8 +36,6 @@ const EmployeeDashboard = ({ employeeId }: { employeeId: string }) => {
     <div className="space-y-6">
       <DashboardGreeting />
 
-      {hasPermission('attendance:read') && <AttendanceStatsRow />}
-
       <div className="grid grid-cols-1 gap-gutter lg:grid-cols-12">
         <div className="flex min-w-0 flex-col gap-gutter lg:col-span-7">
           {hasPermission('attendance:check-in') && <TodayAttendanceCard />}
@@ -76,6 +74,8 @@ const EmployeeDashboard = ({ employeeId }: { employeeId: string }) => {
           </div>
         </div>
       </div>
+
+      {hasPermission('attendance:read') && <AttendanceStatsRow />}
 
       {hasPermission('leave-balances:read') && <LeaveBalances employeeId={employeeId} />}
     </div>

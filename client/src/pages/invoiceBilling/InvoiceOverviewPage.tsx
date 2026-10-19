@@ -1,7 +1,7 @@
 import { useQuery } from '@tanstack/react-query'
 import { format } from 'date-fns'
-import { CalendarClock, Clock3, FileText, IndianRupee, Plus, ShieldAlert, Wallet } from 'lucide-react'
-import { lazy, useState } from 'react'
+import { CalendarClock, IndianRupee, Plus } from 'lucide-react'
+import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { Card } from '../../components/ui/Card'
 import Badge from '../../components/ui/Badge'
@@ -11,14 +11,12 @@ import { useBillingAccess } from '../../components/invoiceBilling/useBillingAcce
 import { EmptyState, ErrorState } from '../../components/ui/States'
 import { CardSkeleton, ChartSkeleton, ListSkeleton, StatTilesSkeleton } from '../../components/ui/Skeleton'
 import { statusDonutEntries } from '../../components/invoiceBilling/invoiceStatusEntries'
-import LazyChart from '../../components/ui/LazyChart'
+import InvoiceStatusPanel from '../../components/invoiceBilling/InvoiceStatusPanel'
+import RevenueTrend from '../../components/invoiceBilling/RevenueTrend'
 import SectionHeader, { ViewAllLink } from '../../components/invoiceBilling/SectionHeader'
 import { getApiErrorMessage } from '../../lib/api'
 import { PAYMENT_METHOD_LABEL, fetchBillingOverview, formatInr, trendOf } from '../../lib/billingApi'
 import { formatDate } from '../../lib/format'
-
-const InvoiceStatusDonut = lazy(() => import('../../components/invoiceBilling/InvoiceStatusDonut'))
-const RevenueBarChart = lazy(() => import('../../components/invoiceBilling/RevenueBarChart'))
 
 const TABS = ['Recent Invoices', 'Overdue Invoices', 'Recent Payments'] as const
 type Tab = (typeof TABS)[number]
@@ -86,48 +84,37 @@ const InvoiceOverviewPage = () => {
 
       <div className="grid grid-cols-2 gap-gutter lg:grid-cols-4">
         <StatTile
-          icon={FileText}
-          tone="primary"
           label="Invoiced This Month"
           value={formatInr(summary.totalInvoiced.value)}
           sublabel="vs last month"
           trend={trendOf(summary.totalInvoiced.changePct)}
         />
         <StatTile
-          icon={Wallet}
-          tone="success"
           label="Received This Month"
           value={formatInr(summary.totalPaid.value)}
           sublabel="vs last month"
           trend={trendOf(summary.totalPaid.changePct)}
         />
         <StatTile
-          icon={Clock3}
-          tone="warning"
           label="Outstanding"
           value={formatInr(summary.outstanding.value)}
           sublabel={`${summary.outstanding.count} open invoices`}
         />
         <StatTile
-          icon={ShieldAlert}
-          tone="danger"
           label="Overdue"
           value={formatInr(summary.overdue.value)}
           sublabel={`${summary.overdue.count} invoices`}
+          alert={summary.overdue.count > 0}
         />
       </div>
 
       <div className="grid grid-cols-1 gap-gutter lg:grid-cols-12">
         <Card className="lg:col-span-5">
-          <LazyChart heightClass="h-72">
-            <RevenueBarChart title={`Revenue Trend ${new Date().getFullYear()}`} data={data.revenueTrend.items} />
-          </LazyChart>
+          <RevenueTrend title={`Revenue Trend ${new Date().getFullYear()}`} data={data.revenueTrend.items} />
         </Card>
 
         <Card className="lg:col-span-3">
-          <LazyChart>
-            <InvoiceStatusDonut data={statusDonutEntries(data.statusBreakdown)} total={data.statusBreakdown.total} />
-          </LazyChart>
+          <InvoiceStatusPanel data={statusDonutEntries(data.statusBreakdown)} total={data.statusBreakdown.total} />
         </Card>
 
         <Card className="lg:col-span-4">

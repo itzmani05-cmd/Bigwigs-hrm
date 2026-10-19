@@ -1,6 +1,6 @@
 import { useQuery } from '@tanstack/react-query'
 import { addDays, addMonths, format, parseISO } from 'date-fns'
-import { CheckCircle2, ChevronLeft, ChevronRight, Clock, LogOut, Pencil, Plus, RefreshCw, UserX } from 'lucide-react'
+import { ChevronLeft, ChevronRight, LogOut, Pencil, Plus, RefreshCw } from 'lucide-react'
 import { useState } from 'react'
 import ManualAttendanceModal from '../../components/attendance/ManualAttendanceModal'
 import RequirePermission from '../../components/layout/RequirePermission'
@@ -213,10 +213,10 @@ const TeamAttendancePageContent = () => {
       </div>
 
       <div className="grid grid-cols-2 gap-gutter lg:grid-cols-4">
-        <StatTile icon={CheckCircle2} tone="success" value={presentQuery.data ?? '—'} label="Present" />
-        <StatTile icon={Clock} tone="warning" value={lateQuery.data ?? '—'} label="Late" />
-        <StatTile icon={LogOut} tone="info" value={earlyCheckoutQuery.data ?? '—'} label="Early Checkout" />
-        <StatTile icon={UserX} tone="danger" value={absentQuery.data ?? '—'} label="Absent" />
+        <StatTile value={presentQuery.data ?? '—'} label="Present" />
+        <StatTile value={lateQuery.data ?? '—'} label="Late" />
+        <StatTile value={earlyCheckoutQuery.data ?? '—'} label="Early Checkout" />
+        <StatTile value={absentQuery.data ?? '—'} label="Absent" alert={(absentQuery.data ?? 0) > 0} />
       </div>
 
       <div className="flex flex-col gap-3 rounded-xl border border-border-base bg-surface-container-lowest p-3.5 lg:flex-row lg:flex-wrap lg:items-center lg:justify-between">

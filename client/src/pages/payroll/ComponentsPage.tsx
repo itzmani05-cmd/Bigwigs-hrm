@@ -1,5 +1,5 @@
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { CheckCircle2, Layers, MinusCircle, Pencil, Plus, Trash2, UserCog, XCircle } from 'lucide-react'
+import { CheckCircle2, Pencil, Plus, Trash2, XCircle } from 'lucide-react'
 import { useState } from 'react'
 import { toast } from 'sonner'
 import RequirePermission from '../../components/layout/RequirePermission'
@@ -11,7 +11,6 @@ import Badge from '../../components/ui/Badge'
 import { Card } from '../../components/ui/Card'
 import { Modal } from '../../components/ui/Modal'
 import { TableSkeleton } from '../../components/ui/Skeleton'
-import StatTile from '../../components/ui/StatTile'
 import { EmptyState, ErrorState } from '../../components/ui/States'
 import { useAuth } from '../../context/AuthContext'
 import { useConfirm } from '../../context/confirmContext'
@@ -171,7 +170,6 @@ const ComponentsPageContent = () => {
   }
 
   const items = data?.items ?? []
-  const stats = data?.stats
 
   return (
     <div className="space-y-6">
@@ -188,13 +186,6 @@ const ComponentsPageContent = () => {
           )
         }
       />
-
-      <div className="grid grid-cols-2 gap-gutter lg:grid-cols-4">
-        <StatTile icon={Layers} tone="primary" label="Total Components" value={`${stats?.total ?? 0}`} sublabel="All components" loading={isLoading} />
-        <StatTile icon={CheckCircle2} tone="success" label="Earning Components" value={`${stats?.earning ?? 0}`} sublabel="Salary credits" loading={isLoading} />
-        <StatTile icon={MinusCircle} tone="danger" label="Deduction Components" value={`${stats?.deduction ?? 0}`} sublabel="Employee deductions" loading={isLoading} />
-        <StatTile icon={UserCog} tone="secondary" label="Employer Contributions" value={`${stats?.employerContribution ?? 0}`} sublabel="Employer side contributions" loading={isLoading} />
-      </div>
 
       <PayrollFilterBar
         searchValue={search}
@@ -223,7 +214,7 @@ const ComponentsPageContent = () => {
           {isLoading ? (
             <TableSkeleton columns={8} />
           ) : items.length === 0 ? (
-            <EmptyState message="No components match your search or filters." />
+            <EmptyState message="No components match." hint="Try a different search, or clear the filters." />
           ) : (
             <div className="overflow-x-auto table-scroll">
               <table className="w-full text-left text-sm">
