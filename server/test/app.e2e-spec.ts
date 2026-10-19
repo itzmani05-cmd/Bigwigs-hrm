@@ -58,4 +58,39 @@ describe('App (e2e)', () => {
   it('protects data routes from anonymous callers', () => {
     return request(app.getHttpServer()).get('/api/v1/employees').expect(401);
   });
+
+  describe('forgot and reset password', () => {
+    it('rejects an invalid email', () => {
+      return request(app.getHttpServer())
+        .post('/api/v1/auth/forgot-password')
+        .send({ email: 'not-an-email' })
+        .expect(400);
+    });
+
+    it('answers an unknown address like any other, so accounts cannot be discovered', async () => {
+      const res = await request(app.getHttpServer())
+        .post('/api/v1/auth/forgot-password')
+        .send({ email: 'nobody-e2e@example.invalid' })
+        .expect(200);
+
+      expect(res.body).toEqual({
+        message:
+          'If an account exists for that email, a reset link has been sent.',
+      });
+    });
+
+    it('rejects a weak new password before looking at the token', () => {
+      return request(app.getHttpServer())
+        .post('/api/v1/auth/reset-password')
+        .send({ token: 'whatever', password: 'short' })
+        .expect(400);
+    });
+
+    it('rejects an unknown reset token', () => {
+      return request(app.getHttpServer())
+        .post('/api/v1/auth/reset-password')
+        .send({ token: 'not-a-real-token', password: 'NewPassword1!' })
+        .expect(400);
+    });
+  });
 });

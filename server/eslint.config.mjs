@@ -36,7 +36,7 @@ export default tseslint.config(
     // Unit tests mock Prisma/service dependencies with loosely-typed `as any`
     // stand-ins — exhaustively typing deep Prisma client mocks isn't worth it
     // for test doubles, so relax the unsafe-* rules for spec files only.
-    files: ['**/*.spec.ts'],
+    files: ['**/*.spec.ts', 'test/**/*.ts'],
     rules: {
       '@typescript-eslint/no-unsafe-argument': 'off',
       '@typescript-eslint/no-unsafe-assignment': 'off',
