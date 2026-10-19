@@ -1,5 +1,6 @@
 import { Injectable, Logger, type OnModuleInit } from '@nestjs/common';
 import PDFDocument from 'pdfkit';
+import { companyProfile } from '../../common/company-profile';
 import type { InvoicesService } from './invoices.service';
 
 type InvoiceDetail = Awaited<ReturnType<InvoicesService['get']>>;
@@ -27,29 +28,13 @@ const STATUS_LABEL: Record<string, string> = {
   CANCELLED: 'CANCELLED',
 };
 
-/**
- * The issuing company's details are read from env (there is no company
- * profile table yet): COMPANY_NAME, COMPANY_ADDRESS (lines separated by "|"),
- * COMPANY_GSTIN, COMPANY_EMAIL, COMPANY_PHONE.
- */
-const seller = () => ({
-  name: process.env.COMPANY_NAME ?? 'BigWigs',
-  addressLines: (process.env.COMPANY_ADDRESS ?? '')
-    .split('|')
-    .map((line) => line.trim())
-    .filter(Boolean),
-  gstin: process.env.COMPANY_GSTIN,
-  email: process.env.COMPANY_EMAIL,
-  phone: process.env.COMPANY_PHONE,
-});
-
 @Injectable()
 export class InvoicePdfService implements OnModuleInit {
   private readonly logger = new Logger(InvoicePdfService.name);
 
   /** A GST invoice must show the seller's address and GSTIN; flag a gap at startup, not on a client's PDF. */
   onModuleInit() {
-    const company = seller();
+    const company = companyProfile();
     const missing = [
       company.addressLines.length === 0 && 'COMPANY_ADDRESS',
       !company.gstin && 'COMPANY_GSTIN',
@@ -73,7 +58,7 @@ export class InvoicePdfService implements OnModuleInit {
     const left = doc.page.margins.left;
     const right = doc.page.width - doc.page.margins.right;
     const width = right - left;
-    const company = seller();
+    const company = companyProfile();
 
     // Header: seller on the left, invoice meta on the right.
     doc.font('Helvetica-Bold').fontSize(18).text(company.name, left, 48);

@@ -99,6 +99,14 @@ export class QueryPayrollReportDto extends PaginationQueryDto {
   })
   financialYear?: string;
 
+  /**
+   * `json` returns the rows for the app to show on screen. Anything else
+   * (the default) is a CSV file download.
+   */
+  @IsOptional()
+  @IsIn(['json', 'csv'])
+  format?: 'json' | 'csv';
+
   @IsOptional()
   @IsString()
   sortBy?: string;

@@ -1,4 +1,13 @@
-import { Controller, Get, Query, Res, UseGuards } from '@nestjs/common';
+import {
+  Controller,
+  Get,
+  Param,
+  ParseUUIDPipe,
+  Query,
+  Res,
+  StreamableFile,
+  UseGuards,
+} from '@nestjs/common';
 import { ApiTags } from '@nestjs/swagger';
 import type { Response } from 'express';
 import { AuditService } from '../audit/audit.service';
@@ -9,6 +18,7 @@ import { PermissionsGuard } from '../rbac/permissions.guard';
 import { RequirePermissions } from '../rbac/require-permissions.decorator';
 import { QueryPayrollReportDto } from './dto/query-payroll-report.dto';
 import { PayrollReportsService } from './payroll-reports.service';
+import { PayslipPdfService } from './payslip/payslip-pdf.service';
 import {
   PAYROLL_REPORTS_READ_ALL_PERMISSION,
   PAYROLL_REPORTS_READ_PERMISSION,
@@ -35,6 +45,7 @@ export class PayrollReportsController {
   constructor(
     private readonly reportsService: PayrollReportsService,
     private readonly auditService: AuditService,
+    private readonly payslipPdf: PayslipPdfService,
   ) {}
 
   @Get('types')
@@ -81,6 +92,32 @@ export class PayrollReportsController {
       () => this.reportsService.generatePayslipReport(query, currentUser.id),
       PAYSLIP_CSV_COLUMNS,
     );
+  }
+
+  /**
+   * The printable salary slip. Employees get their own published payslip;
+   * `payroll-reports:read-all` holders get any. `?download=true` serves it as
+   * an attachment instead of inline.
+   */
+  @Get('payslips/:payrollItemId/pdf')
+  @RequirePermissions(PAYROLL_REPORTS_READ_PERMISSION)
+  async payslipPdfFile(
+    @Param('payrollItemId', ParseUUIDPipe) payrollItemId: string,
+    @Query('download') download: string | undefined,
+    @CurrentUser() currentUser: User,
+    @Res({ passthrough: true }) res: Response,
+  ) {
+    const { buffer, fileName } = await this.payslipPdf.forPayrollItem(
+      payrollItemId,
+      currentUser.id,
+    );
+    res.setHeader('Content-Type', 'application/pdf');
+    res.setHeader(
+      'Content-Disposition',
+      `${download === 'true' ? 'attachment' : 'inline'}; filename="${fileName}"`,
+    );
+    res.setHeader('Cache-Control', 'private, no-store');
+    return new StreamableFile(buffer);
   }
 
   @Get('employee-salary-summary')
@@ -266,7 +303,8 @@ export class PayrollReportsController {
 
   /**
    * Shared execute -> respond -> audit-log pipeline for every tabular report
-   * endpoint. Runs the report, renders it as CSV, and always records an
+   * endpoint. Runs the report, renders it as a CSV download (or as JSON rows
+   * when `?format=json` is asked for), and always records an
    * audit log entry — including on
    * failure — without ever writing the report's row data into the log.
    */
@@ -287,12 +325,17 @@ export class PayrollReportsController {
         metadata: {
           reportType: reportId,
           filters: query,
-          format: 'csv',
+          format: query.format ?? 'csv',
           success: true,
           // Flag exports that contain full bank account numbers.
           includesBankAccountNumbers: reportId === 'bank-transfer',
         },
       });
+
+      if (query.format === 'json') {
+        res.json(result);
+        return;
+      }
 
       const csv = toCsv(result.items, csvColumns);
       res.setHeader('Content-Type', 'text/csv; charset=utf-8');
@@ -309,7 +352,7 @@ export class PayrollReportsController {
         metadata: {
           reportType: reportId,
           filters: query,
-          format: 'csv',
+          format: query.format ?? 'csv',
           success: false,
         },
       });

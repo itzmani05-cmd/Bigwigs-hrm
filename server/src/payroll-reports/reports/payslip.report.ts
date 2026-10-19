@@ -122,6 +122,8 @@ export async function generatePayslipReport(
   ]);
 
   const rows = items.map((item) => ({
+    /** What the payslip PDF route is addressed by. */
+    payrollItemId: item.id,
     employeeId: item.employee.id,
     employeeCode: item.employee.employeeCode,
     employeeName: employeeDisplayName(item.employee),
