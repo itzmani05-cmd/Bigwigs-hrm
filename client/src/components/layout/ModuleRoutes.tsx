@@ -20,6 +20,11 @@ export const AssetsRoute = ({ children }: { children: ReactNode }) => {
   return <RequireAccess allowed={canManageAssets(hasPermission)}>{children}</RequireAccess>
 }
 
+export const PoliciesRoute = ({ children }: { children: ReactNode }) => {
+  const { hasPermission } = useAuth()
+  return <RequireAccess allowed={hasPermission('policies:read')}>{children}</RequireAccess>
+}
+
 export const ChatRoute = ({ children }: { children: ReactNode }) => {
   const { hasPermission } = useAuth()
   return <RequireAccess allowed={hasPermission('chat:read')}>{children}</RequireAccess>

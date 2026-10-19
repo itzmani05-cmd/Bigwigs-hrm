@@ -2,7 +2,7 @@ import { screen } from '@testing-library/react'
 import { Route, Routes } from 'react-router-dom'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { renderWithProviders } from '../../test/utils'
-import { BillingRoute, ExitRoute } from './ModuleRoutes'
+import { BillingRoute, ExitRoute, PoliciesRoute } from './ModuleRoutes'
 import ProtectedRoute from './ProtectedRoute'
 import RequirePermission from './RequirePermission'
 
@@ -128,5 +128,27 @@ describe('module route guards', () => {
       </ExitRoute>,
     )
     expect(screen.getByText('Resign')).toBeInTheDocument()
+  })
+})
+
+describe('PoliciesRoute', () => {
+  const renderPolicies = () =>
+    renderWithProviders(
+      <PoliciesRoute>
+        <p>Company policies</p>
+      </PoliciesRoute>,
+    )
+
+  it('opens for anyone who can read policies', () => {
+    auth.permissions = new Set(['policies:read'])
+    renderPolicies()
+    expect(screen.getByText('Company policies')).toBeInTheDocument()
+  })
+
+  it('blocks everyone else, even a manager-only account', () => {
+    auth.permissions = new Set(['policies:manage'])
+    renderPolicies()
+    expect(screen.getByText(DENIED)).toBeInTheDocument()
+    expect(screen.queryByText('Company policies')).not.toBeInTheDocument()
   })
 })

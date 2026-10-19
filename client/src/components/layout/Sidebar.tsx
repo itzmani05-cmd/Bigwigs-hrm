@@ -16,6 +16,7 @@ import {
   Lock,
   LogOut,
   MessagesSquare,
+  ScrollText,
   Network,
   Orbit,
   PackageCheck,
@@ -278,6 +279,7 @@ const Sidebar = ({ mobileOpen = false, onClose }: { mobileOpen?: boolean; onClos
         !profile?.roles?.some((role) => role === 'Super Admin' || role === 'Admin') &&
         (hasPermission('holidays:read') || hasPermission('events:read')),
     },
+    { to: '/policies', label: 'Policies', icon: ScrollText, show: hasPermission('policies:read') },
     // Company-wide chat; each project's chat lives on its project page.
     { to: '/chat', label: 'Chat', icon: MessagesSquare, show: hasPermission('chat:read'), badge: chatUnread.company },
   ]
