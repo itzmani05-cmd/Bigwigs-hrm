@@ -51,9 +51,9 @@ describe('ChecklistsService', () => {
       checklist: { id: 'c1', status: 'IN_PROGRESS' },
     });
 
-    await expect(
-      service.updateItem('i1', 'u1', 'DONE'),
-    ).rejects.toBeInstanceOf(BadRequestException);
+    await expect(service.updateItem('i1', 'u1', 'DONE')).rejects.toBeInstanceOf(
+      BadRequestException,
+    );
     expect(prisma.employeeChecklistItem.update).not.toHaveBeenCalled();
   });
 
@@ -128,7 +128,10 @@ describe('ChecklistsService', () => {
         id: 'c1',
         employeeId: 'e1',
         status: 'IN_PROGRESS',
-        items: [item({ status: 'DONE', assigneeRole: 'EMPLOYEE' }), item({ id: 'i2' })],
+        items: [
+          item({ status: 'DONE', assigneeRole: 'EMPLOYEE' }),
+          item({ id: 'i2' }),
+        ],
       });
 
       await service.updateOwnItem('i1', 'u-me', 'DONE');
@@ -138,7 +141,9 @@ describe('ChecklistsService', () => {
 
     it("hides someone else's checklist item", async () => {
       prisma.employeeChecklistItem.findUnique.mockResolvedValue(
-        own({ checklist: { type: 'ONBOARDING', employee: { userId: 'u-other' } } }),
+        own({
+          checklist: { type: 'ONBOARDING', employee: { userId: 'u-other' } },
+        }),
       );
 
       await expect(

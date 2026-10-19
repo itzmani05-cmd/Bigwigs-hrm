@@ -65,7 +65,7 @@ describe('TasksService position reindexing', () => {
       taskFindFirst.mockResolvedValue({ position: 2 });
       taskCreate.mockResolvedValue({ id: 't-new' });
 
-      await service.create('board-1', { title: 'New', groupId: 'g1' } as any, 'u1');
+      await service.create('board-1', { title: 'New', groupId: 'g1' }, 'u1');
 
       expect(taskCreate).toHaveBeenCalledWith(
         expect.objectContaining({

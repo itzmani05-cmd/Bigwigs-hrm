@@ -39,27 +39,45 @@ export class ExitLetterPdfService {
     const width = right - left;
     const company = letterhead();
 
-    doc.font('Helvetica-Bold').fontSize(18).fillColor('#000').text(company.name, left, 56);
+    doc
+      .font('Helvetica-Bold')
+      .fontSize(18)
+      .fillColor('#000')
+      .text(company.name, left, 56);
     doc.font('Helvetica').fontSize(9).fillColor('#444');
     for (const line of company.addressLines) doc.text(line);
-    const contact = [company.email, company.phone].filter(Boolean).join('  |  ');
+    const contact = [company.email, company.phone]
+      .filter(Boolean)
+      .join('  |  ');
     if (contact) doc.text(contact);
     const ruleY = doc.y + 10;
     doc.moveTo(left, ruleY).lineTo(right, ruleY).strokeColor('#bbb').stroke();
 
     doc.fillColor('#000').font('Helvetica').fontSize(10);
-    doc.text(`Ref: ${meta.referenceNo}`, left, ruleY + 18, { width, align: 'left' });
-    doc.text(`Date: ${displayDate(meta.issuedAt)}`, left, ruleY + 18, { width, align: 'right' });
-
-    doc.moveDown(2.5);
-    doc.font('Helvetica-Bold').fontSize(14).text(content.title.toUpperCase(), left, doc.y, {
+    doc.text(`Ref: ${meta.referenceNo}`, left, ruleY + 18, {
       width,
-      align: 'center',
-      underline: true,
+      align: 'left',
+    });
+    doc.text(`Date: ${displayDate(meta.issuedAt)}`, left, ruleY + 18, {
+      width,
+      align: 'right',
     });
 
+    doc.moveDown(2.5);
+    doc
+      .font('Helvetica-Bold')
+      .fontSize(14)
+      .text(content.title.toUpperCase(), left, doc.y, {
+        width,
+        align: 'center',
+        underline: true,
+      });
+
     doc.moveDown(1.5);
-    doc.font('Helvetica').fontSize(11).text(content.salutation, left, doc.y, { width });
+    doc
+      .font('Helvetica')
+      .fontSize(11)
+      .text(content.salutation, left, doc.y, { width });
     doc.moveDown(0.8);
     doc.font('Helvetica-Bold').text(`Subject: ${content.subject}`, { width });
     doc.moveDown(0.8);

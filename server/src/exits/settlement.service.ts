@@ -7,7 +7,10 @@ import {
 import type { Prisma } from '../../generated/prisma/client';
 import { AuditService } from '../audit/audit.service';
 import { PrismaService } from '../prisma/prisma.service';
-import type { SettlementLineDto, UpdateSettlementLineDto } from './dto/settlement.dto';
+import type {
+  SettlementLineDto,
+  UpdateSettlementLineDto,
+} from './dto/settlement.dto';
 import {
   netAmount,
   round2,
@@ -76,7 +79,9 @@ export class SettlementService {
         exitId,
         preparedBy: userId,
         netAmount: netAmount(suggestions),
-        lines: { create: suggestions.map((line, index) => this.lineData(line, index)) },
+        lines: {
+          create: suggestions.map((line, index) => this.lineData(line, index)),
+        },
       },
       include: SETTLEMENT_INCLUDE,
     });
@@ -141,7 +146,11 @@ export class SettlementService {
     return this.refresh(settlement.id);
   }
 
-  async updateLine(lineId: string, dto: UpdateSettlementLineDto, userId: string) {
+  async updateLine(
+    lineId: string,
+    dto: UpdateSettlementLineDto,
+    userId: string,
+  ) {
     const line = await this.findLine(lineId);
     await this.requireDraft(line.settlement.exitId);
     await this.prisma.finalSettlementLine.update({
@@ -203,7 +212,9 @@ export class SettlementService {
       },
     });
     if (moved.count === 0) {
-      throw new ConflictException('Approve the settlement before marking it paid');
+      throw new ConflictException(
+        'Approve the settlement before marking it paid',
+      );
     }
     await this.log(userId, 'SETTLEMENT_PAID', exitId, { reference });
     return this.refresh(settlement.id);
@@ -215,7 +226,9 @@ export class SettlementService {
     exit: Awaited<ReturnType<SettlementService['findExit']>>,
   ): Promise<SuggestedLine[]> {
     if (!exit.approvedLastDay) {
-      throw new BadRequestException('The exit has no approved last working day');
+      throw new BadRequestException(
+        'The exit has no approved last working day',
+      );
     }
     const lastDay = exit.approvedLastDay;
 
@@ -268,7 +281,10 @@ export class SettlementService {
       salaryPaidInPayroll: Boolean(payrollItem),
       leaveDays: Math.max(
         0,
-        balances.reduce((sum, balance) => sum + Number(balance.remainingDays), 0),
+        balances.reduce(
+          (sum, balance) => sum + Number(balance.remainingDays),
+          0,
+        ),
       ),
     });
   }
@@ -295,7 +311,10 @@ export class SettlementService {
       where: { id: settlementId },
       data: {
         netAmount: netAmount(
-          lines.map((line) => ({ type: line.type, amount: Number(line.amount) })),
+          lines.map((line) => ({
+            type: line.type,
+            amount: Number(line.amount),
+          })),
         ),
       },
       include: SETTLEMENT_INCLUDE,

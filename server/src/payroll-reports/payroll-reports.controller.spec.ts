@@ -49,7 +49,7 @@ describe('PayrollReportsController', () => {
     generatePayslipReport.mockResolvedValue(payload);
     const res = mockResponse();
 
-    await controller.payslips({} as any, currentUser, res);
+    await controller.payslips({}, currentUser, res);
 
     expect(res.setHeader).toHaveBeenCalledWith(
       'Content-Type',

@@ -39,7 +39,9 @@ const TASK_DETAIL_INCLUDE = {
  * to the `board`/`group` shape the API has always returned, so callers
  * (including the client) don't need to change.
  */
-const shapeTaskDetail = <T extends { group: { board: unknown } & Record<string, unknown> }>(
+const shapeTaskDetail = <
+  T extends { group: { board: unknown } & Record<string, unknown> },
+>(
   task: T,
 ) => {
   const { group, ...rest } = task;

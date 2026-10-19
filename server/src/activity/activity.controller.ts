@@ -27,22 +27,20 @@ import { QuerySessionsDto } from './dto/query-sessions.dto';
 export class ActivityController {
   constructor(private readonly activityService: ActivityService) {}
 
+  // Everyone who is signed in reports their own presence; only reading it back is restricted.
   @Post('heartbeat')
   @HttpCode(HttpStatus.OK)
-  @RequirePermissions('activity:read')
   heartbeat(@Body() dto: HeartbeatDto, @CurrentUser() currentUser: User) {
     return this.activityService.heartbeat(currentUser.id, dto);
   }
 
   @Post('page-view')
-  @RequirePermissions('activity:read')
   pageView(@Body() dto: PageViewDto, @CurrentUser() currentUser: User) {
     return this.activityService.pageView(currentUser.id, dto);
   }
 
   @Post('page-leave')
   @HttpCode(HttpStatus.OK)
-  @RequirePermissions('activity:read')
   pageLeave(@Body() dto: PageLeaveDto, @CurrentUser() currentUser: User) {
     return this.activityService.pageLeave(currentUser.id, dto);
   }

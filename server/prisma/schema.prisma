@@ -603,6 +603,8 @@ model EmployeePersonalInfo {
   phone          String? @db.VarChar(30)
   alternatePhone String? @map("alternate_phone") @db.VarChar(30)
 
+  panNumber String? @map("pan_number") @db.VarChar(10)
+
   addressLine1 String? @map("address_line1")
   addressLine2 String? @map("address_line2")
   city         String? @db.VarChar(100)

@@ -64,7 +64,9 @@ const fullName = (p: {
 
 const utcDay = (value: Date | string) => {
   const d = new Date(value);
-  return new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate()));
+  return new Date(
+    Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate()),
+  );
 };
 const addDays = (date: Date, days: number) =>
   new Date(date.getTime() + days * DAY_MS);
@@ -153,7 +155,10 @@ export class ExitsService {
   async submit(dto: CreateExitDto, userId: string) {
     const recordingForOther = Boolean(dto.employeeId);
     const canManage = await this.canManage(userId);
-    if ((recordingForOther || (dto.type && dto.type !== 'RESIGNATION')) && !canManage) {
+    if (
+      (recordingForOther || (dto.type && dto.type !== 'RESIGNATION')) &&
+      !canManage
+    ) {
       throw new ForbiddenException(
         'Only HR can record an exit for someone else',
       );
@@ -194,7 +199,9 @@ export class ExitsService {
       ? utcDay(dto.requestedLastDay)
       : addDays(today, noticeDays);
     if (requestedLastDay < today) {
-      throw new BadRequestException('The last working day cannot be in the past');
+      throw new BadRequestException(
+        'The last working day cannot be in the past',
+      );
     }
 
     const row = await this.prisma.employeeExit.create({
@@ -260,7 +267,9 @@ export class ExitsService {
       ? utcDay(dto.lastWorkingDay)
       : row.requestedLastDay;
     if (lastDay < today) {
-      throw new BadRequestException('The last working day cannot be in the past');
+      throw new BadRequestException(
+        'The last working day cannot be in the past',
+      );
     }
 
     // The checklist goes first and is idempotent, so a retry after a failure
@@ -487,7 +496,8 @@ export class ExitsService {
         : await this.checklists.get(row.employeeId, 'OFFBOARDING');
     return {
       ...toExit(row),
-      checklist: checklist && checklist.status !== 'CANCELLED' ? checklist : null,
+      checklist:
+        checklist && checklist.status !== 'CANCELLED' ? checklist : null,
     };
   }
 

@@ -1,4 +1,8 @@
-import { BadRequestException, Injectable, NotFoundException } from '@nestjs/common';
+import {
+  BadRequestException,
+  Injectable,
+  NotFoundException,
+} from '@nestjs/common';
 import { AuditService } from '../audit/audit.service';
 import { PrismaService } from '../prisma/prisma.service';
 import { ChecklistAutoChecksService } from './checklist-auto-checks.service';
@@ -51,7 +55,9 @@ export class ChecklistTemplatesService {
     });
 
     await this.prisma.$transaction([
-      this.prisma.checklistTemplateItem.deleteMany({ where: { templateId: id } }),
+      this.prisma.checklistTemplateItem.deleteMany({
+        where: { templateId: id },
+      }),
       this.prisma.checklistTemplateItem.createMany({
         data: items.map((item, index) => ({
           templateId: id,

@@ -74,7 +74,9 @@ export const buildLetter = (
       'Your full and final settlement has been processed, and you have no outstanding dues to the company, nor does the company have any to you beyond it.',
     );
   }
-  paragraphs.push(`We thank you for your contribution and wish you all the best.`);
+  paragraphs.push(
+    `We thank you for your contribution and wish you all the best.`,
+  );
 
   return {
     title: 'Relieving Letter',

@@ -195,10 +195,10 @@ const makeService = (run: object | null = RUN) => {
     employeeBankDetail: { findMany: jest.fn().mockResolvedValue([]) },
     payslip: { groupBy: jest.fn().mockResolvedValue([]) },
     auditLog: { findMany: jest.fn().mockResolvedValue([]) },
-    $transaction: jest.fn(async (arg: unknown) =>
+    $transaction: jest.fn((arg: unknown) =>
       Array.isArray(arg)
         ? Promise.all(arg)
-        : (arg as (tx: unknown) => unknown)({}),
+        : Promise.resolve((arg as (tx: unknown) => unknown)({})),
     ),
   };
   const calculation = {
@@ -269,7 +269,7 @@ describe('PayrollRunsService output shapes', () => {
       { ...ITEM, _count: { adjustments: 1 } },
     ]);
     expect(
-      await service.items('run-1', { page: 1, limit: 50 } as never),
+      await service.items('run-1', { page: 1, limit: 50 }),
     ).toMatchSnapshot();
   });
 
@@ -441,13 +441,17 @@ describe('PayrollRunsService lifecycle rules', () => {
     const order: string[] = [];
     const tx = {
       payrollPayment: {
-        createMany: jest.fn(async () => order.push('payments')),
+        createMany: jest.fn(() => Promise.resolve(order.push('payments'))),
       },
-      payslip: { createMany: jest.fn(async () => order.push('payslips')) },
-      payrollRun: { update: jest.fn(async () => order.push('lock')) },
+      payslip: {
+        createMany: jest.fn(() => Promise.resolve(order.push('payslips'))),
+      },
+      payrollRun: {
+        update: jest.fn(() => Promise.resolve(order.push('lock'))),
+      },
     };
-    prisma.$transaction.mockImplementation(
-      async (fn: (t: typeof tx) => unknown) => fn(tx),
+    prisma.$transaction.mockImplementation((fn: (t: typeof tx) => unknown) =>
+      Promise.resolve(fn(tx)),
     );
 
     await service.finalize('run-1', undefined, 'u1');

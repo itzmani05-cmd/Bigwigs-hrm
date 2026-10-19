@@ -116,12 +116,13 @@ export class ExitLettersService {
       referenceNo: letter.referenceNo,
       issuedAt: letter.issuedAt,
     });
-    return { buffer, fileName: `${letter.referenceNo.replace(/\//g, '-')}.pdf` };
+    return {
+      buffer,
+      fileName: `${letter.referenceNo.replace(/\//g, '-')}.pdf`,
+    };
   }
 
-  private settlementCleared(exit: {
-    settlement: { status: string } | null;
-  }) {
+  private settlementCleared(exit: { settlement: { status: string } | null }) {
     return (
       exit.settlement?.status === 'APPROVED' ||
       exit.settlement?.status === 'PAID'

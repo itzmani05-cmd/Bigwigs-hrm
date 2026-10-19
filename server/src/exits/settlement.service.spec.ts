@@ -95,16 +95,16 @@ describe('SettlementService', () => {
     prisma.finalSettlement.findUnique.mockResolvedValue({ id: 's1' });
     prisma.finalSettlement.updateMany.mockResolvedValue({ count: 0 });
 
-    await expect(
-      service.markPaid('x1', 'UTR123', 'u1'),
-    ).rejects.toBeInstanceOf(ConflictException);
+    await expect(service.markPaid('x1', 'UTR123', 'u1')).rejects.toBeInstanceOf(
+      ConflictException,
+    );
   });
 
   it('404s when there is no settlement to pay', async () => {
     prisma.finalSettlement.findUnique.mockResolvedValue(null);
 
-    await expect(
-      service.markPaid('x1', 'UTR123', 'u1'),
-    ).rejects.toBeInstanceOf(NotFoundException);
+    await expect(service.markPaid('x1', 'UTR123', 'u1')).rejects.toBeInstanceOf(
+      NotFoundException,
+    );
   });
 });

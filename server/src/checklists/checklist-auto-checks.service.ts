@@ -80,7 +80,11 @@ export class ChecklistAutoChecksService {
       (await this.prisma.taskAssignee.count({
         where: {
           employeeId,
-          task: { isArchived: false, completedAt: null, group: { isDone: false } },
+          task: {
+            isArchived: false,
+            completedAt: null,
+            group: { isDone: false },
+          },
         },
       })) === 0,
 

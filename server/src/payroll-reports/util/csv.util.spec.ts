@@ -3,7 +3,10 @@ import { toCsv } from './csv.util';
 describe('toCsv', () => {
   const columns = [
     { header: 'Name', value: (r: { name: string; amount: number }) => r.name },
-    { header: 'Amount', value: (r: { name: string; amount: number }) => r.amount },
+    {
+      header: 'Amount',
+      value: (r: { name: string; amount: number }) => r.amount,
+    },
   ];
 
   it('quotes fields containing commas, quotes and newlines', () => {

@@ -136,7 +136,9 @@ describe('ProjectAccessService', () => {
       );
       expect(prisma.task.findUnique).toHaveBeenCalledWith({
         where: { id: 'task-1' },
-        select: { group: { select: { board: { select: { projectId: true } } } } },
+        select: {
+          group: { select: { board: { select: { projectId: true } } } },
+        },
       });
     });
 

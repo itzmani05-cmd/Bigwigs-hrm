@@ -1,4 +1,11 @@
-import { IsDateString, IsEmail, IsOptional, IsString } from 'class-validator';
+import { Transform } from 'class-transformer';
+import {
+  IsDateString,
+  IsEmail,
+  IsOptional,
+  IsString,
+  Matches,
+} from 'class-validator';
 
 export class UpsertPersonalInfoDto {
   @IsOptional()
@@ -48,4 +55,16 @@ export class UpsertPersonalInfoDto {
   @IsOptional()
   @IsString()
   postalCode?: string;
+
+  /** Permanent Account Number, e.g. ABCDE1234F. An empty value clears it. */
+  @IsOptional()
+  @Transform(({ value }: { value: unknown }) =>
+    typeof value === 'string'
+      ? value.replace(/\s/g, '').toUpperCase() || null
+      : value,
+  )
+  @Matches(/^[A-Z]{5}[0-9]{4}[A-Z]$/, {
+    message: 'PAN must look like ABCDE1234F',
+  })
+  panNumber?: string | null;
 }

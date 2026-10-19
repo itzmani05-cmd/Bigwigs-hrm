@@ -316,5 +316,4 @@ export class PayrollReportsController {
       throw error;
     }
   }
-
 }

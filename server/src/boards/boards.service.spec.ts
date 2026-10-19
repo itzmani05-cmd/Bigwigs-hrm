@@ -57,13 +57,17 @@ describe('BoardsService.getOrCreateTaskBoard', () => {
       'Review',
       'Done',
     ]);
-    expect(groups.every((group: { boardId: string }) => group.boardId === 'board-1')).toBe(true);
+    expect(
+      groups.every((group: { boardId: string }) => group.boardId === 'board-1'),
+    ).toBe(true);
   });
 
   it('rejects non-members before touching boards', async () => {
     access.assertMember.mockRejectedValueOnce(new Error('Forbidden'));
 
-    await expect(service.getOrCreateTaskBoard('p1', 'u1')).rejects.toThrow('Forbidden');
+    await expect(service.getOrCreateTaskBoard('p1', 'u1')).rejects.toThrow(
+      'Forbidden',
+    );
     expect(prisma.$transaction).not.toHaveBeenCalled();
   });
 });

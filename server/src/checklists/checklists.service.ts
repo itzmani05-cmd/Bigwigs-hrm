@@ -111,7 +111,9 @@ export class ChecklistsService {
       );
     }
     if (existing) {
-      await this.prisma.employeeChecklist.delete({ where: { id: existing.id } });
+      await this.prisma.employeeChecklist.delete({
+        where: { id: existing.id },
+      });
     }
 
     const template = await this.defaultTemplate(type);

@@ -26,7 +26,9 @@ describe('apiCompression', () => {
   });
 
   it('gzips large JSON responses when the client accepts it', async () => {
-    const res = await request(app).get('/employees').set('Accept-Encoding', 'gzip');
+    const res = await request(app)
+      .get('/employees')
+      .set('Accept-Encoding', 'gzip');
     expect(res.headers['content-encoding']).toBe('gzip');
     expect(res.body).toHaveLength(200);
   });

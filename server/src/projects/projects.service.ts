@@ -11,7 +11,6 @@ import { ProjectAccessService } from './project-access.service';
 import type { CreateProjectDto } from './dto/create-project.dto';
 import type { QueryProjectsDto } from './dto/query-projects.dto';
 import type { UpdateProjectDto } from './dto/update-project.dto';
-import { dbDateOrToday } from 'src/assets/asset.util';
 
 const PROJECT_OWNER_SELECT = {
   id: true,

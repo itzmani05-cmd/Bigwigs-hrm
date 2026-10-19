@@ -225,9 +225,14 @@ describe('MyTeamService', () => {
     ]);
 
     const result = await service.projects('user-1');
-    const byId = Object.fromEntries(result.projects.map((row) => [row.id, row]));
+    const byId = Object.fromEntries(
+      result.projects.map((row) => [row.id, row]),
+    );
 
-    expect(byId['on-track']).toMatchObject({ health: 'ON_TRACK', progress: 50 });
+    expect(byId['on-track']).toMatchObject({
+      health: 'ON_TRACK',
+      progress: 50,
+    });
     expect(byId['overdue-task']).toMatchObject({
       health: 'AT_RISK',
       healthReason: '1 task overdue',
@@ -236,7 +241,11 @@ describe('MyTeamService', () => {
     expect(byId.behind).toMatchObject({ health: 'AT_RISK', progress: 0 });
     expect(byId.late).toMatchObject({ health: 'DELAYED', progress: null });
     // Open tasks with a due date, soonest first; done and undated ones are left out.
-    expect(result.upcomingTasks.map((task) => task.id)).toEqual(['t2', 't1', 't3']);
+    expect(result.upcomingTasks.map((task) => task.id)).toEqual([
+      't2',
+      't1',
+      't3',
+    ]);
     expect(result.summary).toMatchObject({
       activeProjects: 4,
       needAttention: 3,

@@ -108,7 +108,11 @@ describe('ExitsService', () => {
     tx.employeeExit.updateMany.mockResolvedValue({ count: 1 });
     checklists.get.mockResolvedValue(null);
 
-    await service.approve('x1', { lastWorkingDay: day(14).toISOString() }, 'u-hr');
+    await service.approve(
+      'x1',
+      { lastWorkingDay: day(14).toISOString() },
+      'u-hr',
+    );
 
     expect(checklists.ensure).toHaveBeenCalledWith(
       'e1',
@@ -116,7 +120,9 @@ describe('ExitsService', () => {
       day(14),
     );
     expect(tx.employee.update).toHaveBeenCalledWith(
-      expect.objectContaining({ data: expect.objectContaining({ exitDate: day(14) }) }),
+      expect.objectContaining({
+        data: expect.objectContaining({ exitDate: day(14) }),
+      }),
     );
     expect(notifications.exitDecided).toHaveBeenCalledWith('x1', 'approved');
   });
@@ -136,14 +142,24 @@ describe('ExitsService', () => {
     );
     checklists.get.mockResolvedValue({
       items: [
-        { title: 'Assets returned', isRequired: true, status: 'PENDING', autoCheckKey: 'ASSETS_RETURNED' },
-        { title: 'System access revoked', isRequired: true, status: 'PENDING', autoCheckKey: 'ACCESS_REVOKED' },
+        {
+          title: 'Assets returned',
+          isRequired: true,
+          status: 'PENDING',
+          autoCheckKey: 'ASSETS_RETURNED',
+        },
+        {
+          title: 'System access revoked',
+          isRequired: true,
+          status: 'PENDING',
+          autoCheckKey: 'ACCESS_REVOKED',
+        },
       ],
     });
 
-    await expect(
-      service.revokeAccess('x1', false, 'u-hr'),
-    ).rejects.toThrow(/Assets returned/);
+    await expect(service.revokeAccess('x1', false, 'u-hr')).rejects.toThrow(
+      /Assets returned/,
+    );
     expect(tx.user.update).not.toHaveBeenCalled();
   });
 
@@ -156,8 +172,18 @@ describe('ExitsService', () => {
     checklists.get.mockResolvedValue({
       status: 'IN_PROGRESS',
       items: [
-        { title: 'Assets returned', isRequired: true, status: 'DONE', autoCheckKey: 'ASSETS_RETURNED' },
-        { title: 'System access revoked', isRequired: true, status: 'PENDING', autoCheckKey: 'ACCESS_REVOKED' },
+        {
+          title: 'Assets returned',
+          isRequired: true,
+          status: 'DONE',
+          autoCheckKey: 'ASSETS_RETURNED',
+        },
+        {
+          title: 'System access revoked',
+          isRequired: true,
+          status: 'PENDING',
+          autoCheckKey: 'ACCESS_REVOKED',
+        },
       ],
     });
     tx.employeeExit.updateMany.mockResolvedValue({ count: 1 });
@@ -182,8 +208,18 @@ describe('ExitsService', () => {
     checklists.get.mockResolvedValue({
       status: 'IN_PROGRESS',
       items: [
-        { title: 'Letters issued', isRequired: true, status: 'PENDING', autoCheckKey: 'LETTERS_ISSUED' },
-        { title: 'System access revoked', isRequired: true, status: 'PENDING', autoCheckKey: 'ACCESS_REVOKED' },
+        {
+          title: 'Letters issued',
+          isRequired: true,
+          status: 'PENDING',
+          autoCheckKey: 'LETTERS_ISSUED',
+        },
+        {
+          title: 'System access revoked',
+          isRequired: true,
+          status: 'PENDING',
+          autoCheckKey: 'ACCESS_REVOKED',
+        },
       ],
     });
     tx.employeeExit.updateMany.mockResolvedValue({ count: 1 });
@@ -212,7 +248,9 @@ describe('ExitsService', () => {
     await service.withdraw('x1', 'u-emp');
 
     expect(tx.employee.update).toHaveBeenCalledWith(
-      expect.objectContaining({ data: expect.objectContaining({ exitDate: null }) }),
+      expect.objectContaining({
+        data: expect.objectContaining({ exitDate: null }),
+      }),
     );
     expect(checklists.cancel).toHaveBeenCalledWith('e1', 'OFFBOARDING');
   });

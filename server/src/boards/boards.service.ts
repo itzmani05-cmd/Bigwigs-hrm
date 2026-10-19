@@ -41,7 +41,11 @@ export class BoardsService {
 
     return {
       ...board,
-      groups: board.groups.map(({ _count, ...group }) => group),
+      groups: board.groups.map((group) => {
+        const { _count, ...rest } = group;
+        void _count; // task counts are summed onto the board, not kept per group
+        return rest;
+      }),
       _count: {
         tasks: sumTaskCount(board.groups),
         groups: board.groups.length,

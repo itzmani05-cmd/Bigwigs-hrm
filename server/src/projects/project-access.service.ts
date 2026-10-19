@@ -143,7 +143,9 @@ export class ProjectAccessService {
       where: { id: commentId },
       select: {
         task: {
-          select: { group: { select: { board: { select: { projectId: true } } } } },
+          select: {
+            group: { select: { board: { select: { projectId: true } } } },
+          },
         },
       },
     });
@@ -158,7 +160,9 @@ export class ProjectAccessService {
       where: { id: attachmentId },
       select: {
         task: {
-          select: { group: { select: { board: { select: { projectId: true } } } } },
+          select: {
+            group: { select: { board: { select: { projectId: true } } } },
+          },
         },
       },
     });

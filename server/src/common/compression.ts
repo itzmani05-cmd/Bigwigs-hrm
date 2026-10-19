@@ -12,6 +12,8 @@ export const apiCompression = () =>
     threshold: 1024,
     filter: (req: Request, res: Response) =>
       !req.headers.accept?.includes('text/event-stream') &&
-      !String(res.getHeader('Content-Type') ?? '').includes('text/event-stream') &&
+      !String(res.getHeader('Content-Type') ?? '').includes(
+        'text/event-stream',
+      ) &&
       compression.filter(req, res),
   });

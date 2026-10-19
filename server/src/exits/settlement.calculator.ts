@@ -105,7 +105,8 @@ export const netAmount = (
 ) =>
   round2(
     lines.reduce(
-      (sum, line) => sum + (line.type === 'EARNING' ? line.amount : -line.amount),
+      (sum, line) =>
+        sum + (line.type === 'EARNING' ? line.amount : -line.amount),
       0,
     ),
   );

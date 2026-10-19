@@ -75,9 +75,7 @@ export class WorkSessionsService {
       ) {
         // Two concurrent start() calls both passed the check above; the
         // unique constraint on activeEmployeeId is the real safety net.
-        throw new ConflictException(
-          'You already have an active work session',
-        );
+        throw new ConflictException('You already have an active work session');
       }
       throw error;
     }

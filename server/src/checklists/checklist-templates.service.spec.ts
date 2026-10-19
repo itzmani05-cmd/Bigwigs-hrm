@@ -42,27 +42,42 @@ describe('ChecklistTemplatesService', () => {
   });
 
   it('rejects a system step that points at no known check', async () => {
-    prisma.checklistTemplate.findUnique.mockResolvedValue({ id: 't1', type: 'ONBOARDING' });
+    prisma.checklistTemplate.findUnique.mockResolvedValue({
+      id: 't1',
+      type: 'ONBOARDING',
+    });
     autoChecks.has.mockReturnValue(false);
 
     await expect(
-      service.replaceItems('t1', [item({ kind: 'AUTO', autoCheckKey: 'NOPE' })], 'u1'),
+      service.replaceItems(
+        't1',
+        [item({ kind: 'AUTO', autoCheckKey: 'NOPE' })],
+        'u1',
+      ),
     ).rejects.toBeInstanceOf(BadRequestException);
     expect(prisma.$transaction).not.toHaveBeenCalled();
   });
 
   it('saves the items in the order given and clears the key on manual steps', async () => {
-    prisma.checklistTemplate.findUnique.mockResolvedValue({ id: 't1', type: 'ONBOARDING' });
+    prisma.checklistTemplate.findUnique.mockResolvedValue({
+      id: 't1',
+      type: 'ONBOARDING',
+    });
     autoChecks.has.mockReturnValue(true);
 
     await service.replaceItems(
       't1',
-      [item({ title: 'First', autoCheckKey: 'FIRST_LOGIN' }), item({ title: 'Second', kind: 'AUTO', autoCheckKey: 'FIRST_LOGIN' })],
+      [
+        item({ title: 'First', autoCheckKey: 'FIRST_LOGIN' }),
+        item({ title: 'Second', kind: 'AUTO', autoCheckKey: 'FIRST_LOGIN' }),
+      ],
       'u1',
     );
 
     const rows = prisma.checklistTemplateItem.createMany.mock.calls[0][0].data;
-    expect(rows.map((row: any) => [row.title, row.sortOrder, row.autoCheckKey])).toEqual([
+    expect(
+      rows.map((row: any) => [row.title, row.sortOrder, row.autoCheckKey]),
+    ).toEqual([
       ['First', 0, null],
       ['Second', 1, 'FIRST_LOGIN'],
     ]);

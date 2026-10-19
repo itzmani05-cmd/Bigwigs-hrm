@@ -47,7 +47,10 @@ describe('suggestLines', () => {
   });
 
   it('encashes unused paid leave at one thirtieth of the monthly gross', () => {
-    const line = byCode(suggestLines({ ...base, leaveDays: 4.5 }), 'LEAVE_ENCASHMENT');
+    const line = byCode(
+      suggestLines({ ...base, leaveDays: 4.5 }),
+      'LEAVE_ENCASHMENT',
+    );
 
     expect(line?.amount).toBe(4500);
   });

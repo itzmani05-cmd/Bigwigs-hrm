@@ -23,15 +23,21 @@ describe('buildLetter', () => {
     expect(letter.title).toBe('Experience Certificate');
     expect(letter.paragraphs[0]).toContain('Asha Rao (Employee ID E001)');
     expect(letter.paragraphs[0]).toContain('as Software Engineer');
-    expect(letter.paragraphs[0]).toContain('from 10 January 2024 to 15 October 2026');
+    expect(letter.paragraphs[0]).toContain(
+      'from 10 January 2024 to 15 October 2026',
+    );
   });
 
   it('refers to the accepted resignation in the relieving letter', () => {
     const letter = buildLetter('RELIEVING', data);
 
     expect(letter.salutation).toBe('Dear Asha Rao,');
-    expect(letter.paragraphs[0]).toContain('resignation submitted on 15 September 2026');
-    expect(letter.paragraphs[0]).toContain('close of business on 15 October 2026');
+    expect(letter.paragraphs[0]).toContain(
+      'resignation submitted on 15 September 2026',
+    );
+    expect(letter.paragraphs[0]).toContain(
+      'close of business on 15 October 2026',
+    );
   });
 
   it('only mentions cleared dues when the settlement is actually approved', () => {
@@ -46,7 +52,10 @@ describe('buildLetter', () => {
   });
 
   it('words a termination differently from a resignation', () => {
-    const letter = buildLetter('RELIEVING', { ...data, exitType: 'TERMINATION' });
+    const letter = buildLetter('RELIEVING', {
+      ...data,
+      exitType: 'TERMINATION',
+    });
 
     expect(letter.paragraphs[0]).toContain('termination of your employment');
     expect(letter.paragraphs[0]).not.toContain('resignation');
@@ -68,7 +77,11 @@ describe('ExitLetterPdfService', () => {
 describe('ExitLettersService', () => {
   const prisma = {
     employeeExit: { findUnique: jest.fn() },
-    exitLetter: { findMany: jest.fn(), create: jest.fn(), findUnique: jest.fn() },
+    exitLetter: {
+      findMany: jest.fn(),
+      create: jest.fn(),
+      findUnique: jest.fn(),
+    },
   };
   const audit = { log: jest.fn().mockResolvedValue(undefined) };
   const pdf = { render: jest.fn() };
@@ -96,7 +109,7 @@ describe('ExitLettersService', () => {
   beforeEach(() => {
     jest.resetAllMocks();
     audit.log.mockResolvedValue(undefined);
-    service = new ExitLettersService(prisma as any, audit as any, pdf as any);
+    service = new ExitLettersService(prisma as any, audit as any, pdf);
   });
 
   it('will not issue letters before access is revoked', async () => {
@@ -115,9 +128,9 @@ describe('ExitLettersService', () => {
       exit({ settlement: { status: 'DRAFT' } }),
     );
 
-    await expect(
-      service.issue('x1', 'RELIEVING', 'u1'),
-    ).rejects.toThrow(/settlement/);
+    await expect(service.issue('x1', 'RELIEVING', 'u1')).rejects.toThrow(
+      /settlement/,
+    );
   });
 
   it('issues with a stable reference built from the employee code and last day', async () => {
