@@ -18,8 +18,6 @@ import { PermissionsGuard } from '../rbac/permissions.guard';
 import { RequirePermissions } from '../rbac/require-permissions.decorator';
 import { ActivityService } from './activity.service';
 import { HeartbeatDto } from './dto/heartbeat.dto';
-import { PageLeaveDto } from './dto/page-leave.dto';
-import { PageViewDto } from './dto/page-view.dto';
 import { QuerySessionsDto } from './dto/query-sessions.dto';
 
 @ApiTags('activity')
@@ -33,17 +31,6 @@ export class ActivityController {
   @HttpCode(HttpStatus.OK)
   heartbeat(@Body() dto: HeartbeatDto, @CurrentUser() currentUser: User) {
     return this.activityService.heartbeat(currentUser.id, dto);
-  }
-
-  @Post('page-view')
-  pageView(@Body() dto: PageViewDto, @CurrentUser() currentUser: User) {
-    return this.activityService.pageView(currentUser.id, dto);
-  }
-
-  @Post('page-leave')
-  @HttpCode(HttpStatus.OK)
-  pageLeave(@Body() dto: PageLeaveDto, @CurrentUser() currentUser: User) {
-    return this.activityService.pageLeave(currentUser.id, dto);
   }
 
   @Get('me')

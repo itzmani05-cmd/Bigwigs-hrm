@@ -1,33 +1,24 @@
-import { BadRequestException, ForbiddenException } from '@nestjs/common';
+import { ForbiddenException } from '@nestjs/common';
+import { Prisma } from '../../generated/prisma/client';
 import { ActivityService } from './activity.service';
 
 describe('ActivityService', () => {
   const userSessionFindUnique = jest.fn();
   const userSessionCreate = jest.fn();
-  const userSessionUpdate = jest.fn();
+  const userSessionUpdateMany = jest.fn();
   const userSessionFindFirst = jest.fn();
   const userSessionFindMany = jest.fn();
   const userSessionCount = jest.fn();
-  const pageVisitFindFirst = jest.fn();
-  const pageVisitCreate = jest.fn();
-  const pageVisitUpdate = jest.fn();
-  const pageVisitFindMany = jest.fn();
   const transaction = jest.fn((ops: Promise<unknown>[]) => Promise.all(ops));
 
   const prisma = {
     userSession: {
       findUnique: userSessionFindUnique,
       create: userSessionCreate,
-      update: userSessionUpdate,
+      updateMany: userSessionUpdateMany,
       findFirst: userSessionFindFirst,
       findMany: userSessionFindMany,
       count: userSessionCount,
-    },
-    pageVisit: {
-      findFirst: pageVisitFindFirst,
-      create: pageVisitCreate,
-      update: pageVisitUpdate,
-      findMany: pageVisitFindMany,
     },
     $transaction: transaction,
   } as any;
@@ -45,11 +36,8 @@ describe('ActivityService', () => {
     const sessionId = '11111111-1111-4111-8111-111111111111';
 
     it('creates a new user session on first contact', async () => {
-      userSessionFindUnique.mockResolvedValue(null);
-      userSessionCreate.mockResolvedValue({
-        id: sessionId,
-        lastActiveAt: new Date(),
-      });
+      userSessionUpdateMany.mockResolvedValue({ count: 0 });
+      userSessionCreate.mockResolvedValue({});
 
       await service.heartbeat('user-1', {
         sessionId,
@@ -68,131 +56,69 @@ describe('ActivityService', () => {
       );
     });
 
-    it('updates lastActiveAt on an existing session owned by the same user', async () => {
-      userSessionFindUnique.mockResolvedValue({
-        id: sessionId,
-        userId: 'user-1',
-        currentPath: '/dashboard',
-      });
-      userSessionUpdate.mockResolvedValue({
-        id: sessionId,
-        lastActiveAt: new Date(),
-      });
+    it('refreshes an existing session with one ownership-scoped update and no read', async () => {
+      userSessionUpdateMany.mockResolvedValue({ count: 1 });
 
-      await service.heartbeat('user-1', {
+      const result = await service.heartbeat('user-1', {
         sessionId,
         currentPath: '/projects',
       });
 
-      expect(userSessionUpdate).toHaveBeenCalledWith(
+      expect(userSessionUpdateMany).toHaveBeenCalledWith(
         expect.objectContaining({
-          where: { id: sessionId },
+          where: { id: sessionId, userId: 'user-1' },
           data: expect.objectContaining({
             currentPath: '/projects',
             status: 'ACTIVE',
           }),
         }),
       );
+      expect(userSessionFindUnique).not.toHaveBeenCalled();
+      expect(userSessionCreate).not.toHaveBeenCalled();
+      expect(result).toEqual(expect.objectContaining({ ok: true, sessionId }));
     });
 
     it('throttles heartbeats arriving faster than the minimum interval', async () => {
-      userSessionFindUnique.mockResolvedValue(null);
-      userSessionCreate.mockResolvedValue({
-        id: sessionId,
-        lastActiveAt: new Date(),
-      });
+      userSessionUpdateMany.mockResolvedValue({ count: 1 });
 
       await service.heartbeat('user-1', { sessionId });
       const result = await service.heartbeat('user-1', { sessionId });
 
       expect(result).toEqual({ ok: true, throttled: true });
-      expect(userSessionCreate).toHaveBeenCalledTimes(1);
-      expect(userSessionUpdate).not.toHaveBeenCalled();
+      expect(userSessionUpdateMany).toHaveBeenCalledTimes(1);
     });
 
     it('rejects a heartbeat for a session owned by a different user', async () => {
-      userSessionFindUnique.mockResolvedValue({
-        id: sessionId,
-        userId: 'user-2',
-      });
+      userSessionUpdateMany.mockResolvedValue({ count: 0 });
+      userSessionCreate.mockRejectedValue(
+        new Prisma.PrismaClientKnownRequestError('unique', {
+          code: 'P2002',
+          clientVersion: 'test',
+        }),
+      );
+      userSessionFindUnique.mockResolvedValue({ userId: 'user-2' });
 
       await expect(
         service.heartbeat('user-1', { sessionId }),
       ).rejects.toBeInstanceOf(ForbiddenException);
     });
-  });
 
-  describe('pageView / pageLeave', () => {
-    const sessionId = '22222222-2222-4222-8222-222222222222';
-
-    it('closes a still-open page visit before creating the new one', async () => {
-      userSessionFindUnique.mockResolvedValue({
-        id: sessionId,
-        userId: 'user-1',
-        currentPath: '/old',
-      });
-      userSessionUpdate.mockResolvedValue({});
-      pageVisitFindFirst.mockResolvedValue({
-        id: 'pv-1',
-        visitedAt: new Date(Date.now() - 30_000),
-      });
-      pageVisitUpdate.mockResolvedValue({});
-      pageVisitCreate.mockResolvedValue({ id: 'pv-2' });
-
-      await service.pageView('user-1', {
-        sessionId,
-        url: '/new',
-        pageName: 'New Page',
-      });
-
-      expect(pageVisitUpdate).toHaveBeenCalledWith(
-        expect.objectContaining({ where: { id: 'pv-1' } }),
-      );
-      const closeData = pageVisitUpdate.mock.calls[0][0].data;
-      expect(closeData.durationSeconds).toBeGreaterThanOrEqual(29);
-      expect(pageVisitCreate).toHaveBeenCalledWith(
-        expect.objectContaining({
-          data: expect.objectContaining({ url: '/new', pageName: 'New Page' }),
+    it('retries the update when a concurrent heartbeat created the session first', async () => {
+      userSessionUpdateMany
+        .mockResolvedValueOnce({ count: 0 })
+        .mockResolvedValueOnce({ count: 1 });
+      userSessionCreate.mockRejectedValue(
+        new Prisma.PrismaClientKnownRequestError('unique', {
+          code: 'P2002',
+          clientVersion: 'test',
         }),
       );
-    });
+      userSessionFindUnique.mockResolvedValue({ userId: 'user-1' });
 
-    it('computes durationSeconds when leaving a page', async () => {
-      userSessionFindUnique.mockResolvedValue({
-        id: sessionId,
-        userId: 'user-1',
-      });
-      pageVisitFindFirst.mockResolvedValue({
-        id: 'pv-1',
-        visitedAt: new Date(Date.now() - 45_000),
-      });
-      pageVisitUpdate.mockResolvedValue({ id: 'pv-1', durationSeconds: 45 });
-
-      const result = await service.pageLeave('user-1', { sessionId });
-
-      expect(pageVisitUpdate).toHaveBeenCalled();
-      expect((result as any).durationSeconds).toBe(45);
-    });
-
-    it('no-ops when there is no open page visit to close', async () => {
-      userSessionFindUnique.mockResolvedValue({
-        id: sessionId,
-        userId: 'user-1',
-      });
-      pageVisitFindFirst.mockResolvedValue(null);
-
-      const result = await service.pageLeave('user-1', { sessionId });
-      expect(result).toEqual({
-        ok: true,
-        message: 'No active page visit to close',
-      });
-    });
-
-    it('rejects page-leave for an unknown session', async () => {
-      userSessionFindUnique.mockResolvedValue(null);
       await expect(
-        service.pageLeave('user-1', { sessionId }),
-      ).rejects.toBeInstanceOf(BadRequestException);
+        service.heartbeat('user-1', { sessionId }),
+      ).resolves.toEqual(expect.objectContaining({ ok: true }));
+      expect(userSessionUpdateMany).toHaveBeenCalledTimes(2);
     });
   });
 
@@ -242,7 +168,6 @@ describe('ActivityService', () => {
     it('allows viewing another user’s activity with the read-all permission (HR/Admin)', async () => {
       access.hasPermission.mockResolvedValue(true);
       userSessionFindFirst.mockResolvedValue(null);
-      pageVisitFindMany.mockResolvedValue([]);
 
       await expect(service.userActivity('user-hr', 'user-2')).resolves.toEqual(
         expect.objectContaining({ userId: 'user-2', status: 'OFFLINE' }),

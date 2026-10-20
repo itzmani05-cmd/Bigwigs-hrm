@@ -1,17 +1,11 @@
-import {
-  BadRequestException,
-  ForbiddenException,
-  Injectable,
-} from '@nestjs/common';
-import { Prisma, type UserSession } from '../../generated/prisma/client';
+import { ForbiddenException, Injectable } from '@nestjs/common';
+import { Prisma } from '../../generated/prisma/client';
 import { PrismaService } from '../prisma/prisma.service';
 import {
   ACTIVITY_READ_ALL_PERMISSION,
   AttendanceAccessService,
 } from '../attendance/attendance-access.service';
 import type { HeartbeatDto } from './dto/heartbeat.dto';
-import type { PageLeaveDto } from './dto/page-leave.dto';
-import type { PageViewDto } from './dto/page-view.dto';
 import type { QuerySessionsDto } from './dto/query-sessions.dto';
 
 const PRESENCE_THRESHOLD_MS =
@@ -44,39 +38,12 @@ export class ActivityService {
     }
     this.lastHeartbeatAt.set(dto.sessionId, now);
 
-    const session = await this.upsertOwnSession(
+    const lastActiveAt = await this.touchOwnSession(
       userId,
       dto.sessionId,
       dto.currentPath,
     );
-    return {
-      ok: true,
-      sessionId: session.id,
-      lastActiveAt: session.lastActiveAt,
-    };
-  }
-
-  async pageView(userId: string, dto: PageViewDto) {
-    await this.upsertOwnSession(userId, dto.sessionId, dto.url);
-
-    const now = new Date();
-    await this.closeOpenPageVisit(dto.sessionId, now);
-
-    return this.prisma.pageVisit.create({
-      data: {
-        userId,
-        sessionId: dto.sessionId,
-        url: dto.url,
-        pageName: dto.pageName,
-        visitedAt: now,
-      },
-    });
-  }
-
-  async pageLeave(userId: string, dto: PageLeaveDto) {
-    await this.assertOwnSession(userId, dto.sessionId);
-    const closed = await this.closeOpenPageVisit(dto.sessionId, new Date());
-    return closed ?? { ok: true, message: 'No active page visit to close' };
+    return { ok: true, sessionId: dto.sessionId, lastActiveAt };
   }
 
   me(userId: string) {
@@ -85,13 +52,7 @@ export class ActivityService {
 
   async userActivity(callerId: string, targetUserId: string) {
     await this.assertCanView(callerId, targetUserId);
-    const presence = await this.buildPresence(targetUserId);
-    const recentPageVisits = await this.prisma.pageVisit.findMany({
-      where: { userId: targetUserId },
-      orderBy: { visitedAt: 'desc' },
-      take: 20,
-    });
-    return { ...presence, recentPageVisits };
+    return this.buildPresence(targetUserId);
   }
 
   async listSessions(
@@ -194,35 +155,28 @@ export class ActivityService {
     }
   }
 
-  private async upsertOwnSession(
+  /**
+   * The steady-state heartbeat is a single conditional UPDATE: the userId in
+   * the filter doubles as the ownership check, so no read comes first. Only
+   * when it matches nothing (new session, or someone else's id) do we look
+   * further.
+   */
+  private async touchOwnSession(
     userId: string,
     sessionId: string,
     currentPath?: string,
-  ): Promise<UserSession> {
+  ): Promise<Date> {
     const now = new Date();
-    const existing = await this.prisma.userSession.findUnique({
-      where: { id: sessionId },
+    const { count } = await this.prisma.userSession.updateMany({
+      where: { id: sessionId, userId },
+      data: { lastActiveAt: now, currentPath, status: 'ACTIVE', endedAt: null },
     });
-
-    if (existing) {
-      if (existing.userId !== userId) {
-        throw new ForbiddenException(
-          'This session does not belong to the current user',
-        );
-      }
-      return this.prisma.userSession.update({
-        where: { id: sessionId },
-        data: {
-          lastActiveAt: now,
-          currentPath: currentPath ?? existing.currentPath,
-          status: 'ACTIVE',
-          endedAt: null,
-        },
-      });
+    if (count > 0) {
+      return now;
     }
 
     try {
-      return await this.prisma.userSession.create({
+      await this.prisma.userSession.create({
         data: {
           id: sessionId,
           userId,
@@ -232,50 +186,26 @@ export class ActivityService {
           status: 'ACTIVE',
         },
       });
+      return now;
     } catch (error) {
-      // The client fires its first heartbeat and page-view together, so both
-      // can miss the session above and race to create it. The loser re-runs
-      // the update path against the row the winner just inserted.
       if (
         error instanceof Prisma.PrismaClientKnownRequestError &&
         error.code === 'P2002'
       ) {
-        return this.upsertOwnSession(userId, sessionId, currentPath);
+        // The id exists: either a concurrent heartbeat just created it (retry
+        // the update) or it belongs to another user.
+        const existing = await this.prisma.userSession.findUnique({
+          where: { id: sessionId },
+          select: { userId: true },
+        });
+        if (existing && existing.userId !== userId) {
+          throw new ForbiddenException(
+            'This session does not belong to the current user',
+          );
+        }
+        return this.touchOwnSession(userId, sessionId, currentPath);
       }
       throw error;
     }
-  }
-
-  private async assertOwnSession(userId: string, sessionId: string) {
-    const session = await this.prisma.userSession.findUnique({
-      where: { id: sessionId },
-      select: { userId: true },
-    });
-    if (!session) {
-      throw new BadRequestException('Unknown session');
-    }
-    if (session.userId !== userId) {
-      throw new ForbiddenException(
-        'This session does not belong to the current user',
-      );
-    }
-  }
-
-  private async closeOpenPageVisit(sessionId: string, now: Date) {
-    const open = await this.prisma.pageVisit.findFirst({
-      where: { sessionId, leftAt: null },
-      orderBy: { visitedAt: 'desc' },
-    });
-    if (!open) {
-      return null;
-    }
-    const durationSeconds = Math.max(
-      0,
-      Math.round((now.getTime() - open.visitedAt.getTime()) / 1000),
-    );
-    return this.prisma.pageVisit.update({
-      where: { id: open.id },
-      data: { leftAt: now, durationSeconds },
-    });
   }
 }

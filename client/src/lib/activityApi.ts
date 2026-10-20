@@ -14,18 +14,7 @@ export interface PresenceRow extends Presence {
   user: { id: string; email: string; fullName: string | null }
 }
 
-export interface PageVisit {
-  id: string
-  url: string
-  pageName: string | null
-  visitedAt: string
-  leftAt: string | null
-  durationSeconds: number | null
-}
-
-export interface UserActivity extends Presence {
-  recentPageVisits: PageVisit[]
-}
+export type UserActivity = Presence
 
 export interface ActivitySession {
   id: string
@@ -50,7 +39,7 @@ export const fetchUserSessions = (userId: string, page: number, limit = 10) =>
     .get<PaginatedResult<ActivitySession>>(`/activity/users/${userId}/sessions`, { params: { page, limit } })
     .then((res) => res.data)
 
-/** "4m", "1h 20m" — for page and session durations. */
+/** "4m", "1h 20m" — for session durations. */
 export const formatDuration = (seconds: number) => {
   if (seconds < 60) return `${Math.max(0, Math.round(seconds))}s`
   const minutes = Math.round(seconds / 60)

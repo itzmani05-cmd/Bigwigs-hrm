@@ -1,5 +1,4 @@
 import { useEffect, useRef } from 'react'
-import { useLocation } from 'react-router-dom'
 import { api } from '../lib/api'
 
 // Matches the recommended 30-60s window from the server's activity module —
@@ -17,13 +16,11 @@ function getOrCreateSessionId(): string {
 }
 
 /**
- * Reports real-time activity for the current BIGWIGS WORKOS tab: a periodic
- * heartbeat so presence (online/offline) stays accurate, and a page-view /
- * page-leave pair on every route change so time-on-page can be measured.
- * Only in-app navigation is tracked — never external sites or apps.
+ * Reports a periodic heartbeat for the current BIGWIGS WORKOS tab so presence
+ * (online/offline) stays accurate, paused while the tab is hidden. Page visits
+ * are deliberately not tracked.
  */
 export function useActivityTracking() {
-  const location = useLocation()
   const sessionIdRef = useRef<string>(getOrCreateSessionId())
 
   useEffect(() => {
@@ -33,30 +30,25 @@ export function useActivityTracking() {
         .post('/activity/heartbeat', { sessionId, currentPath: window.location.pathname })
         .catch(() => {})
     }
-    sendHeartbeat()
-    const interval = setInterval(sendHeartbeat, HEARTBEAT_INTERVAL_MS)
-    return () => clearInterval(interval)
-  }, [])
-
-  useEffect(() => {
-    const sessionId = sessionIdRef.current
-    // Only report a leave for a view the server actually recorded. Otherwise a
-    // leave can race ahead of the session's creation (React dev mode mounts,
-    // unmounts and remounts immediately) and the server rejects it with 400.
-    let viewRecorded = false
-    api
-      .post('/activity/page-view', {
-        sessionId,
-        url: location.pathname,
-        pageName: document.title || location.pathname,
-      })
-      .then(() => {
-        viewRecorded = true
-      })
-      .catch(() => {})
-
-    return () => {
-      if (viewRecorded) api.post('/activity/page-leave', { sessionId }).catch(() => {})
+    let interval: ReturnType<typeof setInterval> | undefined
+    const start = () => {
+      if (interval) return
+      sendHeartbeat()
+      interval = setInterval(sendHeartbeat, HEARTBEAT_INTERVAL_MS)
     }
-  }, [location.pathname])
+    const stop = () => {
+      if (interval) clearInterval(interval)
+      interval = undefined
+    }
+    // A hidden tab isn't being used, so it reports nothing and presence ages
+    // out to offline; coming back sends one heartbeat straight away.
+    const onVisibility = () => (document.visibilityState === 'visible' ? start() : stop())
+
+    if (document.visibilityState === 'visible') start()
+    document.addEventListener('visibilitychange', onVisibility)
+    return () => {
+      stop()
+      document.removeEventListener('visibilitychange', onVisibility)
+    }
+  }, [])
 }

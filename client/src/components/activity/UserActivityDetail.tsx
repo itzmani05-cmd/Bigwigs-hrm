@@ -24,7 +24,7 @@ export const PresenceBadge = ({ status, lastActiveAt }: { status: PresenceStatus
 const SESSIONS_PAGE_SIZE = 10
 
 /**
- * Presence, recent pages and sign-in sessions for one user. Omit `userId` to
+ * Presence and sign-in sessions for one user. Omit `userId` to
  * show the signed-in user's own activity.
  */
 const UserActivityDetail = ({ userId, selfUserId }: { userId?: string; selfUserId?: string }) => {
@@ -47,38 +47,19 @@ const UserActivityDetail = ({ userId, selfUserId }: { userId?: string; selfUserI
   return (
     <div className="space-y-4">
       <Card>
-        <CardHeader title="Recent pages" subtitle="The last 20 pages opened in the app." />
+        <CardHeader title="Presence" subtitle="Whether this user is currently active in the app." />
         {activity.isLoading ? (
           <ListSkeleton rows={4} avatar={false} label="Loading activity" />
         ) : activity.error || !activity.data ? (
           <ErrorState message={getApiErrorMessage(activity.error, 'Could not load activity.')} />
         ) : (
           <>
-            <div className="mb-3">
+            <div>
               <PresenceBadge status={activity.data.status} lastActiveAt={activity.data.lastActiveAt} />
               {activity.data.currentPath && (
                 <span className="ml-2 text-xs text-on-surface-variant">on {activity.data.currentPath}</span>
               )}
             </div>
-            {activity.data.recentPageVisits.length === 0 ? (
-              <EmptyState message="No page visits recorded yet." />
-            ) : (
-              <ul className="divide-y divide-border-base">
-                {activity.data.recentPageVisits.map((visit) => (
-                  <li key={visit.id} className="flex items-center justify-between gap-3 py-2 text-sm">
-                    <div className="min-w-0">
-                      <p className="truncate font-semibold text-on-surface">{visit.pageName || visit.url}</p>
-                      <p className="truncate text-xs text-on-surface-variant">
-                        {visit.url} · {formatDateTime(visit.visitedAt)}
-                      </p>
-                    </div>
-                    <span className="shrink-0 text-xs text-on-surface-variant">
-                      {visit.durationSeconds != null ? formatDuration(visit.durationSeconds) : visit.leftAt ? '' : 'Open'}
-                    </span>
-                  </li>
-                ))}
-              </ul>
-            )}
           </>
         )}
       </Card>
