@@ -1,13 +1,10 @@
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import axios from 'axios'
 import { Plus } from 'lucide-react'
-import { useEffect, useState } from 'react'
+import { Suspense, useEffect, useState } from 'react'
 import { toast } from 'sonner'
-import AddAssetModal from '../../components/assets/AddAssetModal'
-import AssetDetailPanel from '../../components/assets/AssetDetailPanel'
 import AssetFilterBar from '../../components/assets/AssetFilterBar'
-import AssetLifecycleModal, { type LifecycleMode } from '../../components/assets/AssetLifecycleModal'
-import AssetRequestsReview from '../../components/assets/AssetRequestsReview'
+import type { LifecycleMode } from '../../components/assets/AssetLifecycleModal'
 import AssetStatsRow from '../../components/assets/AssetStatsRow'
 import AssetTable from '../../components/assets/AssetTable'
 import AssetTabsBar from '../../components/assets/AssetTabsBar'
@@ -17,6 +14,8 @@ import { PAGE_SIZE } from '../../components/assets/constants'
 import { TAB_STATUS, type AssetAction, type DetailTab, type Tab } from '../../components/assets/types'
 import { useAssetAccess } from '../../components/assets/useAssetAccess'
 import { ErrorState } from '../../components/ui/States'
+import { CardSkeleton } from '../../components/ui/Skeleton'
+import { lazyPage } from '../../lib/lazyPage'
 import { useConfirm } from '../../context/confirmContext'
 import { getApiErrorMessage, toastApiError } from '../../lib/api'
 import {
@@ -30,6 +29,12 @@ import {
   type AssetListItem,
 } from '../../lib/assetsApi'
 import PageHeader from '../../components/ui/PageHeader'
+
+// Panels, setup and modals are only needed after a click or on other tabs.
+const AddAssetModal = lazyPage(() => import('../../components/assets/AddAssetModal'))
+const AssetDetailPanel = lazyPage(() => import('../../components/assets/AssetDetailPanel'))
+const AssetLifecycleModal = lazyPage(() => import('../../components/assets/AssetLifecycleModal'))
+const AssetRequestsReview = lazyPage(() => import('../../components/assets/AssetRequestsReview'))
 
 const SEARCH_DEBOUNCE_MS = 300
 
@@ -211,13 +216,17 @@ const AssetManagementPage = () => {
         />
 
         {tab === 'Requests' ? (
-          <AssetRequestsReview />
+          <Suspense fallback={<CardSkeleton lines={6} label="Loading requests" />}>
+            <AssetRequestsReview />
+          </Suspense>
         ) : tab === 'Setup' ? (
-          <div className="space-y-6">
-            <SetupSection config={assetCategoriesConfig} />
-            <SetupSection config={assetLocationsConfig} />
-            <SetupSection config={assetVendorsConfig} />
-          </div>
+          <Suspense fallback={<CardSkeleton lines={6} label="Loading setup" />}>
+            <div className="space-y-6">
+              <SetupSection config={assetCategoriesConfig} />
+              <SetupSection config={assetLocationsConfig} />
+              <SetupSection config={assetVendorsConfig} />
+            </div>
+          </Suspense>
         ) : (
           <>
             <AssetFilterBar
@@ -268,6 +277,7 @@ const AssetManagementPage = () => {
         <div className="fixed inset-0 z-50 flex justify-end" role="dialog" aria-modal="true">
           <div className="absolute inset-0 bg-scrim/50" onClick={() => setSelectedId(null)} aria-hidden="true" />
           <div className="relative h-full w-full max-w-md overflow-y-auto bg-surface p-3 shadow-xl">
+            <Suspense fallback={<CardSkeleton lines={8} label="Loading asset" />}>
             <AssetDetailPanel
               assetId={selectedId}
               detailTab={detailTab}
@@ -278,11 +288,13 @@ const AssetManagementPage = () => {
               onDelete={can.remove ? (asset) => void confirmDelete(asset) : undefined}
               deleting={deleteMutation.isPending}
             />
+            </Suspense>
           </div>
         </div>
       )}
 
       {addOpen && (
+        <Suspense fallback={null}>
         <AddAssetModal
           filters={filters}
           onClose={() => setAddOpen(false)}
@@ -294,9 +306,11 @@ const AssetManagementPage = () => {
             selectAsset(asset.id)
           }}
         />
+        </Suspense>
       )}
 
       {editingAsset && (
+        <Suspense fallback={null}>
         <AddAssetModal
           filters={filters}
           asset={editingAsset}
@@ -307,9 +321,11 @@ const AssetManagementPage = () => {
             setEditingAsset(null)
           }}
         />
+        </Suspense>
       )}
 
       {lifecycle && (
+        <Suspense fallback={null}>
         <AssetLifecycleModal
           mode={lifecycle.mode}
           asset={lifecycle.asset}
@@ -321,6 +337,7 @@ const AssetManagementPage = () => {
             setLifecycle(null)
           }}
         />
+        </Suspense>
       )}
     </div>
   )

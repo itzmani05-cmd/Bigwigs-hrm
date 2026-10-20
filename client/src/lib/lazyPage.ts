@@ -3,11 +3,13 @@ import { lazy, type ComponentType } from 'react'
 const RELOAD_FLAG = 'bigwigs-chunk-reload'
 
 /**
- * React.lazy for route pages. After a deploy the old hashed chunk files are
+ * React.lazy for route pages and heavy tabs or modals. After a deploy the old hashed chunk files are
  * gone, so a tab left open from before fails to load the next page it visits —
  * reload once to pick up the new build instead of leaving the user stuck.
  */
-export const lazyPage = <T extends ComponentType<object>>(load: () => Promise<{ default: T }>) =>
+// `any` props: React.lazy itself requires it, and it keeps each component's real props.
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+export const lazyPage = <T extends ComponentType<any>>(load: () => Promise<{ default: T }>) =>
   lazy(async () => {
     try {
       const module = await load()

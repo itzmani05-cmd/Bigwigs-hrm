@@ -1,30 +1,33 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { useState } from 'react'
+import { Suspense, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { toast } from 'sonner'
 import BankDetailsSection from '../../components/employee/BankDetailsSection'
-import DocumentsSection from '../../components/employee/DocumentsSection'
 import EmergencyContactsSection from '../../components/employee/EmergencyContactsSection'
-import LeaveBalancesSection from '../../components/employee/LeaveBalancesSection'
-import OnboardingChecklistSection from '../../components/employee/OnboardingChecklistSection'
 import PersonalInfoSection from '../../components/employee/PersonalInfoSection'
-import TeamSection from '../../components/employee/TeamSection'
 import RequirePermission from '../../components/layout/RequirePermission'
 import EmployeeOverview from '../../components/employee/EmployeeOverview'
-import EditEmployeeModal from '../../components/employee/EditEmployeeModal'
-import EmployeeScheduleSection from '../../components/employee/EmployeeScheduleSection'
 import { PresenceBadge } from '../../components/activity/UserActivityDetail'
 import { fetchPresence } from '../../lib/activityApi'
 import ProfilePhotoEditor from '../../components/employee/ProfilePhotoEditor'
 import { ErrorState } from '../../components/ui/States'
-import { DetailPageSkeleton } from '../../components/ui/Skeleton'
+import { CardSkeleton, DetailPageSkeleton } from '../../components/ui/Skeleton'
 import Tabs from '../../components/ui/Tabs'
 import { useAuth } from '../../context/AuthContext'
 import { api, getApiErrorMessage, toastApiError } from '../../lib/api'
 import type { Employee, PaginatedResult, PersonalInfo } from '../../types/api'
 import { formatDate } from '../../lib/format'
 import { useConfirm } from '../../context/confirmContext'
+import { lazyPage } from '../../lib/lazyPage'
 import { Building2, Calendar, ChevronRight, type LucideIcon, Mail, MapPin, Pencil, Phone, Power } from 'lucide-react'
+
+// Tabs other than the landing ones, and the edit modal, load on demand.
+const TeamSection = lazyPage(() => import('../../components/employee/TeamSection'))
+const LeaveBalancesSection = lazyPage(() => import('../../components/employee/LeaveBalancesSection'))
+const EmployeeScheduleSection = lazyPage(() => import('../../components/employee/EmployeeScheduleSection'))
+const DocumentsSection = lazyPage(() => import('../../components/employee/DocumentsSection'))
+const OnboardingChecklistSection = lazyPage(() => import('../../components/employee/OnboardingChecklistSection'))
+const EditEmployeeModal = lazyPage(() => import('../../components/employee/EditEmployeeModal'))
 
 const employeeName = (employee: { displayName: string | null; firstName: string; lastName: string | null }) =>
   employee.displayName || [employee.firstName, employee.lastName].filter(Boolean).join(' ')
@@ -283,15 +286,21 @@ const EmployeeDetailContent = ({ employeeId }: { employeeId: string }) => {
               )}
             </div>
           )}
-          {tab === 'Team' && <TeamSection employeeId={employeeId} />}
-          {tab === 'Leave' && <LeaveBalancesSection employeeId={employeeId} />}
-          {tab === 'Upcoming' && <EmployeeScheduleSection employeeId={employeeId} />}
-          {tab === 'Documents' && <DocumentsSection employeeId={employeeId} />}
-          {tab === 'Onboarding' && <OnboardingChecklistSection employeeId={employeeId} />}
+          <Suspense fallback={<CardSkeleton lines={6} label="Loading tab" />}>
+            {tab === 'Team' && <TeamSection employeeId={employeeId} />}
+            {tab === 'Leave' && <LeaveBalancesSection employeeId={employeeId} />}
+            {tab === 'Upcoming' && <EmployeeScheduleSection employeeId={employeeId} />}
+            {tab === 'Documents' && <DocumentsSection employeeId={employeeId} />}
+            {tab === 'Onboarding' && <OnboardingChecklistSection employeeId={employeeId} />}
+          </Suspense>
         </div>
       </div>
 
-      {editing && <EditEmployeeModal employee={employee} onClose={() => setEditing(false)} />}
+      {editing && (
+        <Suspense fallback={null}>
+          <EditEmployeeModal employee={employee} onClose={() => setEditing(false)} />
+        </Suspense>
+      )}
     </div>
   )
 }

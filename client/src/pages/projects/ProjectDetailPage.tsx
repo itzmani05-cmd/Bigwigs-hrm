@@ -1,18 +1,13 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { CalendarDays, ChevronRight, Flag, Pencil, Trash2, UserRound } from 'lucide-react'
-import { useState } from 'react'
+import { Suspense, useState } from 'react'
 import { useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import { toast } from 'sonner'
-import EditProjectModal from '../../components/projects/EditProjectModal'
 import MobileProjectSwitcher from '../../components/projects/MobileProjectSwitcher'
 import ProjectStatusDot from '../../components/projects/ProjectStatusDot'
-import ProjectChatTab from '../../components/projects/ProjectChatTab'
-import ProjectMembersTab from '../../components/projects/ProjectMembersTab'
-import ProjectOverviewTab from '../../components/projects/ProjectOverviewTab'
-import ProjectTasksTab from '../../components/projects/ProjectTasksTab'
 import RequirePermission from '../../components/layout/RequirePermission'
 import { ErrorState } from '../../components/ui/States'
-import { DetailPageSkeleton } from '../../components/ui/Skeleton'
+import { CardSkeleton, DetailPageSkeleton } from '../../components/ui/Skeleton'
 import Tabs from '../../components/ui/Tabs'
 import { useAuth } from '../../context/AuthContext'
 import { api, getApiErrorMessage, toastApiError } from '../../lib/api'
@@ -20,6 +15,14 @@ import { formatDate, formatEnum } from '../../lib/format'
 import { projectLogoColor } from '../../lib/projectColor'
 import type { Project } from '../../types/api'
 import { useConfirm } from '../../context/confirmContext'
+import { lazyPage } from '../../lib/lazyPage'
+
+// Only the open tab (and the edit modal) is downloaded.
+const EditProjectModal = lazyPage(() => import('../../components/projects/EditProjectModal'))
+const ProjectChatTab = lazyPage(() => import('../../components/projects/ProjectChatTab'))
+const ProjectMembersTab = lazyPage(() => import('../../components/projects/ProjectMembersTab'))
+const ProjectOverviewTab = lazyPage(() => import('../../components/projects/ProjectOverviewTab'))
+const ProjectTasksTab = lazyPage(() => import('../../components/projects/ProjectTasksTab'))
 
 const TABS = ['Overview', 'Tasks', 'Chat', 'Members'] as const
 type Tab = (typeof TABS)[number]
@@ -133,14 +136,20 @@ const ProjectDetailContent = ({ projectId }: { projectId: string }) => {
         </div>
       </div>
 
-      {editing && <EditProjectModal project={project} onClose={() => setEditing(false)} />}
+      {editing && (
+        <Suspense fallback={null}>
+          <EditProjectModal project={project} onClose={() => setEditing(false)} />
+        </Suspense>
+      )}
 
       <Tabs tabs={visibleTabs.map((item) => ({ id: item, label: item }))} value={tab} onChange={setTab} />
 
-      {tab === 'Overview' && <ProjectOverviewTab project={project} onOpenTab={setTab} />}
-      {tab === 'Tasks' && <ProjectTasksTab projectId={projectId} />}
-      {tab === 'Chat' && <ProjectChatTab key={project.id} project={project} />}
-      {tab === 'Members' && <ProjectMembersTab projectId={projectId} />}
+      <Suspense fallback={<CardSkeleton lines={6} label="Loading tab" />}>
+        {tab === 'Overview' && <ProjectOverviewTab project={project} onOpenTab={setTab} />}
+        {tab === 'Tasks' && <ProjectTasksTab projectId={projectId} />}
+        {tab === 'Chat' && <ProjectChatTab key={project.id} project={project} />}
+        {tab === 'Members' && <ProjectMembersTab projectId={projectId} />}
+      </Suspense>
     </div>
   )
 }

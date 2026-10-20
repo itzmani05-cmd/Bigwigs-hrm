@@ -19,6 +19,8 @@ const queryClient = new QueryClient({
     queries: {
       retry: 1,
       refetchOnWindowFocus: false,
+      // Polled queries (chat unread, team overview, ...) sleep in a hidden tab.
+      refetchIntervalInBackground: false,
       staleTime: 30 * 1000,
     },
   },
