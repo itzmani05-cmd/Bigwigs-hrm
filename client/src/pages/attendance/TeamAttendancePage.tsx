@@ -21,6 +21,8 @@ import { employeePhotoSrc } from '../../lib/employeePhoto'
 import PageHeader from '../../components/ui/PageHeader'
 
 const PAGE_SIZE = 15
+/** The "not checked in" list can hold hundreds of people; show it in batches. */
+const NOT_CHECKED_IN_STEP = 50
 
 const STATUS_OPTIONS = [
   { value: '', label: 'All statuses' },
@@ -101,6 +103,7 @@ const TeamAttendancePageContent = () => {
   const checkedInIds = new Set(
     (dayRecords.data?.items ?? []).filter((record) => record.checkInAt).map((record) => record.employeeId),
   )
+  const [notCheckedInShown, setNotCheckedInShown] = useState(NOT_CHECKED_IN_STEP)
   const notCheckedIn =
     view === 'day' && !status && dayRecords.data
       ? (employees ?? []).filter(
@@ -420,7 +423,7 @@ const TeamAttendancePageContent = () => {
             </div>
           </div>
           <ul className="divide-y divide-border-base border-t border-border-base">
-            {notCheckedIn.map((employee, index) => (
+            {notCheckedIn.slice(0, notCheckedInShown).map((employee, index) => (
               <li key={employee.id} className="flex items-center gap-3 px-5 py-3">
                 <Avatar name={employeeName(employee)} src={employeePhotoSrc(employee.id, employee.profilePhotoUrl)} seed={index} size="sm" />
                 <div className="min-w-0 flex-1">
@@ -446,6 +449,17 @@ const TeamAttendancePageContent = () => {
               </li>
             ))}
           </ul>
+          {notCheckedIn.length > notCheckedInShown && (
+            <div className="border-t border-border-base px-5 py-3 text-center">
+              <button
+                type="button"
+                onClick={() => setNotCheckedInShown((shown) => shown + NOT_CHECKED_IN_STEP)}
+                className="text-sm font-semibold text-primary hover:underline"
+              >
+                Show {Math.min(NOT_CHECKED_IN_STEP, notCheckedIn.length - notCheckedInShown)} more ({notCheckedIn.length - notCheckedInShown} remaining)
+              </button>
+            </div>
+          )}
         </Card>
       )}
 

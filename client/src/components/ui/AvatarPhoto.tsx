@@ -13,6 +13,7 @@ const AvatarPhoto = ({ src, alt = '' }: { src: string | null | undefined; alt?: 
       src={src}
       alt={alt}
       loading="lazy"
+      decoding="async"
       onError={() => setFailedSrc(src)}
       className="absolute inset-0 h-full w-full object-cover"
     />

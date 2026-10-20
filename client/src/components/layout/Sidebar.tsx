@@ -30,7 +30,7 @@ import {
 import { useQuery } from '@tanstack/react-query'
 import { useState, type ReactNode } from 'react'
 import { NavLink, useLocation, useNavigate } from 'react-router-dom'
-import logo from '../../assets/logoOnDark.png'
+import logo from '../../assets/logoOnDark.webp'
 import { useAuth } from '../../context/AuthContext'
 import UnreadBadge from '../chat/UnreadBadge'
 import { useChatUnread } from '../chat/useChatUnread'
@@ -357,7 +357,7 @@ const Sidebar = ({ mobileOpen = false, onClose }: { mobileOpen?: boolean; onClos
         }`}
       >
         <div className="flex h-16 shrink-0 items-center justify-between gap-2 px-2">
-          <img src={logo} alt="Bigwigs WorkOS" title="Bigwigs WorkOS" className="ml-3 h-11 w-auto object-contain" />
+          <img src={logo} alt="Bigwigs WorkOS" title="Bigwigs WorkOS" width={262} height={88} decoding="async" className="ml-3 h-11 w-auto object-contain" />
           <button
             type="button"
             onClick={onClose}
