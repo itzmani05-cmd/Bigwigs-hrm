@@ -17,41 +17,49 @@ const PERMISSION_CACHE_TTL_MS = 60_000;
 
 @Injectable()
 export class RbacService {
+  // Caches the in-flight promise so concurrent requests for the same user
+  // share one query instead of each hitting the DB on a cold cache.
   private readonly permissionCache = new Map<
     string,
-    { keys: Set<string>; expiresAt: number }
+    { keys: Promise<Set<string>>; expiresAt: number }
   >();
 
   constructor(private readonly prisma: PrismaService) {}
 
-  async getUserPermissionKeys(userId: string): Promise<Set<string>> {
+  getUserPermissionKeys(userId: string): Promise<Set<string>> {
     const cached = this.permissionCache.get(userId);
     if (cached && cached.expiresAt > Date.now()) {
       return cached.keys;
     }
 
-    const userRoles = await this.prisma.userRole.findMany({
-      where: { userId, revokedAt: null },
-      include: {
-        role: {
-          include: { rolePermissions: { include: { permission: true } } },
+    const entry = {
+      keys: this.loadPermissionKeys(userId),
+      expiresAt: Date.now() + PERMISSION_CACHE_TTL_MS,
+    };
+    this.permissionCache.set(userId, entry);
+    // Don't keep a failed lookup cached.
+    entry.keys.catch(() => {
+      if (this.permissionCache.get(userId) === entry) {
+        this.permissionCache.delete(userId);
+      }
+    });
+    return entry.keys;
+  }
+
+  private async loadPermissionKeys(userId: string): Promise<Set<string>> {
+    // Select only the two columns we need, straight from permissions, rather
+    // than loading every user-role, role and role-permission row with it.
+    const permissions = await this.prisma.permission.findMany({
+      where: {
+        rolePermissions: {
+          some: {
+            role: { userRoles: { some: { userId, revokedAt: null } } },
+          },
         },
       },
+      select: { module: true, action: true },
     });
-
-    const keys = new Set<string>();
-    for (const userRole of userRoles) {
-      for (const rolePermission of userRole.role.rolePermissions) {
-        keys.add(
-          `${rolePermission.permission.module}:${rolePermission.permission.action}`,
-        );
-      }
-    }
-    this.permissionCache.set(userId, {
-      keys,
-      expiresAt: Date.now() + PERMISSION_CACHE_TTL_MS,
-    });
-    return keys;
+    return new Set(permissions.map((p) => `${p.module}:${p.action}`));
   }
 
   getUserRoles(userId: string) {
@@ -115,33 +123,41 @@ export class RbacService {
   async updateRole(id: string, dto: UpdateRoleDto) {
     await this.getRole(id);
 
-    if (dto.permissionIds) {
-      await this.prisma.rolePermission.deleteMany({ where: { roleId: id } });
-    }
-    this.invalidatePermissionCache();
+    try {
+      if (dto.permissionIds) {
+        await this.prisma.rolePermission.deleteMany({ where: { roleId: id } });
+      }
 
-    return this.prisma.role.update({
-      where: { id },
-      data: {
-        name: dto.name,
-        description: dto.description,
-        isActive: dto.isActive,
-        rolePermissions: dto.permissionIds
-          ? {
-              create: dto.permissionIds.map((permissionId) => ({
-                permissionId,
-              })),
-            }
-          : undefined,
-      },
-      include: { rolePermissions: { include: { permission: true } } },
-    });
+      return await this.prisma.role.update({
+        where: { id },
+        data: {
+          name: dto.name,
+          description: dto.description,
+          isActive: dto.isActive,
+          rolePermissions: dto.permissionIds
+            ? {
+                create: dto.permissionIds.map((permissionId) => ({
+                  permissionId,
+                })),
+              }
+            : undefined,
+        },
+        include: { rolePermissions: { include: { permission: true } } },
+      });
+    } finally {
+      // Invalidate after the writes: clearing first lets a concurrent request
+      // re-cache the old permissions before the update lands.
+      this.invalidatePermissionCache();
+    }
   }
 
   async deleteRole(id: string) {
     await this.getRole(id);
-    await this.prisma.role.delete({ where: { id } });
-    this.invalidatePermissionCache();
+    try {
+      await this.prisma.role.delete({ where: { id } });
+    } finally {
+      this.invalidatePermissionCache();
+    }
   }
 
   listPermissions() {
@@ -170,18 +186,20 @@ export class RbacService {
       throw new ConflictException('User already has this role');
     }
 
-    this.invalidatePermissionCache(userId);
+    try {
+      if (existing) {
+        return await this.prisma.userRole.update({
+          where: { id: existing.id },
+          data: { revokedAt: null, assignedBy, assignedAt: new Date() },
+        });
+      }
 
-    if (existing) {
-      return this.prisma.userRole.update({
-        where: { id: existing.id },
-        data: { revokedAt: null, assignedBy, assignedAt: new Date() },
+      return await this.prisma.userRole.create({
+        data: { userId, roleId, assignedBy, assignedAt: new Date() },
       });
+    } finally {
+      this.invalidatePermissionCache(userId);
     }
-
-    return this.prisma.userRole.create({
-      data: { userId, roleId, assignedBy, assignedAt: new Date() },
-    });
   }
 
   async removeRole(userId: string, roleId: string) {
@@ -192,11 +210,13 @@ export class RbacService {
       throw new NotFoundException('User does not have this role');
     }
 
-    this.invalidatePermissionCache(userId);
-
-    return this.prisma.userRole.update({
-      where: { id: existing.id },
-      data: { revokedAt: new Date() },
-    });
+    try {
+      return await this.prisma.userRole.update({
+        where: { id: existing.id },
+        data: { revokedAt: new Date() },
+      });
+    } finally {
+      this.invalidatePermissionCache(userId);
+    }
   }
 }
