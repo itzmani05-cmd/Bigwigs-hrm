@@ -11,6 +11,7 @@ import { Card } from '../../components/ui/Card'
 import PageHeader from '../../components/ui/PageHeader'
 import { api, toastApiError } from '../../lib/api'
 import type { Department, Designation, Employee, PaginatedResult, Shift } from '../../types/api'
+import { inputClass } from '../../components/ui/formStyles'
 
 const schema = z.object({
   email: z.string().min(1, 'Email is required').email('Enter a valid email address'),
@@ -39,8 +40,6 @@ const DEFAULT_ROLE_NAME = 'Employee'
 
 type FormValues = z.infer<typeof schema>
 
-const inputClass =
-  'w-full rounded-lg border border-border-base bg-surface-container-lowest px-3 py-2 text-sm text-on-surface focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20'
 
 const Field = ({
   label,
@@ -298,7 +297,7 @@ const NewEmployeePageContent = () => {
             <button
               type="submit"
               disabled={isSubmitting || mutation.isPending}
-              className="rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-on-primary transition hover:bg-primary-container disabled:opacity-60"
+              className="rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-on-primary transition hover:bg-primary-container disabled:opacity-50"
             >
               {mutation.isPending ? 'Creating...' : 'Create Employee'}
             </button>

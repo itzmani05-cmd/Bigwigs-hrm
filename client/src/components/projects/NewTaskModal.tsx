@@ -1,6 +1,7 @@
 import { useState, type FormEvent } from 'react'
 import { Modal } from '../ui/Modal'
 import type { BoardGroup } from '../../types/api'
+import { inputClass } from '../ui/formStyles'
 
 export interface NewTaskInput {
   groupId: string
@@ -12,8 +13,6 @@ export interface NewTaskInput {
 
 const PRIORITIES = ['LOW', 'MEDIUM', 'HIGH', 'URGENT']
 
-const inputClass =
-  'w-full rounded-lg border border-border-base bg-surface-container-lowest px-3 py-2 text-sm text-on-surface focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20'
 
 const NewTaskModal = ({
   groups,

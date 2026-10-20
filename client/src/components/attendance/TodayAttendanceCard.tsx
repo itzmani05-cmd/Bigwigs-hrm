@@ -15,6 +15,7 @@ import { Card } from '../ui/Card'
 import { ErrorState } from '../ui/States'
 import { CardSkeleton } from '../ui/Skeleton'
 import { formatTime } from '../../lib/format'
+import { Briefcase, CirclePlay, CircleStop, LogIn, LogOut, type LucideIcon, Timer } from 'lucide-react'
 
 // The action you can take right now is the solid button; the other is outlined.
 const PRIMARY_BUTTON = 'bg-primary text-on-primary hover:enabled:opacity-90'
@@ -33,19 +34,19 @@ const STATUS_META: Record<string, { label: string; dot: string; pill: string }> 
 }
 
 const InfoRow = ({
-  icon,
+  icon: Icon,
   iconClass,
   label,
   value,
 }: {
-  icon: string
+  icon: LucideIcon
   iconClass: string
   label: string
   value: string
 }) => (
   <div className="flex items-center gap-3 rounded-lg bg-bg-subtle px-3 py-2.5">
     <span className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-full ${iconClass}`}>
-      <span className="material-symbols-outlined text-[18px]">{icon}</span>
+      <Icon size={18} strokeWidth={1.75} />
     </span>
     <div className="min-w-0">
       <p className="text-caption text-on-surface-variant">{label}</p>
@@ -151,7 +152,7 @@ const TodayAttendanceCard = () => {
           </svg>
           <div className="absolute flex flex-col items-center">
             <span className="mb-1.5 flex h-9 w-9 items-center justify-center rounded-full bg-success/10 text-success-text">
-              <span className="material-symbols-outlined text-[20px]">work</span>
+              <Briefcase size={20} strokeWidth={1.75} />
             </span>
             <span className="text-base font-bold text-on-surface">{ringTime}</span>
             <span className="text-caption font-semibold text-success-text">{ringLabel}</span>
@@ -160,19 +161,19 @@ const TodayAttendanceCard = () => {
 
         <div className="flex flex-1 flex-col justify-center gap-2">
           <InfoRow
-            icon="login"
+            icon={LogIn}
             iconClass="bg-info/10 text-info-text"
             label="Check In"
             value={today?.checkInAt ? formatTime(today.checkInAt) : '--:--'}
           />
           <InfoRow
-            icon="logout"
+            icon={LogOut}
             iconClass="bg-danger/10 text-danger-text"
             label="Check Out"
             value={today?.checkOutAt ? formatTime(today.checkOutAt) : '--:--'}
           />
           <InfoRow
-            icon="timer"
+            icon={Timer}
             iconClass="bg-secondary/10 text-secondary"
             label="Total Working Time"
             value={formatMinutes(totalWorkMinutes)}
@@ -189,7 +190,7 @@ const TodayAttendanceCard = () => {
             today?.checkInAt ? SECONDARY_BUTTON : PRIMARY_BUTTON
           }`}
         >
-          <span className="material-symbols-outlined text-[18px]">play_circle</span>
+          <CirclePlay size={18} strokeWidth={1.75} />
           Check In
         </button>
         <button
@@ -200,7 +201,7 @@ const TodayAttendanceCard = () => {
             today?.checkInAt && !today?.checkOutAt ? PRIMARY_BUTTON : SECONDARY_BUTTON
           }`}
         >
-          <span className="material-symbols-outlined text-[18px]">stop_circle</span>
+          <CircleStop size={18} strokeWidth={1.75} />
           Check Out
         </button>
       </div>

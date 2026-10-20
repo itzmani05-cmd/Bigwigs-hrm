@@ -46,6 +46,7 @@ import {
   type InvoiceDetail,
 } from '../../lib/billingApi'
 import { formatDate, formatDateTime } from '../../lib/format'
+import PageHeader from '../../components/ui/PageHeader'
 
 const outlineButton =
   'flex items-center gap-1.5 rounded-lg border border-border-base bg-surface-container-lowest px-3.5 py-2 text-sm font-semibold text-on-surface transition hover:bg-surface-container-low disabled:opacity-50'
@@ -315,49 +316,51 @@ const InvoiceDetailPage = () => {
 
   return (
     <div className="space-y-5">
-      <InvoiceBreadcrumb trail={[{ label: 'Invoices', to: '/invoice-billing/invoices' }, invoice.invoiceNo]} />
-
-      {/* Header */}
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
-        <div className="min-w-0">
-          <div className="flex flex-wrap items-center gap-3">
-            <h1 className="text-page-title text-on-surface">{invoice.invoiceNo}</h1>
+      <PageHeader
+        breadcrumb={<InvoiceBreadcrumb trail={[{ label: 'Invoices', to: '/invoice-billing/invoices' }, invoice.invoiceNo]} />}
+        title={
+          <span className="flex flex-wrap items-center gap-3">
+            {invoice.invoiceNo}
             <Badge status={invoice.status} />
-          </div>
-          <p className="mt-1 text-sm text-on-surface-variant">
+          </span>
+        }
+        subtitle={
+          <>
             Billed to{' '}
             <Link to={`/invoice-billing/clients/${client.id}`} className="font-semibold text-on-surface hover:text-primary hover:underline">
               {client.name}
             </Link>{' '}
             · Issued {formatDate(invoice.invoiceDate)}
-          </p>
-        </div>
-        <div className="flex shrink-0 flex-wrap items-center gap-2">
-          {!isCancelled && can.updateInvoice && (
-            <button type="button" onClick={() => setDialog('edit')} className={outlineButton}>
-              <Pencil size={15} />
-              Edit
+          </>
+        }
+        actions={
+          <>
+            {!isCancelled && can.updateInvoice && (
+              <button type="button" onClick={() => setDialog('edit')} className={outlineButton}>
+                <Pencil size={15} />
+                Edit
+              </button>
+            )}
+            <button type="button" onClick={() => handlePdf(false)} disabled={pdfBusy !== null} className={outlineButton}>
+              <FileText size={15} />
+              {pdfBusy === 'view' ? 'Opening...' : 'View PDF'}
             </button>
-          )}
-          <button type="button" onClick={() => handlePdf(false)} disabled={pdfBusy !== null} className={outlineButton}>
-            <FileText size={15} />
-            {pdfBusy === 'view' ? 'Opening...' : 'View PDF'}
-          </button>
-          <MoreMenu items={moreItems} />
-          {isDraft && can.sendInvoice && (
-            <button type="button" onClick={() => sendMutation.mutate()} disabled={sendMutation.isPending} className={primaryButton}>
-              <Send size={15} />
-              {sendMutation.isPending ? 'Sending...' : 'Send Invoice'}
-            </button>
-          )}
-          {canTakePayment && (
-            <button type="button" onClick={() => setDialog('payment')} className={primaryButton}>
-              <CreditCard size={15} />
-              Record Payment
-            </button>
-          )}
-        </div>
-      </div>
+            <MoreMenu items={moreItems} />
+            {isDraft && can.sendInvoice && (
+              <button type="button" onClick={() => sendMutation.mutate()} disabled={sendMutation.isPending} className={primaryButton}>
+                <Send size={15} />
+                {sendMutation.isPending ? 'Sending...' : 'Send Invoice'}
+              </button>
+            )}
+            {canTakePayment && (
+              <button type="button" onClick={() => setDialog('payment')} className={primaryButton}>
+                <CreditCard size={15} />
+                Record Payment
+              </button>
+            )}
+          </>
+        }
+      />
 
       <StatusBanner invoice={invoice} />
 
@@ -467,15 +470,15 @@ const InvoiceDetailPage = () => {
           {/* Line items */}
           <div className="overflow-x-auto table-scroll">
             <table className="w-full text-sm">
-              <thead className="bg-surface-container-low text-xs font-semibold uppercase text-on-surface-variant">
+              <thead className="border-b border-border-base bg-surface-container-low/50 text-xs font-semibold uppercase text-on-surface-variant">
                 <tr>
-                  <th className="px-5 py-2.5 text-left">#</th>
+                  <th className="px-5 py-3 text-left">#</th>
                   <th className="px-3 py-2.5 text-left">Description</th>
                   <th className="px-3 py-2.5 text-right">Qty</th>
                   <th className="px-3 py-2.5 text-right">Rate</th>
                   {hasLineDiscount && <th className="px-3 py-2.5 text-right">Discount</th>}
                   <th className="px-3 py-2.5 text-right">GST</th>
-                  <th className="px-5 py-2.5 text-right">Amount</th>
+                  <th className="px-5 py-3 text-right">Amount</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-border-base">

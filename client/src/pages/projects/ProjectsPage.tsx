@@ -34,7 +34,7 @@ const ProjectsHome = () => {
         <FolderKanban size={26} />
       </span>
       <div>
-        <h1 className="text-section-heading text-on-surface">No projects yet</h1>
+        <h2 className="text-section-heading text-on-surface">No projects yet</h2>
         <p className="mt-1 max-w-sm text-sm text-on-surface-variant">
           {hasPermission('projects:create')
             ? 'Create a project to organise its team, tasks and chat.'

@@ -125,7 +125,7 @@ const ProjectDetailContent = ({ projectId }: { projectId: string }) => {
               disabled={deleteMutation.isPending}
               title="Delete project"
               aria-label="Delete project"
-              className="rounded-lg border border-border-base bg-surface-container-lowest p-2 text-on-surface-variant transition hover:border-danger/40 hover:bg-danger/10 hover:text-danger-text disabled:opacity-60"
+              className="rounded-xl border border-border-base bg-surface-container-lowest p-2 text-on-surface-variant transition hover:border-danger/40 hover:bg-danger/10 hover:text-danger-text disabled:opacity-60"
             >
               <Trash2 size={16} />
             </button>

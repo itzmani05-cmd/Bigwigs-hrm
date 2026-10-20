@@ -15,6 +15,7 @@ import { EmptyState, ErrorState, emptyActionClass, emptyLinkClass } from '../../
 import { TableSkeleton } from '../../components/ui/Skeleton'
 import { getApiErrorMessage } from '../../lib/api'
 import { fetchClientFilters, fetchClients, formatInr, type ClientStatus } from '../../lib/billingApi'
+import PageHeader from '../../components/ui/PageHeader'
 
 const PAGE_SIZE = 10
 const SEARCH_DEBOUNCE_MS = 300
@@ -69,42 +70,41 @@ const ClientsPage = () => {
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
-        <div>
-          <InvoiceBreadcrumb trail={['Clients']} />
-          <h1 className="mt-1 text-page-title text-on-surface">Clients</h1>
-          <p className="mt-1 text-sm text-on-surface-variant">
-            Manage your clients, billing information and track their projects and invoices.
-          </p>
-        </div>
-        <div className="flex shrink-0 flex-wrap gap-2">
-          {can.manageIndustries && (
-            <button
-              type="button"
-              onClick={() => setShowIndustries((value) => !value)}
-              aria-expanded={showIndustries}
-              className={`flex items-center gap-1.5 rounded-lg border px-4 py-2 text-sm font-semibold transition ${
-                showIndustries
-                  ? 'border-primary bg-primary/10 text-primary'
-                  : 'border-border-base text-on-surface hover:bg-surface-container-low'
-              }`}
-            >
-              <Factory size={16} />
-              Industries
-            </button>
-          )}
-          {can.createClient && (
-            <button
-              type="button"
-              onClick={() => setShowAdd(true)}
-              className="flex items-center gap-1.5 rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-on-primary transition hover:bg-primary-container"
-            >
-              <Plus size={16} />
-              Add Client
-            </button>
-          )}
-        </div>
-      </div>
+      <PageHeader
+        breadcrumb={<InvoiceBreadcrumb trail={['Clients']} />}
+        title="Clients"
+        subtitle="Manage your clients, billing information and track their projects and invoices."
+        actions={
+          <>
+            {can.manageIndustries && (
+              <button
+                type="button"
+                onClick={() => setShowIndustries((value) => !value)}
+                aria-expanded={showIndustries}
+                className={`flex items-center gap-1.5 rounded-lg border px-4 py-2 text-sm font-semibold transition ${
+                  showIndustries
+                    ? 'border-primary bg-primary/10 text-primary'
+                    : 'border-border-base text-on-surface hover:bg-surface-container-low'
+                }`}
+              >
+                <Factory size={16} />
+                Industries
+              </button>
+            )}
+            {can.createClient && (
+              <button
+                type="button"
+                onClick={() => setShowAdd(true)}
+                className="flex items-center gap-1.5 rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-on-primary transition hover:bg-primary-container"
+              >
+                <Plus size={16} />
+                Add Client
+              </button>
+            )}
+        
+          </>
+        }
+      />
 
       {showIndustries && can.manageIndustries && <SetupSection config={clientIndustriesConfig} />}
 
@@ -194,7 +194,7 @@ const ClientsPage = () => {
         ) : (
           <div className="overflow-x-auto table-scroll">
             <table className="w-full text-left text-sm">
-              <thead className="border-b border-border-base text-xs font-semibold uppercase text-on-surface-variant">
+              <thead className="border-b border-border-base bg-surface-container-low/50 text-xs font-semibold uppercase text-on-surface-variant">
                 <tr>
                   <th className="px-5 py-3">#</th>
                   <th className="px-5 py-3">Client Name</th>

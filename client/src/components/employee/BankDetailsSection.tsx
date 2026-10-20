@@ -20,6 +20,7 @@ import { formatDate } from '../../lib/format'
 import { Card, CardHeader } from '../ui/Card'
 import { CardSkeleton } from '../ui/Skeleton'
 import { ErrorState } from '../ui/States'
+import { inputClass } from '../ui/formStyles'
 
 const schema = z
   .object({
@@ -45,8 +46,6 @@ const schema = z
 type FormInput = z.input<typeof schema>
 type FormValues = z.output<typeof schema>
 
-const inputClass =
-  'w-full rounded-lg border border-border-base bg-surface-container-lowest px-3 py-2 text-sm text-on-surface focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20'
 
 const Field = ({
   id,
@@ -349,7 +348,7 @@ const BankDetailsSection = ({ employeeId, canRequest }: { employeeId: string; ca
             <button
               type="submit"
               disabled={requestMutation.isPending}
-              className="rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-on-primary hover:bg-primary-container disabled:opacity-60"
+              className="rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-on-primary hover:bg-primary-container disabled:opacity-50"
             >
               {requestMutation.isPending ? 'Submitting...' : 'Submit for approval'}
             </button>

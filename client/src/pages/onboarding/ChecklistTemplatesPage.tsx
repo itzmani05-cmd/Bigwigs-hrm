@@ -16,9 +16,8 @@ import {
   type TemplateItem,
   type TemplateType,
 } from '../../lib/checklistApi'
+import { inputClass } from '../../components/ui/formStyles'
 
-const inputClass =
-  'w-full rounded-lg border border-border-base bg-surface-container-lowest px-3 py-2 text-sm text-on-surface focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20'
 
 const TYPE_TABS: Array<{ id: TemplateType; label: string }> = [
   { id: 'ONBOARDING', label: 'Onboarding' },

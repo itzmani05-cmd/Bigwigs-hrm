@@ -15,6 +15,7 @@ import type { Department, Designation, Employee, PaginatedResult } from '../../t
 import { formatDate } from '../../lib/format'
 import AvatarPhoto from '../../components/ui/AvatarPhoto'
 import { employeePhotoSrc } from '../../lib/employeePhoto'
+import PageHeader from '../../components/ui/PageHeader'
 
 const roleNames = (employee: Employee) =>
   (employee.user.userRoles ?? []).map((grant) => grant.role.name).join(', ')
@@ -220,23 +221,23 @@ const EmployeesPageContent = () => {
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
-        <div>
-          <h1 className="text-page-title text-on-surface">Employees</h1>
-          <p className="text-sm text-on-surface-variant">
-            Browse and manage employee profiles, roles and departments.
-          </p>
-        </div>
-        {hasPermission('employees:create') && (
-          <Link
-            to="/employees/new"
-            className="flex items-center justify-center gap-1.5 rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-on-primary transition hover:bg-primary-container"
-          >
-            <UserPlus size={16} />
-            Add Employee
-          </Link>
-        )}
-      </div>
+      <PageHeader
+        title="Employees"
+        subtitle="Browse and manage employee profiles, roles and departments."
+        actions={
+          <>
+            {hasPermission('employees:create') && (
+              <Link
+                to="/employees/new"
+                className="flex items-center justify-center gap-1.5 rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-on-primary transition hover:bg-primary-container"
+              >
+                <UserPlus size={16} />
+                Add Employee
+              </Link>
+            )}
+          </>
+        }
+      />
 
       <PendingBankChanges />
 

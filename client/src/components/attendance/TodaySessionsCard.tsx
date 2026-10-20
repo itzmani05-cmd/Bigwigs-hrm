@@ -16,6 +16,7 @@ import { Card } from '../ui/Card'
 import { ListSkeleton } from '../ui/Skeleton'
 import { formatTime } from '../../lib/format'
 import type { WorkSession } from '../../types/api'
+import { Laptop, Pencil, Plus } from 'lucide-react'
 
 /** "09:30" in the browser's time zone, for a <input type="time">. */
 const toTimeInput = (iso: string) => format(new Date(iso), 'HH:mm')
@@ -101,7 +102,7 @@ const TodaySessionsCard = () => {
     <Card className="flex h-full flex-col gap-4">
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-2">
-          <span className="material-symbols-outlined text-[20px] text-on-surface-variant">laptop_mac</span>
+          <Laptop size={20} strokeWidth={1.75} className="text-on-surface-variant" />
           <h3 className="text-base font-bold text-on-surface">Today's Work Sessions</h3>
         </div>
         <button
@@ -111,7 +112,7 @@ const TodaySessionsCard = () => {
           title={disabledReason ?? undefined}
           className="flex items-center gap-1.5 rounded-lg border border-border-base px-3 py-1.5 text-caption font-semibold text-primary transition-colors hover:enabled:bg-primary/5 disabled:cursor-not-allowed disabled:opacity-50"
         >
-          <span className="material-symbols-outlined text-[16px]">add</span>
+          <Plus size={16} strokeWidth={1.75} />
           Add Session
         </button>
       </div>
@@ -121,7 +122,7 @@ const TodaySessionsCard = () => {
       ) : !sessions || sessions.length === 0 ? (
         <div className="flex flex-1 flex-col items-center justify-center gap-1.5 pb-8 text-center">
           <span className="flex h-9 w-9 items-center justify-center rounded-full bg-bg-subtle text-on-surface-variant">
-            <span className="material-symbols-outlined text-[16px]">laptop_mac</span>
+            <Laptop size={16} strokeWidth={1.75} />
           </span>
           <h4 className="text-body-semibold text-on-surface">No work sessions yet</h4>
           <p className="max-w-[200px] text-caption text-on-surface-variant">
@@ -145,7 +146,7 @@ const TodaySessionsCard = () => {
                       isActive ? 'bg-success/15 text-success-text' : 'bg-surface-container-high text-on-surface-variant'
                     }`}
                   >
-                    <span className="material-symbols-outlined text-[18px]">laptop_mac</span>
+                    <Laptop size={18} strokeWidth={1.75} />
                   </span>
                   <div>
                     <p className="text-body-semibold text-on-surface">
@@ -172,7 +173,7 @@ const TodaySessionsCard = () => {
                       aria-label="Edit session times"
                       title="Edit times"
                     >
-                      <span className="material-symbols-outlined text-[18px]">edit</span>
+                      <Pencil size={18} strokeWidth={1.75} />
                     </button>
                   )}
                   {isActive && (
@@ -219,7 +220,7 @@ const TodaySessionsCard = () => {
                     <button
                       type="submit"
                       disabled={updateMutation.isPending}
-                      className="rounded-lg bg-primary px-3 py-1.5 text-caption font-semibold text-on-primary hover:bg-primary-container disabled:opacity-60"
+                      className="rounded-lg bg-primary px-3 py-1.5 text-caption font-semibold text-on-primary hover:bg-primary-container disabled:opacity-50"
                     >
                       {updateMutation.isPending ? 'Saving...' : 'Save'}
                     </button>

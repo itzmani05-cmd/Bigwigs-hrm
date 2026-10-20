@@ -11,6 +11,7 @@ import type { LeaveBalance, LeaveType } from '../../types/api'
 import { Card, CardHeader } from '../ui/Card'
 import { EmptyState, ErrorState } from '../ui/States'
 import { TableSkeleton } from '../ui/Skeleton'
+import { inputClass } from '../ui/formStyles'
 
 const currentYear = new Date().getFullYear()
 
@@ -23,8 +24,6 @@ const allocateSchema = z.object({
 
 type AllocateFormValues = z.infer<typeof allocateSchema>
 
-const inputClass =
-  'w-full rounded-lg border border-border-base bg-surface-container-lowest px-3 py-2 text-sm text-on-surface focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20'
 
 const LeaveBalancesSection = ({ employeeId }: { employeeId: string }) => {
   const queryClient = useQueryClient()
@@ -181,7 +180,7 @@ const LeaveBalancesSection = ({ employeeId }: { employeeId: string }) => {
             <button
               type="submit"
               disabled={createMutation.isPending}
-              className="rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-on-primary hover:bg-primary-container disabled:opacity-60"
+              className="rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-on-primary hover:bg-primary-container disabled:opacity-50"
             >
               {createMutation.isPending ? 'Saving...' : 'Save'}
             </button>

@@ -26,6 +26,7 @@ import { formatTime } from '../../lib/format'
 import { useRoleView } from '../../lib/roleView'
 import { useTeamOverview, type MemberStatus, type TeamMember } from '../../lib/teamApi'
 import { employeePhotoSrc } from '../../lib/employeePhoto'
+import PageHeader from '../../components/ui/PageHeader'
 
 type Filter = 'ALL' | 'WORKING' | MemberStatus
 
@@ -186,14 +187,14 @@ const MyTeamPageContent = () => {
 
   return (
     <div className="space-y-6">
-      <header>
-        <h1 className="text-page-title text-on-surface">My Team</h1>
-        <p className="text-sm text-on-surface-variant">
-          {roleView === 'project-manager'
+      <PageHeader
+        title="My Team"
+        subtitle={
+          roleView === 'project-manager'
             ? 'Everyone working on your projects — availability, attendance and hours.'
-            : 'Your team members — today’s status, attendance and hours.'}
-        </p>
-      </header>
+            : 'Your team members — today’s status, attendance and hours.'
+        }
+      />
 
       <div className="grid grid-cols-2 gap-gutter lg:grid-cols-4">
         <StatTile value={summary.total} label="Team members" />

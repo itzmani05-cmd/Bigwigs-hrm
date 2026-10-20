@@ -1,3 +1,5 @@
+import { Eye, EyeOff } from 'lucide-react'
+
 interface PasswordToggleProps {
   visible: boolean
   onToggle: () => void
@@ -12,7 +14,7 @@ const PasswordToggle = ({ visible, onToggle }: PasswordToggleProps) => (
     aria-label={visible ? 'Hide password' : 'Show password'}
     aria-pressed={visible}
   >
-    <span className="material-symbols-outlined text-[20px]">{visible ? 'visibility_off' : 'visibility'}</span>
+    {visible ? <EyeOff size={20} strokeWidth={1.75} /> : <Eye size={20} strokeWidth={1.75} />}
   </button>
 )
 

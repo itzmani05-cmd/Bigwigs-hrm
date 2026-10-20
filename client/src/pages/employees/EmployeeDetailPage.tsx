@@ -24,13 +24,14 @@ import { api, getApiErrorMessage, toastApiError } from '../../lib/api'
 import type { Employee, PaginatedResult, PersonalInfo } from '../../types/api'
 import { formatDate } from '../../lib/format'
 import { useConfirm } from '../../context/confirmContext'
+import { Building2, Calendar, ChevronRight, type LucideIcon, Mail, MapPin, Pencil, Phone, Power } from 'lucide-react'
 
 const employeeName = (employee: { displayName: string | null; firstName: string; lastName: string | null }) =>
   employee.displayName || [employee.firstName, employee.lastName].filter(Boolean).join(' ')
 
-const InfoRow = ({ icon, label, value }: { icon: string; label: string; value: string }) => (
+const InfoRow = ({ icon: Icon, label, value }: { icon: LucideIcon; label: string; value: string }) => (
   <div className="flex items-start">
-    <span className="material-symbols-outlined mr-3 mt-0.5 text-outline">{icon}</span>
+    <Icon size={20} strokeWidth={1.75} className="mr-3 mt-0.5 shrink-0 text-outline" />
     <div>
       <p className="text-label-caps mb-0.5 text-outline">{label}</p>
       <p className="text-body text-on-surface">{value}</p>
@@ -109,7 +110,7 @@ const EmployeeDetailContent = ({ employeeId }: { employeeId: string }) => {
         <Link to="/employees" className="transition-colors hover:text-primary">
           People
         </Link>
-        <span className="material-symbols-outlined text-sm">chevron_right</span>
+        <ChevronRight size={14} strokeWidth={1.75} />
         <span className="text-body-semibold text-on-surface">{employeeName(employee)}</span>
       </nav>
 
@@ -128,7 +129,7 @@ const EmployeeDetailContent = ({ employeeId }: { employeeId: string }) => {
               />
               </ProfilePhotoEditor>
             </div>
-            <h1 className="text-page-title mb-1 text-on-surface">{employeeName(employee)}</h1>
+            <h1 className="text-page-title text-on-surface">{employeeName(employee)}</h1>
             <p className="mb-1 font-medium text-primary">{employee.designation?.name ?? 'No designation'}</p>
             <div className="mb-3 min-h-4">
               {presence && <PresenceBadge status={presence.status} lastActiveAt={presence.lastActiveAt} />}
@@ -164,7 +165,7 @@ const EmployeeDetailContent = ({ employeeId }: { employeeId: string }) => {
                     : 'border-success/40 text-success-text hover:bg-success/10'
                 }`}
               >
-                <span className="material-symbols-outlined text-sm">power_settings_new</span>
+                <Power size={14} strokeWidth={1.75} />
                 {isActive ? 'Deactivate' : 'Activate'}
               </button>
             )}
@@ -174,7 +175,7 @@ const EmployeeDetailContent = ({ employeeId }: { employeeId: string }) => {
                 onClick={() => setEditing(true)}
                 className="text-body-semibold mt-2 flex w-full items-center justify-center gap-2 rounded-lg border border-border-base py-2 text-primary transition-colors hover:bg-primary/5"
               >
-                <span className="material-symbols-outlined text-sm">edit</span>
+                <Pencil size={14} strokeWidth={1.75} />
                 Edit details
               </button>
             )}
@@ -184,15 +185,15 @@ const EmployeeDetailContent = ({ employeeId }: { employeeId: string }) => {
           <div className="rounded-xl border border-border-base bg-surface-container-lowest p-5 shadow-sm">
             <h3 className="mb-4 text-section-heading text-on-surface">Core Information</h3>
             <div className="space-y-4">
-              <InfoRow icon="mail" label="EMAIL" value={employee.user.email} />
-              {canPersonalInfo && personalInfo?.phone && <InfoRow icon="phone" label="PHONE" value={personalInfo.phone} />}
-              <InfoRow icon="apartment" label="DEPARTMENT" value={employee.department?.name ?? '—'} />
+              <InfoRow icon={Mail} label="EMAIL" value={employee.user.email} />
+              {canPersonalInfo && personalInfo?.phone && <InfoRow icon={Phone} label="PHONE" value={personalInfo.phone} />}
+              <InfoRow icon={Building2} label="DEPARTMENT" value={employee.department?.name ?? '—'} />
               <InfoRow
-                icon="calendar_today"
+                icon={Calendar}
                 label="JOINING DATE"
                 value={formatDate(employee.joiningDate)}
               />
-              {employee.workLocation && <InfoRow icon="location_on" label="WORK LOCATION" value={employee.workLocation} />}
+              {employee.workLocation && <InfoRow icon={MapPin} label="WORK LOCATION" value={employee.workLocation} />}
             </div>
           </div>
 

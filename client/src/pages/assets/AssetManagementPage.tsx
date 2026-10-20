@@ -29,6 +29,7 @@ import {
   deleteAsset,
   type AssetListItem,
 } from '../../lib/assetsApi'
+import PageHeader from '../../components/ui/PageHeader'
 
 const SEARCH_DEBOUNCE_MS = 300
 
@@ -177,24 +178,24 @@ const AssetManagementPage = () => {
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
-        <div>
-          <h1 className="text-page-title text-on-surface">Asset Management</h1>
-          <p className="text-sm text-on-surface-variant">
-            Track and manage company assets like laptops, accessories, and office equipment.
-          </p>
-        </div>
-        {can.create && (
-          <button
-            type="button"
-            onClick={() => setAddOpen(true)}
-            className="flex items-center justify-center gap-1.5 rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-on-primary transition hover:bg-primary-container"
-          >
-            <Plus size={16} />
-            Add Asset
-          </button>
-        )}
-      </div>
+      <PageHeader
+        title="Asset Management"
+        subtitle="Track and manage company assets like laptops, accessories, and office equipment."
+        actions={
+          <>
+            {can.create && (
+              <button
+                type="button"
+                onClick={() => setAddOpen(true)}
+                className="flex items-center justify-center gap-1.5 rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-on-primary transition hover:bg-primary-container"
+              >
+                <Plus size={16} />
+                Add Asset
+              </button>
+            )}
+          </>
+        }
+      />
 
       <AssetStatsRow counts={data?.stats} />
 

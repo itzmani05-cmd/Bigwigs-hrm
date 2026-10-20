@@ -13,6 +13,7 @@ import { api, getApiErrorMessage, toastApiError } from '../../lib/api'
 import { formatDate } from '../../lib/format'
 import type { Employee, PaginatedResult, ProjectMember } from '../../types/api'
 import { employeePhotoSrc } from '../../lib/employeePhoto'
+import { inputClass } from '../ui/formStyles'
 
 const ROLES = ['OWNER', 'MANAGER', 'MEMBER', 'VIEWER'] as const
 type Role = (typeof ROLES)[number]
@@ -32,8 +33,6 @@ const personName = (person: { displayName: string | null; firstName: string; las
 /** Stable avatar colour per person, not per row position. */
 const seedFor = (id: string) => [...id].reduce((sum, char) => sum + char.charCodeAt(0), 0)
 
-const inputClass =
-  'w-full rounded-lg border border-border-base bg-surface-container-lowest px-3 py-2 text-sm text-on-surface focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20'
 
 /** Searchable employee picker + role choice, in a modal instead of an always-open form. */
 const AddMemberModal = ({

@@ -18,6 +18,7 @@ import { formatMinutes } from '../../lib/duration'
 import type { Attendance, Department, Employee, PaginatedResult } from '../../types/api'
 import { formatDate, formatTime } from '../../lib/format'
 import { employeePhotoSrc } from '../../lib/employeePhoto'
+import PageHeader from '../../components/ui/PageHeader'
 
 const PAGE_SIZE = 15
 
@@ -138,79 +139,81 @@ const TeamAttendancePageContent = () => {
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
-        <div>
-          <h1 className="text-page-title text-on-surface">Team Attendance</h1>
-          <p className="text-sm text-on-surface-variant">
-            {view === 'month'
+      <PageHeader
+        title="Team Attendance"
+        subtitle={
+          view === 'month'
               ? `All attendance records for ${format(anchor, 'MMMM yyyy')}.`
               : isToday
                 ? "Today's attendance for every employee."
-                : `Attendance for ${format(anchor, 'd MMMM yyyy')}.`}
-          </p>
-        </div>
-        <div className="flex flex-wrap items-center gap-2">
-          {canCorrect && (
-            <button
-              type="button"
-              onClick={() => setManualTarget('new')}
-              className="flex h-9 items-center gap-1.5 rounded-lg bg-primary px-3 text-sm font-bold text-on-primary transition hover:bg-primary-container"
-            >
-              <Plus size={16} />
-              Mark Attendance
-            </button>
-          )}
-          <div className="flex rounded-lg border border-border-base bg-surface-container-lowest p-0.5">
-            {(['day', 'month'] as const).map((mode) => (
-              <button
-                key={mode}
-                type="button"
-                onClick={() => changeView(mode)}
-                className={`rounded-md px-3 py-1.5 text-sm font-semibold transition ${
-                  view === mode ? 'bg-primary text-on-primary' : 'text-on-surface-variant hover:text-on-surface'
-                }`}
-              >
-                {mode === 'day' ? 'Day' : 'Month'}
-              </button>
-            ))}
-          </div>
-          <div className="flex items-center rounded-lg border border-border-base bg-surface-container-lowest">
-            <button
-              type="button"
-              onClick={() => step(-1)}
-              aria-label={view === 'day' ? 'Previous day' : 'Previous month'}
-              className="flex h-9 w-9 items-center justify-center text-on-surface-variant transition-colors hover:bg-surface-container-low"
-            >
-              <ChevronLeft size={16} />
-            </button>
-            {view === 'day' ? (
-              <input
-                type="date"
-                value={dayKey}
-                max={todayKey}
-                onChange={(event) => {
-                  if (!event.target.value) return
-                  setAnchor(parseISO(event.target.value))
-                  setPage(1)
-                }}
-                aria-label="Attendance date"
-                className="bg-transparent px-1 text-sm font-semibold text-on-surface focus:outline-none"
-              />
-            ) : (
-              <span className="px-2 text-sm font-semibold text-on-surface">{format(anchor, 'MMM yyyy')}</span>
-            )}
-            <button
-              type="button"
-              onClick={() => step(1)}
-              disabled={!canGoForward}
-              aria-label={view === 'day' ? 'Next day' : 'Next month'}
-              className="flex h-9 w-9 items-center justify-center text-on-surface-variant transition-colors hover:bg-surface-container-low disabled:cursor-not-allowed disabled:opacity-40"
-            >
-              <ChevronRight size={16} />
-            </button>
-          </div>
-        </div>
-      </div>
+                : `Attendance for ${format(anchor, 'd MMMM yyyy')}.`
+        }
+        actions={
+          <>
+            <div className="flex flex-wrap items-center gap-2">
+              {canCorrect && (
+                <button
+                  type="button"
+                  onClick={() => setManualTarget('new')}
+                  className="flex h-9 items-center gap-1.5 rounded-lg bg-primary px-3 text-sm font-bold text-on-primary transition hover:bg-primary-container"
+                >
+                  <Plus size={16} />
+                  Mark Attendance
+                </button>
+              )}
+              <div className="flex rounded-lg border border-border-base bg-surface-container-lowest p-0.5">
+                {(['day', 'month'] as const).map((mode) => (
+                  <button
+                    key={mode}
+                    type="button"
+                    onClick={() => changeView(mode)}
+                    className={`rounded-md px-3 py-1.5 text-sm font-semibold transition ${
+                      view === mode ? 'bg-primary text-on-primary' : 'text-on-surface-variant hover:text-on-surface'
+                    }`}
+                  >
+                    {mode === 'day' ? 'Day' : 'Month'}
+                  </button>
+                ))}
+              </div>
+              <div className="flex items-center rounded-lg border border-border-base bg-surface-container-lowest">
+                <button
+                  type="button"
+                  onClick={() => step(-1)}
+                  aria-label={view === 'day' ? 'Previous day' : 'Previous month'}
+                  className="flex h-9 w-9 items-center justify-center text-on-surface-variant transition-colors hover:bg-surface-container-low"
+                >
+                  <ChevronLeft size={16} />
+                </button>
+                {view === 'day' ? (
+                  <input
+                    type="date"
+                    value={dayKey}
+                    max={todayKey}
+                    onChange={(event) => {
+                      if (!event.target.value) return
+                      setAnchor(parseISO(event.target.value))
+                      setPage(1)
+                    }}
+                    aria-label="Attendance date"
+                    className="bg-transparent px-1 text-sm font-semibold text-on-surface focus:outline-none"
+                  />
+                ) : (
+                  <span className="px-2 text-sm font-semibold text-on-surface">{format(anchor, 'MMM yyyy')}</span>
+                )}
+                <button
+                  type="button"
+                  onClick={() => step(1)}
+                  disabled={!canGoForward}
+                  aria-label={view === 'day' ? 'Next day' : 'Next month'}
+                  className="flex h-9 w-9 items-center justify-center text-on-surface-variant transition-colors hover:bg-surface-container-low disabled:cursor-not-allowed disabled:opacity-40"
+                >
+                  <ChevronRight size={16} />
+                </button>
+              </div>
+            </div>
+          </>
+        }
+      />
 
       <div className="grid grid-cols-2 gap-gutter lg:grid-cols-4">
         <StatTile value={presentQuery.data ?? '—'} label="Present" />
@@ -317,7 +320,7 @@ const TeamAttendancePageContent = () => {
           </ul>
           <div className="hidden overflow-x-auto table-scroll md:block">
             <table className="w-full text-left text-sm">
-              <thead className="border-b border-border-base text-xs font-semibold uppercase text-on-surface-variant">
+              <thead className="border-b border-border-base bg-surface-container-low/50 text-xs font-semibold uppercase text-on-surface-variant">
                 <tr>
                   <th className="px-5 py-3">Employee</th>
                   <th className="px-5 py-3">Date</th>

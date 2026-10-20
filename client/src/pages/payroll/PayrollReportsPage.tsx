@@ -100,7 +100,7 @@ const PayrollReportsPageContent = () => {
         subtitle="Generate and download payroll reports for payroll processing, compliance and analysis."
       />
 
-      <div className="flex flex-wrap gap-1 rounded-lg border border-border-base bg-surface-container-lowest p-1">
+      <div className="flex flex-wrap gap-1 rounded-xl border border-border-base bg-surface-container-lowest p-1">
         {TABS.map((item) => (
           <button
             key={item.id}
@@ -127,7 +127,7 @@ const PayrollReportsPageContent = () => {
         ) : (
           <div className="overflow-x-auto table-scroll">
             <table className="w-full text-left text-sm">
-              <thead className="border-b border-border-base text-xs font-semibold uppercase text-on-surface-variant">
+              <thead className="border-b border-border-base bg-surface-container-low/50 text-xs font-semibold uppercase text-on-surface-variant">
                 <tr>
                   <th className="px-5 py-3">Report Name</th>
                   <th className="px-5 py-3">Description</th>

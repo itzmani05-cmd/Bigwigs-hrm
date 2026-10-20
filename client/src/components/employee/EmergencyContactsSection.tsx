@@ -12,6 +12,7 @@ import type { EmergencyContact } from '../../types/api'
 import { Card, CardHeader } from '../ui/Card'
 import { EmptyState, ErrorState } from '../ui/States'
 import { ListSkeleton } from '../ui/Skeleton'
+import { inputClass } from '../ui/formStyles'
 
 const schema = z.object({
   name: z.string().min(1, 'Name is required'),
@@ -24,8 +25,6 @@ const schema = z.object({
 
 type FormValues = z.infer<typeof schema>
 
-const inputClass =
-  'w-full rounded-lg border border-border-base bg-surface-container-lowest px-3 py-2 text-sm text-on-surface focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20'
 
 const Field = ({ label, className = '', children }: { label: string; className?: string; children: React.ReactNode }) => (
   <label className={`block ${className}`}>
@@ -177,7 +176,7 @@ const EmergencyContactsSection = ({ employeeId }: { employeeId: string }) => {
             <button
               type="submit"
               disabled={saveMutation.isPending}
-              className="rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-on-primary hover:bg-primary-container disabled:opacity-60"
+              className="rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-on-primary hover:bg-primary-container disabled:opacity-50"
             >
               {saveMutation.isPending ? 'Saving...' : editingId ? 'Update Contact' : 'Save Contact'}
             </button>

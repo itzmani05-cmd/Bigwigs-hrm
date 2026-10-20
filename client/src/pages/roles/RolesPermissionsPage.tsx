@@ -12,9 +12,8 @@ import { ListSkeleton } from '../../components/ui/Skeleton'
 import Tabs from '../../components/ui/Tabs'
 import { api, getApiErrorMessage, toastApiError } from '../../lib/api'
 import type { Permission, Role } from '../../types/api'
+import { inputClass } from '../../components/ui/formStyles'
 
-const inputClass =
-  'w-full rounded-lg border border-border-base bg-surface-container-lowest px-3 py-2 text-sm text-on-surface focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20'
 
 const PAGE_TABS = [
   { id: 'roles', label: 'Roles & permissions' },
@@ -101,7 +100,7 @@ const RolesPermissionsContent = () => {
                   <button
                     type="submit"
                     disabled={!newRoleName.trim() || createMutation.isPending}
-                    className="shrink-0 rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-on-primary disabled:opacity-60"
+                    className="shrink-0 rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-on-primary disabled:opacity-50"
                   >
                     Create
                   </button>

@@ -1,3 +1,4 @@
+import { createElement } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { Calendar, CalendarClock } from 'lucide-react'
 import { api, getApiErrorMessage } from '../../lib/api'
@@ -82,9 +83,7 @@ const LeaveBalances = ({ employeeId }: { employeeId: string }) => {
               >
                 <div className="flex items-center gap-3">
                   <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-primary">
-                    <span className="material-symbols-outlined text-[20px]">
-                      {LEAVE_TYPE_ICONS[balance.leaveType.code] ?? 'event'}
-                    </span>
+                    {createElement(LEAVE_TYPE_ICONS[balance.leaveType.code] ?? Calendar, { size: 20, strokeWidth: 1.75 })}
                   </span>
                   <div className="min-w-0">
                     <p className="truncate text-body-semibold text-on-surface">{balance.leaveType.name}</p>

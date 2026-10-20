@@ -25,6 +25,7 @@ import {
   type AuditFlagType,
 } from '../../lib/auditFlagsApi'
 import { formatDateTime } from '../../lib/format'
+import { inputInlineClass as inputClass } from '../../components/ui/formStyles'
 
 const PAGE_SIZE = 10
 const EXPORT_LIMIT = 100
@@ -35,8 +36,6 @@ const FLAG_TYPE_OPTIONS = Object.entries(FLAG_TYPE_LABELS) as [AuditFlagType, st
 const PRIORITY_OPTIONS: AuditFlagPriority[] = ['HIGH', 'MEDIUM', 'LOW']
 const STATUS_OPTIONS: AuditFlagStatus[] = ['OPEN', 'UNDER_REVIEW', 'RESOLVED', 'DISMISSED']
 
-const inputClass =
-  'rounded-lg border border-border-base bg-surface-container-lowest px-3 py-2 text-sm text-on-surface focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20'
 
 const fetchAllForExport = async (filters: Omit<AuditFlagFilters, 'page' | 'limit'>) => {
   const rows: AuditFlag[] = []

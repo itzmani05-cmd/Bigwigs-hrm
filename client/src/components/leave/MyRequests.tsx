@@ -1,5 +1,6 @@
+import { createElement } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { FileClock, ListPlus, Plus } from 'lucide-react'
+import { Calendar, FileClock, ListPlus, Plus } from 'lucide-react'
 import { toast } from 'sonner'
 import { api, getApiErrorMessage, toastApiError } from '../../lib/api'
 import { useAuth } from '../../context/AuthContext'
@@ -67,7 +68,7 @@ const MyRequests = () => {
           <button
             type="button"
             onClick={focusNewRequestForm}
-            className="mt-4 flex items-center gap-2 rounded-md bg-primary px-5 py-2.5 text-body-semibold text-on-primary transition-colors hover:bg-primary/90"
+            className="mt-4 flex items-center gap-2 rounded-lg bg-primary px-5 py-2.5 text-sm font-semibold text-on-primary transition-colors hover:bg-primary-container"
           >
             <Plus size={16} />
             New Leave Request
@@ -78,11 +79,11 @@ const MyRequests = () => {
           <table className="w-full min-w-[600px] border-collapse text-left">
             <thead>
               <tr className="border-b border-border-base bg-bg-subtle">
-                <th className="text-label-caps px-6 py-3 uppercase tracking-widest text-outline-variant">Type</th>
-                <th className="text-label-caps px-6 py-3 uppercase tracking-widest text-outline-variant">Duration</th>
-                <th className="text-label-caps px-6 py-3 uppercase tracking-widest text-outline-variant">Req On</th>
-                <th className="text-label-caps px-6 py-3 uppercase tracking-widest text-outline-variant">Status</th>
-                <th className="text-label-caps px-6 py-3 text-right uppercase tracking-widest text-outline-variant">
+                <th className="text-label-caps px-5 py-3 uppercase text-on-surface-variant">Type</th>
+                <th className="text-label-caps px-5 py-3 uppercase text-on-surface-variant">Duration</th>
+                <th className="text-label-caps px-5 py-3 uppercase text-on-surface-variant">Req On</th>
+                <th className="text-label-caps px-5 py-3 uppercase text-on-surface-variant">Status</th>
+                <th className="text-label-caps px-5 py-3 text-right uppercase text-on-surface-variant">
                   Action
                 </th>
               </tr>
@@ -95,9 +96,7 @@ const MyRequests = () => {
                 >
                   <td className="px-6 py-3">
                     <div className="flex items-center gap-2 text-caption font-semibold text-on-surface">
-                      <span className="material-symbols-outlined text-[16px] text-primary">
-                        {LEAVE_TYPE_ICONS[request.leaveType.code] ?? 'event'}
-                      </span>
+                      {createElement(LEAVE_TYPE_ICONS[request.leaveType.code] ?? Calendar, { size: 16, strokeWidth: 1.75, className: 'text-primary' })}
                       {request.leaveType.name}
                     </div>
                   </td>

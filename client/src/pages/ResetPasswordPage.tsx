@@ -12,6 +12,7 @@ import PasswordStrengthMeter from '../components/auth/PasswordStrengthMeter'
 import PasswordToggle from '../components/auth/PasswordToggle'
 import { api, getApiErrorMessage } from '../lib/api'
 import { newPasswordSchema } from '../lib/passwordRules'
+import { ArrowLeft, Lock } from 'lucide-react'
 
 const resetPasswordSchema = z
   .object({
@@ -57,7 +58,7 @@ const ResetPasswordPage = () => {
         to="/login"
         className="inline-flex items-center gap-1 text-sm font-semibold text-primary transition-colors hover:text-surface-tint"
       >
-        <span className="material-symbols-outlined text-[18px]">arrow_back</span>
+        <ArrowLeft size={18} strokeWidth={1.75} />
         Back to Login
       </Link>
     </div>
@@ -68,7 +69,7 @@ const ResetPasswordPage = () => {
       <AuthLayout title="Reset link is incomplete" subtitle="Open the link from your email again, or request a new one.">
         <Link
           to="/forgot-password"
-          className="flex w-full items-center justify-center rounded bg-primary px-4 py-2 text-sm font-semibold text-on-primary hover:bg-surface-tint"
+          className="flex w-full items-center justify-center rounded bg-primary px-4 py-2 text-sm font-semibold text-on-primary hover:bg-primary-container"
         >
           Request a new link
         </Link>
@@ -93,7 +94,7 @@ const ResetPasswordPage = () => {
           autoComplete="new-password"
           autoFocus
           hint="At least 8 characters, with a letter and a number."
-          icon={<span className="material-symbols-outlined text-[20px]">lock</span>}
+          icon={<Lock size={20} strokeWidth={1.75} />}
           error={errors.password?.message}
           rightElement={visibilityToggle}
           {...register('password')}
@@ -107,7 +108,7 @@ const ResetPasswordPage = () => {
           type={showPassword ? 'text' : 'password'}
           placeholder="••••••••"
           autoComplete="new-password"
-          icon={<span className="material-symbols-outlined text-[20px]">lock</span>}
+          icon={<Lock size={20} strokeWidth={1.75} />}
           error={errors.confirmPassword?.message}
           {...register('confirmPassword')}
         />

@@ -349,7 +349,7 @@ const TaxDeclarationsPageContent = () => {
           ) : (
             <div className="overflow-x-auto table-scroll">
               <table className="w-full text-left text-sm">
-                <thead className="border-b border-border-base text-xs font-semibold uppercase text-on-surface-variant">
+                <thead className="border-b border-border-base bg-surface-container-low/50 text-xs font-semibold uppercase text-on-surface-variant">
                   <tr>
                     <th className="px-5 py-3">Employee</th>
                     <th className="px-5 py-3">Employee ID</th>

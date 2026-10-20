@@ -92,7 +92,7 @@ const HolidayForm = ({ holiday, onSaved, onCancel }: HolidayFormProps) => {
         <button
           type="submit"
           disabled={mutation.isPending}
-          className="rounded-lg bg-primary px-4 py-2 text-body-semibold text-on-primary hover:bg-primary-container disabled:opacity-60"
+          className="rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-on-primary hover:bg-primary-container disabled:opacity-50"
         >
           {mutation.isPending ? 'Saving...' : holiday ? 'Save Changes' : 'Save Holiday'}
         </button>

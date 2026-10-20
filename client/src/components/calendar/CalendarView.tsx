@@ -161,7 +161,7 @@ const MiniMonth = ({
               >
                 {format(day, 'd')}
               </span>
-              {hasBirthday && fill !== BIRTHDAY_FILL && <span className="absolute -bottom-0.5 h-1 w-1 rounded-full bg-pink-500" />}
+              {hasBirthday && fill !== BIRTHDAY_FILL && <span className="absolute -bottom-0.5 h-1 w-1 rounded-full bg-secondary" />}
             </div>
           )
         })}
@@ -271,7 +271,7 @@ const CalendarView = ({ anchor, onAnchorChange, dayMap, birthdayMap, loading, on
         <LegendDot className="bg-secondary" label="Company holiday" />
         <LegendDot className="border-2 border-primary bg-primary/10" label="Event" />
         <LegendDot className="bg-info" label="Leave" />
-        <LegendDot className="bg-pink-500" label="Birthday" />
+        <LegendDot className="bg-secondary" label="Birthday" />
       </div>
     </div>
   )

@@ -88,7 +88,7 @@ const EventAttendees = ({ eventId }: { eventId: string }) => {
           <button
             type="submit"
             disabled={!employeeId || add.isPending}
-            className="shrink-0 rounded-lg bg-primary px-3 py-2 text-sm font-semibold text-on-primary hover:bg-primary-container disabled:opacity-60"
+            className="shrink-0 rounded-lg bg-primary px-3 py-2 text-sm font-semibold text-on-primary hover:bg-primary-container disabled:opacity-50"
           >
             Add
           </button>

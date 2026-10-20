@@ -22,9 +22,8 @@ import { Card, CardHeader } from '../ui/Card'
 import { Modal } from '../ui/Modal'
 import { TableSkeleton } from '../ui/Skeleton'
 import { ErrorState } from '../ui/States'
+import { inputClass } from '../ui/formStyles'
 
-const inputClass =
-  'w-full rounded-lg border border-border-base bg-surface-container-lowest px-3 py-2 text-sm text-on-surface focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20'
 const ghostButton =
   'rounded-lg border border-border-base px-3 py-1.5 text-sm font-semibold text-on-surface hover:bg-surface-container-low disabled:opacity-50'
 const primaryButton =

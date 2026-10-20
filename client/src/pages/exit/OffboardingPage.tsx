@@ -30,6 +30,7 @@ import {
   type ExitStatus,
 } from '../../lib/exitApi'
 import { formatDate } from '../../lib/format'
+import { inputClass } from '../../components/ui/formStyles'
 
 const FILTERS: Array<{ id: ExitStatus | 'ALL'; label: string }> = [
   { id: 'ALL', label: 'All' },
@@ -40,8 +41,6 @@ const FILTERS: Array<{ id: ExitStatus | 'ALL'; label: string }> = [
   { id: 'CLOSED', label: 'Closed' },
 ]
 
-const inputClass =
-  'w-full rounded-lg border border-border-base bg-surface-container-lowest px-3 py-2 text-sm text-on-surface focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20'
 
 const ApproveDialog = ({
   exit,
@@ -326,7 +325,7 @@ const OffboardingPage = () => {
         ) : (
           <div className="overflow-x-auto table-scroll">
             <table className="w-full text-left text-sm">
-              <thead className="border-b border-border-base text-xs font-semibold uppercase text-on-surface-variant">
+              <thead className="border-b border-border-base bg-surface-container-low/50 text-xs font-semibold uppercase text-on-surface-variant">
                 <tr>
                   <th className="px-5 py-3">Employee</th>
                   <th className="px-5 py-3">Type</th>

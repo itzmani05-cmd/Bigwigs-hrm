@@ -6,9 +6,8 @@ import { api, toastApiError } from '../../lib/api'
 import type { Permission, Role } from '../../types/api'
 import { Card, CardHeader } from '../ui/Card'
 import { useConfirm } from '../../context/confirmContext'
+import { inputClass } from '../ui/formStyles'
 
-const inputClass =
-  'w-full rounded-lg border border-border-base bg-surface-container-lowest px-3 py-2 text-sm text-on-surface focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20'
 
 const moduleLabel = (module: string) => module.replace(/-/g, ' ')
 
@@ -221,7 +220,7 @@ const RolePermissionsPanel = ({
           type="button"
           onClick={() => saveMutation.mutate()}
           disabled={saveMutation.isPending || !name.trim()}
-          className="rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-on-primary transition hover:bg-primary-container disabled:opacity-60"
+          className="rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-on-primary transition hover:bg-primary-container disabled:opacity-50"
         >
           {saveMutation.isPending ? 'Saving...' : 'Save Role'}
         </button>

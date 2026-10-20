@@ -1,8 +1,10 @@
-export const LEAVE_TYPE_ICONS: Record<string, string> = {
-  ANNUAL: 'flight_takeoff',
-  SICK: 'medical_services',
-  PERSONAL: 'home',
-  UNPAID: 'event_busy',
+import { CalendarX, House, PlaneTakeoff, Stethoscope, type LucideIcon } from 'lucide-react'
+
+export const LEAVE_TYPE_ICONS: Record<string, LucideIcon> = {
+  ANNUAL: PlaneTakeoff,
+  SICK: Stethoscope,
+  PERSONAL: House,
+  UNPAID: CalendarX,
 }
 
 export const leaveInputClass =

@@ -33,6 +33,7 @@ import {
   type RevenueRow,
 } from '../../lib/billingApi'
 import type { PaginatedResult, Project } from '../../types/api'
+import PageHeader from '../../components/ui/PageHeader'
 
 const GROUP_BY_OPTIONS: { value: GroupBy; label: string }[] = [
   { value: 'day', label: 'Day' },
@@ -261,38 +262,37 @@ const InvoiceReportsPage = () => {
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
-        <div>
-          <InvoiceBreadcrumb trail={['Reports']} />
-          <h1 className="mt-1 text-page-title text-on-surface">Reports</h1>
-          <p className="mt-1 text-sm text-on-surface-variant">
-            Get detailed insights on invoices, payments, revenue and outstanding amounts.
-          </p>
-        </div>
-        <div className="flex shrink-0 flex-wrap items-center gap-2">
-          <select
-            value={exportType}
-            onChange={(e) => setExportType(e.target.value as typeof exportType)}
-            className={selectClass}
-            aria-label="Report to export"
-          >
-            {EXPORTS.map((option) => (
-              <option key={option.value} value={option.value}>
-                {option.label}
-              </option>
-            ))}
-          </select>
-          <button
-            type="button"
-            onClick={exportReport}
-            disabled={exporting || !rangeValid}
-            className="flex items-center gap-1.5 rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-on-primary transition hover:bg-primary-container disabled:opacity-50"
-          >
-            <Download size={16} />
-            {exporting ? 'Exporting...' : 'Export CSV'}
-          </button>
-        </div>
-      </div>
+      <PageHeader
+        breadcrumb={<InvoiceBreadcrumb trail={['Reports']} />}
+        title="Reports"
+        subtitle="Get detailed insights on invoices, payments, revenue and outstanding amounts."
+        actions={
+          <>
+            <select
+              value={exportType}
+              onChange={(e) => setExportType(e.target.value as typeof exportType)}
+              className={selectClass}
+              aria-label="Report to export"
+            >
+              {EXPORTS.map((option) => (
+                <option key={option.value} value={option.value}>
+                  {option.label}
+                </option>
+              ))}
+            </select>
+            <button
+              type="button"
+              onClick={exportReport}
+              disabled={exporting || !rangeValid}
+              className="flex items-center gap-1.5 rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-on-primary transition hover:bg-primary-container disabled:opacity-50"
+            >
+              <Download size={16} />
+              {exporting ? 'Exporting...' : 'Export CSV'}
+            </button>
+        
+          </>
+        }
+      />
 
       <Card>
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-6">

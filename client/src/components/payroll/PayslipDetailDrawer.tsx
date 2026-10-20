@@ -53,7 +53,7 @@ const PayslipDetailDrawer = ({
           type="button"
           onClick={() => onDownloadPdf(row)}
           disabled={isDownloadingPdf}
-          className="flex w-full items-center justify-center gap-2 rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-on-primary transition hover:bg-primary-container disabled:cursor-not-allowed disabled:opacity-60"
+          className="flex w-full items-center justify-center gap-2 rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-on-primary transition hover:bg-primary-container disabled:cursor-not-allowed disabled:opacity-50"
         >
           <Download size={16} />
           {isDownloadingPdf ? 'Preparing…' : 'Download Payslip (PDF)'}

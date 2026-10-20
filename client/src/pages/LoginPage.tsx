@@ -10,6 +10,7 @@ import FormField from '../components/auth/FormField'
 import PasswordToggle from '../components/auth/PasswordToggle'
 import { useAuth } from '../context/AuthContext'
 import { getApiErrorMessage } from '../lib/api'
+import { ArrowRight, Lock, Mail } from 'lucide-react'
 
 const loginSchema = z.object({
   email: z.string().min(1, 'Email is required').email('Enter a valid email address'),
@@ -64,7 +65,7 @@ const LoginPage = () => {
           autoComplete="email"
           autoFocus
           placeholder="name@company.com"
-          icon={<span className="material-symbols-outlined text-[20px]">mail</span>}
+          icon={<Mail size={20} strokeWidth={1.75} />}
           error={errors.email?.message}
           {...register('email')}
         />
@@ -75,7 +76,7 @@ const LoginPage = () => {
           type={showPassword ? 'text' : 'password'}
           autoComplete="current-password"
           placeholder="••••••••"
-          icon={<span className="material-symbols-outlined text-[20px]">lock</span>}
+          icon={<Lock size={20} strokeWidth={1.75} />}
           error={errors.password?.message}
           labelRight={
             <Link to="/forgot-password" className="text-xs text-primary transition-colors hover:text-primary-container">
@@ -91,7 +92,7 @@ const LoginPage = () => {
           className="mt-6"
         >
           Login
-          <span className="material-symbols-outlined text-[18px]">arrow_forward</span>
+          <ArrowRight size={18} strokeWidth={1.75} />
         </AuthButton>
       </form>
 

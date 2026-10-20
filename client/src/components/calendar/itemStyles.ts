@@ -9,7 +9,7 @@ const HOLIDAY_DOT: Record<string, string> = {
 }
 
 export const LEAVE_CHIP = 'bg-info/10 text-info-text'
-export const BIRTHDAY_FILL = 'bg-pink-500 text-white'
+export const BIRTHDAY_FILL = 'bg-secondary text-white'
 
 export const itemChipClass = (item: CalendarItem): { chip: string; dot: string } => {
   switch (item.kind) {
@@ -23,6 +23,6 @@ export const itemChipClass = (item: CalendarItem): { chip: string; dot: string }
     case 'leave':
       return { chip: LEAVE_CHIP, dot: 'bg-info' }
     case 'birthday':
-      return { chip: 'bg-pink-500/10 text-pink-600', dot: 'bg-pink-500' }
+      return { chip: 'bg-secondary/10 text-secondary', dot: 'bg-secondary' }
   }
 }

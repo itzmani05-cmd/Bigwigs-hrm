@@ -12,6 +12,7 @@ import { Card, CardHeader } from '../ui/Card'
 import { EmptyState, ErrorState } from '../ui/States'
 import { ListSkeleton } from '../ui/Skeleton'
 import { MAX_UPLOAD_BYTES, MAX_UPLOAD_LABEL } from '../../lib/uploads'
+import { inputClass } from '../ui/formStyles'
 
 const ACCEPTED_FILE_TYPES = 'application/pdf,image/png,image/jpeg,image/webp'
 
@@ -26,8 +27,6 @@ const schema = z.object({
 
 type FormValues = z.infer<typeof schema>
 
-const inputClass =
-  'w-full rounded-lg border border-border-base bg-surface-container-lowest px-3 py-2 text-sm text-on-surface focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20'
 
 const documentTypeOptions = [
   { value: '10TH_CERTIFICATE', label: '10th Certificate' },
@@ -192,7 +191,7 @@ const DocumentsSection = ({ employeeId }: { employeeId: string }) => {
             <button
               type="submit"
               disabled={createMutation.isPending}
-              className="rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-on-primary hover:bg-primary-container disabled:opacity-60"
+              className="rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-on-primary hover:bg-primary-container disabled:opacity-50"
             >
               {createMutation.isPending ? 'Uploading...' : 'Upload Document'}
             </button>

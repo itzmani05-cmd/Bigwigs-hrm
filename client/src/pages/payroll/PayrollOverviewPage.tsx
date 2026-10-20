@@ -16,6 +16,7 @@ import { getApiErrorMessage } from '../../lib/api'
 import { formatDateTime } from '../../lib/format'
 import { hasPayrollSummary } from '../../lib/chartData'
 import { fetchOverview, formatInr, TIMELINE_LABEL } from '../../lib/payrollApi'
+import PageHeader from '../../components/ui/PageHeader'
 
 const PayrollSummaryChart = lazy(() => import('../../components/payroll/PayrollSummaryChart'))
 
@@ -51,41 +52,40 @@ const PayrollOverviewContent = () => {
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
-        <div>
-          <h1 className="mt-1 text-page-title text-on-surface">Payroll Overview</h1>
-          <p className="mt-1 text-sm text-on-surface-variant">
-            Manage payroll, salary components, statutory deductions and payments.
-          </p>
-        </div>
-        <div className="flex shrink-0 flex-wrap items-center gap-2">
-          <label className="flex items-center gap-2 rounded-lg border border-border-base bg-surface-container-lowest px-3 py-1.5 text-sm font-semibold text-on-surface">
-            <CalendarClock size={16} className="text-on-surface-variant" />
-            <input
-              type="month"
-              value={toMonthInput(period.month, period.year)}
-              onChange={(e) => {
-                const [y, m] = e.target.value.split('-').map(Number)
-                if (y && m) setPeriod({ month: m, year: y })
-              }}
-              className="bg-transparent text-sm focus:outline-none"
-              aria-label="Payroll month"
-            />
-          </label>
-          {run && run.status !== 'CANCELLED' ? (
-            <Link to={`/payroll/runs/${run.id}`} className={primaryButtonClass}>
-              Open {data?.label} Run
-            </Link>
-          ) : (
-            hasPermission('payroll:process') && (
-              <button type="button" onClick={() => setCreating(true)} className={primaryButtonClass}>
-                <Plus size={16} />
-                Create Payroll Run
-              </button>
-            )
-          )}
-        </div>
-      </div>
+      <PageHeader
+        title="Payroll Overview"
+        subtitle="Manage payroll, salary components, statutory deductions and payments."
+        actions={
+          <>
+            <label className="flex items-center gap-2 rounded-lg border border-border-base bg-surface-container-lowest px-3 py-1.5 text-sm font-semibold text-on-surface">
+              <CalendarClock size={16} className="text-on-surface-variant" />
+              <input
+                type="month"
+                value={toMonthInput(period.month, period.year)}
+                onChange={(e) => {
+                  const [y, m] = e.target.value.split('-').map(Number)
+                  if (y && m) setPeriod({ month: m, year: y })
+                }}
+                className="bg-transparent text-sm focus:outline-none"
+                aria-label="Payroll month"
+              />
+            </label>
+            {run && run.status !== 'CANCELLED' ? (
+              <Link to={`/payroll/runs/${run.id}`} className={primaryButtonClass}>
+                Open {data?.label} Run
+              </Link>
+            ) : (
+              hasPermission('payroll:process') && (
+                <button type="button" onClick={() => setCreating(true)} className={primaryButtonClass}>
+                  <Plus size={16} />
+                  Create Payroll Run
+                </button>
+              )
+            )}
+        
+          </>
+        }
+      />
 
       <div className="grid grid-cols-2 gap-gutter lg:grid-cols-3">
         <StatTile
@@ -190,7 +190,7 @@ const PayrollOverviewContent = () => {
           ) : (
             <div className="mt-4 overflow-x-auto table-scroll">
               <table className="w-full text-left text-sm">
-                <thead className="border-b border-border-base text-xs font-semibold uppercase text-on-surface-variant">
+                <thead className="border-b border-border-base bg-surface-container-low/50 text-xs font-semibold uppercase text-on-surface-variant">
                   <tr>
                     <th className="px-5 py-3">Month</th>
                     <th className="px-5 py-3">Status</th>

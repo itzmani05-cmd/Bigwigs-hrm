@@ -9,6 +9,7 @@ import { Modal } from '../ui/Modal'
 import { EmptyState, ErrorState, emptyActionClass } from '../ui/States'
 import { TableSkeleton } from '../ui/Skeleton'
 import { useConfirm } from '../../context/confirmContext'
+import { inputClass } from '../ui/formStyles'
 
 export type FieldType = 'text' | 'textarea' | 'time' | 'number' | 'checkbox'
 export type FormValues = Record<string, string | boolean>
@@ -62,8 +63,6 @@ const invalidateSetup = (
   config.relatedQueryKeys?.forEach((queryKey) => queryClient.invalidateQueries({ queryKey }))
 }
 
-const inputClass =
-  'w-full rounded-lg border border-border-base bg-surface-container-lowest px-3 py-2 text-sm text-on-surface focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20'
 
 /** "Software Engineer" -> "SE", "Engineering" -> "ENG" — a starting point the user can edit. */
 const suggestCode = (name: string) => {

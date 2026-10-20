@@ -7,9 +7,8 @@ import type { Employee, PaginatedResult, Role, UserRoleAssignment } from '../../
 import { Card, CardHeader } from '../ui/Card'
 import { EmptyState, ErrorState } from '../ui/States'
 import { Skeleton, SkeletonRegion } from '../ui/Skeleton'
+import { inputInlineClass as inputClass } from '../ui/formStyles'
 
-const inputClass =
-  'rounded-lg border border-border-base bg-surface-container-lowest px-3 py-2 text-sm text-on-surface focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20'
 
 const employeeName = (employee: Employee) =>
   employee.displayName || [employee.firstName, employee.lastName].filter(Boolean).join(' ')
@@ -134,7 +133,7 @@ const AssignRoleCard = ({ roles }: { roles: Role[] }) => {
               type="button"
               onClick={() => assignMutation.mutate()}
               disabled={!roleId || assignMutation.isPending}
-              className="rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-on-primary transition hover:bg-primary-container disabled:opacity-60"
+              className="rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-on-primary transition hover:bg-primary-container disabled:opacity-50"
             >
               Assign
             </button>

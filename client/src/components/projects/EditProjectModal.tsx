@@ -7,6 +7,7 @@ import Modal from '../ui/Modal'
 import { api, toastApiError } from '../../lib/api'
 import type { Project } from '../../types/api'
 import { useProjectClientOptions } from './useProjectClientOptions'
+import { inputClass } from '../ui/formStyles'
 
 const STATUSES = ['PLANNING', 'ACTIVE', 'ON_HOLD', 'COMPLETED', 'CANCELLED'] as const
 const PRIORITIES = ['LOW', 'MEDIUM', 'HIGH', 'URGENT'] as const
@@ -24,8 +25,6 @@ const schema = z.object({
 
 type FormValues = z.infer<typeof schema>
 
-const inputClass =
-  'w-full rounded-lg border border-border-base bg-surface-container-lowest px-3 py-2 text-sm text-on-surface focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20'
 
 const Field = ({
   label,
@@ -154,7 +153,7 @@ const EditProjectModal = ({ project, onClose }: { project: Project; onClose: () 
           <button
             type="submit"
             disabled={isSubmitting}
-            className="rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-on-primary transition hover:bg-primary-container disabled:opacity-60"
+            className="rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-on-primary transition hover:bg-primary-container disabled:opacity-50"
           >
             {isSubmitting ? 'Saving...' : 'Save changes'}
           </button>

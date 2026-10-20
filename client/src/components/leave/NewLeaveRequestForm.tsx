@@ -173,7 +173,7 @@ const NewLeaveRequestForm = ({ employeeId }: { employeeId: string }) => {
           <button
             type="submit"
             disabled={mutation.isPending}
-            className="flex flex-1 items-center justify-center gap-2 rounded-md bg-primary py-2.5 text-body-semibold text-on-primary transition-colors hover:bg-primary/90 disabled:opacity-60"
+            className="flex flex-1 items-center justify-center gap-2 rounded-lg bg-primary py-2.5 text-sm font-semibold text-on-primary transition-colors hover:bg-primary-container disabled:opacity-50"
           >
             <Send size={16} />
             {mutation.isPending ? 'Submitting...' : 'Submit Request'}

@@ -8,6 +8,7 @@ import { z } from 'zod'
 import { api, toastApiError } from '../../lib/api'
 import type { Department, Designation, Employee, PaginatedResult, Shift } from '../../types/api'
 import { Modal } from '../ui/Modal'
+import { inputClass } from '../ui/formStyles'
 
 const schema = z.object({
   firstName: z.string().trim().min(1, 'First name is required'),
@@ -24,8 +25,6 @@ const schema = z.object({
 
 type FormValues = z.infer<typeof schema>
 
-const inputClass =
-  'w-full rounded-lg border border-border-base bg-surface-container-lowest px-3 py-2 text-sm text-on-surface focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20'
 
 const Field = ({ label, error, children, wide }: { label: string; error?: string; children: ReactNode; wide?: boolean }) => (
   <label className={`block ${wide ? 'sm:col-span-2' : ''}`}>
@@ -194,7 +193,7 @@ const EditEmployeeModal = ({ employee, onClose }: { employee: Employee; onClose:
           <button
             type="submit"
             disabled={mutation.isPending || !isDirty}
-            className="flex items-center gap-2 rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-on-primary hover:bg-primary-container disabled:opacity-60"
+            className="flex items-center gap-2 rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-on-primary hover:bg-primary-container disabled:opacity-50"
           >
             {mutation.isPending && <Loader2 size={16} className="animate-spin" aria-hidden="true" />}
             {mutation.isPending ? 'Saving...' : 'Save changes'}

@@ -11,6 +11,7 @@ import { Pencil } from 'lucide-react'
 import { Card, CardHeader } from '../ui/Card'
 import { ErrorState } from '../ui/States'
 import { CardSkeleton, Skeleton } from '../ui/Skeleton'
+import { inputClass } from '../ui/formStyles'
 
 const schema = z.object({
   dateOfBirth: z.string().optional(),
@@ -40,8 +41,6 @@ const schema = z.object({
 
 type FormValues = z.infer<typeof schema>
 
-const inputClass =
-  'w-full rounded-lg border border-border-base bg-surface-container-lowest px-3 py-2 text-sm text-on-surface focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20'
 
 const Field = ({
   label,
@@ -234,7 +233,7 @@ const PersonalInfoSection = ({ employeeId, canEdit }: { employeeId: string; canE
             <button
               type="submit"
               disabled={mutation.isPending}
-              className="rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-on-primary transition hover:bg-primary-container disabled:opacity-60"
+              className="rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-on-primary transition hover:bg-primary-container disabled:opacity-50"
             >
               {mutation.isPending ? 'Saving...' : 'Save Changes'}
             </button>

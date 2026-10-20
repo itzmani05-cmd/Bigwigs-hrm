@@ -13,6 +13,7 @@ import PasswordToggle from '../components/auth/PasswordToggle'
 import { useAuth } from '../context/AuthContext'
 import { getApiErrorMessage } from '../lib/api'
 import { newPasswordSchema } from '../lib/passwordRules'
+import { Lock, Mail, User } from 'lucide-react'
 
 const signupSchema = z
   .object({
@@ -88,7 +89,7 @@ const SignupPage = () => {
           autoComplete="name"
           autoFocus
           placeholder="Jane Doe"
-          icon={<span className="material-symbols-outlined text-[20px]">person</span>}
+          icon={<User size={20} strokeWidth={1.75} />}
           error={errors.fullName?.message}
           {...register('fullName')}
         />
@@ -99,7 +100,7 @@ const SignupPage = () => {
           type="email"
           autoComplete="email"
           placeholder="jane@company.com"
-          icon={<span className="material-symbols-outlined text-[20px]">mail</span>}
+          icon={<Mail size={20} strokeWidth={1.75} />}
           error={errors.email?.message}
           {...register('email')}
         />
@@ -111,7 +112,7 @@ const SignupPage = () => {
             type={showPassword ? 'text' : 'password'}
             autoComplete="new-password"
             placeholder="••••••••"
-            icon={<span className="material-symbols-outlined text-[20px]">lock</span>}
+            icon={<Lock size={20} strokeWidth={1.75} />}
             error={errors.password?.message}
             hint="At least 8 characters, with a letter and a number."
             rightElement={<PasswordToggle visible={showPassword} onToggle={() => setShowPassword((value) => !value)} />}
@@ -126,7 +127,7 @@ const SignupPage = () => {
           type={showPassword ? 'text' : 'password'}
           autoComplete="new-password"
           placeholder="••••••••"
-          icon={<span className="material-symbols-outlined text-[20px]">lock</span>}
+          icon={<Lock size={20} strokeWidth={1.75} />}
           error={errors.confirmPassword?.message}
           {...register('confirmPassword')}
         />

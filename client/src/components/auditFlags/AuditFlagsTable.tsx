@@ -12,7 +12,7 @@ const AuditFlagsTable = ({ flags, onSelect }: { flags: AuditFlag[]; onSelect: (f
     {/* Desktop / tablet table */}
     <div className="hidden overflow-x-auto md:block table-scroll">
       <table className="w-full text-left text-sm">
-        <thead className="border-b border-border-base text-xs font-semibold uppercase text-on-surface-variant">
+        <thead className="border-b border-border-base bg-surface-container-low/50 text-xs font-semibold uppercase text-on-surface-variant">
           <tr>
             <th className="px-5 py-3">Flag</th>
             <th className="px-5 py-3">Employee</th>

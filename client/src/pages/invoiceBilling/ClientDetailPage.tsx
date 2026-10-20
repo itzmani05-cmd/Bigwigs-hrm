@@ -25,6 +25,7 @@ import {
   invalidateBilling,
 } from '../../lib/billingApi'
 import { formatDate } from '../../lib/format'
+import PageHeader from '../../components/ui/PageHeader'
 
 const DETAIL_TABS = ['Overview', 'Projects', 'Invoices', 'Payments', 'Notes'] as const
 type DetailTab = (typeof DETAIL_TABS)[number]
@@ -133,65 +134,64 @@ const ClientDetailPage = () => {
 
   return (
     <div className="space-y-6">
-      <InvoiceBreadcrumb trail={[{ label: 'Clients', to: '/invoice-billing/clients' }, client.name]} />
-
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
-        <div className="flex items-center gap-3">
-          <Avatar name={client.name} size="lg" />
-          <div>
-            <div className="flex items-center gap-2">
-              <h1 className="text-page-title text-on-surface">{client.name}</h1>
-              <Badge status={client.status} />
-            </div>
-            {client.industry && <p className="text-sm text-on-surface-variant">{client.industry.label || client.industry.name}</p>}
-          </div>
-        </div>
-        <div className="flex shrink-0 flex-wrap items-center gap-2">
-          {canDelete && can.deleteClient && (
-            <button
-              type="button"
-              onClick={async () => {
-                const ok = await confirm({
-                  title: `Delete ${client.name}?`,
-                  message: 'The client will be removed permanently and unlinked from its projects. This cannot be undone.',
-                  confirmLabel: 'Delete Client',
-                })
-                if (ok) deleteMutation.mutate()
-              }}
-              disabled={deleteMutation.isPending}
-              className="rounded-lg border border-danger/30 px-4 py-2 text-sm font-semibold text-danger-text transition hover:bg-danger/10 disabled:opacity-50"
-            >
-              Delete
-            </button>
-          )}
-          {can.updateClient && (
-            <button
-              type="button"
-              onClick={() => setShowEdit(true)}
-              className="rounded-lg border border-border-base bg-surface-container-lowest px-4 py-2 text-sm font-semibold text-on-surface"
-            >
-              Edit
-            </button>
-          )}
-          {can.createPayment && (
-            <button
-              type="button"
-              onClick={() => setShowPayment(true)}
-              className="rounded-lg border border-border-base bg-surface-container-lowest px-4 py-2 text-sm font-semibold text-on-surface"
-            >
-              Record Payment
-            </button>
-          )}
-          {isActive && can.createInvoice && (
-            <Link
-              to={newInvoiceLink}
-              className="rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-on-primary transition hover:bg-primary-container"
-            >
-              Create Invoice
-            </Link>
-          )}
-        </div>
-      </div>
+      <PageHeader
+        breadcrumb={<InvoiceBreadcrumb trail={[{ label: 'Clients', to: '/invoice-billing/clients' }, client.name]} />}
+        title={
+          <span className="flex items-center gap-3">
+            <Avatar name={client.name} size="lg" />
+            {client.name}
+            <Badge status={client.status} />
+          </span>
+        }
+        subtitle={client.industry ? client.industry.label || client.industry.name : undefined}
+        actions={
+          <>
+            {canDelete && can.deleteClient && (
+              <button
+                type="button"
+                onClick={async () => {
+                  const ok = await confirm({
+                    title: `Delete ${client.name}?`,
+                    message: 'The client will be removed permanently and unlinked from its projects. This cannot be undone.',
+                    confirmLabel: 'Delete Client',
+                  })
+                  if (ok) deleteMutation.mutate()
+                }}
+                disabled={deleteMutation.isPending}
+                className="rounded-lg border border-danger/30 px-4 py-2 text-sm font-semibold text-danger-text transition hover:bg-danger/10 disabled:opacity-50"
+              >
+                Delete
+              </button>
+            )}
+            {can.updateClient && (
+              <button
+                type="button"
+                onClick={() => setShowEdit(true)}
+                className="rounded-lg border border-border-base bg-surface-container-lowest px-4 py-2 text-sm font-semibold text-on-surface"
+              >
+                Edit
+              </button>
+            )}
+            {can.createPayment && (
+              <button
+                type="button"
+                onClick={() => setShowPayment(true)}
+                className="rounded-lg border border-border-base bg-surface-container-lowest px-4 py-2 text-sm font-semibold text-on-surface"
+              >
+                Record Payment
+              </button>
+            )}
+            {isActive && can.createInvoice && (
+              <Link
+                to={newInvoiceLink}
+                className="rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-on-primary transition hover:bg-primary-container"
+              >
+                Create Invoice
+              </Link>
+            )}
+          </>
+        }
+      />
 
       <div className="flex items-center gap-4 overflow-x-auto border-b border-border-base text-sm">
         {DETAIL_TABS.map((t) => (

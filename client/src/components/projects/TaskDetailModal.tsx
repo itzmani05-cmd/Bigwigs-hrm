@@ -13,11 +13,10 @@ import { useConfirm } from '../../context/confirmContext'
 import AvatarPhoto from '../ui/AvatarPhoto'
 import { employeePhotoSrc } from '../../lib/employeePhoto'
 import { MAX_UPLOAD_LABEL, uploadSizeError } from '../../lib/uploads'
+import { inputClass } from '../ui/formStyles'
 
 const PRIORITIES = ['LOW', 'MEDIUM', 'HIGH', 'URGENT']
 
-const inputClass =
-  'w-full rounded-lg border border-border-base bg-surface-container-lowest px-3 py-2 text-sm text-on-surface focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20'
 
 const personName = (person: { displayName: string | null; firstName: string; lastName: string | null }) =>
   person.displayName || [person.firstName, person.lastName].filter(Boolean).join(' ')
@@ -317,7 +316,7 @@ const TaskDetailModal = ({ taskId, onClose }: { taskId: string; onClose: () => v
                               <button
                                 type="submit"
                                 disabled={!editingCommentText.trim() || editCommentMutation.isPending}
-                                className="shrink-0 rounded-lg bg-primary p-1.5 text-on-primary transition hover:bg-primary-container disabled:opacity-60"
+                                className="shrink-0 rounded-lg bg-primary p-1.5 text-on-primary transition hover:bg-primary-container disabled:opacity-50"
                                 aria-label="Save comment"
                               >
                                 <Check size={14} />
@@ -348,7 +347,7 @@ const TaskDetailModal = ({ taskId, onClose }: { taskId: string; onClose: () => v
                 <button
                   type="submit"
                   disabled={!commentText.trim() || addCommentMutation.isPending}
-                  className="shrink-0 rounded-lg bg-primary p-2 text-on-primary transition hover:bg-primary-container disabled:opacity-60"
+                  className="shrink-0 rounded-lg bg-primary p-2 text-on-primary transition hover:bg-primary-container disabled:opacity-50"
                   aria-label="Send comment"
                 >
                   <Send size={16} />
@@ -501,7 +500,7 @@ const TaskDetailModal = ({ taskId, onClose }: { taskId: string; onClose: () => v
                     type="button"
                     disabled={!newAssigneeId}
                     onClick={() => addAssigneeMutation.mutate(newAssigneeId)}
-                    className="shrink-0 rounded-lg bg-primary p-2 text-on-primary transition hover:bg-primary-container disabled:opacity-60"
+                    className="shrink-0 rounded-lg bg-primary p-2 text-on-primary transition hover:bg-primary-container disabled:opacity-50"
                     aria-label="Assign"
                   >
                     <UserPlus size={16} />

@@ -26,6 +26,7 @@ import {
 } from '../../lib/payslips'
 import type { PaginatedResult, PersonalInfo } from '../../types/api'
 import Tabs from '../../components/ui/Tabs'
+import PageHeader from '../../components/ui/PageHeader'
 
 const PAGE_SIZE = 6
 
@@ -185,31 +186,30 @@ const MyPayslipsPageContent = () => {
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
-        <div>
-          <h1 className="text-page-title text-on-surface">Payroll</h1>
-          <p className="mt-1 text-sm text-on-surface-variant">
-            View your payslips, salary details and tax information.
-          </p>
-        </div>
-        <div className="flex shrink-0 items-center gap-2 rounded-lg border border-border-base bg-surface-container-lowest px-3.5 py-2">
-          <CalendarClock size={16} className="text-on-surface-variant" />
-          <div className="text-sm">
-            <p className="text-xs text-on-surface-variant">Financial Year</p>
-            <select
-              value={fyStartYear}
-              onChange={(event) => handleFyChange(event.target.value)}
-              className="-ml-0.5 bg-transparent font-semibold text-on-surface focus:outline-none"
-            >
-              {fyOptions.map((year) => (
-                <option key={year} value={year}>
-                  {fyLabel(year)}
-                </option>
-              ))}
-            </select>
-          </div>
-        </div>
-      </div>
+      <PageHeader
+        title="Payroll"
+        subtitle="View your payslips, salary details and tax information."
+        actions={
+          <>
+            <CalendarClock size={16} className="text-on-surface-variant" />
+            <div className="text-sm">
+              <p className="text-xs text-on-surface-variant">Financial Year</p>
+              <select
+                value={fyStartYear}
+                onChange={(event) => handleFyChange(event.target.value)}
+                className="-ml-0.5 bg-transparent font-semibold text-on-surface focus:outline-none"
+              >
+                {fyOptions.map((year) => (
+                  <option key={year} value={year}>
+                    {fyLabel(year)}
+                  </option>
+                ))}
+              </select>
+            </div>
+        
+          </>
+        }
+      />
 
       <div className="grid grid-cols-2 gap-gutter lg:grid-cols-4">
         <StatTile
@@ -266,7 +266,7 @@ const MyPayslipsPageContent = () => {
                 ) : (
                   <div className="overflow-x-auto table-scroll">
                     <table className="w-full text-left text-sm">
-                      <thead className="border-b border-border-base text-xs font-semibold uppercase text-on-surface-variant">
+                      <thead className="border-b border-border-base bg-surface-container-low/50 text-xs font-semibold uppercase text-on-surface-variant">
                         <tr>
                           <th className="px-5 py-3">Month</th>
                           <th className="px-5 py-3">Pay Date</th>

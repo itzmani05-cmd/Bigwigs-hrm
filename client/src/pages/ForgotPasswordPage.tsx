@@ -7,6 +7,7 @@ import AuthButton from '../components/auth/AuthButton'
 import AuthLayout from '../components/auth/AuthLayout'
 import FormField from '../components/auth/FormField'
 import { api, toastApiError } from '../lib/api'
+import { ArrowLeft, Mail } from 'lucide-react'
 
 const RESEND_COOLDOWN_SECONDS = 30
 
@@ -90,7 +91,7 @@ const ForgotPasswordPage = () => {
             autoComplete="email"
             autoFocus
             placeholder="name@company.com"
-            icon={<span className="material-symbols-outlined text-[18px]">mail</span>}
+            icon={<Mail size={18} strokeWidth={1.75} />}
             error={errors.email?.message}
             {...register('email')}
           />
@@ -105,7 +106,7 @@ const ForgotPasswordPage = () => {
           to="/login"
           className="inline-flex items-center gap-1 text-sm font-semibold text-primary transition-colors hover:text-surface-tint"
         >
-          <span className="material-symbols-outlined text-[18px]">arrow_back</span>
+          <ArrowLeft size={18} strokeWidth={1.75} />
           Back to Login
         </Link>
       </div>

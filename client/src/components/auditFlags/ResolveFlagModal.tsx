@@ -3,6 +3,7 @@ import { toast } from 'sonner'
 import { toastApiError } from '../../lib/api'
 import { resolveAuditFlag, type AuditFlag } from '../../lib/auditFlagsApi'
 import { Modal } from '../ui/Modal'
+import { inputClass } from '../ui/formStyles'
 
 const RESOLUTION_TYPES = [
   'Corrected attendance',
@@ -12,8 +13,6 @@ const RESOLUTION_TYPES = [
   'Other',
 ]
 
-const inputClass =
-  'w-full rounded-lg border border-border-base bg-surface-container-lowest px-3 py-2 text-sm text-on-surface focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20'
 
 const ResolveFlagModal = ({
   flag,

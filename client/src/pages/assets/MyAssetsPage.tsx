@@ -25,6 +25,7 @@ import {
   type AssetRequestItem,
   type NewAssetRequest,
 } from '../../lib/assetsApi'
+import PageHeader from '../../components/ui/PageHeader'
 
 interface ActionModalState {
   mode: ActionModalMode
@@ -85,23 +86,23 @@ const MyAssetsPage = () => {
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
-        <div>
-          <h1 className="text-page-title text-on-surface">My Assets</h1>
-          <p className="text-sm text-on-surface-variant">
-            View and manage the assets assigned to you. Raise a request for new assets or report an issue.
-          </p>
-        </div>
-        <button
-          type="button"
-          onClick={() => openActionModal('new')}
-          disabled={!data}
-          className="flex items-center justify-center gap-1.5 rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-on-primary transition hover:bg-primary-container disabled:opacity-50"
-        >
-          <Plus size={16} />
-          Request Asset
-        </button>
-      </div>
+      <PageHeader
+        title="My Assets"
+        subtitle="View and manage the assets assigned to you. Raise a request for new assets or report an issue."
+        actions={
+          <>
+            <button
+              type="button"
+              onClick={() => openActionModal('new')}
+              disabled={!data}
+              className="flex items-center justify-center gap-1.5 rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-on-primary transition hover:bg-primary-container disabled:opacity-50"
+            >
+              <Plus size={16} />
+              Request Asset
+            </button>
+          </>
+        }
+      />
 
       {isLoading ? (
         <>

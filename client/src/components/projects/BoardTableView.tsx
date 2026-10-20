@@ -170,7 +170,7 @@ const GroupTable = ({
       </div>
 
       {expanded && (
-        <div className="overflow-hidden rounded-lg border border-border-base bg-surface">
+        <div className="overflow-hidden rounded-xl border border-border-base bg-surface">
           <table className="w-full border-collapse text-left">
             <thead>
               <tr className="border-b border-border-base bg-surface-container-lowest">

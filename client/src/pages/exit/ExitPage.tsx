@@ -23,11 +23,10 @@ import {
   type EmployeeExit,
 } from '../../lib/exitApi'
 import { formatDate } from '../../lib/format'
+import { inputClass } from '../../components/ui/formStyles'
 
 const DEFAULT_NOTICE_DAYS = 30
 const WITHDRAWABLE = ['SUBMITTED', 'MANAGER_APPROVED', 'NOTICE_PERIOD']
-const inputClass =
-  'w-full rounded-lg border border-border-base bg-surface-container-lowest px-3 py-2 text-sm text-on-surface focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20'
 
 const ResignForm = ({ onDone }: { onDone: () => void }) => {
   const minDay = format(new Date(), 'yyyy-MM-dd')

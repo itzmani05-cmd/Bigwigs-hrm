@@ -22,6 +22,7 @@ import {
   type InvoiceStatus,
 } from '../../lib/billingApi'
 import { formatDate } from '../../lib/format'
+import PageHeader from '../../components/ui/PageHeader'
 
 const PAGE_SIZE = 10
 const SEARCH_DEBOUNCE_MS = 300
@@ -118,34 +119,35 @@ const InvoicesPage = () => {
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
-        <div>
-          <InvoiceBreadcrumb trail={['Invoices']} />
-          <h1 className="mt-1 text-page-title text-on-surface">Invoices</h1>
-          <p className="mt-1 text-sm text-on-surface-variant">Create, manage and track all your client invoices.</p>
-        </div>
-        <div className="flex shrink-0 flex-wrap items-center gap-2">
-          <button
-            type="button"
-            onClick={exportCsv}
-            disabled={exporting}
-            className="flex items-center gap-1.5 rounded-lg border border-border-base bg-surface-container-lowest px-3.5 py-2 text-sm font-semibold text-on-surface disabled:opacity-50"
-          >
-            <Download size={16} className="text-on-surface-variant" />
-            {exporting ? 'Exporting...' : 'Export'}
-          </button>
-          {can.createInvoice && (
+      <PageHeader
+        breadcrumb={<InvoiceBreadcrumb trail={['Invoices']} />}
+        title="Invoices"
+        subtitle="Create, manage and track all your client invoices."
+        actions={
+          <>
             <button
               type="button"
-              onClick={() => setShowCreate(true)}
-              className="flex items-center gap-1.5 rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-on-primary transition hover:bg-primary-container"
+              onClick={exportCsv}
+              disabled={exporting}
+              className="flex items-center gap-1.5 rounded-lg border border-border-base bg-surface-container-lowest px-3.5 py-2 text-sm font-semibold text-on-surface disabled:opacity-50"
             >
-              <Plus size={16} />
-              Create Invoice
+              <Download size={16} className="text-on-surface-variant" />
+              {exporting ? 'Exporting...' : 'Export'}
             </button>
-          )}
-        </div>
-      </div>
+            {can.createInvoice && (
+              <button
+                type="button"
+                onClick={() => setShowCreate(true)}
+                className="flex items-center gap-1.5 rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-on-primary transition hover:bg-primary-container"
+              >
+                <Plus size={16} />
+                Create Invoice
+              </button>
+            )}
+        
+          </>
+        }
+      />
 
       <InvoiceFilterBar
         searchValue={search}
@@ -235,7 +237,7 @@ const InvoicesPage = () => {
         ) : (
           <div className="overflow-x-auto table-scroll">
             <table className="w-full text-left text-sm">
-              <thead className="border-b border-border-base text-xs font-semibold uppercase text-on-surface-variant">
+              <thead className="border-b border-border-base bg-surface-container-low/50 text-xs font-semibold uppercase text-on-surface-variant">
                 <tr>
                   <th className="px-5 py-3">#</th>
                   <th className="px-5 py-3">Invoice No</th>

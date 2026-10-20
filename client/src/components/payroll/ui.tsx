@@ -1,8 +1,7 @@
 import type { ReactNode } from 'react'
 import { avatarPalette, initials } from '../../lib/payrollApi'
 
-export const inputClass =
-  'w-full rounded-lg border border-border-base bg-surface px-3 py-2 text-sm focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20'
+export { inputClass } from '../ui/formStyles'
 export const labelClass = 'mb-1 block text-xs font-semibold text-on-surface-variant'
 export const primaryButtonClass =
   'flex items-center gap-1.5 rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-on-primary transition hover:bg-primary-container disabled:cursor-not-allowed disabled:opacity-50'
