@@ -151,7 +151,7 @@ const setup = (world: World = {}) => {
     $executeRaw: jest.fn().mockResolvedValue(0),
     payrollItem: {
       deleteMany: jest.fn().mockResolvedValue({ count: 0 }),
-      create: jest.fn().mockResolvedValue({}),
+      createMany: jest.fn().mockResolvedValue({}),
     },
     payrollLine: { createMany: jest.fn().mockResolvedValue({}) },
     payrollLOP: { createMany: jest.fn().mockResolvedValue({}) },
@@ -159,9 +159,11 @@ const setup = (world: World = {}) => {
     payrollAdjustment: { createMany: jest.fn().mockResolvedValue({}) },
     payrollOvertime: { updateMany: jest.fn().mockResolvedValue({}) },
     taxComputation: {
-      upsert: jest.fn().mockResolvedValue({ id: 'tax-comp-1' }),
+      findMany: jest.fn().mockResolvedValue([]),
+      createMany: jest.fn().mockResolvedValue({}),
+      update: jest.fn().mockResolvedValue({}),
     },
-    payrollTds: { create: jest.fn().mockResolvedValue({}) },
+    payrollTds: { createMany: jest.fn().mockResolvedValue({}) },
     payrollRun: { update: jest.fn().mockResolvedValue({}) },
   };
 
@@ -200,9 +202,13 @@ const setup = (world: World = {}) => {
   const service = new PayrollCalculationService(prisma as never);
 
   // Helpers that read what was saved.
-  const item = (n = 0) => tx.payrollItem.create.mock.calls[n][0].data as Row;
+  const item = (n = 0) =>
+    (tx.payrollItem.createMany.mock.calls[0][0].data as Row[])[n];
   const lines = (n = 0): Record<string, number> => {
-    const data = tx.payrollLine.createMany.mock.calls[n][0].data as Row[];
+    const itemId = item(n).id;
+    const data = (
+      tx.payrollLine.createMany.mock.calls[0][0].data as Row[]
+    ).filter((l) => l.payrollItemId === itemId);
     return Object.fromEntries(
       data.map((l) => [String(l.componentId).replace(/^c-/, ''), l.amount]),
     );
@@ -235,7 +241,7 @@ describe('PayrollCalculationService', () => {
           ConflictException,
         );
         expect(prisma.$transaction).not.toHaveBeenCalled();
-        expect(tx.payrollItem.create).not.toHaveBeenCalled();
+        expect(tx.payrollItem.createMany).not.toHaveBeenCalled();
       },
     );
 
@@ -348,10 +354,11 @@ describe('PayrollCalculationService', () => {
       await service.calculate('run-1');
 
       expect(tx.statutoryContribution.createMany).toHaveBeenCalled();
-      expect(tx.taxComputation.upsert).toHaveBeenCalledTimes(1);
-      const tds = tx.payrollTds.create.mock.calls[0][0].data;
+      expect(tx.taxComputation.createMany).toHaveBeenCalledTimes(1);
+      const tds = tx.payrollTds.createMany.mock.calls[0][0].data[0];
       expect(tds).toMatchObject({
-        taxComputationId: 'tax-comp-1',
+        taxComputationId:
+          tx.taxComputation.createMany.mock.calls[0][0].data[0].id,
         financialYear: '2026-2027',
       });
     });
@@ -412,8 +419,8 @@ describe('PayrollCalculationService', () => {
 
       expect(lines()[STATUTORY_CODES.PF_EMPLOYEE]).toBeUndefined();
       expect(lines()[STATUTORY_CODES.ESI_EMPLOYEE]).toBeUndefined();
-      expect(tx.taxComputation.upsert).not.toHaveBeenCalled();
-      expect(tx.payrollTds.create).not.toHaveBeenCalled();
+      expect(tx.taxComputation.createMany).not.toHaveBeenCalled();
+      expect(tx.payrollTds.createMany).not.toHaveBeenCalled();
       expect(
         tx.payrollRun.update.mock.calls[0][0].data.statutoryRuleVersion,
       ).toBe('PF:- ESI:- TDS:-');
@@ -786,7 +793,7 @@ describe('PayrollCalculationService', () => {
       });
       await service.calculate('run-1');
 
-      const data = tx.taxComputation.upsert.mock.calls[0][0].create;
+      const data = tx.taxComputation.createMany.mock.calls[0][0].data[0];
       expect(data).toMatchObject({
         employeeId: 'emp-1',
         financialYear: '2026-2027',
@@ -815,13 +822,13 @@ describe('PayrollCalculationService', () => {
       });
       await old.service.calculate('run-1');
 
-      const create = old.tx.taxComputation.upsert.mock.calls[0][0].create;
+      const create = old.tx.taxComputation.createMany.mock.calls[0][0].data[0];
       expect(create).toMatchObject({
         regime: 'OLD',
         taxDeclarationId: 'decl-1',
       });
       expect(create.totalTax).not.toBe(
-        neu.tx.taxComputation.upsert.mock.calls[0][0].create.totalTax,
+        neu.tx.taxComputation.createMany.mock.calls[0][0].data[0].totalTax,
       );
       expect(old.prisma.taxDeclaration.findMany.mock.calls[0][0].where).toEqual(
         {
@@ -840,9 +847,9 @@ describe('PayrollCalculationService', () => {
       await service.calculate('run-1');
 
       expect(lines()[STATUTORY_CODES.TDS]).toBeUndefined();
-      expect(tx.taxComputation.upsert.mock.calls[0][0].create.annualGross).toBe(
-        660000,
-      );
+      expect(
+        tx.taxComputation.createMany.mock.calls[0][0].data[0].annualGross,
+      ).toBe(660000);
     });
 
     it('charges no TDS to a low earner', async () => {
@@ -850,7 +857,7 @@ describe('PayrollCalculationService', () => {
       await service.calculate('run-1');
       expect(lines()[STATUTORY_CODES.TDS]).toBeUndefined();
       // The projection is still saved, with a zero TDS entry.
-      expect(tx.payrollTds.create.mock.calls[0][0].data.amount).toBe(0);
+      expect(tx.payrollTds.createMany.mock.calls[0][0].data[0].amount).toBe(0);
     });
 
     it("deducts TDS for a high earner and records it against the year's total", async () => {
@@ -862,7 +869,7 @@ describe('PayrollCalculationService', () => {
 
       const tds = lines()[STATUTORY_CODES.TDS];
       expect(tds).toBeGreaterThan(0);
-      const entry = tx.payrollTds.create.mock.calls[0][0].data;
+      const entry = tx.payrollTds.createMany.mock.calls[0][0].data[0];
       expect(entry.amount).toBe(tds);
       expect(entry.taxDeductedYtd).toBe(tds);
     });
@@ -892,10 +899,10 @@ describe('PayrollCalculationService', () => {
       expect(months[0]).toEqual({ payrollMonth: 4, payrollYear: 2026 });
       expect(prior[0].where.payrollRun.status).toEqual({ not: 'CANCELLED' });
 
-      const entry = later.tx.payrollTds.create.mock.calls[0][0].data;
+      const entry = later.tx.payrollTds.createMany.mock.calls[0][0].data[0];
       expect(entry.taxableIncomeYtd).toBeGreaterThan(600000);
       expect(
-        later.tx.taxComputation.upsert.mock.calls[0][0].create,
+        later.tx.taxComputation.createMany.mock.calls[0][0].data[0],
       ).toMatchObject({ taxAlreadyDeducted: 20000 });
       // Withholding already done lowers what is still due this month.
       expect(later.lines()[STATUTORY_CODES.TDS] ?? 0).not.toBe(firstTds);
@@ -917,7 +924,7 @@ describe('PayrollCalculationService', () => {
       });
       await service.calculate('run-1');
       expect(
-        tx.taxComputation.upsert.mock.calls[0][0].create.financialYear,
+        tx.taxComputation.createMany.mock.calls[0][0].data[0].financialYear,
       ).toBe('2026-2027');
     });
   });
@@ -940,7 +947,7 @@ describe('PayrollCalculationService', () => {
       const { service, tx } = setup();
       await service.calculate('run-1', undefined, { alreadyLocked: true });
       expect(tx.$executeRaw).not.toHaveBeenCalled();
-      expect(tx.payrollItem.create).toHaveBeenCalled();
+      expect(tx.payrollItem.createMany).toHaveBeenCalled();
     });
   });
 
@@ -968,7 +975,7 @@ describe('PayrollCalculationService', () => {
       expect(prisma.$transaction).toHaveBeenCalledTimes(1);
       const order = [
         tx.payrollItem.deleteMany.mock.invocationCallOrder[0],
-        tx.payrollItem.create.mock.invocationCallOrder[0],
+        tx.payrollItem.createMany.mock.invocationCallOrder[0],
         tx.payrollRun.update.mock.invocationCallOrder[0],
       ];
       expect(order).toEqual([...order].sort((a, b) => a - b));
@@ -1005,10 +1012,10 @@ describe('PayrollCalculationService', () => {
           reason: expect.stringContaining('Deductions exceed earnings'),
         },
       ]);
-      expect(tx.payrollItem.create).toHaveBeenCalledTimes(1);
-      expect(tx.payrollItem.create.mock.calls[0][0].data.employeeId).toBe(
-        'emp-1',
-      );
+      expect(tx.payrollItem.createMany).toHaveBeenCalledTimes(1);
+      expect(
+        tx.payrollItem.createMany.mock.calls[0][0].data[0].employeeId,
+      ).toBe('emp-1');
     });
 
     it('drops a failed employee from the run by default', async () => {
@@ -1065,9 +1072,7 @@ describe('PayrollCalculationService', () => {
       const result = await service.calculate('run-1');
 
       expect(result.calculated).toBe(2);
-      const [first, second] = tx.payrollItem.create.mock.calls.map(
-        (c) => c[0].data,
-      );
+      const [first, second] = tx.payrollItem.createMany.mock.calls[0][0].data;
       expect(first).toMatchObject({
         employeeId: 'emp-1',
         monthlyGross: 50000,

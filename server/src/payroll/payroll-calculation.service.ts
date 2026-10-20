@@ -466,9 +466,7 @@ export class PayrollCalculationService {
             ...(replaced ? { employeeId: { in: replaced } } : {}),
           },
         });
-        for (const entry of results) {
-          await this.persistItem(tx, run, financialYear, componentIds, entry);
-        }
+        await this.persistItems(tx, run, financialYear, componentIds, results);
         await tx.payrollRun.update({
           where: { id: runId },
           data: {
@@ -484,12 +482,16 @@ export class PayrollCalculationService {
     return { calculated: results.length, skipped };
   }
 
-  private async persistItem(
+  /**
+   * Writes every item of the run with one bulk insert per table rather than
+   * several queries per employee, so the transaction stays short on big runs.
+   */
+  private async persistItems(
     tx: Prisma.TransactionClient,
     run: PayrollRun,
     financialYear: string,
     componentIds: Map<string, string>,
-    entry: {
+    entries: Array<{
       employeeId: string;
       salary: EmployeeSalaryWithComponents;
       adjustments: CarriedAdjustment[];
@@ -497,103 +499,138 @@ export class PayrollCalculationService {
       declarationId: string | null;
       ytdTaxableIncome: number;
       result: CalculationResult;
-    },
+    }>,
   ) {
-    const { result, salary } = entry;
-    const { ledger } = result;
-    const itemId = randomUUID();
+    if (entries.length === 0) return;
+    const withIds = entries.map((entry) => ({ entry, itemId: randomUUID() }));
 
-    await tx.payrollItem.create({
-      data: {
-        id: itemId,
-        payrollRunId: run.id,
-        employeeId: entry.employeeId,
-        status: 'CALCULATED',
-        monthlyGross: num(salary.monthlyGross),
-        monthlyCtc: salary.monthlyCtc,
-        calendarDays: ledger.calendarDays,
-        workingDays: ledger.workingDays,
-        paidDays: ledger.paidDays,
-        presentDays: ledger.presentDays,
-        absentDays: ledger.absentDays,
-        paidLeaveDays: ledger.paidLeaveDays,
-        unpaidLeaveDays: ledger.unpaidLeaveDays,
-        halfDays: ledger.halfDays,
-        lopDays: ledger.lopDays,
-        lopBaseAmount: result.lopBaseAmount,
-        lopDailyRate: result.lopDailyRate,
-        lopAmount: result.lopAmount,
-        grossEarnings: result.grossEarnings,
-        totalEarnings: result.totalEarnings,
-        totalDeductions: result.totalDeductions,
-        totalEmployerContributions: result.totalEmployerContributions,
-        netSalary: result.netSalary,
-        employerCost: result.employerCost,
-        pfWage: result.pfWage,
-        esiWage: result.esiWage,
-        taxableIncome: result.taxableIncome,
-      },
+    await tx.payrollItem.createMany({
+      data: withIds.map(({ entry: { employeeId, salary, result }, itemId }) => {
+        const { ledger } = result;
+        return {
+          id: itemId,
+          payrollRunId: run.id,
+          employeeId,
+          status: 'CALCULATED' as const,
+          monthlyGross: num(salary.monthlyGross),
+          monthlyCtc: salary.monthlyCtc,
+          calendarDays: ledger.calendarDays,
+          workingDays: ledger.workingDays,
+          paidDays: ledger.paidDays,
+          presentDays: ledger.presentDays,
+          absentDays: ledger.absentDays,
+          paidLeaveDays: ledger.paidLeaveDays,
+          unpaidLeaveDays: ledger.unpaidLeaveDays,
+          halfDays: ledger.halfDays,
+          lopDays: ledger.lopDays,
+          lopBaseAmount: result.lopBaseAmount,
+          lopDailyRate: result.lopDailyRate,
+          lopAmount: result.lopAmount,
+          grossEarnings: result.grossEarnings,
+          totalEarnings: result.totalEarnings,
+          totalDeductions: result.totalDeductions,
+          totalEmployerContributions: result.totalEmployerContributions,
+          netSalary: result.netSalary,
+          employerCost: result.employerCost,
+          pfWage: result.pfWage,
+          esiWage: result.esiWage,
+          taxableIncome: result.taxableIncome,
+        };
+      }),
     });
 
-    if (result.lines.length) {
-      await tx.payrollLine.createMany({
-        data: result.lines.map((line) => ({
-          payrollItemId: itemId,
-          componentId: line.componentId ?? componentIds.get(line.code)!,
-          type: line.type,
-          quantity: line.quantity,
-          rate: line.rate,
-          baseAmount: line.baseAmount,
-          amount: line.amount,
-          calculationDescription: line.description,
-          displayOrder: line.displayOrder,
-        })),
-      });
+    const lines = withIds.flatMap(({ entry, itemId }) =>
+      entry.result.lines.map((line) => ({
+        payrollItemId: itemId,
+        componentId: line.componentId ?? componentIds.get(line.code)!,
+        type: line.type,
+        quantity: line.quantity,
+        rate: line.rate,
+        baseAmount: line.baseAmount,
+        amount: line.amount,
+        calculationDescription: line.description,
+        displayOrder: line.displayOrder,
+      })),
+    );
+    if (lines.length) await tx.payrollLine.createMany({ data: lines });
+
+    const lops = withIds.flatMap(({ entry: { result }, itemId }) =>
+      result.ledger.lopEntries.map((lop) => ({
+        payrollItemId: itemId,
+        date: toDate(lop.date),
+        days: lop.days,
+        source: lop.source,
+        attendanceId: lop.attendanceId,
+        leaveRequestId: lop.leaveRequestId,
+        reason: lop.reason,
+        baseAmount: result.lopBaseAmount,
+        dailyRate: result.lopDailyRate,
+        amount: round2(result.lopDailyRate * lop.days),
+      })),
+    );
+    if (lops.length) await tx.payrollLOP.createMany({ data: lops });
+
+    const contributions = withIds.flatMap(({ entry, itemId }) =>
+      entry.result.contributions.map((c) => ({ payrollItemId: itemId, ...c })),
+    );
+    if (contributions.length) {
+      await tx.statutoryContribution.createMany({ data: contributions });
     }
-    if (ledger.lopEntries.length) {
-      await tx.payrollLOP.createMany({
-        data: ledger.lopEntries.map((lop) => ({
-          payrollItemId: itemId,
-          date: toDate(lop.date),
-          days: lop.days,
-          source: lop.source,
-          attendanceId: lop.attendanceId,
-          leaveRequestId: lop.leaveRequestId,
-          reason: lop.reason,
-          baseAmount: result.lopBaseAmount,
-          dailyRate: result.lopDailyRate,
-          amount: round2(result.lopDailyRate * lop.days),
-        })),
-      });
+
+    const approvedAt = new Date();
+    const adjustments = withIds.flatMap(({ entry, itemId }) =>
+      entry.adjustments.map((a) => ({
+        payrollItemId: itemId,
+        ...a,
+        status: 'APPLIED' as const,
+        approvedAt,
+      })),
+    );
+    if (adjustments.length) {
+      await tx.payrollAdjustment.createMany({ data: adjustments });
     }
-    if (result.contributions.length) {
-      await tx.statutoryContribution.createMany({
-        data: result.contributions.map((c) => ({
-          payrollItemId: itemId,
-          ...c,
-        })),
-      });
-    }
-    if (entry.adjustments.length) {
-      await tx.payrollAdjustment.createMany({
-        data: entry.adjustments.map((a) => ({
-          payrollItemId: itemId,
-          ...a,
-          status: 'APPLIED' as const,
-          approvedAt: new Date(),
-        })),
-      });
-    }
-    if (entry.overtimeIds.length) {
+
+    // Each overtime set points at a different item, so these stay per item.
+    for (const { entry, itemId } of withIds) {
+      if (!entry.overtimeIds.length) continue;
       await tx.payrollOvertime.updateMany({
         where: { id: { in: entry.overtimeIds } },
         data: { payrollItemId: itemId },
       });
     }
 
-    if (result.tax) {
-      const { tax } = result;
-      const data = {
+    await this.persistTax(tx, financialYear, withIds);
+  }
+
+  private async persistTax(
+    tx: Prisma.TransactionClient,
+    financialYear: string,
+    items: Array<{
+      itemId: string;
+      entry: {
+        employeeId: string;
+        declarationId: string | null;
+        ytdTaxableIncome: number;
+        result: CalculationResult;
+      };
+    }>,
+  ) {
+    const taxed = items.filter(({ entry }) => entry.result.tax);
+    if (taxed.length === 0) return;
+
+    const existing = await tx.taxComputation.findMany({
+      where: {
+        financialYear,
+        employeeId: { in: taxed.map(({ entry }) => entry.employeeId) },
+      },
+      select: { id: true, employeeId: true },
+    });
+    const computationIds = new Map(existing.map((c) => [c.employeeId, c.id]));
+    const calculatedAt = new Date();
+
+    const dataFor = ({ entry }: (typeof taxed)[number]) => {
+      const tax = entry.result.tax!;
+      return {
         taxDeclarationId: entry.declarationId,
         regime: tax.regime,
         annualGross: tax.annualGross,
@@ -610,22 +647,43 @@ export class PayrollCalculationService {
         monthlyTds: tax.monthlyTds,
         status: 'CALCULATED' as const,
         ruleVersion: tax.ruleVersion,
-        calculatedAt: new Date(),
+        calculatedAt,
       };
-      const computation = await tx.taxComputation.upsert({
-        where: {
-          employeeId_financialYear: {
-            employeeId: entry.employeeId,
+    };
+
+    const created = taxed.filter(
+      ({ entry }) => !computationIds.has(entry.employeeId),
+    );
+    if (created.length) {
+      await tx.taxComputation.createMany({
+        data: created.map((item) => {
+          const id = randomUUID();
+          computationIds.set(item.entry.employeeId, id);
+          return {
+            id,
+            employeeId: item.entry.employeeId,
             financialYear,
-          },
-        },
-        create: { employeeId: entry.employeeId, financialYear, ...data },
-        update: data,
+            ...dataFor(item),
+          };
+        }),
       });
-      await tx.payrollTds.create({
-        data: {
+    }
+    // Existing computations each carry different values, so they update singly.
+    for (const item of taxed) {
+      if (created.includes(item)) continue;
+      await tx.taxComputation.update({
+        where: { id: computationIds.get(item.entry.employeeId)! },
+        data: dataFor(item),
+      });
+    }
+
+    await tx.payrollTds.createMany({
+      data: taxed.map(({ entry, itemId }) => {
+        const { result } = entry;
+        const tax = result.tax!;
+        return {
           payrollItemId: itemId,
-          taxComputationId: computation.id,
+          taxComputationId: computationIds.get(entry.employeeId)!,
           financialYear,
           taxableIncomeYtd: round2(
             entry.ytdTaxableIncome + result.taxableIncome,
@@ -633,9 +691,9 @@ export class PayrollCalculationService {
           taxDeductedYtd: round2(tax.taxAlreadyDeducted + result.tdsAmount),
           amount: result.tdsAmount,
           calculationDescription: `Projected annual tax ${tax.totalTax} (${tax.regime.toLowerCase()} regime); ${tax.taxAlreadyDeducted} deducted earlier this year`,
-        },
-      });
-    }
+        };
+      }),
+    });
   }
 
   /** Taxable income and TDS already booked this financial year, before this run's month. */

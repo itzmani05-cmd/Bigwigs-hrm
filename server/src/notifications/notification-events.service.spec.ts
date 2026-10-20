@@ -13,7 +13,7 @@ describe('NotificationEventsService', () => {
   const notifications = {
     notify: jest.fn(),
     usersWithPermission: jest.fn(),
-    alreadyNotified: jest.fn(),
+    alreadyNotifiedMany: jest.fn().mockResolvedValue(new Set<string>()),
   };
 
   let events: NotificationEventsService;
@@ -109,9 +109,7 @@ describe('NotificationEventsService', () => {
         payrollItem: { employee: { userId: 'u2' }, payrollRun: run },
       },
     ]);
-    notifications.alreadyNotified.mockImplementation(
-      (userId: string) => userId === 'u1',
-    );
+    notifications.alreadyNotifiedMany.mockResolvedValue(new Set(['u1:ps-1']));
 
     await events.payslipsPublished('run-1');
 

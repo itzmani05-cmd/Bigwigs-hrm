@@ -72,22 +72,18 @@ export class NotificationsService implements OnModuleDestroy {
     const recipients = [...new Set(userIds.filter((id): id is string => !!id))];
     if (recipients.length === 0) return;
     try {
-      const created = await this.prisma.$transaction(
-        recipients.map((userId) =>
-          this.prisma.notification.create({
-            data: {
-              userId,
-              type: input.type,
-              title: input.title.slice(0, 200),
-              body: input.body ?? null,
-              link: input.link ?? null,
-              entityType: input.entityType,
-              entityId: input.entityId,
-            },
-            select: { ...VIEW_SELECT, userId: true },
-          }),
-        ),
-      );
+      const created = await this.prisma.notification.createManyAndReturn({
+        data: recipients.map((userId) => ({
+          userId,
+          type: input.type,
+          title: input.title.slice(0, 200),
+          body: input.body ?? null,
+          link: input.link ?? null,
+          entityType: input.entityType,
+          entityId: input.entityId,
+        })),
+        select: { ...VIEW_SELECT, userId: true },
+      });
       for (const { userId, ...notification } of created) {
         this.events$.next({ userId, notification });
       }
@@ -136,6 +132,23 @@ export class NotificationsService implements OnModuleDestroy {
       select: { id: true },
     });
     return Boolean(existing);
+  }
+
+  /** `userId:entityId` keys of the pairs already notified for this type, in one query. */
+  async alreadyNotifiedMany(
+    pairs: Array<{ userId: string; entityId: string }>,
+    type: string,
+  ) {
+    if (pairs.length === 0) return new Set<string>();
+    const rows = await this.prisma.notification.findMany({
+      where: {
+        type,
+        userId: { in: pairs.map((p) => p.userId) },
+        entityId: { in: pairs.map((p) => p.entityId) },
+      },
+      select: { userId: true, entityId: true },
+    });
+    return new Set(rows.map((r) => `${r.userId}:${r.entityId}`));
   }
 
   list(userId: string, limit = 20, before?: Date) {

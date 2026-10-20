@@ -16,8 +16,9 @@ describe('NotificationsService', () => {
 
   const prisma = {
     notification: {
-      create: jest.fn(({ data }: { data: { userId: string } }) =>
-        created(data.userId),
+      createManyAndReturn: jest.fn(
+        ({ data }: { data: Array<{ userId: string }> }) =>
+          data.map((row) => created(row.userId)),
       ),
       findMany: jest.fn(),
       findFirst: jest.fn(),
@@ -26,7 +27,6 @@ describe('NotificationsService', () => {
     },
     user: { findMany: jest.fn() },
     employee: { findMany: jest.fn() },
-    $transaction: jest.fn((ops: unknown[]) => Promise.all(ops)),
   };
   const mail = { sendNotificationEmail: jest.fn() };
 
@@ -45,8 +45,11 @@ describe('NotificationsService', () => {
         link: '/x',
       });
 
-      expect(prisma.notification.create).toHaveBeenCalledTimes(2);
-      expect(prisma.notification.create.mock.calls[0][0].data).toMatchObject({
+      expect(prisma.notification.createManyAndReturn).toHaveBeenCalledTimes(1);
+      const rows =
+        prisma.notification.createManyAndReturn.mock.calls[0][0].data;
+      expect(rows).toHaveLength(2);
+      expect(rows[0]).toMatchObject({
         userId: 'u1',
         type: 'TEST',
         title: 'Hello',
@@ -56,7 +59,7 @@ describe('NotificationsService', () => {
 
     it('does nothing when there is nobody to notify', async () => {
       await service.notify([null], { type: 'TEST', title: 'x' });
-      expect(prisma.$transaction).not.toHaveBeenCalled();
+      expect(prisma.notification.createManyAndReturn).not.toHaveBeenCalled();
     });
 
     it("pushes each notification live to its recipient's stream only", async () => {
@@ -95,7 +98,9 @@ describe('NotificationsService', () => {
     });
 
     it('never throws, so the triggering action still succeeds', async () => {
-      prisma.$transaction.mockRejectedValueOnce(new Error('db down'));
+      (
+        prisma.notification.createManyAndReturn as jest.Mock
+      ).mockRejectedValueOnce(new Error('db down'));
 
       await expect(
         service.notify(['u1'], { type: 'TEST', title: 'x' }),

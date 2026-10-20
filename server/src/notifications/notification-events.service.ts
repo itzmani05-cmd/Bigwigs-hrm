@@ -174,17 +174,16 @@ export class NotificationEventsService {
           },
         },
       });
+      const notified = await this.notifications.alreadyNotifiedMany(
+        payslips.map((p) => ({
+          userId: p.payrollItem.employee.userId,
+          entityId: p.id,
+        })),
+        NotificationType.PAYSLIP_PUBLISHED,
+      );
       for (const payslip of payslips) {
         const userId = payslip.payrollItem.employee.userId;
-        if (
-          await this.notifications.alreadyNotified(
-            userId,
-            NotificationType.PAYSLIP_PUBLISHED,
-            payslip.id,
-          )
-        ) {
-          continue;
-        }
+        if (notified.has(`${userId}:${payslip.id}`)) continue;
         const { payrollMonth, payrollYear } = payslip.payrollItem.payrollRun;
         await this.notifications.notify([userId], {
           type: NotificationType.PAYSLIP_PUBLISHED,
