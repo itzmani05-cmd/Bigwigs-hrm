@@ -1,6 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { Loader2, Pencil, Plus, Trash2, UserMinus, UsersRound, X } from 'lucide-react'
-import { useState, type FormEvent } from 'react'
+import { Loader2, Pencil, Plus, Search, Trash2, UserMinus, UsersRound, X } from 'lucide-react'
+import { useMemo, useState, type FormEvent } from 'react'
 import { toast } from 'sonner'
 import RequirePermission from '../../components/layout/RequirePermission'
 import Avatar from '../../components/ui/Avatar'
@@ -26,9 +26,9 @@ import {
   type OrgTeam,
 } from '../../lib/teamsApi'
 import type { Department, Employee, PaginatedResult } from '../../types/api'
+import { buttonClass } from '../../components/ui/Button'
+import { inputClass } from '../../components/ui/formStyles'
 
-const inputClass =
-  'w-full rounded-lg border border-border-base bg-surface-container-lowest px-3 py-2 text-sm text-on-surface focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20'
 const labelClass = 'mb-1 block text-sm font-semibold text-on-surface'
 
 const useDirectory = () =>
@@ -135,14 +135,10 @@ const TeamFormModal = ({ team, onClose }: { team: OrgTeam | null; onClose: () =>
           />
         </label>
         <div className="col-span-2 flex justify-end gap-2 pt-2">
-          <button type="button" onClick={onClose} className="rounded-lg px-4 py-2 text-sm font-semibold text-on-surface-variant hover:bg-surface-container-low">
+          <button type="button" onClick={onClose} className={buttonClass('ghost')}>
             Cancel
           </button>
-          <button
-            type="submit"
-            disabled={!valid || save.isPending}
-            className="flex items-center gap-2 rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-on-primary hover:bg-primary-container disabled:opacity-60"
-          >
+          <button type="submit" disabled={!valid || save.isPending} className={buttonClass()}>
             {save.isPending && <Loader2 size={16} className="animate-spin" aria-hidden="true" />}
             {team ? 'Save changes' : 'Create team'}
           </button>
@@ -191,24 +187,38 @@ const TeamMembersPanel = ({ teamId, onClose }: { teamId: string; onClose: () => 
     <div className="fixed inset-0 z-50 flex justify-end" role="dialog" aria-modal="true" aria-label="Team members">
       <div className="absolute inset-0 bg-scrim/50" onClick={onClose} aria-hidden="true" />
       <div className="relative flex h-full w-full max-w-md flex-col overflow-y-auto bg-surface shadow-xl">
-        <div className="flex items-start justify-between gap-2 border-b border-border-base p-5">
-          <div className="min-w-0">
-            <h2 className="text-base font-bold text-on-surface">{team?.name ?? 'Team'}</h2>
-            {team && (
-              <p className="text-sm text-on-surface-variant">
-                {team.code}
-                {team.department ? ` · ${team.department.name}` : ''}
-                {team.teamLeader ? ` · Led by ${personName(team.teamLeader)}` : ''}
-              </p>
-            )}
+        <div className="flex items-start justify-between gap-3 border-b border-border-base p-5">
+          <div className="flex min-w-0 items-start gap-3">
+            <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-primary">
+              <UsersRound size={20} strokeWidth={1.75} />
+            </span>
+            <div className="min-w-0">
+              <h2 className="truncate text-section-heading text-on-surface">{team?.name ?? 'Team'}</h2>
+              {team && (
+                <p className="mt-0.5 flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-on-surface-variant">
+                  <span className="rounded bg-surface-container px-1.5 py-0.5 font-mono text-xs font-semibold text-on-surface">{team.code}</span>
+                  {team.department && <span>{team.department.name}</span>}
+                </p>
+              )}
+            </div>
           </div>
           <button type="button" onClick={onClose} className="rounded-lg p-1.5 text-on-surface-variant hover:bg-surface-container-low" aria-label="Close">
             <X size={18} />
           </button>
         </div>
 
-        <div className="flex-1 space-y-4 p-5">
+        <div className="flex-1 space-y-5 p-5">
           {team?.description && <p className="text-sm text-on-surface-variant">{team.description}</p>}
+
+          {team?.teamLeader && (
+            <div className="flex items-center gap-3 rounded-xl border border-border-base bg-surface-container-lowest p-3">
+              <Avatar name={personName(team.teamLeader)} src={employeePhotoSrc(team.teamLeader.id, team.teamLeader.profilePhotoUrl)} size="sm" />
+              <div className="min-w-0">
+                <p className="text-label-caps uppercase text-on-surface-variant">Team leader</p>
+                <p className="truncate text-sm font-semibold text-on-surface">{personName(team.teamLeader)}</p>
+              </div>
+            </div>
+          )}
 
           {canManageMembers && (
             <form
@@ -226,62 +236,63 @@ const TeamMembersPanel = ({ teamId, onClose }: { teamId: string; onClose: () => 
                   </option>
                 ))}
               </select>
-              <button
-                type="submit"
-                disabled={!newMemberId || add.isPending}
-                className="shrink-0 rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-on-primary hover:bg-primary-container disabled:opacity-60"
-              >
+              <button type="submit" disabled={!newMemberId || add.isPending} className={`${buttonClass()} shrink-0`}>
                 Add
               </button>
             </form>
           )}
 
-          {isLoading ? (
-            <ListSkeleton rows={4} label="Loading members" />
-          ) : error || !team ? (
-            <ErrorState message={getApiErrorMessage(error, 'Could not load this team.')} />
-          ) : team.members.length === 0 ? (
-            <EmptyState message="No members yet." />
-          ) : (
-            <ul className="divide-y divide-border-base">
-              {team.members.map(({ employee, joinedAt }) => (
-                <li key={employee.id} className="flex items-center justify-between gap-3 py-3">
-                  <div className="flex min-w-0 items-center gap-3">
-                    <Avatar name={personName(employee)} src={employeePhotoSrc(employee.id, employee.profilePhotoUrl)} size="sm" />
-                    <div className="min-w-0">
-                      <p className="truncate text-sm font-semibold text-on-surface">
-                        {personName(employee)}
-                        {team.teamLeaderId === employee.id && <span className="ml-1.5 text-xs font-semibold text-primary">Leader</span>}
-                      </p>
-                      <p className="text-xs text-on-surface-variant">
-                        {employee.employeeCode} · joined {joinedAt.slice(0, 10)}
-                      </p>
+          <div>
+            <p className="mb-1 text-label-caps uppercase text-on-surface-variant">Members{team ? ` · ${team.members.length}` : ''}</p>
+            {isLoading ? (
+              <ListSkeleton rows={4} label="Loading members" />
+            ) : error || !team ? (
+              <ErrorState message={getApiErrorMessage(error, 'Could not load this team.')} />
+            ) : team.members.length === 0 ? (
+              <EmptyState message="No members yet." />
+            ) : (
+              <ul className="divide-y divide-border-base">
+                {team.members.map(({ employee, joinedAt }) => (
+                  <li key={employee.id} className="flex items-center justify-between gap-3 py-3">
+                    <div className="flex min-w-0 items-center gap-3">
+                      <Avatar name={personName(employee)} src={employeePhotoSrc(employee.id, employee.profilePhotoUrl)} size="sm" />
+                      <div className="min-w-0">
+                        <p className="truncate text-sm font-semibold text-on-surface">
+                          {personName(employee)}
+                          {team.teamLeaderId === employee.id && (
+                            <span className="ml-2 rounded-full bg-primary/10 px-2 py-0.5 text-xs font-semibold text-primary">Leader</span>
+                          )}
+                        </p>
+                        <p className="text-xs text-on-surface-variant">
+                          {employee.employeeCode} · joined {joinedAt.slice(0, 10)}
+                        </p>
+                      </div>
                     </div>
-                  </div>
-                  {canManageMembers && (
-                    <button
-                      type="button"
-                      disabled={remove.isPending}
-                      onClick={async () => {
-                        if (
-                          await confirm({
-                            title: `Remove ${personName(employee)} from ${team.name}?`,
-                            confirmLabel: 'Remove',
-                            tone: 'danger',
-                          })
-                        )
-                          remove.mutate(employee.id)
-                      }}
-                      className="rounded-lg p-2 text-on-surface-variant hover:bg-danger/10 hover:text-danger-text"
-                      aria-label={`Remove ${personName(employee)}`}
-                    >
-                      <UserMinus size={16} />
-                    </button>
-                  )}
-                </li>
-              ))}
-            </ul>
-          )}
+                    {canManageMembers && (
+                      <button
+                        type="button"
+                        disabled={remove.isPending}
+                        onClick={async () => {
+                          if (
+                            await confirm({
+                              title: `Remove ${personName(employee)} from ${team.name}?`,
+                              confirmLabel: 'Remove',
+                              tone: 'danger',
+                            })
+                          )
+                            remove.mutate(employee.id)
+                        }}
+                        className="rounded-lg p-2 text-on-surface-variant hover:bg-danger/10 hover:text-danger-text"
+                        aria-label={`Remove ${personName(employee)}`}
+                      >
+                        <UserMinus size={16} />
+                      </button>
+                    )}
+                  </li>
+                ))}
+              </ul>
+            )}
+          </div>
         </div>
       </div>
     </div>
@@ -299,8 +310,27 @@ const TeamsContent = () => {
   }
   const [editing, setEditing] = useState<OrgTeam | 'new' | null>(null)
   const [openTeamId, setOpenTeamId] = useState<string | null>(null)
+  const [search, setSearch] = useState('')
+  const [departmentFilter, setDepartmentFilter] = useState('')
 
   const { data: teams, isLoading, error } = useQuery({ queryKey: TEAMS_QUERY_KEY, queryFn: fetchTeams })
+
+  const departmentOptions = useMemo(() => {
+    const seen = new Map<string, string>()
+    for (const team of teams ?? []) if (team.department) seen.set(team.department.id, team.department.name)
+    return [...seen.entries()].sort((a, b) => a[1].localeCompare(b[1]))
+  }, [teams])
+
+  const visibleTeams = useMemo(() => {
+    const term = search.trim().toLowerCase()
+    return (teams ?? []).filter((team) => {
+      if (departmentFilter && team.department?.id !== departmentFilter) return false
+      if (!term) return true
+      return [team.name, team.code, team.department?.name, team.teamLeader ? personName(team.teamLeader) : '']
+        .filter(Boolean)
+        .some((value) => value!.toLowerCase().includes(term))
+    })
+  }, [teams, search, departmentFilter])
 
   const toggleActive = useMutation({
     mutationFn: (team: OrgTeam) => updateTeam(team.id, { isActive: !team.isActive }),
@@ -320,6 +350,8 @@ const TeamsContent = () => {
     onError: (err) => toastApiError(err, 'Could not delete the team.'),
   })
 
+  const hasTeams = Boolean(teams && teams.length > 0)
+
   return (
     <div className="space-y-6">
       <PageHeader
@@ -327,16 +359,46 @@ const TeamsContent = () => {
         subtitle="Groups of people who work together, with a leader and members."
         actions={
           can.create && (
-            <button
-              type="button"
-              onClick={() => setEditing('new')}
-              className="flex items-center gap-1.5 rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-on-primary hover:bg-primary-container"
-            >
+            <button type="button" onClick={() => setEditing('new')} className={buttonClass()}>
               <Plus size={16} /> New team
             </button>
           )
         }
       />
+
+      {hasTeams && (
+        <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
+          <div className="relative w-full sm:max-w-xs">
+            <Search size={16} strokeWidth={1.5} className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-on-surface-variant" />
+            <input
+              type="search"
+              value={search}
+              onChange={(e) => setSearch(e.target.value)}
+              placeholder="Search teams, codes or leaders"
+              aria-label="Search teams"
+              className={`${inputClass} pl-9`}
+            />
+          </div>
+          {departmentOptions.length > 0 && (
+            <select
+              value={departmentFilter}
+              onChange={(e) => setDepartmentFilter(e.target.value)}
+              aria-label="Filter by department"
+              className={`${inputClass} sm:w-52`}
+            >
+              <option value="">All departments</option>
+              {departmentOptions.map(([id, name]) => (
+                <option key={id} value={id}>
+                  {name}
+                </option>
+              ))}
+            </select>
+          )}
+          <p className="text-sm text-on-surface-variant sm:ml-auto">
+            {visibleTeams.length} {visibleTeams.length === 1 ? 'team' : 'teams'}
+          </p>
+        </div>
+      )}
 
       {isLoading ? (
         <div className="grid grid-cols-1 gap-gutter md:grid-cols-2 xl:grid-cols-3">
@@ -346,7 +408,7 @@ const TeamsContent = () => {
         </div>
       ) : error ? (
         <ErrorState message={getApiErrorMessage(error, 'Could not load teams.')} />
-      ) : !teams || teams.length === 0 ? (
+      ) : !hasTeams ? (
         <Card>
           <EmptyState
             message="No teams yet."
@@ -360,41 +422,58 @@ const TeamsContent = () => {
             }
           />
         </Card>
+      ) : visibleTeams.length === 0 ? (
+        <Card>
+          <EmptyState message="No teams match your search." hint="Try a different name, code or department." />
+        </Card>
       ) : (
         <div className="grid grid-cols-1 gap-gutter md:grid-cols-2 xl:grid-cols-3">
-          {teams.map((team) => (
-            <Card key={team.id} className={`flex flex-col gap-3 ${team.isActive ? '' : 'opacity-60'}`}>
-              <div className="flex items-start justify-between gap-2">
-                <div className="min-w-0">
-                  <p className="truncate font-bold text-on-surface">{team.name}</p>
-                  <p className="text-xs text-on-surface-variant">
-                    <span className="font-mono">{team.code}</span>
-                    {team.department ? ` · ${team.department.name}` : ''}
-                  </p>
-                </div>
-                {!team.isActive && (
-                  <span className="shrink-0 rounded-full bg-on-surface-variant/10 px-2 py-0.5 text-xs font-semibold text-on-surface-variant">
-                    Inactive
+          {visibleTeams.map((team) => (
+            <Card key={team.id} className="flex flex-col !p-0">
+              <div className={`flex flex-1 flex-col gap-4 p-5 ${team.isActive ? '' : 'opacity-70'}`}>
+                <div className="flex items-start gap-3">
+                  <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-primary">
+                    <UsersRound size={20} strokeWidth={1.75} />
                   </span>
-                )}
-              </div>
-              {team.description && <p className="line-clamp-2 text-sm text-on-surface-variant">{team.description}</p>}
-              <div className="flex items-center gap-2 text-sm text-on-surface-variant">
-                {team.teamLeader ? (
-                  <>
-                    <Avatar
-                      name={personName(team.teamLeader)}
-                      src={employeePhotoSrc(team.teamLeader.id, team.teamLeader.profilePhotoUrl)}
-                      size="sm"
-                      className="h-7 w-7 text-[10px]"
-                    />
-                    <span className="truncate">{personName(team.teamLeader)}</span>
-                  </>
+                  <div className="min-w-0 flex-1">
+                    <p className="truncate text-body-semibold text-on-surface">{team.name}</p>
+                    <p className="mt-0.5 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-on-surface-variant">
+                      <span className="rounded bg-surface-container px-1.5 py-0.5 font-mono font-semibold text-on-surface">{team.code}</span>
+                      {team.department && <span className="truncate">{team.department.name}</span>}
+                    </p>
+                  </div>
+                  {!team.isActive && (
+                    <span className="shrink-0 rounded-full bg-on-surface-variant/10 px-2 py-0.5 text-xs font-semibold text-on-surface-variant">Inactive</span>
+                  )}
+                </div>
+
+                {team.description ? (
+                  <p className="line-clamp-2 text-sm text-on-surface-variant">{team.description}</p>
                 ) : (
-                  <span>No team leader</span>
+                  <p className="text-sm italic text-on-surface-variant/70">No description</p>
                 )}
+
+                <div className="mt-auto flex items-center gap-2.5 text-sm text-on-surface-variant">
+                  {team.teamLeader ? (
+                    <>
+                      <Avatar
+                        name={personName(team.teamLeader)}
+                        src={employeePhotoSrc(team.teamLeader.id, team.teamLeader.profilePhotoUrl)}
+                        size="sm"
+                        className="h-7 w-7 text-[10px]"
+                      />
+                      <span className="min-w-0">
+                        <span className="block text-[11px] uppercase leading-3 tracking-wide text-on-surface-variant/80">Leader</span>
+                        <span className="block truncate font-medium text-on-surface">{personName(team.teamLeader)}</span>
+                      </span>
+                    </>
+                  ) : (
+                    <span>No team leader</span>
+                  )}
+                </div>
               </div>
-              <div className="mt-auto flex items-center justify-between gap-2 border-t border-border-base pt-3">
+
+              <div className="flex items-center justify-between gap-2 border-t border-border-base px-5 py-3">
                 <button
                   type="button"
                   onClick={() => setOpenTeamId(team.id)}
