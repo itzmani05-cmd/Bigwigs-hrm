@@ -31,17 +31,15 @@ export class JwtStrategy extends PassportStrategy(Strategy) {
     const token = tokenExtractor(req);
     const session = await this.prisma.authSession.findUnique({
       where: { tokenHash: this.authService.hashToken(token ?? '') },
+      include: { user: true },
     });
 
     if (!session || session.revokedAt || session.expiresAt < new Date()) {
       throw new UnauthorizedException('Session expired or revoked');
     }
 
-    const user = await this.prisma.user.findUnique({
-      where: { id: payload.sub },
-    });
-
-    if (!user || !user.isActive) {
+    const { user } = session;
+    if (session.userId !== payload.sub || !user.isActive) {
       throw new UnauthorizedException();
     }
 
