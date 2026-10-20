@@ -37,6 +37,7 @@ const TeamApprovalsPage = lazyPage(() => import('./pages/leave/TeamApprovalsPage
 const MyTeamPage = lazyPage(() => import('./pages/team/MyTeamPage'))
 const TeamsPage = lazyPage(() => import('./pages/teams/TeamsPage'))
 const ActivityPage = lazyPage(() => import('./pages/activity/ActivityPage'))
+const NotFoundPage = lazyPage(() => import('./pages/NotFoundPage'))
 const CompanySetupPage = lazyPage(() => import('./pages/companySetup/CompanySetupPage'))
 const LoginPage = lazyPage(() => import('./pages/LoginPage'))
 const NewProjectPage = lazyPage(() => import('./pages/projects/NewProjectPage'))
@@ -60,6 +61,7 @@ const App = () => {
   return (
     <Suspense fallback={null}>
       <Routes>
+        <Route path="/" element={<Navigate to="/dashboard" replace />} />
         <Route path="/login" element={<LoginPage />} />
         <Route path="/signup" element={<SignupPage />} />
         <Route path="/terms" element={<LegalPage />} />
@@ -116,9 +118,9 @@ const App = () => {
           <Route path="/settings" element={<UserProfileSettingsPage />} />
           <Route path="/roles" element={<RolesPermissionsPage />} />
           <Route path="/audit-flags" element={<AuditFlagsPage />} />
+          <Route path="*" element={<NotFoundPage />} />
         </Route>
 
-        <Route path="*" element={<Navigate to="/dashboard" replace />} />
       </Routes>
     </Suspense>
   )
