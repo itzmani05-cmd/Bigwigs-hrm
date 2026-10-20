@@ -346,7 +346,7 @@ const StickyNotesPopover = () => {
                 type="button"
                 onClick={() => saveMutation.mutate(editor)}
                 disabled={!editor.title.trim() || saveMutation.isPending}
-                className="rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-on-primary transition hover:bg-surface-tint disabled:opacity-60"
+                className="rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-on-primary transition hover:bg-primary-container disabled:opacity-50"
               >
                 {saveMutation.isPending ? 'Saving…' : 'Save'}
               </button>

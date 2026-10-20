@@ -90,7 +90,7 @@ const WorkspaceProjectRow = ({
 
   if (renaming) {
     return (
-      <div className="flex items-center gap-2 rounded-lg border border-border-base bg-surface-container-lowest px-2.5 py-1.5">
+      <div className="flex items-center gap-2 rounded-xl border border-border-base bg-surface-container-lowest px-2.5 py-1.5">
         <span
           className={`flex h-5 w-5 shrink-0 items-center justify-center rounded-full text-[10px] font-bold ${projectLogoColor(project.id)}`}
         >

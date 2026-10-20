@@ -1,5 +1,4 @@
 import {
-  Activity,
   Box,
   CalendarCheck2,
   ChevronDown,
@@ -62,7 +61,6 @@ const NAV_ORDER = [
   '/employees',
   '/teams',
   '/leave/approvals',
-  '/activity',
   '/checklist-templates',
   '/offboarding',
   '/policies',
@@ -251,11 +249,11 @@ const Sidebar = ({ mobileOpen = false, onClose }: { mobileOpen?: boolean; onClos
       show: hasPermission('teams:read'),
     },
     {
-      to: '/activity',
+      to: '/leave/approvals',
       section: 'people',
-      label: 'Activity',
-      icon: Activity,
-      show: hasPermission('activity:read-all'),
+      label: 'Leave Approvals',
+      icon: ClipboardList,
+      show: hasPermission('leave-requests:approve'),
     },
     {
       to: '/projects',
@@ -304,13 +302,6 @@ const Sidebar = ({ mobileOpen = false, onClose }: { mobileOpen?: boolean; onClos
         !isSuperAdmin &&
         Boolean(profile?.employeeId) &&
         (hasPermission('leave-requests:apply') || hasPermission('leave-balances:read')),
-    },
-    {
-      to: '/leave/approvals',
-      section: 'people',
-      label: 'Leave Approvals',
-      icon: ClipboardList,
-      show: hasPermission('leave-requests:approve'),
     },
     {
       to: '/payroll',

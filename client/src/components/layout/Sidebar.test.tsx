@@ -117,7 +117,6 @@ describe('Sidebar', () => {
         'People',
         'Teams',
         'Leave Approvals',
-        'Activity',
         'Checklists',
         'Offboarding',
       ])

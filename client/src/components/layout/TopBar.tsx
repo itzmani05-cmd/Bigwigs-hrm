@@ -1,4 +1,4 @@
-import { Calendar, Menu, Moon, Search, Sun } from 'lucide-react'
+import { Activity, Calendar, Menu, Moon, Search, Sun } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import { useAuth } from '../../context/AuthContext'
 import { employeePhotoSrc } from '../../lib/employeePhoto'
@@ -15,7 +15,7 @@ const iconButton =
  * sidebar now, so the bar no longer changes between the dashboard and other pages.
  */
 const TopBar = ({ onMenuClick }: { onMenuClick?: () => void }) => {
-  const { profile } = useAuth()
+  const { profile, hasPermission } = useAuth()
   const { theme, toggle } = useTheme()
   const name = profileName(profile)
 
@@ -54,6 +54,11 @@ const TopBar = ({ onMenuClick }: { onMenuClick?: () => void }) => {
         >
           {theme === 'dark' ? <Sun size={18} strokeWidth={1.75} /> : <Moon size={18} strokeWidth={1.75} />}
         </button>
+        {hasPermission('activity:read-all') && (
+          <Link to="/activity" className={iconButton} aria-label="Activity" title="Activity">
+            <Activity size={18} strokeWidth={1.75} />
+          </Link>
+        )}
         <Link to="/calendar" className={`${iconButton} hidden sm:flex`} aria-label="Holidays & events" title="Holidays & events">
           <Calendar size={18} strokeWidth={1.75} />
         </Link>

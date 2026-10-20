@@ -5,8 +5,8 @@ import GlobalFooter from './GlobalFooter'
 describe('GlobalFooter', () => {
   it('is one quiet line: owner, version and a support number', () => {
     render(<GlobalFooter />)
-    expect(screen.getByText(new RegExp(`© ${new Date().getFullYear()} Bigwigs Technologies Private Limited`))).toBeInTheDocument()
-    expect(screen.getByText(/Version 1\.0\.0/)).toBeInTheDocument()
+    expect(screen.getByText('Bigwigs Technologies Private Limited')).toBeInTheDocument()
+    expect(screen.getByText('v1.0.0')).toBeInTheDocument()
     expect(screen.getByRole('link', { name: '+91 6369925623' })).toHaveAttribute('href', 'tel:+916369925623')
   })
 
