@@ -7,6 +7,7 @@ import {
   Patch,
   Post,
   UseGuards,
+  ParseUUIDPipe,
 } from '@nestjs/common';
 import { ApiTags } from '@nestjs/swagger';
 import { AuditService } from '../audit/audit.service';
@@ -31,7 +32,7 @@ export class ProjectMembersController {
   @Get()
   @RequirePermissions('project-members:read')
   list(
-    @Param('projectId') projectId: string,
+    @Param('projectId', ParseUUIDPipe) projectId: string,
     @CurrentUser() currentUser: User,
   ) {
     return this.membersService.list(projectId, currentUser.id);
@@ -40,7 +41,7 @@ export class ProjectMembersController {
   @Post()
   @RequirePermissions('project-members:manage')
   async add(
-    @Param('projectId') projectId: string,
+    @Param('projectId', ParseUUIDPipe) projectId: string,
     @Body() dto: AddProjectMemberDto,
     @CurrentUser() currentUser: User,
   ) {
@@ -62,8 +63,8 @@ export class ProjectMembersController {
   @Patch(':memberId')
   @RequirePermissions('project-members:manage')
   async updateRole(
-    @Param('projectId') projectId: string,
-    @Param('memberId') memberId: string,
+    @Param('projectId', ParseUUIDPipe) projectId: string,
+    @Param('memberId', ParseUUIDPipe) memberId: string,
     @Body() dto: UpdateProjectMemberDto,
     @CurrentUser() currentUser: User,
   ) {
@@ -86,8 +87,8 @@ export class ProjectMembersController {
   @Delete(':memberId')
   @RequirePermissions('project-members:manage')
   async remove(
-    @Param('projectId') projectId: string,
-    @Param('memberId') memberId: string,
+    @Param('projectId', ParseUUIDPipe) projectId: string,
+    @Param('memberId', ParseUUIDPipe) memberId: string,
     @CurrentUser() currentUser: User,
   ) {
     await this.membersService.remove(projectId, memberId, currentUser.id);

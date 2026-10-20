@@ -7,6 +7,7 @@ import {
   Patch,
   Post,
   UseGuards,
+  ParseUUIDPipe,
 } from '@nestjs/common';
 import { ApiTags } from '@nestjs/swagger';
 import { AuditService } from '../audit/audit.service';
@@ -32,14 +33,14 @@ export class TaskCommentsController {
 
   @Get('tasks/:taskId/comments')
   @RequirePermissions('task-comments:read')
-  list(@Param('taskId') taskId: string, @CurrentUser() currentUser: User) {
+  list(@Param('taskId', ParseUUIDPipe) taskId: string, @CurrentUser() currentUser: User) {
     return this.commentsService.list(taskId, currentUser.id);
   }
 
   @Post('tasks/:taskId/comments')
   @RequirePermissions('task-comments:create')
   async create(
-    @Param('taskId') taskId: string,
+    @Param('taskId', ParseUUIDPipe) taskId: string,
     @Body() dto: CreateTaskCommentDto,
     @CurrentUser() currentUser: User,
   ) {
@@ -66,7 +67,7 @@ export class TaskCommentsController {
   @Patch('comments/:commentId')
   @RequirePermissions('task-comments:create')
   async update(
-    @Param('commentId') commentId: string,
+    @Param('commentId', ParseUUIDPipe) commentId: string,
     @Body() dto: UpdateTaskCommentDto,
     @CurrentUser() currentUser: User,
   ) {
@@ -87,7 +88,7 @@ export class TaskCommentsController {
   @Delete('comments/:commentId')
   @RequirePermissions('task-comments:create')
   async remove(
-    @Param('commentId') commentId: string,
+    @Param('commentId', ParseUUIDPipe) commentId: string,
     @CurrentUser() currentUser: User,
   ) {
     await this.commentsService.remove(commentId, currentUser.id);

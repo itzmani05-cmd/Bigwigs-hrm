@@ -1,4 +1,4 @@
-import { Controller, Get, Param, Query, UseGuards } from '@nestjs/common';
+import { Controller, Get, Param, Query, UseGuards, ParseUUIDPipe } from '@nestjs/common';
 import { ApiTags } from '@nestjs/swagger';
 import { CurrentUser } from '../auth/current-user.decorator';
 import { JwtAuthGuard } from '../auth/jwt-auth.guard';
@@ -22,7 +22,7 @@ export class PresenceController {
 
   @Get(':userId')
   @RequirePermissions('activity:read')
-  get(@Param('userId') userId: string, @CurrentUser() currentUser: User) {
+  get(@Param('userId', ParseUUIDPipe) userId: string, @CurrentUser() currentUser: User) {
     return this.activityService.presenceFor(currentUser.id, userId);
   }
 }

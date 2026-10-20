@@ -7,6 +7,7 @@ import {
   Patch,
   Post,
   UseGuards,
+  ParseUUIDPipe,
 } from '@nestjs/common';
 import { ApiTags } from '@nestjs/swagger';
 import { JwtAuthGuard } from '../auth/jwt-auth.guard';
@@ -30,7 +31,7 @@ export class DepartmentsController {
 
   @Get(':id')
   @RequirePermissions('departments:read')
-  get(@Param('id') id: string) {
+  get(@Param('id', ParseUUIDPipe) id: string) {
     return this.departmentsService.get(id);
   }
 
@@ -42,13 +43,13 @@ export class DepartmentsController {
 
   @Patch(':id')
   @RequirePermissions('departments:update')
-  update(@Param('id') id: string, @Body() dto: UpdateDepartmentDto) {
+  update(@Param('id', ParseUUIDPipe) id: string, @Body() dto: UpdateDepartmentDto) {
     return this.departmentsService.update(id, dto);
   }
 
   @Delete(':id')
   @RequirePermissions('departments:delete')
-  async remove(@Param('id') id: string) {
+  async remove(@Param('id', ParseUUIDPipe) id: string) {
     await this.departmentsService.remove(id);
     return { message: 'Department deleted' };
   }

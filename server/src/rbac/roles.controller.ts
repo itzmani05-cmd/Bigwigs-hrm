@@ -7,6 +7,7 @@ import {
   Patch,
   Post,
   UseGuards,
+  ParseUUIDPipe,
 } from '@nestjs/common';
 import { ApiTags } from '@nestjs/swagger';
 import { JwtAuthGuard } from '../auth/jwt-auth.guard';
@@ -30,7 +31,7 @@ export class RolesController {
 
   @Get(':id')
   @RequirePermissions('roles:read')
-  get(@Param('id') id: string) {
+  get(@Param('id', ParseUUIDPipe) id: string) {
     return this.rbacService.getRole(id);
   }
 
@@ -42,13 +43,13 @@ export class RolesController {
 
   @Patch(':id')
   @RequirePermissions('roles:update')
-  update(@Param('id') id: string, @Body() dto: UpdateRoleDto) {
+  update(@Param('id', ParseUUIDPipe) id: string, @Body() dto: UpdateRoleDto) {
     return this.rbacService.updateRole(id, dto);
   }
 
   @Delete(':id')
   @RequirePermissions('roles:delete')
-  async remove(@Param('id') id: string) {
+  async remove(@Param('id', ParseUUIDPipe) id: string) {
     await this.rbacService.deleteRole(id);
     return { message: 'Role deleted' };
   }

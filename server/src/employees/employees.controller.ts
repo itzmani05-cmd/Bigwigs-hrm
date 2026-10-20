@@ -7,6 +7,7 @@ import {
   Post,
   Query,
   UseGuards,
+  ParseUUIDPipe,
 } from '@nestjs/common';
 import { ApiTags } from '@nestjs/swagger';
 import { AuditService } from '../audit/audit.service';
@@ -45,7 +46,7 @@ export class EmployeesController {
 
   @Get(':employeeId')
   @RequirePermissions('employees:read')
-  get(@Param('employeeId') employeeId: string) {
+  get(@Param('employeeId', ParseUUIDPipe) employeeId: string) {
     return this.employeesService.get(employeeId);
   }
 
@@ -70,7 +71,7 @@ export class EmployeesController {
   @Patch(':employeeId')
   @RequirePermissions('employees:update')
   async update(
-    @Param('employeeId') employeeId: string,
+    @Param('employeeId', ParseUUIDPipe) employeeId: string,
     @Body() dto: UpdateEmployeeDto,
     @CurrentUser() currentUser: User,
   ) {
@@ -91,7 +92,7 @@ export class EmployeesController {
   @Patch(':employeeId/activate')
   @RequirePermissions('employees:activate')
   async activate(
-    @Param('employeeId') employeeId: string,
+    @Param('employeeId', ParseUUIDPipe) employeeId: string,
     @CurrentUser() currentUser: User,
   ) {
     const employee = await this.employeesService.setActiveStatus(
@@ -111,7 +112,7 @@ export class EmployeesController {
   @Patch(':employeeId/deactivate')
   @RequirePermissions('employees:deactivate')
   async deactivate(
-    @Param('employeeId') employeeId: string,
+    @Param('employeeId', ParseUUIDPipe) employeeId: string,
     @CurrentUser() currentUser: User,
   ) {
     const employee = await this.employeesService.setActiveStatus(

@@ -8,6 +8,7 @@ import {
   Post,
   Query,
   UseGuards,
+  ParseUUIDPipe,
 } from '@nestjs/common';
 import { ApiTags } from '@nestjs/swagger';
 import { CurrentUser } from '../auth/current-user.decorator';
@@ -54,7 +55,7 @@ export class ActivityController {
   @Get('users/:userId')
   @RequirePermissions('activity:read')
   userActivity(
-    @Param('userId') userId: string,
+    @Param('userId', ParseUUIDPipe) userId: string,
     @CurrentUser() currentUser: User,
   ) {
     return this.activityService.userActivity(currentUser.id, userId);
@@ -63,7 +64,7 @@ export class ActivityController {
   @Get('users/:userId/sessions')
   @RequirePermissions('activity:read')
   sessions(
-    @Param('userId') userId: string,
+    @Param('userId', ParseUUIDPipe) userId: string,
     @Query() query: QuerySessionsDto,
     @CurrentUser() currentUser: User,
   ) {

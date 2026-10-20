@@ -64,7 +64,7 @@ describe('upload size limit', () => {
 
     const upload = (bytes: number) =>
       request(app.getHttpServer())
-        .post('/employees/emp-1/photo')
+        .post('/employees/3f2504e0-4f89-41d3-9a0c-0305e82c3301/photo')
         .attach('file', pngOfSize(bytes), {
           filename: 'me.png',
           contentType: 'image/png',

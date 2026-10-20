@@ -8,6 +8,7 @@ import {
   Post,
   Query,
   UseGuards,
+  ParseUUIDPipe,
 } from '@nestjs/common';
 import { ApiTags } from '@nestjs/swagger';
 import { AuditService } from '../audit/audit.service';
@@ -38,13 +39,13 @@ export class ProjectsController {
 
   @Get(':id/summary')
   @RequirePermissions('projects:read')
-  summary(@Param('id') id: string, @CurrentUser() currentUser: User) {
+  summary(@Param('id', ParseUUIDPipe) id: string, @CurrentUser() currentUser: User) {
     return this.projectsService.summary(id, currentUser.id);
   }
 
   @Get(':id')
   @RequirePermissions('projects:read')
-  get(@Param('id') id: string, @CurrentUser() currentUser: User) {
+  get(@Param('id', ParseUUIDPipe) id: string, @CurrentUser() currentUser: User) {
     return this.projectsService.get(id, currentUser.id);
   }
 
@@ -67,7 +68,7 @@ export class ProjectsController {
   @Patch(':id')
   @RequirePermissions('projects:update')
   async update(
-    @Param('id') id: string,
+    @Param('id', ParseUUIDPipe) id: string,
     @Body() dto: UpdateProjectDto,
     @CurrentUser() currentUser: User,
   ) {
@@ -83,7 +84,7 @@ export class ProjectsController {
 
   @Delete(':id')
   @RequirePermissions('projects:delete')
-  async remove(@Param('id') id: string, @CurrentUser() currentUser: User) {
+  async remove(@Param('id', ParseUUIDPipe) id: string, @CurrentUser() currentUser: User) {
     await this.projectsService.remove(id, currentUser.id);
     await this.auditService.log({
       actorId: currentUser.id,

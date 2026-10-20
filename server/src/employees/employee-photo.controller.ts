@@ -11,6 +11,7 @@ import {
   UseFilters,
   UseGuards,
   UseInterceptors,
+  ParseUUIDPipe,
 } from '@nestjs/common';
 import { FileInterceptor } from '@nestjs/platform-express';
 import { ApiConsumes, ApiTags } from '@nestjs/swagger';
@@ -37,7 +38,7 @@ export class EmployeePhotoController {
 
   /** Redirects to the image itself, so this URL works directly as an <img src>. */
   @Get()
-  async get(@Param('employeeId') employeeId: string, @Res() res: Response) {
+  async get(@Param('employeeId', ParseUUIDPipe) employeeId: string, @Res() res: Response) {
     const url = await this.photoService.getPhotoUrl(employeeId);
     if (!url) throw new NotFoundException('No profile photo');
     // The client puts the photo's key in the URL, so a new photo is a new URL
@@ -51,7 +52,7 @@ export class EmployeePhotoController {
   @UseFilters(MulterExceptionFilter)
   @UseInterceptors(FileInterceptor('file', photoMulterOptions))
   async upload(
-    @Param('employeeId') employeeId: string,
+    @Param('employeeId', ParseUUIDPipe) employeeId: string,
     @UploadedFile(VerifiedUploadPipe) file: Express.Multer.File | undefined,
     @CurrentUser() currentUser: User,
   ) {
@@ -72,7 +73,7 @@ export class EmployeePhotoController {
 
   @Delete()
   async remove(
-    @Param('employeeId') employeeId: string,
+    @Param('employeeId', ParseUUIDPipe) employeeId: string,
     @CurrentUser() currentUser: User,
   ) {
     await this.photoService.remove(employeeId, currentUser);

@@ -7,6 +7,7 @@ import {
   Patch,
   Post,
   UseGuards,
+  ParseUUIDPipe,
 } from '@nestjs/common';
 import { ApiTags } from '@nestjs/swagger';
 import { JwtAuthGuard } from '../auth/jwt-auth.guard';
@@ -30,7 +31,7 @@ export class ShiftsController {
 
   @Get(':id')
   @RequirePermissions('shifts:read')
-  get(@Param('id') id: string) {
+  get(@Param('id', ParseUUIDPipe) id: string) {
     return this.shiftsService.get(id);
   }
 
@@ -42,13 +43,13 @@ export class ShiftsController {
 
   @Patch(':id')
   @RequirePermissions('shifts:update')
-  update(@Param('id') id: string, @Body() dto: UpdateShiftDto) {
+  update(@Param('id', ParseUUIDPipe) id: string, @Body() dto: UpdateShiftDto) {
     return this.shiftsService.update(id, dto);
   }
 
   @Delete(':id')
   @RequirePermissions('shifts:delete')
-  async remove(@Param('id') id: string) {
+  async remove(@Param('id', ParseUUIDPipe) id: string) {
     await this.shiftsService.remove(id);
     return { message: 'Shift deleted' };
   }

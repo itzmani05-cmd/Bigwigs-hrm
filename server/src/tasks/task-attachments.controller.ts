@@ -9,6 +9,7 @@ import {
   UseFilters,
   UseGuards,
   UseInterceptors,
+  ParseUUIDPipe,
 } from '@nestjs/common';
 import { FileInterceptor } from '@nestjs/platform-express';
 import { ApiTags } from '@nestjs/swagger';
@@ -35,7 +36,7 @@ export class TaskAttachmentsController {
 
   @Get('tasks/:taskId/attachments')
   @RequirePermissions('task-attachments:read')
-  list(@Param('taskId') taskId: string, @CurrentUser() currentUser: User) {
+  list(@Param('taskId', ParseUUIDPipe) taskId: string, @CurrentUser() currentUser: User) {
     return this.attachmentsService.list(taskId, currentUser.id);
   }
 
@@ -44,7 +45,7 @@ export class TaskAttachmentsController {
   @UseFilters(MulterExceptionFilter)
   @UseInterceptors(FileInterceptor('file', attachmentMulterOptions))
   async create(
-    @Param('taskId') taskId: string,
+    @Param('taskId', ParseUUIDPipe) taskId: string,
     @UploadedFile(VerifiedUploadPipe) file: Express.Multer.File | undefined,
     @CurrentUser() currentUser: User,
   ) {
@@ -69,7 +70,7 @@ export class TaskAttachmentsController {
   @Get('attachments/:attachmentId/download')
   @RequirePermissions('task-attachments:read')
   async download(
-    @Param('attachmentId') attachmentId: string,
+    @Param('attachmentId', ParseUUIDPipe) attachmentId: string,
     @CurrentUser() currentUser: User,
     @Res() res: Response,
   ) {
@@ -84,7 +85,7 @@ export class TaskAttachmentsController {
   @Delete('attachments/:attachmentId')
   @RequirePermissions('task-attachments:delete')
   async remove(
-    @Param('attachmentId') attachmentId: string,
+    @Param('attachmentId', ParseUUIDPipe) attachmentId: string,
     @CurrentUser() currentUser: User,
   ) {
     await this.attachmentsService.remove(attachmentId, currentUser.id);

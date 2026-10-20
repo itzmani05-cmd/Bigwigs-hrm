@@ -6,6 +6,7 @@ import {
   Param,
   Post,
   UseGuards,
+  ParseUUIDPipe,
 } from '@nestjs/common';
 import { ApiTags } from '@nestjs/swagger';
 import { AuditService } from '../audit/audit.service';
@@ -28,14 +29,14 @@ export class UserRolesController {
 
   @Get()
   @RequirePermissions('user-roles:assign')
-  list(@Param('userId') userId: string) {
+  list(@Param('userId', ParseUUIDPipe) userId: string) {
     return this.rbacService.getUserRoles(userId);
   }
 
   @Post()
   @RequirePermissions('user-roles:assign')
   async assign(
-    @Param('userId') userId: string,
+    @Param('userId', ParseUUIDPipe) userId: string,
     @Body() dto: AssignRoleDto,
     @CurrentUser() currentUser: User,
   ) {
@@ -57,8 +58,8 @@ export class UserRolesController {
   @Delete(':roleId')
   @RequirePermissions('user-roles:remove')
   async remove(
-    @Param('userId') userId: string,
-    @Param('roleId') roleId: string,
+    @Param('userId', ParseUUIDPipe) userId: string,
+    @Param('roleId', ParseUUIDPipe) roleId: string,
     @CurrentUser() currentUser: User,
   ) {
     await this.rbacService.removeRole(userId, roleId);

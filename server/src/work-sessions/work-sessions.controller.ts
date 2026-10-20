@@ -8,6 +8,7 @@ import {
   Patch,
   Post,
   UseGuards,
+  ParseUUIDPipe,
 } from '@nestjs/common';
 import { ApiTags } from '@nestjs/swagger';
 import { AuditService } from '../audit/audit.service';
@@ -30,14 +31,14 @@ export class WorkSessionsController {
 
   @Get(':sessionId')
   @RequirePermissions('work-sessions:read')
-  get(@Param('sessionId') sessionId: string, @CurrentUser() currentUser: User) {
+  get(@Param('sessionId', ParseUUIDPipe) sessionId: string, @CurrentUser() currentUser: User) {
     return this.workSessionsService.get(sessionId, currentUser.id);
   }
 
   @Patch(':sessionId')
   @RequirePermissions('work-sessions:manage')
   async update(
-    @Param('sessionId') sessionId: string,
+    @Param('sessionId', ParseUUIDPipe) sessionId: string,
     @Body() dto: UpdateWorkSessionDto,
     @CurrentUser() currentUser: User,
   ) {
@@ -59,7 +60,7 @@ export class WorkSessionsController {
   @HttpCode(HttpStatus.OK)
   @RequirePermissions('work-sessions:manage')
   async end(
-    @Param('sessionId') sessionId: string,
+    @Param('sessionId', ParseUUIDPipe) sessionId: string,
     @CurrentUser() currentUser: User,
   ) {
     const session = await this.workSessionsService.end(

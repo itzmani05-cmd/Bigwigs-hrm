@@ -9,6 +9,7 @@ import {
   Post,
   Query,
   UseGuards,
+  ParseUUIDPipe,
 } from '@nestjs/common';
 import { ApiTags } from '@nestjs/swagger';
 import { AuditService } from '../audit/audit.service';
@@ -94,7 +95,7 @@ export class AttendanceController {
   @Get(':attendanceId')
   @RequirePermissions('attendance:read')
   get(
-    @Param('attendanceId') attendanceId: string,
+    @Param('attendanceId', ParseUUIDPipe) attendanceId: string,
     @CurrentUser() currentUser: User,
   ) {
     return this.attendanceService.get(attendanceId, currentUser.id);
@@ -103,7 +104,7 @@ export class AttendanceController {
   @Patch(':attendanceId')
   @RequirePermissions('attendance:correct')
   async update(
-    @Param('attendanceId') attendanceId: string,
+    @Param('attendanceId', ParseUUIDPipe) attendanceId: string,
     @Body() dto: CorrectAttendanceDto,
     @CurrentUser() currentUser: User,
   ) {
@@ -113,7 +114,7 @@ export class AttendanceController {
   @Post(':attendanceId/correct')
   @RequirePermissions('attendance:correct')
   async correctAttendance(
-    @Param('attendanceId') attendanceId: string,
+    @Param('attendanceId', ParseUUIDPipe) attendanceId: string,
     @Body() dto: CorrectAttendanceDto,
     @CurrentUser() currentUser: User,
   ) {

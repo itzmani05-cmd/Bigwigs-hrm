@@ -78,13 +78,13 @@ export class LeaveRequestsController {
 
   @Get(':id')
   @RequirePermissions('leave-requests:read')
-  get(@Param('id') id: string) {
+  get(@Param('id', ParseUUIDPipe) id: string) {
     return this.leaveRequestsService.get(id);
   }
 
   @Patch(':id/cancel')
   @RequirePermissions('leave-requests:cancel')
-  async cancel(@Param('id') id: string, @CurrentUser() currentUser: User) {
+  async cancel(@Param('id', ParseUUIDPipe) id: string, @CurrentUser() currentUser: User) {
     const leaveRequest = await this.leaveRequestsService.cancel(
       id,
       currentUser.id,
@@ -101,7 +101,7 @@ export class LeaveRequestsController {
   @Post(':id/approve')
   @RequirePermissions('leave-requests:approve')
   async approve(
-    @Param('id') id: string,
+    @Param('id', ParseUUIDPipe) id: string,
     @Body() dto: DecideLeaveDto,
     @CurrentUser() currentUser: User,
   ) {
@@ -123,7 +123,7 @@ export class LeaveRequestsController {
   @Post(':id/reject')
   @RequirePermissions('leave-requests:approve')
   async reject(
-    @Param('id') id: string,
+    @Param('id', ParseUUIDPipe) id: string,
     @Body() dto: DecideLeaveDto,
     @CurrentUser() currentUser: User,
   ) {
@@ -145,7 +145,7 @@ export class LeaveRequestsController {
   @Post(':id/send-back')
   @RequirePermissions('leave-requests:approve')
   async sendBack(
-    @Param('id') id: string,
+    @Param('id', ParseUUIDPipe) id: string,
     @Body() dto: DecideLeaveDto,
     @CurrentUser() currentUser: User,
   ) {

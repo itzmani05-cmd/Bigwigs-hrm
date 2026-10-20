@@ -8,6 +8,7 @@ import {
   Post,
   Query,
   UseGuards,
+  ParseUUIDPipe,
 } from '@nestjs/common';
 import { ApiTags } from '@nestjs/swagger';
 import { AuditService } from '../audit/audit.service';
@@ -35,7 +36,7 @@ export class TasksController {
   @Get('boards/:boardId/tasks')
   @RequirePermissions('tasks:read')
   list(
-    @Param('boardId') boardId: string,
+    @Param('boardId', ParseUUIDPipe) boardId: string,
     @Query() query: QueryTasksDto,
     @CurrentUser() currentUser: User,
   ) {
@@ -45,7 +46,7 @@ export class TasksController {
   @Post('boards/:boardId/tasks')
   @RequirePermissions('tasks:create')
   async create(
-    @Param('boardId') boardId: string,
+    @Param('boardId', ParseUUIDPipe) boardId: string,
     @Body() dto: CreateTaskDto,
     @CurrentUser() currentUser: User,
   ) {
@@ -62,14 +63,14 @@ export class TasksController {
 
   @Get('tasks/:taskId')
   @RequirePermissions('tasks:read')
-  get(@Param('taskId') taskId: string, @CurrentUser() currentUser: User) {
+  get(@Param('taskId', ParseUUIDPipe) taskId: string, @CurrentUser() currentUser: User) {
     return this.tasksService.get(taskId, currentUser.id);
   }
 
   @Patch('tasks/:taskId')
   @RequirePermissions('tasks:update')
   async update(
-    @Param('taskId') taskId: string,
+    @Param('taskId', ParseUUIDPipe) taskId: string,
     @Body() dto: UpdateTaskDto,
     @CurrentUser() currentUser: User,
   ) {
@@ -86,7 +87,7 @@ export class TasksController {
   @Delete('tasks/:taskId')
   @RequirePermissions('tasks:delete')
   async remove(
-    @Param('taskId') taskId: string,
+    @Param('taskId', ParseUUIDPipe) taskId: string,
     @CurrentUser() currentUser: User,
   ) {
     await this.tasksService.remove(taskId, currentUser.id);
@@ -102,7 +103,7 @@ export class TasksController {
   @Patch('tasks/:taskId/move')
   @RequirePermissions('tasks:update')
   async move(
-    @Param('taskId') taskId: string,
+    @Param('taskId', ParseUUIDPipe) taskId: string,
     @Body() dto: MoveTaskDto,
     @CurrentUser() currentUser: User,
   ) {
@@ -120,7 +121,7 @@ export class TasksController {
   @Patch('tasks/:taskId/reorder')
   @RequirePermissions('tasks:update')
   reorder(
-    @Param('taskId') taskId: string,
+    @Param('taskId', ParseUUIDPipe) taskId: string,
     @Body() dto: ReorderTaskDto,
     @CurrentUser() currentUser: User,
   ) {

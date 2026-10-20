@@ -7,6 +7,7 @@ import {
   Patch,
   Post,
   UseGuards,
+  ParseUUIDPipe,
 } from '@nestjs/common';
 import { ApiTags } from '@nestjs/swagger';
 import { JwtAuthGuard } from '../auth/jwt-auth.guard';
@@ -31,7 +32,7 @@ export class TeamsController {
 
   @Get(':id')
   @RequirePermissions('teams:read')
-  get(@Param('id') id: string) {
+  get(@Param('id', ParseUUIDPipe) id: string) {
     return this.teamsService.get(id);
   }
 
@@ -43,34 +44,34 @@ export class TeamsController {
 
   @Patch(':id')
   @RequirePermissions('teams:update')
-  update(@Param('id') id: string, @Body() dto: UpdateTeamDto) {
+  update(@Param('id', ParseUUIDPipe) id: string, @Body() dto: UpdateTeamDto) {
     return this.teamsService.update(id, dto);
   }
 
   @Delete(':id')
   @RequirePermissions('teams:delete')
-  async remove(@Param('id') id: string) {
+  async remove(@Param('id', ParseUUIDPipe) id: string) {
     await this.teamsService.remove(id);
     return { message: 'Team deleted' };
   }
 
   @Get(':teamId/members')
   @RequirePermissions('teams:read')
-  listMembers(@Param('teamId') teamId: string) {
+  listMembers(@Param('teamId', ParseUUIDPipe) teamId: string) {
     return this.teamsService.listMembers(teamId);
   }
 
   @Post(':teamId/members')
   @RequirePermissions('teams:manage-members')
-  addMember(@Param('teamId') teamId: string, @Body() dto: AddTeamMemberDto) {
+  addMember(@Param('teamId', ParseUUIDPipe) teamId: string, @Body() dto: AddTeamMemberDto) {
     return this.teamsService.addMember(teamId, dto);
   }
 
   @Delete(':teamId/members/:employeeId')
   @RequirePermissions('teams:manage-members')
   async removeMember(
-    @Param('teamId') teamId: string,
-    @Param('employeeId') employeeId: string,
+    @Param('teamId', ParseUUIDPipe) teamId: string,
+    @Param('employeeId', ParseUUIDPipe) employeeId: string,
   ) {
     await this.teamsService.removeMember(teamId, employeeId);
     return { message: 'Member removed from team' };

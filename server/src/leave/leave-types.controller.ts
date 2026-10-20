@@ -7,6 +7,7 @@ import {
   Patch,
   Post,
   UseGuards,
+  ParseUUIDPipe,
 } from '@nestjs/common';
 import { ApiTags } from '@nestjs/swagger';
 import { JwtAuthGuard } from '../auth/jwt-auth.guard';
@@ -30,7 +31,7 @@ export class LeaveTypesController {
 
   @Get(':id')
   @RequirePermissions('leave-types:read')
-  get(@Param('id') id: string) {
+  get(@Param('id', ParseUUIDPipe) id: string) {
     return this.leaveTypesService.get(id);
   }
 
@@ -42,13 +43,13 @@ export class LeaveTypesController {
 
   @Patch(':id')
   @RequirePermissions('leave-types:update')
-  update(@Param('id') id: string, @Body() dto: UpdateLeaveTypeDto) {
+  update(@Param('id', ParseUUIDPipe) id: string, @Body() dto: UpdateLeaveTypeDto) {
     return this.leaveTypesService.update(id, dto);
   }
 
   @Delete(':id')
   @RequirePermissions('leave-types:delete')
-  async remove(@Param('id') id: string) {
+  async remove(@Param('id', ParseUUIDPipe) id: string) {
     await this.leaveTypesService.remove(id);
     return { message: 'Leave type deleted' };
   }

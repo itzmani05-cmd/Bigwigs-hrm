@@ -7,6 +7,7 @@ import {
   Patch,
   Post,
   UseGuards,
+  ParseUUIDPipe,
 } from '@nestjs/common';
 import { ApiTags } from '@nestjs/swagger';
 import { CurrentUser } from '../auth/current-user.decorator';
@@ -34,7 +35,7 @@ export class EmergencyContactsController {
   @Get()
   @RequirePermissions('employee-emergency-contacts:read')
   async list(
-    @Param('employeeId') employeeId: string,
+    @Param('employeeId', ParseUUIDPipe) employeeId: string,
     @CurrentUser() currentUser: User,
   ) {
     await this.access.assertSelfOrElevated(
@@ -48,7 +49,7 @@ export class EmergencyContactsController {
   @Post()
   @RequirePermissions('employee-emergency-contacts:create')
   async create(
-    @Param('employeeId') employeeId: string,
+    @Param('employeeId', ParseUUIDPipe) employeeId: string,
     @Body() dto: CreateEmergencyContactDto,
     @CurrentUser() currentUser: User,
   ) {
@@ -63,8 +64,8 @@ export class EmergencyContactsController {
   @Patch(':contactId')
   @RequirePermissions('employee-emergency-contacts:update')
   async update(
-    @Param('employeeId') employeeId: string,
-    @Param('contactId') contactId: string,
+    @Param('employeeId', ParseUUIDPipe) employeeId: string,
+    @Param('contactId', ParseUUIDPipe) contactId: string,
     @Body() dto: UpdateEmergencyContactDto,
     @CurrentUser() currentUser: User,
   ) {
@@ -79,8 +80,8 @@ export class EmergencyContactsController {
   @Delete(':contactId')
   @RequirePermissions('employee-emergency-contacts:delete')
   async remove(
-    @Param('employeeId') employeeId: string,
-    @Param('contactId') contactId: string,
+    @Param('employeeId', ParseUUIDPipe) employeeId: string,
+    @Param('contactId', ParseUUIDPipe) contactId: string,
     @CurrentUser() currentUser: User,
   ) {
     await this.access.assertSelfOrElevated(

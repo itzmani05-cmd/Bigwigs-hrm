@@ -7,6 +7,7 @@ import {
   Patch,
   Post,
   UseGuards,
+  ParseUUIDPipe,
 } from '@nestjs/common';
 import { ApiTags } from '@nestjs/swagger';
 import { AuditService } from '../audit/audit.service';
@@ -31,14 +32,14 @@ export class BoardGroupsController {
 
   @Get('boards/:boardId/groups')
   @RequirePermissions('board-groups:read')
-  list(@Param('boardId') boardId: string, @CurrentUser() currentUser: User) {
+  list(@Param('boardId', ParseUUIDPipe) boardId: string, @CurrentUser() currentUser: User) {
     return this.groupsService.list(boardId, currentUser.id);
   }
 
   @Post('boards/:boardId/groups')
   @RequirePermissions('board-groups:manage')
   async create(
-    @Param('boardId') boardId: string,
+    @Param('boardId', ParseUUIDPipe) boardId: string,
     @Body() dto: CreateBoardGroupDto,
     @CurrentUser() currentUser: User,
   ) {
@@ -56,7 +57,7 @@ export class BoardGroupsController {
   @Patch('boards/:boardId/groups/reorder')
   @RequirePermissions('board-groups:manage')
   reorder(
-    @Param('boardId') boardId: string,
+    @Param('boardId', ParseUUIDPipe) boardId: string,
     @Body() dto: ReorderBoardGroupsDto,
     @CurrentUser() currentUser: User,
   ) {
@@ -66,7 +67,7 @@ export class BoardGroupsController {
   @Patch('groups/:groupId')
   @RequirePermissions('board-groups:manage')
   async update(
-    @Param('groupId') groupId: string,
+    @Param('groupId', ParseUUIDPipe) groupId: string,
     @Body() dto: UpdateBoardGroupDto,
     @CurrentUser() currentUser: User,
   ) {
@@ -83,7 +84,7 @@ export class BoardGroupsController {
   @Delete('groups/:groupId')
   @RequirePermissions('board-groups:manage')
   async remove(
-    @Param('groupId') groupId: string,
+    @Param('groupId', ParseUUIDPipe) groupId: string,
     @CurrentUser() currentUser: User,
   ) {
     await this.groupsService.remove(groupId, currentUser.id);

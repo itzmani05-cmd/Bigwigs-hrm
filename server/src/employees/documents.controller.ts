@@ -12,6 +12,7 @@ import {
   UseFilters,
   UseGuards,
   UseInterceptors,
+  ParseUUIDPipe,
 } from '@nestjs/common';
 import { FileInterceptor } from '@nestjs/platform-express';
 import { ApiConsumes, ApiTags } from '@nestjs/swagger';
@@ -46,7 +47,7 @@ export class DocumentsController {
   @Get()
   @RequirePermissions('employee-documents:read')
   async list(
-    @Param('employeeId') employeeId: string,
+    @Param('employeeId', ParseUUIDPipe) employeeId: string,
     @CurrentUser() currentUser: User,
   ) {
     await this.access.assertSelfOrElevated(
@@ -63,7 +64,7 @@ export class DocumentsController {
   @UseFilters(MulterExceptionFilter)
   @UseInterceptors(FileInterceptor('file', documentMulterOptions))
   async create(
-    @Param('employeeId') employeeId: string,
+    @Param('employeeId', ParseUUIDPipe) employeeId: string,
     @Body() dto: CreateDocumentDto,
     @UploadedFile(VerifiedUploadPipe) file: Express.Multer.File | undefined,
     @CurrentUser() currentUser: User,
@@ -95,8 +96,8 @@ export class DocumentsController {
   @Get(':documentId/url')
   @RequirePermissions('employee-documents:read')
   async getFileUrl(
-    @Param('employeeId') employeeId: string,
-    @Param('documentId') documentId: string,
+    @Param('employeeId', ParseUUIDPipe) employeeId: string,
+    @Param('documentId', ParseUUIDPipe) documentId: string,
     @CurrentUser() currentUser: User,
   ) {
     await this.access.assertSelfOrElevated(
@@ -110,8 +111,8 @@ export class DocumentsController {
   @Patch(':documentId/verify')
   @RequirePermissions('employee-documents:verify')
   async verify(
-    @Param('employeeId') employeeId: string,
-    @Param('documentId') documentId: string,
+    @Param('employeeId', ParseUUIDPipe) employeeId: string,
+    @Param('documentId', ParseUUIDPipe) documentId: string,
     @CurrentUser() currentUser: User,
   ) {
     const document = await this.documentsService.verify(
@@ -135,8 +136,8 @@ export class DocumentsController {
    */
   @Delete(':documentId')
   async remove(
-    @Param('employeeId') employeeId: string,
-    @Param('documentId') documentId: string,
+    @Param('employeeId', ParseUUIDPipe) employeeId: string,
+    @Param('documentId', ParseUUIDPipe) documentId: string,
     @CurrentUser() currentUser: User,
   ) {
     if (

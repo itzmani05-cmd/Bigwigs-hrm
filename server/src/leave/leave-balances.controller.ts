@@ -6,6 +6,7 @@ import {
   Patch,
   Post,
   UseGuards,
+  ParseUUIDPipe,
 } from '@nestjs/common';
 import { ApiTags } from '@nestjs/swagger';
 import { JwtAuthGuard } from '../auth/jwt-auth.guard';
@@ -23,14 +24,14 @@ export class LeaveBalancesController {
 
   @Get()
   @RequirePermissions('leave-balances:read')
-  list(@Param('employeeId') employeeId: string) {
+  list(@Param('employeeId', ParseUUIDPipe) employeeId: string) {
     return this.leaveBalancesService.list(employeeId);
   }
 
   @Post()
   @RequirePermissions('leave-balances:create')
   create(
-    @Param('employeeId') employeeId: string,
+    @Param('employeeId', ParseUUIDPipe) employeeId: string,
     @Body() dto: CreateLeaveBalanceDto,
   ) {
     return this.leaveBalancesService.create(employeeId, dto);
@@ -39,8 +40,8 @@ export class LeaveBalancesController {
   @Patch(':balanceId')
   @RequirePermissions('leave-balances:update')
   update(
-    @Param('employeeId') employeeId: string,
-    @Param('balanceId') balanceId: string,
+    @Param('employeeId', ParseUUIDPipe) employeeId: string,
+    @Param('balanceId', ParseUUIDPipe) balanceId: string,
     @Body() dto: UpdateLeaveBalanceDto,
   ) {
     return this.leaveBalancesService.update(employeeId, balanceId, dto);

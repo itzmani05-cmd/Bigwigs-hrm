@@ -6,6 +6,7 @@ import {
   Param,
   Post,
   UseGuards,
+  ParseUUIDPipe,
 } from '@nestjs/common';
 import { ApiTags } from '@nestjs/swagger';
 import { AuditService } from '../audit/audit.service';
@@ -30,14 +31,14 @@ export class TaskAssigneesController {
 
   @Get()
   @RequirePermissions('task-assignees:read')
-  list(@Param('taskId') taskId: string, @CurrentUser() currentUser: User) {
+  list(@Param('taskId', ParseUUIDPipe) taskId: string, @CurrentUser() currentUser: User) {
     return this.assigneesService.list(taskId, currentUser.id);
   }
 
   @Post()
   @RequirePermissions('task-assignees:manage')
   async add(
-    @Param('taskId') taskId: string,
+    @Param('taskId', ParseUUIDPipe) taskId: string,
     @Body() dto: AddTaskAssigneeDto,
     @CurrentUser() currentUser: User,
   ) {
@@ -64,8 +65,8 @@ export class TaskAssigneesController {
   @Delete(':userId')
   @RequirePermissions('task-assignees:manage')
   async remove(
-    @Param('taskId') taskId: string,
-    @Param('userId') employeeId: string,
+    @Param('taskId', ParseUUIDPipe) taskId: string,
+    @Param('userId', ParseUUIDPipe) employeeId: string,
     @CurrentUser() currentUser: User,
   ) {
     await this.assigneesService.remove(taskId, employeeId, currentUser.id);

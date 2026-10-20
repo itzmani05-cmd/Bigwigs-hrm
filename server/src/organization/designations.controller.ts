@@ -7,6 +7,7 @@ import {
   Patch,
   Post,
   UseGuards,
+  ParseUUIDPipe,
 } from '@nestjs/common';
 import { ApiTags } from '@nestjs/swagger';
 import { JwtAuthGuard } from '../auth/jwt-auth.guard';
@@ -30,7 +31,7 @@ export class DesignationsController {
 
   @Get(':id')
   @RequirePermissions('designations:read')
-  get(@Param('id') id: string) {
+  get(@Param('id', ParseUUIDPipe) id: string) {
     return this.designationsService.get(id);
   }
 
@@ -42,13 +43,13 @@ export class DesignationsController {
 
   @Patch(':id')
   @RequirePermissions('designations:update')
-  update(@Param('id') id: string, @Body() dto: UpdateDesignationDto) {
+  update(@Param('id', ParseUUIDPipe) id: string, @Body() dto: UpdateDesignationDto) {
     return this.designationsService.update(id, dto);
   }
 
   @Delete(':id')
   @RequirePermissions('designations:delete')
-  async remove(@Param('id') id: string) {
+  async remove(@Param('id', ParseUUIDPipe) id: string) {
     await this.designationsService.remove(id);
     return { message: 'Designation deleted' };
   }

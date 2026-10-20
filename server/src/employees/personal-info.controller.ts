@@ -1,4 +1,4 @@
-import { Body, Controller, Get, Param, Put, UseGuards } from '@nestjs/common';
+import { Body, Controller, Get, Param, Put, UseGuards, ParseUUIDPipe } from '@nestjs/common';
 import { ApiTags } from '@nestjs/swagger';
 import { CurrentUser } from '../auth/current-user.decorator';
 import { JwtAuthGuard } from '../auth/jwt-auth.guard';
@@ -24,7 +24,7 @@ export class PersonalInfoController {
   @Get()
   @RequirePermissions('employee-personal-info:read')
   async get(
-    @Param('employeeId') employeeId: string,
+    @Param('employeeId', ParseUUIDPipe) employeeId: string,
     @CurrentUser() currentUser: User,
   ) {
     await this.access.assertSelfOrElevated(
@@ -38,7 +38,7 @@ export class PersonalInfoController {
   @Put()
   @RequirePermissions('employee-personal-info:update')
   async upsert(
-    @Param('employeeId') employeeId: string,
+    @Param('employeeId', ParseUUIDPipe) employeeId: string,
     @Body() dto: UpsertPersonalInfoDto,
     @CurrentUser() currentUser: User,
   ) {

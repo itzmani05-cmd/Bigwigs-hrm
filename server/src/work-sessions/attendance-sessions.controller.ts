@@ -1,4 +1,4 @@
-import { Controller, Get, Param, Post, UseGuards } from '@nestjs/common';
+import { Controller, Get, Param, Post, UseGuards, ParseUUIDPipe } from '@nestjs/common';
 import { ApiTags } from '@nestjs/swagger';
 import { AuditService } from '../audit/audit.service';
 import { CurrentUser } from '../auth/current-user.decorator';
@@ -20,7 +20,7 @@ export class AttendanceSessionsController {
   @Get()
   @RequirePermissions('work-sessions:read')
   list(
-    @Param('attendanceId') attendanceId: string,
+    @Param('attendanceId', ParseUUIDPipe) attendanceId: string,
     @CurrentUser() currentUser: User,
   ) {
     return this.workSessionsService.listForAttendance(
@@ -32,7 +32,7 @@ export class AttendanceSessionsController {
   @Post()
   @RequirePermissions('work-sessions:manage')
   async start(
-    @Param('attendanceId') attendanceId: string,
+    @Param('attendanceId', ParseUUIDPipe) attendanceId: string,
     @CurrentUser() currentUser: User,
   ) {
     const session = await this.workSessionsService.start(
