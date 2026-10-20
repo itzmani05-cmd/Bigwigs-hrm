@@ -278,7 +278,7 @@ const ChatPanel = ({
                                 type="button"
                                 onClick={() => void saveEdit(message)}
                                 disabled={!editDraft.trim() || savingEdit}
-                                className="rounded-md bg-primary px-2 py-1 font-semibold text-on-primary disabled:opacity-50"
+                                className="rounded-lg bg-primary px-2 py-1 font-semibold text-on-primary disabled:opacity-50"
                               >
                                 {savingEdit ? 'Saving…' : 'Save'}
                               </button>

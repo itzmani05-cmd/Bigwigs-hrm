@@ -47,13 +47,13 @@ export const ProjectPortfolioCard = ({ projects }: { projects: PortfolioProject[
     ) : (
       <div className="overflow-x-auto table-scroll">
         <table className="w-full min-w-[640px] text-left text-sm">
-          <thead className="border-y border-border-base bg-surface-container-low/50 text-xs font-semibold uppercase text-on-surface-variant">
+          <thead className="border-b border-border-base bg-surface-container-low/50 text-xs font-semibold uppercase text-on-surface-variant">
             <tr>
-              <th className="px-5 py-2.5">Project</th>
-              <th className="px-5 py-2.5">Health</th>
-              <th className="w-44 px-5 py-2.5">Task progress</th>
-              <th className="px-5 py-2.5">Deadline</th>
-              <th className="px-5 py-2.5">Team</th>
+              <th className="px-5 py-3">Project</th>
+              <th className="px-5 py-3">Health</th>
+              <th className="w-44 px-5 py-3">Task progress</th>
+              <th className="px-5 py-3">Deadline</th>
+              <th className="px-5 py-3">Team</th>
             </tr>
           </thead>
           <tbody className="divide-y divide-border-base">
@@ -218,16 +218,16 @@ export const TeamWeekCard = ({ members, weekDays }: { members: TeamMember[]; wee
     ) : (
       <div className="overflow-x-auto table-scroll">
         <table className="w-full min-w-[600px] text-left text-sm">
-          <thead className="border-y border-border-base bg-surface-container-low/50 text-xs font-semibold uppercase text-on-surface-variant">
+          <thead className="border-b border-border-base bg-surface-container-low/50 text-xs font-semibold uppercase text-on-surface-variant">
             <tr>
-              <th className="px-5 py-2.5">Member</th>
+              <th className="px-5 py-3">Member</th>
               {weekDays.map((day) => (
                 <th key={day} className="px-2 py-2.5 text-center">
                   {formatWeekday(day)}
                   <span className="block text-[10px] font-normal normal-case">{formatShortDate(day)}</span>
                 </th>
               ))}
-              <th className="px-5 py-2.5 text-right">Hours</th>
+              <th className="px-5 py-3 text-right">Hours</th>
             </tr>
           </thead>
           <tbody className="divide-y divide-border-base">

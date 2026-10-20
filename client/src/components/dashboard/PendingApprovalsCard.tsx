@@ -69,7 +69,7 @@ const PendingApprovalsCard = () => {
                   type="button"
                   onClick={() => decide.mutate({ id: request.id, action: 'approve' })}
                   disabled={decide.isPending}
-                  className="text-caption flex-1 rounded bg-primary py-1 font-body-semibold text-on-primary transition-colors hover:bg-primary-container disabled:opacity-60"
+                  className="text-caption flex-1 rounded bg-primary py-1 font-body-semibold text-on-primary transition-colors hover:bg-primary-container disabled:opacity-50"
                 >
                   Approve
                 </button>

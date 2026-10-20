@@ -21,7 +21,7 @@ const RequestsTable = ({ requests, onCancel }: RequestsTableProps) => (
     ) : (
       <div className="overflow-x-auto table-scroll">
         <table className="w-full text-left text-sm">
-          <thead className="border-b border-border-base text-xs font-semibold uppercase text-on-surface-variant">
+          <thead className="border-b border-border-base bg-surface-container-low/50 text-xs font-semibold uppercase text-on-surface-variant">
             <tr>
               <th className="px-5 py-3">Type</th>
               <th className="px-5 py-3">Details</th>
