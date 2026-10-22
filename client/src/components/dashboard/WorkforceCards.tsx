@@ -1,5 +1,5 @@
 import { useQuery } from '@tanstack/react-query'
-import { Cake, ChevronRight, UserPlus } from 'lucide-react'
+import { Cake, ChevronRight, Clock, UserPlus } from 'lucide-react'
 import { lazy, useMemo } from 'react'
 import { Link } from 'react-router-dom'
 import { useAuth } from '../../context/AuthContext'
@@ -10,9 +10,9 @@ import { formatDate, formatTime } from '../../lib/format'
 import { usePendingApprovals } from '../../lib/pendingApprovals'
 import type { Employee, PaginatedResult } from '../../types/api'
 import Avatar from '../ui/Avatar'
+import Badge from '../ui/Badge'
 import { Card, CardHeader } from '../ui/Card'
 import LazyChart from '../ui/LazyChart'
-import ProgressBar from '../ui/ProgressBar'
 import { ListSkeleton, Skeleton, SkeletonRegion } from '../ui/Skeleton'
 import StatTile from '../ui/StatTile'
 import { EmptyState, ErrorState } from '../ui/States'
@@ -119,6 +119,7 @@ export const TodayAttendanceSummaryCard = () => {
   const activeCount = employees.data?.length ?? 0
   const checkedIn = records.filter((record) => record.checkInAt).length
   const notCheckedIn = Math.max(0, activeCount - checkedIn)
+  const checkedInPercent = activeCount ? Math.round((checkedIn / activeCount) * 100) : 0
   const latest = [...records]
     .filter((record) => record.checkInAt)
     .sort((a, b) => (b.checkInAt ?? '').localeCompare(a.checkInAt ?? ''))
@@ -144,39 +145,69 @@ export const TodayAttendanceSummaryCard = () => {
         <ErrorState message="Could not load today's attendance." />
       ) : (
         <>
-          <ProgressBar percent={activeCount ? Math.round((checkedIn / activeCount) * 100) : 0} />
+          <div className="flex items-end justify-between gap-3">
+            <p className="text-3xl font-bold leading-none tabular-nums text-on-surface">
+              {checkedIn}
+              <span className="text-lg font-semibold text-on-surface-variant"> / {activeCount}</span>
+            </p>
+            <p className="text-sm font-semibold text-on-surface-variant">{checkedInPercent}% checked in</p>
+          </div>
+
+          {/* One bar split by status; the grey remainder is people still to arrive. */}
+          <div
+            className="mt-3 flex h-2.5 w-full overflow-hidden rounded-full bg-surface-container-high"
+            role="img"
+            aria-label={`${checkedIn} of ${activeCount} checked in`}
+          >
+            {STATUS_ROWS.map((row) => {
+              const count = statusCounts.get(row.key) ?? 0
+              return count && activeCount ? (
+                <span key={row.key} className={row.dot} style={{ width: `${(count / activeCount) * 100}%` }} title={`${row.label}: ${count}`} />
+              ) : null
+            })}
+          </div>
+
           <ul className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-5">
-            {STATUS_ROWS.map((row) => (
-              <li key={row.key}>
-                <Link
-                  to={`/attendance/team?status=${row.key}`}
-                  className="block rounded-lg bg-surface-container-low px-3 py-2.5 transition hover:bg-surface-container"
-                >
-                  <p className="flex items-center gap-1.5 text-xs text-on-surface-variant">
-                    <span className={`h-2 w-2 rounded-full ${row.dot}`} aria-hidden="true" />
-                    {row.label}
-                  </p>
-                  <p className="mt-0.5 text-xl font-bold text-on-surface">{statusCounts.get(row.key) ?? 0}</p>
-                </Link>
-              </li>
-            ))}
+            {STATUS_ROWS.map((row) => {
+              const count = statusCounts.get(row.key) ?? 0
+              return (
+                <li key={row.key}>
+                  <Link
+                    to={`/attendance/team?status=${row.key}`}
+                    className="block h-full rounded-lg border border-transparent bg-surface-container-low px-3 py-2.5 transition hover:bg-surface-container"
+                  >
+                    <p className="flex items-center gap-1.5 text-xs text-on-surface-variant">
+                      <span className={`h-2 w-2 rounded-full ${row.dot} ${count ? '' : 'opacity-40'}`} aria-hidden="true" />
+                      {row.label}
+                    </p>
+                    <p className={`mt-0.5 text-xl font-bold tabular-nums ${count ? 'text-on-surface' : 'text-outline'}`}>{count}</p>
+                  </Link>
+                </li>
+              )
+            })}
             <li>
               <Link
                 to="/attendance/team"
-                className="block rounded-lg bg-surface-container-low px-3 py-2.5 transition hover:bg-surface-container"
+                className="block h-full rounded-lg border border-dashed border-border-base px-3 py-2.5 transition hover:bg-surface-container-low"
               >
                 <p className="flex items-center gap-1.5 text-xs text-on-surface-variant">
                   <span className="h-2 w-2 rounded-full bg-outline" aria-hidden="true" />
                   Not checked in
                 </p>
-                <p className="mt-0.5 text-xl font-bold text-on-surface">{notCheckedIn}</p>
+                <p className={`mt-0.5 text-xl font-bold tabular-nums ${notCheckedIn ? 'text-on-surface' : 'text-outline'}`}>{notCheckedIn}</p>
               </Link>
             </li>
           </ul>
 
           <p className="mt-5 text-xs font-semibold uppercase text-on-surface-variant">Latest check-ins</p>
           {latest.length === 0 ? (
-            <p className="mt-2 text-sm text-on-surface-variant">No one has checked in yet today.</p>
+            <div className="mt-2 flex flex-col items-center gap-1.5 rounded-lg border border-dashed border-border-base px-4 py-6 text-center">
+              <span className="flex h-10 w-10 items-center justify-center rounded-full bg-primary/10 text-primary">
+                <Clock size={18} />
+              </span>
+              <p className="text-sm font-semibold text-on-surface">No check-ins yet today</p>
+              <p className="text-xs text-on-surface-variant">People appear here as they arrive.</p>
+            </div>
           ) : (
             <ul className="mt-1 divide-y divide-border-base">
               {latest.map((record, index) =>
@@ -186,7 +217,8 @@ export const TodayAttendanceSummaryCard = () => {
                     <span className="min-w-0 flex-1 truncate text-sm font-semibold text-on-surface">
                       {personName(record.employee)}
                     </span>
-                    <span className="text-xs text-on-surface-variant">{formatTime(record.checkInAt)}</span>
+                    <Badge status={record.status} />
+                    <span className="w-16 text-right text-xs tabular-nums text-on-surface-variant">{formatTime(record.checkInAt)}</span>
                   </li>
                 ) : null,
               )}
