@@ -6,10 +6,13 @@ import {
 } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service';
 import { ChatService } from './chat.service';
+import {
+  COMPANY_TIME_ZONE as TIME_ZONE,
+  HOUR_MS,
+  startOfCompanyDay,
+} from './company-day';
 
-const HOUR_MS = 60 * 60 * 1000;
 const INITIAL_DELAY_MS = 90_000;
-const TIME_ZONE = 'Asia/Kolkata';
 
 /** Month/day of a date as seen on the company calendar. */
 const monthDay = (date: Date, timeZone?: string) => {
@@ -106,16 +109,8 @@ export class BirthdayAnnouncerService
         employee.displayName ??
         [employee.firstName, employee.lastName].filter(Boolean).join(' ');
       const body = `🎂 Today is ${name}'s birthday! Join us in wishing ${employee.firstName} a wonderful year ahead.`;
-      if (await this.chat.announce(body, startOfDay(now))) posted += 1;
+      if (await this.chat.announce(body, startOfCompanyDay(now))) posted += 1;
     }
     return posted;
   }
-}
-
-/** Midnight at the start of the company-calendar day containing `now`. */
-function startOfDay(now: Date) {
-  const offsetMs = 5.5 * HOUR_MS; // Asia/Kolkata has no DST
-  const local = new Date(now.getTime() + offsetMs);
-  local.setUTCHours(0, 0, 0, 0);
-  return new Date(local.getTime() - offsetMs);
 }

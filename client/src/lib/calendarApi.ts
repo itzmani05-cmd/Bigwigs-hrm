@@ -53,6 +53,10 @@ export const fetchCalendarYear = (year: number) =>
     .get<CalendarRangeData>('/calendar', { params: { from: `${year}-01-01`, to: `${year}-12-31` } })
     .then((res) => res.data)
 
+/** Holidays and events for a single day (YYYY-MM-DD). */
+export const fetchCalendarDay = (dateKey: string) =>
+  api.get<CalendarRangeData>('/calendar', { params: { from: dateKey, to: dateKey } }).then((res) => res.data)
+
 export const fetchBirthdays = () => api.get<Birthday[]>('/calendar/birthdays').then((res) => res.data)
 
 export const createEvent = (input: EventInput) => api.post<CompanyEvent>('/events', input).then((res) => res.data)
