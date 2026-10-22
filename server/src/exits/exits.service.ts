@@ -401,23 +401,64 @@ export class ExitsService {
       );
     }
 
-    const checklist = await this.checklists.get(row.employeeId, 'OFFBOARDING');
-    const blockers =
-      checklist?.items.filter(
-        (item) =>
-          item.isRequired &&
-          // These can only happen after access is gone, so they cannot gate it.
-          item.autoCheckKey !== 'ACCESS_REVOKED' &&
-          item.autoCheckKey !== 'LETTERS_ISSUED' &&
-          item.status !== 'DONE' &&
-          item.status !== 'SKIPPED',
-      ) ?? [];
+    // ACCESS_REVOKED and LETTERS_ISSUED can only happen after access is gone,
+    // so they never gate it.
+    const blockers = await this.openRequiredSteps(row.employeeId);
     if (blockers.length > 0) {
-      throw new ConflictException(
-        `Finish these first: ${blockers.map((item) => item.title).join('; ')}`,
-      );
+      throw new ConflictException(`Finish these first: ${blockers.join('; ')}`);
     }
 
+    await this.applyRevoke(row, userId, { early });
+    return this.detail(await this.findOrThrow(id));
+  }
+
+  /**
+   * Run by the scheduler on the approved last working day. Security comes
+   * first, so by default access goes even if handover steps are open; set
+   * EXIT_AUTO_REVOKE_POLICY=strict to wait for the checklist instead.
+   * Returns the open required steps that blocked it (strict policy only).
+   */
+  async autoRevokeAccess(id: string): Promise<{ blockedBy: string[] }> {
+    const row = await this.findOrThrow(id);
+    if (row.status !== 'NOTICE_PERIOD') return { blockedBy: [] };
+    const today = utcDay(new Date());
+    if (!row.approvedLastDay || today < row.approvedLastDay) {
+      return { blockedBy: [] };
+    }
+
+    const open = await this.openRequiredSteps(row.employeeId);
+    if (open.length > 0 && process.env.EXIT_AUTO_REVOKE_POLICY === 'strict') {
+      return { blockedBy: open };
+    }
+
+    await this.applyRevoke(row, null, { early: false, automatic: true, open });
+    return { blockedBy: [] };
+  }
+
+  /** Required steps (other than those only possible afterwards) still open. */
+  private async openRequiredSteps(employeeId: string) {
+    const checklist = await this.checklists.get(employeeId, 'OFFBOARDING');
+    return (
+      checklist?.items
+        .filter(
+          (item) =>
+            item.isRequired &&
+            item.autoCheckKey !== 'ACCESS_REVOKED' &&
+            item.autoCheckKey !== 'LETTERS_ISSUED' &&
+            item.status !== 'DONE' &&
+            item.status !== 'SKIPPED',
+        )
+        .map((item) => item.title) ?? []
+    );
+  }
+
+  private async applyRevoke(
+    row: ExitRow,
+    userId: string | null,
+    meta: { early: boolean; automatic?: boolean; open?: string[] },
+  ) {
+    const id = row.id;
+    const today = utcDay(new Date());
     const now = new Date();
     await this.prisma.$transaction(async (tx) => {
       const moved = await tx.employeeExit.updateMany({
@@ -458,9 +499,15 @@ export class ExitsService {
       action: 'EXIT_ACCESS_REVOKED',
       entityType: 'EmployeeExit',
       entityId: id,
-      metadata: { employeeId: row.employeeId, early },
+      metadata: {
+        employeeId: row.employeeId,
+        early: meta.early,
+        ...(meta.automatic && {
+          automatic: true,
+          openStepsAtRevoke: meta.open ?? [],
+        }),
+      },
     });
-    return this.detail(await this.findOrThrow(id));
   }
 
   async close(id: string, userId: string) {

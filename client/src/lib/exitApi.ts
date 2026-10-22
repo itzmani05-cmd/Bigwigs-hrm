@@ -128,3 +128,70 @@ export const approveSettlement = async (exitId: string) =>
   (await api.post<Settlement>(`/exits/${exitId}/settlement/approve`)).data
 export const markSettlementPaid = async (exitId: string, reference: string) =>
   (await api.post<Settlement>(`/exits/${exitId}/settlement/pay`, { reference })).data
+
+export type ExitTaskRole = 'MANAGER' | 'IT' | 'FINANCE' | 'HR'
+
+export const EXIT_TASK_ROLE_LABEL: Record<ExitTaskRole, { title: string; hint: string }> = {
+  MANAGER: { title: 'Manager', hint: 'Handover and knowledge transfer' },
+  IT: { title: 'IT', hint: 'Revoke access and collect devices' },
+  FINANCE: { title: 'Finance', hint: 'Settlement and dues' },
+  HR: { title: 'HR', hint: 'Documents and exit closure' },
+}
+
+export interface ExitTask {
+  itemId: string
+  title: string
+  description: string | null
+  role: ExitTaskRole
+  dueDate: string | null
+  overdue: boolean
+  isRequired: boolean
+  status: string
+  kind: 'MANUAL' | 'AUTO'
+  exit: {
+    id: string
+    status: ExitStatus
+    lastWorkingDay: string | null
+    employeeId: string
+    employeeName: string
+  }
+}
+
+export interface ExitTasksSummary {
+  roles: ExitTaskRole[]
+  tasks: Record<ExitTaskRole, ExitTask[]>
+  overdue: number
+  total: number
+}
+
+export const EXIT_TASKS_KEY = ['exit-tasks'] as const
+export const fetchExitTasks = async () => (await api.get<ExitTasksSummary>('/exits/tasks')).data
+export const updateExitTask = async (itemId: string, status: 'DONE' | 'PENDING') =>
+  (await api.patch(`/exits/tasks/${itemId}`, { status })).data
+
+export interface HandoverPreview {
+  reports: Array<{ id: string; name: string }>
+  teams: Array<{ id: string; name: string }>
+  projects: Array<{ id: string; name: string }>
+  openTasks: number
+  pendingApprovals: number
+}
+
+export type HandoverKind = 'reports' | 'teams' | 'projects' | 'tasks' | 'approvals'
+
+export interface HandoverResult {
+  reports: number
+  teams: number
+  projects: number
+  tasks: number
+  approvals: number
+  skippedApprovals: number
+  newManager: string
+}
+
+export const fetchHandover = async (exitId: string) =>
+  (await api.get<HandoverPreview>(`/exits/${exitId}/handover`)).data
+export const handoverExit = async (
+  exitId: string,
+  body: { newManagerId: string; include: Record<HandoverKind, boolean> },
+) => (await api.post<HandoverResult>(`/exits/${exitId}/handover`, body)).data

@@ -36,6 +36,7 @@ import UnreadBadge from '../chat/UnreadBadge'
 import { useChatUnread } from '../chat/useChatUnread'
 import { BILLING_PAGE_PERMISSIONS, canManageAssets, canUseBilling, canUseCompanySetup, canUseMyAssets } from '../../lib/access'
 import { fetchMyOnboarding, MY_ONBOARDING_KEY } from '../../lib/checklistApi'
+import { EXIT_TASKS_KEY, fetchExitTasks } from '../../lib/exitApi'
 import { useRoleView } from '../../lib/roleView'
 
 /**
@@ -54,6 +55,7 @@ const NAV_ORDER = [
   '/my-assets',
   '/onboarding',
   '/exit',
+  '/exit-tasks',
   '/my-team',
   '/projects',
   '/chat',
@@ -211,6 +213,14 @@ const Sidebar = ({ mobileOpen = false, onClose }: { mobileOpen?: boolean; onClos
     staleTime: 5 * 60_000,
   })
 
+  // Exit tasks only appear for people who currently owe a step on someone's exit.
+  const { data: exitTasks } = useQuery({
+    queryKey: EXIT_TASKS_KEY,
+    queryFn: fetchExitTasks,
+    enabled: hasPermission('exit:submit'),
+    staleTime: 5 * 60_000,
+  })
+
   const navItems: NavItem[] = [
     { to: '/dashboard', label: 'Dashboard', icon: LayoutDashboard, section: 'main' },
     {
@@ -284,6 +294,13 @@ const Sidebar = ({ mobileOpen = false, onClose }: { mobileOpen?: boolean; onClos
       label: 'Resignation',
       icon: UserMinus,
       show: !isSuperAdmin && Boolean(profile?.employeeId) && hasPermission('exit:submit'),
+    },
+    {
+      to: '/exit-tasks',
+      section: 'mine',
+      label: 'Exit tasks',
+      icon: ListChecks,
+      show: (exitTasks?.total ?? 0) > 0,
     },
     {
       to: '/offboarding',

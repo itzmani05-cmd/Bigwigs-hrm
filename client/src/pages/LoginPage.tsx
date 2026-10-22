@@ -10,7 +10,7 @@ import FormField from '../components/auth/FormField'
 import PasswordToggle from '../components/auth/PasswordToggle'
 import { useAuth } from '../context/AuthContext'
 import { getApiErrorMessage } from '../lib/api'
-import { ArrowRight, Lock, Mail } from 'lucide-react'
+import { ArrowRight, Lock, Mail, TriangleAlert } from 'lucide-react'
 
 const loginSchema = z.object({
   email: z.string().min(1, 'Email is required').email('Enter a valid email address'),
@@ -31,12 +31,14 @@ const LoginPage = () => {
   const location = useLocation()
   const [formError, setFormError] = useState<string | null>(null)
   const [showPassword, setShowPassword] = useState(false)
+  const [capsLock, setCapsLock] = useState(false)
   // Stays true after a successful login while the dashboard loads, so the
   // button keeps showing progress instead of snapping back to "Login".
   const [redirecting, setRedirecting] = useState(false)
   const {
     register,
     handleSubmit,
+    setFocus,
     formState: { errors, isSubmitting },
   } = useForm<LoginFormValues>({ resolver: zodResolver(loginSchema) })
 
@@ -50,8 +52,11 @@ const LoginPage = () => {
       navigate(getRedirectTarget((location.state as { from?: unknown } | null)?.from), { replace: true })
     } catch (error) {
       setFormError(getApiErrorMessage(error, 'Invalid email or password.'))
+      setFocus('password')
     }
   }
+
+  const passwordField = register('password')
 
   return (
     <AuthLayout title="Sign in" subtitle="Use your work email and password.">
@@ -60,7 +65,6 @@ const LoginPage = () => {
         <FormField
           id="email"
           label="Email"
-          required
           type="email"
           autoComplete="email"
           autoFocus
@@ -72,7 +76,6 @@ const LoginPage = () => {
         <FormField
           id="password"
           label="Password"
-          required
           type={showPassword ? 'text' : 'password'}
           autoComplete="current-password"
           placeholder="••••••••"
@@ -84,8 +87,19 @@ const LoginPage = () => {
             </Link>
           }
           rightElement={<PasswordToggle visible={showPassword} onToggle={() => setShowPassword((value) => !value)} />}
-          {...register('password')}
+          {...passwordField}
+          onKeyUp={(event) => setCapsLock(event.getModifierState('CapsLock'))}
+          onBlur={(event) => {
+            setCapsLock(false)
+            void passwordField.onBlur(event)
+          }}
         />
+        {capsLock && (
+          <p role="status" className="flex items-center gap-1.5 text-xs text-warning-text">
+            <TriangleAlert size={14} aria-hidden="true" />
+            Caps Lock is on
+          </p>
+        )}
         <AuthButton
           loading={isLoading}
           loadingText={redirecting ? 'Opening dashboard...' : 'Signing in...'}
@@ -96,7 +110,7 @@ const LoginPage = () => {
         </AuthButton>
       </form>
 
-      <div className="mt-8 text-center text-sm text-on-surface-variant">
+      <div className="mt-8 border-t border-border-base pt-6 text-sm text-on-surface-variant">
         Don&apos;t have an account?{' '}
         <Link to="/signup" className="font-semibold text-primary transition-colors hover:text-primary-container">
           Sign Up

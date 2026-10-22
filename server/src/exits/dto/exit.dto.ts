@@ -3,6 +3,7 @@ import {
   IsBoolean,
   IsDateString,
   IsEnum,
+  IsIn,
   IsInt,
   IsOptional,
   IsString,
@@ -11,6 +12,7 @@ import {
   MaxLength,
   Min,
   MinLength,
+  ValidateNested,
 } from 'class-validator';
 import { ExitStatus, ExitType } from '../../../generated/prisma/client';
 
@@ -59,6 +61,43 @@ export class DecisionNoteDto {
   @MinLength(3)
   @MaxLength(1000)
   note: string;
+}
+
+export class ExitTaskStatusDto {
+  @IsIn(['DONE', 'PENDING'])
+  status: 'DONE' | 'PENDING';
+}
+
+export class HandoverIncludeDto {
+  @IsOptional()
+  @IsBoolean()
+  reports?: boolean;
+
+  @IsOptional()
+  @IsBoolean()
+  teams?: boolean;
+
+  @IsOptional()
+  @IsBoolean()
+  projects?: boolean;
+
+  @IsOptional()
+  @IsBoolean()
+  tasks?: boolean;
+
+  @IsOptional()
+  @IsBoolean()
+  approvals?: boolean;
+}
+
+export class HandoverExitDto {
+  @IsUUID()
+  newManagerId: string;
+
+  @IsOptional()
+  @ValidateNested()
+  @Type(() => HandoverIncludeDto)
+  include?: HandoverIncludeDto;
 }
 
 export class RevokeAccessDto {

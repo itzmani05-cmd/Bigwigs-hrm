@@ -35,6 +35,11 @@ export const ExitRoute = ({ children }: { children: ReactNode }) => {
   return <RequireAccess allowed={Boolean(profile?.employeeId) && hasPermission('exit:submit')}>{children}</RequireAccess>
 }
 
+export const ExitTasksRoute = ({ children }: { children: ReactNode }) => {
+  const { hasPermission } = useAuth()
+  return <RequireAccess allowed={hasPermission('exit:submit')}>{children}</RequireAccess>
+}
+
 export const ChecklistTemplatesRoute = ({ children }: { children: ReactNode }) => {
   const { hasPermission } = useAuth()
   return <RequireAccess allowed={hasPermission('checklists:manage')}>{children}</RequireAccess>

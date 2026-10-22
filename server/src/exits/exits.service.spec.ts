@@ -229,6 +229,70 @@ describe('ExitsService', () => {
     expect(tx.user.update).toHaveBeenCalled();
   });
 
+  describe('autoRevokeAccess', () => {
+    const openHandover = {
+      status: 'IN_PROGRESS',
+      items: [
+        {
+          title: 'Handover',
+          isRequired: true,
+          status: 'PENDING',
+          autoCheckKey: null,
+        },
+      ],
+    };
+
+    afterEach(() => {
+      delete process.env.EXIT_AUTO_REVOKE_POLICY;
+    });
+
+    it('revokes on the last working day even with handover open, as the system', async () => {
+      prisma.employeeExit.findUnique.mockResolvedValue(
+        exitRow({ status: 'NOTICE_PERIOD', approvedLastDay: day(0) }),
+      );
+      checklists.get.mockResolvedValue(openHandover);
+      tx.employeeExit.updateMany.mockResolvedValue({ count: 1 });
+
+      const result = await service.autoRevokeAccess('x1');
+
+      expect(result.blockedBy).toEqual([]);
+      expect(tx.user.update).toHaveBeenCalled();
+      expect(audit.log).toHaveBeenCalledWith(
+        expect.objectContaining({
+          actorId: null,
+          action: 'EXIT_ACCESS_REVOKED',
+          metadata: expect.objectContaining({
+            automatic: true,
+            openStepsAtRevoke: ['Handover'],
+          }),
+        }),
+      );
+    });
+
+    it('waits and reports the open steps under the strict policy', async () => {
+      process.env.EXIT_AUTO_REVOKE_POLICY = 'strict';
+      prisma.employeeExit.findUnique.mockResolvedValue(
+        exitRow({ status: 'NOTICE_PERIOD', approvedLastDay: day(0) }),
+      );
+      checklists.get.mockResolvedValue(openHandover);
+
+      const result = await service.autoRevokeAccess('x1');
+
+      expect(result.blockedBy).toEqual(['Handover']);
+      expect(tx.user.update).not.toHaveBeenCalled();
+    });
+
+    it('does nothing before the last working day', async () => {
+      prisma.employeeExit.findUnique.mockResolvedValue(
+        exitRow({ status: 'NOTICE_PERIOD', approvedLastDay: day(3) }),
+      );
+
+      await service.autoRevokeAccess('x1');
+
+      expect(tx.user.update).not.toHaveBeenCalled();
+    });
+  });
+
   it('never lets someone revoke their own access', async () => {
     prisma.employeeExit.findUnique.mockResolvedValue(
       exitRow({ status: 'NOTICE_PERIOD' }),

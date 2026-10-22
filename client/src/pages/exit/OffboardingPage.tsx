@@ -3,6 +3,7 @@ import { useState } from 'react'
 import { toast } from 'sonner'
 import ChecklistCard, { type Checklist, type ChecklistItemStatus } from '../../components/checklist/ChecklistCard'
 import NoteDialog from '../../components/exit/NoteDialog'
+import HandoverCard from '../../components/exit/HandoverCard'
 import LettersCard from '../../components/exit/LettersCard'
 import SettlementCard from '../../components/exit/SettlementCard'
 import Badge from '../../components/ui/Badge'
@@ -240,6 +241,10 @@ const ExitDrawer = ({ exitId, onClose }: { exitId: string; onClose: () => void }
             <p className="text-caption text-on-surface-variant">
               The manager has not signed off yet. You can approve directly if they are unavailable.
             </p>
+          )}
+
+          {(exit.status === 'MANAGER_APPROVED' || exit.status === 'NOTICE_PERIOD') && (
+            <HandoverCard exitId={exit.id} employeeId={exit.employeeId} />
           )}
 
           {(exit.status === 'NOTICE_PERIOD' || exit.status === 'CLEARED' || exit.status === 'CLOSED') && (

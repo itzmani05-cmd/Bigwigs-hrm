@@ -3,7 +3,7 @@ import { Navigate, Route, Routes } from 'react-router-dom'
 import AppShell from './components/layout/AppShell'
 import ProtectedRoute from './components/layout/ProtectedRoute'
 import { lazyPage } from './lib/lazyPage'
-import { BillingRoute, AssetsRoute, ChatRoute, ChecklistTemplatesRoute, ExitRoute, MyAssetsRoute, OffboardingRoute, PoliciesRoute } from './components/layout/ModuleRoutes'
+import { BillingRoute, AssetsRoute, ChatRoute, ChecklistTemplatesRoute, ExitRoute, ExitTasksRoute, MyAssetsRoute, OffboardingRoute, PoliciesRoute } from './components/layout/ModuleRoutes'
 
 // Each page is its own chunk, downloaded the first time it's opened. AppShell
 // shows a skeleton while a page chunk loads (see its Suspense boundary).
@@ -16,6 +16,7 @@ const HolidaysEventsPage = lazyPage(() => import('./pages/calendar/HolidaysEvent
 const MyOnboardingPage = lazyPage(() => import('./pages/onboarding/MyOnboardingPage'))
 const ChecklistTemplatesPage = lazyPage(() => import('./pages/onboarding/ChecklistTemplatesPage'))
 const ExitPage = lazyPage(() => import('./pages/exit/ExitPage'))
+const ExitTasksPage = lazyPage(() => import('./pages/exit/ExitTasksPage'))
 const OffboardingPage = lazyPage(() => import('./pages/exit/OffboardingPage'))
 const CompanyChatPage = lazyPage(() => import('./pages/chat/CompanyChatPage'))
 const PoliciesPage = lazyPage(() => import('./pages/policies/PoliciesPage'))
@@ -98,6 +99,7 @@ const App = () => {
           <Route path="/onboarding" element={<MyOnboardingPage />} />
           <Route path="/checklist-templates" element={<ChecklistTemplatesRoute><ChecklistTemplatesPage /></ChecklistTemplatesRoute>} />
           <Route path="/exit" element={<ExitRoute><ExitPage /></ExitRoute>} />
+          <Route path="/exit-tasks" element={<ExitTasksRoute><ExitTasksPage /></ExitTasksRoute>} />
           <Route path="/offboarding" element={<OffboardingRoute><OffboardingPage /></OffboardingRoute>} />
           <Route path="/policies" element={<PoliciesRoute><PoliciesPage /></PoliciesRoute>} />
           <Route path="/chat" element={<ChatRoute><CompanyChatPage /></ChatRoute>} />

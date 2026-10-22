@@ -13,6 +13,7 @@
     "start:debug": "nest start --debug --watch",
     "start:prod": "node dist/src/main.js",
     "prisma:generate": "prisma generate --config=prisma7.config.ts",
+    "seed:demo-data": "nest build && node dist/prisma/scripts/seed-demo-data.js",
     "seed:payroll-demo": "nest build && node dist/prisma/scripts/seed-payroll-demo.js",
     "prisma:deploy": "prisma migrate deploy --config=prisma7.config.ts",
     "build:render": "npm run prisma:generate && npm run prisma:deploy && npm run build",

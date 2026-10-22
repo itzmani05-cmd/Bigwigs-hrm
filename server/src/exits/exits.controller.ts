@@ -3,6 +3,7 @@ import {
   Controller,
   Get,
   Param,
+  Patch,
   ParseUUIDPipe,
   Post,
   Query,
@@ -18,9 +19,13 @@ import {
   ApproveExitDto,
   CreateExitDto,
   DecisionNoteDto,
+  ExitTaskStatusDto,
+  HandoverExitDto,
   QueryExitsDto,
   RevokeAccessDto,
 } from './dto/exit.dto';
+import { ExitHandoverService } from './exit-handover.service';
+import { ExitTasksService } from './exit-tasks.service';
 import { ExitsService } from './exits.service';
 
 /**
@@ -31,7 +36,11 @@ import { ExitsService } from './exits.service';
 @UseGuards(JwtAuthGuard, PermissionsGuard)
 @Controller('exits')
 export class ExitsController {
-  constructor(private readonly exits: ExitsService) {}
+  constructor(
+    private readonly exits: ExitsService,
+    private readonly exitTasks: ExitTasksService,
+    private readonly handover: ExitHandoverService,
+  ) {}
 
   @Get()
   @RequirePermissions('exit:manage')
@@ -43,6 +52,23 @@ export class ExitsController {
   @RequirePermissions('exit:submit')
   mine(@CurrentUser() currentUser: User) {
     return this.exits.mine(currentUser.id);
+  }
+
+  /** The signed-in person's open offboarding steps, grouped by role. */
+  @Get('tasks')
+  @RequirePermissions('exit:submit')
+  tasks(@CurrentUser() currentUser: User) {
+    return this.exitTasks.forUser(currentUser.id);
+  }
+
+  @Patch('tasks/:itemId')
+  @RequirePermissions('exit:submit')
+  setTaskStatus(
+    @Param('itemId', ParseUUIDPipe) itemId: string,
+    @Body() dto: ExitTaskStatusDto,
+    @CurrentUser() currentUser: User,
+  ) {
+    return this.exitTasks.setStatus(itemId, dto.status, currentUser.id);
   }
 
   @Get('team')
@@ -102,6 +128,22 @@ export class ExitsController {
     @CurrentUser() currentUser: User,
   ) {
     return this.exits.withdraw(id, currentUser.id);
+  }
+
+  @Get(':id/handover')
+  @RequirePermissions('exit:manage')
+  handoverPreview(@Param('id', ParseUUIDPipe) id: string) {
+    return this.handover.preview(id);
+  }
+
+  @Post(':id/handover')
+  @RequirePermissions('exit:manage')
+  handoverTo(
+    @Param('id', ParseUUIDPipe) id: string,
+    @Body() dto: HandoverExitDto,
+    @CurrentUser() currentUser: User,
+  ) {
+    return this.handover.handover(id, dto, currentUser.id);
   }
 
   @Post(':id/revoke-access')

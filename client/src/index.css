@@ -324,6 +324,21 @@ body {
   padding: 2px 8px;
 }
 
+@keyframes auth-enter {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: none; }
+}
+
+.auth-enter {
+  animation: auth-enter 0.35s ease-out both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .auth-enter {
+    animation: none;
+  }
+}
+
 .skeleton {
   background: linear-gradient(
     90deg,
