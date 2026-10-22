@@ -39,6 +39,7 @@ describe('ChatService', () => {
   const messageCreate = jest.fn();
   const messageUpdate = jest.fn();
   const readUpsert = jest.fn();
+  const userFindUnique = jest.fn();
 
   const prisma = {
     chatChannel: { findUnique: channelFindUnique },
@@ -49,6 +50,7 @@ describe('ChatService', () => {
       update: messageUpdate,
     },
     chatReadState: { upsert: readUpsert },
+    user: { findUnique: userFindUnique },
   } as any;
 
   const projectAccess = {
@@ -68,6 +70,9 @@ describe('ChatService', () => {
   beforeEach(() => {
     jest.clearAllMocks();
     permissionKeys.clear();
+    userFindUnique.mockResolvedValue({
+      createdAt: new Date('2026-01-01T00:00:00Z'),
+    });
     channelFindUnique.mockResolvedValue({
       id: 'chan-1',
       type: 'COMPANY',
@@ -245,6 +250,37 @@ describe('ChatService', () => {
 
       expect(result.hasMore).toBe(true);
       expect(result.items.map((m) => m.id)).toEqual(['msg-2', 'msg-3']);
+    });
+
+    it('hides company chat from before the user joined', async () => {
+      const joinedAt = new Date('2026-10-05T09:00:00Z');
+      userFindUnique.mockResolvedValue({ createdAt: joinedAt });
+      messageFindMany.mockResolvedValue([]);
+
+      await service.listMessages('chan-1', 'user-1', {});
+
+      expect(messageFindMany.mock.calls[0][0].where).toEqual({
+        channelId: 'chan-1',
+        createdAt: { gte: joinedAt },
+      });
+    });
+
+    it('keeps the full history of project channels', async () => {
+      channelFindUnique.mockResolvedValue({
+        id: 'chan-1',
+        type: 'PROJECT',
+        projectId: 'proj-1',
+        name: 'Apollo',
+        project: { id: 'proj-1', name: 'Apollo' },
+      });
+      messageFindMany.mockResolvedValue([]);
+
+      await service.listMessages('chan-1', 'user-1', {});
+
+      expect(messageFindMany.mock.calls[0][0].where).toEqual({
+        channelId: 'chan-1',
+      });
+      expect(userFindUnique).not.toHaveBeenCalled();
     });
 
     it('rejects a cursor from another channel', async () => {

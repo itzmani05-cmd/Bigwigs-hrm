@@ -169,7 +169,7 @@ export class ChatService {
     userId: string,
     query: QueryMessagesDto,
   ) {
-    await this.accessibleChannel(channelId, userId);
+    const channel = await this.accessibleChannel(channelId, userId);
     if (query.before && query.after) {
       throw new BadRequestException('Use either before or after, not both');
     }
@@ -186,8 +186,9 @@ export class ChatService {
     }
 
     const limit = query.limit ?? 50;
+    const since = await this.historyStart(channel, userId);
     const rows = await this.prisma.chatMessage.findMany({
-      where: { channelId },
+      where: { channelId, ...(since ? { createdAt: { gte: since } } : {}) },
       include: MESSAGE_INCLUDE,
       orderBy: query.after ? OLDEST_FIRST : NEWEST_FIRST,
       ...(cursorId ? { cursor: { id: cursorId }, skip: 1 } : {}),
@@ -333,6 +334,23 @@ export class ChatService {
     );
   }
 
+  /**
+   * Company chat is for the people who are here now: someone onboarded today
+   * doesn't see what was said before their account existed. Project channels
+   * keep their full history, since it is working context for new members.
+   */
+  private async historyStart(
+    channel: ChannelRow,
+    userId: string,
+  ): Promise<Date | undefined> {
+    if (channel.type !== 'COMPANY') return undefined;
+    const user = await this.prisma.user.findUnique({
+      where: { id: userId },
+      select: { createdAt: true },
+    });
+    return user?.createdAt;
+  }
+
   private async findMessage(messageId: string) {
     const message = await this.prisma.chatMessage.findUnique({
       where: { id: messageId },
@@ -397,13 +415,17 @@ export class ChatService {
     channel: ChannelRow,
     userId: string,
   ): Promise<ChatChannelSummary> {
+    const since = await this.historyStart(channel, userId);
     const [readState, last, keys, canModerate] = await Promise.all([
       this.prisma.chatReadState.findUnique({
         where: { channelId_userId: { channelId: channel.id, userId } },
         select: { lastReadAt: true },
       }),
       this.prisma.chatMessage.findFirst({
-        where: { channelId: channel.id },
+        where: {
+          channelId: channel.id,
+          ...(since ? { createdAt: { gte: since } } : {}),
+        },
         orderBy: NEWEST_FIRST,
         include: MESSAGE_INCLUDE,
       }),
@@ -416,7 +438,14 @@ export class ChatService {
         channelId: channel.id,
         deletedAt: null,
         authorId: { not: userId },
-        ...(readState ? { createdAt: { gt: readState.lastReadAt } } : {}),
+        ...(since || readState
+          ? {
+              createdAt: {
+                ...(since ? { gte: since } : {}),
+                ...(readState ? { gt: readState.lastReadAt } : {}),
+              },
+            }
+          : {}),
       },
     });
 
