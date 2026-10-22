@@ -3,9 +3,11 @@ import PendingApprovalsCard from '../../components/dashboard/PendingApprovalsCar
 import RecentActivityCard from '../../components/dashboard/RecentActivityCard'
 import UpcomingHolidaysCard from '../../components/dashboard/UpcomingHolidaysCard'
 import {
+  AdminStatTiles,
   DepartmentHeadcountCard,
   NewJoinersCard,
   TodayAttendanceSummaryCard,
+  WorkAnniversariesCard,
 } from '../../components/dashboard/WorkforceCards'
 import { useAuth } from '../../context/AuthContext'
 import { useRoleView } from '../../lib/roleView'
@@ -47,6 +49,8 @@ const SuperAdminDashboardPage = () => {
     <div className="space-y-6">
       <DashboardGreeting />
 
+      <AdminStatTiles />
+
       {/*
         Two independent columns so a tall card never leaves a gap beside a short
         one; the last card in each column stretches to square off the bottom.
@@ -60,6 +64,7 @@ const SuperAdminDashboardPage = () => {
         <div className="order-first flex min-w-0 flex-col gap-gutter lg:order-none lg:col-span-5">
           <PendingApprovalsCard />
           <UpcomingHolidaysCard />
+          <WorkAnniversariesCard />
           <div className="flex-1 [&>*]:h-full">
             <DepartmentHeadcountCard />
           </div>

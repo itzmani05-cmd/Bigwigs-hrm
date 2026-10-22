@@ -2,6 +2,7 @@ import DashboardGreeting from '../../components/dashboard/DashboardGreeting'
 import PendingApprovalsCard from '../../components/dashboard/PendingApprovalsCard'
 import {
   AttendanceHealthCard,
+  NotCheckedInCard,
   TeamStatusTodayCard,
   TeamWeekCard,
   UpcomingLeaveCard,
@@ -48,30 +49,29 @@ const TeamLeaderDashboard = () => {
     <div className="space-y-6">
       <DashboardGreeting />
 
-      <div className="grid grid-cols-2 gap-gutter lg:grid-cols-4">
+      <div className="grid grid-cols-2 gap-gutter sm:grid-cols-3 lg:grid-cols-5">
         <StatTile
           value={`${summary.working}/${summary.total}`}
           label="Present today"
           sublabel={summary.late ? `${summary.late} checked in late` : 'Everyone on time'}
+          to="/my-team"
         />
         <StatTile
-          value={away}
-          label="On leave / absent"
-          sublabel={summary.notCheckedIn ? `${summary.notCheckedIn} not checked in yet` : undefined}
+          value={summary.notCheckedIn}
+          label="Not checked in"
+          sublabel={summary.notCheckedIn ? 'Still to arrive' : 'All accounted for'}
+          alert={summary.notCheckedIn > 0}
         />
+        <StatTile value={away} label="On leave / absent" sublabel={`${summary.onLeave} on leave · ${summary.absent} absent`} />
+        <StatTile value={`${summary.hoursThisWeek}h`} label="Hours this week" sublabel="Team total" />
         <StatTile
-          value={`${summary.hoursThisWeek}h`}
-          label="Hours this week"
-          sublabel={
-            summary.averageAttendanceRate !== null ? `${summary.averageAttendanceRate}% attendance, 30 days` : undefined
-          }
-        />
-        <StatTile
-          value={data.upcomingLeave.length}
-          label="Upcoming leave"
-          sublabel="Next 14 days"
+          value={summary.averageAttendanceRate !== null ? `${summary.averageAttendanceRate}%` : '—'}
+          label="Attendance rate"
+          sublabel="Last 30 days"
         />
       </div>
+
+      <NotCheckedInCard members={members} />
 
       <TeamWeekCard members={members} weekDays={data.weekDays} />
 

@@ -5,6 +5,7 @@ import { useAuth } from '../../context/AuthContext'
 import { ACTION_META, DEFAULT_ACTION_META, humanizeAction } from '../../lib/dashboardActivity'
 import { api } from '../../lib/api'
 import type { AuditLog } from '../../types/api'
+import { Card, CardHeader } from '../ui/Card'
 import { EmptyState, ErrorState } from '../ui/States'
 import { ListSkeleton } from '../ui/Skeleton'
 import { formatDate, formatTime } from '../../lib/format'
@@ -22,30 +23,25 @@ const RecentActivityCard = () => {
   if (!canAudit) return null
 
   return (
-    <div className="rounded-xl border border-border-base bg-surface-container-lowest p-5 shadow-sm">
-      <div className="mb-1 flex items-start justify-between gap-3">
-        <div>
-          <h3 className="text-section-heading text-on-surface">Recent Activity</h3>
-          <p className="text-caption text-on-surface-variant">Latest actions across your workspace.</p>
-        </div>
-        <Link
-          to="/audit-flags"
-          className="flex shrink-0 items-center gap-1 rounded-lg bg-surface-container-low px-3 py-1.5 text-caption font-semibold text-primary transition hover:bg-surface-container"
-        >
-          View All
-          <ChevronRight size={14} />
-        </Link>
-      </div>
+    <Card>
+      <CardHeader
+        title="Recent Activity"
+        subtitle="Latest actions across your workspace."
+        action={
+          <Link to="/audit-flags" className="flex shrink-0 items-center gap-0.5 text-sm font-semibold text-primary hover:underline">
+            View all
+            <ChevronRight size={14} />
+          </Link>
+        }
+      />
       {auditLogs.isLoading ? (
-        <div className="mt-4">
-          <ListSkeleton rows={5} label="Loading recent activity" />
-        </div>
+        <ListSkeleton rows={5} label="Loading recent activity" />
       ) : auditLogs.error ? (
         <ErrorState message="Could not load recent activity." />
       ) : !auditLogs.data || auditLogs.data.length === 0 ? (
         <EmptyState message="No activity yet." hint="Approvals, payroll runs and other changes are listed here as they happen." />
       ) : (
-        <ul className="mt-4 flex flex-col divide-y divide-border-base">
+        <ul className="flex flex-col divide-y divide-border-base">
           {auditLogs.data.map((log) => {
             const meta = ACTION_META[log.action]
             const Icon = meta?.icon ?? DEFAULT_ACTION_META.icon
@@ -75,7 +71,7 @@ const RecentActivityCard = () => {
           })}
         </ul>
       )}
-    </div>
+    </Card>
   )
 }
 

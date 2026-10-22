@@ -1,5 +1,6 @@
 import { ArrowDown, ArrowRight, ArrowUp, type LucideIcon } from 'lucide-react'
 import type { ReactNode } from 'react'
+import { Link } from 'react-router-dom'
 import { Skeleton } from './Skeleton'
 
 export type TrendDirection = 'up' | 'down' | 'flat'
@@ -29,6 +30,8 @@ interface StatTileProps {
    */
   alert?: boolean
   loading?: boolean
+  /** Makes the whole tile a link to the list behind the number. */
+  to?: string
 }
 
 /**
@@ -36,13 +39,13 @@ interface StatTileProps {
  * optional trend or note underneath. No icons or colour fills, so a row of
  * them reads as numbers rather than decoration.
  */
-const StatTile = ({ value, label, sublabel, trend, alert = false, loading = false }: StatTileProps) => {
+const StatTile = ({ value, label, sublabel, trend, alert = false, loading = false, to }: StatTileProps) => {
   const TrendIcon = trend ? TREND_ICONS[trend.direction] : null
-  return (
-    <div
-      className="min-w-0 rounded-xl border border-border-base bg-surface-container-lowest p-4"
-      aria-busy={loading || undefined}
-    >
+  const className = `min-w-0 rounded-xl border border-border-base bg-surface-container-lowest p-4 ${
+    to ? 'block transition hover:border-primary/40 hover:bg-surface-container-low' : ''
+  }`
+  const body = (
+    <>
       <p className="truncate text-sm text-on-surface-variant">{label}</p>
       {loading ? (
         <span className="mt-1 flex h-[30px] items-center">
@@ -71,6 +74,15 @@ const StatTile = ({ value, label, sublabel, trend, alert = false, loading = fals
           </p>
         )
       )}
+    </>
+  )
+  return to ? (
+    <Link to={to} className={className} aria-busy={loading || undefined}>
+      {body}
+    </Link>
+  ) : (
+    <div className={className} aria-busy={loading || undefined}>
+      {body}
     </div>
   )
 }

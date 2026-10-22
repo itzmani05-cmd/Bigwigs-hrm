@@ -2,6 +2,7 @@ import { useQuery } from '@tanstack/react-query'
 import { addDays, addMonths, format, parseISO } from 'date-fns'
 import { ChevronLeft, ChevronRight, LogOut, Pencil, Plus, RefreshCw } from 'lucide-react'
 import { useState } from 'react'
+import { useSearchParams } from 'react-router-dom'
 import ManualAttendanceModal from '../../components/attendance/ManualAttendanceModal'
 import RequirePermission from '../../components/layout/RequirePermission'
 import Avatar from '../../components/ui/Avatar'
@@ -45,7 +46,12 @@ const TeamAttendancePageContent = () => {
   const [view, setView] = useState<ViewMode>('day')
   const [anchor, setAnchor] = useState(() => parseISO(todayKeyInCompanyZone()))
   const [page, setPage] = useState(1)
-  const [status, setStatus] = useState('')
+  // Dashboard chips deep-link here with ?status=LATE.
+  const [searchParams] = useSearchParams()
+  const [status, setStatus] = useState(() => {
+    const requested = searchParams.get('status') ?? ''
+    return STATUS_OPTIONS.some((option) => option.value === requested) ? requested : ''
+  })
   const [departmentId, setDepartmentId] = useState('')
   const [employeeId, setEmployeeId] = useState('')
   // null = closed, 'new' = mark a missing day, Attendance = correct / check out that record

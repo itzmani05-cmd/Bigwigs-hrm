@@ -35,7 +35,12 @@ const Empty = ({ children }: { children: string }) => (
   </p>
 )
 
-export const ProjectPortfolioCard = ({ projects }: { projects: PortfolioProject[] }) => (
+/** Delayed and at-risk projects first, so the ones needing a decision sit at the top. */
+const HEALTH_ORDER: Record<PortfolioProject['health'], number> = { DELAYED: 0, AT_RISK: 1, ON_TRACK: 2, COMPLETED: 3 }
+
+export const ProjectPortfolioCard = ({ projects: unsorted }: { projects: PortfolioProject[] }) => {
+  const projects = [...unsorted].sort((a, b) => HEALTH_ORDER[a.health] - HEALTH_ORDER[b.health])
+  return (
   <Card className="p-0">
     <div className="px-5 pt-5">
       <CardHeader title="Project Portfolio" subtitle="Health and progress of the projects you manage." action={<ViewAll to="/projects" />} />
@@ -121,7 +126,8 @@ export const ProjectPortfolioCard = ({ projects }: { projects: PortfolioProject[
       </div>
     )}
   </Card>
-)
+  )
+}
 
 export const UpcomingTasksCard = ({ tasks }: { tasks: UpcomingTask[] }) => (
   <Card>
@@ -310,6 +316,34 @@ export const AttendanceHealthCard = ({ members }: { members: TeamMember[] }) => 
           ))}
         </ul>
       )}
+    </Card>
+  )
+}
+
+/** The morning question for a team lead: who is still missing? Hidden once everyone is accounted for. */
+export const NotCheckedInCard = ({ members }: { members: TeamMember[] }) => {
+  const missing = members.filter((member) => member.status === 'NOT_CHECKED_IN')
+  if (missing.length === 0) return null
+  return (
+    <Card>
+      <CardHeader
+        title="Not checked in yet"
+        subtitle={`${missing.length} of ${members.length} team members haven’t checked in today.`}
+        action={<ViewAll to="/my-team" />}
+      />
+      <ul className="flex flex-wrap gap-2">
+        {missing.map((member) => (
+          <li key={member.id}>
+            <Link
+              to="/my-team"
+              className="flex items-center gap-2 rounded-full border border-border-base bg-surface-container-low py-1 pl-1 pr-3 text-sm font-semibold text-on-surface transition hover:border-primary/40"
+            >
+              <Avatar name={member.name} src={employeePhotoSrc(member.id, member.profilePhotoUrl)} seed={seedFor(member.id)} size="sm" className="h-6 w-6 text-[10px]" />
+              {member.name}
+            </Link>
+          </li>
+        ))}
+      </ul>
     </Card>
   )
 }
