@@ -230,6 +230,9 @@ describe('ExitsService', () => {
   });
 
   describe('autoRevokeAccess', () => {
+    // Late on the last working day, whatever time the suite runs.
+    const afterWork = new Date(day(0).getTime() + 15 * 60 * 60 * 1000);
+
     const openHandover = {
       status: 'IN_PROGRESS',
       items: [
@@ -253,7 +256,7 @@ describe('ExitsService', () => {
       checklists.get.mockResolvedValue(openHandover);
       tx.employeeExit.updateMany.mockResolvedValue({ count: 1 });
 
-      const result = await service.autoRevokeAccess('x1');
+      const result = await service.autoRevokeAccess('x1', afterWork);
 
       expect(result.blockedBy).toEqual([]);
       expect(tx.user.update).toHaveBeenCalled();
@@ -276,7 +279,7 @@ describe('ExitsService', () => {
       );
       checklists.get.mockResolvedValue(openHandover);
 
-      const result = await service.autoRevokeAccess('x1');
+      const result = await service.autoRevokeAccess('x1', afterWork);
 
       expect(result.blockedBy).toEqual(['Handover']);
       expect(tx.user.update).not.toHaveBeenCalled();
@@ -287,7 +290,7 @@ describe('ExitsService', () => {
         exitRow({ status: 'NOTICE_PERIOD', approvedLastDay: day(3) }),
       );
 
-      await service.autoRevokeAccess('x1');
+      await service.autoRevokeAccess('x1', afterWork);
 
       expect(tx.user.update).not.toHaveBeenCalled();
     });

@@ -71,6 +71,15 @@ const utcDay = (value: Date | string) => {
 const addDays = (date: Date, days: number) =>
   new Date(date.getTime() + days * DAY_MS);
 
+/** From this UTC hour on the last working day access is removed (default 13:00 UTC, 18:30 IST). */
+const revokeAfterUtcHour = () => {
+  const hour = Number.parseInt(
+    process.env.EXIT_REVOKE_AFTER_UTC_HOUR ?? '',
+    10,
+  );
+  return hour >= 0 && hour <= 23 ? hour : 13;
+};
+
 const noticeDefault = () =>
   Number.parseInt(process.env.NOTICE_PERIOD_DAYS ?? '', 10) ||
   DEFAULT_NOTICE_DAYS;
@@ -413,18 +422,26 @@ export class ExitsService {
   }
 
   /**
-   * Run by the scheduler on the approved last working day. Security comes
-   * first, so by default access goes even if handover steps are open; set
+   * Run by the scheduler once the approved last working day is over (from
+   * EXIT_REVOKE_AFTER_UTC_HOUR on that day). Security comes first, so by default access goes even if handover steps are open; set
    * EXIT_AUTO_REVOKE_POLICY=strict to wait for the checklist instead.
    * Returns the open required steps that blocked it (strict policy only).
    */
-  async autoRevokeAccess(id: string): Promise<{ blockedBy: string[] }> {
+  async autoRevokeAccess(
+    id: string,
+    now = new Date(),
+  ): Promise<{ blockedBy: string[] }> {
     const row = await this.findOrThrow(id);
-    if (row.status !== 'NOTICE_PERIOD') return { blockedBy: [] };
-    const today = utcDay(new Date());
-    if (!row.approvedLastDay || today < row.approvedLastDay) {
+    if (row.status !== 'NOTICE_PERIOD' || !row.approvedLastDay) {
       return { blockedBy: [] };
     }
+    const today = utcDay(now);
+    // The last working day is a working day: access stays until it is over.
+    const dayIsOver =
+      today > row.approvedLastDay ||
+      (today.getTime() === row.approvedLastDay.getTime() &&
+        now.getUTCHours() >= revokeAfterUtcHour());
+    if (!dayIsOver) return { blockedBy: [] };
 
     const open = await this.openRequiredSteps(row.employeeId);
     if (open.length > 0 && process.env.EXIT_AUTO_REVOKE_POLICY === 'strict') {

@@ -1,4 +1,4 @@
-import { Activity, Calendar, Menu, Moon, Search, Sun } from 'lucide-react'
+import { Activity, Calendar, ListChecks, Menu, Moon, Search, Sun } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import { useAuth } from '../../context/AuthContext'
 import { employeePhotoSrc } from '../../lib/employeePhoto'
@@ -8,7 +8,7 @@ import { useTheme } from '../../lib/theme'
 import StickyNotesPopover from './StickyNotesPopover'
 
 const iconButton =
-  'flex h-8 w-8 items-center justify-center rounded-xl text-on-surface-variant transition-all hover:bg-surface-container active:scale-95'
+  'flex h-8 w-8 items-center justify-center rounded-surface text-on-surface-variant transition-all hover:bg-surface-container active:scale-95'
 
 /**
  * One fixed set of actions on every page. Roles and Audit Flags live in the
@@ -25,7 +25,7 @@ const TopBar = ({ onMenuClick }: { onMenuClick?: () => void }) => {
         <button
           type="button"
           onClick={onMenuClick}
-          className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg text-on-surface-variant transition-all hover:bg-surface-container active:scale-95 md:hidden"
+          className="flex h-9 w-9 shrink-0 items-center justify-center rounded-control text-on-surface-variant transition-all hover:bg-surface-container active:scale-95 md:hidden"
           aria-label="Open navigation"
           title="Open navigation"
         >
@@ -57,6 +57,11 @@ const TopBar = ({ onMenuClick }: { onMenuClick?: () => void }) => {
         {hasPermission('activity:read-all') && (
           <Link to="/activity" className={iconButton} aria-label="Activity" title="Activity">
             <Activity size={18} strokeWidth={1.75} />
+          </Link>
+        )}
+        {hasPermission('checklists:manage') && (
+          <Link to="/checklist-templates" className={iconButton} aria-label="Checklists" title="Checklists">
+            <ListChecks size={18} strokeWidth={1.75} />
           </Link>
         )}
         <Link to="/calendar" className={`${iconButton} hidden sm:flex`} aria-label="Holidays & events" title="Holidays & events">

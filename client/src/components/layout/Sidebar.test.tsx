@@ -117,7 +117,6 @@ describe('Sidebar', () => {
         'People',
         'Teams',
         'Leave Approvals',
-        'Checklists',
         'Offboarding',
       ])
       expect(group('People').getByRole('button', { name: 'Payroll' })).toBeInTheDocument()

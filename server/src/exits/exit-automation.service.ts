@@ -104,7 +104,7 @@ export class ExitAutomationService
           .filter(Boolean)
           .join(' ');
       try {
-        const { blockedBy } = await this.exits.autoRevokeAccess(exit.id);
+        const { blockedBy } = await this.exits.autoRevokeAccess(exit.id, now);
         if (blockedBy.length > 0) {
           await this.alertHr(
             exit.id,
