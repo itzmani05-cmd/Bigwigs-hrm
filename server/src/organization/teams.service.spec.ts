@@ -52,33 +52,6 @@ describe('TeamsService', () => {
     expect(args.include.members.where).toEqual({ isActive: true });
   });
 
-  describe('remove', () => {
-    it('refuses while the team still has members', async () => {
-      prisma.team.findUnique.mockResolvedValue(
-        team([{ employee: { id: 'emp-1' } }]),
-      );
-
-      await expect(service.remove('team-1')).rejects.toBeInstanceOf(
-        ConflictException,
-      );
-      expect(prisma.$transaction).not.toHaveBeenCalled();
-    });
-
-    it('deletes past-membership rows together with the team', async () => {
-      prisma.team.findUnique.mockResolvedValue(team());
-
-      await service.remove('team-1');
-
-      expect(prisma.teamMember.deleteMany).toHaveBeenCalledWith({
-        where: { teamId: 'team-1' },
-      });
-      expect(prisma.$transaction).toHaveBeenCalledWith([
-        'teamMember.deleteMany',
-        'team.delete',
-      ]);
-    });
-  });
-
   describe('addMember', () => {
     beforeEach(() => prisma.team.findUnique.mockResolvedValue(team()));
 

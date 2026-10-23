@@ -48,13 +48,6 @@ export class TeamsController {
     return this.teamsService.update(id, dto);
   }
 
-  @Delete(':id')
-  @RequirePermissions('teams:delete')
-  async remove(@Param('id', ParseUUIDPipe) id: string) {
-    await this.teamsService.remove(id);
-    return { message: 'Team deleted' };
-  }
-
   @Get(':teamId/members')
   @RequirePermissions('teams:read')
   listMembers(@Param('teamId', ParseUUIDPipe) teamId: string) {

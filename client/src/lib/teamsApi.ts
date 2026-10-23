@@ -45,6 +45,5 @@ export const fetchTeam = (id: string) => api.get<OrgTeamDetail>(`/teams/${id}`).
 export const createTeam = (input: TeamInput) => api.post<OrgTeam>('/teams', input).then((res) => res.data)
 /** null clears departmentId / teamLeaderId / description. */
 export const updateTeam = (id: string, input: { [K in keyof TeamInput]?: TeamInput[K] | null }) => api.patch<OrgTeam>(`/teams/${id}`, input).then((res) => res.data)
-export const deleteTeam = (id: string) => api.delete(`/teams/${id}`)
 export const addTeamMember = (teamId: string, employeeId: string) => api.post(`/teams/${teamId}/members`, { employeeId })
 export const removeTeamMember = (teamId: string, employeeId: string) => api.delete(`/teams/${teamId}/members/${employeeId}`)

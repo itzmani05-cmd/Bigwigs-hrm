@@ -65,20 +65,6 @@ export class TeamsService {
     return this.prisma.team.update({ where: { id }, data: dto });
   }
 
-  async remove(id: string) {
-    const team = await this.get(id);
-    if (team.members.length > 0) {
-      throw new ConflictException(
-        'Remove the members from this team (or deactivate it) before deleting it',
-      );
-    }
-    // Past-membership rows reference the team, so they go with it.
-    await this.prisma.$transaction([
-      this.prisma.teamMember.deleteMany({ where: { teamId: id } }),
-      this.prisma.team.delete({ where: { id } }),
-    ]);
-  }
-
   async listMembers(teamId: string) {
     await this.get(teamId);
     return this.prisma.teamMember.findMany({
