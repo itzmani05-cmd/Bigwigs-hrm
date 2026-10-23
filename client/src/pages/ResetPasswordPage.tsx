@@ -69,7 +69,7 @@ const ResetPasswordPage = () => {
       <AuthLayout title="Reset link is incomplete" subtitle="Open the link from your email again, or request a new one.">
         <Link
           to="/forgot-password"
-          className="flex w-full items-center justify-center rounded bg-primary px-4 py-2 text-sm font-semibold text-on-primary hover:bg-primary-container"
+          className="flex w-full items-center justify-center rounded-control bg-primary px-4 py-2 text-sm font-semibold text-on-primary hover:bg-primary-container"
         >
           Request a new link
         </Link>

@@ -8,7 +8,7 @@ const ACCENT_CLASS: Record<DateBadgeAccent, string> = {
 }
 
 const DateBadge = ({ date, accent = 'primary' }: { date: Date; accent?: DateBadgeAccent }) => (
-  <div className="flex w-14 shrink-0 flex-col overflow-hidden rounded-lg border border-border-base">
+  <div className="flex w-14 shrink-0 flex-col overflow-hidden rounded-control border border-border-base">
     <div className={`px-1.5 py-1 text-center ${ACCENT_CLASS[accent]}`}>
       <span className="text-[11px] font-bold uppercase tracking-wide text-on-primary">{MONTHS[date.getMonth()]}</span>
     </div>

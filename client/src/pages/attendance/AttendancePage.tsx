@@ -10,7 +10,7 @@ const AttendancePage = () => {
 
   if (!profile?.employeeId) {
     return (
-      <div className="rounded-xl border border-border-base bg-surface-container-lowest p-5 shadow-sm text-sm text-on-surface-variant">
+      <div className="rounded-surface border border-border-base bg-surface-container-lowest p-5 shadow-sm text-sm text-on-surface-variant">
         There is no employee record linked to this account yet, so attendance isn&apos;t available.
       </div>
     )

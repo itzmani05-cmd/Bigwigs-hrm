@@ -52,7 +52,7 @@ const PreviewPanel = ({ structureId }: { structureId: string }) => {
     retry: false,
   })
   return (
-    <div className="rounded-xl border border-border-base bg-surface-container-lowest p-4">
+    <div className="rounded-surface border border-border-base bg-surface-container-lowest p-4">
       <div className="flex items-end justify-between gap-3">
         <Field label="Preview for monthly gross">
           <input value={gross} onChange={(e) => setGross(e.target.value)} className={inputClass} inputMode="decimal" />
@@ -193,7 +193,7 @@ const StructureModal = ({ structure, onClose }: { structure: StructureDetail | n
             </button>
           </div>
           {rows.length === 0 ? (
-            <p className="rounded-lg border border-dashed border-border-base px-3 py-4 text-center text-sm text-on-surface-variant">
+            <p className="rounded-control border border-dashed border-border-base px-3 py-4 text-center text-sm text-on-surface-variant">
               Add earnings such as Basic (percentage of gross), HRA (percentage of basic) and a balance component.
             </p>
           ) : (
@@ -255,7 +255,7 @@ const StructureModal = ({ structure, onClose }: { structure: StructureDetail | n
                   <button
                     type="button"
                     onClick={() => setRows((r) => r.filter((_, i) => i !== index))}
-                    className="col-span-1 rounded p-2 text-on-surface-variant hover:bg-danger/10 hover:text-danger-text"
+                    className="col-span-1 rounded-control p-2 text-on-surface-variant hover:bg-danger/10 hover:text-danger-text"
                     aria-label="Remove row"
                   >
                     <X size={16} />
@@ -416,7 +416,7 @@ const SalaryStructuresPageContent = () => {
                             <button
                               type="button"
                               onClick={() => setEditing(structure.id)}
-                              className="rounded p-1.5 text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface"
+                              className="rounded-control p-1.5 text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface"
                               aria-label={`Edit ${structure.name}`}
                             >
                               <Pencil size={15} />
@@ -432,7 +432,7 @@ const SalaryStructuresPageContent = () => {
                                 })
                                 if (ok) removeMutation.mutate(structure.id)
                               }}
-                              className="rounded p-1.5 text-on-surface-variant hover:bg-danger/10 hover:text-danger-text"
+                              className="rounded-control p-1.5 text-on-surface-variant hover:bg-danger/10 hover:text-danger-text"
                               aria-label={`Delete ${structure.name}`}
                             >
                               <Trash2 size={15} />

@@ -1,5 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { Download, FileText, Pencil, Trash2, Upload, X } from 'lucide-react'
+import { Download, FileText, Pencil, Trash2, Upload } from 'lucide-react'
 import { useRef, useState } from 'react'
 import { toast } from 'sonner'
 import { useConfirm } from '../../context/confirmContext'
@@ -17,11 +17,11 @@ import {
 } from '../../lib/assetsApi'
 import { formatDate, formatDateTime } from '../../lib/format'
 import Avatar from '../ui/Avatar'
-import { Card } from '../ui/Card'
+import { Drawer } from '../ui/Drawer'
 import { EmptyState, ErrorState } from '../ui/States'
 import { DetailRowsSkeleton } from '../ui/Skeleton'
 import { ACTION_LABEL, availableActions } from './assetActions'
-import { categoryMeta, selectClass, STATUS_STYLES } from './constants'
+import { selectClass, STATUS_STYLES } from './constants'
 import { DETAIL_TABS, type AssetAction, type DetailTab } from './types'
 import { useAssetAccess } from './useAssetAccess'
 import { employeePhotoSrc } from '../../lib/employeePhoto'
@@ -96,52 +96,35 @@ const AssetDetailPanel = ({
     onError: (err) => toastApiError(err, 'Could not delete the document.'),
   })
 
-  const closeButton = (
-    <button
-      type="button"
-      onClick={onClose}
-      className="rounded-lg p-1.5 text-on-surface-variant transition hover:bg-surface-container-low hover:text-on-surface"
-      aria-label="Close details"
-    >
-      <X size={18} />
-    </button>
-  )
-
   if (isLoading || error || !asset) {
     return (
-      <Card>
-        <div className="flex justify-end">{closeButton}</div>
+      <Drawer title="Asset details" onClose={onClose}>
         {isLoading ? <DetailRowsSkeleton label="Loading asset" /> : <ErrorState message={getApiErrorMessage(error, 'Could not load this asset.')} />}
-      </Card>
+      </Drawer>
     )
   }
 
-  const meta = categoryMeta(asset.category.code)
-  const CategoryIcon = meta.icon
   const holder = asset.currentAssignment
   const actions = availableActions(asset, can)
 
   return (
-    <Card className="p-0">
-      <div className="flex items-start justify-between gap-2 border-b border-border-base p-4">
-        <div className="flex items-center gap-3">
-          <span className={`flex h-14 w-14 shrink-0 items-center justify-center rounded-lg ${meta.tone}`}>
-            <CategoryIcon size={26} />
+    <Drawer
+      title={asset.name}
+      subtitle={
+        <>
+          <span className="block">{assetSpecLine(asset)}</span>
+          <span className={`mt-1 inline-flex items-center rounded-full px-2 py-0.5 text-xs font-semibold ${STATUS_STYLES[asset.status]}`}>
+            {ASSET_STATUS_LABEL[asset.status]}
           </span>
-          <div className="min-w-0">
-            <p className="font-bold text-on-surface">{asset.name}</p>
-            <p className="text-xs text-on-surface-variant">{assetSpecLine(asset)}</p>
-            <span className={`mt-1 inline-flex items-center rounded-full px-2 py-0.5 text-xs font-semibold ${STATUS_STYLES[asset.status]}`}>
-              {ASSET_STATUS_LABEL[asset.status]}
-            </span>
-          </div>
-        </div>
-        <div className="flex shrink-0 items-center gap-1">
+        </>
+      }
+      headerActions={
+        <>
           {onEdit && (
             <button
               type="button"
               onClick={() => onEdit(asset)}
-              className="rounded-lg p-1.5 text-on-surface-variant transition hover:bg-surface-container-low hover:text-primary"
+              className="rounded-control p-1.5 text-on-surface-variant transition hover:bg-surface-container-low hover:text-primary"
               aria-label={`Edit ${asset.name}`}
               title="Edit asset"
             >
@@ -153,33 +136,50 @@ const AssetDetailPanel = ({
               type="button"
               onClick={() => onDelete(asset)}
               disabled={deleting}
-              className="rounded-lg p-1.5 text-on-surface-variant transition hover:bg-danger/10 hover:text-danger-text disabled:opacity-50"
+              className="rounded-control p-1.5 text-on-surface-variant transition hover:bg-danger/10 hover:text-danger-text disabled:opacity-50"
               aria-label={`Delete ${asset.name}`}
               title="Delete asset"
             >
               <Trash2 size={16} />
             </button>
           )}
-          {closeButton}
+        </>
+      }
+      subHeader={
+        <div className="flex items-center gap-1 overflow-x-auto border-b border-border-base px-5">
+          {DETAIL_TABS.map((t) => (
+            <button
+              key={t}
+              type="button"
+              onClick={() => onDetailTabChange(t)}
+              className={`shrink-0 border-b-2 px-2.5 py-2.5 text-sm font-semibold transition ${
+                detailTab === t ? 'border-primary text-primary' : 'border-transparent text-on-surface-variant hover:text-on-surface'
+              }`}
+            >
+              {t}
+            </button>
+          ))}
         </div>
-      </div>
-
-      <div className="flex items-center gap-1 overflow-x-auto border-b border-border-base px-4">
-        {DETAIL_TABS.map((t) => (
-          <button
-            key={t}
-            type="button"
-            onClick={() => onDetailTabChange(t)}
-            className={`shrink-0 border-b-2 px-2.5 py-2.5 text-sm font-semibold transition ${
-              detailTab === t ? 'border-primary text-primary' : 'border-transparent text-on-surface-variant hover:text-on-surface'
-            }`}
-          >
-            {t}
-          </button>
-        ))}
-      </div>
-
-      <div className="p-4">
+      }
+      footer={
+        actions.length > 0 ? (
+          <div className="flex flex-wrap gap-2">
+            {actions.map((action) => (
+              <button
+                key={action}
+                type="button"
+                onClick={() => onAction(asset, action)}
+                className={`flex-1 whitespace-nowrap rounded-control px-3 py-2 text-xs font-bold transition ${ACTION_STYLES[action]}`}
+              >
+                {ACTION_LABEL[action]}
+              </button>
+            ))}
+          </div>
+        ) : undefined
+      }
+      onClose={onClose}
+    >
+      <>
         {detailTab === 'Details' && (
           <dl className="space-y-2.5 text-sm">
             {[
@@ -202,7 +202,7 @@ const AssetDetailPanel = ({
               </div>
             ))}
             {asset.openMaintenance && (
-              <div className="mt-3 rounded-lg border border-danger/20 bg-danger/5 p-3">
+              <div className="mt-3 rounded-control border border-danger/20 bg-danger/5 p-3">
                 <p className="text-xs font-semibold text-danger-text">
                   Under repair since {formatDate(asset.openMaintenance.reportedAt)}
                   {asset.openMaintenance.vendor ? ` · ${asset.openMaintenance.vendor.name}` : ''}
@@ -285,7 +285,7 @@ const AssetDetailPanel = ({
                   type="button"
                   onClick={() => fileInput.current?.click()}
                   disabled={uploadMutation.isPending}
-                  className="flex flex-1 items-center justify-center gap-1.5 rounded-lg border border-primary/30 px-3 py-2 text-sm font-semibold text-primary transition hover:bg-primary/10 disabled:opacity-50"
+                  className="flex flex-1 items-center justify-center gap-1.5 rounded-control border border-primary/30 px-3 py-2 text-sm font-semibold text-primary transition hover:bg-primary/10 disabled:opacity-50"
                 >
                   <Upload size={14} />
                   {uploadMutation.isPending ? 'Uploading...' : `Upload File (max ${MAX_UPLOAD_LABEL})`}
@@ -310,7 +310,7 @@ const AssetDetailPanel = ({
             ) : (
               <ul className="space-y-2">
                 {asset.documents.map((document) => (
-                  <li key={document.id} className="flex items-center justify-between gap-2 rounded-lg border border-border-base px-3 py-2">
+                  <li key={document.id} className="flex items-center justify-between gap-2 rounded-control border border-border-base px-3 py-2">
                     <div className="flex min-w-0 items-center gap-2">
                       <FileText size={16} className="shrink-0 text-on-surface-variant" />
                       <div className="min-w-0">
@@ -324,7 +324,7 @@ const AssetDetailPanel = ({
                       <button
                         type="button"
                         onClick={() => downloadAssetDocument(document).catch((err) => toastApiError(err, 'Could not download the file.'))}
-                        className="rounded-md p-1.5 text-on-surface-variant transition hover:bg-surface-container-low hover:text-on-surface"
+                        className="rounded-control p-1.5 text-on-surface-variant transition hover:bg-surface-container-low hover:text-on-surface"
                         aria-label={`Download ${document.documentName}`}
                       >
                         <Download size={15} />
@@ -340,7 +340,7 @@ const AssetDetailPanel = ({
                             })
                             if (ok) deleteMutation.mutate(document.id)
                           }}
-                          className="rounded-md p-1.5 text-on-surface-variant transition hover:bg-danger/10 hover:text-danger-text"
+                          className="rounded-control p-1.5 text-on-surface-variant transition hover:bg-danger/10 hover:text-danger-text"
                           aria-label={`Delete ${document.documentName}`}
                         >
                           <Trash2 size={15} />
@@ -353,23 +353,8 @@ const AssetDetailPanel = ({
             )}
           </div>
         )}
-      </div>
-
-      {actions.length > 0 && (
-        <div className="flex flex-wrap gap-2 border-t border-border-base p-4">
-          {actions.map((action) => (
-            <button
-              key={action}
-              type="button"
-              onClick={() => onAction(asset, action)}
-              className={`flex-1 whitespace-nowrap rounded-lg px-3 py-2 text-xs font-bold transition ${ACTION_STYLES[action]}`}
-            >
-              {ACTION_LABEL[action]}
-            </button>
-          ))}
-        </div>
-      )}
-    </Card>
+      </>
+    </Drawer>
   )
 }
 

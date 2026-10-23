@@ -38,7 +38,7 @@ const InfoCards = ({ onContactSupport }: { onContactSupport: () => void }) => (
       <button
         type="button"
         onClick={onContactSupport}
-        className="mt-4 w-full rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-on-primary transition hover:bg-primary-container"
+        className="mt-4 w-full rounded-control bg-primary px-4 py-2 text-sm font-semibold text-on-primary transition hover:bg-primary-container"
       >
         Contact IT Support
       </button>

@@ -33,7 +33,7 @@ const PRIORITY_OPTIONS = ['URGENT', 'HIGH', 'MEDIUM', 'LOW']
 const VIEW_STORAGE_KEY = 'bigwigs-task-view'
 
 const toolbarInput =
-  'h-9 rounded-lg border border-border-base bg-surface-container-lowest px-3 text-sm text-on-surface focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20'
+  'h-9 rounded-control border border-border-base bg-surface-container-lowest px-3 text-sm text-on-surface focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20'
 
 const readView = (): TaskView => {
   try {
@@ -53,10 +53,10 @@ const StatPill = ({ icon: Icon, label, tone }: { icon: typeof ListChecks; label:
 const KanbanSkeleton = () => (
   <SkeletonRegion label="Loading tasks" className="flex gap-3 overflow-hidden">
     {Array.from({ length: 4 }, (_, column) => (
-      <div key={column} className="w-[18.5rem] shrink-0 space-y-2 rounded-xl border border-border-base bg-surface-container-low p-3">
+      <div key={column} className="w-[18.5rem] shrink-0 space-y-2 rounded-surface border border-border-base bg-surface-container-low p-3">
         <Skeleton className="mb-3 h-4 w-24" />
         {Array.from({ length: 3 - (column % 2) }, (_, card) => (
-          <Skeleton key={card} className="h-20 w-full rounded-lg" />
+          <Skeleton key={card} className="h-20 w-full rounded-control" />
         ))}
       </div>
     ))}
@@ -183,7 +183,7 @@ const ProjectTasksTab = ({ projectId }: { projectId: string }) => {
     return view === 'kanban' ? (
       <KanbanSkeleton />
     ) : (
-      <div className="rounded-xl border border-border-base bg-surface-container-lowest">
+      <div className="rounded-surface border border-border-base bg-surface-container-lowest">
         <TableSkeleton columns={6} rows={6} label="Loading tasks" />
       </div>
     )
@@ -296,7 +296,7 @@ const ProjectTasksTab = ({ projectId }: { projectId: string }) => {
       <button
         type="button"
         onClick={() => setAddingGroup(true)}
-        className="flex w-full items-center justify-center gap-1.5 rounded-lg border-2 border-dashed border-border-base px-3 py-2.5 text-sm font-semibold text-on-surface-variant transition hover:border-primary/50 hover:text-primary"
+        className="flex w-full items-center justify-center gap-1.5 rounded-control border-2 border-dashed border-border-base px-3 py-2.5 text-sm font-semibold text-on-surface-variant transition hover:border-primary/50 hover:text-primary"
       >
         <Plus size={16} />
         Add column
@@ -308,7 +308,7 @@ const ProjectTasksTab = ({ projectId }: { projectId: string }) => {
       type="button"
       onClick={() => setView(value)}
       aria-pressed={view === value}
-      className={`flex items-center gap-1.5 rounded-md px-3 py-1.5 text-sm font-semibold transition ${
+      className={`flex items-center gap-1.5 rounded-control px-3 py-1.5 text-sm font-semibold transition ${
         view === value ? 'bg-primary text-on-primary' : 'text-on-surface-variant hover:text-on-surface'
       }`}
     >
@@ -328,7 +328,7 @@ const ProjectTasksTab = ({ projectId }: { projectId: string }) => {
         </div>
 
         <div className="flex items-center gap-2">
-          <div className="flex items-center rounded-lg border border-border-base bg-surface-container-lowest p-0.5">
+          <div className="flex items-center rounded-control border border-border-base bg-surface-container-lowest p-0.5">
             {viewButton('kanban', KanbanSquare, 'Kanban')}
             {viewButton('table', Table2, 'Table')}
           </div>
@@ -336,7 +336,7 @@ const ProjectTasksTab = ({ projectId }: { projectId: string }) => {
             <button
               type="button"
               onClick={() => setCreatingTask(true)}
-              className="flex h-9 items-center gap-1.5 rounded-lg bg-primary px-3 text-sm font-semibold text-on-primary transition hover:bg-primary-container"
+              className="flex h-9 items-center gap-1.5 rounded-control bg-primary px-3 text-sm font-semibold text-on-primary transition hover:bg-primary-container"
             >
               <Plus size={16} />
               Add task
@@ -374,7 +374,7 @@ const ProjectTasksTab = ({ projectId }: { projectId: string }) => {
             type="button"
             onClick={() => setMineOnly((value) => !value)}
             aria-pressed={mineOnly}
-            className={`flex h-9 items-center gap-1.5 rounded-lg border px-3 text-sm font-semibold transition ${
+            className={`flex h-9 items-center gap-1.5 rounded-control border px-3 text-sm font-semibold transition ${
               mineOnly
                 ? 'border-primary/40 bg-primary/10 text-primary'
                 : 'border-border-base bg-surface-container-lowest text-on-surface-variant hover:text-on-surface'
@@ -388,7 +388,7 @@ const ProjectTasksTab = ({ projectId }: { projectId: string }) => {
           <button
             type="button"
             onClick={clearFilters}
-            className="flex h-9 items-center gap-1.5 rounded-lg px-2 text-sm font-semibold text-on-surface-variant transition hover:text-primary"
+            className="flex h-9 items-center gap-1.5 rounded-control px-2 text-sm font-semibold text-on-surface-variant transition hover:text-primary"
           >
             <BrushCleaning size={15} />
             Clear

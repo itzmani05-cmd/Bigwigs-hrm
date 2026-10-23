@@ -43,7 +43,7 @@ const ChatComposer = ({ onSend, placeholder }: { onSend: (text: string) => Promi
         disabled
         title="Attachments are coming soon"
         aria-label="Attach a file (coming soon)"
-        className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg text-on-surface-variant disabled:cursor-not-allowed disabled:opacity-50"
+        className="flex h-10 w-10 shrink-0 items-center justify-center rounded-control text-on-surface-variant disabled:cursor-not-allowed disabled:opacity-50"
       >
         <Paperclip size={18} />
       </button>
@@ -63,7 +63,7 @@ const ChatComposer = ({ onSend, placeholder }: { onSend: (text: string) => Promi
             }
           }}
           placeholder={placeholder}
-          className="max-h-32 min-h-10 resize-none rounded-lg border border-border-base bg-surface px-3 py-2 text-sm text-on-surface placeholder:text-on-surface-variant focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20"
+          className="max-h-32 min-h-10 resize-none rounded-control border border-border-base bg-surface px-3 py-2 text-sm text-on-surface placeholder:text-on-surface-variant focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20"
         />
         {draft.length > COUNTER_FROM && (
           <span className={`mt-1 self-end text-caption ${tooLong ? 'text-danger-text' : 'text-on-surface-variant'}`}>
@@ -75,7 +75,7 @@ const ChatComposer = ({ onSend, placeholder }: { onSend: (text: string) => Promi
         type="submit"
         disabled={!draft.trim() || sending || tooLong}
         aria-label="Send message"
-        className="flex h-10 shrink-0 items-center gap-1.5 rounded-lg bg-primary px-4 text-sm font-semibold text-on-primary transition hover:bg-primary-container disabled:cursor-not-allowed disabled:opacity-50"
+        className="flex h-10 shrink-0 items-center gap-1.5 rounded-control bg-primary px-4 text-sm font-semibold text-on-primary transition hover:bg-primary-container disabled:cursor-not-allowed disabled:opacity-50"
       >
         <SendHorizontal size={16} />
         <span className="hidden sm:inline">{sending ? 'Sending…' : 'Send'}</span>

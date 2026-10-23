@@ -55,7 +55,7 @@ const AuditFlagsTable = ({ flags, onSelect }: { flags: AuditFlag[]; onSelect: (f
                     onSelect(flag)
                   }}
                   aria-label={`Open ${flag.reference}`}
-                  className="rounded-lg p-1 text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface"
+                  className="rounded-control p-1 text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface"
                 >
                   <MoreVertical size={16} />
                 </button>

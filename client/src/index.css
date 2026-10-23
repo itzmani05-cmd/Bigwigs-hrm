@@ -113,11 +113,22 @@
   --text-label-caps--font-weight: 700;
   --text-label-caps--letter-spacing: 0.05em;
 
-  /* Shape: soft/precise radii (rounded-full stays the Tailwind default 9999px) */
-  --radius: 0.125rem;
-  --radius-md: 0.25rem;
-  --radius-lg: 0.25rem;
-  --radius-xl: 0.5rem;
+  /* Shape. Three semantic radii, everything else is an alias of one of them:
+       control  4px  buttons, inputs, selects, icon buttons, menus, small chips
+       surface  8px  cards, tiles, modals, panels, popovers
+       bubble  16px  chat messages only
+     rounded-full is for pills, avatars, dots and progress bars. Drawers are
+     edge-attached and have no radius. Prefer rounded-control / rounded-surface
+     in new code; the aliases below keep existing rounded / -md / -lg / -xl
+     classes on the same scale (plain `rounded` used to be 2px, an outlier). */
+  --radius-control: 0.25rem;
+  --radius-surface: 0.5rem;
+  --radius-bubble: 1rem;
+  --radius: var(--radius-control);
+  --radius-md: var(--radius-control);
+  --radius-lg: var(--radius-control);
+  --radius-xl: var(--radius-surface);
+  --radius-2xl: var(--radius-bubble);
 
   /* Layout */
   --spacing-base: 4px;

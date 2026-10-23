@@ -24,7 +24,7 @@ const DeclarationForm = ({
               type="button"
               disabled={disabled}
               onClick={() => onChange({ ...draft, regime })}
-              className={`rounded-xl border px-3 py-2.5 text-left text-sm transition ${
+              className={`rounded-surface border px-3 py-2.5 text-left text-sm transition ${
                 draft.regime === regime ? 'border-primary bg-primary/5' : 'border-border-base hover:bg-surface-container-low'
               }`}
             >
@@ -54,7 +54,7 @@ const DeclarationForm = ({
           <p className="text-sm font-semibold text-on-surface sm:col-span-2">Total declared: {formatInr(total)}</p>
         </div>
       ) : (
-        <p className="rounded-lg bg-info/5 px-3 py-2 text-sm text-info-text">
+        <p className="rounded-control bg-info/5 px-3 py-2 text-sm text-info-text">
           Under the new regime only the standard deduction applies, so there is nothing else to declare.
         </p>
       )}

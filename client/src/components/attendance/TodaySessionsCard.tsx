@@ -110,7 +110,7 @@ const TodaySessionsCard = () => {
           onClick={() => startMutation.mutate()}
           disabled={!canStart || startMutation.isPending}
           title={disabledReason ?? undefined}
-          className="flex items-center gap-1.5 rounded-lg border border-border-base px-3 py-1.5 text-caption font-semibold text-primary transition-colors hover:enabled:bg-primary/5 disabled:cursor-not-allowed disabled:opacity-50"
+          className="flex items-center gap-1.5 rounded-control border border-border-base px-3 py-1.5 text-caption font-semibold text-primary transition-colors hover:enabled:bg-primary/5 disabled:cursor-not-allowed disabled:opacity-50"
         >
           <Plus size={16} strokeWidth={1.75} />
           Add Session
@@ -136,7 +136,7 @@ const TodaySessionsCard = () => {
             return (
               <div
                 key={session.id}
-                className={`flex flex-wrap items-center justify-between gap-4 rounded-xl border p-4 transition-colors ${
+                className={`flex flex-wrap items-center justify-between gap-4 rounded-surface border p-4 transition-colors ${
                   isActive ? 'border-success/30 bg-success/5' : 'border-border-base bg-bg-subtle'
                 }`}
               >
@@ -169,7 +169,7 @@ const TodaySessionsCard = () => {
                           end: session.endedAt ? toTimeInput(session.endedAt) : '',
                         })
                       }
-                      className="rounded-lg p-1.5 text-on-surface-variant transition-colors hover:bg-surface-container-high hover:text-primary"
+                      className="rounded-control p-1.5 text-on-surface-variant transition-colors hover:bg-surface-container-high hover:text-primary"
                       aria-label="Edit session times"
                       title="Edit times"
                     >
@@ -181,7 +181,7 @@ const TodaySessionsCard = () => {
                       type="button"
                       onClick={() => endMutation.mutate(session.id)}
                       disabled={endMutation.isPending}
-                      className="rounded-lg border border-danger/30 px-3 py-1.5 text-caption font-semibold text-danger-text transition-colors hover:bg-danger/5 disabled:cursor-not-allowed disabled:opacity-60"
+                      className="rounded-control border border-danger/30 px-3 py-1.5 text-caption font-semibold text-danger-text transition-colors hover:bg-danger/5 disabled:cursor-not-allowed disabled:opacity-60"
                     >
                       End Session
                     </button>
@@ -202,7 +202,7 @@ const TodaySessionsCard = () => {
                         required
                         value={editing.start}
                         onChange={(event) => setEditing({ ...editing, start: event.target.value })}
-                        className="mt-1 block rounded-lg border border-border-base bg-surface-container-lowest px-2 py-1 text-sm text-on-surface"
+                        className="mt-1 block rounded-control border border-border-base bg-surface-container-lowest px-2 py-1 text-sm text-on-surface"
                       />
                     </label>
                     {session.endedAt && (
@@ -213,21 +213,21 @@ const TodaySessionsCard = () => {
                           required
                           value={editing.end}
                           onChange={(event) => setEditing({ ...editing, end: event.target.value })}
-                          className="mt-1 block rounded-lg border border-border-base bg-surface-container-lowest px-2 py-1 text-sm text-on-surface"
+                          className="mt-1 block rounded-control border border-border-base bg-surface-container-lowest px-2 py-1 text-sm text-on-surface"
                         />
                       </label>
                     )}
                     <button
                       type="submit"
                       disabled={updateMutation.isPending}
-                      className="rounded-lg bg-primary px-3 py-1.5 text-caption font-semibold text-on-primary hover:bg-primary-container disabled:opacity-50"
+                      className="rounded-control bg-primary px-3 py-1.5 text-caption font-semibold text-on-primary hover:bg-primary-container disabled:opacity-50"
                     >
                       {updateMutation.isPending ? 'Saving...' : 'Save'}
                     </button>
                     <button
                       type="button"
                       onClick={() => setEditing(null)}
-                      className="rounded-lg px-3 py-1.5 text-caption font-semibold text-on-surface-variant hover:bg-surface-container-high"
+                      className="rounded-control px-3 py-1.5 text-caption font-semibold text-on-surface-variant hover:bg-surface-container-high"
                     >
                       Cancel
                     </button>

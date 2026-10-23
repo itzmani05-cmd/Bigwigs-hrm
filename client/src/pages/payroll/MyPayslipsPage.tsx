@@ -48,7 +48,7 @@ const downloadBlob = (blob: Blob, filename: string) => {
 const badgeStatusFor = (row: PayslipRow) => (row.payslip?.status === 'PUBLISHED' ? 'PAID' : 'PENDING')
 
 const LineTotals = ({ title, lines, total }: { title: string; lines: PayslipRow['earnings']; total: number }) => (
-  <div className="rounded-xl border border-border-base bg-surface-container-lowest p-4">
+  <div className="rounded-surface border border-border-base bg-surface-container-lowest p-4">
     <p className="text-body-semibold text-on-surface">{title}</p>
     <div className="mt-3 flex flex-col gap-2">
       {lines.length === 0 ? (
@@ -352,7 +352,7 @@ const MyPayslipsPageContent = () => {
                 </div>
               )}
               {latest && (
-                <div className="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-primary/20 bg-primary/5 px-4 py-3">
+                <div className="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-surface border border-primary/20 bg-primary/5 px-4 py-3">
                   <span className="text-sm font-semibold text-on-surface">Net Salary</span>
                   <span className="text-lg font-bold text-primary">{formatInr(latest.netSalary)}</span>
                 </div>
@@ -445,7 +445,7 @@ const MyPayslipsPageContent = () => {
 
           <Card className="border-primary/20 bg-primary/5">
             <div className="flex items-start gap-3">
-              <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-primary/15 text-primary">
+              <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-control bg-primary/15 text-primary">
                 <Headset size={18} />
               </span>
               <div>

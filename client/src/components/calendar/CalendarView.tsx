@@ -71,14 +71,14 @@ const MonthGrid = ({
           return (
             <div
               key={day.toISOString()}
-              className={`flex min-h-[92px] min-w-0 flex-col gap-1 rounded-lg border p-1.5 text-left ${
+              className={`flex min-h-[92px] min-w-0 flex-col gap-1 rounded-control border p-1.5 text-left ${
                 inMonth ? 'border-border-base bg-bg-subtle' : 'border-transparent opacity-40'
               } ${todayFlag ? 'ring-2 ring-primary' : ''}`}
             >
               <button
                 type="button"
                 onClick={() => items.length > 0 && onSelectDay(day, items)}
-                className={`w-fit rounded text-xs font-semibold ${todayFlag ? 'text-primary' : 'text-on-surface'} ${
+                className={`w-fit rounded-control text-xs font-semibold ${todayFlag ? 'text-primary' : 'text-on-surface'} ${
                   items.length > 0 ? 'hover:text-primary' : 'cursor-default'
                 }`}
               >
@@ -91,7 +91,7 @@ const MonthGrid = ({
                     type="button"
                     title={itemTitle(item)}
                     onClick={() => onSelectItem(item)}
-                    className={`truncate rounded px-1 py-0.5 text-left text-[10px] font-semibold transition hover:opacity-80 ${itemChipClass(item).chip}`}
+                    className={`truncate rounded-control px-1 py-0.5 text-left text-[11px] font-semibold transition hover:opacity-80 ${itemChipClass(item).chip}`}
                   >
                     {item.kind === 'birthday' ? `${item.birthday.name}'s birthday` : item.kind === 'leave' ? `${item.leave.employeeName}` : itemTitle(item)}
                   </button>
@@ -100,7 +100,7 @@ const MonthGrid = ({
                   <button
                     type="button"
                     onClick={() => onSelectDay(day, items)}
-                    className="rounded px-1 py-0.5 text-left text-[10px] font-semibold text-on-surface-variant hover:bg-surface-container-high"
+                    className="rounded-control px-1 py-0.5 text-left text-[11px] font-semibold text-on-surface-variant hover:bg-surface-container-high"
                   >
                     +{hidden + 1} more
                   </button>
@@ -130,11 +130,11 @@ const MiniMonth = ({
   const days = eachDayOfInterval({ start: startOfWeek(startOfMonth(month)), end: endOfWeek(endOfMonth(month)) })
 
   return (
-    <div className={`rounded-lg border p-3 transition-colors ${selected ? 'border-primary bg-primary/5' : 'border-border-base'}`}>
+    <div className={`rounded-control border p-3 transition-colors ${selected ? 'border-primary bg-primary/5' : 'border-border-base'}`}>
       <button type="button" onClick={onSelect} className="mb-2 text-body-semibold text-on-surface hover:text-primary">
         {format(month, 'MMMM')}
       </button>
-      <div className="grid grid-cols-7 gap-0.5 text-center text-[9px] uppercase text-outline">
+      <div className="grid grid-cols-7 gap-0.5 text-center text-[11px] uppercase text-outline">
         {WEEKDAY_INITIALS.map((label, index) => (
           <div key={`${label}-${index}`}>{label}</div>
         ))}
@@ -155,7 +155,7 @@ const MiniMonth = ({
               className="relative flex h-6 items-center justify-center"
             >
               <span
-                className={`flex h-5 w-5 items-center justify-center rounded-full text-[10px] ${
+                className={`flex h-5 w-5 items-center justify-center rounded-full text-[11px] ${
                   !inMonth ? 'text-outline/40' : fill ? `${fill} font-semibold` : 'text-on-surface-variant'
                 }`}
               >
@@ -187,7 +187,7 @@ const CalendarView = ({ anchor, onAnchorChange, dayMap, birthdayMap, loading, on
   }, [anchor])
 
   return (
-    <div className="flex flex-col gap-4 rounded-xl bg-surface-container-lowest p-4 shadow-sm sm:p-5">
+    <div className="flex flex-col gap-4 rounded-surface bg-surface-container-lowest p-4 shadow-sm sm:p-5">
       <div className="grid grid-cols-1 gap-5 lg:grid-cols-[minmax(0,1fr)_300px]">
         <div className="flex min-w-0 flex-col gap-4">
           <div className="flex flex-wrap items-center gap-2">
@@ -195,7 +195,7 @@ const CalendarView = ({ anchor, onAnchorChange, dayMap, birthdayMap, loading, on
               type="button"
               onClick={() => onAnchorChange(subMonths(anchor, 1))}
               aria-label="Previous month"
-              className="rounded-lg p-1.5 text-on-surface-variant hover:bg-surface-container-high"
+              className="rounded-control p-1.5 text-on-surface-variant hover:bg-surface-container-high"
             >
               <ChevronLeft size={20} />
             </button>
@@ -204,14 +204,14 @@ const CalendarView = ({ anchor, onAnchorChange, dayMap, birthdayMap, loading, on
               type="button"
               onClick={() => onAnchorChange(addMonths(anchor, 1))}
               aria-label="Next month"
-              className="rounded-lg p-1.5 text-on-surface-variant hover:bg-surface-container-high"
+              className="rounded-control p-1.5 text-on-surface-variant hover:bg-surface-container-high"
             >
               <ChevronRight size={20} />
             </button>
             <button
               type="button"
               onClick={() => onAnchorChange(new Date())}
-              className="ml-1 rounded-lg border border-border-base px-2.5 py-1 text-xs font-semibold text-on-surface-variant hover:bg-surface-container-high"
+              className="ml-1 rounded-control border border-border-base px-2.5 py-1 text-xs font-semibold text-on-surface-variant hover:bg-surface-container-high"
             >
               Today
             </button>
@@ -226,7 +226,7 @@ const CalendarView = ({ anchor, onAnchorChange, dayMap, birthdayMap, loading, on
               type="button"
               onClick={() => onAnchorChange(new Date(year - 1, anchor.getMonth(), 1))}
               aria-label="Previous year"
-              className="rounded-lg p-1 text-on-surface-variant hover:bg-surface-container-high"
+              className="rounded-control p-1 text-on-surface-variant hover:bg-surface-container-high"
             >
               <ChevronLeft size={18} />
             </button>
@@ -235,7 +235,7 @@ const CalendarView = ({ anchor, onAnchorChange, dayMap, birthdayMap, loading, on
               type="button"
               onClick={() => onAnchorChange(new Date(year + 1, anchor.getMonth(), 1))}
               aria-label="Next year"
-              className="rounded-lg p-1 text-on-surface-variant hover:bg-surface-container-high"
+              className="rounded-control p-1 text-on-surface-variant hover:bg-surface-container-high"
             >
               <ChevronRight size={18} />
             </button>

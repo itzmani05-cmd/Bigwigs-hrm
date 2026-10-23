@@ -39,12 +39,12 @@ const ColumnMenu = ({ items }: { items: MenuItem[] }) => {
         onClick={() => setOpen((value) => !value)}
         aria-label="Column actions"
         aria-expanded={open}
-        className="rounded-md p-1 text-on-surface-variant transition hover:bg-surface-container-high hover:text-on-surface"
+        className="rounded-control p-1 text-on-surface-variant transition hover:bg-surface-container-high hover:text-on-surface"
       >
         <MoreHorizontal size={16} />
       </button>
       {open && (
-        <div className="absolute right-0 top-full z-20 mt-1 w-40 rounded-lg border border-border-base bg-surface py-1 shadow-lg">
+        <div className="absolute right-0 top-full z-20 mt-1 w-40 rounded-control border border-border-base bg-surface py-1 shadow-lg">
           {items.map((item) => (
             <button
               key={item.label}
@@ -115,7 +115,7 @@ const BoardGroupColumn = ({
   return (
     <section
       aria-label={group.name}
-      className={`flex max-h-full w-[18.5rem] shrink-0 flex-col rounded-xl border bg-surface-container-low transition-colors ${
+      className={`flex max-h-full w-[18.5rem] shrink-0 flex-col rounded-surface border bg-surface-container-low transition-colors ${
         isOver ? 'border-primary/50 bg-primary/5' : 'border-border-base'
       }`}
     >
@@ -140,7 +140,7 @@ const BoardGroupColumn = ({
                 }
                 if (event.key === 'Escape') setRenaming(false)
               }}
-              className="w-full min-w-0 rounded-md border border-border-base bg-surface px-1.5 py-0.5 text-sm font-semibold text-on-surface focus:border-primary focus:outline-none"
+              className="w-full min-w-0 rounded-control border border-border-base bg-surface px-1.5 py-0.5 text-sm font-semibold text-on-surface focus:border-primary focus:outline-none"
             />
           ) : (
             <h2 className="truncate text-sm font-bold uppercase tracking-wide text-on-surface">{group.name}</h2>
@@ -158,7 +158,7 @@ const BoardGroupColumn = ({
               type="button"
               onClick={() => setAdding(true)}
               aria-label={`Add task to ${group.name}`}
-              className="rounded-md p-1 text-on-surface-variant transition hover:bg-surface-container-high hover:text-on-surface"
+              className="rounded-control p-1 text-on-surface-variant transition hover:bg-surface-container-high hover:text-on-surface"
             >
               <Plus size={16} />
             </button>
@@ -184,7 +184,7 @@ const BoardGroupColumn = ({
         </SortableContext>
         {tasks.length === 0 && !adding && (
           <div
-            className={`flex h-20 items-center justify-center rounded-lg border-2 border-dashed text-xs ${
+            className={`flex h-20 items-center justify-center rounded-control border-2 border-dashed text-xs ${
               isOver ? 'border-primary/50 text-primary' : 'border-border-base text-on-surface-variant'
             }`}
           >
@@ -196,7 +196,7 @@ const BoardGroupColumn = ({
       {canCreateTask && (
         <div className="shrink-0 px-2 pb-2">
           {adding ? (
-            <div className="rounded-lg border border-primary/40 bg-surface-container-lowest p-2 shadow-sm">
+            <div className="rounded-control border border-primary/40 bg-surface-container-lowest p-2 shadow-sm">
               <textarea
                 autoFocus
                 rows={2}
@@ -224,7 +224,7 @@ const BoardGroupColumn = ({
                       setTitle('')
                       setAdding(false)
                     }}
-                    className="rounded-md px-2 py-1 text-xs font-semibold text-on-surface-variant hover:bg-surface-container-low"
+                    className="rounded-control px-2 py-1 text-xs font-semibold text-on-surface-variant hover:bg-surface-container-low"
                   >
                     Cancel
                   </button>
@@ -232,7 +232,7 @@ const BoardGroupColumn = ({
                     type="button"
                     onClick={() => submit(false)}
                     disabled={!title.trim()}
-                    className="rounded-lg bg-primary px-2.5 py-1 text-xs font-bold text-on-primary hover:bg-primary-container disabled:opacity-50"
+                    className="rounded-control bg-primary px-2.5 py-1 text-xs font-bold text-on-primary hover:bg-primary-container disabled:opacity-50"
                   >
                     Add
                   </button>
@@ -243,7 +243,7 @@ const BoardGroupColumn = ({
             <button
               type="button"
               onClick={() => setAdding(true)}
-              className="flex w-full items-center gap-1.5 rounded-lg px-2 py-2 text-sm font-semibold text-on-surface-variant transition hover:bg-surface-container-high hover:text-on-surface"
+              className="flex w-full items-center gap-1.5 rounded-control px-2 py-2 text-sm font-semibold text-on-surface-variant transition hover:bg-surface-container-high hover:text-on-surface"
             >
               <Plus size={15} /> Add task
             </button>

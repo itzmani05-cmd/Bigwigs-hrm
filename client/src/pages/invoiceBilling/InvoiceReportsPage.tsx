@@ -96,7 +96,7 @@ const RevenueList = ({ title, icon: Icon, rows, loading, linkTo, emptyTitle, emp
     <Card className="flex flex-col p-0">
       <div className="flex items-start justify-between gap-3 border-b border-border-base px-5 py-4">
         <div className="flex items-center gap-2.5">
-          <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-primary">
+          <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-control bg-primary/10 text-primary">
             <Icon size={18} />
           </span>
           <div>
@@ -284,7 +284,7 @@ const InvoiceReportsPage = () => {
               type="button"
               onClick={exportReport}
               disabled={exporting || !rangeValid}
-              className="flex items-center gap-1.5 rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-on-primary transition hover:bg-primary-container disabled:opacity-50"
+              className="flex items-center gap-1.5 rounded-control bg-primary px-4 py-2 text-sm font-semibold text-on-primary transition hover:bg-primary-container disabled:opacity-50"
             >
               <Download size={16} />
               {exporting ? 'Exporting...' : 'Export CSV'}
@@ -476,13 +476,13 @@ const InvoiceReportsPage = () => {
         <SectionHeader title="Receivables Aging (as of today)" />
         <div className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
           {(agingQ.data?.buckets ?? []).map((bucket) => (
-            <div key={bucket.key} className="rounded-lg bg-surface-container-low p-3">
+            <div key={bucket.key} className="rounded-control bg-surface-container-low p-3">
               <p className="text-xs text-on-surface-variant">{bucket.label}</p>
               <p className="mt-1 text-lg font-bold text-on-surface">{formatInr(bucket.amount)}</p>
               <p className="text-xs text-on-surface-variant">{bucket.count} invoices</p>
             </div>
           ))}
-          <div className="rounded-lg bg-primary/10 p-3">
+          <div className="rounded-control bg-primary/10 p-3">
             <p className="text-xs text-on-surface-variant">Total Outstanding</p>
             <p className="mt-1 text-lg font-bold text-on-surface">{formatInr(agingQ.data?.total ?? 0)}</p>
           </div>

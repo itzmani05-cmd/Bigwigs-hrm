@@ -137,7 +137,7 @@ const ProjectOverviewTab = ({ project, onOpenTab }: { project: Project; onOpenTa
             />
 
             {!hasTasks ? (
-              <div className="flex flex-col items-center gap-3 rounded-lg border border-dashed border-border-base px-6 py-10 text-center">
+              <div className="flex flex-col items-center gap-3 rounded-control border border-dashed border-border-base px-6 py-10 text-center">
                 <span className="flex h-12 w-12 items-center justify-center rounded-full bg-primary/10 text-primary">
                   <ClipboardList size={22} />
                 </span>
@@ -188,7 +188,7 @@ const ProjectOverviewTab = ({ project, onOpenTab }: { project: Project; onOpenTa
                   <p className="mb-2 text-caption font-semibold uppercase tracking-wide text-on-surface-variant">By priority</p>
                   <ul className="grid grid-cols-2 gap-2 sm:grid-cols-4">
                     {(['URGENT', 'HIGH', 'MEDIUM', 'LOW'] as const).map((priority) => (
-                      <li key={priority} className="flex items-center justify-between rounded-lg bg-surface-container-low px-3 py-2 text-sm">
+                      <li key={priority} className="flex items-center justify-between rounded-control bg-surface-container-low px-3 py-2 text-sm">
                         <span className="flex items-center gap-1.5 text-on-surface-variant">
                           <span className={`h-2 w-2 rounded-full ${PRIORITY_DOTS[priority]}`} aria-hidden="true" />
                           {priority.charAt(0) + priority.slice(1).toLowerCase()}
@@ -279,7 +279,7 @@ const ProjectOverviewTab = ({ project, onOpenTab }: { project: Project; onOpenTa
           <Card>
             <CardHeader title="Timeline" />
             {overdueProject && timeline && (
-              <p className="mb-3 flex items-center gap-2 rounded-lg bg-danger/10 px-3 py-2 text-sm font-semibold text-danger-text">
+              <p className="mb-3 flex items-center gap-2 rounded-control bg-danger/10 px-3 py-2 text-sm font-semibold text-danger-text">
                 <CalendarClock size={16} className="shrink-0" />
                 Deadline passed {-timeline.daysLeft} day{timeline.daysLeft === -1 ? '' : 's'} ago
               </p>
@@ -310,7 +310,7 @@ const ProjectOverviewTab = ({ project, onOpenTab }: { project: Project; onOpenTa
               <DetailRow label="Owner">
                 {project.owner ? (
                   <span className="inline-flex items-center gap-2">
-                    <Avatar name={personName(project.owner)} src={employeePhotoSrc(project.owner.id, project.owner.profilePhotoUrl)} seed={seedFor(project.owner.id)} size="sm" className="h-6 w-6 text-[10px]" />
+                    <Avatar name={personName(project.owner)} src={employeePhotoSrc(project.owner.id, project.owner.profilePhotoUrl)} seed={seedFor(project.owner.id)} size="sm" className="h-6 w-6 text-[11px]" />
                     {personName(project.owner)}
                   </span>
                 ) : (

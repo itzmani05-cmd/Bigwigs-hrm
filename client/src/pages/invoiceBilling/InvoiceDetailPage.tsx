@@ -49,9 +49,9 @@ import { formatDate, formatDateTime } from '../../lib/format'
 import PageHeader from '../../components/ui/PageHeader'
 
 const outlineButton =
-  'flex items-center gap-1.5 rounded-lg border border-border-base bg-surface-container-lowest px-3.5 py-2 text-sm font-semibold text-on-surface transition hover:bg-surface-container-low disabled:opacity-50'
+  'flex items-center gap-1.5 rounded-control border border-border-base bg-surface-container-lowest px-3.5 py-2 text-sm font-semibold text-on-surface transition hover:bg-surface-container-low disabled:opacity-50'
 const primaryButton =
-  'flex items-center gap-1.5 rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-on-primary transition hover:bg-primary-container disabled:opacity-50'
+  'flex items-center gap-1.5 rounded-control bg-primary px-4 py-2 text-sm font-semibold text-on-primary transition hover:bg-primary-container disabled:opacity-50'
 
 const CancelInvoiceModal = ({
   invoiceNo,
@@ -73,7 +73,7 @@ const CancelInvoiceModal = ({
         <button
           type="button"
           onClick={onClose}
-          className="rounded-lg px-4 py-2 text-sm font-semibold text-on-surface-variant transition hover:bg-surface-container-low"
+          className="rounded-control px-4 py-2 text-sm font-semibold text-on-surface-variant transition hover:bg-surface-container-low"
         >
           Keep Invoice
         </button>
@@ -81,7 +81,7 @@ const CancelInvoiceModal = ({
           type="button"
           onClick={() => onConfirm(reason.trim())}
           disabled={pending}
-          className="rounded-lg bg-danger px-4 py-2 text-sm font-semibold text-on-primary transition disabled:opacity-50"
+          className="rounded-control bg-danger px-4 py-2 text-sm font-semibold text-on-primary transition disabled:opacity-50"
         >
           {pending ? 'Cancelling...' : 'Cancel Invoice'}
         </button>
@@ -116,7 +116,7 @@ const MoreMenu = ({ items }: { items: MenuItem[] }) => {
       {open && (
         <>
           <div className="fixed inset-0 z-30" onClick={() => setOpen(false)} aria-hidden="true" />
-          <div className="absolute right-0 z-40 mt-1 w-48 overflow-hidden rounded-lg border border-border-base bg-surface py-1 shadow-lg">
+          <div className="absolute right-0 z-40 mt-1 w-48 overflow-hidden rounded-control border border-border-base bg-surface py-1 shadow-lg">
             {items.map((item) => (
               <button
                 key={item.label}
@@ -149,7 +149,7 @@ const BANNER_TONES = {
 } as const
 
 const Banner = ({ tone, icon: Icon, children }: { tone: keyof typeof BANNER_TONES; icon: LucideIcon; children: ReactNode }) => (
-  <div className={`flex items-start gap-2.5 rounded-xl border px-4 py-3 text-sm ${BANNER_TONES[tone]}`}>
+  <div className={`flex items-start gap-2.5 rounded-surface border px-4 py-3 text-sm ${BANNER_TONES[tone]}`}>
     <Icon size={18} className="mt-0.5 shrink-0" />
     <div className="min-w-0">{children}</div>
   </div>
@@ -550,7 +550,7 @@ const InvoiceDetailPage = () => {
                   <dd className="font-semibold text-success-text">− {formatInr(invoice.amountPaid)}</dd>
                 </div>
               )}
-              <div className="flex justify-between rounded-lg bg-surface-container-low px-3 py-2 font-bold">
+              <div className="flex justify-between rounded-control bg-surface-container-low px-3 py-2 font-bold">
                 <dt className="text-on-surface">Balance Due</dt>
                 <dd className={invoice.balanceDue > 0 && !isCancelled ? 'text-danger-text' : 'text-on-surface'}>
                   {formatInr(invoice.balanceDue)}

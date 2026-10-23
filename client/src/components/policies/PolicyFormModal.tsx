@@ -130,7 +130,7 @@ const PolicyFormModal = ({ policy, onClose }: PolicyFormModalProps) => {
           <input
             type="file"
             accept={POLICY_FILE_ACCEPT}
-            className={`${inputClass} file:mr-3 file:rounded-md file:border-0 file:bg-primary/10 file:px-3 file:py-1 file:text-sm file:font-semibold file:text-primary`}
+            className={`${inputClass} file:mr-3 file:rounded-control file:border-0 file:bg-primary/10 file:px-3 file:py-1 file:text-sm file:font-semibold file:text-primary`}
             {...register('file')}
           />
           {isEdit && !errors.file && (
@@ -145,7 +145,7 @@ const PolicyFormModal = ({ policy, onClose }: PolicyFormModalProps) => {
           <button
             type="button"
             onClick={onClose}
-            className="rounded-lg px-4 py-2 text-sm font-semibold text-on-surface-variant hover:bg-surface-container-low"
+            className="rounded-control px-4 py-2 text-sm font-semibold text-on-surface-variant hover:bg-surface-container-low"
           >
             Cancel
           </button>
@@ -153,7 +153,7 @@ const PolicyFormModal = ({ policy, onClose }: PolicyFormModalProps) => {
             type="submit"
             disabled={save.isPending}
             aria-busy={save.isPending}
-            className="rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-on-primary hover:bg-primary-container disabled:opacity-50"
+            className="rounded-control bg-primary px-4 py-2 text-sm font-semibold text-on-primary hover:bg-primary-container disabled:opacity-50"
           >
             {save.isPending ? 'Saving…' : isEdit ? 'Save changes' : 'Upload'}
           </button>

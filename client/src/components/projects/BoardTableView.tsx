@@ -115,7 +115,7 @@ const GroupTable = ({
               }
               if (event.key === 'Escape') setRenaming(false)
             }}
-            className="rounded border border-border-base bg-surface px-2 py-1 text-section-heading text-on-surface focus:border-primary focus:outline-none"
+            className="rounded-control border border-border-base bg-surface px-2 py-1 text-section-heading text-on-surface focus:border-primary focus:outline-none"
           />
         ) : (
           <h3
@@ -135,7 +135,7 @@ const GroupTable = ({
               type="button"
               onClick={() => onMoveGroup(-1)}
               disabled={isFirst}
-              className="rounded p-1 text-on-surface-variant transition hover:bg-surface-container-high hover:text-on-surface disabled:opacity-30"
+              className="rounded-control p-1 text-on-surface-variant transition hover:bg-surface-container-high hover:text-on-surface disabled:opacity-30"
               aria-label="Move group up"
             >
               <ChevronUp size={14} />
@@ -144,7 +144,7 @@ const GroupTable = ({
               type="button"
               onClick={() => onMoveGroup(1)}
               disabled={isLast}
-              className="rounded p-1 text-on-surface-variant transition hover:bg-surface-container-high hover:text-on-surface disabled:opacity-30"
+              className="rounded-control p-1 text-on-surface-variant transition hover:bg-surface-container-high hover:text-on-surface disabled:opacity-30"
               aria-label="Move group down"
             >
               <ChevronDown size={14} />
@@ -152,7 +152,7 @@ const GroupTable = ({
             <button
               type="button"
               onClick={() => setRenaming(true)}
-              className="rounded p-1 text-on-surface-variant transition hover:bg-surface-container-high hover:text-on-surface"
+              className="rounded-control p-1 text-on-surface-variant transition hover:bg-surface-container-high hover:text-on-surface"
               aria-label="Rename group"
             >
               <Pencil size={12} />
@@ -160,7 +160,7 @@ const GroupTable = ({
             <button
               type="button"
               onClick={onDeleteGroup}
-              className="rounded p-1 text-on-surface-variant transition hover:bg-danger/10 hover:text-danger-text"
+              className="rounded-control p-1 text-on-surface-variant transition hover:bg-danger/10 hover:text-danger-text"
               aria-label="Delete group"
             >
               <Trash2 size={12} />
@@ -170,7 +170,7 @@ const GroupTable = ({
       </div>
 
       {expanded && (
-        <div className="overflow-hidden rounded-xl border border-border-base bg-surface">
+        <div className="overflow-hidden rounded-surface border border-border-base bg-surface">
           <table className="w-full border-collapse text-left">
             <thead>
               <tr className="border-b border-border-base bg-surface-container-lowest">
@@ -212,7 +212,7 @@ const GroupTable = ({
                         <button
                           type="button"
                           onClick={() => onTaskClick(task)}
-                          className={`w-full truncate rounded p-1 text-left text-sm text-on-surface hover:bg-surface-container-high ${
+                          className={`w-full truncate rounded-control p-1 text-left text-sm text-on-surface hover:bg-surface-container-high ${
                             task.completedAt ? 'text-outline line-through' : ''
                           }`}
                         >
@@ -228,7 +228,7 @@ const GroupTable = ({
                               <div
                                 key={assignee.id}
                                 title={assigneeName(assignee.employee)}
-                                className="relative flex h-7 w-7 items-center justify-center overflow-hidden rounded-full border-2 border-surface bg-primary-container text-[10px] font-bold text-on-primary-container"
+                                className="relative flex h-7 w-7 items-center justify-center overflow-hidden rounded-full border-2 border-surface bg-primary-container text-[11px] font-bold text-on-primary-container"
                               >
                                 {initials(assigneeName(assignee.employee))}
                                 <AvatarPhoto src={employeePhotoSrc(assignee.employee.id, assignee.employee.profilePhotoUrl)} />
@@ -239,14 +239,14 @@ const GroupTable = ({
                       </td>
                       <td className="border-l border-border-base p-1">
                         <div
-                          className={`flex h-8 w-full items-center justify-center rounded text-xs font-semibold ${status.className}`}
+                          className={`flex h-8 w-full items-center justify-center rounded-control text-xs font-semibold ${status.className}`}
                         >
                           {status.label}
                         </div>
                       </td>
                       <td className="border-l border-border-base p-1">
                         <div
-                          className={`flex h-8 w-full items-center justify-center rounded text-xs font-semibold ${priority.className}`}
+                          className={`flex h-8 w-full items-center justify-center rounded-control text-xs font-semibold ${priority.className}`}
                         >
                           {priority.label}
                         </div>
@@ -281,7 +281,7 @@ const GroupTable = ({
                     }
                   }}
                   placeholder="Task title"
-                  className="w-full rounded border border-border-base bg-surface px-2 py-1.5 text-sm focus:border-primary focus:outline-none"
+                  className="w-full rounded-control border border-border-base bg-surface px-2 py-1.5 text-sm focus:border-primary focus:outline-none"
                 />
               ) : (
                 <button

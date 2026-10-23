@@ -81,7 +81,7 @@ const ClientsPage = () => {
                 type="button"
                 onClick={() => setShowIndustries((value) => !value)}
                 aria-expanded={showIndustries}
-                className={`flex items-center gap-1.5 rounded-lg border px-4 py-2 text-sm font-semibold transition ${
+                className={`flex items-center gap-1.5 rounded-control border px-4 py-2 text-sm font-semibold transition ${
                   showIndustries
                     ? 'border-primary bg-primary/10 text-primary'
                     : 'border-border-base text-on-surface hover:bg-surface-container-low'
@@ -95,7 +95,7 @@ const ClientsPage = () => {
               <button
                 type="button"
                 onClick={() => setShowAdd(true)}
-                className="flex items-center gap-1.5 rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-on-primary transition hover:bg-primary-container"
+                className="flex items-center gap-1.5 rounded-control bg-primary px-4 py-2 text-sm font-semibold text-on-primary transition hover:bg-primary-container"
               >
                 <Plus size={16} />
                 Add Client

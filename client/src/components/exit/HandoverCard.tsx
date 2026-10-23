@@ -132,7 +132,7 @@ const HandoverCard = ({ exitId, employeeId }: { exitId: string; employeeId: stri
             type="button"
             disabled={!newManagerId || !anything || move.isPending}
             onClick={() => move.mutate()}
-            className="rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-on-primary disabled:opacity-60"
+            className="rounded-control bg-primary px-4 py-2 text-sm font-semibold text-on-primary disabled:opacity-60"
           >
             {move.isPending ? 'Handing over…' : 'Hand over'}
           </button>

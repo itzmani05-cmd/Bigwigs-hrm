@@ -198,7 +198,7 @@ const RecordPaymentModal = ({ initialClientId, initialInvoiceId, onClose, onReco
                   type="button"
                   onClick={autoFill}
                   disabled={num(amount) <= 0}
-                  className="rounded-lg px-2 py-1 text-sm font-semibold text-primary transition hover:bg-primary/10 disabled:opacity-50"
+                  className="rounded-control px-2 py-1 text-sm font-semibold text-primary transition hover:bg-primary/10 disabled:opacity-50"
                 >
                   Auto-fill oldest first
                 </button>
@@ -207,11 +207,11 @@ const RecordPaymentModal = ({ initialClientId, initialInvoiceId, onClose, onReco
             {openQuery.isLoading ? (
               <p className="text-sm text-on-surface-variant">Loading open invoices...</p>
             ) : openInvoices.length === 0 ? (
-              <p className="rounded-lg bg-surface-container-low px-3 py-2 text-sm text-on-surface-variant">
+              <p className="rounded-control bg-surface-container-low px-3 py-2 text-sm text-on-surface-variant">
                 This client has no unpaid invoices. The payment will be kept as an advance.
               </p>
             ) : (
-              <div className="divide-y divide-border-base rounded-lg border border-border-base">
+              <div className="divide-y divide-border-base rounded-control border border-border-base">
                 {openInvoices.map((invoice) => (
                   <div key={invoice.id} className="flex items-center gap-3 px-3 py-2 text-sm">
                     <div className="min-w-0 flex-1">
@@ -258,7 +258,7 @@ const RecordPaymentModal = ({ initialClientId, initialInvoiceId, onClose, onReco
         <button
           type="button"
           onClick={onClose}
-          className="rounded-lg px-4 py-2 text-sm font-semibold text-on-surface-variant transition hover:bg-surface-container-low"
+          className="rounded-control px-4 py-2 text-sm font-semibold text-on-surface-variant transition hover:bg-surface-container-low"
         >
           Cancel
         </button>
@@ -266,7 +266,7 @@ const RecordPaymentModal = ({ initialClientId, initialInvoiceId, onClose, onReco
           type="button"
           onClick={submit}
           disabled={mutation.isPending}
-          className="rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-on-primary transition hover:bg-primary-container disabled:cursor-not-allowed disabled:opacity-50"
+          className="rounded-control bg-primary px-4 py-2 text-sm font-semibold text-on-primary transition hover:bg-primary-container disabled:cursor-not-allowed disabled:opacity-50"
         >
           {mutation.isPending ? 'Saving...' : 'Record Payment'}
         </button>

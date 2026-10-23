@@ -137,7 +137,7 @@ export const TodayAttendanceSummaryCard = () => {
           <Skeleton className="h-2 w-full rounded-full" />
           <div className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-5">
             {Array.from({ length: 5 }, (_, index) => (
-              <Skeleton key={index} className="h-[58px] rounded-lg" />
+              <Skeleton key={index} className="h-[58px] rounded-control" />
             ))}
           </div>
         </SkeletonRegion>
@@ -174,7 +174,7 @@ export const TodayAttendanceSummaryCard = () => {
                 <li key={row.key}>
                   <Link
                     to={`/attendance/team?status=${row.key}`}
-                    className="block h-full rounded-lg border border-transparent bg-surface-container-low px-3 py-2.5 transition hover:bg-surface-container"
+                    className="block h-full rounded-control border border-transparent bg-surface-container-low px-3 py-2.5 transition hover:bg-surface-container"
                   >
                     <p className="flex items-center gap-1.5 text-xs text-on-surface-variant">
                       <span className={`h-2 w-2 rounded-full ${row.dot} ${count ? '' : 'opacity-40'}`} aria-hidden="true" />
@@ -188,7 +188,7 @@ export const TodayAttendanceSummaryCard = () => {
             <li>
               <Link
                 to="/attendance/team"
-                className="block h-full rounded-lg border border-dashed border-border-base px-3 py-2.5 transition hover:bg-surface-container-low"
+                className="block h-full rounded-control border border-dashed border-border-base px-3 py-2.5 transition hover:bg-surface-container-low"
               >
                 <p className="flex items-center gap-1.5 text-xs text-on-surface-variant">
                   <span className="h-2 w-2 rounded-full bg-outline" aria-hidden="true" />
@@ -201,7 +201,7 @@ export const TodayAttendanceSummaryCard = () => {
 
           <p className="mt-5 text-xs font-semibold uppercase text-on-surface-variant">Latest check-ins</p>
           {latest.length === 0 ? (
-            <div className="mt-2 flex flex-col items-center gap-1.5 rounded-lg border border-dashed border-border-base px-4 py-6 text-center">
+            <div className="mt-2 flex flex-col items-center gap-1.5 rounded-control border border-dashed border-border-base px-4 py-6 text-center">
               <span className="flex h-10 w-10 items-center justify-center rounded-full bg-primary/10 text-primary">
                 <Clock size={18} />
               </span>

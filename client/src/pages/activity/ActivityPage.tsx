@@ -1,10 +1,10 @@
 import { keepPreviousData, useQuery } from '@tanstack/react-query'
-import { X } from 'lucide-react'
 import { useState } from 'react'
 import UserActivityDetail, { PresenceBadge } from '../../components/activity/UserActivityDetail'
 import RequirePermission from '../../components/layout/RequirePermission'
 import Avatar from '../../components/ui/Avatar'
 import { Card } from '../../components/ui/Card'
+import { Drawer } from '../../components/ui/Drawer'
 import PageHeader from '../../components/ui/PageHeader'
 import TableFooter from '../../components/ui/TableFooter'
 import { TableSkeleton } from '../../components/ui/Skeleton'
@@ -91,26 +91,14 @@ const ActivityContent = () => {
       </Card>
 
       {selected && (
-        <div className="fixed inset-0 z-50 flex justify-end" role="dialog" aria-modal="true" aria-label={`${displayName(selected)} activity`}>
-          <div className="absolute inset-0 bg-scrim/50" onClick={() => setSelected(null)} aria-hidden="true" />
-          <div className="relative h-full w-full max-w-lg overflow-y-auto bg-surface p-4 shadow-xl">
-            <div className="mb-4 flex items-start justify-between gap-2">
-              <div>
-                <h2 className="text-base font-bold text-on-surface">{displayName(selected)}</h2>
-                <p className="text-sm text-on-surface-variant">{selected.user.email}</p>
-              </div>
-              <button
-                type="button"
-                onClick={() => setSelected(null)}
-                className="rounded-lg p-1.5 text-on-surface-variant hover:bg-surface-container-low"
-                aria-label="Close"
-              >
-                <X size={18} />
-              </button>
-            </div>
-            <UserActivityDetail userId={selected.userId} />
-          </div>
-        </div>
+        <Drawer
+          title={displayName(selected)}
+          subtitle={selected.user.email}
+          onClose={() => setSelected(null)}
+          widthClassName="max-w-lg"
+        >
+          <UserActivityDetail userId={selected.userId} />
+        </Drawer>
       )}
     </div>
   )

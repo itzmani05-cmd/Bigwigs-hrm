@@ -50,7 +50,7 @@ const QuickActionsPanel = ({ onSelect }: { onSelect: (mode: ActionModalMode) => 
           key={action.mode}
           type="button"
           onClick={() => onSelect(action.mode)}
-          className="flex w-full items-center gap-3 rounded-lg p-2.5 text-left transition hover:bg-surface-container-low"
+          className="flex w-full items-center gap-3 rounded-control p-2.5 text-left transition hover:bg-surface-container-low"
         >
           <span className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-full ${action.tone}`}>
             <action.icon size={18} />

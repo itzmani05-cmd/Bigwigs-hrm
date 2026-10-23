@@ -90,7 +90,7 @@ const EmployeeOverview = ({ employee }: { employee: Employee }) => {
           {isLoading ? (
             <SkeletonRegion label="Loading attendance" className="grid grid-cols-2 gap-3 sm:grid-cols-4">
               {Array.from({ length: 4 }, (_, index) => (
-                <Skeleton key={index} className="h-[58px] rounded-lg" />
+                <Skeleton key={index} className="h-[58px] rounded-control" />
               ))}
             </SkeletonRegion>
           ) : (
@@ -101,7 +101,7 @@ const EmployeeOverview = ({ employee }: { employee: Employee }) => {
                 { label: 'Absent', value: count('ABSENT'), dot: 'bg-danger' },
                 { label: 'Worked', value: formatMinutes(workedMinutes), dot: 'bg-primary' },
               ].map((item) => (
-                <li key={item.label} className="rounded-lg bg-surface-container-low px-3 py-2.5">
+                <li key={item.label} className="rounded-control bg-surface-container-low px-3 py-2.5">
                   <p className="flex items-center gap-1.5 text-xs text-on-surface-variant">
                     <span className={`h-2 w-2 rounded-full ${item.dot}`} aria-hidden="true" />
                     {item.label}

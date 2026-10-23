@@ -99,7 +99,7 @@ const UserActivityDetail = ({ userId, selfUserId }: { userId?: string; selfUserI
                     type="button"
                     disabled={page <= 1}
                     onClick={() => setPage((value) => value - 1)}
-                    className="rounded-lg border border-border-base px-3 py-1.5 font-semibold disabled:opacity-50"
+                    className="rounded-control border border-border-base px-3 py-1.5 font-semibold disabled:opacity-50"
                   >
                     Newer
                   </button>
@@ -110,7 +110,7 @@ const UserActivityDetail = ({ userId, selfUserId }: { userId?: string; selfUserI
                     type="button"
                     disabled={page >= totalPages}
                     onClick={() => setPage((value) => value + 1)}
-                    className="rounded-lg border border-border-base px-3 py-1.5 font-semibold disabled:opacity-50"
+                    className="rounded-control border border-border-base px-3 py-1.5 font-semibold disabled:opacity-50"
                   >
                     Older
                   </button>

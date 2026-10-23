@@ -34,7 +34,7 @@ const STATUS_OPTIONS = [
 ]
 
 const selectClass =
-  'rounded-lg border border-border-base bg-surface-container-lowest px-3 py-2 text-sm text-on-surface focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20'
+  'rounded-control border border-border-base bg-surface-container-lowest px-3 py-2 text-sm text-on-surface focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20'
 
 const employeeName = (employee: { firstName: string; lastName: string | null; displayName?: string | null }) =>
   employee.displayName || [employee.firstName, employee.lastName].filter(Boolean).join(' ')
@@ -164,19 +164,19 @@ const TeamAttendancePageContent = () => {
                 <button
                   type="button"
                   onClick={() => setManualTarget('new')}
-                  className="flex h-9 items-center gap-1.5 rounded-lg bg-primary px-3 text-sm font-bold text-on-primary transition hover:bg-primary-container"
+                  className="flex h-9 items-center gap-1.5 rounded-control bg-primary px-3 text-sm font-bold text-on-primary transition hover:bg-primary-container"
                 >
                   <Plus size={16} />
                   Mark Attendance
                 </button>
               )}
-              <div className="flex rounded-lg border border-border-base bg-surface-container-lowest p-0.5">
+              <div className="flex rounded-control border border-border-base bg-surface-container-lowest p-0.5">
                 {(['day', 'month'] as const).map((mode) => (
                   <button
                     key={mode}
                     type="button"
                     onClick={() => changeView(mode)}
-                    className={`rounded-md px-3 py-1.5 text-sm font-semibold transition ${
+                    className={`rounded-control px-3 py-1.5 text-sm font-semibold transition ${
                       view === mode ? 'bg-primary text-on-primary' : 'text-on-surface-variant hover:text-on-surface'
                     }`}
                   >
@@ -184,7 +184,7 @@ const TeamAttendancePageContent = () => {
                   </button>
                 ))}
               </div>
-              <div className="flex items-center rounded-lg border border-border-base bg-surface-container-lowest">
+              <div className="flex items-center rounded-control border border-border-base bg-surface-container-lowest">
                 <button
                   type="button"
                   onClick={() => step(-1)}
@@ -231,7 +231,7 @@ const TeamAttendancePageContent = () => {
         <StatTile value={absentQuery.data ?? '—'} label="Absent" alert={(absentQuery.data ?? 0) > 0} />
       </div>
 
-      <div className="flex flex-col gap-3 rounded-xl border border-border-base bg-surface-container-lowest p-3.5 lg:flex-row lg:flex-wrap lg:items-center lg:justify-between">
+      <div className="flex flex-col gap-3 rounded-surface border border-border-base bg-surface-container-lowest p-3.5 lg:flex-row lg:flex-wrap lg:items-center lg:justify-between">
         <div className="flex flex-1 flex-col gap-3 lg:flex-row lg:flex-wrap lg:items-center">
           <select
             value={employeeId}
@@ -284,7 +284,7 @@ const TeamAttendancePageContent = () => {
           type="button"
           onClick={resetFilters}
           disabled={!hasFilters}
-          className="shrink-0 self-end rounded-lg px-3 py-2 text-sm font-semibold text-on-surface-variant transition hover:text-primary disabled:cursor-not-allowed disabled:opacity-50 lg:self-auto"
+          className="shrink-0 self-end rounded-control px-3 py-2 text-sm font-semibold text-on-surface-variant transition hover:text-primary disabled:cursor-not-allowed disabled:opacity-50 lg:self-auto"
         >
           <RefreshCw size={14} />
         </button>
@@ -381,7 +381,7 @@ const TeamAttendancePageContent = () => {
                           <button
                             type="button"
                             onClick={() => setManualTarget(record)}
-                            className="inline-flex items-center gap-1 rounded-lg border border-border-base px-2.5 py-1 text-xs font-semibold text-on-surface transition hover:border-primary hover:text-primary"
+                            className="inline-flex items-center gap-1 rounded-control border border-border-base px-2.5 py-1 text-xs font-semibold text-on-surface transition hover:border-primary hover:text-primary"
                           >
                             <LogOut size={14} />
                             Check out
@@ -392,7 +392,7 @@ const TeamAttendancePageContent = () => {
                             onClick={() => setManualTarget(record)}
                             aria-label="Edit attendance"
                             title={record.checkInAt ? 'Edit attendance' : 'Mark check-in'}
-                            className="rounded-lg p-1.5 text-on-surface-variant transition hover:bg-surface-container-low hover:text-primary"
+                            className="rounded-control p-1.5 text-on-surface-variant transition hover:bg-surface-container-low hover:text-primary"
                           >
                             <Pencil size={14} />
                           </button>
@@ -446,7 +446,7 @@ const TeamAttendancePageContent = () => {
                       setMarkEmployeeId(employee.id)
                       setManualTarget('new')
                     }}
-                    className="flex shrink-0 items-center gap-1 rounded-lg border border-border-base px-2.5 py-1 text-xs font-semibold text-on-surface transition hover:border-primary hover:text-primary"
+                    className="flex shrink-0 items-center gap-1 rounded-control border border-border-base px-2.5 py-1 text-xs font-semibold text-on-surface transition hover:border-primary hover:text-primary"
                   >
                     <Plus size={14} />
                     Mark

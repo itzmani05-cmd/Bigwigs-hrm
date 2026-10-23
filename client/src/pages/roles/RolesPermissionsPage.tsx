@@ -75,7 +75,7 @@ const RolesPermissionsContent = () => {
                   <button
                     type="button"
                     onClick={() => setCreating((value) => !value)}
-                    className="flex items-center gap-1.5 rounded-lg border border-border-base px-3 py-1.5 text-sm font-semibold text-primary hover:bg-primary/5"
+                    className="flex items-center gap-1.5 rounded-control border border-border-base px-3 py-1.5 text-sm font-semibold text-primary hover:bg-primary/5"
                   >
                     <Plus size={16} /> New Role
                   </button>
@@ -84,7 +84,7 @@ const RolesPermissionsContent = () => {
 
               {creating && (
                 <form
-                  className="mb-4 flex items-center gap-2 rounded-lg border border-border-base p-3"
+                  className="mb-4 flex items-center gap-2 rounded-control border border-border-base p-3"
                   onSubmit={(event) => {
                     event.preventDefault()
                     if (newRoleName.trim()) createMutation.mutate()
@@ -100,7 +100,7 @@ const RolesPermissionsContent = () => {
                   <button
                     type="submit"
                     disabled={!newRoleName.trim() || createMutation.isPending}
-                    className="shrink-0 rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-on-primary disabled:opacity-50"
+                    className="shrink-0 rounded-control bg-primary px-4 py-2 text-sm font-semibold text-on-primary disabled:opacity-50"
                   >
                     Create
                   </button>
@@ -120,7 +120,7 @@ const RolesPermissionsContent = () => {
                       <button
                         type="button"
                         onClick={() => setSelectedRoleId(role.id)}
-                        className={`flex w-full flex-col gap-0.5 rounded-lg border px-3 py-2 text-left transition ${
+                        className={`flex w-full flex-col gap-0.5 rounded-control border px-3 py-2 text-left transition ${
                           selectedRole?.id === role.id
                             ? 'border-primary/30 bg-primary/5'
                             : 'border-transparent hover:bg-surface-container-low'

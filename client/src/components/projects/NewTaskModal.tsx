@@ -84,14 +84,14 @@ const NewTaskModal = ({
           <button
             type="button"
             onClick={onClose}
-            className="rounded-lg border border-border-base px-4 py-2 text-sm font-semibold text-on-surface-variant hover:bg-surface-container-low"
+            className="rounded-control border border-border-base px-4 py-2 text-sm font-semibold text-on-surface-variant hover:bg-surface-container-low"
           >
             Cancel
           </button>
           <button
             type="submit"
             disabled={submitting || !title.trim()}
-            className="rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-on-primary transition hover:bg-primary-container disabled:opacity-50"
+            className="rounded-control bg-primary px-4 py-2 text-sm font-semibold text-on-primary transition hover:bg-primary-container disabled:opacity-50"
           >
             {submitting ? 'Creating…' : 'Create task'}
           </button>

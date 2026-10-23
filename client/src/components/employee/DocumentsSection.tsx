@@ -143,7 +143,7 @@ const DocumentsSection = ({ employeeId }: { employeeId: string }) => {
             <button
               type="button"
               onClick={() => setShowForm((prev) => !prev)}
-              className="flex items-center gap-1.5 rounded-lg border border-border-base px-3 py-1.5 text-sm font-semibold text-primary hover:bg-primary/5"
+              className="flex items-center gap-1.5 rounded-control border border-border-base px-3 py-1.5 text-sm font-semibold text-primary hover:bg-primary/5"
             >
               <Plus size={16} /> Add Document
             </button>
@@ -153,7 +153,7 @@ const DocumentsSection = ({ employeeId }: { employeeId: string }) => {
 
       {showForm && (
         <form
-          className="mb-5 grid grid-cols-1 gap-3 rounded-lg border border-border-base p-4 sm:grid-cols-2"
+          className="mb-5 grid grid-cols-1 gap-3 rounded-control border border-border-base p-4 sm:grid-cols-2"
           onSubmit={handleSubmit((values) => createMutation.mutate(values))}
         >
           <label className="block">
@@ -174,7 +174,7 @@ const DocumentsSection = ({ employeeId }: { employeeId: string }) => {
             <input
               type="file"
               accept={ACCEPTED_FILE_TYPES}
-              className={`${inputClass} file:mr-3 file:rounded-md file:border-0 file:bg-primary/10 file:px-3 file:py-1 file:text-sm file:font-semibold file:text-primary`}
+              className={`${inputClass} file:mr-3 file:rounded-control file:border-0 file:bg-primary/10 file:px-3 file:py-1 file:text-sm file:font-semibold file:text-primary`}
               {...register('file')}
             />
           </label>
@@ -191,14 +191,14 @@ const DocumentsSection = ({ employeeId }: { employeeId: string }) => {
             <button
               type="submit"
               disabled={createMutation.isPending}
-              className="rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-on-primary hover:bg-primary-container disabled:opacity-50"
+              className="rounded-control bg-primary px-4 py-2 text-sm font-semibold text-on-primary hover:bg-primary-container disabled:opacity-50"
             >
               {createMutation.isPending ? 'Uploading...' : 'Upload Document'}
             </button>
             <button
               type="button"
               onClick={() => setShowForm(false)}
-              className="rounded-lg px-4 py-2 text-sm font-semibold text-on-surface-variant hover:bg-surface-container-low"
+              className="rounded-control px-4 py-2 text-sm font-semibold text-on-surface-variant hover:bg-surface-container-low"
             >
               Cancel
             </button>
@@ -247,7 +247,7 @@ const DocumentsSection = ({ employeeId }: { employeeId: string }) => {
                     <button
                       type="button"
                       onClick={() => verifyMutation.mutate(doc.id)}
-                      className="flex items-center gap-1 rounded-lg border border-border-base px-2.5 py-1 text-xs font-semibold text-primary hover:bg-primary/5"
+                      className="flex items-center gap-1 rounded-control border border-border-base px-2.5 py-1 text-xs font-semibold text-primary hover:bg-primary/5"
                     >
                       <CheckCircle2 size={14} /> Verify
                     </button>
@@ -261,7 +261,7 @@ const DocumentsSection = ({ employeeId }: { employeeId: string }) => {
                         deleteMutation.mutate(doc.id)
                       }
                     }}
-                    className="rounded-lg p-2 text-on-surface-variant hover:bg-danger/10 hover:text-danger-text"
+                    className="rounded-control p-2 text-on-surface-variant hover:bg-danger/10 hover:text-danger-text"
                     aria-label="Delete document"
                   >
                     <Trash2 size={16} />

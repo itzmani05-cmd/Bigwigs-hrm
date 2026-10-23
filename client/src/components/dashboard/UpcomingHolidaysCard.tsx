@@ -56,7 +56,7 @@ const UpcomingHolidaysCard = () => {
               badgeLabel={holiday.holidayType}
               badgeClass={holidayTypeBadgeClass(holiday.holidayType)}
               trailing={
-                <span className="shrink-0 whitespace-nowrap rounded-lg bg-primary/10 px-3 py-1.5 text-xs font-semibold text-primary">
+                <span className="shrink-0 whitespace-nowrap rounded-control bg-primary/10 px-3 py-1.5 text-xs font-semibold text-primary">
                   {daysLeft} days left
                 </span>
               }

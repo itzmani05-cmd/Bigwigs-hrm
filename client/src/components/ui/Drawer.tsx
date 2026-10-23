@@ -1,10 +1,12 @@
 import { X } from 'lucide-react'
-import { useEffect, type ReactNode } from 'react'
+import { useEffect, useId, type ReactNode } from 'react'
 
 interface DrawerProps {
   title: ReactNode
   subtitle?: ReactNode
   headerActions?: ReactNode
+  /** Pinned under the header and outside the scrolling body, e.g. a tab strip. */
+  subHeader?: ReactNode
   onClose: () => void
   children: ReactNode
   footer?: ReactNode
@@ -16,11 +18,13 @@ export const Drawer = ({
   title,
   subtitle,
   headerActions,
+  subHeader,
   onClose,
   children,
   footer,
   widthClassName = 'max-w-md',
 }: DrawerProps) => {
+  const titleId = useId()
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {
       if (event.key === 'Escape') onClose()
@@ -36,10 +40,11 @@ export const Drawer = ({
         className={`relative flex h-full w-full ${widthClassName} flex-col border-l border-border-base bg-surface shadow-xl`}
         role="dialog"
         aria-modal="true"
+        aria-labelledby={titleId}
       >
         <div className="flex items-start justify-between gap-2 border-b border-border-base px-5 py-3">
           <div className="min-w-0">
-            <h2 className="text-base font-bold text-on-surface">{title}</h2>
+            <h2 id={titleId} className="text-base font-bold text-on-surface">{title}</h2>
             {subtitle && <div className="mt-0.5 text-sm text-on-surface-variant">{subtitle}</div>}
           </div>
           <div className="flex shrink-0 items-center gap-1">
@@ -47,13 +52,14 @@ export const Drawer = ({
             <button
               type="button"
               onClick={onClose}
-              className="rounded-lg p-1.5 text-on-surface-variant transition hover:bg-surface-container-low hover:text-on-surface"
+              className="rounded-control p-1.5 text-on-surface-variant transition hover:bg-surface-container-low hover:text-on-surface"
               aria-label="Close"
             >
               <X size={18} />
             </button>
           </div>
         </div>
+        {subHeader}
         <div className="flex-1 overflow-y-auto px-5 py-4">{children}</div>
         {footer && <div className="border-t border-border-base px-5 py-3">{footer}</div>}
       </div>

@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react'
 
 export const Skeleton = ({ className = '' }: { className?: string }) => (
-  <span aria-hidden="true" className={`skeleton block rounded-md ${className}`} />
+  <span aria-hidden="true" className={`skeleton block rounded-control ${className}`} />
 )
 
 export const SkeletonRegion = ({
@@ -42,8 +42,8 @@ export const StatTilesSkeleton = ({
 }) => (
   <SkeletonRegion label={label} className={className}>
     {Array.from({ length: count }, (_, index) => (
-      <div key={index} className="flex min-w-0 items-start gap-3 rounded-xl border border-border-base bg-surface-container-lowest p-4">
-        <Skeleton className="h-11 w-11 shrink-0 rounded-lg" />
+      <div key={index} className="flex min-w-0 items-start gap-3 rounded-surface border border-border-base bg-surface-container-lowest p-4">
+        <Skeleton className="h-11 w-11 shrink-0 rounded-control" />
         <div className="min-w-0 flex-1 space-y-2 pt-1">
           <Skeleton className="h-6 w-16" />
           <Skeleton className="h-3.5 w-24" />
@@ -119,9 +119,9 @@ export const ListSkeleton = ({
     {Array.from({ length: rows }, (_, index) => (
       <div
         key={index}
-        className={`flex items-center gap-3 ${variant === 'boxed' ? 'rounded-lg bg-bg-subtle p-3' : 'py-2.5 first:pt-0 last:pb-0'}`}
+        className={`flex items-center gap-3 ${variant === 'boxed' ? 'rounded-control bg-bg-subtle p-3' : 'py-2.5 first:pt-0 last:pb-0'}`}
       >
-        {avatar && <Skeleton className={variant === 'boxed' ? 'h-12 w-12 shrink-0 rounded-lg' : 'h-9 w-9 shrink-0 rounded-full'} />}
+        {avatar && <Skeleton className={variant === 'boxed' ? 'h-12 w-12 shrink-0 rounded-control' : 'h-9 w-9 shrink-0 rounded-full'} />}
         <div className="min-w-0 flex-1 space-y-1.5">
           <Skeleton className={`h-3.5 ${COLUMN_WIDTHS[index % COLUMN_WIDTHS.length]}`} />
           <Skeleton className="h-3 w-1/3" />
@@ -156,7 +156,7 @@ export const CardSkeleton = ({
 }) => (
   <SkeletonRegion
     label={label}
-    className={`block rounded-xl border border-border-base bg-surface-container-lowest p-5 shadow-sm ${className}`}
+    className={`block rounded-surface border border-border-base bg-surface-container-lowest p-5 shadow-sm ${className}`}
   >
     <div className="mb-4 space-y-2">
       <Skeleton className="h-4 w-40" />
@@ -188,7 +188,7 @@ export const ChatSkeleton = ({ rows = 6 }: { rows?: number }) => (
           {!mine && <Skeleton className="h-8 w-8 shrink-0 rounded-full" />}
           <div className={`flex w-full flex-col gap-1.5 ${mine ? 'items-end' : 'items-start'}`}>
             {!mine && <Skeleton className="h-3 w-24" />}
-            <Skeleton className={`h-9 rounded-2xl ${['w-3/5', 'w-2/5', 'w-1/2'][index % 3]}`} />
+            <Skeleton className={`h-9 rounded-bubble ${['w-3/5', 'w-2/5', 'w-1/2'][index % 3]}`} />
           </div>
         </div>
       )
@@ -206,22 +206,22 @@ export const DetailPageSkeleton = ({
   <SkeletonRegion label={label} className="flex flex-col gap-6">
     <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
       <div className="flex items-center gap-3">
-        <Skeleton className="h-14 w-14 shrink-0 rounded-xl" />
+        <Skeleton className="h-14 w-14 shrink-0 rounded-surface" />
         <div className="space-y-2">
           <Skeleton className="h-6 w-56 max-w-[60vw]" />
           <Skeleton className="h-3.5 w-40" />
         </div>
       </div>
       <div className="flex gap-2">
-        <Skeleton className="h-9 w-24 rounded-lg" />
-        <Skeleton className="h-9 w-24 rounded-lg" />
+        <Skeleton className="h-9 w-24 rounded-control" />
+        <Skeleton className="h-9 w-24 rounded-control" />
       </div>
     </div>
     {tiles > 0 && (
       <div className="grid grid-cols-2 gap-gutter lg:grid-cols-4">
         {Array.from({ length: tiles }, (_, index) => (
-          <div key={index} className="flex items-start gap-3 rounded-xl border border-border-base bg-surface-container-lowest p-4">
-            <Skeleton className="h-11 w-11 shrink-0 rounded-lg" />
+          <div key={index} className="flex items-start gap-3 rounded-surface border border-border-base bg-surface-container-lowest p-4">
+            <Skeleton className="h-11 w-11 shrink-0 rounded-control" />
             <div className="flex-1 space-y-2 pt-1">
               <Skeleton className="h-6 w-16" />
               <Skeleton className="h-3.5 w-24" />
@@ -236,11 +236,11 @@ export const DetailPageSkeleton = ({
       ))}
     </div>
     <div className="grid grid-cols-1 gap-gutter lg:grid-cols-12">
-      <div className="rounded-xl border border-border-base bg-surface-container-lowest p-5 lg:col-span-8">
+      <div className="rounded-surface border border-border-base bg-surface-container-lowest p-5 lg:col-span-8">
         <Skeleton className="mb-4 h-4 w-40" />
         <SkeletonText lines={6} />
       </div>
-      <div className="rounded-xl border border-border-base bg-surface-container-lowest p-5 lg:col-span-4">
+      <div className="rounded-surface border border-border-base bg-surface-container-lowest p-5 lg:col-span-4">
         <Skeleton className="mb-4 h-4 w-32" />
         <div className="flex flex-col gap-3">
           {Array.from({ length: 5 }, (_, index) => (
@@ -264,10 +264,10 @@ export const PageSkeleton = () => (
     </div>
     <div className="grid grid-cols-2 gap-gutter lg:grid-cols-4">
       {Array.from({ length: 4 }, (_, index) => (
-        <Skeleton key={index} className="h-[78px] rounded-xl" />
+        <Skeleton key={index} className="h-[78px] rounded-surface" />
       ))}
     </div>
-    <div className="rounded-xl border border-border-base bg-surface-container-lowest">
+    <div className="rounded-surface border border-border-base bg-surface-container-lowest">
       <TableSkeleton columns={5} rows={6} header label="Loading page" />
     </div>
   </SkeletonRegion>

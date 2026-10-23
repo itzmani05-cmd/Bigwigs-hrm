@@ -129,7 +129,7 @@ const InvoicesPage = () => {
               type="button"
               onClick={exportCsv}
               disabled={exporting}
-              className="flex items-center gap-1.5 rounded-lg border border-border-base bg-surface-container-lowest px-3.5 py-2 text-sm font-semibold text-on-surface disabled:opacity-50"
+              className="flex items-center gap-1.5 rounded-control border border-border-base bg-surface-container-lowest px-3.5 py-2 text-sm font-semibold text-on-surface disabled:opacity-50"
             >
               <Download size={16} className="text-on-surface-variant" />
               {exporting ? 'Exporting...' : 'Export'}
@@ -138,7 +138,7 @@ const InvoicesPage = () => {
               <button
                 type="button"
                 onClick={() => setShowCreate(true)}
-                className="flex items-center gap-1.5 rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-on-primary transition hover:bg-primary-container"
+                className="flex items-center gap-1.5 rounded-control bg-primary px-4 py-2 text-sm font-semibold text-on-primary transition hover:bg-primary-container"
               >
                 <Plus size={16} />
                 Create Invoice

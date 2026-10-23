@@ -77,7 +77,7 @@ const LettersCard = ({ exitId, canIssue }: { exitId: string; canIssue: boolean }
                   type="button"
                   disabled={download.isPending}
                   onClick={() => download.mutate(letter.type)}
-                  className="rounded-lg border border-border-base px-3 py-1.5 text-sm font-semibold text-on-surface hover:bg-surface-container-low disabled:opacity-50"
+                  className="rounded-control border border-border-base px-3 py-1.5 text-sm font-semibold text-on-surface hover:bg-surface-container-low disabled:opacity-50"
                 >
                   View PDF
                 </button>
@@ -87,7 +87,7 @@ const LettersCard = ({ exitId, canIssue }: { exitId: string; canIssue: boolean }
                     type="button"
                     disabled={issue.isPending}
                     onClick={() => issue.mutate(letter.type)}
-                    className="rounded-lg bg-primary px-3 py-1.5 text-sm font-semibold text-on-primary hover:bg-primary-container disabled:opacity-50"
+                    className="rounded-control bg-primary px-3 py-1.5 text-sm font-semibold text-on-primary hover:bg-primary-container disabled:opacity-50"
                   >
                     Issue
                   </button>

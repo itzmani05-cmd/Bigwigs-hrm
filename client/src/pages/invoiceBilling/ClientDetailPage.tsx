@@ -158,7 +158,7 @@ const ClientDetailPage = () => {
                   if (ok) deleteMutation.mutate()
                 }}
                 disabled={deleteMutation.isPending}
-                className="rounded-lg border border-danger/30 px-4 py-2 text-sm font-semibold text-danger-text transition hover:bg-danger/10 disabled:opacity-50"
+                className="rounded-control border border-danger/30 px-4 py-2 text-sm font-semibold text-danger-text transition hover:bg-danger/10 disabled:opacity-50"
               >
                 Delete
               </button>
@@ -167,7 +167,7 @@ const ClientDetailPage = () => {
               <button
                 type="button"
                 onClick={() => setShowEdit(true)}
-                className="rounded-lg border border-border-base bg-surface-container-lowest px-4 py-2 text-sm font-semibold text-on-surface"
+                className="rounded-control border border-border-base bg-surface-container-lowest px-4 py-2 text-sm font-semibold text-on-surface"
               >
                 Edit
               </button>
@@ -176,7 +176,7 @@ const ClientDetailPage = () => {
               <button
                 type="button"
                 onClick={() => setShowPayment(true)}
-                className="rounded-lg border border-border-base bg-surface-container-lowest px-4 py-2 text-sm font-semibold text-on-surface"
+                className="rounded-control border border-border-base bg-surface-container-lowest px-4 py-2 text-sm font-semibold text-on-surface"
               >
                 Record Payment
               </button>
@@ -184,7 +184,7 @@ const ClientDetailPage = () => {
             {isActive && can.createInvoice && (
               <Link
                 to={newInvoiceLink}
-                className="rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-on-primary transition hover:bg-primary-container"
+                className="rounded-control bg-primary px-4 py-2 text-sm font-semibold text-on-primary transition hover:bg-primary-container"
               >
                 Create Invoice
               </Link>
@@ -287,7 +287,7 @@ const ClientDetailPage = () => {
                 <div className="mt-4 flex items-center gap-2 border-t border-border-base pt-4">
                   <Link
                     to={newInvoiceLink}
-                    className="flex-1 rounded-lg bg-primary px-4 py-2 text-center text-sm font-semibold text-on-primary transition hover:bg-primary-container"
+                    className="flex-1 rounded-control bg-primary px-4 py-2 text-center text-sm font-semibold text-on-primary transition hover:bg-primary-container"
                   >
                     Create Invoice
                   </Link>

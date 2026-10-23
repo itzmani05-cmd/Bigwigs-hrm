@@ -27,7 +27,7 @@ interface EmployeeTeam {
 
 const PersonRow = ({ person, badge }: { person: Person; badge?: React.ReactNode }) => (
   <li className="flex items-center gap-3 py-2">
-    <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-surface-container-high text-[10px] font-bold text-primary">
+    <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-surface-container-high text-[11px] font-bold text-primary">
       {person.name
         .split(' ')
         .map((part) => part[0])

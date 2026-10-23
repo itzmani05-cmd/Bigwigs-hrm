@@ -11,7 +11,7 @@ const HAS_PADDING = /(^|\s)p[xytrbl]?-/
 
 export const Card = ({ children, className = '', ...props }: CardProps) => (
   <div
-    className={`rounded-xl border border-border-base bg-surface-container-lowest shadow-sm ${HAS_PADDING.test(className) ? '' : 'p-5'} ${className}`}
+    className={`rounded-surface border border-border-base bg-surface-container-lowest shadow-sm ${HAS_PADDING.test(className) ? '' : 'p-5'} ${className}`}
     {...props}
   >
     {children}

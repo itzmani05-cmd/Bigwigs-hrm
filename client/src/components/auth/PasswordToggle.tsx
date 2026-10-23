@@ -10,7 +10,7 @@ const PasswordToggle = ({ visible, onToggle }: PasswordToggleProps) => (
   <button
     type="button"
     onClick={onToggle}
-    className="cursor-pointer rounded text-outline transition-colors hover:text-on-surface focus:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+    className="cursor-pointer rounded-control text-outline transition-colors hover:text-on-surface focus:outline-none focus-visible:ring-2 focus-visible:ring-primary"
     aria-label={visible ? 'Hide password' : 'Show password'}
     aria-pressed={visible}
   >

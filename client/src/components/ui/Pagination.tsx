@@ -28,7 +28,7 @@ const Pagination = ({ page, totalPages, onPageChange }: PaginationProps) => {
         type="button"
         onClick={() => onPageChange(Math.max(1, page - 1))}
         disabled={page === 1}
-        className="rounded-md border border-border-base px-2.5 py-1.5 text-on-surface-variant transition hover:bg-surface-container-low disabled:cursor-not-allowed disabled:opacity-40"
+        className="rounded-control border border-border-base px-2.5 py-1.5 text-on-surface-variant transition hover:bg-surface-container-low disabled:cursor-not-allowed disabled:opacity-40"
         aria-label="Previous page"
       >
         ‹
@@ -43,7 +43,7 @@ const Pagination = ({ page, totalPages, onPageChange }: PaginationProps) => {
             key={entry}
             type="button"
             onClick={() => onPageChange(entry)}
-            className={`min-w-[2rem] rounded-md border px-2.5 py-1.5 font-semibold transition ${
+            className={`min-w-[2rem] rounded-control border px-2.5 py-1.5 font-semibold transition ${
               entry === page
                 ? 'border-primary bg-primary/10 text-primary'
                 : 'border-border-base text-on-surface-variant hover:bg-surface-container-low'
@@ -57,7 +57,7 @@ const Pagination = ({ page, totalPages, onPageChange }: PaginationProps) => {
         type="button"
         onClick={() => onPageChange(Math.min(totalPages, page + 1))}
         disabled={page === totalPages}
-        className="rounded-md border border-border-base px-2.5 py-1.5 text-on-surface-variant transition hover:bg-surface-container-low disabled:cursor-not-allowed disabled:opacity-40"
+        className="rounded-control border border-border-base px-2.5 py-1.5 text-on-surface-variant transition hover:bg-surface-container-low disabled:cursor-not-allowed disabled:opacity-40"
         aria-label="Next page"
       >
         ›

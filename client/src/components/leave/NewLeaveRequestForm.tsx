@@ -75,9 +75,9 @@ const NewLeaveRequestForm = ({ employeeId }: { employeeId: string }) => {
   })
 
   return (
-    <div id={NEW_LEAVE_REQUEST_FORM_ID} className="rounded-xl border border-border-base bg-surface-container-lowest p-5 shadow-sm">
+    <div id={NEW_LEAVE_REQUEST_FORM_ID} className="rounded-surface border border-border-base bg-surface-container-lowest p-5 shadow-sm">
       <div className="mb-6 flex items-center gap-3">
-        <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-primary">
+        <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-control bg-primary/10 text-primary">
           <FilePlus size={18} />
         </span>
         <div>
@@ -166,14 +166,14 @@ const NewLeaveRequestForm = ({ employeeId }: { employeeId: string }) => {
           <button
             type="button"
             onClick={() => reset()}
-            className="rounded-md border border-border-base px-6 py-2.5 text-body-semibold text-on-surface transition-colors hover:bg-surface-container-low"
+            className="rounded-control border border-border-base px-6 py-2.5 text-body-semibold text-on-surface transition-colors hover:bg-surface-container-low"
           >
             Reset
           </button>
           <button
             type="submit"
             disabled={mutation.isPending}
-            className="flex flex-1 items-center justify-center gap-2 rounded-lg bg-primary py-2.5 text-sm font-semibold text-on-primary transition-colors hover:bg-primary-container disabled:opacity-50"
+            className="flex flex-1 items-center justify-center gap-2 rounded-control bg-primary py-2.5 text-sm font-semibold text-on-primary transition-colors hover:bg-primary-container disabled:opacity-50"
           >
             <Send size={16} />
             {mutation.isPending ? 'Submitting...' : 'Submit Request'}

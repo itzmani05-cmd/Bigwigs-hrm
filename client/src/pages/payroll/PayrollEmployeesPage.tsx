@@ -231,7 +231,7 @@ const EmployeeSalaryDrawer = ({
         data && (
           <div className="space-y-5">
             {ending && (
-              <div className="space-y-2 rounded-xl border border-danger/20 bg-danger/5 p-3">
+              <div className="space-y-2 rounded-surface border border-danger/20 bg-danger/5 p-3">
                 <p className="text-sm text-on-surface">
                   Last day on payroll. They won&apos;t be included in runs after this date.
                 </p>
@@ -252,7 +252,7 @@ const EmployeeSalaryDrawer = ({
             <section>
               <h3 className="text-body-semibold text-on-surface">Current salary</h3>
               {current ? (
-                <div className="mt-2 space-y-1.5 rounded-xl border border-border-base bg-surface-container-lowest p-4">
+                <div className="mt-2 space-y-1.5 rounded-surface border border-border-base bg-surface-container-lowest p-4">
                   <AmountRow label="Structure" value={current.salaryStructure.name} />
                   <AmountRow label="Monthly gross" value={formatInr(current.monthlyGross)} />
                   <AmountRow label="Monthly CTC" value={current.monthlyCtc !== null ? formatInr(current.monthlyCtc) : '—'} />
@@ -277,7 +277,7 @@ const EmployeeSalaryDrawer = ({
               {data.salaryHistory.length === 0 ? (
                 <p className="mt-2 text-sm text-on-surface-variant">No salaries recorded.</p>
               ) : (
-                <ul className="mt-2 divide-y divide-border-base rounded-xl border border-border-base">
+                <ul className="mt-2 divide-y divide-border-base rounded-surface border border-border-base">
                   {data.salaryHistory.map((salary) => (
                     <li key={salary.id} className="flex items-center justify-between gap-3 px-4 py-2.5 text-sm">
                       <div className={salary.isActive ? '' : 'opacity-50 line-through'}>
@@ -317,7 +317,7 @@ const EmployeeSalaryDrawer = ({
               {data.recentPayroll.length === 0 ? (
                 <p className="mt-2 text-sm text-on-surface-variant">No payroll runs yet.</p>
               ) : (
-                <ul className="mt-2 divide-y divide-border-base rounded-xl border border-border-base">
+                <ul className="mt-2 divide-y divide-border-base rounded-surface border border-border-base">
                   {data.recentPayroll.map((row) => (
                     <li key={row.payrollItemId} className="flex items-center justify-between px-4 py-2.5 text-sm">
                       <span className="text-on-surface">

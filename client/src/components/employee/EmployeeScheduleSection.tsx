@@ -74,7 +74,7 @@ const EmployeeScheduleSection = ({ employeeId }: { employeeId: string }) => {
         <ul className="divide-y divide-border-base">
           {entries.map((entry) => (
             <li key={entry.key} className="flex items-start gap-3 py-3">
-              <span className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-surface-container-high">
+              <span className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-control bg-surface-container-high">
                 {entry.icon}
               </span>
               <div className="min-w-0">

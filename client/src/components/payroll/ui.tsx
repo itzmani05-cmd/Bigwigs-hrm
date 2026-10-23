@@ -4,11 +4,11 @@ import { avatarPalette, initials } from '../../lib/payrollApi'
 export { inputClass } from '../ui/formStyles'
 export const labelClass = 'mb-1 block text-xs font-semibold text-on-surface-variant'
 export const primaryButtonClass =
-  'flex items-center gap-1.5 rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-on-primary transition hover:bg-primary-container disabled:cursor-not-allowed disabled:opacity-50'
+  'flex items-center gap-1.5 rounded-control bg-primary px-4 py-2 text-sm font-semibold text-on-primary transition hover:bg-primary-container disabled:cursor-not-allowed disabled:opacity-50'
 export const secondaryButtonClass =
-  'flex items-center gap-1.5 rounded-lg border border-border-base bg-surface-container-lowest px-3.5 py-2 text-sm font-semibold text-on-surface transition hover:bg-surface-container-low disabled:cursor-not-allowed disabled:opacity-50'
+  'flex items-center gap-1.5 rounded-control border border-border-base bg-surface-container-lowest px-3.5 py-2 text-sm font-semibold text-on-surface transition hover:bg-surface-container-low disabled:cursor-not-allowed disabled:opacity-50'
 export const dangerButtonClass =
-  'flex items-center gap-1.5 rounded-lg border border-danger/30 px-3.5 py-2 text-sm font-semibold text-danger-text transition hover:bg-danger/10 disabled:cursor-not-allowed disabled:opacity-50'
+  'flex items-center gap-1.5 rounded-control border border-danger/30 px-3.5 py-2 text-sm font-semibold text-danger-text transition hover:bg-danger/10 disabled:cursor-not-allowed disabled:opacity-50'
 
 export const Field = ({ label, hint, children }: { label: string; hint?: string; children: ReactNode }) => (
   <div>
@@ -35,7 +35,7 @@ export const ModalActions = ({
     <button
       type="button"
       onClick={onCancel}
-      className="rounded-lg px-4 py-2 text-sm font-semibold text-on-surface-variant transition hover:bg-surface-container-low"
+      className="rounded-control px-4 py-2 text-sm font-semibold text-on-surface-variant transition hover:bg-surface-container-low"
     >
       Cancel
     </button>

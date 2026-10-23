@@ -16,11 +16,11 @@ const RevenueBarChart = ({ title, data, heightClass = 'h-72', barSize = 14 }: Re
       <h2 className="text-section-heading text-on-surface">{title}</h2>
       <div className="flex items-center gap-3 text-caption text-on-surface-variant">
         <span className="flex items-center gap-1.5">
-          <span className="h-2.5 w-2.5 rounded-sm bg-primary" />
+          <span className="h-2.5 w-2.5 rounded-control bg-primary" />
           Invoiced
         </span>
         <span className="flex items-center gap-1.5">
-          <span className="h-2.5 w-2.5 rounded-sm bg-tertiary" />
+          <span className="h-2.5 w-2.5 rounded-control bg-tertiary" />
           Paid
         </span>
       </div>

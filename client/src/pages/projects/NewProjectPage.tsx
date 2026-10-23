@@ -138,7 +138,7 @@ const NewProjectPageContent = () => {
           <button
             type="submit"
             disabled={isSubmitting}
-            className="w-full rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-on-primary transition hover:bg-primary-container disabled:opacity-50"
+            className="w-full rounded-control bg-primary px-4 py-2 text-sm font-semibold text-on-primary transition hover:bg-primary-container disabled:opacity-50"
           >
             {isSubmitting ? 'Creating...' : 'Create Project'}
           </button>

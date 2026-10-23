@@ -45,7 +45,7 @@ const LegalPage = () => {
 
   return (
     <div className="min-h-full bg-bg-subtle p-4 md:p-margin-page">
-      <main className="mx-auto w-full max-w-2xl rounded-xl border border-border-base bg-surface p-8 shadow-sm md:p-10">
+      <main className="mx-auto w-full max-w-2xl rounded-surface border border-border-base bg-surface p-8 shadow-sm md:p-10">
         <h1 className="text-page-title text-on-surface">{title}</h1>
         {sections.map((section) => (
           <section key={section.heading} className="mt-6">

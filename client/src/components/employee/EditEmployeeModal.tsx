@@ -186,14 +186,14 @@ const EditEmployeeModal = ({ employee, onClose }: { employee: Employee; onClose:
           <button
             type="button"
             onClick={onClose}
-            className="rounded-lg px-4 py-2 text-sm font-semibold text-on-surface-variant hover:bg-surface-container-low"
+            className="rounded-control px-4 py-2 text-sm font-semibold text-on-surface-variant hover:bg-surface-container-low"
           >
             Cancel
           </button>
           <button
             type="submit"
             disabled={mutation.isPending || !isDirty}
-            className="flex items-center gap-2 rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-on-primary hover:bg-primary-container disabled:opacity-50"
+            className="flex items-center gap-2 rounded-control bg-primary px-4 py-2 text-sm font-semibold text-on-primary hover:bg-primary-container disabled:opacity-50"
           >
             {mutation.isPending && <Loader2 size={16} className="animate-spin" aria-hidden="true" />}
             {mutation.isPending ? 'Saving...' : 'Save changes'}

@@ -262,7 +262,7 @@ const ComponentsPageContent = () => {
                             <button
                               type="button"
                               onClick={() => setEditing(component)}
-                              className="rounded p-1.5 text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface"
+                              className="rounded-control p-1.5 text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface"
                               aria-label={`Edit ${component.name}`}
                             >
                               <Pencil size={15} />
@@ -271,7 +271,7 @@ const ComponentsPageContent = () => {
                               <button
                                 type="button"
                                 onClick={() => remove(component)}
-                                className="rounded p-1.5 text-on-surface-variant hover:bg-danger/10 hover:text-danger-text"
+                                className="rounded-control p-1.5 text-on-surface-variant hover:bg-danger/10 hover:text-danger-text"
                                 aria-label={`Delete ${component.name}`}
                               >
                                 <Trash2 size={15} />

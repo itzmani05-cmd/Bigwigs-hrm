@@ -52,7 +52,7 @@ const RequestsTable = ({ requests, onCancel }: RequestsTableProps) => (
                     <button
                       type="button"
                       onClick={() => onCancel(request)}
-                      className="rounded-lg border border-border-base px-3 py-1.5 text-xs font-bold text-on-surface-variant transition hover:bg-surface-container-low"
+                      className="rounded-control border border-border-base px-3 py-1.5 text-xs font-bold text-on-surface-variant transition hover:bg-surface-container-low"
                     >
                       Cancel
                     </button>

@@ -138,7 +138,7 @@ const StickyNotesPopover = () => {
       <button
         type="button"
         onClick={() => setOpen((value) => !value)}
-        className="hidden h-8 w-8 items-center justify-center rounded-xl text-on-surface-variant transition-all hover:bg-surface-container active:scale-95 sm:flex"
+        className="hidden h-8 w-8 items-center justify-center rounded-surface text-on-surface-variant transition-all hover:bg-surface-container active:scale-95 sm:flex"
         aria-label="Sticky notes"
         title="Sticky notes"
         aria-expanded={open}
@@ -148,7 +148,7 @@ const StickyNotesPopover = () => {
 
       {open && (
         <div
-          className="absolute right-0 top-full z-20 mt-1.5 flex max-h-[calc(var(--app-vh)*80)] w-[min(22rem,calc(var(--app-vw)*90))] flex-col overflow-hidden rounded-lg border border-border-base bg-surface-container-lowest shadow-lg"
+          className="absolute right-0 top-full z-20 mt-1.5 flex max-h-[calc(var(--app-vh)*80)] w-[min(22rem,calc(var(--app-vw)*90))] flex-col overflow-hidden rounded-control border border-border-base bg-surface-container-lowest shadow-lg"
           role="dialog"
           aria-label="Sticky notes"
         >
@@ -159,7 +159,7 @@ const StickyNotesPopover = () => {
                   type="button"
                   onClick={() => setShowArchived(false)}
                   aria-label="Back to notes"
-                  className="flex h-6 w-6 items-center justify-center rounded-md text-on-surface-variant transition hover:bg-surface-container-high hover:text-on-surface"
+                  className="flex h-6 w-6 items-center justify-center rounded-control text-on-surface-variant transition hover:bg-surface-container-high hover:text-on-surface"
                 >
                   <ArrowLeft size={15} />
                 </button>
@@ -175,7 +175,7 @@ const StickyNotesPopover = () => {
                 }}
                 aria-label="New note"
                 title="New note"
-                className="flex h-6 w-6 items-center justify-center rounded-md text-on-surface-variant transition hover:bg-surface-container-high hover:text-on-surface"
+                className="flex h-6 w-6 items-center justify-center rounded-control text-on-surface-variant transition hover:bg-surface-container-high hover:text-on-surface"
               >
                 <Plus size={16} />
               </button>
@@ -221,7 +221,7 @@ const StickyNotesPopover = () => {
                         setMenuOpenId((current) => (current === note.id ? null : note.id))
                       }}
                       aria-label="Note actions"
-                      className="flex h-6 w-6 items-center justify-center rounded-md text-on-surface-variant opacity-0 transition hover:bg-surface-container-high hover:text-on-surface group-hover:opacity-100 aria-expanded:opacity-100"
+                      className="flex h-6 w-6 items-center justify-center rounded-control text-on-surface-variant opacity-0 transition hover:bg-surface-container-high hover:text-on-surface group-hover:opacity-100 aria-expanded:opacity-100"
                       aria-expanded={menuOpenId === note.id}
                     >
                       <MoreVertical size={14} />
@@ -229,7 +229,7 @@ const StickyNotesPopover = () => {
                     {menuOpenId === note.id && (
                       <div
                         onClick={(event) => event.stopPropagation()}
-                        className="absolute right-0 top-full z-30 mt-1 w-32 rounded-lg border border-border-base bg-surface py-1 shadow-lg"
+                        className="absolute right-0 top-full z-30 mt-1 w-32 rounded-control border border-border-base bg-surface py-1 shadow-lg"
                       >
                         <button type="button" onClick={() => openEdit(note)} className={menuItemClass}>
                           Edit
@@ -293,7 +293,7 @@ const StickyNotesPopover = () => {
                 maxLength={150}
                 onChange={(event) => setEditor({ ...editor, title: event.target.value })}
                 autoFocus
-                className="w-full rounded-lg border border-border-base bg-surface px-3 py-1.5 text-sm text-on-surface focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary"
+                className="w-full rounded-control border border-border-base bg-surface px-3 py-1.5 text-sm text-on-surface focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary"
               />
             </div>
             <div>
@@ -306,7 +306,7 @@ const StickyNotesPopover = () => {
                 maxLength={MAX_BODY}
                 onChange={(event) => setEditor({ ...editor, body: event.target.value })}
                 rows={4}
-                className="w-full resize-none rounded-lg border border-border-base bg-surface px-3 py-1.5 text-sm text-on-surface focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary"
+                className="w-full resize-none rounded-control border border-border-base bg-surface px-3 py-1.5 text-sm text-on-surface focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary"
               />
             </div>
             <div>
@@ -330,7 +330,7 @@ const StickyNotesPopover = () => {
                 type="checkbox"
                 checked={editor.isPinned}
                 onChange={(event) => setEditor({ ...editor, isPinned: event.target.checked })}
-                className="h-4 w-4 rounded-sm border-border-base text-primary focus:ring-primary"
+                className="h-4 w-4 rounded-control border-border-base text-primary focus:ring-primary"
               />
               Pin this note
             </label>
@@ -338,7 +338,7 @@ const StickyNotesPopover = () => {
               <button
                 type="button"
                 onClick={() => setEditor(null)}
-                className="rounded-lg px-3.5 py-1.5 text-sm font-semibold text-on-surface-variant transition hover:bg-surface-container-low"
+                className="rounded-control px-3.5 py-1.5 text-sm font-semibold text-on-surface-variant transition hover:bg-surface-container-low"
               >
                 Cancel
               </button>
@@ -346,7 +346,7 @@ const StickyNotesPopover = () => {
                 type="button"
                 onClick={() => saveMutation.mutate(editor)}
                 disabled={!editor.title.trim() || saveMutation.isPending}
-                className="rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-on-primary transition hover:bg-primary-container disabled:opacity-50"
+                className="rounded-control bg-primary px-4 py-2 text-sm font-semibold text-on-primary transition hover:bg-primary-container disabled:opacity-50"
               >
                 {saveMutation.isPending ? 'Saving…' : 'Save'}
               </button>
@@ -365,7 +365,7 @@ const StickyNotesPopover = () => {
               <button
                 type="button"
                 onClick={() => setDeleteTarget(null)}
-                className="rounded-lg px-3.5 py-1.5 text-sm font-semibold text-on-surface-variant transition hover:bg-surface-container-low"
+                className="rounded-control px-3.5 py-1.5 text-sm font-semibold text-on-surface-variant transition hover:bg-surface-container-low"
               >
                 Cancel
               </button>
@@ -373,7 +373,7 @@ const StickyNotesPopover = () => {
                 type="button"
                 onClick={() => deleteMutation.mutate(deleteTarget.id)}
                 disabled={deleteMutation.isPending}
-                className="rounded-lg border border-danger/30 bg-danger/10 px-3.5 py-1.5 text-sm font-semibold text-danger-text transition hover:bg-danger/20 disabled:opacity-60"
+                className="rounded-control border border-danger/30 bg-danger/10 px-3.5 py-1.5 text-sm font-semibold text-danger-text transition hover:bg-danger/20 disabled:opacity-60"
               >
                 Delete
               </button>

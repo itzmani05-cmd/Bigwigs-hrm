@@ -32,7 +32,7 @@ const TaskRow = ({ task, pending, onDone }: { task: ExitTask; pending: boolean; 
           type="button"
           disabled={pending}
           onClick={onDone}
-          className="rounded-lg border border-border-base px-3 py-1.5 text-sm font-semibold text-on-surface hover:bg-surface-container disabled:opacity-60"
+          className="rounded-control border border-border-base px-3 py-1.5 text-sm font-semibold text-on-surface hover:bg-surface-container disabled:opacity-60"
         >
           Mark done
         </button>

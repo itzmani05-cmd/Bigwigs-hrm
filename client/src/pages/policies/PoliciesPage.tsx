@@ -94,7 +94,7 @@ const PoliciesPage = () => {
             <button
               type="button"
               onClick={() => setEditing('new')}
-              className="flex items-center gap-1.5 rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-on-primary hover:bg-primary-container"
+              className="flex items-center gap-1.5 rounded-control bg-primary px-4 py-2 text-sm font-semibold text-on-primary hover:bg-primary-container"
             >
               <Plus size={16} /> Upload policy
             </button>
@@ -191,7 +191,7 @@ const PoliciesPage = () => {
                         type="button"
                         onClick={() => open(policy)}
                         aria-label={`View ${policy.title}`}
-                        className="flex items-center gap-1.5 rounded-lg border border-border-base px-3 py-1.5 text-sm font-semibold text-primary hover:bg-primary/5"
+                        className="flex items-center gap-1.5 rounded-control border border-border-base px-3 py-1.5 text-sm font-semibold text-primary hover:bg-primary/5"
                       >
                         <ExternalLink size={14} /> View
                       </button>
@@ -201,7 +201,7 @@ const PoliciesPage = () => {
                             type="button"
                             onClick={() => setEditing(policy)}
                             aria-label={`Edit ${policy.title}`}
-                            className="rounded-lg p-2 text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface"
+                            className="rounded-control p-2 text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface"
                           >
                             <Pencil size={16} />
                           </button>
@@ -209,7 +209,7 @@ const PoliciesPage = () => {
                             type="button"
                             onClick={() => confirmDelete(policy)}
                             aria-label={`Delete ${policy.title}`}
-                            className="rounded-lg p-2 text-on-surface-variant hover:bg-danger/10 hover:text-danger-text"
+                            className="rounded-control p-2 text-on-surface-variant hover:bg-danger/10 hover:text-danger-text"
                           >
                             <Trash2 size={16} />
                           </button>

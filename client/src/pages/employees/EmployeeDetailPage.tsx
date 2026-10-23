@@ -121,7 +121,7 @@ const EmployeeDetailContent = ({ employeeId }: { employeeId: string }) => {
         {/* Left column */}
         <div className="flex w-full flex-col gap-6 xl:w-1/3">
           {/* Profile header */}
-          <div className="flex flex-col items-center rounded-xl border border-border-base bg-surface-container-lowest p-5 shadow-sm text-center">
+          <div className="flex flex-col items-center rounded-surface border border-border-base bg-surface-container-lowest p-5 shadow-sm text-center">
             <div className="mb-4">
               <ProfilePhotoEditor employee={employee} initials={initials}>
               <span
@@ -138,11 +138,11 @@ const EmployeeDetailContent = ({ employeeId }: { employeeId: string }) => {
               {presence && <PresenceBadge status={presence.status} lastActiveAt={presence.lastActiveAt} />}
             </div>
             <div className="mb-6 flex items-center gap-2">
-              <span className="text-caption rounded border border-border-base bg-surface-container-high px-2 py-0.5 text-on-surface-variant">
+              <span className="text-caption rounded-control border border-border-base bg-surface-container-high px-2 py-0.5 text-on-surface-variant">
                 ID: {employee.employeeCode}
               </span>
               <span
-                className={`text-caption rounded border px-2 py-0.5 ${
+                className={`text-caption rounded-control border px-2 py-0.5 ${
                   isActive ? 'border-success/20 bg-success/10 text-success-text' : 'border-outline/20 bg-outline/10 text-outline'
                 }`}
               >
@@ -162,7 +162,7 @@ const EmployeeDetailContent = ({ employeeId }: { employeeId: string }) => {
                   statusMutation.mutate(!isActive)
                 }}
                 disabled={statusMutation.isPending}
-                className={`text-body-semibold flex w-full items-center justify-center gap-2 rounded-lg border py-2 transition-colors disabled:opacity-60 ${
+                className={`text-body-semibold flex w-full items-center justify-center gap-2 rounded-control border py-2 transition-colors disabled:opacity-60 ${
                   isActive
                     ? 'border-danger/40 text-danger-text hover:bg-danger/10'
                     : 'border-success/40 text-success-text hover:bg-success/10'
@@ -176,7 +176,7 @@ const EmployeeDetailContent = ({ employeeId }: { employeeId: string }) => {
               <button
                 type="button"
                 onClick={() => setEditing(true)}
-                className="text-body-semibold mt-2 flex w-full items-center justify-center gap-2 rounded-lg border border-border-base py-2 text-primary transition-colors hover:bg-primary/5"
+                className="text-body-semibold mt-2 flex w-full items-center justify-center gap-2 rounded-control border border-border-base py-2 text-primary transition-colors hover:bg-primary/5"
               >
                 <Pencil size={14} strokeWidth={1.75} />
                 Edit details
@@ -185,7 +185,7 @@ const EmployeeDetailContent = ({ employeeId }: { employeeId: string }) => {
           </div>
 
           {/* Core information */}
-          <div className="rounded-xl border border-border-base bg-surface-container-lowest p-5 shadow-sm">
+          <div className="rounded-surface border border-border-base bg-surface-container-lowest p-5 shadow-sm">
             <h3 className="mb-4 text-section-heading text-on-surface">Core Information</h3>
             <div className="space-y-4">
               <InfoRow icon={Mail} label="EMAIL" value={employee.user.email} />
@@ -202,14 +202,14 @@ const EmployeeDetailContent = ({ employeeId }: { employeeId: string }) => {
 
           {/* Hierarchy */}
           {(employee.reportingManager || directReports.length > 0) && (
-            <div className="rounded-xl border border-border-base bg-surface-container-lowest p-5 shadow-sm">
+            <div className="rounded-surface border border-border-base bg-surface-container-lowest p-5 shadow-sm">
               <h3 className="mb-4 text-section-heading text-on-surface">Hierarchy</h3>
               {employee.reportingManager && (
                 <div className="mb-4">
                   <p className="text-label-caps mb-2 text-outline">REPORTS TO</p>
                   <Link
                     to={`/employees/${employee.reportingManager.id}`}
-                    className="flex items-center gap-3 rounded border border-border-base bg-bg-subtle p-3 transition-colors hover:bg-surface-container-low"
+                    className="flex items-center gap-3 rounded-control border border-border-base bg-bg-subtle p-3 transition-colors hover:bg-surface-container-low"
                   >
                     <div className="flex h-10 w-10 items-center justify-center rounded-full bg-surface-container-high text-xs font-bold text-primary">
                       {employeeName(employee.reportingManager)
@@ -236,9 +236,9 @@ const EmployeeDetailContent = ({ employeeId }: { employeeId: string }) => {
                       <Link
                         key={report.id}
                         to={`/employees/${report.id}`}
-                        className="flex items-center gap-3 rounded border border-border-base p-2 transition-colors hover:bg-surface-container-low"
+                        className="flex items-center gap-3 rounded-control border border-border-base p-2 transition-colors hover:bg-surface-container-low"
                       >
-                        <div className="flex h-8 w-8 items-center justify-center rounded-full bg-surface-container-high text-[10px] font-bold text-primary">
+                        <div className="flex h-8 w-8 items-center justify-center rounded-full bg-surface-container-high text-[11px] font-bold text-primary">
                           {employeeName(report).split(' ').map((part) => part[0]).slice(0, 2).join('').toUpperCase()}
                         </div>
                         <div>

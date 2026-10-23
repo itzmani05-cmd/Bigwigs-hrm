@@ -84,7 +84,7 @@ const ResignForm = ({ onDone }: { onDone: () => void }) => {
         <button
           type="submit"
           disabled={reason.trim().length < 3 || !lastDay || submit.isPending}
-          className="rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-on-primary hover:bg-primary-container disabled:opacity-50"
+          className="rounded-control bg-primary px-4 py-2 text-sm font-semibold text-on-primary hover:bg-primary-container disabled:opacity-50"
         >
           {submit.isPending ? 'Submitting…' : 'Submit resignation'}
         </button>
@@ -137,14 +137,14 @@ const TeamExits = () => {
                   type="button"
                   disabled={approve.isPending}
                   onClick={() => approve.mutate(exit.id)}
-                  className="rounded-md px-2.5 py-1 text-caption font-semibold text-primary hover:bg-primary/10 disabled:opacity-50"
+                  className="rounded-control px-2.5 py-1 text-caption font-semibold text-primary hover:bg-primary/10 disabled:opacity-50"
                 >
                   Approve
                 </button>
                 <button
                   type="button"
                   onClick={() => setRejecting(exit)}
-                  className="rounded-md px-2.5 py-1 text-caption font-semibold text-danger-text hover:bg-danger/10"
+                  className="rounded-control px-2.5 py-1 text-caption font-semibold text-danger-text hover:bg-danger/10"
                 >
                   Reject
                 </button>
@@ -226,7 +226,7 @@ const ExitPage = () => {
               type="button"
               onClick={() => void handleWithdraw()}
               disabled={withdraw.isPending}
-              className="mt-5 rounded-lg border border-border-base px-4 py-2 text-sm font-semibold text-on-surface hover:bg-surface-container-low disabled:opacity-50"
+              className="mt-5 rounded-control border border-border-base px-4 py-2 text-sm font-semibold text-on-surface hover:bg-surface-container-low disabled:opacity-50"
             >
               Withdraw resignation
             </button>

@@ -55,7 +55,7 @@ const CelebrationBanner = () => {
   return (
     <div
       role="status"
-      className="flex items-start gap-3 rounded-xl border border-primary/20 bg-gradient-to-r from-primary/10 via-warning/10 to-success/10 px-4 py-3"
+      className="flex items-start gap-3 rounded-surface border border-border-base bg-primary/5 px-4 py-3"
     >
       <ul className="min-w-0 flex-1 space-y-1">
         {celebrations.map((celebration) => (
@@ -71,7 +71,7 @@ const CelebrationBanner = () => {
         type="button"
         onClick={dismiss}
         aria-label="Dismiss celebrations"
-        className="shrink-0 rounded-md p-1 text-on-surface-variant transition hover:bg-surface-container"
+        className="shrink-0 rounded-control p-1 text-on-surface-variant transition hover:bg-surface-container"
       >
         <X size={16} />
       </button>

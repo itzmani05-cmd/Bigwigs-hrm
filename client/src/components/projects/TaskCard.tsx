@@ -29,7 +29,7 @@ const DueChip = ({ dueDate, done }: { dueDate: string; done: boolean }) => {
         : 'bg-surface-container-high text-on-surface-variant'
   const label = !done && days < 0 ? `${formatShortDate(key)} · ${-days}d late` : days === 0 && !done ? 'Today' : formatShortDate(key)
   return (
-    <span className={`flex items-center gap-1 rounded-md px-1.5 py-0.5 text-[11px] font-semibold ${tone}`}>
+    <span className={`flex items-center gap-1 rounded-control px-1.5 py-0.5 text-[11px] font-semibold ${tone}`}>
       <CalendarDays size={12} />
       {label}
     </span>
@@ -51,7 +51,7 @@ export const TaskCardView = ({ task, done = false, lifted = false }: TaskCardVie
 
   return (
     <div
-      className={`relative overflow-hidden rounded-lg border bg-surface-container-lowest p-3 pl-4 transition ${
+      className={`relative overflow-hidden rounded-control border bg-surface-container-lowest p-3 pl-4 transition ${
         lifted
           ? 'rotate-2 cursor-grabbing border-primary/40 shadow-xl'
           : 'border-border-base shadow-sm hover:border-primary/40 hover:shadow-md'
@@ -91,11 +91,11 @@ export const TaskCardView = ({ task, done = false, lifted = false }: TaskCardVie
                 title={assigneeName(assignee.employee)}
                 className="rounded-full ring-2 ring-surface-container-lowest"
               >
-                <Avatar name={assigneeName(assignee.employee)} src={employeePhotoSrc(assignee.employee.id, assignee.employee.profilePhotoUrl)} seed={index} size="sm" className="h-6 w-6 text-[10px]" />
+                <Avatar name={assigneeName(assignee.employee)} src={employeePhotoSrc(assignee.employee.id, assignee.employee.profilePhotoUrl)} seed={index} size="sm" className="h-6 w-6 text-[11px]" />
               </span>
             ))}
             {extraAssignees > 0 && (
-              <span className="flex h-6 w-6 items-center justify-center rounded-full bg-surface-container-high text-[10px] font-bold text-on-surface-variant ring-2 ring-surface-container-lowest">
+              <span className="flex h-6 w-6 items-center justify-center rounded-full bg-surface-container-high text-[11px] font-bold text-on-surface-variant ring-2 ring-surface-container-lowest">
                 +{extraAssignees}
               </span>
             )}
@@ -132,7 +132,7 @@ const TaskCard = ({ task, done, onClick }: { task: Task; done?: boolean; onClick
       {...attributes}
       {...listeners}
       onClick={onClick}
-      className={`cursor-grab rounded-lg focus:outline-none focus-visible:ring-2 focus-visible:ring-primary/40 active:cursor-grabbing ${
+      className={`cursor-grab rounded-control focus:outline-none focus-visible:ring-2 focus-visible:ring-primary/40 active:cursor-grabbing ${
         isDragging ? 'opacity-40 [&>div]:border-dashed [&>div]:border-primary/50 [&>div]:shadow-none' : ''
       }`}
     >

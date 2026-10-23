@@ -100,13 +100,13 @@ const PayrollReportsPageContent = () => {
         subtitle="Generate and download payroll reports for payroll processing, compliance and analysis."
       />
 
-      <div className="flex flex-wrap gap-1 rounded-xl border border-border-base bg-surface-container-lowest p-1">
+      <div className="flex flex-wrap gap-1 rounded-surface border border-border-base bg-surface-container-lowest p-1">
         {TABS.map((item) => (
           <button
             key={item.id}
             type="button"
             onClick={() => setTab(item.id)}
-            className={`rounded-md px-3.5 py-2 text-caption font-semibold transition ${
+            className={`rounded-control px-3.5 py-2 text-caption font-semibold transition ${
               tab === item.id ? 'bg-primary text-on-primary' : 'text-on-surface-variant hover:text-on-surface'
             }`}
           >
@@ -142,7 +142,7 @@ const PayrollReportsPageContent = () => {
                     <tr key={report.id} className="hover:bg-surface-container-low">
                       <td className="px-5 py-3">
                         <div className="flex items-center gap-3">
-                          <span className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-lg ${meta.iconClass}`}>
+                          <span className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-control ${meta.iconClass}`}>
                             <meta.icon size={16} />
                           </span>
                           <span className="font-semibold text-on-surface">{report.name}</span>
@@ -159,7 +159,7 @@ const PayrollReportsPageContent = () => {
                           type="button"
                           disabled={!report.permitted || generatingId === report.id}
                           onClick={() => handleGenerate(report)}
-                          className="rounded-lg bg-primary px-3.5 py-1.5 text-caption font-semibold text-on-primary transition hover:bg-primary-container disabled:cursor-not-allowed disabled:opacity-50"
+                          className="rounded-control bg-primary px-3.5 py-1.5 text-caption font-semibold text-on-primary transition hover:bg-primary-container disabled:cursor-not-allowed disabled:opacity-50"
                           title={report.permitted ? undefined : "You don't have permission to generate this report"}
                         >
                           {generatingId === report.id ? 'Generating…' : 'Generate'}

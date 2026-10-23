@@ -12,7 +12,7 @@ interface EntryRowProps {
 }
 
 const EntryRow = ({ date, accent, title, badgeLabel, badgeClass, trailing }: EntryRowProps) => (
-  <div className="flex items-center gap-3 rounded-lg bg-bg-subtle p-3 transition-colors hover:bg-surface-container-low">
+  <div className="flex items-center gap-3 rounded-control bg-bg-subtle p-3 transition-colors hover:bg-surface-container-low">
     <DateBadge date={date} accent={accent} />
     <div className="min-w-0 flex-1">
       <p className="truncate text-body-semibold text-on-surface">{title}</p>

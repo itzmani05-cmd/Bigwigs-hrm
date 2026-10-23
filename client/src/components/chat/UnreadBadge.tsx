@@ -5,7 +5,7 @@ interface UnreadBadgeProps {
 }
 
 const SIZES = {
-  sm: 'min-w-4 h-4 px-1 text-[10px]',
+  sm: 'min-w-4 h-4 px-1 text-[11px]',
   md: 'min-w-5 h-5 px-1.5 text-[11px]',
 }
 

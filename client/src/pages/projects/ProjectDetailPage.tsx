@@ -74,7 +74,7 @@ const ProjectDetailContent = ({ projectId }: { projectId: string }) => {
       <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
         <div className="flex min-w-0 items-start gap-4">
           <span
-            className={`flex h-12 w-12 shrink-0 items-center justify-center rounded-xl text-lg font-bold ${projectLogoColor(project.id)}`}
+            className={`flex h-12 w-12 shrink-0 items-center justify-center rounded-surface text-lg font-bold ${projectLogoColor(project.id)}`}
           >
             {project.name.charAt(0).toUpperCase()}
           </span>
@@ -111,7 +111,7 @@ const ProjectDetailContent = ({ projectId }: { projectId: string }) => {
             <button
               type="button"
               onClick={() => setEditing(true)}
-              className="flex items-center gap-1.5 rounded-lg border border-border-base bg-surface-container-lowest px-3 py-2 text-sm font-semibold text-on-surface transition hover:bg-surface-container-low"
+              className="flex items-center gap-1.5 rounded-control border border-border-base bg-surface-container-lowest px-3 py-2 text-sm font-semibold text-on-surface transition hover:bg-surface-container-low"
             >
               <Pencil size={15} />
               Edit
@@ -128,7 +128,7 @@ const ProjectDetailContent = ({ projectId }: { projectId: string }) => {
               disabled={deleteMutation.isPending}
               title="Delete project"
               aria-label="Delete project"
-              className="rounded-xl border border-border-base bg-surface-container-lowest p-2 text-on-surface-variant transition hover:border-danger/40 hover:bg-danger/10 hover:text-danger-text disabled:opacity-60"
+              className="rounded-surface border border-border-base bg-surface-container-lowest p-2 text-on-surface-variant transition hover:border-danger/40 hover:bg-danger/10 hover:text-danger-text disabled:opacity-60"
             >
               <Trash2 size={16} />
             </button>

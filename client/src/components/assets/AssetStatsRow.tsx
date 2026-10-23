@@ -21,9 +21,9 @@ const AssetStatsRow = ({ counts }: { counts: AssetStatusCounts | undefined }) =>
 
   return (
   <div className="grid grid-cols-2 gap-gutter lg:grid-cols-4">
-    <div className="rounded-xl border border-primary/20 bg-primary/5 p-4">
+    <div className="rounded-surface border border-primary/20 bg-primary/5 p-4">
       <div className="flex items-start gap-3">
-        <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg bg-primary/15 text-primary">
+        <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-control bg-primary/15 text-primary">
           <Box size={20} />
         </span>
         <div className="min-w-0">
@@ -36,9 +36,9 @@ const AssetStatsRow = ({ counts }: { counts: AssetStatusCounts | undefined }) =>
       </p>
     </div>
 
-    <div className="rounded-xl border border-success/20 bg-success/5 p-4">
+    <div className="rounded-surface border border-success/20 bg-success/5 p-4">
       <div className="flex items-start gap-3">
-        <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg bg-success/15 text-success-text">
+        <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-control bg-success/15 text-success-text">
           <CheckCircle2 size={20} />
         </span>
         <div className="min-w-0">
@@ -54,9 +54,9 @@ const AssetStatsRow = ({ counts }: { counts: AssetStatusCounts | undefined }) =>
       </div>
     </div>
 
-    <div className="rounded-xl border border-warning/20 bg-warning/5 p-4">
+    <div className="rounded-surface border border-warning/20 bg-warning/5 p-4">
       <div className="flex items-start gap-3">
-        <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg bg-warning/15 text-warning-text">
+        <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-control bg-warning/15 text-warning-text">
           <Clock size={20} />
         </span>
         <div className="min-w-0">
@@ -72,9 +72,9 @@ const AssetStatsRow = ({ counts }: { counts: AssetStatusCounts | undefined }) =>
       </div>
     </div>
 
-    <div className="rounded-xl border border-danger/20 bg-danger/5 p-4">
+    <div className="rounded-surface border border-danger/20 bg-danger/5 p-4">
       <div className="flex items-start gap-3">
-        <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg bg-danger/15 text-danger-text">
+        <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-control bg-danger/15 text-danger-text">
           <AlertTriangle size={20} />
         </span>
         <div className="min-w-0">

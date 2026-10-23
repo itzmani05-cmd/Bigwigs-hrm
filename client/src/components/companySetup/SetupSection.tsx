@@ -145,7 +145,7 @@ function SetupForm<T extends { id: string; name: string; isActive: boolean }>({
           const id = `setup-${config.queryKey}-${field.key}`
           if (field.type === 'checkbox') {
             return (
-              <label key={field.key} className="col-span-2 flex items-center justify-between gap-3 rounded-lg border border-border-base px-3 py-2.5">
+              <label key={field.key} className="col-span-2 flex items-center justify-between gap-3 rounded-control border border-border-base px-3 py-2.5">
                 <span>
                   <span className="block text-sm font-semibold text-on-surface">{field.label}</span>
                   {field.hint && <span className="block text-xs text-on-surface-variant">{field.hint}</span>}
@@ -193,14 +193,14 @@ function SetupForm<T extends { id: string; name: string; isActive: boolean }>({
           <button
             type="button"
             onClick={onClose}
-            className="rounded-lg px-4 py-2 text-sm font-semibold text-on-surface-variant transition hover:bg-surface-container-low"
+            className="rounded-control px-4 py-2 text-sm font-semibold text-on-surface-variant transition hover:bg-surface-container-low"
           >
             Cancel
           </button>
           <button
             type="submit"
             disabled={missing || save.isPending}
-            className="rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-on-primary transition hover:bg-primary-container disabled:cursor-not-allowed disabled:opacity-50"
+            className="rounded-control bg-primary px-4 py-2 text-sm font-semibold text-on-primary transition hover:bg-primary-container disabled:cursor-not-allowed disabled:opacity-50"
           >
             {save.isPending ? 'Saving...' : row ? 'Save changes' : `Add ${config.noun}`}
           </button>
@@ -252,7 +252,7 @@ function SetupSection<T extends { id: string; name: string; isActive: boolean }>
     <Card className="p-0">
       <div className="flex flex-col gap-3 border-b border-border-base px-5 py-4 sm:flex-row sm:items-center sm:justify-between">
         <div className="flex items-center gap-3">
-          <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-primary">
+          <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-control bg-primary/10 text-primary">
             <Icon size={20} />
           </span>
           <div>
@@ -271,7 +271,7 @@ function SetupSection<T extends { id: string; name: string; isActive: boolean }>
           <button
             type="button"
             onClick={() => setEditing('new')}
-            className="flex shrink-0 items-center justify-center gap-1.5 rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-on-primary transition hover:bg-primary-container"
+            className="flex shrink-0 items-center justify-center gap-1.5 rounded-control bg-primary px-4 py-2 text-sm font-semibold text-on-primary transition hover:bg-primary-container"
           >
             <Plus size={16} />
             Add {config.noun}
@@ -338,7 +338,7 @@ function SetupSection<T extends { id: string; name: string; isActive: boolean }>
                             onClick={() => setEditing(row)}
                             aria-label={`Edit ${row.name}`}
                             title="Edit"
-                            className="rounded-lg p-1.5 text-on-surface-variant transition hover:bg-surface-container-high hover:text-primary"
+                            className="rounded-control p-1.5 text-on-surface-variant transition hover:bg-surface-container-high hover:text-primary"
                           >
                             <Pencil size={15} />
                           </button>
@@ -353,7 +353,7 @@ function SetupSection<T extends { id: string; name: string; isActive: boolean }>
                             }}
                             aria-label={`Delete ${row.name}`}
                             title="Delete"
-                            className="rounded-lg p-1.5 text-on-surface-variant transition hover:bg-danger/10 hover:text-danger-text"
+                            className="rounded-control p-1.5 text-on-surface-variant transition hover:bg-danger/10 hover:text-danger-text"
                           >
                             <Trash2 size={15} />
                           </button>

@@ -30,7 +30,7 @@ const ViewAll = ({ to, label = 'View all' }: { to: string; label?: string }) => 
 )
 
 const Empty = ({ children }: { children: string }) => (
-  <p className="rounded-lg border border-dashed border-border-base px-4 py-6 text-center text-sm text-on-surface-variant">
+  <p className="rounded-control border border-dashed border-border-base px-4 py-6 text-center text-sm text-on-surface-variant">
     {children}
   </p>
 )
@@ -109,11 +109,11 @@ export const ProjectPortfolioCard = ({ projects: unsorted }: { projects: Portfol
                   <div className="flex -space-x-2">
                     {project.members.slice(0, 5).map((member) => (
                       <span key={member.id} title={member.name} className="rounded-full ring-2 ring-surface-container-lowest">
-                        <Avatar name={member.name} src={employeePhotoSrc(member.id, member.profilePhotoUrl)} seed={seedFor(member.id)} size="sm" className="h-7 w-7 text-[10px]" />
+                        <Avatar name={member.name} src={employeePhotoSrc(member.id, member.profilePhotoUrl)} seed={seedFor(member.id)} size="sm" className="h-7 w-7 text-[11px]" />
                       </span>
                     ))}
                     {project.members.length > 5 && (
-                      <span className="flex h-7 w-7 items-center justify-center rounded-full bg-surface-container-high text-[10px] font-semibold text-on-surface-variant ring-2 ring-surface-container-lowest">
+                      <span className="flex h-7 w-7 items-center justify-center rounded-full bg-surface-container-high text-[11px] font-semibold text-on-surface-variant ring-2 ring-surface-container-lowest">
                         +{project.members.length - 5}
                       </span>
                     )}
@@ -140,9 +140,9 @@ export const UpcomingTasksCard = ({ tasks }: { tasks: UpcomingTask[] }) => (
           <li key={task.id}>
             <Link
               to={`/projects/${task.project.id}?tab=tasks`}
-              className="flex gap-3 rounded-lg border border-border-base p-3 transition hover:border-primary/40 hover:bg-surface-container-low"
+              className="flex gap-3 rounded-control border border-border-base p-3 transition hover:border-primary/40 hover:bg-surface-container-low"
             >
-              <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-primary">
+              <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-control bg-primary/10 text-primary">
                 <ListChecks size={15} />
               </span>
               <div className="min-w-0 flex-1">
@@ -230,7 +230,7 @@ export const TeamWeekCard = ({ members, weekDays }: { members: TeamMember[]; wee
               {weekDays.map((day) => (
                 <th key={day} className="px-2 py-2.5 text-center">
                   {formatWeekday(day)}
-                  <span className="block text-[10px] font-normal normal-case">{formatShortDate(day)}</span>
+                  <span className="block text-[11px] font-normal normal-case">{formatShortDate(day)}</span>
                 </th>
               ))}
               <th className="px-5 py-3 text-right">Hours</th>
@@ -247,7 +247,7 @@ export const TeamWeekCard = ({ members, weekDays }: { members: TeamMember[]; wee
                   <td key={weekDays[index]} className="px-2 py-2.5 text-center">
                     <span
                       title={WEEK_CELL[cell].label}
-                      className={`inline-flex h-7 min-w-9 items-center justify-center rounded-md px-1.5 text-xs font-semibold ${WEEK_CELL[cell].className}`}
+                      className={`inline-flex h-7 min-w-9 items-center justify-center rounded-control px-1.5 text-xs font-semibold ${WEEK_CELL[cell].className}`}
                     >
                       {WEEK_CELL[cell].short}
                     </span>
@@ -271,8 +271,8 @@ export const UpcomingLeaveCard = ({ leaves }: { leaves: TeamLeave[] }) => (
     ) : (
       <ul className="space-y-3">
         {leaves.map((leave) => (
-          <li key={leave.id} className="flex items-center gap-3 rounded-lg border border-border-base p-3">
-            <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-info/10 text-info-text">
+          <li key={leave.id} className="flex items-center gap-3 rounded-control border border-border-base p-3">
+            <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-control bg-info/10 text-info-text">
               <CalendarDays size={15} />
             </span>
             <div className="min-w-0 flex-1">
@@ -338,7 +338,7 @@ export const NotCheckedInCard = ({ members }: { members: TeamMember[] }) => {
               to="/my-team"
               className="flex items-center gap-2 rounded-full border border-border-base bg-surface-container-low py-1 pl-1 pr-3 text-sm font-semibold text-on-surface transition hover:border-primary/40"
             >
-              <Avatar name={member.name} src={employeePhotoSrc(member.id, member.profilePhotoUrl)} seed={seedFor(member.id)} size="sm" className="h-6 w-6 text-[10px]" />
+              <Avatar name={member.name} src={employeePhotoSrc(member.id, member.profilePhotoUrl)} seed={seedFor(member.id)} size="sm" className="h-6 w-6 text-[11px]" />
               {member.name}
             </Link>
           </li>

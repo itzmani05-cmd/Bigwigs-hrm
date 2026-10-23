@@ -22,7 +22,7 @@ const CompanyChatPage = () => {
         title="# company"
         subtitle="Everyone · announcements, questions and celebrations"
         leading={
-          <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-primary">
+          <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-control bg-primary/10 text-primary">
             <Megaphone size={18} />
           </span>
         }

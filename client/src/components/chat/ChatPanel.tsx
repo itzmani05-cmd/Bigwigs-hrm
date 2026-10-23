@@ -162,7 +162,7 @@ const ChatPanel = ({
   const connectionLabel = CONNECTION_LABEL[connection]
 
   return (
-    <section className="flex min-h-0 flex-1 flex-col overflow-hidden rounded-xl border border-border-base bg-surface-container-lowest shadow-sm">
+    <section className="flex min-h-0 flex-1 flex-col overflow-hidden rounded-surface border border-border-base bg-surface-container-lowest shadow-sm">
       <header className="flex shrink-0 items-center gap-3 border-b border-border-base px-4 py-3">
         {headerStart}
         {leading}

@@ -62,7 +62,7 @@ const HolidaysEventsPage = () => {
                   <button
                     type="button"
                     onClick={() => toggleForm('holiday')}
-                    className="flex items-center gap-1.5 rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-on-primary shadow-sm transition-colors hover:bg-primary-container"
+                    className="flex items-center gap-1.5 rounded-control bg-primary px-4 py-2 text-sm font-semibold text-on-primary shadow-sm transition-colors hover:bg-primary-container"
                   >
                     <Plus size={16} />
                     Add Holiday
@@ -72,7 +72,7 @@ const HolidaysEventsPage = () => {
                   <button
                     type="button"
                     onClick={() => toggleForm('event')}
-                    className="flex items-center gap-1.5 rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-on-primary shadow-sm transition-colors hover:bg-primary-container"
+                    className="flex items-center gap-1.5 rounded-control bg-primary px-4 py-2 text-sm font-semibold text-on-primary shadow-sm transition-colors hover:bg-primary-container"
                   >
                     <Plus size={16} />
                     Add Event
@@ -85,7 +85,7 @@ const HolidaysEventsPage = () => {
       />
 
       {openForm && (
-        <div className="rounded-xl bg-surface-container-lowest shadow-sm">
+        <div className="rounded-surface bg-surface-container-lowest shadow-sm">
           {openForm === 'holiday' ? (
             <HolidayForm onSaved={closeForm} onCancel={closeForm} />
           ) : (

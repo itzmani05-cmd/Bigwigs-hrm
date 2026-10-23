@@ -15,6 +15,7 @@ import { TAB_STATUS, type AssetAction, type DetailTab, type Tab } from '../../co
 import { useAssetAccess } from '../../components/assets/useAssetAccess'
 import { ErrorState } from '../../components/ui/States'
 import { CardSkeleton } from '../../components/ui/Skeleton'
+import { Drawer } from '../../components/ui/Drawer'
 import { lazyPage } from '../../lib/lazyPage'
 import { useConfirm } from '../../context/confirmContext'
 import { getApiErrorMessage, toastApiError } from '../../lib/api'
@@ -192,7 +193,7 @@ const AssetManagementPage = () => {
               <button
                 type="button"
                 onClick={() => setAddOpen(true)}
-                className="flex items-center justify-center gap-1.5 rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-on-primary transition hover:bg-primary-container"
+                className="flex items-center justify-center gap-1.5 rounded-control bg-primary px-4 py-2 text-sm font-semibold text-on-primary transition hover:bg-primary-container"
               >
                 <Plus size={16} />
                 Add Asset
@@ -274,23 +275,24 @@ const AssetManagementPage = () => {
 
       {/* Slide-over, so the table keeps its full width. */}
       {selectedId && (
-        <div className="fixed inset-0 z-50 flex justify-end" role="dialog" aria-modal="true">
-          <div className="absolute inset-0 bg-scrim/50" onClick={() => setSelectedId(null)} aria-hidden="true" />
-          <div className="relative h-full w-full max-w-md overflow-y-auto bg-surface p-3 shadow-xl">
-            <Suspense fallback={<CardSkeleton lines={8} label="Loading asset" />}>
-            <AssetDetailPanel
-              assetId={selectedId}
-              detailTab={detailTab}
-              onDetailTabChange={setDetailTab}
-              onClose={() => setSelectedId(null)}
-              onAction={runAction}
-              onEdit={can.update ? setEditingAsset : undefined}
-              onDelete={can.remove ? (asset) => void confirmDelete(asset) : undefined}
-              deleting={deleteMutation.isPending}
-            />
-            </Suspense>
-          </div>
-        </div>
+        <Suspense
+          fallback={
+            <Drawer title="Asset details" onClose={() => setSelectedId(null)}>
+              <CardSkeleton lines={8} label="Loading asset" />
+            </Drawer>
+          }
+        >
+          <AssetDetailPanel
+            assetId={selectedId}
+            detailTab={detailTab}
+            onDetailTabChange={setDetailTab}
+            onClose={() => setSelectedId(null)}
+            onAction={runAction}
+            onEdit={can.update ? setEditingAsset : undefined}
+            onDelete={can.remove ? (asset) => void confirmDelete(asset) : undefined}
+            deleting={deleteMutation.isPending}
+          />
+        </Suspense>
       )}
 
       {addOpen && (

@@ -90,7 +90,7 @@ const TemplateEditor = ({
                     disabled={index === 0}
                     onClick={() => setItems((c) => move(c, index, index - 1))}
                     aria-label="Move up"
-                    className="rounded p-1 text-on-surface-variant hover:bg-surface-container-low disabled:opacity-30"
+                    className="rounded-control p-1 text-on-surface-variant hover:bg-surface-container-low disabled:opacity-30"
                   >
                     <ArrowUp size={14} />
                   </button>
@@ -99,7 +99,7 @@ const TemplateEditor = ({
                     disabled={index === items.length - 1}
                     onClick={() => setItems((c) => move(c, index, index + 1))}
                     aria-label="Move down"
-                    className="rounded p-1 text-on-surface-variant hover:bg-surface-container-low disabled:opacity-30"
+                    className="rounded-control p-1 text-on-surface-variant hover:bg-surface-container-low disabled:opacity-30"
                   >
                     <ArrowDown size={14} />
                   </button>
@@ -207,7 +207,7 @@ const TemplateEditor = ({
                   type="button"
                   onClick={() => setItems((c) => c.filter((_, i) => i !== index))}
                   aria-label="Remove step"
-                  className="shrink-0 rounded-md p-1.5 text-on-surface-variant hover:bg-danger/10 hover:text-danger-text"
+                  className="shrink-0 rounded-control p-1.5 text-on-surface-variant hover:bg-danger/10 hover:text-danger-text"
                 >
                   <Trash2 size={16} />
                 </button>
@@ -222,7 +222,7 @@ const TemplateEditor = ({
           type="button"
           onClick={() => setItems((c) => [...c, blankItem()])}
           disabled={items.length >= 40}
-          className="flex items-center gap-1.5 rounded-lg border border-border-base px-3 py-2 text-sm font-semibold text-on-surface hover:bg-surface-container-low disabled:opacity-50"
+          className="flex items-center gap-1.5 rounded-control border border-border-base px-3 py-2 text-sm font-semibold text-on-surface hover:bg-surface-container-low disabled:opacity-50"
         >
           <Plus size={16} /> Add step
         </button>
@@ -230,7 +230,7 @@ const TemplateEditor = ({
           type="button"
           disabled={!dirty || !valid || save.isPending}
           onClick={() => save.mutate()}
-          className="rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-on-primary hover:bg-primary-container disabled:opacity-50"
+          className="rounded-control bg-primary px-4 py-2 text-sm font-semibold text-on-primary hover:bg-primary-container disabled:opacity-50"
         >
           {save.isPending ? 'Saving…' : 'Save changes'}
         </button>
@@ -238,7 +238,7 @@ const TemplateEditor = ({
           <button
             type="button"
             onClick={() => setItems(template.items)}
-            className="rounded-lg px-3 py-2 text-sm font-semibold text-on-surface-variant hover:bg-surface-container-low"
+            className="rounded-control px-3 py-2 text-sm font-semibold text-on-surface-variant hover:bg-surface-container-low"
           >
             Discard
           </button>

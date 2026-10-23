@@ -30,7 +30,7 @@ export const Modal = ({
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
       <div className="absolute inset-0 bg-scrim/50" onClick={onClose} aria-hidden="true" />
       <div
-        className={`relative flex max-h-[calc(var(--app-vh)*90)] w-full ${widthClassName} flex-col overflow-hidden rounded-xl border border-border-base bg-surface shadow-xl`}
+        className={`relative flex max-h-[calc(var(--app-vh)*90)] w-full ${widthClassName} flex-col overflow-hidden rounded-surface border border-border-base bg-surface shadow-xl`}
         role="dialog"
         aria-modal="true"
       >
@@ -44,7 +44,7 @@ export const Modal = ({
             <button
               type="button"
               onClick={onClose}
-              className="rounded-lg p-1.5 text-on-surface-variant transition hover:bg-surface-container-low hover:text-on-surface"
+              className="rounded-control p-1.5 text-on-surface-variant transition hover:bg-surface-container-low hover:text-on-surface"
               aria-label="Close"
             >
               <X size={18} />

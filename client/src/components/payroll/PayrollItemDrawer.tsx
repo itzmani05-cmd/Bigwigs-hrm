@@ -33,7 +33,7 @@ import { parseAmount } from './payrollHelpers'
 const Section = ({ title, children }: { title: string; children: ReactNode }) => (
   <section>
     <h3 className="mb-2 text-body-semibold text-on-surface">{title}</h3>
-    <div className="space-y-1.5 rounded-xl border border-border-base bg-surface-container-lowest p-4">{children}</div>
+    <div className="space-y-1.5 rounded-surface border border-border-base bg-surface-container-lowest p-4">{children}</div>
   </section>
 )
 
@@ -63,7 +63,7 @@ const AdjustmentForm = ({ onSubmit, pending }: { onSubmit: (input: AdjustmentInp
   const [taxable, setTaxable] = useState(true)
   const value = parseAmount(amount)
   return (
-    <div className="space-y-2 rounded-xl border border-border-base p-3">
+    <div className="space-y-2 rounded-surface border border-border-base p-3">
       <div className="grid grid-cols-2 gap-2">
         <Field label="Type">
           <select
@@ -242,7 +242,7 @@ const PayrollItemDrawer = ({
       ) : (
         data && (
           <div className="space-y-5">
-            <div className="flex items-center justify-between rounded-xl border border-primary/20 bg-primary/5 px-4 py-3">
+            <div className="flex items-center justify-between rounded-surface border border-primary/20 bg-primary/5 px-4 py-3">
               <span className="text-sm font-semibold text-on-surface">Net salary</span>
               <span className="text-lg font-bold text-primary">{formatInr(data.totals.netSalary)}</span>
             </div>
@@ -284,7 +284,7 @@ const PayrollItemDrawer = ({
               {data.adjustments.length === 0 ? (
                 !adding && <p className="text-sm text-on-surface-variant">No bonuses, arrears or recoveries this month.</p>
               ) : (
-                <ul className="mt-2 divide-y divide-border-base rounded-xl border border-border-base">
+                <ul className="mt-2 divide-y divide-border-base rounded-surface border border-border-base">
                   {data.adjustments.map((a) => (
                     <li key={a.id} className="flex items-center justify-between gap-2 px-4 py-2.5 text-sm">
                       <div>
@@ -303,7 +303,7 @@ const PayrollItemDrawer = ({
                             type="button"
                             disabled={removeMutation.isPending}
                             onClick={() => removeMutation.mutate(a.id)}
-                            className="rounded p-1 text-on-surface-variant hover:bg-danger/10 hover:text-danger-text"
+                            className="rounded-control p-1 text-on-surface-variant hover:bg-danger/10 hover:text-danger-text"
                             aria-label={`Remove ${a.name}`}
                           >
                             <Trash2 size={14} />

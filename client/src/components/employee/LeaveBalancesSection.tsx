@@ -130,7 +130,7 @@ const LeaveBalancesSection = ({ employeeId }: { employeeId: string }) => {
             <button
               type="button"
               onClick={() => setShowForm((prev) => !prev)}
-              className="flex items-center gap-1.5 rounded-lg border border-border-base px-3 py-1.5 text-sm font-semibold text-primary hover:bg-primary/5"
+              className="flex items-center gap-1.5 rounded-control border border-border-base px-3 py-1.5 text-sm font-semibold text-primary hover:bg-primary/5"
             >
               <Plus size={16} /> Allocate Leave
             </button>
@@ -140,7 +140,7 @@ const LeaveBalancesSection = ({ employeeId }: { employeeId: string }) => {
 
       {showForm && (
         <form
-          className="mb-5 grid grid-cols-1 gap-3 rounded-lg border border-border-base p-4 sm:grid-cols-2"
+          className="mb-5 grid grid-cols-1 gap-3 rounded-control border border-border-base p-4 sm:grid-cols-2"
           onSubmit={handleSubmit((values) => createMutation.mutate(values))}
         >
           <label className="block sm:col-span-2">
@@ -180,14 +180,14 @@ const LeaveBalancesSection = ({ employeeId }: { employeeId: string }) => {
             <button
               type="submit"
               disabled={createMutation.isPending}
-              className="rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-on-primary hover:bg-primary-container disabled:opacity-50"
+              className="rounded-control bg-primary px-4 py-2 text-sm font-semibold text-on-primary hover:bg-primary-container disabled:opacity-50"
             >
               {createMutation.isPending ? 'Saving...' : 'Save'}
             </button>
             <button
               type="button"
               onClick={() => setShowForm(false)}
-              className="rounded-lg px-4 py-2 text-sm font-semibold text-on-surface-variant hover:bg-surface-container-low"
+              className="rounded-control px-4 py-2 text-sm font-semibold text-on-surface-variant hover:bg-surface-container-low"
             >
               Cancel
             </button>
@@ -269,14 +269,14 @@ const LeaveBalancesSection = ({ employeeId }: { employeeId: string }) => {
                                 carriedForwardDays: Number(editValues.carriedForwardDays),
                               })
                             }
-                            className="rounded px-2 py-1 text-xs font-semibold text-primary hover:bg-primary/5"
+                            className="rounded-control px-2 py-1 text-xs font-semibold text-primary hover:bg-primary/5"
                           >
                             Save
                           </button>
                           <button
                             type="button"
                             onClick={() => setEditingId(null)}
-                            className="rounded px-2 py-1 text-xs font-semibold text-on-surface-variant hover:bg-surface-container-low"
+                            className="rounded-control px-2 py-1 text-xs font-semibold text-on-surface-variant hover:bg-surface-container-low"
                           >
                             Cancel
                           </button>
@@ -285,7 +285,7 @@ const LeaveBalancesSection = ({ employeeId }: { employeeId: string }) => {
                         <button
                           type="button"
                           onClick={() => startEdit(balance)}
-                          className="rounded-lg p-2 text-on-surface-variant hover:bg-primary/10 hover:text-primary"
+                          className="rounded-control p-2 text-on-surface-variant hover:bg-primary/10 hover:text-primary"
                           aria-label="Edit leave balance"
                         >
                           <Pencil size={14} />

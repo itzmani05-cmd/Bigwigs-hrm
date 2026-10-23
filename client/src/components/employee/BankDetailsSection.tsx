@@ -205,7 +205,7 @@ const BankDetailsSection = ({ employeeId, canRequest }: { employeeId: string; ca
             <button
               type="button"
               onClick={startEditing}
-              className="flex items-center gap-1.5 rounded-lg border border-border-base px-3 py-1.5 text-sm font-semibold text-primary hover:bg-primary/5"
+              className="flex items-center gap-1.5 rounded-control border border-border-base px-3 py-1.5 text-sm font-semibold text-primary hover:bg-primary/5"
             >
               <Pencil size={14} /> {data?.current ? 'Edit' : 'Add details'}
             </button>
@@ -216,7 +216,7 @@ const BankDetailsSection = ({ employeeId, canRequest }: { employeeId: string; ca
       {data?.pending && (
         <div
           role="status"
-          className="mb-4 flex flex-wrap items-start justify-between gap-3 rounded-lg border border-warning/40 bg-warning/10 p-3 text-sm"
+          className="mb-4 flex flex-wrap items-start justify-between gap-3 rounded-control border border-warning/40 bg-warning/10 p-3 text-sm"
         >
           <div className="flex items-start gap-2 text-on-surface">
             <Clock size={16} className="mt-0.5 shrink-0 text-warning-text" />
@@ -253,7 +253,7 @@ const BankDetailsSection = ({ employeeId, canRequest }: { employeeId: string; ca
                   type="button"
                   disabled={decideMutation.isPending}
                   onClick={() => decideMutation.mutate({ requestId: data.pending!.id, action: 'approve' })}
-                  className="rounded-md bg-success-text px-3 py-1.5 text-xs font-bold text-on-primary hover:opacity-90 disabled:opacity-60"
+                  className="rounded-control bg-success-text px-3 py-1.5 text-xs font-bold text-on-primary hover:opacity-90 disabled:opacity-60"
                 >
                   Approve
                 </button>
@@ -262,7 +262,7 @@ const BankDetailsSection = ({ employeeId, canRequest }: { employeeId: string; ca
                   disabled={decideMutation.isPending || !note.trim()}
                   title={note.trim() ? undefined : 'Add a note explaining why'}
                   onClick={() => decideMutation.mutate({ requestId: data.pending!.id, action: 'reject' })}
-                  className="rounded-md bg-danger-text px-3 py-1.5 text-xs font-bold text-on-primary hover:opacity-90 disabled:opacity-60"
+                  className="rounded-control bg-danger-text px-3 py-1.5 text-xs font-bold text-on-primary hover:opacity-90 disabled:opacity-60"
                 >
                   Reject
                 </button>
@@ -283,7 +283,7 @@ const BankDetailsSection = ({ employeeId, canRequest }: { employeeId: string; ca
       )}
 
       {showRejected && (
-        <div role="status" className="mb-4 rounded-lg border border-danger/40 bg-danger/10 p-3 text-sm text-on-surface">
+        <div role="status" className="mb-4 rounded-control border border-danger/40 bg-danger/10 p-3 text-sm text-on-surface">
           <strong>Your last change was not approved.</strong>
           {lastRejected.decisionNote ? ` Reason: ${lastRejected.decisionNote}` : ''}
         </div>
@@ -348,7 +348,7 @@ const BankDetailsSection = ({ employeeId, canRequest }: { employeeId: string; ca
             <button
               type="submit"
               disabled={requestMutation.isPending}
-              className="rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-on-primary hover:bg-primary-container disabled:opacity-50"
+              className="rounded-control bg-primary px-4 py-2 text-sm font-semibold text-on-primary hover:bg-primary-container disabled:opacity-50"
             >
               {requestMutation.isPending ? 'Submitting...' : 'Submit for approval'}
             </button>
@@ -356,7 +356,7 @@ const BankDetailsSection = ({ employeeId, canRequest }: { employeeId: string; ca
               type="button"
               disabled={requestMutation.isPending}
               onClick={() => setIsEditing(false)}
-              className="rounded-lg px-4 py-2 text-sm font-semibold text-on-surface-variant hover:bg-surface-container-low disabled:opacity-60"
+              className="rounded-control px-4 py-2 text-sm font-semibold text-on-surface-variant hover:bg-surface-container-low disabled:opacity-60"
             >
               Cancel
             </button>

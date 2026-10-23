@@ -110,7 +110,7 @@ const RolePermissionsPanel = ({
                 }
               }}
               disabled={deleteMutation.isPending}
-              className="rounded-lg p-2 text-on-surface-variant transition hover:bg-danger/10 hover:text-danger-text disabled:opacity-60"
+              className="rounded-control p-2 text-on-surface-variant transition hover:bg-danger/10 hover:text-danger-text disabled:opacity-60"
               aria-label="Delete role"
             >
               <Trash2 size={16} />
@@ -129,7 +129,7 @@ const RolePermissionsPanel = ({
             type="checkbox"
             checked={isActive}
             onChange={(event) => setIsActive(event.target.checked)}
-            className="h-4 w-4 rounded border-border-base"
+            className="h-4 w-4 rounded-control border-border-base"
           />
           <span className="text-sm text-on-surface-variant">Active</span>
         </label>
@@ -145,7 +145,7 @@ const RolePermissionsPanel = ({
       </label>
 
       {isSuperAdmin ? (
-        <div className="flex items-center gap-2 rounded-lg border border-border-base bg-bg-subtle px-4 py-3 text-sm text-on-surface-variant">
+        <div className="flex items-center gap-2 rounded-control border border-border-base bg-bg-subtle px-4 py-3 text-sm text-on-surface-variant">
           <Lock size={16} className="shrink-0" />
           Super Admin always holds every permission — it can&apos;t be narrowed.
         </div>
@@ -179,7 +179,7 @@ const RolePermissionsPanel = ({
               const allChecked = permissions.every((permission) => selectedIds.has(permission.id))
               const someChecked = permissions.some((permission) => selectedIds.has(permission.id))
               return (
-                <div key={module} className="rounded-lg border border-border-base p-3">
+                <div key={module} className="rounded-control border border-border-base p-3">
                   <label className="mb-2 flex items-center gap-2 border-b border-border-base pb-2">
                     <input
                       type="checkbox"
@@ -188,7 +188,7 @@ const RolePermissionsPanel = ({
                         if (el) el.indeterminate = !allChecked && someChecked
                       }}
                       onChange={(event) => toggleModule(module, event.target.checked)}
-                      className="h-4 w-4 rounded border-border-base"
+                      className="h-4 w-4 rounded-control border-border-base"
                     />
                     <span className="text-caption font-bold uppercase tracking-widest text-on-surface-variant">
                       {moduleLabel(module)}
@@ -201,7 +201,7 @@ const RolePermissionsPanel = ({
                           type="checkbox"
                           checked={selectedIds.has(permission.id)}
                           onChange={() => togglePermission(permission.id)}
-                          className="h-4 w-4 rounded border-border-base"
+                          className="h-4 w-4 rounded-control border-border-base"
                         />
                         <span title={permission.description ?? undefined}>{permission.action}</span>
                       </label>
@@ -220,7 +220,7 @@ const RolePermissionsPanel = ({
           type="button"
           onClick={() => saveMutation.mutate()}
           disabled={saveMutation.isPending || !name.trim()}
-          className="rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-on-primary transition hover:bg-primary-container disabled:opacity-50"
+          className="rounded-control bg-primary px-4 py-2 text-sm font-semibold text-on-primary transition hover:bg-primary-container disabled:opacity-50"
         >
           {saveMutation.isPending ? 'Saving...' : 'Save Role'}
         </button>

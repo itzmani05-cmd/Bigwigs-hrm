@@ -38,10 +38,10 @@ const MyRequests = () => {
   }
 
   return (
-    <div className="flex h-full flex-col overflow-hidden rounded-xl border border-border-base bg-surface-container-lowest">
+    <div className="flex h-full flex-col overflow-hidden rounded-surface border border-border-base bg-surface-container-lowest">
       <div className="flex flex-col gap-4 border-b border-border-base p-6 sm:flex-row sm:items-center sm:justify-between">
         <div className="flex items-center gap-3">
-          <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-primary">
+          <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-control bg-primary/10 text-primary">
             <ListPlus size={18} />
           </span>
           <div>
@@ -68,7 +68,7 @@ const MyRequests = () => {
           <button
             type="button"
             onClick={focusNewRequestForm}
-            className="mt-4 flex items-center gap-2 rounded-lg bg-primary px-5 py-2.5 text-sm font-semibold text-on-primary transition-colors hover:bg-primary-container"
+            className="mt-4 flex items-center gap-2 rounded-control bg-primary px-5 py-2.5 text-sm font-semibold text-on-primary transition-colors hover:bg-primary-container"
           >
             <Plus size={16} />
             New Leave Request
@@ -120,7 +120,7 @@ const MyRequests = () => {
                           type="button"
                           onClick={() => cancelMutation.mutate(request.id)}
                           disabled={cancelMutation.isPending}
-                          className="rounded-md border border-danger/30 px-2.5 py-1 text-caption font-semibold text-danger-text transition-colors hover:bg-danger/10 disabled:opacity-60"
+                          className="rounded-control border border-danger/30 px-2.5 py-1 text-caption font-semibold text-danger-text transition-colors hover:bg-danger/10 disabled:opacity-60"
                         >
                           Cancel
                         </button>

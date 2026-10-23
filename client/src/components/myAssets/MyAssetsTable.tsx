@@ -50,7 +50,7 @@ const MyAssetsTable = ({ assets, onViewDetails }: MyAssetsTableProps) => (
                     <button
                       type="button"
                       onClick={() => onViewDetails(asset.id)}
-                      className="rounded-lg border border-primary/30 px-3 py-1.5 text-xs font-bold text-primary transition hover:bg-primary/10"
+                      className="rounded-control border border-primary/30 px-3 py-1.5 text-xs font-bold text-primary transition hover:bg-primary/10"
                     >
                       View Details
                     </button>

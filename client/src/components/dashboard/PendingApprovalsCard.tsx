@@ -47,7 +47,7 @@ const PendingApprovalsCard = () => {
             const sameDay = request.startDate.slice(0, 10) === request.endDate.slice(0, 10)
             const days = request.isHalfDay ? 'Half day' : `${request.durationDays} day${request.durationDays === 1 ? '' : 's'}`
             return (
-              <li key={request.id} className="rounded-lg border border-border-base p-3 transition-colors hover:bg-bg-subtle">
+              <li key={request.id} className="rounded-control border border-border-base p-3 transition-colors hover:bg-bg-subtle">
                 <div className="flex items-start justify-between gap-2">
                   <div className="min-w-0">
                     <p className="truncate text-body-semibold text-on-surface">{employeeLabel(request.employee)}</p>
@@ -67,7 +67,7 @@ const PendingApprovalsCard = () => {
                       <button
                         type="button"
                         onClick={() => setConfirmingId(null)}
-                        className="text-caption flex-1 rounded border border-border-base bg-surface-container py-1 font-body-semibold text-on-surface hover:bg-surface-variant"
+                        className="text-caption flex-1 rounded-control border border-border-base bg-surface-container py-1 font-body-semibold text-on-surface hover:bg-surface-variant"
                       >
                         Cancel
                       </button>
@@ -75,7 +75,7 @@ const PendingApprovalsCard = () => {
                         type="button"
                         onClick={() => act(request.id, 'reject')}
                         disabled={decide.isPending}
-                        className="text-caption flex-1 rounded bg-danger py-1 font-body-semibold text-white hover:opacity-90 disabled:opacity-50"
+                        className="text-caption flex-1 rounded-control bg-danger py-1 font-body-semibold text-white hover:opacity-90 disabled:opacity-50"
                       >
                         Confirm deny
                       </button>
@@ -86,7 +86,7 @@ const PendingApprovalsCard = () => {
                         type="button"
                         onClick={() => setConfirmingId(request.id)}
                         disabled={decide.isPending}
-                        className="text-caption flex-1 rounded border border-border-base bg-surface-container py-1 font-body-semibold text-on-surface transition-colors hover:bg-surface-variant disabled:opacity-60"
+                        className="text-caption flex-1 rounded-control border border-border-base bg-surface-container py-1 font-body-semibold text-on-surface transition-colors hover:bg-surface-variant disabled:opacity-60"
                       >
                         Deny
                       </button>
@@ -94,7 +94,7 @@ const PendingApprovalsCard = () => {
                         type="button"
                         onClick={() => act(request.id, 'approve')}
                         disabled={decide.isPending}
-                        className="text-caption flex-1 rounded bg-primary py-1 font-body-semibold text-on-primary transition-colors hover:bg-primary-container disabled:opacity-50"
+                        className="text-caption flex-1 rounded-control bg-primary py-1 font-body-semibold text-on-primary transition-colors hover:bg-primary-container disabled:opacity-50"
                       >
                         Approve
                       </button>

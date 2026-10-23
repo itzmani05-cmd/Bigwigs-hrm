@@ -206,7 +206,7 @@ const AddAssetModal = ({ filters, asset, onClose, onSaved }: AddAssetModalProps)
         <button
           type="button"
           onClick={onClose}
-          className="rounded-lg px-4 py-2 text-sm font-semibold text-on-surface-variant transition hover:bg-surface-container-low"
+          className="rounded-control px-4 py-2 text-sm font-semibold text-on-surface-variant transition hover:bg-surface-container-low"
         >
           Cancel
         </button>
@@ -214,7 +214,7 @@ const AddAssetModal = ({ filters, asset, onClose, onSaved }: AddAssetModalProps)
           type="button"
           onClick={() => mutation.mutate()}
           disabled={!canSubmit || mutation.isPending}
-          className="rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-on-primary transition hover:bg-primary-container disabled:cursor-not-allowed disabled:opacity-50"
+          className="rounded-control bg-primary px-4 py-2 text-sm font-semibold text-on-primary transition hover:bg-primary-container disabled:cursor-not-allowed disabled:opacity-50"
         >
           {mutation.isPending ? (isEdit ? 'Saving...' : 'Adding...') : isEdit ? 'Save Changes' : 'Add Asset'}
         </button>

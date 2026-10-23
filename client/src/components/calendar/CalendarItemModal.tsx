@@ -164,7 +164,7 @@ const CalendarItemModal = ({ item, onClose }: { item: CalendarItem; onClose: () 
               type="button"
               onClick={() => void handleDelete()}
               disabled={deleteMutation.isPending}
-              className="flex items-center gap-1.5 rounded-lg border border-danger/30 px-3 py-2 text-sm font-semibold text-danger-text transition hover:bg-danger/10 disabled:opacity-50"
+              className="flex items-center gap-1.5 rounded-control border border-danger/30 px-3 py-2 text-sm font-semibold text-danger-text transition hover:bg-danger/10 disabled:opacity-50"
             >
               <Trash2 size={15} />
               Delete
@@ -174,7 +174,7 @@ const CalendarItemModal = ({ item, onClose }: { item: CalendarItem; onClose: () 
             <button
               type="button"
               onClick={() => setEditing(true)}
-              className="flex items-center gap-1.5 rounded-lg bg-primary px-3 py-2 text-sm font-semibold text-on-primary transition hover:bg-primary-container"
+              className="flex items-center gap-1.5 rounded-control bg-primary px-3 py-2 text-sm font-semibold text-on-primary transition hover:bg-primary-container"
             >
               <Pencil size={15} />
               Edit

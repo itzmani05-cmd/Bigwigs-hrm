@@ -96,18 +96,18 @@ const MyTaxDeclaration = () => {
         ) : (
           <>
             {declaration?.status === 'REJECTED' && declaration.review?.reason && (
-              <p className="mb-3 rounded-lg bg-danger/5 px-3 py-2 text-sm text-danger-text">
+              <p className="mb-3 rounded-control bg-danger/5 px-3 py-2 text-sm text-danger-text">
                 HR returned this declaration: {declaration.review.reason}. Update it and submit again.
               </p>
             )}
             {declaration?.status === 'VERIFIED' && (
-              <p className="mb-3 rounded-lg bg-success/5 px-3 py-2 text-sm text-success-text">
+              <p className="mb-3 rounded-control bg-success/5 px-3 py-2 text-sm text-success-text">
                 Verified{declaration.review?.by ? ` by ${declaration.review.by}` : ''}
                 {declaration.review ? ` on ${formatDateTime(declaration.review.at)}` : ''}. Contact HR to change it.
               </p>
             )}
             {declaration?.status === 'SUBMITTED' && (
-              <p className="mb-3 rounded-lg bg-info/5 px-3 py-2 text-sm text-info-text">
+              <p className="mb-3 rounded-control bg-info/5 px-3 py-2 text-sm text-info-text">
                 Submitted {formatDate(declaration.submittedAt)} and waiting for HR. Editing it moves it back to draft.
               </p>
             )}

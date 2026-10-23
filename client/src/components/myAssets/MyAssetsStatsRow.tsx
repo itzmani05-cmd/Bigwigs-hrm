@@ -26,8 +26,8 @@ const StatCard = ({
   }
   const t = TONES[tone]
   return (
-    <div className={`flex items-center gap-3 rounded-xl border p-4 ${t.card}`}>
-      <span className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-lg ${t.icon}`}>
+    <div className={`flex items-center gap-3 rounded-surface border p-4 ${t.card}`}>
+      <span className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-control ${t.icon}`}>
         <Icon size={20} />
       </span>
       <div className="min-w-0">

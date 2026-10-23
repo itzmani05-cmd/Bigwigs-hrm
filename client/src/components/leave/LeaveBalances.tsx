@@ -19,11 +19,11 @@ const LeaveBalances = ({ employeeId }: { employeeId: string }) => {
   const hasBalances = Boolean(data && data.length > 0)
 
   return (
-    <div className="rounded-2xl border border-primary/15 bg-primary/5 p-6">
-      <div className="flex flex-col gap-5 md:flex-row md:items-center md:justify-between">
-        <div className="flex items-center gap-4">
-          <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary">
-            <Calendar size={22} />
+    <section>
+      <div className="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
+        <div className="flex items-center gap-3">
+          <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-control bg-primary/10 text-primary">
+            <Calendar size={20} strokeWidth={1.75} />
           </span>
           <div>
             <h3 className="text-section-heading text-on-surface">Leave Balance</h3>
@@ -38,8 +38,8 @@ const LeaveBalances = ({ employeeId }: { employeeId: string }) => {
         </div>
 
         {!isLoading && !error && !hasBalances && (
-          <div className="flex flex-1 items-center gap-5 md:justify-end">
-            <CalendarClock size={72} strokeWidth={1.25} className="hidden shrink-0 text-primary/30 sm:block" />
+          <div className="flex flex-1 items-center gap-3 md:justify-end">
+            <CalendarClock size={20} strokeWidth={1.75} className="hidden shrink-0 text-outline sm:block" aria-hidden="true" />
             <p className="max-w-md text-body text-on-surface-variant">
               Your leave balances will appear here once they are assigned by your organization.
               <br />
@@ -58,7 +58,7 @@ const LeaveBalances = ({ employeeId }: { employeeId: string }) => {
       {isLoading && (
         <SkeletonRegion label="Loading balances" className="mt-6 grid grid-cols-1 gap-gutter sm:grid-cols-2 lg:grid-cols-4">
           {Array.from({ length: 4 }, (_, index) => (
-            <div key={index} className="space-y-3 rounded-xl border border-border-base p-4">
+            <div key={index} className="space-y-3 rounded-surface border border-border-base p-4">
               <Skeleton className="h-4 w-28" />
               <Skeleton className="h-7 w-16" />
               <Skeleton className="h-2 w-full rounded-full" />
@@ -79,10 +79,10 @@ const LeaveBalances = ({ employeeId }: { employeeId: string }) => {
             return (
               <div
                 key={balance.id}
-                className="flex flex-col gap-4 rounded-xl border border-border-base bg-surface-container-lowest p-4 shadow-sm transition-colors hover:border-primary/30"
+                className="flex flex-col gap-4 rounded-surface border border-border-base bg-surface-container-lowest p-4 shadow-sm transition-colors hover:border-primary/30"
               >
                 <div className="flex items-center gap-3">
-                  <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-primary">
+                  <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-control bg-primary/10 text-primary">
                     {createElement(LEAVE_TYPE_ICONS[balance.leaveType.code] ?? Calendar, { size: 20, strokeWidth: 1.75 })}
                   </span>
                   <div className="min-w-0">
@@ -118,7 +118,7 @@ const LeaveBalances = ({ employeeId }: { employeeId: string }) => {
           })}
         </div>
       )}
-    </div>
+    </section>
   )
 }
 

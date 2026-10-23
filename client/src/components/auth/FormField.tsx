@@ -62,7 +62,7 @@ const FormField = forwardRef<HTMLInputElement, FormFieldProps>(
             aria-invalid={error ? true : undefined}
             aria-describedby={error || hint ? messageId : undefined}
             {...props}
-            className={`w-full rounded-lg border border-border-base bg-surface py-2.5 pl-10 ${
+            className={`w-full rounded-control border border-border-base bg-surface py-2.5 pl-10 ${
               rightElement ? 'pr-10' : 'pr-3'
             } text-base text-on-surface placeholder:text-on-surface-variant/60 transition-colors focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20 sm:text-sm ${
               className ?? ''

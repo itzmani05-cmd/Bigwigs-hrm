@@ -141,7 +141,7 @@ const PersonalInfoSection = ({ employeeId, canEdit }: { employeeId: string; canE
           {Array.from({ length: 8 }, (_, index) => (
             <div key={index} className="space-y-1.5">
               <Skeleton className="h-3 w-24" />
-              <Skeleton className="h-9 w-full rounded-lg" />
+              <Skeleton className="h-9 w-full rounded-control" />
             </div>
           ))}
         </div>
@@ -160,7 +160,7 @@ const PersonalInfoSection = ({ employeeId, canEdit }: { employeeId: string; canE
             <button
               type="button"
               onClick={() => setIsEditing(true)}
-              className="flex items-center gap-1.5 rounded-lg border border-border-base px-3 py-1.5 text-sm font-semibold text-primary hover:bg-primary/5"
+              className="flex items-center gap-1.5 rounded-control border border-border-base px-3 py-1.5 text-sm font-semibold text-primary hover:bg-primary/5"
             >
               <Pencil size={14} /> Edit
             </button>
@@ -233,7 +233,7 @@ const PersonalInfoSection = ({ employeeId, canEdit }: { employeeId: string; canE
             <button
               type="submit"
               disabled={mutation.isPending}
-              className="rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-on-primary transition hover:bg-primary-container disabled:opacity-50"
+              className="rounded-control bg-primary px-4 py-2 text-sm font-semibold text-on-primary transition hover:bg-primary-container disabled:opacity-50"
             >
               {mutation.isPending ? 'Saving...' : 'Save Changes'}
             </button>
@@ -241,7 +241,7 @@ const PersonalInfoSection = ({ employeeId, canEdit }: { employeeId: string; canE
               type="button"
               disabled={mutation.isPending}
               onClick={() => setIsEditing(false)}
-              className="rounded-lg px-4 py-2 text-sm font-semibold text-on-surface-variant hover:bg-surface-container-low disabled:opacity-60"
+              className="rounded-control px-4 py-2 text-sm font-semibold text-on-surface-variant hover:bg-surface-container-low disabled:opacity-60"
             >
               Cancel
             </button>

@@ -24,7 +24,7 @@ const SectionLabel = ({ children }: { children: string }) => (
 )
 
 const selectClass =
-  'w-full rounded-lg border border-border-base bg-surface-container-lowest px-3 py-2 text-sm text-on-surface focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20'
+  'w-full rounded-control border border-border-base bg-surface-container-lowest px-3 py-2 text-sm text-on-surface focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20'
 
 interface AuditFlagDetailDrawerProps {
   flag: AuditFlag
@@ -77,7 +77,7 @@ const AuditFlagDetailDrawer = ({ flag: initial, canManage, assignees, onClose, o
         type="button"
         onClick={() => statusMutation.mutate('OPEN')}
         disabled={statusMutation.isPending}
-        className="rounded-lg border border-border-base px-3 py-2 text-sm font-semibold text-on-surface-variant transition hover:bg-surface-container-low disabled:opacity-50"
+        className="rounded-control border border-border-base px-3 py-2 text-sm font-semibold text-on-surface-variant transition hover:bg-surface-container-low disabled:opacity-50"
       >
         Reopen
       </button>
@@ -88,21 +88,21 @@ const AuditFlagDetailDrawer = ({ flag: initial, canManage, assignees, onClose, o
         type="button"
         onClick={() => statusMutation.mutate('UNDER_REVIEW')}
         disabled={statusMutation.isPending || flag.status === 'UNDER_REVIEW'}
-        className="rounded-lg border border-border-base px-3 py-2 text-sm font-semibold text-on-surface-variant transition hover:bg-surface-container-low disabled:opacity-50"
+        className="rounded-control border border-border-base px-3 py-2 text-sm font-semibold text-on-surface-variant transition hover:bg-surface-container-low disabled:opacity-50"
       >
         Mark Under Review
       </button>
       <button
         type="button"
         onClick={() => setDismissing(true)}
-        className="rounded-lg border border-border-base px-3 py-2 text-sm font-semibold text-on-surface-variant transition hover:bg-surface-container-low"
+        className="rounded-control border border-border-base px-3 py-2 text-sm font-semibold text-on-surface-variant transition hover:bg-surface-container-low"
       >
         Dismiss
       </button>
       <button
         type="button"
         onClick={() => setResolving(true)}
-        className="rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-on-primary transition hover:bg-primary-container"
+        className="rounded-control bg-primary px-4 py-2 text-sm font-semibold text-on-primary transition hover:bg-primary-container"
       >
         Resolve Flag
       </button>
@@ -172,7 +172,7 @@ const AuditFlagDetailDrawer = ({ flag: initial, canManage, assignees, onClose, o
                 {flag.workSessions.map((session) => (
                   <li
                     key={session.id}
-                    className="flex items-center justify-between rounded-lg border border-border-base bg-surface-container-lowest px-3 py-2 text-sm"
+                    className="flex items-center justify-between rounded-control border border-border-base bg-surface-container-lowest px-3 py-2 text-sm"
                   >
                     <span className="text-on-surface">
                       {time(session.startedAt)} → {session.endedAt ? time(session.endedAt) : 'still running'}

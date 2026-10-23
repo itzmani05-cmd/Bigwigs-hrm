@@ -21,7 +21,7 @@ const nameOf = (person: { displayName: string | null; firstName: string; lastNam
   person.displayName || [person.firstName, person.lastName].filter(Boolean).join(' ')
 
 const selectClass =
-  'w-full rounded-lg border border-border-base bg-surface-container-lowest px-3 py-2 text-sm text-on-surface focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20'
+  'w-full rounded-control border border-border-base bg-surface-container-lowest px-3 py-2 text-sm text-on-surface focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20'
 
 /** Who is attending a company event; organisers can add and remove people. */
 const EventAttendees = ({ eventId }: { eventId: string }) => {
@@ -88,7 +88,7 @@ const EventAttendees = ({ eventId }: { eventId: string }) => {
           <button
             type="submit"
             disabled={!employeeId || add.isPending}
-            className="shrink-0 rounded-lg bg-primary px-3 py-2 text-sm font-semibold text-on-primary hover:bg-primary-container disabled:opacity-50"
+            className="shrink-0 rounded-control bg-primary px-3 py-2 text-sm font-semibold text-on-primary hover:bg-primary-container disabled:opacity-50"
           >
             Add
           </button>

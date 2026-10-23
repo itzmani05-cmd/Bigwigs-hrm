@@ -41,7 +41,7 @@ interface StatTileProps {
  */
 const StatTile = ({ value, label, sublabel, trend, alert = false, loading = false, to }: StatTileProps) => {
   const TrendIcon = trend ? TREND_ICONS[trend.direction] : null
-  const className = `min-w-0 rounded-xl border border-border-base bg-surface-container-lowest p-4 ${
+  const className = `min-w-0 rounded-surface border border-border-base bg-surface-container-lowest p-4 ${
     to ? 'block transition hover:border-primary/40 hover:bg-surface-container-low' : ''
   }`
   const body = (

@@ -35,7 +35,7 @@ const AVATAR_PALETTE = [
 ]
 
 const selectClass =
-  'rounded-lg border border-border-base bg-surface-container-lowest px-3 py-2 text-sm text-on-surface focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20'
+  'rounded-control border border-border-base bg-surface-container-lowest px-3 py-2 text-sm text-on-surface focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20'
 
 const employeeName = (employee: Employee) =>
   employee.displayName || [employee.firstName, employee.lastName].filter(Boolean).join(' ')
@@ -99,13 +99,13 @@ const RowActionsMenu = ({
       <button
         type="button"
         onClick={() => setOpen((v) => !v)}
-        className="rounded-md p-1.5 text-on-surface-variant transition hover:bg-surface-container-low hover:text-on-surface"
+        className="rounded-control p-1.5 text-on-surface-variant transition hover:bg-surface-container-low hover:text-on-surface"
         aria-label="Row actions"
       >
         <MoreHorizontal size={16} />
       </button>
       {open && (
-        <div className="absolute right-0 z-10 mt-1 w-44 rounded-lg border border-border-base bg-surface-container-lowest py-1 shadow-lg">
+        <div className="absolute right-0 z-10 mt-1 w-44 rounded-control border border-border-base bg-surface-container-lowest py-1 shadow-lg">
           <Link
             to={`/employees/${employee.id}`}
             className="block px-3 py-2 text-sm text-on-surface hover:bg-surface-container-low"
@@ -229,7 +229,7 @@ const EmployeesPageContent = () => {
             {hasPermission('employees:create') && (
               <Link
                 to="/employees/new"
-                className="flex items-center justify-center gap-1.5 rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-on-primary transition hover:bg-primary-container"
+                className="flex items-center justify-center gap-1.5 rounded-control bg-primary px-4 py-2 text-sm font-semibold text-on-primary transition hover:bg-primary-container"
               >
                 <UserPlus size={16} />
                 Add Employee
@@ -241,7 +241,7 @@ const EmployeesPageContent = () => {
 
       <PendingBankChanges />
 
-      <div className="flex flex-col gap-3 rounded-xl border border-border-base bg-surface-container-lowest p-3.5 lg:flex-row lg:flex-wrap lg:items-center lg:justify-between">
+      <div className="flex flex-col gap-3 rounded-surface border border-border-base bg-surface-container-lowest p-3.5 lg:flex-row lg:flex-wrap lg:items-center lg:justify-between">
         <div className="flex flex-1 flex-col gap-3 lg:flex-row lg:flex-wrap lg:items-center">
           <div className="relative w-full lg:w-72">
             <Search size={16} className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-on-surface-variant" />
@@ -249,7 +249,7 @@ const EmployeesPageContent = () => {
               value={search}
               onChange={(event) => updateSearch(event.target.value)}
               placeholder="Search by name, code or email..."
-              className="w-full rounded-lg border border-border-base bg-surface py-2 pl-9 pr-3 text-sm focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20"
+              className="w-full rounded-control border border-border-base bg-surface py-2 pl-9 pr-3 text-sm focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20"
             />
           </div>
           <select value={departmentId} onChange={(event) => updateDepartment(event.target.value)} className={selectClass}>
@@ -285,7 +285,7 @@ const EmployeesPageContent = () => {
           type="button"
           onClick={resetFilters}
           disabled={!hasFilters}
-          className="shrink-0 self-end rounded-lg px-3 py-2 text-sm font-semibold text-on-surface-variant transition hover:text-primary disabled:cursor-not-allowed disabled:opacity-50 lg:self-auto"
+          className="shrink-0 self-end rounded-control px-3 py-2 text-sm font-semibold text-on-surface-variant transition hover:text-primary disabled:cursor-not-allowed disabled:opacity-50 lg:self-auto"
         >
           <RefreshCw size={14} />
         </button>
@@ -438,7 +438,7 @@ const EmployeesPageContent = () => {
                 type="button"
                 onClick={() => setPage((p) => Math.max(1, p - 1))}
                 disabled={page === 1}
-                className="rounded-md border border-border-base px-2.5 py-1.5 text-on-surface-variant transition hover:bg-surface-container-low disabled:cursor-not-allowed disabled:opacity-40"
+                className="rounded-control border border-border-base px-2.5 py-1.5 text-on-surface-variant transition hover:bg-surface-container-low disabled:cursor-not-allowed disabled:opacity-40"
                 aria-label="Previous page"
               >
                 ‹
@@ -453,7 +453,7 @@ const EmployeesPageContent = () => {
                     key={entry}
                     type="button"
                     onClick={() => setPage(entry)}
-                    className={`min-w-[2rem] rounded-md border px-2.5 py-1.5 font-semibold transition ${
+                    className={`min-w-[2rem] rounded-control border px-2.5 py-1.5 font-semibold transition ${
                       entry === page
                         ? 'border-primary bg-primary/10 text-primary'
                         : 'border-border-base text-on-surface-variant hover:bg-surface-container-low'
@@ -467,7 +467,7 @@ const EmployeesPageContent = () => {
                 type="button"
                 onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
                 disabled={page === totalPages}
-                className="rounded-md border border-border-base px-2.5 py-1.5 text-on-surface-variant transition hover:bg-surface-container-low disabled:cursor-not-allowed disabled:opacity-40"
+                className="rounded-control border border-border-base px-2.5 py-1.5 text-on-surface-variant transition hover:bg-surface-container-low disabled:cursor-not-allowed disabled:opacity-40"
                 aria-label="Next page"
               >
                 ›

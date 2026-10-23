@@ -66,7 +66,7 @@ const ForgotPasswordPage = () => {
       footer={<p className="text-xs text-on-surface-variant">© {new Date().getFullYear()} BIGWIGS WORKOS. All rights reserved.</p>}
     >
       {sentTo ? (
-        <div role="status" className="rounded bg-surface-container-low p-4 text-center text-sm text-on-surface">
+        <div role="status" className="rounded-control bg-surface-container-low p-4 text-center text-sm text-on-surface">
           <p>
             If an account exists for <strong className="break-all">{sentTo}</strong>, a reset link is on its way. It
             expires in 30 minutes.

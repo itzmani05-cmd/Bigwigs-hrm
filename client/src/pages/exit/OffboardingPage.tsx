@@ -83,14 +83,14 @@ const ApproveDialog = ({
           <button
             type="button"
             onClick={onClose}
-            className="rounded-lg px-4 py-2 text-sm font-semibold text-on-surface-variant hover:bg-surface-container-low"
+            className="rounded-control px-4 py-2 text-sm font-semibold text-on-surface-variant hover:bg-surface-container-low"
           >
             Cancel
           </button>
           <button
             type="submit"
             disabled={!lastDay || pending}
-            className="rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-on-primary hover:bg-primary-container disabled:opacity-50"
+            className="rounded-control bg-primary px-4 py-2 text-sm font-semibold text-on-primary hover:bg-primary-container disabled:opacity-50"
           >
             {pending ? 'Approving…' : 'Approve'}
           </button>
@@ -203,14 +203,14 @@ const ExitDrawer = ({ exitId, onClose }: { exitId: string; onClose: () => void }
                 <button
                   type="button"
                   onClick={() => setDialog('approve')}
-                  className="rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-on-primary hover:bg-primary-container"
+                  className="rounded-control bg-primary px-4 py-2 text-sm font-semibold text-on-primary hover:bg-primary-container"
                 >
                   Approve
                 </button>
                 <button
                   type="button"
                   onClick={() => setDialog('reject')}
-                  className="rounded-lg border border-border-base px-4 py-2 text-sm font-semibold text-danger-text hover:bg-danger/10"
+                  className="rounded-control border border-border-base px-4 py-2 text-sm font-semibold text-danger-text hover:bg-danger/10"
                 >
                   Reject
                 </button>
@@ -221,7 +221,7 @@ const ExitDrawer = ({ exitId, onClose }: { exitId: string; onClose: () => void }
                 type="button"
                 disabled={revoke.isPending}
                 onClick={() => void handleRevoke()}
-                className="rounded-lg bg-danger px-4 py-2 text-sm font-semibold text-on-primary hover:opacity-90 disabled:opacity-50"
+                className="rounded-control bg-danger px-4 py-2 text-sm font-semibold text-on-primary hover:opacity-90 disabled:opacity-50"
               >
                 Revoke access
               </button>
@@ -231,7 +231,7 @@ const ExitDrawer = ({ exitId, onClose }: { exitId: string; onClose: () => void }
                 type="button"
                 disabled={close.isPending}
                 onClick={() => close.mutate()}
-                className="rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-on-primary hover:bg-primary-container disabled:opacity-50"
+                className="rounded-control bg-primary px-4 py-2 text-sm font-semibold text-on-primary hover:bg-primary-container disabled:opacity-50"
               >
                 Close exit
               </button>

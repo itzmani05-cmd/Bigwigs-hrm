@@ -57,7 +57,7 @@ const PayrollOverviewContent = () => {
         subtitle="Manage payroll, salary components, statutory deductions and payments."
         actions={
           <>
-            <label className="flex items-center gap-2 rounded-lg border border-border-base bg-surface-container-lowest px-3 py-1.5 text-sm font-semibold text-on-surface">
+            <label className="flex items-center gap-2 rounded-control border border-border-base bg-surface-container-lowest px-3 py-1.5 text-sm font-semibold text-on-surface">
               <CalendarClock size={16} className="text-on-surface-variant" />
               <input
                 type="month"
@@ -147,7 +147,7 @@ const PayrollOverviewContent = () => {
         <Card className="lg:col-span-8">
           <div className="flex items-center justify-between">
             <h2 className="text-section-heading text-on-surface">Payroll Summary</h2>
-            <span className="rounded-lg border border-border-base px-3 py-1.5 text-caption font-semibold text-on-surface-variant">Last 6 Months</span>
+            <span className="rounded-control border border-border-base px-3 py-1.5 text-caption font-semibold text-on-surface-variant">Last 6 Months</span>
           </div>
           <div className="mt-4 h-72">
             {isLoading ? (
@@ -226,7 +226,7 @@ const PayrollOverviewContent = () => {
                 const Icon = style.icon
                 return (
                   <Link key={reminder.type} to={style.to} className="flex items-start gap-3 py-3 first:pt-0 last:pb-0 hover:opacity-80">
-                    <span className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-lg ${style.tone}`}>
+                    <span className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-control ${style.tone}`}>
                       <Icon size={16} />
                     </span>
                     <div className="min-w-0 flex-1">

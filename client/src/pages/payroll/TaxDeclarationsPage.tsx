@@ -188,7 +188,7 @@ const DeclarationDrawer = ({
       }
     >
       <div className="space-y-4">
-        <div className="space-y-1.5 rounded-xl border border-border-base bg-surface-container-lowest p-4">
+        <div className="space-y-1.5 rounded-surface border border-border-base bg-surface-container-lowest p-4">
           <AmountRow label="Tax regime" value={humanize(declaration.taxRegime)} />
           <AmountRow label="Submitted" value={formatDate(declaration.submittedAt)} />
           {declaration.review && (
@@ -200,7 +200,7 @@ const DeclarationDrawer = ({
           {declaration.review?.reason && <p className="text-xs text-danger-text">Reason: {declaration.review.reason}</p>}
         </div>
         {declaration.taxRegime === 'OLD' ? (
-          <div className="space-y-1.5 rounded-xl border border-border-base bg-surface-container-lowest p-4">
+          <div className="space-y-1.5 rounded-surface border border-border-base bg-surface-container-lowest p-4">
             {DECLARATION_FIELDS.map((field) => (
               <AmountRow key={field.key} label={field.label} value={formatInr(declaration[field.key])} />
             ))}

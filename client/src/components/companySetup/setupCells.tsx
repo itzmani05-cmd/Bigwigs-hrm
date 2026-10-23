@@ -44,7 +44,7 @@ export const ShiftBar = ({ shift }: { shift: Shift }) => {
           />
         ))}
       </div>
-      <div className="mt-1 flex justify-between text-[10px] text-outline">
+      <div className="mt-1 flex justify-between text-[11px] text-outline">
         <span>00</span>
         <span>06</span>
         <span>12</span>

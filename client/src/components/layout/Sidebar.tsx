@@ -63,7 +63,6 @@ const NAV_ORDER = [
   '/employees',
   '/teams',
   '/leave/approvals',
-  '/checklist-templates',
   '/offboarding',
   '/policies',
   '/calendar',
@@ -164,7 +163,7 @@ const NavGroup = ({ label, icon: Icon, items, active, open, onToggle, onNavigate
                 onClick={onNavigate}
                 tabIndex={open ? undefined : -1}
                 className={({ isActive }) =>
-                  `block h-8 truncate rounded-md px-2.5 text-[13px] leading-8 transition-colors duration-150 ease-in-out ${
+                  `block h-8 truncate rounded-control px-2.5 text-[13px] leading-8 transition-colors duration-150 ease-in-out ${
                     isActive
                       ? 'bg-sidebar-active font-semibold text-sidebar-text-strong'
                       : 'text-sidebar-text hover:bg-sidebar-hover hover:text-sidebar-text-strong'
@@ -282,13 +281,6 @@ const Sidebar = ({ mobileOpen = false, onClose }: { mobileOpen?: boolean; onClos
       show: onboarding?.status === 'IN_PROGRESS',
     },
     {
-      to: '/checklist-templates',
-      section: 'people',
-      label: 'Checklists',
-      icon: ListChecks,
-      show: hasPermission('checklists:manage'),
-    },
-    {
       to: '/exit',
       section: 'mine',
       label: 'Resignation',
@@ -379,7 +371,7 @@ const Sidebar = ({ mobileOpen = false, onClose }: { mobileOpen?: boolean; onClos
             type="button"
             onClick={onClose}
             aria-label="Close navigation"
-            className="flex h-9 w-9 items-center justify-center rounded-lg text-sidebar-text hover:bg-sidebar-hover md:hidden"
+            className="flex h-9 w-9 items-center justify-center rounded-control text-sidebar-text hover:bg-sidebar-hover md:hidden"
           >
             <X size={18} />
           </button>
@@ -464,7 +456,7 @@ const Sidebar = ({ mobileOpen = false, onClose }: { mobileOpen?: boolean; onClos
               <NavLink
                 to="/settings"
                 onClick={onClose}
-                className="flex h-10 items-center gap-3 rounded-md pl-3.5 pr-3 text-sm text-sidebar-text transition-colors duration-150 ease-in-out hover:bg-sidebar-hover hover:text-sidebar-text-strong"
+                className="flex h-10 items-center gap-3 rounded-control pl-3.5 pr-3 text-sm text-sidebar-text transition-colors duration-150 ease-in-out hover:bg-sidebar-hover hover:text-sidebar-text-strong"
               >
                 <UserCircle2 size={18} strokeWidth={1.75} className="shrink-0" />
                 Profile
@@ -473,7 +465,7 @@ const Sidebar = ({ mobileOpen = false, onClose }: { mobileOpen?: boolean; onClos
             <button
               type="button"
               onClick={handleLogout}
-              className="flex h-10 items-center gap-3 rounded-md pl-3.5 pr-3 text-left text-sm text-sidebar-text transition-colors duration-150 ease-in-out hover:bg-sidebar-hover hover:text-sidebar-text-strong"
+              className="flex h-10 items-center gap-3 rounded-control pl-3.5 pr-3 text-left text-sm text-sidebar-text transition-colors duration-150 ease-in-out hover:bg-sidebar-hover hover:text-sidebar-text-strong"
             >
               <LogOut size={18} strokeWidth={1.75} className="shrink-0" />
               Logout

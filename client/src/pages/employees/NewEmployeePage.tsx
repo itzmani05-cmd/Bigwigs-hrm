@@ -189,7 +189,7 @@ const NewEmployeePageContent = () => {
                   setValue('password', generatePassword(), { shouldValidate: true })
                   setShowPassword(true)
                 }}
-                className="flex items-center gap-1.5 rounded-lg border border-border-base px-3 text-sm font-semibold text-on-surface hover:bg-surface-container-low"
+                className="flex items-center gap-1.5 rounded-control border border-border-base px-3 text-sm font-semibold text-on-surface hover:bg-surface-container-low"
               >
                 <RefreshCw size={14} />
               </button>
@@ -297,7 +297,7 @@ const NewEmployeePageContent = () => {
             <button
               type="submit"
               disabled={isSubmitting || mutation.isPending}
-              className="rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-on-primary transition hover:bg-primary-container disabled:opacity-50"
+              className="rounded-control bg-primary px-4 py-2 text-sm font-semibold text-on-primary transition hover:bg-primary-container disabled:opacity-50"
             >
               {mutation.isPending ? 'Creating...' : 'Create Employee'}
             </button>

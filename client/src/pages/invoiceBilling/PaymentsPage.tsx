@@ -152,7 +152,7 @@ const PaymentDetailPanel = ({ paymentNo, onDeleted }: { paymentNo: string; onDel
         {payment.notes && (
           <div className="mt-4">
             <p className="text-xs text-on-surface-variant">Notes</p>
-            <div className="mt-1.5 whitespace-pre-wrap rounded-lg bg-surface-container-high px-3 py-2.5 text-sm text-on-surface">
+            <div className="mt-1.5 whitespace-pre-wrap rounded-control bg-surface-container-high px-3 py-2.5 text-sm text-on-surface">
               {payment.notes}
             </div>
           </div>
@@ -167,7 +167,7 @@ const PaymentDetailPanel = ({ paymentNo, onDeleted }: { paymentNo: string; onDel
                     type="button"
                     disabled={busy}
                     onClick={() => statusMutation.mutate('COMPLETED')}
-                    className="rounded-lg bg-primary px-3 py-1.5 text-sm font-semibold text-on-primary transition hover:bg-primary-container disabled:opacity-50"
+                    className="rounded-control bg-primary px-3 py-1.5 text-sm font-semibold text-on-primary transition hover:bg-primary-container disabled:opacity-50"
                   >
                     Mark Cleared
                   </button>
@@ -177,7 +177,7 @@ const PaymentDetailPanel = ({ paymentNo, onDeleted }: { paymentNo: string; onDel
                     type="button"
                     disabled={busy}
                     onClick={markFailed}
-                    className="rounded-lg border border-border-base px-3 py-1.5 text-sm font-semibold text-on-surface disabled:opacity-50"
+                    className="rounded-control border border-border-base px-3 py-1.5 text-sm font-semibold text-on-surface disabled:opacity-50"
                   >
                     Mark Failed
                   </button>
@@ -187,7 +187,7 @@ const PaymentDetailPanel = ({ paymentNo, onDeleted }: { paymentNo: string; onDel
                     type="button"
                     disabled={busy}
                     onClick={removePayment}
-                    className="rounded-lg border border-danger/30 px-3 py-1.5 text-sm font-semibold text-danger-text transition hover:bg-danger/10 disabled:opacity-50"
+                    className="rounded-control border border-danger/30 px-3 py-1.5 text-sm font-semibold text-danger-text transition hover:bg-danger/10 disabled:opacity-50"
                   >
                     Delete
                   </button>
@@ -199,7 +199,7 @@ const PaymentDetailPanel = ({ paymentNo, onDeleted }: { paymentNo: string; onDel
                 type="button"
                 disabled={busy}
                 onClick={reversePayment}
-                className="rounded-lg border border-danger/30 px-3 py-1.5 text-sm font-semibold text-danger-text transition hover:bg-danger/10 disabled:opacity-50"
+                className="rounded-control border border-danger/30 px-3 py-1.5 text-sm font-semibold text-danger-text transition hover:bg-danger/10 disabled:opacity-50"
               >
                 Reverse Payment
               </button>
@@ -222,7 +222,7 @@ const PaymentDetailPanel = ({ paymentNo, onDeleted }: { paymentNo: string; onDel
           )}
         </div>
         {canApply && (
-          <div className="mt-2 flex items-center justify-between gap-2 rounded-lg bg-warning/10 px-3 py-2 text-sm text-warning-text">
+          <div className="mt-2 flex items-center justify-between gap-2 rounded-control bg-warning/10 px-3 py-2 text-sm text-warning-text">
             <span>{formatInr(payment.unallocatedAmount)} not applied to any invoice yet.</span>
             <button type="button" onClick={() => setApplying(true)} className="shrink-0 font-semibold underline">
               Apply now
@@ -364,7 +364,7 @@ const PaymentsPage = () => {
               type="button"
               onClick={exportCsv}
               disabled={exporting}
-              className="flex items-center gap-1.5 rounded-lg border border-border-base bg-surface-container-lowest px-3.5 py-2 text-sm font-semibold text-on-surface disabled:opacity-50"
+              className="flex items-center gap-1.5 rounded-control border border-border-base bg-surface-container-lowest px-3.5 py-2 text-sm font-semibold text-on-surface disabled:opacity-50"
             >
               <Download size={16} className="text-on-surface-variant" />
               {exporting ? 'Exporting...' : 'Export'}
@@ -373,7 +373,7 @@ const PaymentsPage = () => {
               <button
                 type="button"
                 onClick={() => setShowRecord(true)}
-                className="flex items-center gap-1.5 rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-on-primary transition hover:bg-primary-container"
+                className="flex items-center gap-1.5 rounded-control bg-primary px-4 py-2 text-sm font-semibold text-on-primary transition hover:bg-primary-container"
               >
                 <Plus size={16} />
                 Record Payment

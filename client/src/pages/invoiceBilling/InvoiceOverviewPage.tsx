@@ -32,14 +32,14 @@ const InvoiceOverviewPage = () => {
       subtitle="Manage clients, create invoices, track payments and monitor your revenue."
       actions={
         <>
-          <span className="flex items-center gap-2 rounded-lg border border-border-base bg-surface-container-lowest px-3.5 py-2 text-sm font-semibold text-on-surface">
+          <span className="flex items-center gap-2 rounded-control border border-border-base bg-surface-container-lowest px-3.5 py-2 text-sm font-semibold text-on-surface">
             <CalendarClock size={16} className="text-on-surface-variant" />
             {format(new Date(), 'MMM yyyy')}
           </span>
           {can.createInvoice && (
             <Link
               to="/invoice-billing/invoices?new=1"
-              className="flex items-center gap-1.5 rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-on-primary transition hover:bg-primary-container"
+              className="flex items-center gap-1.5 rounded-control bg-primary px-4 py-2 text-sm font-semibold text-on-primary transition hover:bg-primary-container"
             >
               <Plus size={16} />
               Create Invoice
@@ -129,9 +129,9 @@ const InvoiceOverviewPage = () => {
                   to={`/invoice-billing/invoices/${due.invoiceNo}`}
                   className="flex items-center gap-3 py-3 first:pt-0 last:pb-0 hover:opacity-80"
                 >
-                  <div className="flex h-12 w-12 shrink-0 flex-col items-center justify-center rounded-lg bg-surface-container-high">
+                  <div className="flex h-12 w-12 shrink-0 flex-col items-center justify-center rounded-control bg-surface-container-high">
                     <span className="text-sm font-bold leading-tight text-on-surface">{format(new Date(due.dueDate), 'dd')}</span>
-                    <span className="text-[10px] uppercase text-on-surface-variant">{format(new Date(due.dueDate), 'MMM')}</span>
+                    <span className="text-[11px] uppercase text-on-surface-variant">{format(new Date(due.dueDate), 'MMM')}</span>
                   </div>
                   <div className="min-w-0 flex-1">
                     <p className="truncate text-body-semibold text-on-surface">{due.client.name}</p>
@@ -275,7 +275,7 @@ const InvoiceOverviewPage = () => {
             {can.createClient && (
               <Link
                 to="/invoice-billing/clients"
-                className="rounded-lg border border-border-base bg-surface-container-lowest px-4 py-2 text-sm font-semibold text-on-surface"
+                className="rounded-control border border-border-base bg-surface-container-lowest px-4 py-2 text-sm font-semibold text-on-surface"
               >
                 Add a client
               </Link>
@@ -283,7 +283,7 @@ const InvoiceOverviewPage = () => {
             {can.createInvoice && (
               <Link
                 to="/invoice-billing/invoices?new=1"
-                className="rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-on-primary transition hover:bg-primary-container"
+                className="rounded-control bg-primary px-4 py-2 text-sm font-semibold text-on-primary transition hover:bg-primary-container"
               >
                 Create your first invoice
               </Link>

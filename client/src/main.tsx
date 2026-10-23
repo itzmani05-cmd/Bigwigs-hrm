@@ -42,7 +42,7 @@ createRoot(document.getElementById('root')!).render(
             toastOptions={{
               classNames: {
                 toast:
-                  'rounded-xl! border! border-border-base! bg-surface-container-lowest! text-on-surface! shadow-sm!',
+                  'rounded-surface! border! border-border-base! bg-surface-container-lowest! text-on-surface! shadow-sm!',
                 title: 'text-body-semibold! text-on-surface!',
                 description: 'text-on-surface-variant!',
                 success: 'text-success-text!',

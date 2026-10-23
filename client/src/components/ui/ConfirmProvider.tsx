@@ -47,7 +47,7 @@ export const ConfirmProvider = ({ children }: { children: ReactNode }) => {
             <button
               type="button"
               onClick={() => close(false)}
-              className="rounded-lg px-4 py-2 text-sm font-semibold text-on-surface-variant transition hover:bg-surface-container-low"
+              className="rounded-control px-4 py-2 text-sm font-semibold text-on-surface-variant transition hover:bg-surface-container-low"
             >
               {options.cancelLabel ?? 'Cancel'}
             </button>
@@ -55,7 +55,7 @@ export const ConfirmProvider = ({ children }: { children: ReactNode }) => {
               type="button"
               autoFocus
               onClick={() => close(true)}
-              className={`rounded-lg px-4 py-2 text-sm font-semibold text-on-primary transition ${
+              className={`rounded-control px-4 py-2 text-sm font-semibold text-on-primary transition ${
                 danger ? 'bg-danger hover:opacity-90' : 'bg-primary hover:bg-primary-container'
               }`}
             >

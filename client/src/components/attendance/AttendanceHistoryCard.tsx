@@ -24,7 +24,7 @@ const STATUS_OPTIONS = [
 ]
 
 const selectClass =
-  'h-9 rounded-lg border border-border-base bg-surface-container-lowest px-3 text-sm text-on-surface focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20'
+  'h-9 rounded-control border border-border-base bg-surface-container-lowest px-3 text-sm text-on-surface focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20'
 
 const AttendanceHistoryCard = () => {
   const { profile } = useAuth()
@@ -53,7 +53,7 @@ const AttendanceHistoryCard = () => {
     <Card className="p-0">
       <div className="flex flex-col gap-3 border-b border-border-base px-5 py-4 sm:flex-row sm:items-center sm:justify-between">
         <div className="flex items-center gap-3">
-          <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-primary">
+          <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-control bg-primary/10 text-primary">
             <History size={18} />
           </span>
           <div>
@@ -77,7 +77,7 @@ const AttendanceHistoryCard = () => {
               </option>
             ))}
           </select>
-          <div className="flex items-center rounded-lg border border-border-base bg-surface-container-lowest">
+          <div className="flex items-center rounded-control border border-border-base bg-surface-container-lowest">
             <button
               type="button"
               onClick={() => changeMonth(-1)}

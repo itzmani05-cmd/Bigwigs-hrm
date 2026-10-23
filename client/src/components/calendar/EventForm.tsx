@@ -77,7 +77,7 @@ const EventForm = ({ event, onSaved, onCancel }: EventFormProps) => {
 
   return (
     <form
-      className="flex flex-col gap-3 rounded-lg border border-border-base p-4"
+      className="flex flex-col gap-3 rounded-control border border-border-base p-4"
       onSubmit={handleSubmit((values) => mutation.mutate(values))}
     >
       <input className={inputClass} placeholder="Event title" {...register('title')} />
@@ -103,14 +103,14 @@ const EventForm = ({ event, onSaved, onCancel }: EventFormProps) => {
         <button
           type="submit"
           disabled={mutation.isPending}
-          className="rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-on-primary hover:bg-primary-container disabled:opacity-50"
+          className="rounded-control bg-primary px-4 py-2 text-sm font-semibold text-on-primary hover:bg-primary-container disabled:opacity-50"
         >
           {mutation.isPending ? 'Saving...' : event ? 'Save Changes' : 'Save Event'}
         </button>
         <button
           type="button"
           onClick={onCancel}
-          className="rounded-lg px-4 py-2 text-body-semibold text-on-surface-variant hover:bg-surface-container"
+          className="rounded-control px-4 py-2 text-body-semibold text-on-surface-variant hover:bg-surface-container"
         >
           Cancel
         </button>

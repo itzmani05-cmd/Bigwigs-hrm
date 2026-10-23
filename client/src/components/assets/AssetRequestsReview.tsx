@@ -135,14 +135,14 @@ const AssetRequestsReview = () => {
                           <button
                             type="button"
                             onClick={() => setPending({ request, decision: 'approve' })}
-                            className="rounded-lg border border-success/30 px-3 py-1.5 text-xs font-bold text-success-text transition hover:bg-success/10"
+                            className="rounded-control border border-success/30 px-3 py-1.5 text-xs font-bold text-success-text transition hover:bg-success/10"
                           >
                             Approve
                           </button>
                           <button
                             type="button"
                             onClick={() => setPending({ request, decision: 'reject' })}
-                            className="rounded-lg border border-danger/30 px-3 py-1.5 text-xs font-bold text-danger-text transition hover:bg-danger/10"
+                            className="rounded-control border border-danger/30 px-3 py-1.5 text-xs font-bold text-danger-text transition hover:bg-danger/10"
                           >
                             Reject
                           </button>
@@ -182,7 +182,7 @@ const AssetRequestsReview = () => {
             <button
               type="button"
               onClick={() => setPending(null)}
-              className="rounded-lg px-4 py-2 text-sm font-semibold text-on-surface-variant transition hover:bg-surface-container-low"
+              className="rounded-control px-4 py-2 text-sm font-semibold text-on-surface-variant transition hover:bg-surface-container-low"
             >
               Cancel
             </button>
@@ -190,7 +190,7 @@ const AssetRequestsReview = () => {
               type="button"
               onClick={() => mutation.mutate(pending)}
               disabled={mutation.isPending}
-              className={`rounded-lg px-4 py-2 text-sm font-semibold text-on-primary transition disabled:opacity-50 ${
+              className={`rounded-control px-4 py-2 text-sm font-semibold text-on-primary transition disabled:opacity-50 ${
                 pending.decision === 'approve' ? 'bg-primary hover:bg-primary-container' : 'bg-danger-text hover:opacity-90'
               }`}
             >

@@ -30,7 +30,7 @@ const AssetDetailDrawer = ({ asset, onClose, onReportIssue, onRequestReplacement
             type="button"
             onClick={onReportIssue}
             disabled={!canReport}
-            className="flex-1 rounded-lg border border-warning/30 px-3 py-2 text-xs font-bold text-warning-text transition hover:bg-warning/10 disabled:cursor-not-allowed disabled:opacity-50"
+            className="flex-1 rounded-control border border-warning/30 px-3 py-2 text-xs font-bold text-warning-text transition hover:bg-warning/10 disabled:cursor-not-allowed disabled:opacity-50"
           >
             <Wrench size={14} className="mr-1.5 inline-block" />
             Report an Issue
@@ -39,7 +39,7 @@ const AssetDetailDrawer = ({ asset, onClose, onReportIssue, onRequestReplacement
             type="button"
             onClick={onRequestReplacement}
             disabled={asset.returnPending}
-            className="flex-1 rounded-lg border border-info/30 px-3 py-2 text-xs font-bold text-info-text transition hover:bg-info/10 disabled:cursor-not-allowed disabled:opacity-50"
+            className="flex-1 rounded-control border border-info/30 px-3 py-2 text-xs font-bold text-info-text transition hover:bg-info/10 disabled:cursor-not-allowed disabled:opacity-50"
           >
             <RotateCcw size={14} className="mr-1.5 inline-block" />
             Request Replacement
@@ -48,7 +48,7 @@ const AssetDetailDrawer = ({ asset, onClose, onReportIssue, onRequestReplacement
             type="button"
             onClick={onReturn}
             disabled={asset.returnPending}
-            className="flex-1 rounded-lg bg-danger-text px-3 py-2 text-xs font-bold text-on-primary transition hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50"
+            className="flex-1 rounded-control bg-danger-text px-3 py-2 text-xs font-bold text-on-primary transition hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50"
           >
             <Undo2 size={14} className="mr-1.5 inline-block" />
             Return Asset
@@ -57,7 +57,7 @@ const AssetDetailDrawer = ({ asset, onClose, onReportIssue, onRequestReplacement
       }
     >
       <div className="flex items-center gap-3">
-        <span className={`flex h-14 w-14 shrink-0 items-center justify-center rounded-lg ${meta.tone}`}>
+        <span className={`flex h-14 w-14 shrink-0 items-center justify-center rounded-control ${meta.tone}`}>
           <CategoryIcon size={26} />
         </span>
         <span className={`inline-flex items-center rounded-full px-2.5 py-1 text-xs font-semibold ${status.style}`}>{status.label}</span>

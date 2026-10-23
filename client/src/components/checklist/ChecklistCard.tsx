@@ -118,7 +118,7 @@ const ChecklistCard = ({ title, checklist, canUpdate, allowSkip = true, updating
                       type="button"
                       disabled={updating}
                       onClick={() => onUpdate(item.id, item.status === 'DONE' ? 'PENDING' : 'DONE')}
-                      className="rounded-md px-2 py-1 text-caption font-semibold text-primary hover:bg-primary/10 disabled:opacity-50"
+                      className="rounded-control px-2 py-1 text-caption font-semibold text-primary hover:bg-primary/10 disabled:opacity-50"
                     >
                       {item.status === 'DONE' ? 'Reopen' : 'Mark done'}
                     </button>
@@ -128,7 +128,7 @@ const ChecklistCard = ({ title, checklist, canUpdate, allowSkip = true, updating
                       type="button"
                       disabled={updating}
                       onClick={() => onUpdate(item.id, item.status === 'SKIPPED' ? 'PENDING' : 'SKIPPED')}
-                      className="rounded-md px-2 py-1 text-caption font-semibold text-on-surface-variant hover:bg-surface-container-low disabled:opacity-50"
+                      className="rounded-control px-2 py-1 text-caption font-semibold text-on-surface-variant hover:bg-surface-container-low disabled:opacity-50"
                     >
                       {item.status === 'SKIPPED' ? 'Reopen' : 'Skip'}
                     </button>

@@ -184,7 +184,7 @@ const AuditFlagsPageContent = () => {
                 type="button"
                 onClick={() => scanMutation.mutate()}
                 disabled={scanMutation.isPending}
-                className="flex items-center gap-1.5 rounded-lg bg-primary px-3 py-2 text-sm font-semibold text-on-primary transition hover:bg-primary-container disabled:opacity-50"
+                className="flex items-center gap-1.5 rounded-control bg-primary px-3 py-2 text-sm font-semibold text-on-primary transition hover:bg-primary-container disabled:opacity-50"
               >
                 <ScanSearch size={15} className={scanMutation.isPending ? 'animate-pulse' : undefined} />
                 {scanMutation.isPending ? 'Scanning…' : 'Run Scan'}
@@ -194,7 +194,7 @@ const AuditFlagsPageContent = () => {
               type="button"
               onClick={() => refetch()}
               disabled={isFetching}
-              className="flex items-center gap-1.5 rounded-lg border border-border-base px-3 py-2 text-sm font-semibold text-on-surface-variant transition hover:bg-surface-container-low disabled:opacity-50"
+              className="flex items-center gap-1.5 rounded-control border border-border-base px-3 py-2 text-sm font-semibold text-on-surface-variant transition hover:bg-surface-container-low disabled:opacity-50"
             >
               <RefreshCw size={15} className={isFetching ? 'animate-spin' : undefined} />
               Refresh
@@ -203,7 +203,7 @@ const AuditFlagsPageContent = () => {
               type="button"
               onClick={() => void handleExport()}
               disabled={!data || data.total === 0 || exporting}
-              className="flex items-center gap-1.5 rounded-lg border border-border-base px-3 py-2 text-sm font-semibold text-on-surface-variant transition hover:bg-surface-container-low disabled:opacity-50"
+              className="flex items-center gap-1.5 rounded-control border border-border-base px-3 py-2 text-sm font-semibold text-on-surface-variant transition hover:bg-surface-container-low disabled:opacity-50"
             >
               <Download size={15} />
               {exporting ? 'Exporting…' : 'Export'}
@@ -211,7 +211,7 @@ const AuditFlagsPageContent = () => {
             <button
               type="button"
               onClick={() => setMobileFiltersOpen((open) => !open)}
-              className={`flex items-center gap-1.5 rounded-lg border px-3 py-2 text-sm font-semibold transition md:hidden ${
+              className={`flex items-center gap-1.5 rounded-control border px-3 py-2 text-sm font-semibold transition md:hidden ${
                 mobileFiltersOpen || hasFilters
                   ? 'border-primary/30 bg-primary/5 text-primary'
                   : 'border-border-base text-on-surface-variant hover:bg-surface-container-low'
@@ -343,7 +343,7 @@ const AuditFlagsPageContent = () => {
             <button
               type="button"
               onClick={() => refetch()}
-              className="mt-3 rounded-lg border border-border-base px-4 py-2 text-sm font-semibold text-on-surface-variant hover:bg-surface-container-low"
+              className="mt-3 rounded-control border border-border-base px-4 py-2 text-sm font-semibold text-on-surface-variant hover:bg-surface-container-low"
             >
               Retry
             </button>
@@ -359,7 +359,7 @@ const AuditFlagsPageContent = () => {
               <button
                 type="button"
                 onClick={resetFilters}
-                className="mt-2 rounded-lg border border-border-base px-4 py-2 text-sm font-semibold text-on-surface-variant hover:bg-surface-container-low"
+                className="mt-2 rounded-control border border-border-base px-4 py-2 text-sm font-semibold text-on-surface-variant hover:bg-surface-container-low"
               >
                 Clear Filters
               </button>
@@ -379,7 +379,7 @@ const AuditFlagsPageContent = () => {
                     onClick={() => setPage((p) => Math.max(1, p - 1))}
                     disabled={page <= 1}
                     aria-label="Previous page"
-                    className="flex h-8 w-8 items-center justify-center rounded-lg border border-border-base disabled:opacity-40"
+                    className="flex h-8 w-8 items-center justify-center rounded-control border border-border-base disabled:opacity-40"
                   >
                     ‹
                   </button>
@@ -391,7 +391,7 @@ const AuditFlagsPageContent = () => {
                     onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
                     disabled={page >= totalPages}
                     aria-label="Next page"
-                    className="flex h-8 w-8 items-center justify-center rounded-lg border border-border-base disabled:opacity-40"
+                    className="flex h-8 w-8 items-center justify-center rounded-control border border-border-base disabled:opacity-40"
                   >
                     ›
                   </button>

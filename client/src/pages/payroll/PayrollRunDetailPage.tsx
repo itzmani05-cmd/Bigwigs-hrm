@@ -44,7 +44,7 @@ const Timeline = ({ run }: { run: RunDetail }) => {
         return (
           <li
             key={step}
-            className={`rounded-xl border px-3 py-2.5 ${
+            className={`rounded-surface border px-3 py-2.5 ${
               state === 'current'
                 ? 'border-primary/40 bg-primary/5'
                 : state === 'done'
@@ -279,7 +279,7 @@ const PayrollRunDetailContent = ({ runId }: { runId: string }) => {
       </Card>
 
       {missing.length > 0 && (
-        <div className="flex items-start gap-3 rounded-xl border border-warning/30 bg-warning/5 px-4 py-3 text-sm">
+        <div className="flex items-start gap-3 rounded-surface border border-warning/30 bg-warning/5 px-4 py-3 text-sm">
           <AlertTriangle size={18} className="mt-0.5 shrink-0 text-warning-text" />
           <div>
             <p className="font-semibold text-on-surface">

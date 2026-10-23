@@ -107,7 +107,7 @@ const ApplyAdvanceModal = ({ payment, onClose }: { payment: PaymentDetail; onClo
     >
       <div className="space-y-4">
         {fixed.length > 0 && (
-          <p className="rounded-lg bg-surface-container-low px-3 py-2 text-sm text-on-surface-variant">
+          <p className="rounded-control bg-surface-container-low px-3 py-2 text-sm text-on-surface-variant">
             Already applied to {fixed.map((a) => a.invoiceNo).join(', ')} ({formatInr(fixedTotal)}). That stays as it is.
           </p>
         )}
@@ -119,7 +119,7 @@ const ApplyAdvanceModal = ({ payment, onClose }: { payment: PaymentDetail; onClo
               <button
                 type="button"
                 onClick={autoFill}
-                className="rounded-lg px-2 py-1 text-sm font-semibold text-primary transition hover:bg-primary/10"
+                className="rounded-control px-2 py-1 text-sm font-semibold text-primary transition hover:bg-primary/10"
               >
                 Auto-fill oldest first
               </button>
@@ -129,11 +129,11 @@ const ApplyAdvanceModal = ({ payment, onClose }: { payment: PaymentDetail; onClo
           {isLoading ? (
             <p className="text-sm text-on-surface-variant">Loading invoices...</p>
           ) : openInvoices.length === 0 ? (
-            <p className="rounded-lg bg-surface-container-low px-3 py-3 text-sm text-on-surface-variant">
+            <p className="rounded-control bg-surface-container-low px-3 py-3 text-sm text-on-surface-variant">
               This client has no unpaid invoices right now. Create and send an invoice first, then apply this advance to it.
             </p>
           ) : (
-            <div className="divide-y divide-border-base rounded-lg border border-border-base">
+            <div className="divide-y divide-border-base rounded-control border border-border-base">
               {openInvoices.map((inv) => (
                 <div key={inv.id} className="flex items-center gap-3 px-3 py-2 text-sm">
                   <div className="min-w-0 flex-1">
@@ -173,7 +173,7 @@ const ApplyAdvanceModal = ({ payment, onClose }: { payment: PaymentDetail; onClo
         <button
           type="button"
           onClick={onClose}
-          className="rounded-lg px-4 py-2 text-sm font-semibold text-on-surface-variant transition hover:bg-surface-container-low"
+          className="rounded-control px-4 py-2 text-sm font-semibold text-on-surface-variant transition hover:bg-surface-container-low"
         >
           Cancel
         </button>
@@ -181,7 +181,7 @@ const ApplyAdvanceModal = ({ payment, onClose }: { payment: PaymentDetail; onClo
           type="button"
           onClick={submit}
           disabled={mutation.isPending || openInvoices.length === 0}
-          className="rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-on-primary transition hover:bg-primary-container disabled:cursor-not-allowed disabled:opacity-50"
+          className="rounded-control bg-primary px-4 py-2 text-sm font-semibold text-on-primary transition hover:bg-primary-container disabled:cursor-not-allowed disabled:opacity-50"
         >
           {mutation.isPending ? 'Saving...' : 'Apply'}
         </button>

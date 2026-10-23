@@ -22,7 +22,7 @@ const MobileProjectSwitcher = ({ projectId }: { projectId: string }) => {
       <select
         value={projectId}
         onChange={(event) => navigate(`/projects/${event.target.value}`)}
-        className="w-full rounded-lg border border-border-base bg-surface-container-lowest px-3 py-2 text-sm font-semibold text-on-surface focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20"
+        className="w-full rounded-control border border-border-base bg-surface-container-lowest px-3 py-2 text-sm font-semibold text-on-surface focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20"
       >
         {ordered.map((project) => (
           <option key={project.id} value={project.id}>

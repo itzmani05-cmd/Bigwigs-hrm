@@ -203,7 +203,7 @@ const InvoiceFormModal = ({ invoice, initialClientId, onClose }: InvoiceFormModa
     >
       <div className="space-y-5">
         {amountsLocked && (
-          <p className="rounded-lg bg-warning/10 px-3 py-2 text-sm text-warning-text">
+          <p className="rounded-control bg-warning/10 px-3 py-2 text-sm text-warning-text">
             Payments are recorded against this invoice, so only the due date, notes and terms can change.
           </p>
         )}
@@ -258,7 +258,7 @@ const InvoiceFormModal = ({ invoice, initialClientId, onClose }: InvoiceFormModa
               <button
                 type="button"
                 onClick={() => setLines((current) => [...current, emptyLine()])}
-                className="flex items-center gap-1 rounded-lg px-2 py-1 text-sm font-semibold text-primary transition hover:bg-primary/10"
+                className="flex items-center gap-1 rounded-control px-2 py-1 text-sm font-semibold text-primary transition hover:bg-primary/10"
               >
                 <Plus size={14} />
                 Add Line
@@ -268,7 +268,7 @@ const InvoiceFormModal = ({ invoice, initialClientId, onClose }: InvoiceFormModa
 
           <div className="space-y-3">
             {lines.map((line, index) => (
-              <div key={line.key} className="rounded-lg border border-border-base p-3">
+              <div key={line.key} className="rounded-control border border-border-base p-3">
                 <div className="grid grid-cols-1 gap-3 sm:grid-cols-12">
                   <div className="sm:col-span-7">
                     <label className={labelClass}>Description</label>
@@ -350,7 +350,7 @@ const InvoiceFormModal = ({ invoice, initialClientId, onClose }: InvoiceFormModa
                         type="button"
                         onClick={() => setLines((current) => current.filter((l) => l.key !== line.key))}
                         disabled={lines.length === 1}
-                        className="mb-1 rounded-md p-1.5 text-on-surface-variant transition hover:bg-danger/10 hover:text-danger-text disabled:cursor-not-allowed disabled:opacity-40"
+                        className="mb-1 rounded-control p-1.5 text-on-surface-variant transition hover:bg-danger/10 hover:text-danger-text disabled:cursor-not-allowed disabled:opacity-40"
                         aria-label={`Remove line ${index + 1}`}
                       >
                         <Trash2 size={16} />
@@ -380,7 +380,7 @@ const InvoiceFormModal = ({ invoice, initialClientId, onClose }: InvoiceFormModa
               />
             </div>
           </div>
-          <div className="space-y-1.5 self-end rounded-lg bg-surface-container-low p-4 text-sm">
+          <div className="space-y-1.5 self-end rounded-control bg-surface-container-low p-4 text-sm">
             <div className="flex justify-between text-on-surface-variant">
               <span>Subtotal</span>
               <span className="text-on-surface">{formatInr(round2(totals.subtotal))}</span>
@@ -405,7 +405,7 @@ const InvoiceFormModal = ({ invoice, initialClientId, onClose }: InvoiceFormModa
         <button
           type="button"
           onClick={onClose}
-          className="rounded-lg px-4 py-2 text-sm font-semibold text-on-surface-variant transition hover:bg-surface-container-low"
+          className="rounded-control px-4 py-2 text-sm font-semibold text-on-surface-variant transition hover:bg-surface-container-low"
         >
           Cancel
         </button>
@@ -414,7 +414,7 @@ const InvoiceFormModal = ({ invoice, initialClientId, onClose }: InvoiceFormModa
             type="button"
             onClick={() => submit(false)}
             disabled={mutation.isPending}
-            className="rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-on-primary transition hover:bg-primary-container disabled:cursor-not-allowed disabled:opacity-50"
+            className="rounded-control bg-primary px-4 py-2 text-sm font-semibold text-on-primary transition hover:bg-primary-container disabled:cursor-not-allowed disabled:opacity-50"
           >
             {mutation.isPending ? 'Saving...' : 'Save Changes'}
           </button>
@@ -424,7 +424,7 @@ const InvoiceFormModal = ({ invoice, initialClientId, onClose }: InvoiceFormModa
               type="button"
               onClick={() => submit(false)}
               disabled={mutation.isPending}
-              className="rounded-lg border border-border-base bg-surface-container-lowest px-4 py-2 text-sm font-semibold text-on-surface transition disabled:cursor-not-allowed disabled:opacity-50"
+              className="rounded-control border border-border-base bg-surface-container-lowest px-4 py-2 text-sm font-semibold text-on-surface transition disabled:cursor-not-allowed disabled:opacity-50"
             >
               Save as Draft
             </button>
@@ -432,7 +432,7 @@ const InvoiceFormModal = ({ invoice, initialClientId, onClose }: InvoiceFormModa
               type="button"
               onClick={() => submit(true)}
               disabled={mutation.isPending}
-              className="rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-on-primary transition hover:bg-primary-container disabled:cursor-not-allowed disabled:opacity-50"
+              className="rounded-control bg-primary px-4 py-2 text-sm font-semibold text-on-primary transition hover:bg-primary-container disabled:cursor-not-allowed disabled:opacity-50"
             >
               {mutation.isPending ? 'Saving...' : 'Save & Send'}
             </button>

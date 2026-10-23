@@ -65,7 +65,7 @@ const DismissFlagModal = ({
           <button
             type="button"
             onClick={onClose}
-            className="rounded-lg border border-border-base px-4 py-2 text-sm font-semibold text-on-surface-variant transition hover:bg-surface-container-low"
+            className="rounded-control border border-border-base px-4 py-2 text-sm font-semibold text-on-surface-variant transition hover:bg-surface-container-low"
           >
             Cancel
           </button>
@@ -73,7 +73,7 @@ const DismissFlagModal = ({
             type="button"
             onClick={handleSubmit}
             disabled={submitting}
-            className="rounded-lg border border-danger/30 bg-danger/10 px-4 py-2 text-sm font-semibold text-danger-text transition hover:bg-danger/20 disabled:opacity-50"
+            className="rounded-control border border-danger/30 bg-danger/10 px-4 py-2 text-sm font-semibold text-danger-text transition hover:bg-danger/20 disabled:opacity-50"
           >
             {submitting ? 'Dismissing...' : 'Dismiss Flag'}
           </button>

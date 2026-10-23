@@ -2,7 +2,7 @@ import { Search } from 'lucide-react'
 import type { ReactNode } from 'react'
 
 export const payrollSelectClass =
-  'rounded-lg border border-border-base bg-surface-container-lowest px-3 py-2 text-sm text-on-surface focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20'
+  'rounded-control border border-border-base bg-surface-container-lowest px-3 py-2 text-sm text-on-surface focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20'
 
 interface PayrollFilterBarProps {
   searchValue?: string
@@ -21,7 +21,7 @@ const PayrollFilterBar = ({
   onReset,
   hasFilters,
 }: PayrollFilterBarProps) => (
-  <div className="flex flex-col gap-3 rounded-xl border border-border-base bg-surface-container-lowest p-3.5 lg:flex-row lg:items-center lg:justify-between">
+  <div className="flex flex-col gap-3 rounded-surface border border-border-base bg-surface-container-lowest p-3.5 lg:flex-row lg:items-center lg:justify-between">
     <div className="flex flex-1 flex-col gap-3 lg:flex-row lg:flex-wrap lg:items-center">
       {onSearchChange && (
         <div className="relative w-full lg:w-64">
@@ -30,7 +30,7 @@ const PayrollFilterBar = ({
             value={searchValue}
             onChange={(event) => onSearchChange(event.target.value)}
             placeholder={searchPlaceholder}
-            className="w-full rounded-lg border border-border-base bg-surface py-2 pl-9 pr-3 text-sm focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20"
+            className="w-full rounded-control border border-border-base bg-surface py-2 pl-9 pr-3 text-sm focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20"
           />
         </div>
       )}
@@ -41,7 +41,7 @@ const PayrollFilterBar = ({
         type="button"
         onClick={onReset}
         disabled={!hasFilters}
-        className="rounded-lg px-3 py-2 text-caption font-semibold text-on-surface-variant transition hover:text-primary disabled:cursor-not-allowed disabled:opacity-50"
+        className="rounded-control px-3 py-2 text-caption font-semibold text-on-surface-variant transition hover:text-primary disabled:cursor-not-allowed disabled:opacity-50"
       >
         Reset
       </button>

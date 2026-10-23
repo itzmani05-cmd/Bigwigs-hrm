@@ -126,7 +126,7 @@ const AssetLifecycleModal = ({ mode, asset, filters, onClose, onDone }: AssetLif
                 placeholder="Search by name or employee code..."
                 className={inputClass}
               />
-              <ul className="mt-2 max-h-48 overflow-y-auto rounded-lg border border-border-base">
+              <ul className="mt-2 max-h-48 overflow-y-auto rounded-control border border-border-base">
                 {employees.length === 0 ? (
                   <li className="px-3 py-2 text-sm text-on-surface-variant">{searching ? 'Searching...' : 'No matching employees'}</li>
                 ) : (
@@ -225,7 +225,7 @@ const AssetLifecycleModal = ({ mode, asset, filters, onClose, onDone }: AssetLif
         <button
           type="button"
           onClick={onClose}
-          className="rounded-lg px-4 py-2 text-sm font-semibold text-on-surface-variant transition hover:bg-surface-container-low"
+          className="rounded-control px-4 py-2 text-sm font-semibold text-on-surface-variant transition hover:bg-surface-container-low"
         >
           Cancel
         </button>
@@ -233,7 +233,7 @@ const AssetLifecycleModal = ({ mode, asset, filters, onClose, onDone }: AssetLif
           type="button"
           onClick={() => mutation.mutate()}
           disabled={!canSubmit || mutation.isPending}
-          className="rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-on-primary transition hover:bg-primary-container disabled:cursor-not-allowed disabled:opacity-50"
+          className="rounded-control bg-primary px-4 py-2 text-sm font-semibold text-on-primary transition hover:bg-primary-container disabled:cursor-not-allowed disabled:opacity-50"
         >
           {mutation.isPending ? copy.pending : copy.submit}
         </button>

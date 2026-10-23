@@ -2,7 +2,7 @@ import { AlertCircle, type LucideIcon } from 'lucide-react'
 import type { ReactNode } from 'react'
 
 export const ErrorState = ({ message }: { message: string }) => (
-  <div className="flex items-center gap-2 rounded-lg border border-danger/20 bg-danger/5 px-4 py-3 text-sm text-danger-text">
+  <div className="flex items-center gap-2 rounded-control border border-danger/20 bg-danger/5 px-4 py-3 text-sm text-danger-text">
     <AlertCircle size={16} />
     {message}
   </div>
@@ -10,9 +10,9 @@ export const ErrorState = ({ message }: { message: string }) => (
 
 /** Classes for the button or link passed as an empty state's `action`. */
 export const emptyActionClass =
-  'inline-flex items-center gap-1.5 rounded-lg bg-primary px-3.5 py-2 text-sm font-semibold text-on-primary transition hover:bg-primary-container'
+  'inline-flex items-center gap-1.5 rounded-control bg-primary px-3.5 py-2 text-sm font-semibold text-on-primary transition hover:bg-primary-container'
 export const emptyLinkClass =
-  'inline-flex items-center gap-1.5 rounded-lg border border-border-base px-3.5 py-2 text-sm font-semibold text-primary transition hover:bg-primary/5'
+  'inline-flex items-center gap-1.5 rounded-control border border-border-base px-3.5 py-2 text-sm font-semibold text-primary transition hover:bg-primary/5'
 
 interface EmptyStateProps {
   /** What is missing, short: "No payroll runs yet." */
@@ -53,7 +53,7 @@ export const ChartEmpty = ({
   heightClass?: string
 }) => (
   <div
-    className={`flex ${heightClass} flex-col items-center justify-center gap-1 rounded-lg border border-dashed border-border-base px-4 text-center`}
+    className={`flex ${heightClass} flex-col items-center justify-center gap-1 rounded-control border border-dashed border-border-base px-4 text-center`}
   >
     <p className="text-sm font-semibold text-on-surface">{message}</p>
     {hint && <p className="max-w-xs text-sm text-on-surface-variant">{hint}</p>}

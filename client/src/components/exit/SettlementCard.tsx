@@ -25,9 +25,9 @@ import { ErrorState } from '../ui/States'
 import { inputClass } from '../ui/formStyles'
 
 const ghostButton =
-  'rounded-lg border border-border-base px-3 py-1.5 text-sm font-semibold text-on-surface hover:bg-surface-container-low disabled:opacity-50'
+  'rounded-control border border-border-base px-3 py-1.5 text-sm font-semibold text-on-surface hover:bg-surface-container-low disabled:opacity-50'
 const primaryButton =
-  'rounded-lg bg-primary px-3 py-1.5 text-sm font-semibold text-on-primary hover:bg-primary-container disabled:opacity-50'
+  'rounded-control bg-primary px-3 py-1.5 text-sm font-semibold text-on-primary hover:bg-primary-container disabled:opacity-50'
 
 type NewLine = { type: 'EARNING' | 'DEDUCTION'; label: string; amount: number }
 
@@ -47,7 +47,7 @@ const AmountCell = ({
       <button
         type="button"
         onClick={() => setDraft(String(value))}
-        className="rounded px-1 text-right hover:bg-surface-container-low"
+        className="rounded-control px-1 text-right hover:bg-surface-container-low"
         title="Edit amount"
       >
         {formatInr(value)}
@@ -73,7 +73,7 @@ const AmountCell = ({
         if (event.key === 'Escape') setDraft(null)
       }}
       aria-label="Amount"
-      className="w-28 rounded border border-primary bg-surface px-2 py-1 text-right text-sm"
+      className="w-28 rounded-control border border-primary bg-surface px-2 py-1 text-right text-sm"
     />
   )
 }
@@ -131,7 +131,7 @@ const AddLineDialog = ({
           />
         </div>
         <div className="flex justify-end gap-2">
-          <button type="button" onClick={onClose} className="rounded-lg px-4 py-2 text-sm font-semibold text-on-surface-variant hover:bg-surface-container-low">
+          <button type="button" onClick={onClose} className="rounded-control px-4 py-2 text-sm font-semibold text-on-surface-variant hover:bg-surface-container-low">
             Cancel
           </button>
           <button type="submit" disabled={!valid || pending} className={primaryButton}>
@@ -177,7 +177,7 @@ const ReferenceDialog = ({
           />
         </div>
         <div className="flex justify-end gap-2">
-          <button type="button" onClick={onClose} className="rounded-lg px-4 py-2 text-sm font-semibold text-on-surface-variant hover:bg-surface-container-low">
+          <button type="button" onClick={onClose} className="rounded-control px-4 py-2 text-sm font-semibold text-on-surface-variant hover:bg-surface-container-low">
             Cancel
           </button>
           <button type="submit" disabled={reference.trim().length < 2 || pending} className={primaryButton}>
@@ -306,7 +306,7 @@ const SettlementCard = ({ exitId, canPrepare }: { exitId: string; canPrepare: bo
                     type="button"
                     onClick={() => void handleRemove(line.id, line.label)}
                     aria-label={`Remove ${line.label}`}
-                    className="rounded-md p-1 text-on-surface-variant hover:bg-danger/10 hover:text-danger-text"
+                    className="rounded-control p-1 text-on-surface-variant hover:bg-danger/10 hover:text-danger-text"
                   >
                     <Trash2 size={14} />
                   </button>

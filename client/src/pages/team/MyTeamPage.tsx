@@ -88,7 +88,7 @@ const MemberDrawer = ({ member, weekDays, onClose }: { member: TeamMember; weekD
 
       <section>
         <h3 className="mb-2 text-xs font-semibold uppercase text-on-surface-variant">Today</h3>
-        <div className="flex items-center justify-between rounded-lg border border-border-base p-3">
+        <div className="flex items-center justify-between rounded-control border border-border-base p-3">
           <Badge status={member.status} label={MEMBER_STATUS_LABEL[member.status]} />
           <span className="text-sm text-on-surface-variant">
             {member.checkInAt ? `Checked in at ${formatTime(member.checkInAt)}` : 'No check-in'}
@@ -101,7 +101,7 @@ const MemberDrawer = ({ member, weekDays, onClose }: { member: TeamMember; weekD
         <h3 className="mb-2 text-xs font-semibold uppercase text-on-surface-variant">This week</h3>
         <div className="grid grid-cols-5 gap-2">
           {member.week.map((cell, index) => (
-            <div key={weekDays[index]} className={`rounded-lg px-1 py-2 text-center ${WEEK_CELL[cell].className}`}>
+            <div key={weekDays[index]} className={`rounded-control px-1 py-2 text-center ${WEEK_CELL[cell].className}`}>
               <p className="text-xs font-semibold">{formatWeekday(weekDays[index])}</p>
               <p className="text-[11px]">{WEEK_CELL[cell].label}</p>
             </div>
@@ -139,7 +139,7 @@ const MemberDrawer = ({ member, weekDays, onClose }: { member: TeamMember; weekD
       <section>
         <h3 className="mb-2 text-xs font-semibold uppercase text-on-surface-variant">Next leave</h3>
         {member.nextLeave ? (
-          <div className="flex items-center justify-between rounded-lg border border-border-base p-3 text-sm">
+          <div className="flex items-center justify-between rounded-control border border-border-base p-3 text-sm">
             <span className="text-on-surface">
               {member.nextLeave.type} · {dateRangeLabel(member.nextLeave.startDate, member.nextLeave.endDate)}
             </span>
@@ -235,7 +235,7 @@ const MyTeamPageContent = () => {
               value={search}
               onChange={(event) => setSearch(event.target.value)}
               placeholder="Search name, role or project"
-              className="h-9 w-full rounded-lg border border-border-base bg-surface pl-9 pr-3 text-sm text-on-surface focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20"
+              className="h-9 w-full rounded-control border border-border-base bg-surface pl-9 pr-3 text-sm text-on-surface focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20"
             />
           </label>
         </div>
@@ -291,7 +291,7 @@ const MyTeamPageContent = () => {
                           <span
                             key={weekDays[index]}
                             title={`${formatShortDate(weekDays[index])}: ${WEEK_CELL[cell].label}`}
-                            className={`h-5 w-5 rounded ${WEEK_CELL[cell].className}`}
+                            className={`h-5 w-5 rounded-control ${WEEK_CELL[cell].className}`}
                           />
                         ))}
                       </div>

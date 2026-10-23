@@ -53,7 +53,7 @@ const PayslipDetailDrawer = ({
           type="button"
           onClick={() => onDownloadPdf(row)}
           disabled={isDownloadingPdf}
-          className="flex w-full items-center justify-center gap-2 rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-on-primary transition hover:bg-primary-container disabled:cursor-not-allowed disabled:opacity-50"
+          className="flex w-full items-center justify-center gap-2 rounded-control bg-primary px-4 py-2 text-sm font-semibold text-on-primary transition hover:bg-primary-container disabled:cursor-not-allowed disabled:opacity-50"
         >
           <Download size={16} />
           {isDownloadingPdf ? 'Preparing…' : 'Download Payslip (PDF)'}
@@ -62,7 +62,7 @@ const PayslipDetailDrawer = ({
           type="button"
           onClick={() => onDownload(row)}
           disabled={isDownloading}
-          className="flex w-full items-center justify-center gap-2 rounded-lg border border-border-base px-4 py-2 text-sm font-semibold text-on-surface-variant transition hover:bg-surface-container-low disabled:cursor-not-allowed disabled:opacity-60"
+          className="flex w-full items-center justify-center gap-2 rounded-control border border-border-base px-4 py-2 text-sm font-semibold text-on-surface-variant transition hover:bg-surface-container-low disabled:cursor-not-allowed disabled:opacity-60"
         >
           {isDownloading ? 'Preparing…' : 'Download as CSV'}
         </button>
@@ -71,11 +71,11 @@ const PayslipDetailDrawer = ({
   >
     <div className="flex flex-col gap-5">
       <div className="grid grid-cols-2 gap-3">
-        <div className="rounded-xl border border-border-base bg-surface-container-lowest p-3">
+        <div className="rounded-surface border border-border-base bg-surface-container-lowest p-3">
           <p className="text-xs text-on-surface-variant">Pay Date</p>
           <p className="text-sm font-semibold text-on-surface">{formatDate(row.payPeriod.payDate)}</p>
         </div>
-        <div className="rounded-xl border border-success/20 bg-success/5 p-3">
+        <div className="rounded-surface border border-success/20 bg-success/5 p-3">
           <p className="text-xs text-on-surface-variant">Net Salary</p>
           <p className="text-sm font-semibold text-success-text">{formatInr(row.netSalary)}</p>
         </div>

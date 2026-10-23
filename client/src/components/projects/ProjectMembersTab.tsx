@@ -91,7 +91,7 @@ const AddMemberModal = ({
           />
         </label>
 
-        <div className="max-h-64 overflow-y-auto rounded-lg border border-border-base" role="listbox" aria-label="Employees">
+        <div className="max-h-64 overflow-y-auto rounded-control border border-border-base" role="listbox" aria-label="Employees">
           {isLoading ? (
             <div className="px-4 py-3"><ListSkeleton rows={4} label="Loading people" /></div>
           ) : candidates.length === 0 ? (
@@ -135,7 +135,7 @@ const AddMemberModal = ({
             {ROLES.map((option) => (
               <label
                 key={option}
-                className={`flex cursor-pointer items-start gap-2.5 rounded-lg border px-3 py-2.5 transition ${
+                className={`flex cursor-pointer items-start gap-2.5 rounded-control border px-3 py-2.5 transition ${
                   role === option ? 'border-primary bg-primary/5' : 'border-border-base hover:bg-surface-container-low'
                 }`}
               >
@@ -160,7 +160,7 @@ const AddMemberModal = ({
           <button
             type="button"
             onClick={onClose}
-            className="rounded-lg px-4 py-2 text-sm font-semibold text-on-surface-variant transition hover:bg-surface-container-low"
+            className="rounded-control px-4 py-2 text-sm font-semibold text-on-surface-variant transition hover:bg-surface-container-low"
           >
             Cancel
           </button>
@@ -168,7 +168,7 @@ const AddMemberModal = ({
             type="button"
             disabled={!employeeId || addMutation.isPending}
             onClick={() => addMutation.mutate()}
-            className="flex items-center gap-1.5 rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-on-primary transition hover:bg-primary-container disabled:cursor-not-allowed disabled:opacity-50"
+            className="flex items-center gap-1.5 rounded-control bg-primary px-4 py-2 text-sm font-semibold text-on-primary transition hover:bg-primary-container disabled:cursor-not-allowed disabled:opacity-50"
           >
             <UserPlus size={16} />
             {addMutation.isPending ? 'Adding...' : 'Add to project'}
@@ -272,7 +272,7 @@ const ProjectMembersTab = ({ projectId }: { projectId: string }) => {
               <button
                 type="button"
                 onClick={() => setAdding(true)}
-                className="flex items-center justify-center gap-1.5 rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-on-primary transition hover:bg-primary-container"
+                className="flex items-center justify-center gap-1.5 rounded-control bg-primary px-4 py-2 text-sm font-semibold text-on-primary transition hover:bg-primary-container"
               >
                 <UserPlus size={16} />
                 Add member
@@ -300,7 +300,7 @@ const ProjectMembersTab = ({ projectId }: { projectId: string }) => {
               <button
                 type="button"
                 onClick={() => setAdding(true)}
-                className="rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-on-primary transition hover:bg-primary-container"
+                className="rounded-control bg-primary px-4 py-2 text-sm font-semibold text-on-primary transition hover:bg-primary-container"
               >
                 Add the first member
               </button>
@@ -329,7 +329,7 @@ const ProjectMembersTab = ({ projectId }: { projectId: string }) => {
                           <span className="truncate">{name}</span>
                         )}
                         {isMe && (
-                          <span className="shrink-0 rounded-full bg-surface-container-high px-1.5 py-0.5 text-[10px] font-semibold uppercase text-on-surface-variant">
+                          <span className="shrink-0 rounded-full bg-surface-container-high px-1.5 py-0.5 text-[11px] font-semibold uppercase text-on-surface-variant">
                             You
                           </span>
                         )}
@@ -374,7 +374,7 @@ const ProjectMembersTab = ({ projectId }: { projectId: string }) => {
                         onClick={() => setRemoving(member)}
                         aria-label={`Remove ${name} from project`}
                         title="Remove from project"
-                        className="rounded-lg p-2 text-on-surface-variant transition hover:bg-danger/10 hover:text-danger-text"
+                        className="rounded-control p-2 text-on-surface-variant transition hover:bg-danger/10 hover:text-danger-text"
                       >
                         <Trash2 size={15} />
                       </button>
@@ -406,7 +406,7 @@ const ProjectMembersTab = ({ projectId }: { projectId: string }) => {
               <button
                 type="button"
                 onClick={() => setRemoving(null)}
-                className="rounded-lg px-4 py-2 text-sm font-semibold text-on-surface-variant transition hover:bg-surface-container-low"
+                className="rounded-control px-4 py-2 text-sm font-semibold text-on-surface-variant transition hover:bg-surface-container-low"
               >
                 Cancel
               </button>
@@ -414,7 +414,7 @@ const ProjectMembersTab = ({ projectId }: { projectId: string }) => {
                 type="button"
                 disabled={removeMutation.isPending}
                 onClick={() => removeMutation.mutate(removing.id)}
-                className="rounded-lg bg-danger-text px-4 py-2 text-sm font-semibold text-on-primary transition hover:opacity-90 disabled:opacity-60"
+                className="rounded-control bg-danger-text px-4 py-2 text-sm font-semibold text-on-primary transition hover:opacity-90 disabled:opacity-60"
               >
                 {removeMutation.isPending ? 'Removing...' : 'Remove'}
               </button>

@@ -195,7 +195,7 @@ const RuleModal = ({ rule, onClose }: { rule: StatutoryRuleRow | null; onClose: 
               </div>
             )}
             {type === 'TDS' && (
-              <p className="rounded-lg bg-info/5 px-3 py-2 text-xs text-info-text">
+              <p className="rounded-control bg-info/5 px-3 py-2 text-xs text-info-text">
                 TDS uses the income-tax slabs built into payroll. While this rule is active, TDS is deducted every month.
               </p>
             )}
@@ -352,7 +352,7 @@ const StatutoryRulesPageContent = () => {
                             <button
                               type="button"
                               onClick={() => setEditing(rule)}
-                              className="rounded p-1.5 text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface"
+                              className="rounded-control p-1.5 text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface"
                               aria-label={`Edit ${rule.name}`}
                             >
                               <Pencil size={15} />
@@ -360,7 +360,7 @@ const StatutoryRulesPageContent = () => {
                             <button
                               type="button"
                               onClick={() => remove(rule)}
-                              className="rounded p-1.5 text-on-surface-variant hover:bg-danger/10 hover:text-danger-text"
+                              className="rounded-control p-1.5 text-on-surface-variant hover:bg-danger/10 hover:text-danger-text"
                               aria-label={`Delete ${rule.name}`}
                             >
                               <Trash2 size={15} />

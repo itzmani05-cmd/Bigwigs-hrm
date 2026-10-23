@@ -42,9 +42,9 @@ export const REQUEST_STATUS_STYLES: Record<AssetRequestStatus, string> = {
 export const PAGE_SIZE = 8
 
 export const selectClass =
-  'rounded-lg border border-border-base bg-surface-container-lowest px-3 py-2 text-sm text-on-surface focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20'
+  'rounded-control border border-border-base bg-surface-container-lowest px-3 py-2 text-sm text-on-surface focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20'
 
 export const inputClass =
-  'w-full rounded-lg border border-border-base bg-surface px-3 py-2 text-sm focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20'
+  'w-full rounded-control border border-border-base bg-surface px-3 py-2 text-sm focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20'
 
 export const labelClass = 'mb-1 block text-xs font-semibold text-on-surface-variant'

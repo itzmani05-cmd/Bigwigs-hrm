@@ -40,7 +40,7 @@ const AllLeaveRequests = () => {
   )
 
   return (
-    <div className="rounded-xl border border-border-base bg-surface-container-lowest shadow-sm">
+    <div className="rounded-surface border border-border-base bg-surface-container-lowest shadow-sm">
       <div className="flex flex-col gap-2 border-b border-border-base p-4 sm:flex-row">
         <input
           className={leaveInputClass}

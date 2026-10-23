@@ -137,7 +137,7 @@ const SignupPage = () => {
             <input
               type="checkbox"
               id="agree"
-              className="h-4 w-4 rounded-sm border-border-base bg-surface text-primary focus:ring-primary"
+              className="h-4 w-4 rounded-control border-border-base bg-surface text-primary focus:ring-primary"
               aria-invalid={errors.agree ? true : undefined}
               {...register('agree')}
             />

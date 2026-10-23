@@ -10,7 +10,7 @@ const GlobalFooter = () => (
         <span>
           &copy; {new Date().getFullYear()} <span className="font-semibold text-on-surface">Bigwigs Technologies Private Limited</span>
         </span>
-        <span className="rounded bg-surface-container px-1.5 py-0.5 font-medium tabular-nums">v{APP_VERSION}</span>
+        <span className="rounded-control bg-surface-container px-1.5 py-0.5 font-medium tabular-nums">v{APP_VERSION}</span>
       </p>
       <p className="flex items-center gap-1.5">
         <Phone size={14} strokeWidth={1.75} className="text-primary" aria-hidden="true" />

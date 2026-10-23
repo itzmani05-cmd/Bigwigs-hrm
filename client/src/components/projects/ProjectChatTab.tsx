@@ -22,7 +22,7 @@ const ProjectChatTab = ({ project }: { project: Project }) => {
         subtitle={`${members} member${members === 1 ? '' : 's'}`}
         leading={
           <span
-            className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-lg text-sm font-bold ${projectLogoColor(project.id)}`}
+            className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-control text-sm font-bold ${projectLogoColor(project.id)}`}
           >
             {project.name.charAt(0).toUpperCase()}
           </span>

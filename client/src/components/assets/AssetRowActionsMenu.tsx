@@ -53,7 +53,7 @@ const AssetRowActionsMenu = ({ actions, onView, onAction }: AssetRowActionsMenuP
         ref={buttonRef}
         type="button"
         onClick={toggle}
-        className="rounded-md p-1.5 text-on-surface-variant transition hover:bg-surface-container-low hover:text-on-surface"
+        className="rounded-control p-1.5 text-on-surface-variant transition hover:bg-surface-container-low hover:text-on-surface"
         aria-label="Row actions"
       >
         <MoreVertical size={16} />
@@ -64,7 +64,7 @@ const AssetRowActionsMenu = ({ actions, onView, onAction }: AssetRowActionsMenuP
         <div
           ref={menuRef}
           style={{ position: 'fixed', top: position.top, right: position.right }}
-          className="z-50 w-48 rounded-lg border border-border-base bg-surface-container-lowest py-1 shadow-lg"
+          className="z-50 w-48 rounded-control border border-border-base bg-surface-container-lowest py-1 shadow-lg"
         >
           <button
             type="button"

@@ -93,14 +93,14 @@ const ChatMessageRow = memo(function ChatMessageRow({
                   void saveEdit()
                 }
               }}
-              className="w-full resize-none rounded-lg border border-primary bg-surface px-3 py-2 text-sm text-on-surface focus:outline-none focus:ring-2 focus:ring-primary/20"
+              className="w-full resize-none rounded-control border border-primary bg-surface px-3 py-2 text-sm text-on-surface focus:outline-none focus:ring-2 focus:ring-primary/20"
               aria-label="Edit message"
             />
             <div className="mt-1 flex justify-end gap-2 text-caption">
               <button
                 type="button"
                 onClick={onStopEdit}
-                className="rounded-md px-2 py-1 font-semibold text-on-surface-variant hover:bg-surface-container-low"
+                className="rounded-control px-2 py-1 font-semibold text-on-surface-variant hover:bg-surface-container-low"
               >
                 Cancel
               </button>
@@ -108,7 +108,7 @@ const ChatMessageRow = memo(function ChatMessageRow({
                 type="button"
                 onClick={() => void saveEdit()}
                 disabled={!editDraft.trim() || savingEdit}
-                className="rounded-lg bg-primary px-2 py-1 font-semibold text-on-primary disabled:opacity-50"
+                className="rounded-control bg-primary px-2 py-1 font-semibold text-on-primary disabled:opacity-50"
               >
                 {savingEdit ? 'Saving…' : 'Save'}
               </button>
@@ -117,13 +117,13 @@ const ChatMessageRow = memo(function ChatMessageRow({
         ) : (
           <div className={`flex items-center gap-1 ${mine ? 'flex-row-reverse' : ''}`}>
             {deleted ? (
-              <p className="rounded-2xl border border-dashed border-border-base px-3.5 py-2 text-sm italic text-on-surface-variant">
+              <p className="rounded-bubble border border-dashed border-border-base px-3.5 py-2 text-sm italic text-on-surface-variant">
                 This message was deleted
               </p>
             ) : (
               <p
                 title={continued ? formatTime(sentAt) : undefined}
-                className={`whitespace-pre-wrap break-words rounded-2xl px-3.5 py-2 text-sm ${
+                className={`whitespace-pre-wrap break-words rounded-bubble px-3.5 py-2 text-sm ${
                   mine ? 'rounded-tr-md bg-primary text-on-primary' : 'rounded-tl-md bg-surface-container-low text-on-surface'
                 }`}
               >
@@ -136,7 +136,7 @@ const ChatMessageRow = memo(function ChatMessageRow({
                   <button
                     type="button"
                     onClick={startEdit}
-                    className="rounded-md p-1 text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface"
+                    className="rounded-control p-1 text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface"
                     aria-label="Edit message"
                   >
                     <Pencil size={14} />
@@ -146,7 +146,7 @@ const ChatMessageRow = memo(function ChatMessageRow({
                   <button
                     type="button"
                     onClick={() => onRemove(message)}
-                    className="rounded-md p-1 text-on-surface-variant hover:bg-danger/10 hover:text-danger-text"
+                    className="rounded-control p-1 text-on-surface-variant hover:bg-danger/10 hover:text-danger-text"
                     aria-label="Delete message"
                   >
                     <Trash2 size={14} />

@@ -90,9 +90,9 @@ const WorkspaceProjectRow = ({
 
   if (renaming) {
     return (
-      <div className="flex items-center gap-2 rounded-xl border border-border-base bg-surface-container-lowest px-2.5 py-1.5">
+      <div className="flex items-center gap-2 rounded-surface border border-border-base bg-surface-container-lowest px-2.5 py-1.5">
         <span
-          className={`flex h-5 w-5 shrink-0 items-center justify-center rounded-full text-[10px] font-bold ${projectLogoColor(project.id)}`}
+          className={`flex h-5 w-5 shrink-0 items-center justify-center rounded-full text-[11px] font-bold ${projectLogoColor(project.id)}`}
         >
           {project.name.charAt(0).toUpperCase()}
         </span>
@@ -112,7 +112,7 @@ const WorkspaceProjectRow = ({
             }
             if (event.key === 'Escape') setRenaming(false)
           }}
-          className="w-full min-w-0 rounded border border-border-base bg-surface px-1.5 py-0.5 text-caption text-on-surface focus:border-primary focus:outline-none"
+          className="w-full min-w-0 rounded-control border border-border-base bg-surface px-1.5 py-0.5 text-caption text-on-surface focus:border-primary focus:outline-none"
         />
       </div>
     )
@@ -120,7 +120,7 @@ const WorkspaceProjectRow = ({
 
   return (
     <div
-      className={`group flex items-center rounded-lg border transition-colors duration-200 ease-in-out ${
+      className={`group flex items-center rounded-control border transition-colors duration-200 ease-in-out ${
         isActive
           ? 'border-primary/30 bg-surface-container-low'
           : 'border-border-base bg-surface-container-lowest hover:border-primary/20 hover:bg-surface-container-high'
@@ -135,7 +135,7 @@ const WorkspaceProjectRow = ({
         }`}
       >
         <span
-          className={`flex h-5 w-5 shrink-0 items-center justify-center rounded-full text-[10px] font-bold ${projectLogoColor(project.id)}`}
+          className={`flex h-5 w-5 shrink-0 items-center justify-center rounded-full text-[11px] font-bold ${projectLogoColor(project.id)}`}
         >
           {project.name.charAt(0).toUpperCase()}
         </span>
@@ -150,7 +150,7 @@ const WorkspaceProjectRow = ({
             onClick={onEdit}
             aria-label={`Edit ${project.name}`}
             title="Edit project"
-            className="flex h-5 w-5 shrink-0 items-center justify-center rounded text-on-surface-variant opacity-0 transition hover:bg-surface-container-high hover:text-on-surface focus:opacity-100 group-hover:opacity-100"
+            className="flex h-5 w-5 shrink-0 items-center justify-center rounded-control text-on-surface-variant opacity-0 transition hover:bg-surface-container-high hover:text-on-surface focus:opacity-100 group-hover:opacity-100"
           >
             <Settings2 size={13} />
           </button>
@@ -161,14 +161,14 @@ const WorkspaceProjectRow = ({
             onClick={() => setMenuOpen((value) => !value)}
             aria-label={`More actions for ${project.name}`}
             title="More actions"
-            className={`flex h-5 w-5 items-center justify-center rounded text-on-surface-variant transition hover:bg-surface-container-high hover:text-on-surface ${
+            className={`flex h-5 w-5 items-center justify-center rounded-control text-on-surface-variant transition hover:bg-surface-container-high hover:text-on-surface ${
               menuOpen ? 'opacity-100' : 'opacity-0 focus:opacity-100 group-hover:opacity-100'
             }`}
           >
             <MoreVertical size={13} />
           </button>
           {menuOpen && (
-            <div className="absolute right-0 top-full z-20 mt-1 w-40 rounded-lg border border-border-base bg-surface py-1 shadow-lg">
+            <div className="absolute right-0 top-full z-20 mt-1 w-40 rounded-control border border-border-base bg-surface py-1 shadow-lg">
               {canEdit && (
                 <button
                   type="button"
@@ -319,7 +319,7 @@ const WorkspacePanel = () => {
           onClick={() => setCollapsed(false)}
           aria-label="Open workspace"
           title="Open workspace"
-          className="flex h-6 w-6 items-center justify-center rounded-lg text-on-surface-variant transition hover:bg-surface-container-high hover:text-on-surface"
+          className="flex h-6 w-6 items-center justify-center rounded-control text-on-surface-variant transition hover:bg-surface-container-high hover:text-on-surface"
         >
           <ChevronRight size={14} />
         </button>
@@ -339,7 +339,7 @@ const WorkspacePanel = () => {
                 onClick={() => setCreatingProject(true)}
                 aria-label="New project"
                 title="New project"
-                className="flex h-6 w-6 items-center justify-center rounded-lg text-on-surface-variant transition hover:bg-surface-container-high hover:text-on-surface"
+                className="flex h-6 w-6 items-center justify-center rounded-control text-on-surface-variant transition hover:bg-surface-container-high hover:text-on-surface"
               >
                 <Plus size={16} />
               </button>
@@ -349,7 +349,7 @@ const WorkspacePanel = () => {
               onClick={() => setCollapsed(true)}
               aria-label="Close workspace"
               title="Close workspace"
-              className="flex h-6 w-6 items-center justify-center rounded-lg text-on-surface-variant transition hover:bg-surface-container-high hover:text-on-surface"
+              className="flex h-6 w-6 items-center justify-center rounded-control text-on-surface-variant transition hover:bg-surface-container-high hover:text-on-surface"
             >
               <ChevronLeft size={16} />
             </button>
@@ -367,7 +367,7 @@ const WorkspacePanel = () => {
               onChange={(event) => setSearch(event.target.value)}
               placeholder="Search projects"
               aria-label="Search projects"
-              className="w-full rounded-lg border border-border-base bg-surface-container-lowest py-1.5 pl-7 pr-2 text-caption text-on-surface placeholder-on-surface-variant focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary"
+              className="w-full rounded-control border border-border-base bg-surface-container-lowest py-1.5 pl-7 pr-2 text-caption text-on-surface placeholder-on-surface-variant focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary"
             />
           </div>
           <div className="relative" ref={sortMenuRef}>
@@ -376,14 +376,14 @@ const WorkspacePanel = () => {
               onClick={() => setSortMenuOpen((value) => !value)}
               aria-label="Sort projects"
               title="Sort projects"
-              className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-on-surface-variant transition hover:bg-surface-container-high hover:text-on-surface ${
+              className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-control text-on-surface-variant transition hover:bg-surface-container-high hover:text-on-surface ${
                 sortMenuOpen ? 'bg-surface-container-high text-on-surface' : ''
               }`}
             >
               <ArrowUpDown size={16} />
             </button>
             {sortMenuOpen && (
-              <div className="absolute right-0 top-full z-20 mt-1 w-40 rounded-lg border border-border-base bg-surface py-1 shadow-lg">
+              <div className="absolute right-0 top-full z-20 mt-1 w-40 rounded-control border border-border-base bg-surface py-1 shadow-lg">
                 <p className="px-2.5 pb-1 pt-1 text-label-caps uppercase text-on-surface-variant">Sort by</p>
                 {SORT_OPTIONS.map((option) => (
                   <button
@@ -445,7 +445,7 @@ const WorkspacePanel = () => {
         <div className="mt-2 border-t border-border-base px-2 pt-2">
           <Link
             to="/projects"
-            className="flex items-center gap-2 rounded-lg px-3 py-2 text-caption font-semibold text-on-surface-variant transition hover:bg-surface-container-high hover:text-on-surface"
+            className="flex items-center gap-2 rounded-control px-3 py-2 text-caption font-semibold text-on-surface-variant transition hover:bg-surface-container-high hover:text-on-surface"
           >
             <Settings size={14} />
             Manage workspace

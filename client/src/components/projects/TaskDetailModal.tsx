@@ -191,7 +191,7 @@ const TaskDetailModal = ({ taskId, onClose }: { taskId: string; onClose: () => v
               }
               if (event.key === 'Escape') setRenamingTitle(false)
             }}
-            className="w-full rounded border border-border-base bg-surface-container-lowest px-2 py-1 text-base font-bold text-on-surface focus:border-primary focus:outline-none"
+            className="w-full rounded-control border border-border-base bg-surface-container-lowest px-2 py-1 text-base font-bold text-on-surface focus:border-primary focus:outline-none"
           />
         ) : (
           <span
@@ -214,7 +214,7 @@ const TaskDetailModal = ({ taskId, onClose }: { taskId: string; onClose: () => v
               }
             }}
             disabled={deleteTaskMutation.isPending}
-            className="rounded-lg p-1.5 text-on-surface-variant transition hover:bg-danger/10 hover:text-danger-text disabled:opacity-60"
+            className="rounded-control p-1.5 text-on-surface-variant transition hover:bg-danger/10 hover:text-danger-text disabled:opacity-60"
             aria-label="Delete task"
           >
             <Trash2 size={16} />
@@ -259,11 +259,11 @@ const TaskDetailModal = ({ taskId, onClose }: { taskId: string; onClose: () => v
                     const isEditing = editingCommentId === comment.id
                     return (
                       <div key={comment.id} className="flex gap-2">
-                        <div className="relative flex h-7 w-7 shrink-0 items-center justify-center overflow-hidden rounded-full bg-primary-container text-[10px] font-bold text-on-primary">
+                        <div className="relative flex h-7 w-7 shrink-0 items-center justify-center overflow-hidden rounded-full bg-primary-container text-[11px] font-bold text-on-primary">
                           {initials(personName(comment.author))}
                           <AvatarPhoto src={employeePhotoSrc(comment.author.id, comment.author.profilePhotoUrl)} />
                         </div>
-                        <div className="flex-1 rounded-lg bg-surface-container-low px-3 py-2">
+                        <div className="flex-1 rounded-control bg-surface-container-low px-3 py-2">
                           <div className="flex items-center justify-between gap-2">
                             <p className="text-xs font-semibold text-on-surface">{personName(comment.author)}</p>
                             <div className="flex items-center gap-2">
@@ -316,7 +316,7 @@ const TaskDetailModal = ({ taskId, onClose }: { taskId: string; onClose: () => v
                               <button
                                 type="submit"
                                 disabled={!editingCommentText.trim() || editCommentMutation.isPending}
-                                className="shrink-0 rounded-lg bg-primary p-1.5 text-on-primary transition hover:bg-primary-container disabled:opacity-50"
+                                className="shrink-0 rounded-control bg-primary p-1.5 text-on-primary transition hover:bg-primary-container disabled:opacity-50"
                                 aria-label="Save comment"
                               >
                                 <Check size={14} />
@@ -347,7 +347,7 @@ const TaskDetailModal = ({ taskId, onClose }: { taskId: string; onClose: () => v
                 <button
                   type="submit"
                   disabled={!commentText.trim() || addCommentMutation.isPending}
-                  className="shrink-0 rounded-lg bg-primary p-2 text-on-primary transition hover:bg-primary-container disabled:opacity-50"
+                  className="shrink-0 rounded-control bg-primary p-2 text-on-primary transition hover:bg-primary-container disabled:opacity-50"
                   aria-label="Send comment"
                 >
                   <Send size={16} />
@@ -366,7 +366,7 @@ const TaskDetailModal = ({ taskId, onClose }: { taskId: string; onClose: () => v
                   {attachments.map((attachment) => (
                     <div
                       key={attachment.id}
-                      className="flex items-center justify-between gap-2 rounded-lg border border-border-base px-3 py-2"
+                      className="flex items-center justify-between gap-2 rounded-control border border-border-base px-3 py-2"
                     >
                       <div className="flex min-w-0 items-center gap-2">
                         <Paperclip size={14} className="shrink-0 text-on-surface-variant" />
@@ -383,7 +383,7 @@ const TaskDetailModal = ({ taskId, onClose }: { taskId: string; onClose: () => v
                           href={`${api.defaults.baseURL}/attachments/${attachment.id}/download`}
                           target="_blank"
                           rel="noreferrer"
-                          className="rounded-lg p-1.5 text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface"
+                          className="rounded-control p-1.5 text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface"
                           aria-label="Download"
                         >
                           <Download size={14} />
@@ -391,7 +391,7 @@ const TaskDetailModal = ({ taskId, onClose }: { taskId: string; onClose: () => v
                         <button
                           type="button"
                           onClick={() => deleteAttachmentMutation.mutate(attachment.id)}
-                          className="rounded-lg p-1.5 text-on-surface-variant hover:bg-danger/10 hover:text-danger-text"
+                          className="rounded-control p-1.5 text-on-surface-variant hover:bg-danger/10 hover:text-danger-text"
                           aria-label="Delete attachment"
                         >
                           <Trash2 size={14} />
@@ -418,7 +418,7 @@ const TaskDetailModal = ({ taskId, onClose }: { taskId: string; onClose: () => v
                 type="button"
                 onClick={() => fileInputRef.current?.click()}
                 disabled={uploadMutation.isPending}
-                className="mt-2 flex items-center gap-1.5 rounded-lg border border-dashed border-border-base px-3 py-2 text-xs font-semibold text-on-surface-variant transition hover:border-primary hover:text-primary disabled:opacity-60"
+                className="mt-2 flex items-center gap-1.5 rounded-control border border-dashed border-border-base px-3 py-2 text-xs font-semibold text-on-surface-variant transition hover:border-primary hover:text-primary disabled:opacity-60"
               >
                 <Paperclip size={14} />
                 {uploadMutation.isPending ? 'Uploading...' : `Upload file (max ${MAX_UPLOAD_LABEL})`}
@@ -463,7 +463,7 @@ const TaskDetailModal = ({ taskId, onClose }: { taskId: string; onClose: () => v
                 {task.assignees.map((assignee) => (
                   <div key={assignee.id} className="flex items-center justify-between gap-2">
                     <div className="flex items-center gap-2">
-                      <div className="relative flex h-6 w-6 items-center justify-center overflow-hidden rounded-full bg-primary-container text-[10px] font-bold text-on-primary">
+                      <div className="relative flex h-6 w-6 items-center justify-center overflow-hidden rounded-full bg-primary-container text-[11px] font-bold text-on-primary">
                         {initials(personName(assignee.employee))}
                         <AvatarPhoto src={employeePhotoSrc(assignee.employee.id, assignee.employee.profilePhotoUrl)} />
                       </div>
@@ -500,7 +500,7 @@ const TaskDetailModal = ({ taskId, onClose }: { taskId: string; onClose: () => v
                     type="button"
                     disabled={!newAssigneeId}
                     onClick={() => addAssigneeMutation.mutate(newAssigneeId)}
-                    className="shrink-0 rounded-lg bg-primary p-2 text-on-primary transition hover:bg-primary-container disabled:opacity-50"
+                    className="shrink-0 rounded-control bg-primary p-2 text-on-primary transition hover:bg-primary-container disabled:opacity-50"
                     aria-label="Assign"
                   >
                     <UserPlus size={16} />

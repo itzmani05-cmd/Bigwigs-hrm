@@ -44,7 +44,7 @@ const InfoRow = ({
   label: string
   value: string
 }) => (
-  <div className="flex items-center gap-3 rounded-lg bg-bg-subtle px-3 py-2.5">
+  <div className="flex items-center gap-3 rounded-control bg-bg-subtle px-3 py-2.5">
     <span className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-full ${iconClass}`}>
       <Icon size={18} strokeWidth={1.75} />
     </span>
@@ -186,7 +186,7 @@ const TodayAttendanceCard = () => {
           type="button"
           onClick={() => checkInMutation.mutate()}
           disabled={Boolean(today?.checkInAt) || checkInMutation.isPending}
-          className={`flex flex-1 items-center justify-center gap-2 rounded-lg px-4 py-2.5 text-body-semibold transition disabled:cursor-not-allowed disabled:opacity-50 ${
+          className={`flex flex-1 items-center justify-center gap-2 rounded-control px-4 py-2.5 text-body-semibold transition disabled:cursor-not-allowed disabled:opacity-50 ${
             today?.checkInAt ? SECONDARY_BUTTON : PRIMARY_BUTTON
           }`}
         >
@@ -197,7 +197,7 @@ const TodayAttendanceCard = () => {
           type="button"
           onClick={() => checkOutMutation.mutate()}
           disabled={!today?.checkInAt || Boolean(today?.checkOutAt) || checkOutMutation.isPending}
-          className={`flex flex-1 items-center justify-center gap-2 rounded-lg px-4 py-2.5 text-body-semibold transition disabled:cursor-not-allowed disabled:opacity-50 ${
+          className={`flex flex-1 items-center justify-center gap-2 rounded-control px-4 py-2.5 text-body-semibold transition disabled:cursor-not-allowed disabled:opacity-50 ${
             today?.checkInAt && !today?.checkOutAt ? PRIMARY_BUTTON : SECONDARY_BUTTON
           }`}
         >

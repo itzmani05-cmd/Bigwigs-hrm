@@ -44,7 +44,7 @@ const ProjectsHome = () => {
       {hasPermission('projects:create') && (
         <Link
           to="/projects/new"
-          className="mt-2 flex items-center gap-1.5 rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-on-primary transition hover:bg-primary-container"
+          className="mt-2 flex items-center gap-1.5 rounded-control bg-primary px-4 py-2 text-sm font-semibold text-on-primary transition hover:bg-primary-container"
         >
           <Plus size={16} />
           New Project

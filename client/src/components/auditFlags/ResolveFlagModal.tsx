@@ -81,7 +81,7 @@ const ResolveFlagModal = ({
           <button
             type="button"
             onClick={onClose}
-            className="rounded-lg border border-border-base px-4 py-2 text-sm font-semibold text-on-surface-variant transition hover:bg-surface-container-low"
+            className="rounded-control border border-border-base px-4 py-2 text-sm font-semibold text-on-surface-variant transition hover:bg-surface-container-low"
           >
             Cancel
           </button>
@@ -89,7 +89,7 @@ const ResolveFlagModal = ({
             type="button"
             onClick={handleSubmit}
             disabled={!canSubmit || submitting}
-            className="rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-on-primary transition hover:bg-primary-container disabled:opacity-50"
+            className="rounded-control bg-primary px-4 py-2 text-sm font-semibold text-on-primary transition hover:bg-primary-container disabled:opacity-50"
           >
             {submitting ? 'Resolving...' : 'Resolve Flag'}
           </button>

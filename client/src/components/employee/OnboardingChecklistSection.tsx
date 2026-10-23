@@ -48,7 +48,7 @@ const OnboardingChecklistSection = ({ employeeId }: { employeeId: string }) => {
               type="button"
               onClick={() => start.mutate()}
               disabled={start.isPending}
-              className="rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-on-primary transition hover:bg-primary-container disabled:opacity-50"
+              className="rounded-control bg-primary px-4 py-2 text-sm font-semibold text-on-primary transition hover:bg-primary-container disabled:opacity-50"
             >
               {start.isPending ? 'Starting…' : 'Start onboarding checklist'}
             </button>

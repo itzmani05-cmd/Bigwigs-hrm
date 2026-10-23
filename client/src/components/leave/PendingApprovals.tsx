@@ -38,11 +38,11 @@ const PendingApprovals = () => {
   })
 
   return (
-    <div className="rounded-xl border border-border-base bg-surface-container-lowest p-5 shadow-sm">
+    <div className="rounded-surface border border-border-base bg-surface-container-lowest p-5 shadow-sm">
       {isLoading ? (
         <SkeletonRegion label="Loading approvals" className="grid grid-cols-1 gap-4 md:grid-cols-2">
           {Array.from({ length: 2 }, (_, index) => (
-            <div key={index} className="rounded-lg border border-border-base p-4">
+            <div key={index} className="rounded-control border border-border-base p-4">
               <ListSkeleton rows={1} trailing label="Loading approval" />
               <SkeletonText lines={2} className="mt-4" />
             </div>
@@ -55,7 +55,7 @@ const PendingApprovals = () => {
       ) : (
         <ul className="grid grid-cols-1 gap-4 md:grid-cols-2">
           {data.map((request) => (
-            <li key={request.id} className="rounded-lg border border-border-base p-4">
+            <li key={request.id} className="rounded-control border border-border-base p-4">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <div>
                   <p className="text-body-semibold text-on-surface">
@@ -80,7 +80,7 @@ const PendingApprovals = () => {
                   type="button"
                   onClick={() => decide.mutate({ id: request.id, action: 'approve' })}
                   disabled={decide.isPending}
-                  className="rounded-md bg-success-text px-3 py-1.5 text-xs font-bold text-on-primary hover:opacity-90 disabled:opacity-60"
+                  className="rounded-control bg-success-text px-3 py-1.5 text-xs font-bold text-on-primary hover:opacity-90 disabled:opacity-60"
                 >
                   Approve
                 </button>
@@ -88,7 +88,7 @@ const PendingApprovals = () => {
                   type="button"
                   onClick={() => decide.mutate({ id: request.id, action: 'reject' })}
                   disabled={decide.isPending}
-                  className="rounded-md bg-danger-text px-3 py-1.5 text-xs font-bold text-on-primary hover:opacity-90 disabled:opacity-60"
+                  className="rounded-control bg-danger-text px-3 py-1.5 text-xs font-bold text-on-primary hover:opacity-90 disabled:opacity-60"
                 >
                   Reject
                 </button>
@@ -96,7 +96,7 @@ const PendingApprovals = () => {
                   type="button"
                   onClick={() => decide.mutate({ id: request.id, action: 'send-back' })}
                   disabled={decide.isPending}
-                  className="rounded-md border border-border-base px-3 py-1.5 text-xs font-semibold text-on-surface hover:bg-surface-container-low disabled:opacity-60"
+                  className="rounded-control border border-border-base px-3 py-1.5 text-xs font-semibold text-on-surface hover:bg-surface-container-low disabled:opacity-60"
                 >
                   Send Back
                 </button>

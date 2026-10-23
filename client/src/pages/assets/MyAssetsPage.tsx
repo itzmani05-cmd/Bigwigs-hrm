@@ -95,7 +95,7 @@ const MyAssetsPage = () => {
               type="button"
               onClick={() => openActionModal('new')}
               disabled={!data}
-              className="flex items-center justify-center gap-1.5 rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-on-primary transition hover:bg-primary-container disabled:opacity-50"
+              className="flex items-center justify-center gap-1.5 rounded-control bg-primary px-4 py-2 text-sm font-semibold text-on-primary transition hover:bg-primary-container disabled:opacity-50"
             >
               <Plus size={16} />
               Request Asset

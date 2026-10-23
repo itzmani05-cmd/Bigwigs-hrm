@@ -53,7 +53,7 @@ const SectionNavItem = ({
       type="button"
       onClick={onSelect}
       aria-current={active ? 'page' : undefined}
-      className={`flex w-full items-center gap-3 rounded-lg px-3 py-2.5 text-left transition ${
+      className={`flex w-full items-center gap-3 rounded-control px-3 py-2.5 text-left transition ${
         active ? 'bg-primary/10 text-primary' : 'text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface'
       }`}
     >
@@ -82,7 +82,7 @@ const RolesSection = () => {
     <Card className="p-0">
       <div className="flex flex-col gap-3 border-b border-border-base px-5 py-4 sm:flex-row sm:items-center sm:justify-between">
         <div className="flex items-center gap-3">
-          <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-primary">
+          <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-control bg-primary/10 text-primary">
             <ShieldCheck size={20} />
           </span>
           <div>
@@ -92,7 +92,7 @@ const RolesSection = () => {
         </div>
         <Link
           to="/roles"
-          className="flex shrink-0 items-center justify-center gap-1.5 rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-on-primary transition hover:bg-primary-container"
+          className="flex shrink-0 items-center justify-center gap-1.5 rounded-control bg-primary px-4 py-2 text-sm font-semibold text-on-primary transition hover:bg-primary-container"
         >
           Manage roles & permissions
           <ArrowRight size={16} />
@@ -101,7 +101,7 @@ const RolesSection = () => {
       {isLoading ? (
         <SkeletonRegion label="Loading roles" className="grid grid-cols-1 gap-3 p-5 sm:grid-cols-2">
           {Array.from({ length: 4 }, (_, index) => (
-            <div key={index} className="space-y-2 rounded-lg border border-border-base p-4">
+            <div key={index} className="space-y-2 rounded-control border border-border-base p-4">
               <Skeleton className="h-4 w-32" />
               <Skeleton className="h-3 w-3/4" />
             </div>
@@ -114,7 +114,7 @@ const RolesSection = () => {
       ) : (
         <ul className="grid grid-cols-1 gap-3 p-5 sm:grid-cols-2">
           {roles.map((role) => (
-            <li key={role.id} className="rounded-lg border border-border-base p-4">
+            <li key={role.id} className="rounded-control border border-border-base p-4">
               <div className="flex items-center justify-between gap-2">
                 <p className="font-semibold text-on-surface">{role.name}</p>
                 <span

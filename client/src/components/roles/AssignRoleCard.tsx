@@ -133,7 +133,7 @@ const AssignRoleCard = ({ roles }: { roles: Role[] }) => {
               type="button"
               onClick={() => assignMutation.mutate()}
               disabled={!roleId || assignMutation.isPending}
-              className="rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-on-primary transition hover:bg-primary-container disabled:opacity-50"
+              className="rounded-control bg-primary px-4 py-2 text-sm font-semibold text-on-primary transition hover:bg-primary-container disabled:opacity-50"
             >
               Assign
             </button>
