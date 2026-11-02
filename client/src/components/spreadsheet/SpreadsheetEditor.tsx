@@ -110,7 +110,7 @@ const SpreadsheetEditor = ({ storageKey, className = '' }: { storageKey?: string
         createElement('button', { type: 'button', className: buttonClass, onClick: () => actionsRef.current.onDownload() },
           createElement(Download, { size: 14 }), 'Download .xlsx'),
       )
-    const headerPart = univerAPI.registerUIPart(univerAPI.Enum.BuiltInUIPart.HEADER_MENU, () => HeaderActions)
+    const headerPart = univerAPI.registerUIPart(univerAPI.Enum.BuiltInUIPart.HEADER_MENU, HeaderActions)
 
     const persist = () => {
       const snapshot = univerAPI.getActiveWorkbook()?.save()

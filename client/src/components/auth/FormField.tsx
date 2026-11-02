@@ -3,7 +3,7 @@ import { forwardRef, type InputHTMLAttributes, type ReactNode } from 'react'
 interface FormFieldProps extends InputHTMLAttributes<HTMLInputElement> {
   label: string
   required?: boolean
-  icon: ReactNode
+  icon?: ReactNode
   error?: string
   hint?: string
   labelRight?: ReactNode
@@ -52,9 +52,9 @@ const FormField = forwardRef<HTMLInputElement, FormFieldProps>(
         </div>
 
         <div className="relative mt-1.5">
-          <span className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-outline">
-            {icon}
-          </span>
+          {icon && (
+            <span className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-outline">{icon}</span>
+          )}
 
           <input
             id={id}
@@ -62,7 +62,7 @@ const FormField = forwardRef<HTMLInputElement, FormFieldProps>(
             aria-invalid={error ? true : undefined}
             aria-describedby={error || hint ? messageId : undefined}
             {...props}
-            className={`w-full rounded-control border border-outline-variant bg-surface-container-lowest py-3 pl-10 shadow-sm ${
+            className={`w-full rounded-control border border-outline-variant bg-surface-container-lowest py-3 ${icon ? 'pl-10' : 'pl-3.5'} ${
               rightElement ? 'pr-10' : 'pr-3'
             } text-base text-on-surface placeholder:text-on-surface-variant/60 transition-colors focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20 sm:text-sm ${
               className ?? ''

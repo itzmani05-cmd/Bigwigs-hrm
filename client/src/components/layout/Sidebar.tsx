@@ -113,14 +113,14 @@ const invoiceBillingNavItems = (hasPermission: (key: string) => boolean): Payrol
 ]
 
 const topLevelClass = (active: boolean) =>
-  `flex h-9 items-center gap-3 rounded-r-md border-l-[3px] pl-3.5 pr-3 text-sm transition-colors duration-150 ease-in-out ${
+  `relative flex h-9 items-center gap-3 rounded-control px-3 text-sm transition-colors duration-150 ease-in-out ${
     active
-      ? 'border-sidebar-accent bg-sidebar-active text-body-semibold text-sidebar-text-strong'
-      : 'border-transparent text-sidebar-text hover:bg-sidebar-hover hover:text-sidebar-text-strong'
+      ? "bg-sidebar-active font-semibold text-sidebar-text-strong before:absolute before:-left-3 before:top-1/2 before:h-5 before:w-[3px] before:-translate-y-1/2 before:rounded-r-full before:bg-sidebar-accent before:content-['']"
+      : 'font-medium text-sidebar-text hover:bg-sidebar-hover hover:text-sidebar-text-strong'
   }`
 
 const SectionLabel = ({ children }: { children: ReactNode }) => (
-  <p className="px-3.5 pb-1 pt-3 text-[11px] font-semibold uppercase tracking-wide text-sidebar-muted">{children}</p>
+  <p className="px-3 pb-1 pt-3 text-[11px] font-semibold uppercase tracking-[0.08em] text-sidebar-muted">{children}</p>
 )
 
 interface NavGroupProps {
@@ -357,7 +357,7 @@ const Sidebar = ({ mobileOpen = false, onClose }: { mobileOpen?: boolean; onClos
           mobileOpen ? 'translate-x-0' : ''
         }`}
       >
-        <div className="flex h-16 shrink-0 items-center justify-between gap-2 px-2">
+        <div className="flex h-16 shrink-0 items-center justify-between gap-2 border-b border-sidebar-border px-2">
           <img src={logo} alt="Bigwigs WorkOS" title="Bigwigs WorkOS" width={262} height={88} decoding="async" className="ml-3 h-11 w-auto object-contain" />
           <button
             type="button"
@@ -370,7 +370,7 @@ const Sidebar = ({ mobileOpen = false, onClose }: { mobileOpen?: boolean; onClos
         </div>
         <div className="flex min-h-0 flex-1 flex-col border-r border-sidebar-border">
           {/* shrink-0 on children: when a group expands, the nav scrolls instead of squashing the items above it. */}
-          <nav className="slim-scrollbar flex flex-1 flex-col gap-0.5 overflow-y-auto px-3 py-3 [&>*]:shrink-0">
+          <nav className="flex flex-1 flex-col gap-0.5 overflow-hidden px-3 pb-2 pt-1 [&>*]:shrink-0">
             {SECTIONS.map(({ id, label }) => {
               const items = visibleItems.filter((item) => item.section === id)
               const showPayroll = id === 'people' && hasPermission('payroll-reports:read-all')
@@ -423,8 +423,8 @@ const Sidebar = ({ mobileOpen = false, onClose }: { mobileOpen?: boolean; onClos
             })}
 
             {adminItems.length > 0 && (
-              <div className="mt-3 flex flex-col gap-0.5 border-t border-sidebar-border pt-3">
-                <p className="px-3.5 pb-1 text-[11px] font-semibold uppercase tracking-wide text-sidebar-muted">Administration</p>
+              <div className="mt-2 flex flex-col gap-0.5 border-t border-sidebar-border pt-2">
+                <p className="px-3 pb-1.5 pt-2 text-[11px] font-semibold uppercase tracking-[0.08em] text-sidebar-muted">Administration</p>
                 {adminItems.map((item) => (
                   <NavLink
                     key={item.to}
@@ -448,10 +448,10 @@ const Sidebar = ({ mobileOpen = false, onClose }: { mobileOpen?: boolean; onClos
               <NavLink
                 to="/settings"
                 onClick={onClose}
-                className="flex h-10 items-center gap-3 rounded-control pl-3.5 pr-3 text-sm text-sidebar-text transition-colors duration-150 ease-in-out hover:bg-sidebar-hover hover:text-sidebar-text-strong"
+                className={({ isActive }) => topLevelClass(isActive)}
               >
                 <UserCircle2 size={18} strokeWidth={1.75} className="shrink-0" />
-                Profile
+                <span>Profile</span>
               </NavLink>
             )}
           </div>

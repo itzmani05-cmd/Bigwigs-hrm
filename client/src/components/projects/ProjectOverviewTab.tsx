@@ -1,5 +1,5 @@
 import { useQuery } from '@tanstack/react-query'
-import { CalendarClock, CheckCircle2, ClipboardList, Plus, Users } from 'lucide-react'
+import { AlertTriangle, CalendarClock, CheckCircle2, CircleCheckBig, ClipboardList, ListTodo, Plus, Users } from 'lucide-react'
 import type { ReactNode } from 'react'
 import Avatar from '../ui/Avatar'
 import { Card, CardHeader } from '../ui/Card'
@@ -8,7 +8,8 @@ import { ErrorState } from '../ui/States'
 import { CardSkeleton, StatTilesSkeleton } from '../ui/Skeleton'
 import { api, getApiErrorMessage } from '../../lib/api'
 import type { Project, ProjectSummary } from '../../types/api'
-import { formatDate } from '../../lib/format'
+import { formatDate, formatEnum } from '../../lib/format'
+import ProjectStatusDot from './ProjectStatusDot'
 import { employeePhotoSrc } from '../../lib/employeePhoto'
 
 const personName = (person: { firstName: string; lastName: string | null; displayName: string | null }) =>
@@ -43,12 +44,33 @@ const PRIORITY_DOTS: Record<'URGENT' | 'HIGH' | 'MEDIUM' | 'LOW', string> = {
 
 const ROLE_LABEL: Record<string, string> = { OWNER: 'Owner', MANAGER: 'Manager', MEMBER: 'Member', VIEWER: 'Viewer' }
 
-/** One cell of the summary strip: big number, label, small context line. */
-const Metric = ({ label, value, hint, tone = 'default' }: { label: string; value: ReactNode; hint: string; tone?: 'default' | 'danger' }) => (
-  <div className="min-w-0 px-5 py-4">
-    <p className="text-caption font-semibold uppercase tracking-wide text-on-surface-variant">{label}</p>
-    <p className={`mt-1 text-2xl font-bold leading-tight ${tone === 'danger' ? 'text-danger-text' : 'text-on-surface'}`}>{value}</p>
-    <p className="mt-0.5 truncate text-caption text-on-surface-variant">{hint}</p>
+/** One cell of the summary strip: icon, big number, label, small context line. */
+const Metric = ({
+  label,
+  value,
+  hint,
+  icon,
+  tone = 'default',
+}: {
+  label: string
+  value: ReactNode
+  hint: string
+  icon: ReactNode
+  tone?: 'default' | 'danger'
+}) => (
+  <div className="flex min-w-0 items-start gap-3 px-5 py-4">
+    <span
+      className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-control ${
+        tone === 'danger' ? 'bg-danger/10 text-danger-text' : 'bg-primary/10 text-primary'
+      }`}
+    >
+      {icon}
+    </span>
+    <div className="min-w-0">
+      <p className="text-caption font-semibold uppercase tracking-wide text-on-surface-variant">{label}</p>
+      <p className={`mt-0.5 text-2xl font-bold leading-tight ${tone === 'danger' ? 'text-danger-text' : 'text-on-surface'}`}>{value}</p>
+      <p className="mt-0.5 truncate text-caption text-on-surface-variant">{hint}</p>
+    </div>
   </div>
 )
 
@@ -95,22 +117,26 @@ const ProjectOverviewTab = ({ project, onOpenTab }: { project: Project; onOpenTa
       <Card className="grid grid-cols-2 divide-border-base p-0 lg:grid-cols-4 lg:divide-x [&>*:nth-child(-n+2)]:border-b [&>*:nth-child(-n+2)]:border-border-base lg:[&>*]:border-b-0">
         <Metric
           label="Complete"
+          icon={<CircleCheckBig size={20} />}
           value={`${tasks.percent}%`}
           hint={hasTasks ? `${tasks.completed} of ${tasks.total} tasks done` : 'No tasks yet'}
         />
         <Metric
           label="Open tasks"
+          icon={<ListTodo size={20} />}
           value={tasks.open}
           hint={tasks.unassignedOpen ? `${tasks.unassignedOpen} unassigned` : `${tasks.dueNext7Days} due in the next 7 days`}
         />
         <Metric
           label="Overdue"
+          icon={<AlertTriangle size={20} />}
           value={tasks.overdue}
           hint={tasks.overdue ? 'Past due date, not done' : 'Nothing overdue'}
           tone={tasks.overdue ? 'danger' : 'default'}
         />
         <Metric
           label="Team"
+          icon={<Users size={20} />}
           value={summary.members.length}
           hint={`${tasks.completedLast7Days} task${tasks.completedLast7Days === 1 ? '' : 's'} done this week`}
         />
@@ -307,6 +333,17 @@ const ProjectOverviewTab = ({ project, onOpenTab }: { project: Project; onOpenTa
               <p className="text-sm text-on-surface-variant">No description added.</p>
             )}
             <dl className="mt-3 divide-y divide-border-base border-t border-border-base">
+              <DetailRow label="Status">
+                <span className="inline-flex justify-end">
+                  <ProjectStatusDot status={project.status} showLabel />
+                </span>
+              </DetailRow>
+              <DetailRow label="Priority">
+                <span className="inline-flex items-center gap-1.5">
+                  <span className={`h-2 w-2 rounded-full ${PRIORITY_DOTS[project.priority as keyof typeof PRIORITY_DOTS] ?? 'bg-outline'}`} aria-hidden="true" />
+                  {formatEnum(project.priority)}
+                </span>
+              </DetailRow>
               <DetailRow label="Owner">
                 {project.owner ? (
                   <span className="inline-flex items-center gap-2">

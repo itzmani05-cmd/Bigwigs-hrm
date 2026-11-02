@@ -18,6 +18,7 @@ import { lazy, Suspense, useEffect, useRef, useState } from 'react'
 import { Link, useLocation, useNavigate } from 'react-router-dom'
 import { toast } from 'sonner'
 import UnreadBadge from '../chat/UnreadBadge'
+import ManageWorkspaceModal from './ManageWorkspaceModal'
 import { useChatUnread } from '../chat/useChatUnread'
 import { Skeleton, SkeletonRegion } from '../ui/Skeleton'
 import { useAuth } from '../../context/AuthContext'
@@ -245,6 +246,7 @@ const WorkspacePanel = () => {
   const [sortMenuOpen, setSortMenuOpen] = useState(false)
   const [editingProject, setEditingProject] = useState<Project | null>(null)
   const [creatingProject, setCreatingProject] = useState(false)
+  const [managing, setManaging] = useState(false)
   const [favoriteIds, setFavoriteIds] = useState<Set<string>>(() => loadFavoriteIds())
   const sortMenuRef = useRef<HTMLDivElement>(null)
 
@@ -443,19 +445,28 @@ const WorkspacePanel = () => {
           )}
         </nav>
         <div className="mt-2 border-t border-border-base px-2 pt-2">
-          <Link
-            to="/projects"
-            className="flex items-center gap-2 rounded-control px-3 py-2 text-caption font-semibold text-on-surface-variant transition hover:bg-surface-container-high hover:text-on-surface"
+          <button
+            type="button"
+            onClick={() => setManaging(true)}
+            className="flex w-full items-center gap-2 rounded-control px-3 py-2 text-caption font-semibold text-on-surface-variant transition hover:bg-surface-container-high hover:text-on-surface"
           >
             <Settings size={14} />
             Manage workspace
-          </Link>
+          </button>
         </div>
       </aside>
 
       <Suspense fallback={null}>
         {editingProject && <EditProjectModal project={editingProject} onClose={() => setEditingProject(null)} />}
         {creatingProject && <NewProjectModal onClose={() => setCreatingProject(false)} />}
+        {managing && (
+          <ManageWorkspaceModal
+            canEdit={hasPermission('projects:update')}
+            canDelete={hasPermission('projects:delete')}
+            onEdit={setEditingProject}
+            onClose={() => setManaging(false)}
+          />
+        )}
       </Suspense>
     </>
   )
