@@ -10,7 +10,6 @@ import {
   Building2,
   Fingerprint,
   FolderKanban,
-  Sheet,
   LayoutDashboard,
   MessagesSquare,
   ScrollText,
@@ -59,7 +58,6 @@ const NAV_ORDER = [
   '/my-team',
   '/projects',
   '/chat',
-  '/spreadsheet',
   '/attendance/team',
   '/employees',
   '/teams',
@@ -271,7 +269,6 @@ const Sidebar = ({ mobileOpen = false, onClose }: { mobileOpen?: boolean; onClos
       icon: FolderKanban,
       show: hasPermission('projects:read'),
     },
-    { to: '/spreadsheet', label: 'Spreadsheet', icon: Sheet, section: 'work', show: true },
     { to: '/assets', label: 'Assets', icon: Box, section: 'company', show: canManageAssets(hasPermission) },
     { to: '/my-assets', label: 'My Assets', icon: PackageCheck, section: 'mine', show: canUseMyAssets(hasPermission, profile) },
     {

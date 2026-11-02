@@ -80,7 +80,7 @@ describe('Sidebar', () => {
       render()
       expect(links('Main')).toEqual(['Dashboard'])
       expect(links('My work')).toEqual(['Attendance', 'Leave', 'Payroll', 'My Assets', 'Resignation'])
-      expect(links('Work')).toEqual(['Projects', 'Chat3', 'Spreadsheet'])
+      expect(links('Work')).toEqual(['Projects', 'Chat3'])
       expect(links('Company')).toEqual(['Policies', 'Holidays & Events'])
     })
 
@@ -160,7 +160,7 @@ describe('Sidebar', () => {
       render()
       expect(links('Company')).toEqual(['Policies'])
       expect(screen.queryByRole('link', { name: 'Projects' })).not.toBeInTheDocument()
-      expect(links('Work')).toEqual(['Spreadsheet'])
+      expect(screen.queryByRole('group', { name: 'Work' })).not.toBeInTheDocument()
     })
 
     it('shows only the sections that still have something, even for a single page', () => {
