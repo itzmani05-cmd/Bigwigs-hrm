@@ -127,7 +127,7 @@ const PayrollReportsPageContent = () => {
         ) : (
           <div className="overflow-x-auto table-scroll">
             <table className="w-full text-left text-sm">
-              <thead className="border-b border-border-base bg-surface-container-low/50 text-xs font-semibold uppercase text-on-surface-variant">
+              <thead className="border-b border-border-base bg-surface-container-low text-xs font-semibold uppercase tracking-wide text-on-surface-variant">
                 <tr>
                   <th className="px-5 py-3">Report Name</th>
                   <th className="px-5 py-3">Description</th>
@@ -139,7 +139,7 @@ const PayrollReportsPageContent = () => {
                 {filtered.map((report) => {
                   const meta = CATEGORY_META[report.category]
                   return (
-                    <tr key={report.id} className="hover:bg-surface-container-low">
+                    <tr key={report.id} className="hover:bg-primary/5">
                       <td className="px-5 py-3">
                         <div className="flex items-center gap-3">
                           <span className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-control ${meta.iconClass}`}>

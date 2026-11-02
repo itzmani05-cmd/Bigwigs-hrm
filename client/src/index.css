@@ -54,6 +54,8 @@
   --color-on-background: #0c1d37;
   --color-bg-subtle: #f7f8fa;
   --color-border-base: #e3e7ed;
+  /* The app canvas behind cards: a cool tint so white cards read as raised. */
+  --color-page: #e8ecf2;
 
   /* Status fills: dots, bars, icons, tinted backgrounds (bg-success/10). */
   --color-success: #2e9467;
@@ -129,6 +131,10 @@
   --radius-lg: var(--radius-control);
   --radius-xl: var(--radius-surface);
   --radius-2xl: var(--radius-bubble);
+
+  /* Elevation. Cards (shadow-sm) sit one step above the page; menus, modals and
+     drawers (shadow-lg / shadow-xl) sit above those. */
+  --shadow-sm: 0 1px 2px 0 rgb(12 29 55 / 0.06), 0 1px 4px -1px rgb(12 29 55 / 0.08);
 
   /* Layout */
   --spacing-base: 4px;
@@ -211,6 +217,7 @@
   --color-on-background: #e8edf6;
   --color-bg-subtle: #0a111e;
   --color-border-base: #26344f;
+  --color-page: #0a111e;
 
   --color-success: #4cc38a;
   --color-warning: #f0b04a;
@@ -227,6 +234,8 @@
   --color-header: #121c2f;
 
   --color-scrim: #000000;
+
+  --shadow-sm: 0 1px 2px 0 rgb(0 0 0 / 0.35), 0 1px 4px -1px rgb(0 0 0 / 0.4);
 }
 
 * {

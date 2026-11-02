@@ -31,7 +31,10 @@ export class TaskAssigneesController {
 
   @Get()
   @RequirePermissions('task-assignees:read')
-  list(@Param('taskId', ParseUUIDPipe) taskId: string, @CurrentUser() currentUser: User) {
+  list(
+    @Param('taskId', ParseUUIDPipe) taskId: string,
+    @CurrentUser() currentUser: User,
+  ) {
     return this.assigneesService.list(taskId, currentUser.id);
   }
 

@@ -183,7 +183,7 @@ const ProjectTasksTab = ({ projectId }: { projectId: string }) => {
     return view === 'kanban' ? (
       <KanbanSkeleton />
     ) : (
-      <div className="rounded-surface border border-border-base bg-surface-container-lowest">
+      <div className="rounded-surface border border-border-base bg-surface-container-lowest shadow-sm">
         <TableSkeleton columns={6} rows={6} label="Loading tasks" />
       </div>
     )
@@ -318,7 +318,7 @@ const ProjectTasksTab = ({ projectId }: { projectId: string }) => {
 
   return (
     <div className="flex flex-col gap-4">
-      <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
+      <div className="flex flex-wrap items-center gap-2">
         <div className="flex flex-wrap items-center gap-1.5">
           <StatPill icon={ListChecks} label={`${allTasks.length} tasks`} tone="bg-surface-container-high text-on-surface-variant" />
           <StatPill icon={CheckCircle2} label={`${doneCount} done`} tone="bg-success/10 text-success-text" />
@@ -327,25 +327,6 @@ const ProjectTasksTab = ({ projectId }: { projectId: string }) => {
           )}
         </div>
 
-        <div className="flex items-center gap-2">
-          <div className="flex items-center rounded-control border border-border-base bg-surface-container-lowest p-0.5">
-            {viewButton('kanban', KanbanSquare, 'Kanban')}
-            {viewButton('table', Table2, 'Table')}
-          </div>
-          {canCreateTask && groups.length > 0 && (
-            <button
-              type="button"
-              onClick={() => setCreatingTask(true)}
-              className="flex h-9 items-center gap-1.5 rounded-control bg-primary px-3 text-sm font-semibold text-on-primary transition hover:bg-primary-container"
-            >
-              <Plus size={16} />
-              Add task
-            </button>
-          )}
-        </div>
-      </div>
-
-      <div className="flex flex-col gap-2 sm:flex-row sm:flex-wrap sm:items-center">
         <label className="relative block sm:w-64">
           <Search size={15} className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-outline" />
           <input
@@ -394,7 +375,23 @@ const ProjectTasksTab = ({ projectId }: { projectId: string }) => {
             Clear
           </button>
         )}
-        {view === 'table' && canManageGroup && <div className="sm:ml-auto sm:w-48">{addGroupControl}</div>}
+        {view === 'table' && canManageGroup && <div className="w-48">{addGroupControl}</div>}
+        <div className="ml-auto flex items-center gap-2">
+          <div className="flex items-center rounded-control border border-border-base bg-surface-container-lowest p-0.5">
+            {viewButton('kanban', KanbanSquare, 'Kanban')}
+            {viewButton('table', Table2, 'Table')}
+          </div>
+          {canCreateTask && groups.length > 0 && (
+            <button
+              type="button"
+              onClick={() => setCreatingTask(true)}
+              className="flex h-9 items-center gap-1.5 rounded-control bg-primary px-3 text-sm font-semibold text-on-primary transition hover:bg-primary-container"
+            >
+              <Plus size={16} />
+              Add task
+            </button>
+          )}
+        </div>
       </div>
 
       {view === 'kanban' ? (

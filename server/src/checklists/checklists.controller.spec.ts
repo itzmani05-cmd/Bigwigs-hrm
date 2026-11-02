@@ -56,7 +56,9 @@ describe('ChecklistsController (HTTP)', () => {
       .compile();
 
     app = moduleRef.createNestApplication();
-    app.useGlobalPipes(new ValidationPipe({ whitelist: true, transform: true }));
+    app.useGlobalPipes(
+      new ValidationPipe({ whitelist: true, transform: true }),
+    );
     await app.init();
   });
 
@@ -80,10 +82,13 @@ describe('ChecklistsController (HTTP)', () => {
       .patch(`/checklists/mine/items/${UUID}`)
       .send({ status: 'FINISHED' })
       .expect(400);
-    await http().patch('/checklists/mine/items/not-a-uuid').send({ status: 'DONE' }).expect(400);
+    await http()
+      .patch('/checklists/mine/items/not-a-uuid')
+      .send({ status: 'DONE' })
+      .expect(400);
   });
 
-  it('ON-HTTP-03 reading someone else\'s checklist needs checklists:read', async () => {
+  it("ON-HTTP-03 reading someone else's checklist needs checklists:read", async () => {
     await http().get(`/employees/${UUID}/checklists/ONBOARDING`).expect(403);
     grant('checklists:read');
     await http().get(`/employees/${UUID}/checklists/ONBOARDING`).expect(200);
@@ -97,18 +102,28 @@ describe('ChecklistsController (HTTP)', () => {
 
   it('ON-HTTP-05 starting a checklist needs checklists:manage and is audited', async () => {
     grant('checklists:read');
-    await http().post(`/employees/${UUID}/checklists/ONBOARDING/start`).expect(403);
+    await http()
+      .post(`/employees/${UUID}/checklists/ONBOARDING/start`)
+      .expect(403);
     grant('checklists:manage');
-    await http().post(`/employees/${UUID}/checklists/ONBOARDING/start`).expect(201);
+    await http()
+      .post(`/employees/${UUID}/checklists/ONBOARDING/start`)
+      .expect(201);
     expect(audit.log).toHaveBeenCalledWith(
       expect.objectContaining({ action: 'CHECKLIST_STARTED' }),
     );
   });
 
   it('ON-HTTP-06 completing a step needs checklists:update and is audited', async () => {
-    await http().patch(`/checklist-items/${UUID}`).send({ status: 'DONE' }).expect(403);
+    await http()
+      .patch(`/checklist-items/${UUID}`)
+      .send({ status: 'DONE' })
+      .expect(403);
     grant('checklists:update');
-    await http().patch(`/checklist-items/${UUID}`).send({ status: 'DONE' }).expect(200);
+    await http()
+      .patch(`/checklist-items/${UUID}`)
+      .send({ status: 'DONE' })
+      .expect(200);
     expect(audit.log).toHaveBeenCalledWith(
       expect.objectContaining({ action: 'CHECKLIST_ITEM_UPDATED' }),
     );
@@ -124,7 +139,10 @@ describe('ChecklistsController (HTTP)', () => {
 
   it('ON-HTTP-08 editing templates needs checklists:manage', async () => {
     await http().get('/checklist-templates').expect(403);
-    await http().put(`/checklist-templates/${UUID}/items`).send({ items: [] }).expect(403);
+    await http()
+      .put(`/checklist-templates/${UUID}/items`)
+      .send({ items: [] })
+      .expect(403);
     grant('checklists:manage');
     await http().get('/checklist-templates').expect(200);
   });

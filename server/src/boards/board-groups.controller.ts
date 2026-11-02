@@ -32,7 +32,10 @@ export class BoardGroupsController {
 
   @Get('boards/:boardId/groups')
   @RequirePermissions('board-groups:read')
-  list(@Param('boardId', ParseUUIDPipe) boardId: string, @CurrentUser() currentUser: User) {
+  list(
+    @Param('boardId', ParseUUIDPipe) boardId: string,
+    @CurrentUser() currentUser: User,
+  ) {
     return this.groupsService.list(boardId, currentUser.id);
   }
 

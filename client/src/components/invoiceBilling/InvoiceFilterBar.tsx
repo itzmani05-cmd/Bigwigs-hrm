@@ -13,7 +13,7 @@ interface InvoiceFilterBarProps {
 }
 
 const InvoiceFilterBar = ({ searchValue, onSearchChange, searchPlaceholder, children, onReset, hasFilters }: InvoiceFilterBarProps) => (
-  <div className="flex flex-col gap-3 rounded-surface border border-border-base bg-surface-container-lowest p-3.5 lg:flex-row lg:flex-wrap lg:items-center lg:justify-between">
+  <div className="flex flex-col gap-3 rounded-surface border border-border-base bg-surface-container-lowest shadow-sm p-3.5 lg:flex-row lg:flex-wrap lg:items-center lg:justify-between">
     <div className="relative w-full lg:w-64">
       <input
         value={searchValue}

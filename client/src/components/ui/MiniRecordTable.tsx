@@ -18,7 +18,7 @@ const MiniRecordTable = <T,>({ columns, rows, rowKey, emptyMessage = 'No records
   if (rows.length === 0) return <EmptyState message={emptyMessage} />
   return (
     <table className="w-full text-left text-sm">
-      <thead className="border-b border-border-base bg-surface-container-low/50 text-xs font-semibold uppercase text-on-surface-variant">
+      <thead className="border-b border-border-base bg-surface-container-low text-xs font-semibold uppercase tracking-wide text-on-surface-variant">
         <tr>
           {columns.map((column) => (
             <th key={column.header} className="py-2 pr-3">

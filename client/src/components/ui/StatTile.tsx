@@ -12,6 +12,16 @@ const TREND_TEXT: Record<TrendDirection, string> = {
   flat: 'text-on-surface-variant',
 }
 
+export type StatTone = 'primary' | 'success' | 'warning' | 'danger' | 'neutral'
+
+const TONE_CHIP: Record<StatTone, string> = {
+  primary: 'bg-primary/10 text-primary',
+  success: 'bg-success/10 text-success-text',
+  warning: 'bg-warning/10 text-warning-text',
+  danger: 'bg-danger/10 text-danger-text',
+  neutral: 'bg-on-surface-variant/10 text-on-surface-variant',
+}
+
 export interface StatTrend {
   direction: TrendDirection
   value: string
@@ -24,6 +34,10 @@ interface StatTileProps {
   label: string
   sublabel?: string
   trend?: StatTrend
+  /** A glyph that says what the figure counts, shown in a tinted chip. Pair it with `tone`. */
+  icon?: LucideIcon
+  /** What the chip's colour means: success = good, warning = watch, danger = act. Defaults to primary. */
+  tone?: StatTone
   /**
    * Something here needs attention (overdue invoices, a failed payment): the
    * figure is shown in red. Leave it off otherwise; colour means "look at this".
@@ -35,17 +49,17 @@ interface StatTileProps {
 }
 
 /**
- * The app's one stat card: a label and a figure on a plain card, with an
- * optional trend or note underneath. No icons or colour fills, so a row of
- * them reads as numbers rather than decoration.
+ * The app's one stat card: a label and a figure, with an optional trend or
+ * note underneath. An icon chip is optional and its colour carries meaning
+ * (see `tone`), so only add one where it tells the tiles in a row apart.
  */
-const StatTile = ({ value, label, sublabel, trend, alert = false, loading = false, to }: StatTileProps) => {
+const StatTile = ({ value, label, sublabel, trend, icon: Icon, tone = 'primary', alert = false, loading = false, to }: StatTileProps) => {
   const TrendIcon = trend ? TREND_ICONS[trend.direction] : null
-  const className = `min-w-0 rounded-surface border border-border-base bg-surface-container-lowest p-4 ${
-    to ? 'block transition hover:border-primary/40 hover:bg-surface-container-low' : ''
+  const className = `flex min-w-0 items-start justify-between gap-3 rounded-surface border border-border-base bg-surface-container-lowest p-4 shadow-sm ${
+    to ? 'transition hover:border-primary/40 hover:bg-surface-container-low' : ''
   }`
-  const body = (
-    <>
+  const text = (
+    <div className="min-w-0">
       <p className="truncate text-sm text-on-surface-variant">{label}</p>
       {loading ? (
         <span className="mt-1 flex h-[30px] items-center">
@@ -73,6 +87,19 @@ const StatTile = ({ value, label, sublabel, trend, alert = false, loading = fals
             {sublabel && <span className="truncate">{sublabel}</span>}
           </p>
         )
+      )}
+    </div>
+  )
+  const body = (
+    <>
+      {text}
+      {Icon && (
+        <span
+          className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-control ${TONE_CHIP[alert ? 'danger' : tone]}`}
+          aria-hidden="true"
+        >
+          <Icon size={18} strokeWidth={1.75} />
+        </span>
       )}
     </>
   )

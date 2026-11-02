@@ -1,5 +1,5 @@
 import { useQuery } from '@tanstack/react-query'
-import { Banknote, CalendarClock, Download, Eye, Headset, Landmark } from 'lucide-react'
+import { Banknote, CalendarClock, Download, Eye, Headset, Landmark, TrendingDown, TrendingUp } from 'lucide-react'
 import { useMemo, useState } from 'react'
 import PayslipDetailDrawer from '../../components/payroll/PayslipDetailDrawer'
 import { payrollSelectClass } from '../../components/payroll/PayrollFilterBar'
@@ -48,7 +48,7 @@ const downloadBlob = (blob: Blob, filename: string) => {
 const badgeStatusFor = (row: PayslipRow) => (row.payslip?.status === 'PUBLISHED' ? 'PAID' : 'PENDING')
 
 const LineTotals = ({ title, lines, total }: { title: string; lines: PayslipRow['earnings']; total: number }) => (
-  <div className="rounded-surface border border-border-base bg-surface-container-lowest p-4">
+  <div className="rounded-surface border border-border-base bg-surface-container-lowest shadow-sm p-4">
     <p className="text-body-semibold text-on-surface">{title}</p>
     <div className="mt-3 flex flex-col gap-2">
       {lines.length === 0 ? (
@@ -214,21 +214,28 @@ const MyPayslipsPageContent = () => {
       <div className="grid grid-cols-2 gap-gutter lg:grid-cols-4">
         <StatTile
           label="Last Paid Salary"
+          icon={Banknote}
+          tone="success"
           value={latest ? formatInr(latest.netSalary) : '—'}
           sublabel={latest ? monthLabel(latest.payPeriod.payrollMonth, latest.payPeriod.payrollYear) : 'No payslips yet'}
         />
         <StatTile
           label="Next Payroll Date"
+          icon={CalendarClock}
           value={formatDate(nextPayrollDate)}
           sublabel={hasCurrentMonthPayslip ? 'Upcoming' : 'Processing this month'}
         />
         <StatTile
           label="Total Earnings (YTD)"
+          icon={TrendingUp}
+          tone="success"
           value={formatInr(ytdEarnings)}
           sublabel={fyLabel(fyStartYear)}
         />
         <StatTile
           label="Total Deductions (YTD)"
+          icon={TrendingDown}
+          tone="neutral"
           value={formatInr(ytdDeductions)}
           sublabel={fyLabel(fyStartYear)}
         />
@@ -266,7 +273,7 @@ const MyPayslipsPageContent = () => {
                 ) : (
                   <div className="overflow-x-auto table-scroll">
                     <table className="w-full text-left text-sm">
-                      <thead className="border-b border-border-base bg-surface-container-low/50 text-xs font-semibold uppercase text-on-surface-variant">
+                      <thead className="border-b border-border-base bg-surface-container-low text-xs font-semibold uppercase tracking-wide text-on-surface-variant">
                         <tr>
                           <th className="px-5 py-3">Month</th>
                           <th className="px-5 py-3">Pay Date</th>
@@ -279,7 +286,7 @@ const MyPayslipsPageContent = () => {
                       </thead>
                       <tbody className="divide-y divide-border-base">
                         {pageRows.map((row) => (
-                          <tr key={row.payPeriod.payrollRunId} className="hover:bg-surface-container-low">
+                          <tr key={row.payPeriod.payrollRunId} className="hover:bg-primary/5">
                             <td className="px-5 py-3 font-semibold text-on-surface">
                               {monthLabel(row.payPeriod.payrollMonth, row.payPeriod.payrollYear)}
                             </td>

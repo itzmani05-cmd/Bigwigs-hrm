@@ -77,10 +77,12 @@ describe('ChecklistsService lifecycle', () => {
     });
     prisma.$transaction.mockResolvedValue([]);
     // Unless a test says otherwise, saving a checklist returns what was stored plus the change.
-    prisma.employeeChecklist.update.mockImplementation(async ({ data }: any) => ({
-      ...(await prisma.employeeChecklist.findUniqueOrThrow()),
-      ...data,
-    }));
+    prisma.employeeChecklist.update.mockImplementation(
+      async ({ data }: any) => ({
+        ...(await prisma.employeeChecklist.findUniqueOrThrow()),
+        ...data,
+      }),
+    );
     service = new ChecklistsService(prisma as any, autoChecks as any);
   });
 
@@ -104,7 +106,11 @@ describe('ChecklistsService lifecycle', () => {
       expect(due[0]).toEqual(new Date(JOINED.getTime() + 3 * DAY_MS));
       expect(due[1]).toBeNull();
       expect(due[2]).toEqual(new Date(JOINED.getTime() - 2 * DAY_MS));
-      expect(data.items.create.map((i: any) => i.title)).toEqual(['A', 'B', 'C']);
+      expect(data.items.create.map((i: any) => i.title)).toEqual([
+        'A',
+        'B',
+        'C',
+      ]);
     });
 
     it('OFF-CL-01 offboarding due dates count from the last working day, not joining', async () => {
@@ -131,7 +137,10 @@ describe('ChecklistsService lifecycle', () => {
 
       expect(prisma.checklistTemplate.create).toHaveBeenCalledWith(
         expect.objectContaining({
-          data: expect.objectContaining({ type: 'ONBOARDING', isDefault: true }),
+          data: expect.objectContaining({
+            type: 'ONBOARDING',
+            isDefault: true,
+          }),
         }),
       );
     });
@@ -221,10 +230,16 @@ describe('ChecklistsService lifecycle', () => {
 
     it('ON-CL-09 a system step flips to DONE once the work is done', async () => {
       const items = [
-        dbItem({ kind: 'AUTO', autoCheckKey: 'FIRST_LOGIN', status: 'PENDING' }),
+        dbItem({
+          kind: 'AUTO',
+          autoCheckKey: 'FIRST_LOGIN',
+          status: 'PENDING',
+        }),
       ];
       prisma.employeeChecklist.findUnique.mockResolvedValue(row({ items }));
-      prisma.employeeChecklist.findUniqueOrThrow.mockResolvedValue(row({ items }));
+      prisma.employeeChecklist.findUniqueOrThrow.mockResolvedValue(
+        row({ items }),
+      );
       autoChecks.has.mockReturnValue(true);
       autoChecks.evaluate.mockResolvedValue(true);
 
@@ -240,10 +255,16 @@ describe('ChecklistsService lifecycle', () => {
 
     it('OFF-CL-06 a system step that was DONE goes back to PENDING when the data changes', async () => {
       const items = [
-        dbItem({ kind: 'AUTO', autoCheckKey: 'ASSETS_RETURNED', status: 'DONE' }),
+        dbItem({
+          kind: 'AUTO',
+          autoCheckKey: 'ASSETS_RETURNED',
+          status: 'DONE',
+        }),
       ];
       prisma.employeeChecklist.findUnique.mockResolvedValue(row({ items }));
-      prisma.employeeChecklist.findUniqueOrThrow.mockResolvedValue(row({ items }));
+      prisma.employeeChecklist.findUniqueOrThrow.mockResolvedValue(
+        row({ items }),
+      );
       autoChecks.has.mockReturnValue(true);
       autoChecks.evaluate.mockResolvedValue(false);
 
@@ -251,17 +272,26 @@ describe('ChecklistsService lifecycle', () => {
 
       expect(prisma.employeeChecklistItem.update).toHaveBeenCalledWith(
         expect.objectContaining({
-          data: expect.objectContaining({ status: 'PENDING', completedAt: null }),
+          data: expect.objectContaining({
+            status: 'PENDING',
+            completedAt: null,
+          }),
         }),
       );
     });
 
     it('ON-CL-10 a system step someone skipped stays skipped', async () => {
       const items = [
-        dbItem({ kind: 'AUTO', autoCheckKey: 'FIRST_LOGIN', status: 'SKIPPED' }),
+        dbItem({
+          kind: 'AUTO',
+          autoCheckKey: 'FIRST_LOGIN',
+          status: 'SKIPPED',
+        }),
       ];
       prisma.employeeChecklist.findUnique.mockResolvedValue(row({ items }));
-      prisma.employeeChecklist.findUniqueOrThrow.mockResolvedValue(row({ items }));
+      prisma.employeeChecklist.findUniqueOrThrow.mockResolvedValue(
+        row({ items }),
+      );
       autoChecks.has.mockReturnValue(true);
       autoChecks.evaluate.mockResolvedValue(false);
 
@@ -278,7 +308,9 @@ describe('ChecklistsService lifecycle', () => {
         dbItem({ id: 'c', status: 'PENDING', isRequired: false }),
       ];
       prisma.employeeChecklist.findUnique.mockResolvedValue(row({ items }));
-      prisma.employeeChecklist.findUniqueOrThrow.mockResolvedValue(row({ items }));
+      prisma.employeeChecklist.findUniqueOrThrow.mockResolvedValue(
+        row({ items }),
+      );
 
       const result = await service.get('e1', 'ONBOARDING');
 
@@ -294,17 +326,26 @@ describe('ChecklistsService lifecycle', () => {
         dbItem({ id: 'd', dueDate: null }),
       ];
       prisma.employeeChecklist.findUnique.mockResolvedValue(row({ items }));
-      prisma.employeeChecklist.findUniqueOrThrow.mockResolvedValue(row({ items }));
+      prisma.employeeChecklist.findUniqueOrThrow.mockResolvedValue(
+        row({ items }),
+      );
 
       const result = await service.get('e1', 'ONBOARDING');
 
-      expect(result?.items.map((i) => i.overdue)).toEqual([true, false, false, false]);
+      expect(result?.items.map((i) => i.overdue)).toEqual([
+        true,
+        false,
+        false,
+        false,
+      ]);
     });
 
     it('ON-CL-13 an all-optional checklist reads as 100% rather than dividing by zero', async () => {
       const items = [dbItem({ isRequired: false })];
       prisma.employeeChecklist.findUnique.mockResolvedValue(row({ items }));
-      prisma.employeeChecklist.findUniqueOrThrow.mockResolvedValue(row({ items }));
+      prisma.employeeChecklist.findUniqueOrThrow.mockResolvedValue(
+        row({ items }),
+      );
 
       const result = await service.get('e1', 'ONBOARDING');
 
@@ -313,7 +354,10 @@ describe('ChecklistsService lifecycle', () => {
   });
 
   describe('updating steps', () => {
-    const stubItem = (over: Record<string, unknown> = {}, status = 'IN_PROGRESS') =>
+    const stubItem = (
+      over: Record<string, unknown> = {},
+      status = 'IN_PROGRESS',
+    ) =>
       prisma.employeeChecklistItem.findUnique.mockResolvedValue({
         ...dbItem(over),
         checklist: { id: 'c1', status },
@@ -328,14 +372,16 @@ describe('ChecklistsService lifecycle', () => {
 
     it('OFF-UP-01 a cancelled checklist cannot be edited', async () => {
       stubItem({}, 'CANCELLED');
-      await expect(service.updateItem('i1', 'u', 'DONE')).rejects.toBeInstanceOf(
-        BadRequestException,
-      );
+      await expect(
+        service.updateItem('i1', 'u', 'DONE'),
+      ).rejects.toBeInstanceOf(BadRequestException);
     });
 
     it('ON-UP-02 a manual step can be marked done, recording who and when', async () => {
       stubItem();
-      prisma.employeeChecklist.findUniqueOrThrow.mockResolvedValue(row({ items: [dbItem({ status: 'DONE' })] }));
+      prisma.employeeChecklist.findUniqueOrThrow.mockResolvedValue(
+        row({ items: [dbItem({ status: 'DONE' })] }),
+      );
 
       await service.updateItem('i1', 'u-hr', 'DONE', 'looks good');
 
@@ -352,7 +398,9 @@ describe('ChecklistsService lifecycle', () => {
 
     it('ON-UP-03 reopening a step clears who completed it', async () => {
       stubItem({ status: 'DONE' });
-      prisma.employeeChecklist.findUniqueOrThrow.mockResolvedValue(row({ items: [dbItem()] }));
+      prisma.employeeChecklist.findUniqueOrThrow.mockResolvedValue(
+        row({ items: [dbItem()] }),
+      );
 
       await service.updateItem('i1', 'u-hr', 'PENDING');
 
@@ -364,7 +412,9 @@ describe('ChecklistsService lifecycle', () => {
 
     it('ON-UP-04 a system step can be skipped by a person', async () => {
       stubItem({ kind: 'AUTO', autoCheckKey: 'FIRST_LOGIN' });
-      prisma.employeeChecklist.findUniqueOrThrow.mockResolvedValue(row({ items: [dbItem({ status: 'SKIPPED' })] }));
+      prisma.employeeChecklist.findUniqueOrThrow.mockResolvedValue(
+        row({ items: [dbItem({ status: 'SKIPPED' })] }),
+      );
 
       await service.updateItem('i1', 'u-hr', 'SKIPPED');
 
@@ -373,7 +423,9 @@ describe('ChecklistsService lifecycle', () => {
 
     it('ON-UP-05 blocking a step does not close it', async () => {
       stubItem();
-      prisma.employeeChecklist.findUniqueOrThrow.mockResolvedValue(row({ items: [dbItem({ status: 'BLOCKED' })] }));
+      prisma.employeeChecklist.findUniqueOrThrow.mockResolvedValue(
+        row({ items: [dbItem({ status: 'BLOCKED' })] }),
+      );
 
       await service.updateItem('i1', 'u-hr', 'BLOCKED');
 
@@ -385,14 +437,21 @@ describe('ChecklistsService lifecycle', () => {
 
     it('ON-UP-06 finishing the last required step completes the checklist', async () => {
       stubItem();
-      prisma.employeeChecklist.findUniqueOrThrow.mockResolvedValue(row({ items: [dbItem({ status: 'DONE' })] }));
-      prisma.employeeChecklist.update.mockResolvedValue(row({ status: 'COMPLETED', items: [] }));
+      prisma.employeeChecklist.findUniqueOrThrow.mockResolvedValue(
+        row({ items: [dbItem({ status: 'DONE' })] }),
+      );
+      prisma.employeeChecklist.update.mockResolvedValue(
+        row({ status: 'COMPLETED', items: [] }),
+      );
 
       await service.updateItem('i1', 'u-hr', 'DONE');
 
       expect(prisma.employeeChecklist.update).toHaveBeenCalledWith(
         expect.objectContaining({
-          data: expect.objectContaining({ status: 'COMPLETED', completedBy: 'u-hr' }),
+          data: expect.objectContaining({
+            status: 'COMPLETED',
+            completedBy: 'u-hr',
+          }),
         }),
       );
     });
@@ -408,7 +467,10 @@ describe('ChecklistsService lifecycle', () => {
 
       expect(prisma.employeeChecklist.update).toHaveBeenCalledWith(
         expect.objectContaining({
-          data: expect.objectContaining({ status: 'IN_PROGRESS', completedAt: null }),
+          data: expect.objectContaining({
+            status: 'IN_PROGRESS',
+            completedAt: null,
+          }),
         }),
       );
     });

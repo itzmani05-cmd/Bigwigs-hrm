@@ -46,7 +46,7 @@ const CollapsibleSection = ({
         type="button"
         onClick={toggle}
         aria-expanded={open}
-        className="flex w-full items-center justify-between gap-3 rounded-surface border border-border-base bg-surface-container-lowest px-5 py-3 text-left transition hover:bg-surface-container-low"
+        className="flex w-full items-center justify-between gap-3 rounded-surface border border-border-base bg-surface-container-lowest shadow-sm px-5 py-3 text-left transition hover:bg-surface-container-low"
       >
         <span>
           <span className="block text-base font-bold text-on-surface">{title}</span>

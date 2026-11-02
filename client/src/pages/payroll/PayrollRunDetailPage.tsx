@@ -1,5 +1,5 @@
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { AlertTriangle, Banknote, Calculator, CheckCircle2, Lock, RotateCcw, Send, Trash2, XCircle } from 'lucide-react'
+import { AlertTriangle, Banknote, Calculator, CheckCircle2, Landmark, Lock, RotateCcw, Send, Trash2, Users, XCircle } from 'lucide-react'
 import { useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import { toast } from 'sonner'
@@ -299,13 +299,15 @@ const PayrollRunDetailContent = ({ runId }: { runId: string }) => {
       <div className="grid grid-cols-2 gap-gutter lg:grid-cols-4">
         <StatTile
           label="Employees"
+          icon={Users}
           value={`${run.employees}`}
           sublabel={run.itemCounts.hold ? `${run.itemCounts.hold} on hold` : run.readiness ? `${run.readiness.eligibleEmployees} eligible` : undefined}
         />
-        <StatTile label="Net Salary" value={formatInr(run.netSalary)} sublabel={`Gross ${formatInr(run.totalEarnings)}`} />
-        <StatTile label="Deductions" value={formatInr(run.totalDeductions)} sublabel="PF, ESI, PT, TDS, recoveries" />
+        <StatTile label="Net Salary" icon={Banknote} tone="success" value={formatInr(run.netSalary)} sublabel={`Gross ${formatInr(run.totalEarnings)}`} />
+        <StatTile label="Deductions" icon={Calculator} tone="neutral" value={formatInr(run.totalDeductions)} sublabel="PF, ESI, PT, TDS, recoveries" />
         <StatTile
           label="Employer Cost"
+          icon={Landmark}
           value={formatInr(run.employerCost)}
           sublabel={`Contributions ${formatInr(run.totalEmployerContributions)}`}
         />
@@ -376,7 +378,7 @@ const PayrollRunDetailContent = ({ runId }: { runId: string }) => {
           ) : (
             <div className="overflow-x-auto table-scroll">
               <table className="w-full text-left text-sm">
-                <thead className="border-b border-border-base bg-surface-container-low/50 text-xs font-semibold uppercase text-on-surface-variant">
+                <thead className="border-b border-border-base bg-surface-container-low text-xs font-semibold uppercase tracking-wide text-on-surface-variant">
                   <tr>
                     <th className="px-5 py-3">Employee</th>
                     <th className="px-5 py-3">Paid Days</th>

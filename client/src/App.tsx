@@ -55,6 +55,7 @@ const StatutoryRulesPage = lazyPage(() => import('./pages/payroll/StatutoryRules
 const TaxDeclarationsPage = lazyPage(() => import('./pages/payroll/TaxDeclarationsPage'))
 const RolesPermissionsPage = lazyPage(() => import('./pages/roles/RolesPermissionsPage'))
 const UserProfileSettingsPage = lazyPage(() => import('./pages/settings/UserProfileSettingsPage'))
+const SpreadsheetPage = lazyPage(() => import('./pages/spreadsheet/SpreadsheetPage'))
 const SignupPage = lazyPage(() => import('./pages/SignupPage'))
 const LegalPage = lazyPage(() => import('./pages/LegalPage'))
 
@@ -117,6 +118,7 @@ const App = () => {
           <Route path="/payroll/statutory-rules" element={<StatutoryRulesPage />} />
           <Route path="/payroll/tax-declarations" element={<TaxDeclarationsPage />} />
           <Route path="/payroll/reports" element={<PayrollReportsPage />} />
+          <Route path="/spreadsheet" element={<SpreadsheetPage />} />
           <Route path="/settings" element={<UserProfileSettingsPage />} />
           <Route path="/roles" element={<RolesPermissionsPage />} />
           <Route path="/audit-flags" element={<AuditFlagsPage />} />

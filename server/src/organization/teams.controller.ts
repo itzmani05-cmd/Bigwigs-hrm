@@ -56,7 +56,10 @@ export class TeamsController {
 
   @Post(':teamId/members')
   @RequirePermissions('teams:manage-members')
-  addMember(@Param('teamId', ParseUUIDPipe) teamId: string, @Body() dto: AddTeamMemberDto) {
+  addMember(
+    @Param('teamId', ParseUUIDPipe) teamId: string,
+    @Body() dto: AddTeamMemberDto,
+  ) {
     return this.teamsService.addMember(teamId, dto);
   }
 

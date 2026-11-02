@@ -43,7 +43,10 @@ export class DesignationsController {
 
   @Patch(':id')
   @RequirePermissions('designations:update')
-  update(@Param('id', ParseUUIDPipe) id: string, @Body() dto: UpdateDesignationDto) {
+  update(
+    @Param('id', ParseUUIDPipe) id: string,
+    @Body() dto: UpdateDesignationDto,
+  ) {
     return this.designationsService.update(id, dto);
   }
 

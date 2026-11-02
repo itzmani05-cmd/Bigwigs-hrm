@@ -91,11 +91,13 @@ describe('ExitAutomationService', () => {
       ]);
       tasks.recipients.mockResolvedValue(['u-mgr']);
       notifications.alreadyNotifiedMany.mockImplementation(
-        async (pairs: Array<{ userId: string; entityId: string }>) =>
-          new Set(
-            pairs
-              .filter((pair) => pair.entityId === 'done-before')
-              .map((pair) => `${pair.userId}:${pair.entityId}`),
+        (pairs: Array<{ userId: string; entityId: string }>) =>
+          Promise.resolve(
+            new Set(
+              pairs
+                .filter((pair) => pair.entityId === 'done-before')
+                .map((pair) => `${pair.userId}:${pair.entityId}`),
+            ),
           ),
       );
 

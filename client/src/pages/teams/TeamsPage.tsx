@@ -200,7 +200,7 @@ const TeamMembersPanel = ({ teamId, onClose }: { teamId: string; onClose: () => 
         {team?.description && <p className="text-sm text-on-surface-variant">{team.description}</p>}
 
         {team?.teamLeader && (
-          <div className="flex items-center gap-3 rounded-surface border border-border-base bg-surface-container-lowest p-3">
+          <div className="flex items-center gap-3 rounded-surface border border-border-base bg-surface-container-lowest shadow-sm p-3">
             <Avatar name={personName(team.teamLeader)} src={employeePhotoSrc(team.teamLeader.id, team.teamLeader.profilePhotoUrl)} size="sm" />
             <div className="min-w-0">
               <p className="text-label-caps uppercase text-on-surface-variant">Team leader</p>

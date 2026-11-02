@@ -5,7 +5,7 @@ import { requestLogger } from './request-logger';
 const make = (incoming?: string) => {
   const res = Object.assign(new EventEmitter(), {
     statusCode: 200,
-    headers: {} as Record<string, string>,
+    headers: {},
     setHeader(name: string, value: string) {
       this.headers[name] = value;
     },

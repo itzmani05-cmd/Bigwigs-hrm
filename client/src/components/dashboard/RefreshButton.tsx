@@ -36,7 +36,7 @@ const RefreshButton = () => {
       type="button"
       onClick={refresh}
       disabled={fetching}
-      className="flex shrink-0 items-center gap-1.5 rounded-control border border-border-base bg-surface-container-lowest px-3 py-1.5 text-xs font-semibold text-on-surface-variant transition hover:bg-surface-container-low disabled:opacity-70"
+      className="flex shrink-0 items-center gap-1.5 rounded-control border border-sidebar-border bg-sidebar-hover px-3 py-1.5 text-xs font-semibold text-sidebar-text transition hover:bg-sidebar-active hover:text-sidebar-text-strong disabled:opacity-70"
       aria-label="Refresh dashboard"
     >
       <RefreshCw size={13} className={fetching ? 'animate-spin' : ''} />

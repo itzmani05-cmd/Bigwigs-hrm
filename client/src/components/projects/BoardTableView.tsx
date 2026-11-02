@@ -170,7 +170,7 @@ const GroupTable = ({
       </div>
 
       {expanded && (
-        <div className="overflow-hidden rounded-surface border border-border-base bg-surface">
+        <div className="overflow-hidden rounded-surface border border-border-base bg-surface shadow-sm">
           <table className="w-full border-collapse text-left">
             <thead>
               <tr className="border-b border-border-base bg-surface-container-lowest">
@@ -207,7 +207,7 @@ const GroupTable = ({
                   const priority = priorityStyle(task.priority)
                   const timeline = timelineInfo(task)
                   return (
-                    <tr key={task.id} className="group transition-colors hover:bg-surface-container-low">
+                    <tr key={task.id} className="group transition-colors hover:bg-primary/5">
                       <td className="px-4 py-2">
                         <button
                           type="button"

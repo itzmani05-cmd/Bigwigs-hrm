@@ -42,7 +42,7 @@ export const StatTilesSkeleton = ({
 }) => (
   <SkeletonRegion label={label} className={className}>
     {Array.from({ length: count }, (_, index) => (
-      <div key={index} className="flex min-w-0 items-start gap-3 rounded-surface border border-border-base bg-surface-container-lowest p-4">
+      <div key={index} className="flex min-w-0 items-start gap-3 rounded-surface border border-border-base bg-surface-container-lowest shadow-sm p-4">
         <Skeleton className="h-11 w-11 shrink-0 rounded-control" />
         <div className="min-w-0 flex-1 space-y-2 pt-1">
           <Skeleton className="h-6 w-16" />
@@ -220,7 +220,7 @@ export const DetailPageSkeleton = ({
     {tiles > 0 && (
       <div className="grid grid-cols-2 gap-gutter lg:grid-cols-4">
         {Array.from({ length: tiles }, (_, index) => (
-          <div key={index} className="flex items-start gap-3 rounded-surface border border-border-base bg-surface-container-lowest p-4">
+          <div key={index} className="flex items-start gap-3 rounded-surface border border-border-base bg-surface-container-lowest shadow-sm p-4">
             <Skeleton className="h-11 w-11 shrink-0 rounded-control" />
             <div className="flex-1 space-y-2 pt-1">
               <Skeleton className="h-6 w-16" />
@@ -236,11 +236,11 @@ export const DetailPageSkeleton = ({
       ))}
     </div>
     <div className="grid grid-cols-1 gap-gutter lg:grid-cols-12">
-      <div className="rounded-surface border border-border-base bg-surface-container-lowest p-5 lg:col-span-8">
+      <div className="rounded-surface border border-border-base bg-surface-container-lowest shadow-sm p-5 lg:col-span-8">
         <Skeleton className="mb-4 h-4 w-40" />
         <SkeletonText lines={6} />
       </div>
-      <div className="rounded-surface border border-border-base bg-surface-container-lowest p-5 lg:col-span-4">
+      <div className="rounded-surface border border-border-base bg-surface-container-lowest shadow-sm p-5 lg:col-span-4">
         <Skeleton className="mb-4 h-4 w-32" />
         <div className="flex flex-col gap-3">
           {Array.from({ length: 5 }, (_, index) => (
@@ -267,7 +267,7 @@ export const PageSkeleton = () => (
         <Skeleton key={index} className="h-[78px] rounded-surface" />
       ))}
     </div>
-    <div className="rounded-surface border border-border-base bg-surface-container-lowest">
+    <div className="rounded-surface border border-border-base bg-surface-container-lowest shadow-sm">
       <TableSkeleton columns={5} rows={6} header label="Loading page" />
     </div>
   </SkeletonRegion>

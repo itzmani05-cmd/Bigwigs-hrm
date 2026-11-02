@@ -1,10 +1,12 @@
-import { Activity, Calendar, ListChecks, Menu, Moon, Search, Sun } from 'lucide-react'
-import { Link } from 'react-router-dom'
+import { Activity, Calendar, ChevronDown, ListChecks, LogOut, Menu, Moon, Search, Sun, UserCircle2 } from 'lucide-react'
+import { useEffect, useRef, useState } from 'react'
+import { Link, useNavigate } from 'react-router-dom'
 import { useAuth } from '../../context/AuthContext'
 import { employeePhotoSrc } from '../../lib/employeePhoto'
 import AvatarPhoto from '../ui/AvatarPhoto'
 import { initialsOf, profileName } from '../../lib/profileName'
 import { useTheme } from '../../lib/theme'
+import Breadcrumbs from './Breadcrumbs'
 import StickyNotesPopover from './StickyNotesPopover'
 
 const iconButton =
@@ -15,9 +17,34 @@ const iconButton =
  * sidebar now, so the bar no longer changes between the dashboard and other pages.
  */
 const TopBar = ({ onMenuClick }: { onMenuClick?: () => void }) => {
-  const { profile, hasPermission } = useAuth()
+  const { profile, hasPermission, logout } = useAuth()
   const { theme, toggle } = useTheme()
+  const navigate = useNavigate()
   const name = profileName(profile)
+  const [menuOpen, setMenuOpen] = useState(false)
+  const menuRef = useRef<HTMLDivElement>(null)
+
+  useEffect(() => {
+    if (!menuOpen) return
+    const onPointerDown = (event: MouseEvent) => {
+      if (!menuRef.current?.contains(event.target as Node)) setMenuOpen(false)
+    }
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') setMenuOpen(false)
+    }
+    document.addEventListener('mousedown', onPointerDown)
+    document.addEventListener('keydown', onKeyDown)
+    return () => {
+      document.removeEventListener('mousedown', onPointerDown)
+      document.removeEventListener('keydown', onKeyDown)
+    }
+  }, [menuOpen])
+
+  const handleLogout = async () => {
+    setMenuOpen(false)
+    await logout()
+    navigate('/login', { replace: true })
+  }
 
   return (
     <header className="sticky top-0 z-10 flex h-16 shrink-0 items-center justify-between gap-4 border-b border-border-base bg-header px-4 shadow-[0_1px_3px_rgb(15_23_42/0.06)] md:px-margin-page">
@@ -31,6 +58,7 @@ const TopBar = ({ onMenuClick }: { onMenuClick?: () => void }) => {
         >
           <Menu size={20} strokeWidth={1.75} />
         </button>
+        <Breadcrumbs />
       </div>
 
       <div className="hidden min-w-0 flex-1 justify-center px-4 md:flex">
@@ -68,15 +96,55 @@ const TopBar = ({ onMenuClick }: { onMenuClick?: () => void }) => {
           <Calendar size={18} strokeWidth={1.75} />
         </Link>
         <StickyNotesPopover />
-        <Link
-          to="/settings"
-          className="relative flex h-8 w-8 shrink-0 items-center justify-center overflow-hidden rounded-full bg-primary text-xs font-bold text-on-primary"
-          title={name}
-          aria-label={`${name} — profile`}
-        >
-          {initialsOf(name)}
-          <AvatarPhoto src={employeePhotoSrc(profile?.employeeId, profile?.profilePhotoUrl)} />
-        </Link>
+        <div ref={menuRef} className="relative">
+          <button
+            type="button"
+            onClick={() => setMenuOpen((open) => !open)}
+            aria-haspopup="menu"
+            aria-expanded={menuOpen}
+            aria-label={`${name} — account menu`}
+            title={name}
+            className="flex items-center gap-1 rounded-full p-0.5 pr-1.5 transition-colors hover:bg-surface-container"
+          >
+            <span className="relative flex h-8 w-8 shrink-0 items-center justify-center overflow-hidden rounded-full bg-primary text-xs font-bold text-on-primary">
+              {initialsOf(name)}
+              <AvatarPhoto src={employeePhotoSrc(profile?.employeeId, profile?.profilePhotoUrl)} />
+            </span>
+            <ChevronDown
+              size={16}
+              strokeWidth={1.75}
+              className={`text-on-surface-variant transition-transform ${menuOpen ? 'rotate-180' : ''}`}
+            />
+          </button>
+          {menuOpen && (
+            <div
+              role="menu"
+              className="absolute right-0 top-full z-20 mt-2 w-48 overflow-hidden rounded-surface border border-border-base bg-surface-container-lowest py-1 shadow-lg"
+            >
+              <p className="truncate border-b border-border-base px-3 py-2 text-xs text-on-surface-variant">{name}</p>
+              {profile?.employeeId && (
+                <Link
+                  to="/settings"
+                  role="menuitem"
+                  onClick={() => setMenuOpen(false)}
+                  className="flex items-center gap-2 px-3 py-2 text-sm text-on-surface hover:bg-surface-container"
+                >
+                  <UserCircle2 size={16} strokeWidth={1.75} />
+                  Profile
+                </Link>
+              )}
+              <button
+                type="button"
+                role="menuitem"
+                onClick={handleLogout}
+                className="flex w-full items-center gap-2 px-3 py-2 text-left text-sm text-on-surface hover:bg-surface-container"
+              >
+                <LogOut size={16} strokeWidth={1.75} />
+                Logout
+              </button>
+            </div>
+          )}
+        </div>
       </div>
     </header>
   )

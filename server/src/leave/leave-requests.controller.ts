@@ -84,7 +84,10 @@ export class LeaveRequestsController {
 
   @Patch(':id/cancel')
   @RequirePermissions('leave-requests:cancel')
-  async cancel(@Param('id', ParseUUIDPipe) id: string, @CurrentUser() currentUser: User) {
+  async cancel(
+    @Param('id', ParseUUIDPipe) id: string,
+    @CurrentUser() currentUser: User,
+  ) {
     const leaveRequest = await this.leaveRequestsService.cancel(
       id,
       currentUser.id,

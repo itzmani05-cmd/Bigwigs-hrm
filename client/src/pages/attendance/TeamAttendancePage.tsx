@@ -1,6 +1,6 @@
 import { useQuery } from '@tanstack/react-query'
 import { addDays, addMonths, format, parseISO } from 'date-fns'
-import { ChevronLeft, ChevronRight, LogOut, Pencil, Plus, RefreshCw } from 'lucide-react'
+import { ChevronLeft, ChevronRight, Clock, LogOut, Pencil, Plus, RefreshCw, UserCheck, UserX } from 'lucide-react'
 import { useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import ManualAttendanceModal from '../../components/attendance/ManualAttendanceModal'
@@ -225,13 +225,13 @@ const TeamAttendancePageContent = () => {
       />
 
       <div className="grid grid-cols-2 gap-gutter lg:grid-cols-4">
-        <StatTile value={presentQuery.data ?? '—'} label="Present" />
-        <StatTile value={lateQuery.data ?? '—'} label="Late" />
-        <StatTile value={earlyCheckoutQuery.data ?? '—'} label="Early Checkout" />
-        <StatTile value={absentQuery.data ?? '—'} label="Absent" alert={(absentQuery.data ?? 0) > 0} />
+        <StatTile value={presentQuery.data ?? '—'} label="Present" icon={UserCheck} tone="success" />
+        <StatTile value={lateQuery.data ?? '—'} label="Late" icon={Clock} tone="warning" />
+        <StatTile value={earlyCheckoutQuery.data ?? '—'} label="Early Checkout" icon={LogOut} tone="warning" />
+        <StatTile value={absentQuery.data ?? '—'} label="Absent" icon={UserX} tone="neutral" alert={(absentQuery.data ?? 0) > 0} />
       </div>
 
-      <div className="flex flex-col gap-3 rounded-surface border border-border-base bg-surface-container-lowest p-3.5 lg:flex-row lg:flex-wrap lg:items-center lg:justify-between">
+      <div className="flex flex-col gap-3 rounded-surface border border-border-base bg-surface-container-lowest shadow-sm p-3.5 lg:flex-row lg:flex-wrap lg:items-center lg:justify-between">
         <div className="flex flex-1 flex-col gap-3 lg:flex-row lg:flex-wrap lg:items-center">
           <select
             value={employeeId}
@@ -329,7 +329,7 @@ const TeamAttendancePageContent = () => {
           </ul>
           <div className="hidden overflow-x-auto table-scroll md:block">
             <table className="w-full text-left text-sm">
-              <thead className="border-b border-border-base bg-surface-container-low/50 text-xs font-semibold uppercase text-on-surface-variant">
+              <thead className="border-b border-border-base bg-surface-container-low text-xs font-semibold uppercase tracking-wide text-on-surface-variant">
                 <tr>
                   <th className="px-5 py-3">Employee</th>
                   <th className="px-5 py-3">Date</th>
@@ -342,7 +342,7 @@ const TeamAttendancePageContent = () => {
               </thead>
               <tbody className="divide-y divide-border-base">
                 {data.items.map((record) => (
-                  <tr key={record.id} className="hover:bg-surface-container-low">
+                  <tr key={record.id} className="hover:bg-primary/5">
                     <td className="px-5 py-3">
                       {record.employee ? (
                         <div className="flex items-center gap-3">

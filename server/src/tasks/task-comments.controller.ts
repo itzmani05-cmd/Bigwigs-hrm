@@ -33,7 +33,10 @@ export class TaskCommentsController {
 
   @Get('tasks/:taskId/comments')
   @RequirePermissions('task-comments:read')
-  list(@Param('taskId', ParseUUIDPipe) taskId: string, @CurrentUser() currentUser: User) {
+  list(
+    @Param('taskId', ParseUUIDPipe) taskId: string,
+    @CurrentUser() currentUser: User,
+  ) {
     return this.commentsService.list(taskId, currentUser.id);
   }
 

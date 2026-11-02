@@ -1,6 +1,6 @@
 import { useQuery } from '@tanstack/react-query'
 import { format } from 'date-fns'
-import { CalendarClock, IndianRupee, Plus } from 'lucide-react'
+import { CalendarClock, FileText, Hourglass, IndianRupee, Plus } from 'lucide-react'
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { Card } from '../../components/ui/Card'
@@ -85,23 +85,29 @@ const InvoiceOverviewPage = () => {
       <div className="grid grid-cols-2 gap-gutter lg:grid-cols-4">
         <StatTile
           label="Invoiced This Month"
+          icon={FileText}
           value={formatInr(summary.totalInvoiced.value)}
           sublabel="vs last month"
           trend={trendOf(summary.totalInvoiced.changePct)}
         />
         <StatTile
           label="Received This Month"
+          icon={IndianRupee}
+          tone="success"
           value={formatInr(summary.totalPaid.value)}
           sublabel="vs last month"
           trend={trendOf(summary.totalPaid.changePct)}
         />
         <StatTile
           label="Outstanding"
+          icon={Hourglass}
+          tone="warning"
           value={formatInr(summary.outstanding.value)}
           sublabel={`${summary.outstanding.count} open invoices`}
         />
         <StatTile
           label="Overdue"
+          icon={CalendarClock}
           value={formatInr(summary.overdue.value)}
           sublabel={`${summary.overdue.count} invoices`}
           alert={summary.overdue.count > 0}
@@ -179,7 +185,7 @@ const InvoiceOverviewPage = () => {
         <div className="overflow-x-auto table-scroll">
           {tab === 'Recent Payments' ? (
             <table className="w-full text-left text-sm">
-              <thead className="border-b border-border-base bg-surface-container-low/50 text-xs font-semibold uppercase text-on-surface-variant">
+              <thead className="border-b border-border-base bg-surface-container-low text-xs font-semibold uppercase tracking-wide text-on-surface-variant">
                 <tr>
                   <th className="px-5 py-3">Payment No</th>
                   <th className="px-5 py-3">Client</th>
@@ -198,7 +204,7 @@ const InvoiceOverviewPage = () => {
                   </tr>
                 ) : (
                   data.recentPayments.map((payment) => (
-                    <tr key={payment.id} className="hover:bg-surface-container-low">
+                    <tr key={payment.id} className="hover:bg-primary/5">
                       <td className="px-5 py-3 font-semibold text-on-surface">{payment.paymentNo}</td>
                       <td className="px-5 py-3 text-on-surface">{payment.client.name}</td>
                       <td className="px-5 py-3 text-on-surface-variant">{formatDate(payment.paymentDate)}</td>
@@ -214,7 +220,7 @@ const InvoiceOverviewPage = () => {
             </table>
           ) : (
             <table className="w-full text-left text-sm">
-              <thead className="border-b border-border-base bg-surface-container-low/50 text-xs font-semibold uppercase text-on-surface-variant">
+              <thead className="border-b border-border-base bg-surface-container-low text-xs font-semibold uppercase tracking-wide text-on-surface-variant">
                 <tr>
                   <th className="px-5 py-3">Invoice No</th>
                   <th className="px-5 py-3">Client</th>
@@ -234,7 +240,7 @@ const InvoiceOverviewPage = () => {
                   </tr>
                 ) : (
                   invoiceRows.map((invoice) => (
-                    <tr key={invoice.id} className="hover:bg-surface-container-low">
+                    <tr key={invoice.id} className="hover:bg-primary/5">
                       <td className="px-5 py-3">
                         <Link to={`/invoice-billing/invoices/${invoice.invoiceNo}`} className="font-semibold text-primary hover:underline">
                           {invoice.invoiceNo}

@@ -321,7 +321,7 @@ const StatutoryRulesPageContent = () => {
           ) : (
             <div className="overflow-x-auto table-scroll">
               <table className="w-full text-left text-sm">
-                <thead className="border-b border-border-base bg-surface-container-low/50 text-xs font-semibold uppercase text-on-surface-variant">
+                <thead className="border-b border-border-base bg-surface-container-low text-xs font-semibold uppercase tracking-wide text-on-surface-variant">
                   <tr>
                     <th className="px-5 py-3">Name</th>
                     <th className="px-5 py-3">Type</th>
@@ -335,7 +335,7 @@ const StatutoryRulesPageContent = () => {
                 </thead>
                 <tbody className="divide-y divide-border-base">
                   {items.map((rule) => (
-                    <tr key={rule.id} className="hover:bg-surface-container-low">
+                    <tr key={rule.id} className="hover:bg-primary/5">
                       <td className="px-5 py-3">
                         <p className="font-semibold text-on-surface">{rule.name}</p>
                         {rule.ruleVersion && <p className="text-xs text-on-surface-variant">{rule.ruleVersion}</p>}

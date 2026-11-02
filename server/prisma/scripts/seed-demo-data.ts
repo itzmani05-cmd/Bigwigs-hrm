@@ -3,14 +3,16 @@
  * clearly labelled sample data so each page has something to show.
  *
  * Adds, for a fictional Indian company: departments, designations, shifts,
- * 27 employees with logins, teams, 30 weekdays of attendance (with work
+ * 51 employees with logins, teams, 30 weekdays of attendance (with work
  * sessions and breaks), leave types, balances and requests in every status,
  * holidays and events, six client projects with boards, tasks and comments,
  * clients, invoices and payments, assets with assignments, maintenance and
  * requests, chat, notifications, sticky notes, audit flags, onboarding and
  * exit cases, and some page-visit history for the Activity page.
  *
- * ADD ONLY and safe to run twice: nothing existing is changed or deleted, and
+ * ADD ONLY and safe to run twice: nothing existing is deleted, and the only thing it ever
+ * changes is the dates of demo leave requests that are still pending after their dates passed
+ * (they are moved to the coming days so the approvals queue stays believable), and
  * every section skips itself when its demo records are already there (the
  * attendance section only adds days that are missing, so running it again on
  * the day of the demo brings it up to date). It does not touch payroll.
@@ -186,6 +188,31 @@ const PEOPLE: Person[] = [
   P(125, 'Sanjay', 'Bhatt', 'OPS', 'OPSE', 'Employee', 124, '2024-04-15', 'EAR', 'Bengaluru', 'Karnataka', 'Male', '1995-03-09'),
   P(126, 'Harini', 'Chandran', 'OPS', 'OPSE', 'Employee', 124, '2023-08-21', 'EAR', 'Chennai', 'Tamil Nadu', 'Female', '1996-06-28'),
   P(127, 'Ajay', 'Thakur', 'OPS', 'OPSE', 'Employee', 124, '2022-11-07', 'EAR', 'Pune', 'Maharashtra', 'Male', '1992-12-20'),
+  // Second batch (128+): a fuller directory, so lists paginate and every department has depth.
+  P(128, 'Arnav', 'Bhatia', 'ENG', 'SE', 'Employee', 102, '2023-03-13', 'GEN', 'Bengaluru', 'Karnataka', 'Male', '1996-04-11'),
+  P(129, 'Divya', 'Menon', 'ENG', 'SE', 'Employee', 102, '2024-07-01', 'GEN', 'Kochi', 'Kerala', 'Female', '1999-01-23'),
+  P(130, 'Kunal', 'Sethi', 'ENG', 'SSE', 'Employee', 106, '2022-10-17', 'GEN', 'Pune', 'Maharashtra', 'Male', '1993-08-30'),
+  P(131, 'Myra', 'Iyer', 'ENG', 'QA', 'Employee', 109, '2025-02-10', 'GEN', 'Chennai', 'Tamil Nadu', 'Female', '1998-12-04'),
+  P(132, 'Rishi', 'Dutta', 'ENG', 'DEVOPS', 'Employee', 102, '2023-05-08', 'EAR', 'Hyderabad', 'Telangana', 'Male', '1995-06-17', { lateProne: true }),
+  P(133, 'Zoya', 'Khan', 'ENG', 'SE', 'Employee', 106, '2026-09-14', 'GEN', 'Bengaluru', 'Karnataka', 'Female', '2001-03-09', { type: 'INTERN' }),
+  P(134, 'Neel', 'Shah', 'ENG', 'SE', 'Employee', 102, '2024-11-04', 'FLX', 'Mumbai', 'Maharashtra', 'Male', '1997-09-21'),
+  P(135, 'Anika', 'Rao', 'ENG', 'QA', 'Employee', 109, '2023-08-28', 'GEN', 'Bengaluru', 'Karnataka', 'Female', '1996-05-15'),
+  P(136, 'Vivaan', 'Bose', 'DSN', 'UIUX', 'Employee', 112, '2025-06-16', 'FLX', 'Bengaluru', 'Karnataka', 'Male', '1998-11-02'),
+  P(137, 'Riya', 'Kulkarni', 'DSN', 'UIUX', 'Employee', 112, '2026-08-24', 'FLX', 'Pune', 'Maharashtra', 'Female', '2002-07-19', { type: 'CONTRACT' }),
+  P(138, 'Aditya', 'Menon', 'HR', 'HRE', 'Employee', 115, '2024-04-22', 'GEN', 'Kochi', 'Kerala', 'Male', '1997-02-13'),
+  P(139, 'Sana', 'Ali', 'HR', 'HRE', 'Employee', 115, '2025-09-01', 'GEN', 'Hyderabad', 'Telangana', 'Female', '1999-10-06'),
+  P(140, 'Yash', 'Pandey', 'SAL', 'SALE', 'Employee', 117, '2023-12-04', 'GEN', 'Mumbai', 'Maharashtra', 'Male', '1995-03-27'),
+  P(141, 'Ira', 'Saxena', 'SAL', 'SALE', 'Employee', 117, '2024-09-09', 'GEN', 'Pune', 'Maharashtra', 'Female', '1998-04-08'),
+  P(142, 'Tarun', 'Mishra', 'SAL', 'ACCM', 'Employee', 117, '2022-08-01', 'GEN', 'Bengaluru', 'Karnataka', 'Male', '1991-12-29'),
+  P(143, 'Pranav', 'Joshi', 'SAL', 'SALE', 'Employee', 117, '2026-10-12', 'GEN', 'Mumbai', 'Maharashtra', 'Male', '2000-06-14'),
+  P(144, 'Gauri', 'Kamath', 'FIN', 'ACCT', 'Employee', 121, '2023-07-17', 'GEN', 'Bengaluru', 'Karnataka', 'Female', '1994-09-05'),
+  P(145, 'Mohit', 'Arora', 'FIN', 'ACCT', 'Employee', 121, '2025-01-20', 'GEN', 'Chennai', 'Tamil Nadu', 'Male', '1996-01-31'),
+  P(146, 'Bhavna', 'Reddy', 'FIN', 'ACCT', 'Employee', 121, '2024-03-04', 'GEN', 'Hyderabad', 'Telangana', 'Female', '1997-08-16', { type: 'PART_TIME' }),
+  P(147, 'Ritesh', 'Kumar', 'OPS', 'OPSE', 'Employee', 124, '2023-10-09', 'EAR', 'Bengaluru', 'Karnataka', 'Male', '1993-05-22'),
+  P(148, 'Lakshmi', 'Prasad', 'OPS', 'OPSE', 'Employee', 124, '2024-12-02', 'EAR', 'Chennai', 'Tamil Nadu', 'Female', '1998-02-25'),
+  P(149, 'Dhruv', 'Chopra', 'OPS', 'OPSE', 'Employee', 124, '2025-05-12', 'EAR', 'Pune', 'Maharashtra', 'Male', '1997-10-10', { lateProne: true }),
+  P(150, 'Nandini', 'Pillai', 'ENG', 'SE', 'Employee', 106, '2025-10-06', 'GEN', 'Bengaluru', 'Karnataka', 'Female', '2000-01-18'),
+  P(151, 'Omkar', 'Patil', 'ENG', 'DEVOPS', 'Employee', 102, '2024-02-19', 'EAR', 'Pune', 'Maharashtra', 'Male', '1994-07-04'),
 ];
 
 const emailOf = (p: Person) =>
@@ -248,7 +275,29 @@ const TEAMS: Array<{
   { code: 'DSTUD', name: 'Design Studio', description: 'Product design, research and brand', dept: 'DSN', leader: 112, members: [113, 114] },
   { code: 'SALNORTH', name: 'Sales West & South', description: 'Enterprise accounts and renewals', dept: 'SAL', leader: 117, members: [118, 119, 120] },
   { code: 'FINOPS', name: 'Finance Operations', description: 'Invoicing, collections and month-end close', dept: 'FIN', leader: 121, members: [122, 123] },
+  { code: 'PEOPLEOPS', name: 'People Operations', description: 'Hiring, onboarding, policy and employee support', dept: 'HR', leader: 115, members: [116, 138, 139] },
+  { code: 'DELOPS', name: 'Delivery Operations', description: 'Facilities, procurement and delivery coordination', dept: 'OPS', leader: 124, members: [125, 126, 127, 147, 148, 149] },
 ];
+
+/** People from the second batch (128+) joining the teams above, by team code. */
+const TEAM_ADDITIONS: Record<string, number[]> = {
+  PLAT: [128, 132, 134, 151],
+  FEND: [129, 130, 133, 150],
+  QAREL: [131, 135],
+  DSTUD: [136, 137],
+  SALNORTH: [140, 141, 142, 143],
+  FINOPS: [144, 145, 146],
+};
+
+/** The same people on projects, by project code. */
+const PROJECT_ADDITIONS: Record<string, Array<[number, 'MANAGER' | 'MEMBER' | 'VIEWER']>> = {
+  'NWL-OMS': [[128, 'MEMBER'], [134, 'MEMBER'], [151, 'MEMBER'], [130, 'MEMBER']],
+  'ZHS-APP': [[129, 'MEMBER'], [133, 'MEMBER'], [150, 'MEMBER'], [136, 'MEMBER']],
+  'BOR-ECOM': [[136, 'MEMBER'], [137, 'MEMBER'], [141, 'VIEWER']],
+  'SET-LMS': [[131, 'MEMBER'], [135, 'MEMBER'], [132, 'MEMBER']],
+  'KMW-ERP': [[130, 'MEMBER'], [151, 'MEMBER'], [147, 'VIEWER']],
+  'AFS-DASH': [[134, 'MEMBER'], [144, 'VIEWER'], [145, 'VIEWER']],
+};
 
 // --- leave -------------------------------------------------------------------
 
@@ -297,6 +346,29 @@ const LEAVES: LeaveSpec[] = [
   { who: 113, type: 'CL', from: 7, days: 2, status: 'PENDING', reason: 'Friend\'s wedding' },
   { who: 107, type: 'SL', from: 2, days: 1, status: 'PENDING', reason: 'Not feeling well, may need a day' },
   { who: 111, type: 'CL', from: 6, days: 1, status: 'PENDING', reason: 'College convocation rehearsal', half: 'SECOND_HALF' },
+];
+
+/** Leave for the second batch of people (128+), added only when those people are first created. */
+const EXTRA_LEAVES: LeaveSpec[] = [
+  { who: 128, type: 'CL', from: -18, days: 1, status: 'APPROVED', reason: 'Moving apartments', note: 'Approved.' },
+  { who: 130, type: 'SL', from: -12, days: 2, status: 'APPROVED', reason: 'Food poisoning, doctor advised rest', note: 'Get well soon.' },
+  { who: 131, type: 'CL', from: -7, days: 1, status: 'APPROVED', reason: 'Passport office appointment', half: 'FIRST_HALF' },
+  { who: 134, type: 'EL', from: -30, days: 4, status: 'APPROVED', reason: 'Trip to Rishikesh' },
+  { who: 136, type: 'CL', from: -10, days: 1, status: 'APPROVED', reason: "Sibling's graduation ceremony" },
+  { who: 140, type: 'EL', from: -25, days: 3, status: 'APPROVED', reason: 'Family function in Nashik' },
+  { who: 144, type: 'SL', from: -5, days: 1, status: 'APPROVED', reason: 'Seasonal flu' },
+  { who: 147, type: 'CL', from: -13, days: 1, status: 'APPROVED', reason: 'Vehicle registration work at the RTO' },
+  { who: 132, type: 'CL', from: -9, days: 2, status: 'REJECTED', reason: 'Personal work', note: 'Release freeze this week. Please plan it after the 30th.' },
+  { who: 142, type: 'EL', from: -16, days: 5, status: 'REJECTED', reason: 'Extended break', note: 'Quarter-end renewals are due; can we move this to next month?' },
+  { who: 138, type: 'CL', from: -2, days: 1, status: 'SENT_BACK', reason: 'Need a day off', note: 'Please add a reason and a backup contact.' },
+  { who: 149, type: 'CL', from: 5, days: 1, status: 'CANCELLED', reason: 'Plans changed' },
+  { who: 129, type: 'CL', from: 2, days: 1, status: 'PENDING', reason: "Cousin's engagement ceremony" },
+  { who: 135, type: 'SL', from: 1, days: 1, status: 'PENDING', reason: 'Dentist appointment' },
+  { who: 139, type: 'EL', from: 9, days: 4, status: 'PENDING', reason: 'Hometown visit for Diwali' },
+  { who: 141, type: 'CL', from: 3, days: 2, status: 'PENDING', reason: 'House shifting' },
+  { who: 145, type: 'EL', from: 11, days: 3, status: 'PENDING', reason: 'Family trip to Goa' },
+  { who: 148, type: 'CL', from: 6, days: 1, status: 'PENDING', reason: 'Bank and property paperwork' },
+  { who: 151, type: 'EL', from: 14, days: 5, status: 'PENDING', reason: 'Annual vacation' },
 ];
 
 // --- holidays and events -----------------------------------------------------
@@ -763,7 +835,17 @@ async function seed(prisma: PrismaClient) {
   const newEmployeeCodes = new Set(freshPeople.map((p) => p.code));
 
   if (freshPeople.length > 0) {
-    for (const p of freshPeople) emp.set(p.code, { id: randomUUID(), userId: randomUUID() });
+    // A login with no employee behind it (left by an interrupted run) is adopted, not duplicated.
+    const strayUsers = new Map(
+      (
+        await prisma.user.findMany({
+          where: { email: { in: freshPeople.map(emailOf) }, employee: null },
+          select: { id: true, email: true },
+        })
+      ).map((u) => [u.email, u.id]),
+    );
+    for (const p of freshPeople)
+      emp.set(p.code, { id: randomUUID(), userId: strayUsers.get(emailOf(p)) ?? randomUUID() });
 
     await prisma.user.createMany({
       data: freshPeople.map((p) => ({
@@ -1013,6 +1095,57 @@ async function seed(prisma: PrismaClient) {
         if (isWeekday(d)) onLeave.add(`${byEmployee.get(l.employeeId)}:${d}`);
   }
 
+  // Leave for the second batch of people (128+). Runs only when they are first created, so it never doubles up.
+  const secondBatch = new Set(freshPeople.map((p) => Number(p.code.slice(4))).filter((n) => n >= 128));
+  const extraSpecs = EXTRA_LEAVES.filter((spec) => secondBatch.has(spec.who));
+  if (extraSpecs.length > 0) {
+    const requestRows: Prisma.LeaveRequestCreateManyInput[] = [];
+    const approvalRows: Prisma.LeaveApprovalCreateManyInput[] = [];
+    for (const spec of extraSpecs) {
+      const person = personByNumber.get(spec.who)!;
+      const start = nextWeekday(addDays(TODAY, spec.from));
+      const days = spec.half ? 0.5 : spec.days;
+      const end = spec.half ? start : weekdaysFrom(start, spec.days);
+      const id = randomUUID();
+      requestRows.push({
+        id,
+        employeeId: empId(spec.who),
+        leaveTypeId: leaveTypeIds.get(spec.type)!,
+        startDate: dateOnly(start),
+        endDate: dateOnly(end),
+        durationDays: days,
+        isHalfDay: Boolean(spec.half),
+        halfDayType: spec.half,
+        reason: spec.reason,
+        status: spec.status,
+        appliedAt: at(addDays(start, -Math.max(2, Math.min(10, spec.days + 2))), 11 * 60),
+      });
+      if (['APPROVED', 'REJECTED', 'SENT_BACK'].includes(spec.status)) {
+        approvalRows.push({
+          leaveRequestId: id,
+          approverId: empId(person.mgr ? Number(person.mgr.slice(4)) : 115),
+          approvalLevel: 1,
+          status: spec.status,
+          actionedAt: at(addDays(start, -1), 15 * 60),
+          comments: spec.note,
+        });
+      }
+      const key = `${spec.who}:${spec.type}`;
+      const cur = used.get(key) ?? { used: 0, pending: 0 };
+      if (spec.status === 'APPROVED') {
+        cur.used += days;
+        for (let d = start; d <= end; d = addDays(d, 1))
+          if (isWeekday(d)) onLeave.add(`${spec.who}:${d}`);
+      }
+      if (spec.status === 'PENDING') cur.pending += days;
+      used.set(key, cur);
+    }
+    await prisma.leaveRequest.createMany({ data: requestRows });
+    await prisma.leaveApproval.createMany({ data: approvalRows });
+    added('leave_requests', requestRows.length);
+    added('leave_approvals', approvalRows.length);
+  }
+
   if (freshPeople.length > 0) {
     const balanceRows: Prisma.LeaveBalanceCreateManyInput[] = [];
     for (const p of PEOPLE) {
@@ -1037,6 +1170,35 @@ async function seed(prisma: PrismaClient) {
     await prisma.leaveBalance.createMany({ data: balanceRows, skipDuplicates: true });
     added('leave_balances', balanceRows.length);
   }
+
+  // Pending requests whose dates have passed would sit in the approvals queue for good. Dates are set relative to the
+  // day the data was made, so they go stale daily: move them to the coming days, skipping any clash with the same
+  // person's other leave. Re-running this on the morning of a demo keeps the queue believable.
+  const activeLeaves = await prisma.leaveRequest.findMany({
+    where: { employeeId: { in: demoEmployeeIds }, status: { in: ['PENDING', 'APPROVED'] } },
+    select: { id: true, employeeId: true, status: true, startDate: true, endDate: true, durationDays: true, isHalfDay: true },
+  });
+  const lapsed = activeLeaves
+    .filter((l) => l.status === 'PENDING' && ymd(l.endDate) < TODAY)
+    .sort((a, b) => a.startDate.getTime() - b.startDate.getTime());
+  let movedLeave = 0;
+  for (const [i, l] of lapsed.entries()) {
+    const span = Math.max(1, Math.ceil(Number(l.durationDays)));
+    for (let offset = 1 + i; offset < 40 + i; offset += 1) {
+      const start = nextWeekday(addDays(TODAY, offset));
+      const end = l.isHalfDay ? start : weekdaysFrom(start, span);
+      const clash = activeLeaves.some(
+        (o) => o.id !== l.id && o.employeeId === l.employeeId && ymd(o.startDate) <= end && ymd(o.endDate) >= start,
+      );
+      if (clash) continue;
+      await prisma.leaveRequest.update({ where: { id: l.id }, data: { startDate: dateOnly(start), endDate: dateOnly(end) } });
+      l.startDate = dateOnly(start);
+      l.endDate = dateOnly(end);
+      movedLeave += 1;
+      break;
+    }
+  }
+  if (movedLeave > 0) log(`Leave: moved ${movedLeave} lapsed pending request(s) to the coming days.`);
 
   // ---- attendance, work sessions, breaks ----------------------------------------------------
   const recentWeekdays: string[] = [];
@@ -1858,6 +2020,45 @@ async function seed(prisma: PrismaClient) {
     for (const part of chunk(visitRows)) await prisma.pageVisit.createMany({ data: part });
     added('user_sessions', sessionRowsA.length);
     added('page_visits', visitRows.length);
+  }
+
+  // ---- second batch (128+): teams and projects ----------------------------------------------------------------------------------------
+  for (const [code, numbers] of Object.entries(TEAM_ADDITIONS)) {
+    const team = await prisma.team.findUnique({ where: { code } });
+    if (!team) continue;
+    const have = new Set(
+      (await prisma.teamMember.findMany({ where: { teamId: team.id }, select: { employeeId: true } })).map((m) => m.employeeId),
+    );
+    const rows = numbers
+      .filter((n) => !have.has(empId(n)))
+      .map((n) => ({
+        teamId: team.id,
+        employeeId: empId(n),
+        joinedAt: dateOnly(personByNumber.get(n)!.joined > '2024-01-01' ? personByNumber.get(n)!.joined : '2024-01-01'),
+      }));
+    if (rows.length > 0) {
+      await prisma.teamMember.createMany({ data: rows });
+      added('team_members', rows.length);
+    }
+  }
+
+  for (const [projectCode, members] of Object.entries(PROJECT_ADDITIONS)) {
+    const project = await prisma.project.findUnique({ where: { projectCode } });
+    if (!project) continue;
+    const have = new Set(
+      (await prisma.projectMember.findMany({ where: { projectId: project.id }, select: { employeeId: true } })).map((m) => m.employeeId),
+    );
+    const projectStart = project.startDate ? ymd(project.startDate) : TODAY;
+    const rows = members
+      .filter(([n]) => !have.has(empId(n)))
+      .map(([n, role]) => {
+        const joined = personByNumber.get(n)!.joined;
+        return { projectId: project.id, employeeId: empId(n), role, joinedAt: dateOnly(joined > projectStart ? joined : projectStart) };
+      });
+    if (rows.length > 0) {
+      await prisma.projectMember.createMany({ data: rows });
+      added('project_members', rows.length);
+    }
   }
 
   // ---- summary ---------------------------------------------------------------------------------------------------------------------------

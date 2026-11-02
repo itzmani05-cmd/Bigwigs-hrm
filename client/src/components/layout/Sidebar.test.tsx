@@ -80,7 +80,7 @@ describe('Sidebar', () => {
       render()
       expect(links('Main')).toEqual(['Dashboard'])
       expect(links('My work')).toEqual(['Attendance', 'Leave', 'Payroll', 'My Assets', 'Resignation'])
-      expect(links('Work')).toEqual(['Projects', 'Chat3'])
+      expect(links('Work')).toEqual(['Projects', 'Chat3', 'Spreadsheet'])
       expect(links('Company')).toEqual(['Policies', 'Holidays & Events'])
     })
 
@@ -160,7 +160,7 @@ describe('Sidebar', () => {
       render()
       expect(links('Company')).toEqual(['Policies'])
       expect(screen.queryByRole('link', { name: 'Projects' })).not.toBeInTheDocument()
-      expect(screen.queryByRole('group', { name: 'Work' })).not.toBeInTheDocument()
+      expect(links('Work')).toEqual(['Spreadsheet'])
     })
 
     it('shows only the sections that still have something, even for a single page', () => {
@@ -181,10 +181,9 @@ describe('Sidebar', () => {
   })
 
   describe('account actions', () => {
-    it('logs out', async () => {
+    it('no longer has a logout button (moved to the top bar menu)', () => {
       render()
-      await userEvent.click(screen.getByRole('button', { name: 'Logout' }))
-      expect(auth.logout).toHaveBeenCalledTimes(1)
+      expect(screen.queryByRole('button', { name: 'Logout' })).not.toBeInTheDocument()
     })
 
     it('links to the profile for people who have an employee record', () => {

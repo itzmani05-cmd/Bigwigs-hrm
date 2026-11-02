@@ -115,9 +115,9 @@ describe('ActivityService', () => {
       );
       userSessionFindUnique.mockResolvedValue({ userId: 'user-1' });
 
-      await expect(
-        service.heartbeat('user-1', { sessionId }),
-      ).resolves.toEqual(expect.objectContaining({ ok: true }));
+      await expect(service.heartbeat('user-1', { sessionId })).resolves.toEqual(
+        expect.objectContaining({ ok: true }),
+      );
       expect(userSessionUpdateMany).toHaveBeenCalledTimes(2);
     });
   });

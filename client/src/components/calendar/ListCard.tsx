@@ -15,15 +15,15 @@ interface ListCardProps {
 }
 
 const ListCard = ({ icon: Icon, iconClass, title, subtitle, action, children, footerCount, footerNoun, viewAllHref }: ListCardProps) => (
-  <div className="flex flex-col gap-4 rounded-surface border border-border-base bg-surface p-5 shadow-sm sm:p-6">
+  <div className="flex flex-col gap-4 rounded-surface border border-border-base bg-surface-container-lowest p-5 shadow-sm">
     <div className="flex items-start justify-between gap-3">
       <div className="flex items-start gap-3">
-        <span className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-surface ${iconClass}`}>
-          <Icon size={20} />
+        <span className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-control ${iconClass}`}>
+          <Icon size={18} strokeWidth={1.75} />
         </span>
         <div>
-          <h3 className="text-lg font-bold text-on-surface">{title}</h3>
-          <p className="text-sm text-on-surface-variant">{subtitle}</p>
+          <h3 className="text-base font-bold text-on-surface">{title}</h3>
+          <p className="mt-0.5 text-sm text-on-surface-variant">{subtitle}</p>
         </div>
       </div>
       {action}

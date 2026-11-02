@@ -31,7 +31,10 @@ export class WorkSessionsController {
 
   @Get(':sessionId')
   @RequirePermissions('work-sessions:read')
-  get(@Param('sessionId', ParseUUIDPipe) sessionId: string, @CurrentUser() currentUser: User) {
+  get(
+    @Param('sessionId', ParseUUIDPipe) sessionId: string,
+    @CurrentUser() currentUser: User,
+  ) {
     return this.workSessionsService.get(sessionId, currentUser.id);
   }
 

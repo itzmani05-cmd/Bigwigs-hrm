@@ -36,7 +36,10 @@ export class TaskAttachmentsController {
 
   @Get('tasks/:taskId/attachments')
   @RequirePermissions('task-attachments:read')
-  list(@Param('taskId', ParseUUIDPipe) taskId: string, @CurrentUser() currentUser: User) {
+  list(
+    @Param('taskId', ParseUUIDPipe) taskId: string,
+    @CurrentUser() currentUser: User,
+  ) {
     return this.attachmentsService.list(taskId, currentUser.id);
   }
 

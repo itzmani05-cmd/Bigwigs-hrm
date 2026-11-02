@@ -48,7 +48,7 @@ const LiveChannel = ({ channel, ...display }: DisplayProps & { channel: ChatChan
 const ChannelChat = ({ channel, channelLoading, channelError, ...display }: ChannelChatProps) => {
   if (channelLoading) {
     return (
-      <div className="flex flex-1 flex-col justify-end rounded-surface border border-border-base bg-surface-container-lowest p-4">
+      <div className="flex flex-1 flex-col justify-end rounded-surface border border-border-base bg-surface-container-lowest shadow-sm p-4">
         <ChatSkeleton />
       </div>
     )

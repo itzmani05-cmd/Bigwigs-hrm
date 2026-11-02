@@ -71,7 +71,7 @@ const AllLeaveRequests = () => {
       ) : (
         <div className="table-scroll overflow-x-auto">
           <table className="w-full text-left text-sm">
-            <thead className="border-b border-border-base bg-surface-container-low/50 text-xs font-semibold uppercase text-on-surface-variant">
+            <thead className="border-b border-border-base bg-surface-container-low text-xs font-semibold uppercase tracking-wide text-on-surface-variant">
               <tr>
                 <th className="px-5 py-3">Employee</th>
                 <th className="px-5 py-3">Type</th>
@@ -83,7 +83,7 @@ const AllLeaveRequests = () => {
             </thead>
             <tbody className="divide-y divide-border-base">
               {rows.map((request) => (
-                <tr key={request.id} className="hover:bg-surface-container-low">
+                <tr key={request.id} className="hover:bg-primary/5">
                   <td className="px-5 py-3">
                     <p className="font-semibold text-on-surface">{employeeLabel(request)}</p>
                     <p className="text-xs text-on-surface-variant">{request.employee.employeeCode}</p>

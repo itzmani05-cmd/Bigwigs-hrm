@@ -237,7 +237,7 @@ const InvoicesPage = () => {
         ) : (
           <div className="overflow-x-auto table-scroll">
             <table className="w-full text-left text-sm">
-              <thead className="border-b border-border-base bg-surface-container-low/50 text-xs font-semibold uppercase text-on-surface-variant">
+              <thead className="border-b border-border-base bg-surface-container-low text-xs font-semibold uppercase tracking-wide text-on-surface-variant">
                 <tr>
                   <th className="px-5 py-3">#</th>
                   <th className="px-5 py-3">Invoice No</th>
@@ -252,7 +252,7 @@ const InvoicesPage = () => {
               </thead>
               <tbody className="divide-y divide-border-base">
                 {items.map((invoice, index) => (
-                  <tr key={invoice.id} className="transition-colors hover:bg-surface-container-low">
+                  <tr key={invoice.id} className="transition-colors hover:bg-primary/5">
                     <td className="px-5 py-3 text-on-surface-variant">{(currentPage - 1) * PAGE_SIZE + index + 1}</td>
                     <td className="px-5 py-3">
                       <Link

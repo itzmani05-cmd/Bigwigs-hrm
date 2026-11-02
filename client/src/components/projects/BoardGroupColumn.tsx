@@ -116,7 +116,7 @@ const BoardGroupColumn = ({
     <section
       aria-label={group.name}
       className={`flex max-h-full w-[18.5rem] shrink-0 flex-col rounded-surface border bg-surface-container-low transition-colors ${
-        isOver ? 'border-primary/50 bg-primary/5' : 'border-border-base'
+        isOver ? 'border-primary/50 bg-primary/5' : 'border-outline-variant shadow-sm'
       }`}
     >
       <div className="h-1 shrink-0 rounded-t-xl" style={{ backgroundColor: accent }} aria-hidden="true" />

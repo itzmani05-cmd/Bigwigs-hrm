@@ -52,7 +52,7 @@ const PreviewPanel = ({ structureId }: { structureId: string }) => {
     retry: false,
   })
   return (
-    <div className="rounded-surface border border-border-base bg-surface-container-lowest p-4">
+    <div className="rounded-surface border border-border-base bg-surface-container-lowest shadow-sm p-4">
       <div className="flex items-end justify-between gap-3">
         <Field label="Preview for monthly gross">
           <input value={gross} onChange={(e) => setGross(e.target.value)} className={inputClass} inputMode="decimal" />
@@ -383,7 +383,7 @@ const SalaryStructuresPageContent = () => {
           ) : (
             <div className="overflow-x-auto table-scroll">
               <table className="w-full text-left text-sm">
-                <thead className="border-b border-border-base bg-surface-container-low/50 text-xs font-semibold uppercase text-on-surface-variant">
+                <thead className="border-b border-border-base bg-surface-container-low text-xs font-semibold uppercase tracking-wide text-on-surface-variant">
                   <tr>
                     <th className="px-5 py-3">Name</th>
                     <th className="px-5 py-3">Code</th>
@@ -397,7 +397,7 @@ const SalaryStructuresPageContent = () => {
                 </thead>
                 <tbody className="divide-y divide-border-base">
                   {items.map((structure) => (
-                    <tr key={structure.id} className="hover:bg-surface-container-low">
+                    <tr key={structure.id} className="hover:bg-primary/5">
                       <td className="px-5 py-3">
                         <p className="font-semibold text-on-surface">{structure.name}</p>
                         {structure.description && <p className="text-xs text-on-surface-variant">{structure.description}</p>}

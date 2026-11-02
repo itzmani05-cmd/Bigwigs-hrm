@@ -97,8 +97,8 @@ describe('ExitsService lifecycle', () => {
         .mockResolvedValueOnce({ id: 'e1' })
         .mockResolvedValueOnce({ id: 'e1', employmentStatus: status });
       prisma.employeeExit.findFirst.mockResolvedValue(null);
-      prisma.employeeExit.create.mockImplementation(async ({ data }: any) =>
-        exitRow(data),
+      prisma.employeeExit.create.mockImplementation(({ data }: any) =>
+        Promise.resolve(exitRow(data)),
       );
     };
 
@@ -205,8 +205,8 @@ describe('ExitsService lifecycle', () => {
         employmentStatus: 'ACTIVE',
       });
       prisma.employeeExit.findFirst.mockResolvedValue(null);
-      prisma.employeeExit.create.mockImplementation(async ({ data }: any) =>
-        exitRow(data),
+      prisma.employeeExit.create.mockImplementation(({ data }: any) =>
+        Promise.resolve(exitRow(data)),
       );
 
       await service.submit(
@@ -276,9 +276,9 @@ describe('ExitsService lifecycle', () => {
     it('OFF-APP-03 a manager without an employee profile cannot sign off', async () => {
       prisma.employeeExit.findUnique.mockResolvedValue(exitRow());
       prisma.employee.findUnique.mockResolvedValue(null);
-      await expect(
-        service.managerApprove('x1', 'u-x'),
-      ).rejects.toBeInstanceOf(BadRequestException);
+      await expect(service.managerApprove('x1', 'u-x')).rejects.toBeInstanceOf(
+        BadRequestException,
+      );
     });
 
     it('OFF-APP-04 HR can approve straight from SUBMITTED when the manager is away', async () => {
@@ -323,16 +323,20 @@ describe('ExitsService lifecycle', () => {
           }),
         }),
       );
-      expect(checklists.ensure).toHaveBeenCalledWith('e1', 'OFFBOARDING', day(7));
+      expect(checklists.ensure).toHaveBeenCalledWith(
+        'e1',
+        'OFFBOARDING',
+        day(7),
+      );
     });
 
     it.each(['NOTICE_PERIOD', 'CLEARED', 'CLOSED', 'REJECTED', 'WITHDRAWN'])(
       'OFF-APP-06 cannot approve an exit that is %s',
       async (status) => {
         prisma.employeeExit.findUnique.mockResolvedValue(exitRow({ status }));
-        await expect(
-          service.approve('x1', {}, 'u-hr'),
-        ).rejects.toBeInstanceOf(ConflictException);
+        await expect(service.approve('x1', {}, 'u-hr')).rejects.toBeInstanceOf(
+          ConflictException,
+        );
         expect(checklists.ensure).not.toHaveBeenCalled();
       },
     );
@@ -340,7 +344,11 @@ describe('ExitsService lifecycle', () => {
     it('OFF-APP-07 cannot approve a last day in the past', async () => {
       prisma.employeeExit.findUnique.mockResolvedValue(exitRow());
       await expect(
-        service.approve('x1', { lastWorkingDay: day(-2).toISOString() }, 'u-hr'),
+        service.approve(
+          'x1',
+          { lastWorkingDay: day(-2).toISOString() },
+          'u-hr',
+        ),
       ).rejects.toBeInstanceOf(BadRequestException);
       expect(checklists.ensure).not.toHaveBeenCalled();
     });
@@ -348,9 +356,9 @@ describe('ExitsService lifecycle', () => {
     it('OFF-APP-08 two HR users approving at once: the second gets a conflict', async () => {
       prisma.employeeExit.findUnique.mockResolvedValue(exitRow());
       tx.employeeExit.updateMany.mockResolvedValue({ count: 0 });
-      await expect(
-        service.approve('x1', {}, 'u-hr'),
-      ).rejects.toBeInstanceOf(ConflictException);
+      await expect(service.approve('x1', {}, 'u-hr')).rejects.toBeInstanceOf(
+        ConflictException,
+      );
       expect(tx.employee.update).not.toHaveBeenCalled();
     });
 
@@ -360,12 +368,13 @@ describe('ExitsService lifecycle', () => {
         .mockResolvedValue(exitRow({ status: 'NOTICE_PERIOD' }));
       tx.employeeExit.updateMany.mockResolvedValue({ count: 1 });
       const order: string[] = [];
-      checklists.ensure.mockImplementation(async () => {
+      checklists.ensure.mockImplementation(() => {
         order.push('checklist');
+        return Promise.resolve();
       });
-      prisma.$transaction.mockImplementation(async (fn: any) => {
+      prisma.$transaction.mockImplementation((fn: any) => {
         order.push('transaction');
-        return fn(tx);
+        return Promise.resolve(fn(tx));
       });
 
       await service.approve('x1', {}, 'u-hr');
@@ -440,9 +449,9 @@ describe('ExitsService lifecycle', () => {
     it('OFF-WD-01 someone else cannot withdraw your resignation', async () => {
       asEmployee();
       prisma.employeeExit.findUnique.mockResolvedValue(exitRow());
-      await expect(
-        service.withdraw('x1', 'u-other'),
-      ).rejects.toBeInstanceOf(ForbiddenException);
+      await expect(service.withdraw('x1', 'u-other')).rejects.toBeInstanceOf(
+        ForbiddenException,
+      );
     });
 
     it('OFF-WD-02 withdrawing before approval leaves the exit date alone', async () => {
@@ -457,7 +466,7 @@ describe('ExitsService lifecycle', () => {
       expect(notifications.exitDecided).toHaveBeenCalledWith('x1', 'withdrawn');
     });
 
-    it('OFF-WD-03 HR can withdraw on the employee\'s behalf', async () => {
+    it("OFF-WD-03 HR can withdraw on the employee's behalf", async () => {
       asHr();
       prisma.employeeExit.findUnique.mockResolvedValue(
         exitRow({ status: 'NOTICE_PERIOD' }),
@@ -476,9 +485,9 @@ describe('ExitsService lifecycle', () => {
         exitRow({ status: 'CLEARED' }),
       );
       tx.employeeExit.updateMany.mockResolvedValue({ count: 0 });
-      await expect(
-        service.withdraw('x1', 'u-emp'),
-      ).rejects.toBeInstanceOf(ConflictException);
+      await expect(service.withdraw('x1', 'u-emp')).rejects.toBeInstanceOf(
+        ConflictException,
+      );
       expect(checklists.cancel).not.toHaveBeenCalled();
     });
   });
@@ -624,13 +633,23 @@ describe('ExitsService lifecycle', () => {
       checklists.get.mockResolvedValue({
         status: 'IN_PROGRESS',
         items: [
-          { title: 'Handover', isRequired: true, status: 'PENDING', autoCheckKey: null },
-          { title: 'Assets returned', isRequired: true, status: 'PENDING', autoCheckKey: 'ASSETS_RETURNED' },
+          {
+            title: 'Handover',
+            isRequired: true,
+            status: 'PENDING',
+            autoCheckKey: null,
+          },
+          {
+            title: 'Assets returned',
+            isRequired: true,
+            status: 'PENDING',
+            autoCheckKey: 'ASSETS_RETURNED',
+          },
         ],
       });
-      await expect(
-        service.revokeAccess('x1', false, 'u-hr'),
-      ).rejects.toThrow('Handover; Assets returned');
+      await expect(service.revokeAccess('x1', false, 'u-hr')).rejects.toThrow(
+        'Handover; Assets returned',
+      );
     });
   });
 
@@ -696,20 +715,20 @@ describe('ExitsService lifecycle', () => {
       await expect(service.get('x1', 'u-hr')).resolves.toBeDefined();
     });
 
-    it('OFF-VIEW-03 the reporting manager sees their report\'s exit', async () => {
+    it("OFF-VIEW-03 the reporting manager sees their report's exit", async () => {
       asEmployee();
       prisma.employeeExit.findUnique.mockResolvedValue(exitRow());
       prisma.employee.findUnique.mockResolvedValue({ id: 'e-mgr' });
       await expect(service.get('x1', 'u-mgr')).resolves.toBeDefined();
     });
 
-    it('OFF-VIEW-04 a colleague cannot see someone else\'s exit', async () => {
+    it("OFF-VIEW-04 a colleague cannot see someone else's exit", async () => {
       asEmployee();
       prisma.employeeExit.findUnique.mockResolvedValue(exitRow());
       prisma.employee.findUnique.mockResolvedValue({ id: 'e-other' });
-      await expect(
-        service.get('x1', 'u-other'),
-      ).rejects.toBeInstanceOf(ForbiddenException);
+      await expect(service.get('x1', 'u-other')).rejects.toBeInstanceOf(
+        ForbiddenException,
+      );
     });
 
     it('OFF-VIEW-05 the checklist is hidden until the exit is approved', async () => {

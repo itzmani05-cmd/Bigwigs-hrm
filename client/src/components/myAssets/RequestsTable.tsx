@@ -21,7 +21,7 @@ const RequestsTable = ({ requests, onCancel }: RequestsTableProps) => (
     ) : (
       <div className="overflow-x-auto table-scroll">
         <table className="w-full text-left text-sm">
-          <thead className="border-b border-border-base bg-surface-container-low/50 text-xs font-semibold uppercase text-on-surface-variant">
+          <thead className="border-b border-border-base bg-surface-container-low text-xs font-semibold uppercase tracking-wide text-on-surface-variant">
             <tr>
               <th className="px-5 py-3">Type</th>
               <th className="px-5 py-3">Details</th>
@@ -32,7 +32,7 @@ const RequestsTable = ({ requests, onCancel }: RequestsTableProps) => (
           </thead>
           <tbody className="divide-y divide-border-base">
             {requests.map((request) => (
-              <tr key={request.id} className="align-top hover:bg-surface-container-low">
+              <tr key={request.id} className="align-top hover:bg-primary/5">
                 <td className="px-5 py-3 font-semibold text-on-surface">{REQUEST_TYPE_LABEL[request.requestType]}</td>
                 <td className="px-5 py-3 text-on-surface-variant">
                   {request.asset ? `${request.asset.name} — ` : request.category ? `${request.category.name} — ` : ''}

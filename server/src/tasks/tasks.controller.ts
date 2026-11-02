@@ -63,7 +63,10 @@ export class TasksController {
 
   @Get('tasks/:taskId')
   @RequirePermissions('tasks:read')
-  get(@Param('taskId', ParseUUIDPipe) taskId: string, @CurrentUser() currentUser: User) {
+  get(
+    @Param('taskId', ParseUUIDPipe) taskId: string,
+    @CurrentUser() currentUser: User,
+  ) {
     return this.tasksService.get(taskId, currentUser.id);
   }
 

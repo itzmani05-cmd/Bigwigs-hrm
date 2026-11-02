@@ -1,5 +1,5 @@
 import { useQuery } from '@tanstack/react-query'
-import { Cake, ChevronRight, Clock, UserPlus } from 'lucide-react'
+import { Cake, ChevronRight, Clock, ClipboardCheck, UserCheck, UserPlus, UserX, Users } from 'lucide-react'
 import { lazy, useMemo } from 'react'
 import { Link } from 'react-router-dom'
 import { useAuth } from '../../context/AuthContext'
@@ -81,20 +81,23 @@ export const AdminStatTiles = () => {
 
   return (
     <div className="grid grid-cols-2 gap-gutter lg:grid-cols-5">
-      <StatTile value={total} label="Active employees" to="/employees" loading={loading} />
+      <StatTile value={total} label="Active employees" icon={Users} to="/employees" loading={loading} />
       <StatTile
         value={checkedIn}
         label="Checked in"
+        icon={UserCheck}
+        tone="success"
         sublabel={total ? `${Math.round((checkedIn / total) * 100)}% of workforce` : undefined}
         to="/attendance/team"
         loading={loading}
       />
-      <StatTile value={late} label="Late today" to="/attendance/team?status=LATE" loading={loading} />
-      <StatTile value={absent} label="Absent today" alert={absent > 0} to="/attendance/team?status=ABSENT" loading={loading} />
+      <StatTile value={late} label="Late today" icon={Clock} tone="warning" to="/attendance/team?status=LATE" loading={loading} />
+      <StatTile value={absent} label="Absent today" icon={UserX} tone="neutral" alert={absent > 0} to="/attendance/team?status=ABSENT" loading={loading} />
       {pending.enabled && (
         <StatTile
           value={pendingCount}
           label="Pending approvals"
+          icon={ClipboardCheck}
           sublabel={pendingCount ? 'Leave requests to review' : 'All caught up'}
           to="/leave/approvals"
           loading={pending.isLoading}

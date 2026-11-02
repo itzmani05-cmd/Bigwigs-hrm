@@ -27,7 +27,7 @@ const AssetFilterBar = ({
   onDepartmentChange,
   onReset,
 }: AssetFilterBarProps) => (
-  <div className="flex flex-col gap-3 rounded-surface border border-border-base bg-surface-container-lowest p-3.5 lg:flex-row lg:flex-wrap lg:items-center lg:justify-between">
+  <div className="flex flex-col gap-3 rounded-surface border border-border-base bg-surface-container-lowest shadow-sm p-3.5 lg:flex-row lg:flex-wrap lg:items-center lg:justify-between">
     <div className="flex flex-1 flex-col gap-3 lg:flex-row lg:flex-wrap lg:items-center">
       <div className="relative w-full lg:w-64">
         <Search size={16} className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-on-surface-variant" />

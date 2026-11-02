@@ -1,11 +1,13 @@
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useMutation } from '@tanstack/react-query'
 import { useForm } from 'react-hook-form'
-import { useNavigate } from 'react-router-dom'
+import { ArrowLeft } from 'lucide-react'
+import { Link, useNavigate } from 'react-router-dom'
 import { toast } from 'sonner'
 import { z } from 'zod'
 import RequirePermission from '../../components/layout/RequirePermission'
-import { Card, CardHeader } from '../../components/ui/Card'
+import { Card } from '../../components/ui/Card'
+import PageHeader from '../../components/ui/PageHeader'
 import { api, toastApiError } from '../../lib/api'
 import type { Project } from '../../types/api'
 import { useProjectClientOptions } from '../../components/projects/useProjectClientOptions'
@@ -32,20 +34,28 @@ const Field = ({
   label,
   required,
   error,
+  hint,
+  className = '',
   children,
 }: {
   label: string
   required?: boolean
   error?: string
+  hint?: string
+  className?: string
   children: React.ReactNode
 }) => (
-  <label className="block">
-    <span className="mb-1 block text-body-semibold text-on-surface">
+  <label className={`block ${className}`}>
+    <span className="mb-1 block text-sm font-semibold text-on-surface">
       {label}
       {required && <span className="text-danger-text"> *</span>}
     </span>
     {children}
-    {error && <span className="mt-1 block text-caption text-danger-text">{error}</span>}
+    {error ? (
+      <span role="alert" className="mt-1.5 block text-xs text-danger-text">{error}</span>
+    ) : hint ? (
+      <span className="mt-1.5 block text-xs text-on-surface-variant">{hint}</span>
+    ) : null}
   </label>
 )
 
@@ -55,8 +65,10 @@ const NewProjectPageContent = () => {
   const {
     register,
     handleSubmit,
+    watch,
     formState: { errors, isSubmitting },
   } = useForm<FormValues>({ resolver: zodResolver(schema) })
+  const startDate = watch('startDate')
 
   const createMutation = useMutation({
     mutationFn: async ({ clientId, ...values }: FormValues) =>
@@ -75,38 +87,50 @@ const NewProjectPageContent = () => {
     onError: (error) => toastApiError(error, 'Could not create the project.'),
   })
 
+  const busy = isSubmitting || createMutation.isPending
+
   return (
-    <div className="mx-auto max-w-2xl">
-      <Card>
-        <CardHeader title="New Project" subtitle="Set up a project to organize its team, tasks and chat." />
-        <form className="space-y-4" onSubmit={handleSubmit((values) => createMutation.mutate(values))}>
-          <Field label="Project name" required error={errors.name?.message}>
-            <input {...register('name')} className={inputClass} placeholder="HRM Product Development" />
-          </Field>
+    <div className="mx-auto max-w-3xl space-y-4">
+      <PageHeader
+        breadcrumb={
+          <Link to="/projects" className="inline-flex items-center gap-1 text-sm text-on-surface-variant hover:text-on-surface">
+            <ArrowLeft size={14} /> Projects
+          </Link>
+        }
+        title="New project"
+        subtitle="Set up a project to organize its team, tasks and chat."
+      />
 
-          <Field label="Project code" required error={errors.projectCode?.message}>
-            <input {...register('projectCode')} className={inputClass} placeholder="HRM-PD" />
-          </Field>
-
-          <Field label="Description" error={errors.description?.message}>
-            <textarea {...register('description')} rows={3} className={inputClass} />
-          </Field>
-
-          {canLink && (
-            <Field label="Client (for billing)">
-              <select {...register('clientId')} className={inputClass} defaultValue="">
-                <option value="">No client (internal project)</option>
-                {clients.map((client) => (
-                  <option key={client.id} value={client.id}>
-                    {client.name}
-                  </option>
-                ))}
-              </select>
+      <form onSubmit={handleSubmit((values) => createMutation.mutate(values))} noValidate>
+        <Card className="p-5">
+          <div className="grid grid-cols-1 gap-x-4 gap-y-3 sm:grid-cols-6">
+            <Field label="Project name" required error={errors.name?.message} className="sm:col-span-4">
+              <input {...register('name')} className={inputClass} placeholder="HRM Product Development" autoFocus />
             </Field>
-          )}
-
-          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-            <Field label="Status">
+            <Field label="Project code" required error={errors.projectCode?.message} className="sm:col-span-2">
+              <input {...register('projectCode')} className={inputClass} placeholder="HRM-PD" />
+            </Field>
+            <Field label="Description" error={errors.description?.message} className="sm:col-span-6">
+              <textarea
+                {...register('description')}
+                rows={2}
+                className={`${inputClass} resize-none`}
+                placeholder="What is this project about?"
+              />
+            </Field>
+            {canLink && (
+              <Field label="Client (for billing)" className="sm:col-span-6">
+                <select {...register('clientId')} className={inputClass} defaultValue="">
+                  <option value="">No client (internal project)</option>
+                  {clients.map((client) => (
+                    <option key={client.id} value={client.id}>
+                      {client.name}
+                    </option>
+                  ))}
+                </select>
+              </Field>
+            )}
+            <Field label="Status" className="sm:col-span-3">
               <select {...register('status')} className={inputClass} defaultValue="PLANNING">
                 {STATUSES.map((status) => (
                   <option key={status} value={status}>
@@ -115,7 +139,7 @@ const NewProjectPageContent = () => {
                 ))}
               </select>
             </Field>
-            <Field label="Priority">
+            <Field label="Priority" className="sm:col-span-3">
               <select {...register('priority')} className={inputClass} defaultValue="MEDIUM">
                 {PRIORITIES.map((priority) => (
                   <option key={priority} value={priority}>
@@ -124,26 +148,32 @@ const NewProjectPageContent = () => {
                 ))}
               </select>
             </Field>
-          </div>
-
-          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-            <Field label="Start date" error={errors.startDate?.message}>
+            <Field label="Start date" error={errors.startDate?.message} className="sm:col-span-3">
               <input type="date" {...register('startDate')} className={inputClass} />
             </Field>
-            <Field label="End date" error={errors.endDate?.message}>
-              <input type="date" {...register('endDate')} className={inputClass} />
+            <Field label="End date" error={errors.endDate?.message} className="sm:col-span-3">
+              <input type="date" min={startDate || undefined} {...register('endDate')} className={inputClass} />
             </Field>
           </div>
 
-          <button
-            type="submit"
-            disabled={isSubmitting}
-            className="w-full rounded-control bg-primary px-4 py-2 text-sm font-semibold text-on-primary transition hover:bg-primary-container disabled:opacity-50"
-          >
-            {isSubmitting ? 'Creating...' : 'Create Project'}
-          </button>
-        </form>
-      </Card>
+          <div className="mt-5 flex flex-col-reverse gap-3 border-t border-border-base pt-4 sm:flex-row sm:justify-end">
+            <button
+              type="button"
+              onClick={() => navigate('/projects')}
+              className="rounded-control border border-border-base bg-surface-container-lowest px-5 py-2 text-sm font-semibold text-on-surface transition-colors hover:bg-surface-container"
+            >
+              Cancel
+            </button>
+            <button
+              type="submit"
+              disabled={busy}
+              className="rounded-control bg-primary px-5 py-2 text-sm font-semibold text-on-primary shadow-sm transition-colors hover:bg-primary-container disabled:opacity-50"
+            >
+              {busy ? 'Creating...' : 'Create project'}
+            </button>
+          </div>
+        </Card>
+      </form>
     </div>
   )
 }

@@ -38,7 +38,10 @@ export class EmployeePhotoController {
 
   /** Redirects to the image itself, so this URL works directly as an <img src>. */
   @Get()
-  async get(@Param('employeeId', ParseUUIDPipe) employeeId: string, @Res() res: Response) {
+  async get(
+    @Param('employeeId', ParseUUIDPipe) employeeId: string,
+    @Res() res: Response,
+  ) {
     const url = await this.photoService.getPhotoUrl(employeeId);
     if (!url) throw new NotFoundException('No profile photo');
     // The client puts the photo's key in the URL, so a new photo is a new URL

@@ -43,7 +43,10 @@ export class DepartmentsController {
 
   @Patch(':id')
   @RequirePermissions('departments:update')
-  update(@Param('id', ParseUUIDPipe) id: string, @Body() dto: UpdateDepartmentDto) {
+  update(
+    @Param('id', ParseUUIDPipe) id: string,
+    @Body() dto: UpdateDepartmentDto,
+  ) {
     return this.departmentsService.update(id, dto);
   }
 

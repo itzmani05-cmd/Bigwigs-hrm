@@ -52,7 +52,7 @@ export const ProjectPortfolioCard = ({ projects: unsorted }: { projects: Portfol
     ) : (
       <div className="overflow-x-auto table-scroll">
         <table className="w-full min-w-[640px] text-left text-sm">
-          <thead className="border-b border-border-base bg-surface-container-low/50 text-xs font-semibold uppercase text-on-surface-variant">
+          <thead className="border-b border-border-base bg-surface-container-low text-xs font-semibold uppercase tracking-wide text-on-surface-variant">
             <tr>
               <th className="px-5 py-3">Project</th>
               <th className="px-5 py-3">Health</th>
@@ -63,7 +63,7 @@ export const ProjectPortfolioCard = ({ projects: unsorted }: { projects: Portfol
           </thead>
           <tbody className="divide-y divide-border-base">
             {projects.map((project) => (
-              <tr key={project.id} className="hover:bg-surface-container-low">
+              <tr key={project.id} className="hover:bg-primary/5">
                 <td className="px-5 py-3">
                   <Link to={`/projects/${project.id}`} className="font-semibold text-on-surface hover:text-primary">
                     {project.name}
@@ -224,7 +224,7 @@ export const TeamWeekCard = ({ members, weekDays }: { members: TeamMember[]; wee
     ) : (
       <div className="overflow-x-auto table-scroll">
         <table className="w-full min-w-[600px] text-left text-sm">
-          <thead className="border-b border-border-base bg-surface-container-low/50 text-xs font-semibold uppercase text-on-surface-variant">
+          <thead className="border-b border-border-base bg-surface-container-low text-xs font-semibold uppercase tracking-wide text-on-surface-variant">
             <tr>
               <th className="px-5 py-3">Member</th>
               {weekDays.map((day) => (
@@ -238,7 +238,7 @@ export const TeamWeekCard = ({ members, weekDays }: { members: TeamMember[]; wee
           </thead>
           <tbody className="divide-y divide-border-base">
             {members.map((member) => (
-              <tr key={member.id} className="hover:bg-surface-container-low">
+              <tr key={member.id} className="hover:bg-primary/5">
                 <td className="px-5 py-2.5">
                   <p className="font-semibold text-on-surface">{member.name}</p>
                   <p className="text-xs text-on-surface-variant">{member.designation ?? member.employeeCode}</p>

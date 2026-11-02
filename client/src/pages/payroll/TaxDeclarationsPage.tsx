@@ -188,7 +188,7 @@ const DeclarationDrawer = ({
       }
     >
       <div className="space-y-4">
-        <div className="space-y-1.5 rounded-surface border border-border-base bg-surface-container-lowest p-4">
+        <div className="space-y-1.5 rounded-surface border border-border-base bg-surface-container-lowest shadow-sm p-4">
           <AmountRow label="Tax regime" value={humanize(declaration.taxRegime)} />
           <AmountRow label="Submitted" value={formatDate(declaration.submittedAt)} />
           {declaration.review && (
@@ -200,7 +200,7 @@ const DeclarationDrawer = ({
           {declaration.review?.reason && <p className="text-xs text-danger-text">Reason: {declaration.review.reason}</p>}
         </div>
         {declaration.taxRegime === 'OLD' ? (
-          <div className="space-y-1.5 rounded-surface border border-border-base bg-surface-container-lowest p-4">
+          <div className="space-y-1.5 rounded-surface border border-border-base bg-surface-container-lowest shadow-sm p-4">
             {DECLARATION_FIELDS.map((field) => (
               <AmountRow key={field.key} label={field.label} value={formatInr(declaration[field.key])} />
             ))}
@@ -349,7 +349,7 @@ const TaxDeclarationsPageContent = () => {
           ) : (
             <div className="overflow-x-auto table-scroll">
               <table className="w-full text-left text-sm">
-                <thead className="border-b border-border-base bg-surface-container-low/50 text-xs font-semibold uppercase text-on-surface-variant">
+                <thead className="border-b border-border-base bg-surface-container-low text-xs font-semibold uppercase tracking-wide text-on-surface-variant">
                   <tr>
                     <th className="px-5 py-3">Employee</th>
                     <th className="px-5 py-3">Employee ID</th>

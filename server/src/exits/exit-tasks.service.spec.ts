@@ -117,16 +117,19 @@ describe('ExitTasksService', () => {
     });
 
     it('OFF-TSK-06 uses the display name when there is one', async () => {
-      stub([item()], [
-        exitRow({
-          employee: {
-            firstName: 'Arun',
-            lastName: 'Kumar',
-            displayName: 'Arun K',
-            reportingManager: null,
-          },
-        }),
-      ]);
+      stub(
+        [item()],
+        [
+          exitRow({
+            employee: {
+              firstName: 'Arun',
+              lastName: 'Kumar',
+              displayName: 'Arun K',
+              reportingManager: null,
+            },
+          }),
+        ],
+      );
       const [task] = await service.openTasks();
       expect(task.exit.employeeName).toBe('Arun K');
       expect(task.exit.managerUserId).toBeNull();
@@ -138,25 +141,36 @@ describe('ExitTasksService', () => {
       ({ role, exit: { managerUserId } }) as any;
 
     it('OFF-TSK-07 a manager step goes to the reporting manager', async () => {
-      await expect(service.recipients(task('MANAGER'))).resolves.toEqual(['u-mgr']);
+      await expect(service.recipients(task('MANAGER'))).resolves.toEqual([
+        'u-mgr',
+      ]);
       expect(notifications.usersWithPermission).not.toHaveBeenCalled();
     });
 
     it('OFF-TSK-08 a manager step with no manager falls back to HR', async () => {
       notifications.usersWithPermission.mockResolvedValue(['u-hr']);
-      await expect(service.recipients(task('MANAGER', null))).resolves.toEqual(['u-hr']);
-      expect(notifications.usersWithPermission).toHaveBeenCalledWith('exit:manage');
+      await expect(service.recipients(task('MANAGER', null))).resolves.toEqual([
+        'u-hr',
+      ]);
+      expect(notifications.usersWithPermission).toHaveBeenCalledWith(
+        'exit:manage',
+      );
     });
 
     it.each([
       ['IT', 'assets:assign'],
       ['FINANCE', 'payroll:process'],
       ['HR', 'exit:manage'],
-    ])('OFF-TSK-09 %s steps go to people holding %s', async (role, permission) => {
-      notifications.usersWithPermission.mockResolvedValue(['u-1']);
-      await expect(service.recipients(task(role))).resolves.toEqual(['u-1']);
-      expect(notifications.usersWithPermission).toHaveBeenCalledWith(permission);
-    });
+    ])(
+      'OFF-TSK-09 %s steps go to people holding %s',
+      async (role, permission) => {
+        notifications.usersWithPermission.mockResolvedValue(['u-1']);
+        await expect(service.recipients(task(role))).resolves.toEqual(['u-1']);
+        expect(notifications.usersWithPermission).toHaveBeenCalledWith(
+          permission,
+        );
+      },
+    );
   });
 
   describe('forUser (the dashboard)', () => {
@@ -276,10 +290,14 @@ describe('ExitTasksService', () => {
       stub([item({ id: 'm' })]);
       keys('exit:submit');
       await service.setStatus('m', 'PENDING', 'u-mgr');
-      expect(checklists.updateItem).toHaveBeenCalledWith('m', 'u-mgr', 'PENDING');
+      expect(checklists.updateItem).toHaveBeenCalledWith(
+        'm',
+        'u-mgr',
+        'PENDING',
+      );
     });
 
-    it('OFF-TSK-12 someone else\'s step is refused', async () => {
+    it("OFF-TSK-12 someone else's step is refused", async () => {
       stub([item({ id: 'm' })]);
       keys('exit:submit');
       await expect(
@@ -289,7 +307,14 @@ describe('ExitTasksService', () => {
     });
 
     it('OFF-TSK-13 a system-verified step cannot be ticked by hand', async () => {
-      stub([item({ id: 'a', kind: 'AUTO', autoCheckKey: 'ASSETS_RETURNED', assigneeRole: 'IT' })]);
+      stub([
+        item({
+          id: 'a',
+          kind: 'AUTO',
+          autoCheckKey: 'ASSETS_RETURNED',
+          assigneeRole: 'IT',
+        }),
+      ]);
       keys('exit:submit', 'assets:assign');
       await expect(
         service.setStatus('a', 'DONE', 'u-it'),

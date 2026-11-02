@@ -54,7 +54,7 @@ export const TaskCardView = ({ task, done = false, lifted = false }: TaskCardVie
       className={`relative overflow-hidden rounded-control border bg-surface-container-lowest p-3 pl-4 transition ${
         lifted
           ? 'rotate-2 cursor-grabbing border-primary/40 shadow-xl'
-          : 'border-border-base shadow-sm hover:border-primary/40 hover:shadow-md'
+          : 'border-outline-variant shadow-sm hover:border-primary/40 hover:shadow-md'
       }`}
     >
       <span className={`absolute inset-y-0 left-0 w-1 ${done ? 'bg-success' : priority.bar}`} aria-hidden="true" />

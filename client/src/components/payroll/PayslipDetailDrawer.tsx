@@ -71,7 +71,7 @@ const PayslipDetailDrawer = ({
   >
     <div className="flex flex-col gap-5">
       <div className="grid grid-cols-2 gap-3">
-        <div className="rounded-surface border border-border-base bg-surface-container-lowest p-3">
+        <div className="rounded-surface border border-border-base bg-surface-container-lowest shadow-sm p-3">
           <p className="text-xs text-on-surface-variant">Pay Date</p>
           <p className="text-sm font-semibold text-on-surface">{formatDate(row.payPeriod.payDate)}</p>
         </div>

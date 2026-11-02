@@ -15,17 +15,18 @@ const DashboardGreeting = () => {
   const pendingCount = pending.data?.length ?? 0
 
   return (
-    <div className="flex items-start justify-between gap-3">
+    <div className="relative flex items-start justify-between gap-3 overflow-hidden rounded-surface border border-sidebar-border bg-sidebar px-5 py-5 shadow-sm sm:px-6">
+      <span className="absolute inset-y-0 left-0 w-1 bg-sidebar-accent" aria-hidden="true" />
       <div>
-        <h1 className="text-page-title text-on-surface">
+        <h1 className="text-page-title-mobile text-sidebar-text-strong sm:text-page-title">
           {greetingForHour(now.getHours())}, {firstName}
         </h1>
-        <p className="mt-1 text-sm text-on-surface-variant">
+        <p className="mt-1 text-sm text-sidebar-text">
           {formatHeaderDate(now)}
           {pendingCount > 0 && (
             <>
               {' · '}
-              <span className="font-semibold text-on-surface">
+              <span className="font-semibold text-sidebar-text-strong">
                 {pendingCount} leave {pendingCount === 1 ? 'request' : 'requests'} to review
               </span>
             </>

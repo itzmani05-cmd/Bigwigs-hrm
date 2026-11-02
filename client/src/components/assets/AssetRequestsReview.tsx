@@ -92,7 +92,7 @@ const AssetRequestsReview = () => {
         ) : (
           <div className="overflow-x-auto table-scroll">
             <table className="w-full text-left text-sm">
-              <thead className="border-b border-border-base bg-surface-container-low/50 text-xs font-semibold uppercase text-on-surface-variant">
+              <thead className="border-b border-border-base bg-surface-container-low text-xs font-semibold uppercase tracking-wide text-on-surface-variant">
                 <tr>
                   <th className="px-5 py-3">Employee</th>
                   <th className="px-5 py-3">Request</th>
@@ -104,7 +104,7 @@ const AssetRequestsReview = () => {
               </thead>
               <tbody className="divide-y divide-border-base">
                 {items.map((request) => (
-                  <tr key={request.id} className="align-top hover:bg-surface-container-low">
+                  <tr key={request.id} className="align-top hover:bg-primary/5">
                     <td className="px-5 py-3">
                       <p className="font-medium text-on-surface">{request.employee.name}</p>
                       <p className="text-xs text-on-surface-variant">

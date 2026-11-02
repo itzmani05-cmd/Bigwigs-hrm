@@ -241,7 +241,7 @@ const EmployeesPageContent = () => {
 
       <PendingBankChanges />
 
-      <div className="flex flex-col gap-3 rounded-surface border border-border-base bg-surface-container-lowest p-3.5 lg:flex-row lg:flex-wrap lg:items-center lg:justify-between">
+      <div className="flex flex-col gap-3 rounded-surface border border-border-base bg-surface-container-lowest shadow-sm p-3.5 lg:flex-row lg:flex-wrap lg:items-center lg:justify-between">
         <div className="flex flex-1 flex-col gap-3 lg:flex-row lg:flex-wrap lg:items-center">
           <div className="relative w-full lg:w-72">
             <Search size={16} className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-on-surface-variant" />
@@ -356,7 +356,7 @@ const EmployeesPageContent = () => {
 
           <div className="hidden overflow-x-auto md:block table-scroll">
             <table className="w-full text-left text-sm">
-              <thead className="border-b border-border-base bg-surface-container-low/50 text-xs font-semibold uppercase text-on-surface-variant">
+              <thead className="border-b border-border-base bg-surface-container-low text-xs font-semibold uppercase tracking-wide text-on-surface-variant">
                 <tr>
                   <th className="px-5 py-3">Employee</th>
                   <th className="px-5 py-3">Role</th>
@@ -369,7 +369,7 @@ const EmployeesPageContent = () => {
               </thead>
               <tbody className="divide-y divide-border-base">
                 {items.map((employee, index) => (
-                  <tr key={employee.id} className="hover:bg-surface-container-low">
+                  <tr key={employee.id} className="hover:bg-primary/5">
                     <td className="px-5 py-3">
                       <div className="flex items-center gap-3">
                         <span

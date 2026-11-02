@@ -38,7 +38,7 @@ const MyRequests = () => {
   }
 
   return (
-    <div className="flex h-full flex-col overflow-hidden rounded-surface border border-border-base bg-surface-container-lowest">
+    <div className="flex h-full flex-col overflow-hidden rounded-surface border border-border-base bg-surface-container-lowest shadow-sm">
       <div className="flex flex-col gap-4 border-b border-border-base p-6 sm:flex-row sm:items-center sm:justify-between">
         <div className="flex items-center gap-3">
           <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-control bg-primary/10 text-primary">
@@ -92,7 +92,7 @@ const MyRequests = () => {
               {data.map((request) => (
                 <tr
                   key={request.id}
-                  className="group border-b border-border-base transition-colors hover:bg-surface-container-low"
+                  className="group border-b border-border-base transition-colors hover:bg-primary/5"
                 >
                   <td className="px-6 py-3">
                     <div className="flex items-center gap-2 text-caption font-semibold text-on-surface">

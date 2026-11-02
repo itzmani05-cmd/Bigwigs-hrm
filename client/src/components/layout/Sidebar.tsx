@@ -10,8 +10,8 @@ import {
   Building2,
   Fingerprint,
   FolderKanban,
+  Sheet,
   LayoutDashboard,
-  LogOut,
   MessagesSquare,
   ScrollText,
   Network,
@@ -29,7 +29,7 @@ import {
 } from 'lucide-react'
 import { useQuery } from '@tanstack/react-query'
 import { useState, type ReactNode } from 'react'
-import { NavLink, useLocation, useNavigate } from 'react-router-dom'
+import { NavLink, useLocation } from 'react-router-dom'
 import logo from '../../assets/logoOnDark.webp'
 import { useAuth } from '../../context/AuthContext'
 import UnreadBadge from '../chat/UnreadBadge'
@@ -59,6 +59,7 @@ const NAV_ORDER = [
   '/my-team',
   '/projects',
   '/chat',
+  '/spreadsheet',
   '/attendance/team',
   '/employees',
   '/teams',
@@ -180,9 +181,8 @@ const NavGroup = ({ label, icon: Icon, items, active, open, onToggle, onNavigate
 )
 
 const Sidebar = ({ mobileOpen = false, onClose }: { mobileOpen?: boolean; onClose?: () => void }) => {
-  const { logout, hasPermission, profile } = useAuth()
+  const { hasPermission, profile } = useAuth()
   const chatUnread = useChatUnread()
-  const navigate = useNavigate()
   const location = useLocation()
   const payrollActive = location.pathname.startsWith('/payroll')
   const [payrollOpen, setPayrollOpen] = useState(payrollActive)
@@ -271,6 +271,7 @@ const Sidebar = ({ mobileOpen = false, onClose }: { mobileOpen?: boolean; onClos
       icon: FolderKanban,
       show: hasPermission('projects:read'),
     },
+    { to: '/spreadsheet', label: 'Spreadsheet', icon: Sheet, section: 'work', show: true },
     { to: '/assets', label: 'Assets', icon: Box, section: 'company', show: canManageAssets(hasPermission) },
     { to: '/my-assets', label: 'My Assets', icon: PackageCheck, section: 'mine', show: canUseMyAssets(hasPermission, profile) },
     {
@@ -344,12 +345,6 @@ const Sidebar = ({ mobileOpen = false, onClose }: { mobileOpen?: boolean; onClos
   const visibleItems = navItems
     .filter((item) => item.show !== false)
     .sort((a, b) => NAV_ORDER.indexOf(a.to) - NAV_ORDER.indexOf(b.to))
-
-  const handleLogout = async () => {
-    onClose?.()
-    await logout()
-    navigate('/login', { replace: true })
-  }
 
   return (
     <>
@@ -462,14 +457,6 @@ const Sidebar = ({ mobileOpen = false, onClose }: { mobileOpen?: boolean; onClos
                 Profile
               </NavLink>
             )}
-            <button
-              type="button"
-              onClick={handleLogout}
-              className="flex h-10 items-center gap-3 rounded-control pl-3.5 pr-3 text-left text-sm text-sidebar-text transition-colors duration-150 ease-in-out hover:bg-sidebar-hover hover:text-sidebar-text-strong"
-            >
-              <LogOut size={18} strokeWidth={1.75} className="shrink-0" />
-              Logout
-            </button>
           </div>
         </div>
       </aside>

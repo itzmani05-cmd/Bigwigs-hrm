@@ -13,6 +13,7 @@ import { CardSkeleton, ListSkeleton } from '../../components/ui/Skeleton'
 import StatTile from '../../components/ui/StatTile'
 import { getApiErrorMessage } from '../../lib/api'
 import { useMyProjects, useTeamOverview } from '../../lib/teamApi'
+import { CalendarClock, FolderKanban, ListChecks, UserCheck } from 'lucide-react'
 
 const SectionSkeleton = ({ label }: { label: string }) => (
   <CardSkeleton label={label}>
@@ -36,6 +37,7 @@ const ProjectManagerDashboard = () => {
         <StatTile
           value={summary?.activeProjects ?? '—'}
           label="Active projects"
+          icon={FolderKanban}
           sublabel={summary?.needAttention ? `${summary.needAttention} need attention` : undefined}
           alert={Boolean(summary?.needAttention)}
           to="/projects"
@@ -44,6 +46,7 @@ const ProjectManagerDashboard = () => {
         <StatTile
           value={summary?.openTasks ?? '—'}
           label="Open tasks"
+          icon={ListChecks}
           sublabel={summary?.overdueTasks ? `${summary.overdueTasks} overdue` : undefined}
           alert={Boolean(summary?.overdueTasks)}
           to="/projects"
@@ -52,12 +55,16 @@ const ProjectManagerDashboard = () => {
         <StatTile
           value={summary?.tasksDueThisWeek ?? '—'}
           label="Tasks due this week"
+          icon={CalendarClock}
+          tone="warning"
           sublabel="Due in the next 7 days"
           loading={portfolio.isLoading}
         />
         <StatTile
           value={teamSummary ? `${teamSummary.working}/${teamSummary.total}` : '—'}
           label="Team working today"
+          icon={UserCheck}
+          tone="success"
           sublabel={teamSummary?.onLeave ? `${teamSummary.onLeave} on leave` : undefined}
           to="/my-team"
           loading={team.isLoading}

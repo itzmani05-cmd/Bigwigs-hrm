@@ -110,7 +110,7 @@ const AttendanceHistoryCard = () => {
       ) : (
         <div className="overflow-x-auto table-scroll">
           <table className="w-full min-w-[560px] text-left text-sm">
-            <thead className="border-b border-border-base bg-surface-container-low/50 text-xs font-semibold uppercase text-on-surface-variant">
+            <thead className="border-b border-border-base bg-surface-container-low text-xs font-semibold uppercase tracking-wide text-on-surface-variant">
               <tr>
                 <th className="px-5 py-3">Date</th>
                 <th className="px-5 py-3">Check In</th>
@@ -123,7 +123,7 @@ const AttendanceHistoryCard = () => {
               {data.items.map((record) => {
                 const date = new Date(record.attendanceDate)
                 return (
-                  <tr key={record.id} className="hover:bg-surface-container-low">
+                  <tr key={record.id} className="hover:bg-primary/5">
                     <td className="px-5 py-3">
                       <p className="font-semibold text-on-surface">
                         {formatDate(date)}

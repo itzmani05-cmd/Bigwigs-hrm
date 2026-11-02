@@ -49,14 +49,15 @@ const AddMemberModal = ({
   const [employeeId, setEmployeeId] = useState('')
   const [role, setRole] = useState<Role>('MEMBER')
 
-  const { data: employees, isLoading } = useQuery({
+  const { data: employees, isLoading, isError } = useQuery({
     queryKey: ['employees', 'directory'],
     queryFn: async () => (await api.get<PaginatedResult<Employee>>('/employees', { params: { limit: 200 } })).data.items,
   })
 
   const query = search.trim().toLowerCase()
-  const candidates = (employees ?? [])
-    .filter((employee) => employee.employmentStatus === 'ACTIVE' && !existingIds.has(employee.id))
+  const activeEmployees = (employees ?? []).filter((employee) => employee.employmentStatus === 'ACTIVE')
+  const candidates = activeEmployees
+    .filter((employee) => !existingIds.has(employee.id))
     .filter(
       (employee) =>
         !query ||
@@ -96,7 +97,13 @@ const AddMemberModal = ({
             <div className="px-4 py-3"><ListSkeleton rows={4} label="Loading people" /></div>
           ) : candidates.length === 0 ? (
             <p className="px-4 py-6 text-center text-sm text-on-surface-variant">
-              {query ? `No one matches "${search}".` : 'Everyone is already on this project.'}
+              {isError
+                ? 'Could not load employees. Please try again.'
+                : query
+                  ? `No one matches "${search}".`
+                  : activeEmployees.length === 0
+                    ? 'No active employees found. Add employees first, then add them to this project.'
+                    : 'Everyone is already on this project.'}
             </p>
           ) : (
             <ul className="divide-y divide-border-base">

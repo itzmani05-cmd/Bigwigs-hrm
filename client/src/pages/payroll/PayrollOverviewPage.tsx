@@ -1,5 +1,5 @@
 import { keepPreviousData, useQuery } from '@tanstack/react-query'
-import { Banknote, CalendarClock, Clock, FileCheck2, Plus, Send } from 'lucide-react'
+import { Banknote, CalendarClock, Clock, FileCheck2, Plus, Send, Users } from 'lucide-react'
 import { lazy, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import RequirePermission from '../../components/layout/RequirePermission'
@@ -90,18 +90,23 @@ const PayrollOverviewContent = () => {
       <div className="grid grid-cols-2 gap-gutter lg:grid-cols-3">
         <StatTile
           label="Employees in Payroll"
+          icon={Users}
           value={`${stats?.employeesInPayroll ?? 0}`}
           sublabel={`${stats?.activeEmployees ?? 0} active · ${stats?.inactiveEmployees ?? 0} other`}
           loading={isLoading}
         />
         <StatTile
           label="Payroll This Month"
+          icon={Banknote}
+          tone="success"
           value={formatInr(stats?.payrollThisMonth ?? 0)}
           sublabel={run ? run.status.toLowerCase().replace(/_/g, ' ') : 'Not yet processed'}
           loading={isLoading}
         />
         <StatTile
           label="Pending Payments"
+          icon={Clock}
+          tone="warning"
           value={`${stats?.pendingPayments ?? 0}`}
           sublabel={stats?.pendingPayments ? formatInr(stats.pendingPaymentAmount) : undefined}
           alert={(stats?.pendingPayments ?? 0) > 0}
@@ -190,7 +195,7 @@ const PayrollOverviewContent = () => {
           ) : (
             <div className="mt-4 overflow-x-auto table-scroll">
               <table className="w-full text-left text-sm">
-                <thead className="border-b border-border-base bg-surface-container-low/50 text-xs font-semibold uppercase text-on-surface-variant">
+                <thead className="border-b border-border-base bg-surface-container-low text-xs font-semibold uppercase tracking-wide text-on-surface-variant">
                   <tr>
                     <th className="px-5 py-3">Month</th>
                     <th className="px-5 py-3">Status</th>

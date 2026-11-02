@@ -33,7 +33,7 @@ import { parseAmount } from './payrollHelpers'
 const Section = ({ title, children }: { title: string; children: ReactNode }) => (
   <section>
     <h3 className="mb-2 text-body-semibold text-on-surface">{title}</h3>
-    <div className="space-y-1.5 rounded-surface border border-border-base bg-surface-container-lowest p-4">{children}</div>
+    <div className="space-y-1.5 rounded-surface border border-border-base bg-surface-container-lowest shadow-sm p-4">{children}</div>
   </section>
 )
 

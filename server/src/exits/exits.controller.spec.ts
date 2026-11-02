@@ -72,7 +72,9 @@ describe('ExitsController (HTTP)', () => {
       .compile();
 
     app = moduleRef.createNestApplication();
-    app.useGlobalPipes(new ValidationPipe({ whitelist: true, transform: true }));
+    app.useGlobalPipes(
+      new ValidationPipe({ whitelist: true, transform: true }),
+    );
     await app.init();
   });
 
@@ -129,9 +131,7 @@ describe('ExitsController (HTTP)', () => {
       const call =
         method === 'GET'
           ? http().get(url)
-          : http()
-              .post(url)
-              .send({ newManagerId: UUID });
+          : http().post(url).send({ newManagerId: UUID });
       await call.expect(403);
       expect(exits.list).not.toHaveBeenCalled();
       expect(exits.approve).not.toHaveBeenCalled();
@@ -163,7 +163,10 @@ describe('ExitsController (HTTP)', () => {
     });
 
     it('OFF-VAL-02 the reason is trimmed before it is saved', async () => {
-      await http().post('/exits').send({ reason: '  Better offer  ' }).expect(201);
+      await http()
+        .post('/exits')
+        .send({ reason: '  Better offer  ' })
+        .expect(201);
       expect(exits.submit).toHaveBeenCalledWith(
         expect.objectContaining({ reason: 'Better offer' }),
         'user-1',
@@ -193,7 +196,10 @@ describe('ExitsController (HTTP)', () => {
 
     it('OFF-VAL-06 rejecting needs a note of at least 3 characters', async () => {
       await http().post(`/exits/${UUID}/reject`).send({}).expect(400);
-      await http().post(`/exits/${UUID}/reject`).send({ note: 'no' }).expect(400);
+      await http()
+        .post(`/exits/${UUID}/reject`)
+        .send({ note: 'no' })
+        .expect(400);
       await http()
         .post(`/exits/${UUID}/reject`)
         .send({ note: 'Needed on the launch' })
@@ -202,11 +208,26 @@ describe('ExitsController (HTTP)', () => {
 
     it('OFF-VAL-07 notice days must be a whole number from 0 to 365', async () => {
       asHr();
-      await http().post(`/exits/${UUID}/approve`).send({ noticeDays: -1 }).expect(400);
-      await http().post(`/exits/${UUID}/approve`).send({ noticeDays: 366 }).expect(400);
-      await http().post(`/exits/${UUID}/approve`).send({ noticeDays: 1.5 }).expect(400);
-      await http().post(`/exits/${UUID}/approve`).send({ noticeDays: 0 }).expect(201);
-      await http().post(`/exits/${UUID}/approve`).send({ noticeDays: 365 }).expect(201);
+      await http()
+        .post(`/exits/${UUID}/approve`)
+        .send({ noticeDays: -1 })
+        .expect(400);
+      await http()
+        .post(`/exits/${UUID}/approve`)
+        .send({ noticeDays: 366 })
+        .expect(400);
+      await http()
+        .post(`/exits/${UUID}/approve`)
+        .send({ noticeDays: 1.5 })
+        .expect(400);
+      await http()
+        .post(`/exits/${UUID}/approve`)
+        .send({ noticeDays: 0 })
+        .expect(201);
+      await http()
+        .post(`/exits/${UUID}/approve`)
+        .send({ noticeDays: 365 })
+        .expect(201);
     });
 
     it('OFF-VAL-08 handover needs a valid new manager id', async () => {
@@ -236,17 +257,30 @@ describe('ExitsController (HTTP)', () => {
     });
 
     it('OFF-VAL-10 an exit task can only be set to DONE or PENDING', async () => {
-      await http().patch(`/exits/tasks/${UUID}`).send({ status: 'SKIPPED' }).expect(400);
-      await http().patch(`/exits/tasks/${UUID}`).send({ status: 'BLOCKED' }).expect(400);
+      await http()
+        .patch(`/exits/tasks/${UUID}`)
+        .send({ status: 'SKIPPED' })
+        .expect(400);
+      await http()
+        .patch(`/exits/tasks/${UUID}`)
+        .send({ status: 'BLOCKED' })
+        .expect(400);
       await http().patch(`/exits/tasks/${UUID}`).send({}).expect(400);
-      await http().patch(`/exits/tasks/${UUID}`).send({ status: 'DONE' }).expect(200);
+      await http()
+        .patch(`/exits/tasks/${UUID}`)
+        .send({ status: 'DONE' })
+        .expect(200);
       expect(tasks.setStatus).toHaveBeenCalledWith(UUID, 'DONE', 'user-1');
     });
 
     it('OFF-VAL-11 unknown fields are stripped, so an employee cannot set the status', async () => {
       await http()
         .post('/exits')
-        .send({ reason: 'Moving on', status: 'CLOSED', approvedLastDay: '2026-01-01' })
+        .send({
+          reason: 'Moving on',
+          status: 'CLOSED',
+          approvedLastDay: '2026-01-01',
+        })
         .expect(201);
       const dto = exits.submit.mock.calls[0][0];
       expect(dto).not.toHaveProperty('status');

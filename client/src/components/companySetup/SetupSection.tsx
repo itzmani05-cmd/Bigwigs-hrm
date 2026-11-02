@@ -302,7 +302,7 @@ function SetupSection<T extends { id: string; name: string; isActive: boolean }>
       ) : (
         <div className="table-scroll overflow-x-auto">
           <table className="w-full min-w-[640px] text-left text-sm">
-            <thead className="border-b border-border-base bg-surface-container-low/50 text-xs font-semibold uppercase text-on-surface-variant">
+            <thead className="border-b border-border-base bg-surface-container-low text-xs font-semibold uppercase tracking-wide text-on-surface-variant">
               <tr>
                 {config.columns.map((column) => (
                   <th key={column.label} className={`px-5 py-3 ${column.className ?? ''}`}>
@@ -315,7 +315,7 @@ function SetupSection<T extends { id: string; name: string; isActive: boolean }>
             </thead>
             <tbody className="divide-y divide-border-base">
               {rows.map((row) => (
-                <tr key={row.id} className={`hover:bg-surface-container-low ${row.isActive ? '' : 'opacity-60'}`}>
+                <tr key={row.id} className={`hover:bg-primary/5 ${row.isActive ? '' : 'opacity-60'}`}>
                   {config.columns.map((column) => (
                     <td key={column.label} className={`px-5 py-3 ${column.className ?? ''}`}>
                       {column.render(row)}

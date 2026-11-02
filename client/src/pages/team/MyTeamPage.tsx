@@ -1,4 +1,4 @@
-import { Mail, Phone, Search } from 'lucide-react'
+import { CalendarX2, Gauge, Mail, Phone, Search, UserCheck, Users } from 'lucide-react'
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import RequirePermission from '../../components/layout/RequirePermission'
@@ -197,16 +197,19 @@ const MyTeamPageContent = () => {
       />
 
       <div className="grid grid-cols-2 gap-gutter lg:grid-cols-4">
-        <StatTile value={summary.total} label="Team members" />
+        <StatTile value={summary.total} label="Team members" icon={Users} />
         <StatTile
           value={summary.working}
           label="Working today"
+          icon={UserCheck}
+          tone="success"
           sublabel={summary.late ? `${summary.late} late` : undefined}
         />
-        <StatTile value={summary.onLeave} label="On leave" />
+        <StatTile value={summary.onLeave} label="On leave" icon={CalendarX2} tone="neutral" />
         <StatTile
           value={rateLabel(summary.averageAttendanceRate)}
           label="Avg attendance"
+          icon={Gauge}
           sublabel="Last 30 days"
         />
       </div>
@@ -247,7 +250,7 @@ const MyTeamPageContent = () => {
         ) : (
           <div className="overflow-x-auto table-scroll">
             <table className="w-full min-w-[820px] text-left text-sm">
-              <thead className="border-b border-border-base bg-surface-container-low/50 text-xs font-semibold uppercase text-on-surface-variant">
+              <thead className="border-b border-border-base bg-surface-container-low text-xs font-semibold uppercase tracking-wide text-on-surface-variant">
                 <tr>
                   <th className="px-5 py-3">Member</th>
                   <th className="px-5 py-3">Today</th>

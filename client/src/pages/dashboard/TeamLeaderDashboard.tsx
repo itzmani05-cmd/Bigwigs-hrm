@@ -1,4 +1,5 @@
 import DashboardGreeting from '../../components/dashboard/DashboardGreeting'
+import { CalendarX2, Clock, Gauge, Timer, UserCheck } from 'lucide-react'
 import PendingApprovalsCard from '../../components/dashboard/PendingApprovalsCard'
 import {
   AttendanceHealthCard,
@@ -53,20 +54,25 @@ const TeamLeaderDashboard = () => {
         <StatTile
           value={`${summary.working}/${summary.total}`}
           label="Present today"
+          icon={UserCheck}
+          tone="success"
           sublabel={summary.late ? `${summary.late} checked in late` : 'Everyone on time'}
           to="/my-team"
         />
         <StatTile
           value={summary.notCheckedIn}
           label="Not checked in"
+          icon={Clock}
+          tone="warning"
           sublabel={summary.notCheckedIn ? 'Still to arrive' : 'All accounted for'}
           alert={summary.notCheckedIn > 0}
         />
-        <StatTile value={away} label="On leave / absent" sublabel={`${summary.onLeave} on leave · ${summary.absent} absent`} />
-        <StatTile value={`${summary.hoursThisWeek}h`} label="Hours this week" sublabel="Team total" />
+        <StatTile value={away} label="On leave / absent" icon={CalendarX2} tone="neutral" sublabel={`${summary.onLeave} on leave · ${summary.absent} absent`} />
+        <StatTile value={`${summary.hoursThisWeek}h`} label="Hours this week" icon={Timer} sublabel="Team total" />
         <StatTile
           value={summary.averageAttendanceRate !== null ? `${summary.averageAttendanceRate}%` : '—'}
           label="Attendance rate"
+          icon={Gauge}
           sublabel="Last 30 days"
         />
       </div>

@@ -43,7 +43,10 @@ export class LeaveTypesController {
 
   @Patch(':id')
   @RequirePermissions('leave-types:update')
-  update(@Param('id', ParseUUIDPipe) id: string, @Body() dto: UpdateLeaveTypeDto) {
+  update(
+    @Param('id', ParseUUIDPipe) id: string,
+    @Body() dto: UpdateLeaveTypeDto,
+  ) {
     return this.leaveTypesService.update(id, dto);
   }
 

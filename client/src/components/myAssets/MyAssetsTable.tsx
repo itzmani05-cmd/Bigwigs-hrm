@@ -21,7 +21,7 @@ const MyAssetsTable = ({ assets, onViewDetails }: MyAssetsTableProps) => (
     ) : (
       <div className="overflow-x-auto table-scroll">
         <table className="w-full text-left text-sm">
-          <thead className="border-b border-border-base bg-surface-container-low/50 text-xs font-semibold uppercase text-on-surface-variant">
+          <thead className="border-b border-border-base bg-surface-container-low text-xs font-semibold uppercase tracking-wide text-on-surface-variant">
             <tr>
               <th className="px-5 py-3">Asset</th>
               <th className="px-5 py-3">Category</th>
@@ -34,7 +34,7 @@ const MyAssetsTable = ({ assets, onViewDetails }: MyAssetsTableProps) => (
             {assets.map((asset) => {
               const status = myAssetStatus(asset)
               return (
-                <tr key={asset.id} className="hover:bg-surface-container-low">
+                <tr key={asset.id} className="hover:bg-primary/5">
                   <td className="px-5 py-3">
                     <p className="font-semibold text-on-surface">{asset.name}</p>
                     <p className="truncate text-xs text-on-surface-variant">{assetSpecLine(asset)}</p>

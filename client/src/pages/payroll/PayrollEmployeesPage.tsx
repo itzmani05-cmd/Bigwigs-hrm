@@ -252,7 +252,7 @@ const EmployeeSalaryDrawer = ({
             <section>
               <h3 className="text-body-semibold text-on-surface">Current salary</h3>
               {current ? (
-                <div className="mt-2 space-y-1.5 rounded-surface border border-border-base bg-surface-container-lowest p-4">
+                <div className="mt-2 space-y-1.5 rounded-surface border border-border-base bg-surface-container-lowest shadow-sm p-4">
                   <AmountRow label="Structure" value={current.salaryStructure.name} />
                   <AmountRow label="Monthly gross" value={formatInr(current.monthlyGross)} />
                   <AmountRow label="Monthly CTC" value={current.monthlyCtc !== null ? formatInr(current.monthlyCtc) : '—'} />
@@ -471,7 +471,7 @@ const PayrollEmployeesPageContent = () => {
           ) : (
             <div className="overflow-x-auto table-scroll">
               <table className="w-full text-left text-sm">
-                <thead className="border-b border-border-base bg-surface-container-low/50 text-xs font-semibold uppercase text-on-surface-variant">
+                <thead className="border-b border-border-base bg-surface-container-low text-xs font-semibold uppercase tracking-wide text-on-surface-variant">
                   <tr>
                     <th className="px-5 py-3">Employee</th>
                     <th className="px-5 py-3">Employee ID</th>
