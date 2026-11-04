@@ -9,7 +9,7 @@ interface AssetTabsBarProps {
 }
 
 const AssetTabsBar = ({ tab, onChange, counts, hiddenTabs = [] }: AssetTabsBarProps) => (
-  <div className="flex items-center gap-1 overflow-x-auto border-b border-border-base">
+  <div className="flex items-center gap-1 overflow-x-auto overflow-y-hidden border-b border-border-base">
     {TABS.filter((t) => !hiddenTabs.includes(t)).map((t) => (
       <button
         key={t}

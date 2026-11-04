@@ -193,7 +193,7 @@ const ClientDetailPage = () => {
         }
       />
 
-      <div className="flex items-center gap-4 overflow-x-auto border-b border-border-base text-sm">
+      <div className="flex items-center gap-4 overflow-x-auto overflow-y-hidden border-b border-border-base text-sm">
         {DETAIL_TABS.map((t) => (
           <button
             key={t}

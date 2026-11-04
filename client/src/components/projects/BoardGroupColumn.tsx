@@ -115,11 +115,11 @@ const BoardGroupColumn = ({
   return (
     <section
       aria-label={group.name}
-      className={`flex max-h-full w-[18.5rem] shrink-0 flex-col rounded-surface border bg-surface-container-low transition-colors ${
+      className={`flex max-h-full w-[18.5rem] shrink-0 flex-col overflow-hidden rounded-surface border bg-surface-container-low transition-colors ${
         isOver ? 'border-primary/50 bg-primary/5' : 'border-outline-variant shadow-sm'
       }`}
     >
-      <div className="h-1 shrink-0 rounded-t-xl" style={{ backgroundColor: accent }} aria-hidden="true" />
+      <div className="h-1 shrink-0" style={{ backgroundColor: accent }} aria-hidden="true" />
 
       <header className="flex items-center justify-between gap-2 px-3 pb-2 pt-2.5">
         <div className="flex min-w-0 items-center gap-2">
@@ -143,7 +143,7 @@ const BoardGroupColumn = ({
               className="w-full min-w-0 rounded-control border border-border-base bg-surface px-1.5 py-0.5 text-sm font-semibold text-on-surface focus:border-primary focus:outline-none"
             />
           ) : (
-            <h2 className="truncate text-sm font-bold uppercase tracking-wide text-on-surface">{group.name}</h2>
+            <h2 className="truncate text-xs font-bold uppercase tracking-wider text-on-surface">{group.name}</h2>
           )}
           {group.isDone && !renaming && (
             <CheckCircle2 size={14} className="shrink-0 text-success-text" aria-label="Done column" />
@@ -232,7 +232,7 @@ const BoardGroupColumn = ({
                     type="button"
                     onClick={() => submit(false)}
                     disabled={!title.trim()}
-                    className="rounded-control bg-primary px-2.5 py-1 text-xs font-bold text-on-primary hover:bg-primary-container disabled:opacity-50"
+                    className="rounded-control bg-gradient-to-b from-primary-container to-primary px-2.5 py-1 text-xs font-bold text-on-primary shadow-sm hover:brightness-110 disabled:opacity-50"
                   >
                     Add
                   </button>

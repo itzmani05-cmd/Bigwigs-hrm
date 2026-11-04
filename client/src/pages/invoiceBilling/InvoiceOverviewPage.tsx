@@ -161,7 +161,7 @@ const InvoiceOverviewPage = () => {
 
       <Card className="p-0">
         <div className="flex flex-wrap items-center justify-between gap-3 p-5 pb-0">
-          <div className="flex items-center gap-4 overflow-x-auto text-sm">
+          <div className="flex items-center gap-4 overflow-x-auto overflow-y-hidden text-sm">
             {TABS.map((t) => (
               <button
                 key={t}

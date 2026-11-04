@@ -7,6 +7,7 @@ import AvatarPhoto from '../ui/AvatarPhoto'
 import { initialsOf, profileName } from '../../lib/profileName'
 import { useTheme } from '../../lib/theme'
 import Breadcrumbs from './Breadcrumbs'
+import CommandPalette from './CommandPalette'
 import StickyNotesPopover from './StickyNotesPopover'
 
 const iconButton =
@@ -23,6 +24,18 @@ const TopBar = ({ onMenuClick }: { onMenuClick?: () => void }) => {
   const name = profileName(profile)
   const [menuOpen, setMenuOpen] = useState(false)
   const menuRef = useRef<HTMLDivElement>(null)
+  const [paletteOpen, setPaletteOpen] = useState(false)
+
+  useEffect(() => {
+    const onKeyDown = (event: KeyboardEvent) => {
+      if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'k') {
+        event.preventDefault()
+        setPaletteOpen((open) => !open)
+      }
+    }
+    document.addEventListener('keydown', onKeyDown)
+    return () => document.removeEventListener('keydown', onKeyDown)
+  }, [])
 
   useEffect(() => {
     if (!menuOpen) return
@@ -62,14 +75,16 @@ const TopBar = ({ onMenuClick }: { onMenuClick?: () => void }) => {
       </div>
 
       <div className="hidden min-w-0 flex-1 justify-center px-4 md:flex">
-        <div className="flex w-full max-w-sm items-center gap-2 rounded-full border border-border-base bg-surface-container-low px-4 py-2 transition-colors focus-within:border-primary focus-within:bg-surface-container-lowest">
-          <Search size={16} strokeWidth={1.5} className="shrink-0 text-on-surface-variant" />
-          <input
-            type="text"
-            placeholder="Search for anything..."
-            className="w-full bg-transparent text-sm text-on-surface placeholder-on-surface-variant focus:outline-none"
-          />
-        </div>
+        <button
+          type="button"
+          onClick={() => setPaletteOpen(true)}
+          aria-label="Search pages"
+          className="flex w-full max-w-sm items-center gap-2 rounded-full border border-border-base bg-surface-container-low px-4 py-2 text-left text-sm text-on-surface-variant transition-colors hover:border-outline-variant hover:bg-surface-container-lowest"
+        >
+          <Search size={16} strokeWidth={1.5} className="shrink-0" />
+          <span className="flex-1 truncate">Search pages...</span>
+          <kbd className="rounded-control border border-border-base bg-surface-container-lowest px-1.5 py-0.5 text-[10px] font-semibold text-on-surface-variant">Ctrl K</kbd>
+        </button>
       </div>
 
       <div className="flex items-center gap-2 md:gap-3">
@@ -146,6 +161,7 @@ const TopBar = ({ onMenuClick }: { onMenuClick?: () => void }) => {
           )}
         </div>
       </div>
+      <CommandPalette open={paletteOpen} onClose={() => setPaletteOpen(false)} />
     </header>
   )
 }

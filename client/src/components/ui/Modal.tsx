@@ -28,9 +28,9 @@ export const Modal = ({
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
-      <div className="absolute inset-0 bg-scrim/50" onClick={onClose} aria-hidden="true" />
+      <div className="anim-fade absolute inset-0 bg-scrim/50" onClick={onClose} aria-hidden="true" />
       <div
-        className={`relative flex max-h-[calc(var(--app-vh)*90)] w-full ${widthClassName} flex-col overflow-hidden rounded-surface border border-border-base bg-surface shadow-xl`}
+        className={`anim-pop relative flex max-h-[calc(var(--app-vh)*90)] w-full ${widthClassName} flex-col overflow-hidden rounded-surface border border-border-base bg-surface shadow-xl`}
         role="dialog"
         aria-modal="true"
       >

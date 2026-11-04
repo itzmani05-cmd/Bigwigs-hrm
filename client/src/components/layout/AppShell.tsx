@@ -34,7 +34,7 @@ const AppShell = () => {
           <main ref={mainRef} className="flex min-w-0 flex-1 flex-col overflow-y-auto overflow-x-hidden">
             <div className="flex min-h-full flex-1 flex-col">
               <div className="flex-1 p-4 md:p-margin-page">
-                <div className="mx-auto flex h-full w-full max-w-7xl flex-col">
+                <div key={pathname} className="page-enter mx-auto flex h-full w-full max-w-7xl flex-col">
                   <ErrorBoundary resetKey={pathname}>
                     <Suspense fallback={<PageSkeleton />}>
                       <Outlet />

@@ -146,7 +146,7 @@ const AssetDetailPanel = ({
         </>
       }
       subHeader={
-        <div className="flex items-center gap-1 overflow-x-auto border-b border-border-base px-5">
+        <div className="flex items-center gap-1 overflow-x-auto overflow-y-hidden border-b border-border-base px-5">
           {DETAIL_TABS.map((t) => (
             <button
               key={t}

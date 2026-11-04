@@ -11,7 +11,7 @@ import {
 } from '@dnd-kit/core'
 import { sortableKeyboardCoordinates } from '@dnd-kit/sortable'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { AlertTriangle, BrushCleaning, CheckCircle2, KanbanSquare, ListChecks, Plus, Search, Table2, UserRound } from 'lucide-react'
+import { AlertTriangle, BrushCleaning, CheckCircle2, ChevronDown, KanbanSquare, ListChecks, Plus, Search, Table2, UserRound } from 'lucide-react'
 import { useState } from 'react'
 import { toast } from 'sonner'
 import BoardGroupColumn from './BoardGroupColumn'
@@ -20,7 +20,8 @@ import NewTaskModal, { type NewTaskInput } from './NewTaskModal'
 import { TaskCardView } from './TaskCard'
 import TaskDetailModal from './TaskDetailModal'
 import { daysFromToday } from '../team/teamFormat'
-import { ErrorState } from '../ui/States'
+import { buttonClass } from '../ui/Button'
+import { EmptyState, ErrorState } from '../ui/States'
 import { Skeleton, SkeletonRegion, TableSkeleton } from '../ui/Skeleton'
 import { useAuth } from '../../context/AuthContext'
 import { useConfirm } from '../../context/confirmContext'
@@ -33,7 +34,7 @@ const PRIORITY_OPTIONS = ['URGENT', 'HIGH', 'MEDIUM', 'LOW']
 const VIEW_STORAGE_KEY = 'bigwigs-task-view'
 
 const toolbarInput =
-  'h-9 rounded-control border border-border-base bg-surface-container-lowest px-3 text-sm text-on-surface focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20'
+  'h-9 rounded-control border border-border-base bg-surface-container-lowest px-3 text-sm text-on-surface shadow-sm transition duration-150 placeholder:text-outline hover:border-outline-variant focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20'
 
 const readView = (): TaskView => {
   try {
@@ -296,7 +297,7 @@ const ProjectTasksTab = ({ projectId }: { projectId: string }) => {
       <button
         type="button"
         onClick={() => setAddingGroup(true)}
-        className="flex w-full items-center justify-center gap-1.5 rounded-control border-2 border-dashed border-border-base px-3 py-2.5 text-sm font-semibold text-on-surface-variant transition hover:border-primary/50 hover:text-primary"
+        className="flex w-full items-center justify-center gap-1.5 rounded-control border-2 border-dashed border-outline bg-surface-container-lowest/60 px-3 py-2.5 text-sm font-semibold text-on-surface-variant transition hover:border-primary hover:bg-primary/5 hover:text-primary"
       >
         <Plus size={16} />
         Add column
@@ -309,7 +310,9 @@ const ProjectTasksTab = ({ projectId }: { projectId: string }) => {
       onClick={() => setView(value)}
       aria-pressed={view === value}
       className={`flex items-center gap-1.5 rounded-control px-3 py-1.5 text-sm font-semibold transition ${
-        view === value ? 'bg-primary text-on-primary' : 'text-on-surface-variant hover:text-on-surface'
+        view === value
+          ? 'bg-surface-container-lowest text-primary shadow-sm'
+          : 'text-on-surface-variant hover:text-on-surface'
       }`}
     >
       <Icon size={16} /> {label}
@@ -318,8 +321,8 @@ const ProjectTasksTab = ({ projectId }: { projectId: string }) => {
 
   return (
     <div className="flex flex-col gap-4">
-      <div className="flex flex-wrap items-center gap-2">
-        <div className="flex flex-wrap items-center gap-1.5">
+      <div className="flex flex-wrap items-center gap-2.5 rounded-surface border border-border-base bg-surface-container-lowest p-3 shadow-sm">
+        <div className="flex flex-wrap items-center gap-1.5 border-r border-border-base pr-3">
           <StatPill icon={ListChecks} label={`${allTasks.length} tasks`} tone="bg-surface-container-high text-on-surface-variant" />
           <StatPill icon={CheckCircle2} label={`${doneCount} done`} tone="bg-success/10 text-success-text" />
           {overdueCount > 0 && (
@@ -337,19 +340,22 @@ const ProjectTasksTab = ({ projectId }: { projectId: string }) => {
             className={`${toolbarInput} w-full pl-9`}
           />
         </label>
-        <select
-          value={priority}
-          onChange={(event) => setPriority(event.target.value)}
-          aria-label="Filter by priority"
-          className={toolbarInput}
-        >
-          <option value="">All priorities</option>
-          {PRIORITY_OPTIONS.map((option) => (
-            <option key={option} value={option}>
-              {option.charAt(0) + option.slice(1).toLowerCase()}
-            </option>
-          ))}
-        </select>
+        <div className="relative">
+          <select
+            value={priority}
+            onChange={(event) => setPriority(event.target.value)}
+            aria-label="Filter by priority"
+            className={`${toolbarInput} appearance-none pr-8`}
+          >
+            <option value="">All priorities</option>
+            {PRIORITY_OPTIONS.map((option) => (
+              <option key={option} value={option}>
+                {option.charAt(0) + option.slice(1).toLowerCase()}
+              </option>
+            ))}
+          </select>
+          <ChevronDown size={14} className="pointer-events-none absolute right-2.5 top-1/2 -translate-y-1/2 text-outline" />
+        </div>
         {profile?.employeeId && (
           <button
             type="button"
@@ -375,18 +381,13 @@ const ProjectTasksTab = ({ projectId }: { projectId: string }) => {
             Clear
           </button>
         )}
-        {view === 'table' && canManageGroup && <div className="w-48">{addGroupControl}</div>}
         <div className="ml-auto flex items-center gap-2">
-          <div className="flex items-center rounded-control border border-border-base bg-surface-container-lowest p-0.5">
+          <div className="flex items-center gap-0.5 rounded-control bg-surface-container p-0.5">
             {viewButton('kanban', KanbanSquare, 'Kanban')}
             {viewButton('table', Table2, 'Table')}
           </div>
           {canCreateTask && groups.length > 0 && (
-            <button
-              type="button"
-              onClick={() => setCreatingTask(true)}
-              className="flex h-9 items-center gap-1.5 rounded-control bg-primary px-3 text-sm font-semibold text-on-primary transition hover:bg-primary-container"
-            >
+            <button type="button" onClick={() => setCreatingTask(true)} className={`${buttonClass('primary')} h-9`}>
               <Plus size={16} />
               Add task
             </button>
@@ -394,7 +395,16 @@ const ProjectTasksTab = ({ projectId }: { projectId: string }) => {
         </div>
       </div>
 
-      {view === 'kanban' ? (
+      {groups.length === 0 ? (
+        <div className="rounded-surface border border-dashed border-border-base bg-surface-container-lowest">
+          <EmptyState
+            icon={KanbanSquare}
+            message="No columns on this board yet"
+            hint={canManageGroup ? 'Add a column such as To do, In progress or Done, then start adding tasks.' : 'A column must be added before tasks can be created.'}
+            action={canManageGroup ? <div className="w-56">{addGroupControl}</div> : undefined}
+          />
+        </div>
+      ) : view === 'kanban' ? (
         <DndContext
           sensors={sensors}
           collisionDetection={closestCorners}
@@ -432,6 +442,7 @@ const ProjectTasksTab = ({ projectId }: { projectId: string }) => {
           </DragOverlay>
         </DndContext>
       ) : (
+        <>
         <BoardTableView
           groups={groups}
           tasksByGroup={visibleByGroup}
@@ -443,6 +454,8 @@ const ProjectTasksTab = ({ projectId }: { projectId: string }) => {
           onDeleteGroup={deleteGroup}
           onMoveGroup={moveGroup}
         />
+        {canManageGroup && <div className="w-full sm:w-56">{addGroupControl}</div>}
+        </>
       )}
 
       {creatingTask && (

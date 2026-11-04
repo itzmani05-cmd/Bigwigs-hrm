@@ -35,9 +35,9 @@ export const Drawer = ({
 
   return (
     <div className="fixed inset-0 z-50 flex justify-end">
-      <div className="absolute inset-0 bg-scrim/50" onClick={onClose} aria-hidden="true" />
+      <div className="anim-fade absolute inset-0 bg-scrim/50" onClick={onClose} aria-hidden="true" />
       <div
-        className={`relative flex h-full w-full ${widthClassName} flex-col border-l border-border-base bg-surface shadow-xl`}
+        className={`anim-slide-left relative flex h-full w-full ${widthClassName} flex-col border-l border-border-base bg-surface shadow-xl`}
         role="dialog"
         aria-modal="true"
         aria-labelledby={titleId}
