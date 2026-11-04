@@ -27,10 +27,10 @@ export const CardHeader = ({
   subtitle?: string
   action?: ReactNode
 }) => (
-  <div className="mb-4 flex items-start justify-between gap-3">
+  <div className="mb-5 flex items-start justify-between gap-3">
     <div>
-      <h2 className="text-base font-bold text-on-surface">{title}</h2>
-      {subtitle && <p className="mt-0.5 text-sm text-on-surface-variant">{subtitle}</p>}
+      <h2 className="text-base font-semibold tracking-tight text-on-surface">{title}</h2>
+      {subtitle && <p className="mt-1 text-sm text-on-surface-variant">{subtitle}</p>}
     </div>
     {action}
   </div>

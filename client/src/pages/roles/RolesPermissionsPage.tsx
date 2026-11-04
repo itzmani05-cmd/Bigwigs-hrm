@@ -1,6 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { Plus } from 'lucide-react'
-import { useState } from 'react'
+import { useLayoutEffect, useRef, useState } from 'react'
 import { toast } from 'sonner'
 import AssignRoleCard from '../../components/roles/AssignRoleCard'
 import RolePermissionsPanel from '../../components/roles/RolePermissionsPanel'
@@ -25,6 +25,21 @@ const RolesPermissionsContent = () => {
   const [selectedRoleId, setSelectedRoleId] = useState<string | null>(null)
   const [creating, setCreating] = useState(false)
   const [newRoleName, setNewRoleName] = useState('')
+  // Switching roles remounts the panel; keep the page scroll where it was.
+  const pageRef = useRef<HTMLDivElement>(null)
+  const savedScroll = useRef<{ el: HTMLElement; top: number } | null>(null)
+  const selectRole = (id: string) => {
+    let el: HTMLElement | null = pageRef.current
+    while (el && !/(auto|scroll)/.test(getComputedStyle(el).overflowY)) el = el.parentElement
+    if (el) savedScroll.current = { el, top: el.scrollTop }
+    setSelectedRoleId(id)
+  }
+  useLayoutEffect(() => {
+    if (savedScroll.current) {
+      savedScroll.current.el.scrollTop = savedScroll.current.top
+      savedScroll.current = null
+    }
+  }, [selectedRoleId])
   const [tab, setTab] = useState<(typeof PAGE_TABS)[number]['id']>('roles')
 
   const {
@@ -56,7 +71,7 @@ const RolesPermissionsContent = () => {
   const selectedRole = roles?.find((role) => role.id === selectedRoleId) ?? roles?.[0] ?? null
 
   return (
-    <div className="flex flex-col gap-6">
+    <div ref={pageRef} className="flex flex-col gap-6">
       <PageHeader
         title="Roles & Permissions"
         subtitle="Define what each role can see and do, and control who holds which role."
@@ -119,7 +134,7 @@ const RolesPermissionsContent = () => {
                     <li key={role.id}>
                       <button
                         type="button"
-                        onClick={() => setSelectedRoleId(role.id)}
+                        onClick={() => selectRole(role.id)}
                         className={`flex w-full flex-col gap-0.5 rounded-control border px-3 py-2 text-left transition ${
                           selectedRole?.id === role.id
                             ? 'border-primary/30 bg-primary/5'

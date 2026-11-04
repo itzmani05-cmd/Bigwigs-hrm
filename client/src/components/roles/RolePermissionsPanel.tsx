@@ -1,5 +1,5 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query'
-import { Lock, Search, Trash2 } from 'lucide-react'
+import { Lock, Pencil, Search, Trash2 } from 'lucide-react'
 import { useState } from 'react'
 import { toast } from 'sonner'
 import { api, toastApiError } from '../../lib/api'
@@ -24,6 +24,7 @@ const RolePermissionsPanel = ({
   const confirm = useConfirm()
   const isSuperAdmin = role.name === 'Super Admin'
 
+  const [editing, setEditing] = useState(false)
   const [name, setName] = useState(role.name)
   const [description, setDescription] = useState(role.description ?? '')
   const [isActive, setIsActive] = useState(role.isActive)
@@ -81,9 +82,18 @@ const RolePermissionsPanel = ({
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['roles'] })
       toast.success('Role saved')
+      setEditing(false)
     },
     onError: (error) => toastApiError(error, 'Could not save role.'),
   })
+
+  const cancelEdit = () => {
+    setName(role.name)
+    setDescription(role.description ?? '')
+    setIsActive(role.isActive)
+    setSelectedIds(new Set(role.rolePermissions.map((rp) => rp.permissionId)))
+    setEditing(false)
+  }
 
   const deleteMutation = useMutation({
     mutationFn: () => api.delete(`/roles/${role.id}`),
@@ -101,7 +111,17 @@ const RolePermissionsPanel = ({
         title={role.name}
         subtitle={`${role.rolePermissions.length} permission(s)`}
         action={
-          !isSuperAdmin && (
+          <div className="flex items-center gap-1">
+            {!editing && (
+              <button
+                type="button"
+                onClick={() => setEditing(true)}
+                className="flex items-center gap-1.5 rounded-control border border-border-base px-3 py-1.5 text-sm font-semibold text-primary hover:bg-primary/5"
+              >
+                <Pencil size={14} /> Edit
+              </button>
+            )}
+            {!isSuperAdmin && (
             <button
               type="button"
               onClick={async () => {
@@ -115,19 +135,21 @@ const RolePermissionsPanel = ({
             >
               <Trash2 size={16} />
             </button>
-          )
+            )}
+          </div>
         }
       />
 
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
         <label className="block">
           <span className="mb-1 block text-body-semibold text-on-surface">Name</span>
-          <input value={name} onChange={(event) => setName(event.target.value)} className={inputClass} />
+          <input value={name} disabled={!editing} onChange={(event) => setName(event.target.value)} className={inputClass} />
         </label>
         <label className="flex items-end gap-2 pb-2">
           <input
             type="checkbox"
             checked={isActive}
+            disabled={!editing}
             onChange={(event) => setIsActive(event.target.checked)}
             className="h-4 w-4 rounded-control border-border-base"
           />
@@ -138,6 +160,7 @@ const RolePermissionsPanel = ({
         <span className="mb-1 block text-body-semibold text-on-surface">Description</span>
         <textarea
           value={description}
+          disabled={!editing}
           onChange={(event) => setDescription(event.target.value)}
           rows={2}
           className={inputClass}
@@ -184,6 +207,7 @@ const RolePermissionsPanel = ({
                     <input
                       type="checkbox"
                       checked={allChecked}
+                      disabled={!editing}
                       ref={(el) => {
                         if (el) el.indeterminate = !allChecked && someChecked
                       }}
@@ -200,6 +224,7 @@ const RolePermissionsPanel = ({
                         <input
                           type="checkbox"
                           checked={selectedIds.has(permission.id)}
+                          disabled={!editing}
                           onChange={() => togglePermission(permission.id)}
                           className="h-4 w-4 rounded-control border-border-base"
                         />
@@ -215,7 +240,16 @@ const RolePermissionsPanel = ({
       )}
 
       {/* Pinned so Save is reachable without scrolling past every module. */}
+      {editing && (
       <div className="sticky bottom-0 -mx-5 -mb-5 flex items-center justify-end gap-3 rounded-b-xl border-t border-border-base bg-surface-container-lowest px-5 py-3">
+        <button
+          type="button"
+          onClick={cancelEdit}
+          disabled={saveMutation.isPending}
+          className="rounded-control border border-border-base px-4 py-2 text-sm font-semibold text-on-surface hover:bg-surface-container-low disabled:opacity-50"
+        >
+          Cancel
+        </button>
         <button
           type="button"
           onClick={() => saveMutation.mutate()}
@@ -225,6 +259,7 @@ const RolePermissionsPanel = ({
           {saveMutation.isPending ? 'Saving...' : 'Save Role'}
         </button>
       </div>
+      )}
     </Card>
   )
 }

@@ -55,8 +55,8 @@ interface StatTileProps {
  */
 const StatTile = ({ value, label, sublabel, trend, icon: Icon, tone = 'primary', alert = false, loading = false, to }: StatTileProps) => {
   const TrendIcon = trend ? TREND_ICONS[trend.direction] : null
-  const className = `flex min-w-0 items-start justify-between gap-3 rounded-surface border border-border-base bg-surface-container-lowest p-4 shadow-sm ${
-    to ? 'transition hover:border-primary/40 hover:bg-surface-container-low' : ''
+  const className = `flex min-w-0 items-start justify-between gap-3 rounded-surface border border-border-base bg-surface-container-lowest p-5 shadow-sm ${
+    to ? 'transition duration-150 hover:border-primary/40 hover:shadow-md motion-safe:hover:-translate-y-0.5' : ''
   }`
   const text = (
     <div className="min-w-0">
@@ -68,7 +68,7 @@ const StatTile = ({ value, label, sublabel, trend, icon: Icon, tone = 'primary',
         </span>
       ) : (
         <p
-          className={`mt-1 truncate text-2xl font-semibold leading-tight tabular-nums ${alert ? 'text-danger-text' : 'text-on-surface'}`}
+          className={`mt-1.5 truncate text-[1.75rem] font-bold leading-tight tracking-tight tabular-nums ${alert ? 'text-danger-text' : 'text-on-surface'}`}
         >
           {value}
         </p>
@@ -95,10 +95,10 @@ const StatTile = ({ value, label, sublabel, trend, icon: Icon, tone = 'primary',
       {text}
       {Icon && (
         <span
-          className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-control ${TONE_CHIP[alert ? 'danger' : tone]}`}
+          className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-surface ${TONE_CHIP[alert ? 'danger' : tone]}`}
           aria-hidden="true"
         >
-          <Icon size={18} strokeWidth={1.75} />
+          <Icon size={20} strokeWidth={1.75} />
         </span>
       )}
     </>

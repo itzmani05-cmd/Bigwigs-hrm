@@ -10,9 +10,9 @@ export const ErrorState = ({ message }: { message: string }) => (
 
 /** Classes for the button or link passed as an empty state's `action`. */
 export const emptyActionClass =
-  'inline-flex items-center gap-1.5 rounded-control bg-primary px-3.5 py-2 text-sm font-semibold text-on-primary transition hover:bg-primary-container'
+  'inline-flex items-center gap-1.5 rounded-control bg-gradient-to-b from-primary-container to-primary px-3.5 py-2 text-sm font-semibold text-on-primary shadow-sm transition duration-150 hover:brightness-110'
 export const emptyLinkClass =
-  'inline-flex items-center gap-1.5 rounded-control border border-border-base px-3.5 py-2 text-sm font-semibold text-primary transition hover:bg-primary/5'
+  'inline-flex items-center gap-1.5 rounded-control border border-border-base bg-surface-container-lowest px-3.5 py-2 text-sm font-semibold text-primary shadow-sm transition duration-150 hover:bg-primary/5'
 
 interface EmptyStateProps {
   /** What is missing, short: "No payroll runs yet." */
@@ -31,8 +31,12 @@ interface EmptyStateProps {
  * Say what is missing, and, where there is something to do, what to do next.
  */
 export const EmptyState = ({ message, hint, action, icon: Icon }: EmptyStateProps) => (
-  <div className="flex flex-col items-center justify-center gap-1 px-4 py-10 text-center">
-    {Icon && <Icon size={20} className="mb-1 text-outline" aria-hidden="true" />}
+  <div className="flex flex-col items-center justify-center gap-1 px-4 py-12 text-center">
+    {Icon && (
+      <span className="mb-2 flex h-11 w-11 items-center justify-center rounded-full bg-primary/10 text-primary" aria-hidden="true">
+        <Icon size={20} />
+      </span>
+    )}
     <p className={hint || action ? 'text-sm font-semibold text-on-surface' : 'text-sm text-on-surface-variant'}>{message}</p>
     {hint && <p className="max-w-md text-sm text-on-surface-variant">{hint}</p>}
     {action && <div className="mt-3">{action}</div>}

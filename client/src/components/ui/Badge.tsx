@@ -55,10 +55,11 @@ const STATUS_STYLES: Record<string, string> = {
 
 const Badge = ({ status, label }: { status: string; label?: string }) => (
   <span
-    className={`inline-flex items-center whitespace-nowrap rounded-full px-2.5 py-1 text-xs font-semibold capitalize ${
+    className={`inline-flex items-center gap-1.5 whitespace-nowrap rounded-full px-2.5 py-1 text-xs font-semibold capitalize ${
       STATUS_STYLES[status] ?? 'bg-info/10 text-info-text'
     }`}
   >
+    <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-current" aria-hidden="true" />
     {(label ?? status).toLowerCase().replace(/_/g, ' ')}
   </span>
 )
