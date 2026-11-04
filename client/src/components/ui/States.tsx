@@ -33,7 +33,7 @@ interface EmptyStateProps {
 export const EmptyState = ({ message, hint, action, icon: Icon }: EmptyStateProps) => (
   <div className="flex flex-col items-center justify-center gap-1 px-4 py-12 text-center">
     {Icon && <Icon size={24} className="mb-1.5 text-outline" aria-hidden="true" />}
-    <p className={hint || action ? 'text-sm font-semibold text-on-surface' : 'text-sm text-on-surface-variant'}>{message}</p>
+    <p className={hint || action ? 'text-base font-semibold text-on-surface' : 'text-sm text-on-surface-variant'}>{message}</p>
     {hint && <p className="max-w-md text-sm text-on-surface-variant">{hint}</p>}
     {action && <div className="mt-3">{action}</div>}
   </div>
