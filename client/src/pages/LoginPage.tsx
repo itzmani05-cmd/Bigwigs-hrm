@@ -10,7 +10,7 @@ import FormField from '../components/auth/FormField'
 import PasswordToggle from '../components/auth/PasswordToggle'
 import { useAuth } from '../context/AuthContext'
 import { getApiErrorMessage } from '../lib/api'
-import { TriangleAlert } from 'lucide-react'
+import { Lock, Mail, TriangleAlert } from 'lucide-react'
 
 const loginSchema = z.object({
   email: z.string().min(1, 'Email is required').email('Enter a valid email address'),
@@ -60,7 +60,7 @@ const LoginPage = () => {
 
   return (
     <AuthLayout title="Welcome back" subtitle="Sign in to your account to continue.">
-      <form className="w-full space-y-4" onSubmit={handleSubmit(onSubmit)} noValidate>
+      <form className="w-full space-y-7" onSubmit={handleSubmit(onSubmit)} noValidate>
         <FormAlert message={formError} />
         <FormField
           id="email"
@@ -68,6 +68,7 @@ const LoginPage = () => {
           type="email"
           autoComplete="email"
           autoFocus
+          icon={<Mail size={18} aria-hidden="true" />}
           placeholder="name@company.com"
           error={errors.email?.message}
           {...register('email')}
@@ -78,12 +79,8 @@ const LoginPage = () => {
           type={showPassword ? 'text' : 'password'}
           autoComplete="current-password"
           placeholder="••••••••"
+          icon={<Lock size={18} aria-hidden="true" />}
           error={errors.password?.message}
-          labelRight={
-            <Link to="/forgot-password" className="text-xs text-primary transition-colors hover:text-primary-container">
-              Forgot Password?
-            </Link>
-          }
           rightElement={<PasswordToggle visible={showPassword} onToggle={() => setShowPassword((value) => !value)} />}
           {...passwordField}
           onKeyUp={(event) => setCapsLock(event.getModifierState('CapsLock'))}
@@ -92,6 +89,11 @@ const LoginPage = () => {
             void passwordField.onBlur(event)
           }}
         />
+        <div className="-mt-1 flex justify-end">
+          <Link to="/forgot-password" className="text-xs font-medium text-primary transition-colors hover:text-primary-container hover:underline">
+            Forgot Password?
+          </Link>
+        </div>
         {capsLock && (
           <p role="status" className="flex items-center gap-1.5 text-xs text-warning-text">
             <TriangleAlert size={14} aria-hidden="true" />
@@ -107,7 +109,7 @@ const LoginPage = () => {
         </AuthButton>
       </form>
 
-      <div className="mt-8 border-t border-border-base pt-6 text-sm text-on-surface-variant">
+      <div className="mt-7 border-t border-border-base pt-6 text-center text-sm text-on-surface-variant">
         Don&apos;t have an account?{' '}
         <Link to="/signup" className="font-semibold text-primary transition-colors hover:text-primary-container">
           Sign Up

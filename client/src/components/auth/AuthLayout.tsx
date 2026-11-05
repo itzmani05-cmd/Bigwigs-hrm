@@ -2,6 +2,7 @@ import type { ReactNode } from 'react'
 import { Link } from 'react-router-dom'
 import logo from '../../assets/logo.webp'
 import logoOnDark from '../../assets/logoOnDark.webp'
+import LoginAnimation from './LoginAnimation'
 
 interface AuthLayoutProps {
   title: string
@@ -10,64 +11,52 @@ interface AuthLayoutProps {
   footer?: ReactNode
 }
 
-const FEATURES = [
-  { title: 'Attendance & leave', text: 'Track time, apply for leave and approve requests in one place.' },
-  { title: 'Payroll & payslips', text: 'Payslips and salary records, always accurate and on file.' },
-  { title: 'Projects & teams', text: 'Tasks, people and conversations together in one workspace.' },
-]
-
 const AuthLayout = ({ title, subtitle, children, footer }: AuthLayoutProps) => {
   return (
-    <div className="grid min-h-full lg:grid-cols-[1fr_1fr] xl:grid-cols-[5fr_4fr]">
-      <aside className="relative hidden flex-col justify-between overflow-hidden bg-sidebar px-14 py-12 text-sidebar-text lg:flex" aria-hidden="true">
-        {/* Quiet concentric arcs: structure rather than decoration. */}
-        <svg
-          className="pointer-events-none absolute -bottom-40 -right-40 h-[34rem] w-[34rem] text-white/[0.07]"
-          viewBox="0 0 400 400"
-          fill="none"
-          stroke="currentColor"
-          strokeWidth="1"
+    <div className="relative flex min-h-full items-center justify-center overflow-hidden bg-gradient-to-br from-[#e8f0ff] via-[#f4f7fd] to-[#dbe6ff] p-4 md:p-8">
+      <div className="pointer-events-none absolute -left-32 -top-32 h-96 w-96 rounded-full bg-[#015fff]/20 blur-3xl" aria-hidden="true" />
+      <div className="pointer-events-none absolute -bottom-40 -right-32 h-[28rem] w-[28rem] rounded-full bg-[#0c1d37]/20 blur-3xl" aria-hidden="true" />
+      <div className="pointer-events-none absolute right-1/4 top-10 h-48 w-48 rounded-full bg-[#a9c4ff]/40 blur-2xl" aria-hidden="true" />
+      <div
+        className="pointer-events-none absolute inset-0 opacity-[0.35] [background-image:radial-gradient(#0052e0_1px,transparent_1px)] [background-size:24px_24px] [mask-image:radial-gradient(ellipse_at_center,transparent_35%,black_100%)]"
+        aria-hidden="true"
+      />
+      <div className="auth-enter relative grid w-full max-w-5xl overflow-hidden rounded-[2rem] bg-surface-container-lowest shadow-2xl shadow-[#0c1d37]/20 lg:grid-cols-[5fr_6fr]">
+        <aside
+          className="relative hidden flex-col justify-between overflow-hidden rounded-r-[2.5rem] bg-gradient-to-br from-[#0c1d37] via-[#0a3a99] to-[#015fff] p-10 text-white lg:flex"
+          aria-hidden="true"
         >
-          {[60, 100, 140, 180, 220, 260].map((r) => (
-            <circle key={r} cx="400" cy="400" r={r} />
-          ))}
-        </svg>
+          <div className="pointer-events-none absolute -bottom-24 -right-24 h-72 w-72 rounded-full bg-white/10" />
+          <div className="pointer-events-none absolute -left-16 top-1/2 h-48 w-48 rounded-full bg-white/10" />
 
-        <img src={logoOnDark} alt="" width={274} height={128} decoding="async" className="relative h-12 w-auto self-start object-contain" />
-
-        <div className="relative max-w-lg">
-          <span className="block h-1 w-12 bg-sidebar-accent" />
-          <h2 className="mt-6 text-[40px] font-semibold leading-[1.15] tracking-tight text-sidebar-text-strong">
-            One workspace for your people and your projects.
-          </h2>
-          <ol className="mt-12 space-y-6">
-            {FEATURES.map((feature, index) => (
-              <li key={feature.title} className="flex gap-5 border-t border-white/10 pt-5">
-                <span className="pt-0.5 font-mono text-sm text-sidebar-accent">{String(index + 1).padStart(2, '0')}</span>
-                <span>
-                  <span className="block text-base font-semibold text-sidebar-text-strong">{feature.title}</span>
-                  <span className="mt-1 block text-sm leading-6">{feature.text}</span>
-                </span>
-              </li>
-            ))}
-          </ol>
-        </div>
-
-        <p className="relative text-xs text-sidebar-muted">© {new Date().getFullYear()} Bigwigs WorkOS</p>
-      </aside>
-
-      <div className="flex min-h-full flex-col items-center justify-center bg-surface-container-lowest p-4 md:p-margin-page lg:bg-surface-container-lowest">
-        <main className="auth-enter w-full max-w-md">
-          <div className="flex flex-col p-2 md:p-6 lg:px-0">
-            <img src={logo} alt="BIGWIGS WORKOS Logo" width={274} height={128} decoding="async" className="app-logo mb-8 h-14 w-auto self-start object-contain lg:hidden" />
-            <h1 className="text-page-title text-on-surface">{title}</h1>
-            <p className="mt-2 text-sm text-on-surface-variant">{subtitle}</p>
-            <div className="mt-8 w-full">{children}</div>
+          <div className="relative">
+            <img src={logoOnDark} alt="" width={274} height={128} decoding="async" className="h-14 w-auto object-contain" />
+            <span className="mt-8 block h-1 w-12 rounded-full bg-[#7fb0ff]" />
+            <h2 className="mt-5 text-[34px] font-bold leading-[1.15] tracking-tight">
+              One workspace for your{' '}
+              <span className="bg-gradient-to-r from-[#a9c4ff] to-white bg-clip-text text-transparent">people</span> and{' '}
+              <span className="bg-gradient-to-r from-[#a9c4ff] to-white bg-clip-text text-transparent">projects</span>.
+            </h2>
+            <p className="mt-4 max-w-sm text-[15px] leading-relaxed text-white/80">
+              Everything your team needs to work smarter, together, in one place.
+            </p>
           </div>
+
+          <div className="relative mt-8">
+            <LoginAnimation />
+          </div>
+        </aside>
+
+        <main className="flex flex-col justify-center px-6 py-10 sm:px-12 md:px-16">
+          <img src={logo} alt="BIGWIGS WORKOS Logo" width={274} height={128} decoding="async" className="app-logo mb-6 h-14 w-auto self-start object-contain lg:hidden" />
+          <h1 className="text-2xl font-semibold tracking-tight text-on-surface">{title}</h1>
+          <p className="mt-1.5 text-sm text-on-surface-variant">{subtitle}</p>
+          <div className="mt-7 w-full">{children}</div>
           {footer && <div className="mt-6 text-center">{footer}</div>}
-          <nav aria-label="Legal" className="mt-6 flex justify-center gap-4 text-xs text-on-surface-variant">
-            <Link to="/privacy" className="hover:text-on-surface">Privacy</Link>
-            <Link to="/terms" className="hover:text-on-surface">Terms</Link>
+          <nav aria-label="Legal" className="mt-8 flex items-center justify-center gap-3 text-xs text-on-surface-variant">
+            <Link to="/privacy" className="rounded px-1 transition-colors hover:text-primary hover:underline">Privacy Policy</Link>
+            <span aria-hidden="true" className="h-3 w-px bg-border-base" />
+            <Link to="/terms" className="rounded px-1 transition-colors hover:text-primary hover:underline">Terms of Service</Link>
           </nav>
         </main>
       </div>

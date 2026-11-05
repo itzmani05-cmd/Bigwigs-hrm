@@ -1,13 +1,6 @@
 import { useQuery } from '@tanstack/react-query'
-import {
-  LayoutList,
-  ListChecks,
-  MessagesSquare,
-  Pencil,
-  Sheet,
-  Users,
-} from 'lucide-react'
-import { Suspense, useState, type ReactNode } from 'react'
+import { Pencil } from 'lucide-react'
+import { Suspense, useState } from 'react'
 import { useParams, useSearchParams } from 'react-router-dom'
 import MobileProjectSwitcher from '../../components/projects/MobileProjectSwitcher'
 import RequirePermission from '../../components/layout/RequirePermission'
@@ -30,14 +23,6 @@ const ProjectTasksTab = lazyPage(() => import('../../components/projects/Project
 
 const TABS = ['Overview', 'Tasks', 'Sheet', 'Chat', 'Members'] as const
 type Tab = (typeof TABS)[number]
-
-const TAB_ICONS: Record<Tab, ReactNode> = {
-  Overview: <LayoutList size={16} />,
-  Tasks: <ListChecks size={16} />,
-  Sheet: <Sheet size={16} />,
-  Chat: <MessagesSquare size={16} />,
-  Members: <Users size={16} />,
-}
 
 const ProjectDetailContent = ({ projectId }: { projectId: string }) => {
   const { hasPermission } = useAuth()
@@ -102,7 +87,7 @@ const ProjectDetailContent = ({ projectId }: { projectId: string }) => {
         </Suspense>
       )}
 
-      <Tabs tabs={visibleTabs.map((item) => ({ id: item, label: item, icon: TAB_ICONS[item] }))} value={tab} onChange={setTab} />
+      <Tabs tabs={visibleTabs.map((item) => ({ id: item, label: item }))} value={tab} onChange={setTab} />
 
       <Suspense fallback={<CardSkeleton lines={6} label="Loading tab" />}>
         {tab === 'Overview' && <ProjectOverviewTab project={project} onOpenTab={setTab} />}

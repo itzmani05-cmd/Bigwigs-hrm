@@ -51,9 +51,9 @@ const FormField = forwardRef<HTMLInputElement, FormFieldProps>(
           {labelRight}
         </div>
 
-        <div className="relative mt-1.5">
+        <div className="relative -mt-1">
           {icon && (
-            <span className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-outline">{icon}</span>
+            <span className="pointer-events-none absolute left-0 top-1/2 -translate-y-1/2 text-outline">{icon}</span>
           )}
 
           <input
@@ -62,15 +62,15 @@ const FormField = forwardRef<HTMLInputElement, FormFieldProps>(
             aria-invalid={error ? true : undefined}
             aria-describedby={error || hint ? messageId : undefined}
             {...props}
-            className={`w-full rounded-control border border-outline-variant bg-surface-container-lowest py-3 ${icon ? 'pl-10' : 'pl-3.5'} ${
-              rightElement ? 'pr-10' : 'pr-3'
-            } text-base text-on-surface placeholder:text-on-surface-variant/60 transition-colors focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20 sm:text-sm ${
+            className={`w-full rounded-none border-0 border-b border-outline-variant bg-transparent py-3 ${icon ? 'pl-8' : 'pl-0'} ${
+              rightElement ? 'pr-10' : 'pr-1'
+            } text-base text-on-surface placeholder:text-on-surface-variant/60 transition-colors focus:border-primary focus:outline-none focus:ring-0 focus:shadow-[0_1px_0_0_var(--color-primary)] sm:text-sm ${
               className ?? ''
             }`}
           />
 
           {rightElement && (
-            <span className="absolute right-3 top-1/2 -translate-y-1/2">
+            <span className="absolute right-1 top-1/2 -translate-y-1/2">
               {rightElement}
             </span>
           )}
