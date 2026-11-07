@@ -4,9 +4,7 @@ import { useLayoutEffect, useRef, useState } from 'react'
 import { toast } from 'sonner'
 import AssignRoleCard from '../../components/roles/AssignRoleCard'
 import RolePermissionsPanel from '../../components/roles/RolePermissionsPanel'
-import RequirePermission from '../../components/layout/RequirePermission'
 import { Card, CardHeader } from '../../components/ui/Card'
-import PageHeader from '../../components/ui/PageHeader'
 import { EmptyState, ErrorState } from '../../components/ui/States'
 import { ListSkeleton } from '../../components/ui/Skeleton'
 import Tabs from '../../components/ui/Tabs'
@@ -20,6 +18,7 @@ const PAGE_TABS = [
   { id: 'assign', label: 'Assign roles' },
 ] as const
 
+/** Roles & permissions editor; rendered as a section of the Company Setup page. */
 const RolesPermissionsContent = () => {
   const queryClient = useQueryClient()
   const [selectedRoleId, setSelectedRoleId] = useState<string | null>(null)
@@ -72,11 +71,6 @@ const RolesPermissionsContent = () => {
 
   return (
     <div ref={pageRef} className="flex flex-col gap-6">
-      <PageHeader
-        title="Roles & Permissions"
-        subtitle="Define what each role can see and do, and control who holds which role."
-      />
-
       <Tabs tabs={PAGE_TABS} value={tab} onChange={setTab} />
 
       {tab === 'roles' && (
@@ -181,10 +175,4 @@ const RolesPermissionsContent = () => {
   )
 }
 
-const RolesPermissionsPage = () => (
-  <RequirePermission permission="roles:read">
-    <RolesPermissionsContent />
-  </RequirePermission>
-)
-
-export default RolesPermissionsPage
+export default RolesPermissionsContent

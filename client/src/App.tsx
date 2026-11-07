@@ -22,12 +22,10 @@ const CompanyChatPage = lazyPage(() => import('./pages/chat/CompanyChatPage'))
 const PoliciesPage = lazyPage(() => import('./pages/policies/PoliciesPage'))
 const SuperAdminDashboardPage = lazyPage(() => import('./pages/dashboard/SuperAdminDashboardPage'))
 const EmployeeDetailPage = lazyPage(() => import('./pages/employees/EmployeeDetailPage'))
-const EmployeesPage = lazyPage(() => import('./pages/employees/EmployeesPage'))
+const PeoplePage = lazyPage(() => import('./pages/people/PeoplePage'))
 const NewEmployeePage = lazyPage(() => import('./pages/employees/NewEmployeePage'))
 const ForgotPasswordPage = lazyPage(() => import('./pages/ForgotPasswordPage'))
 const ResetPasswordPage = lazyPage(() => import('./pages/ResetPasswordPage'))
-const ClientDetailPage = lazyPage(() => import('./pages/invoiceBilling/ClientDetailPage'))
-const ClientsPage = lazyPage(() => import('./pages/invoiceBilling/ClientsPage'))
 const InvoiceDetailPage = lazyPage(() => import('./pages/invoiceBilling/InvoiceDetailPage'))
 const InvoiceOverviewPage = lazyPage(() => import('./pages/invoiceBilling/InvoiceOverviewPage'))
 const InvoiceReportsPage = lazyPage(() => import('./pages/invoiceBilling/InvoiceReportsPage'))
@@ -36,7 +34,6 @@ const PaymentsPage = lazyPage(() => import('./pages/invoiceBilling/PaymentsPage'
 const LeaveRequestPage = lazyPage(() => import('./pages/leave/LeaveRequestPage'))
 const TeamApprovalsPage = lazyPage(() => import('./pages/leave/TeamApprovalsPage'))
 const MyTeamPage = lazyPage(() => import('./pages/team/MyTeamPage'))
-const TeamsPage = lazyPage(() => import('./pages/teams/TeamsPage'))
 const ActivityPage = lazyPage(() => import('./pages/activity/ActivityPage'))
 const NotFoundPage = lazyPage(() => import('./pages/NotFoundPage'))
 const CompanySetupPage = lazyPage(() => import('./pages/companySetup/CompanySetupPage'))
@@ -53,10 +50,8 @@ const PayrollRunDetailPage = lazyPage(() => import('./pages/payroll/PayrollRunDe
 const SalaryStructuresPage = lazyPage(() => import('./pages/payroll/SalaryStructuresPage'))
 const StatutoryRulesPage = lazyPage(() => import('./pages/payroll/StatutoryRulesPage'))
 const TaxDeclarationsPage = lazyPage(() => import('./pages/payroll/TaxDeclarationsPage'))
-const RolesPermissionsPage = lazyPage(() => import('./pages/roles/RolesPermissionsPage'))
 const UserProfileSettingsPage = lazyPage(() => import('./pages/settings/UserProfileSettingsPage'))
 const SpreadsheetPage = lazyPage(() => import('./pages/spreadsheet/SpreadsheetPage'))
-const SignupPage = lazyPage(() => import('./pages/SignupPage'))
 const LegalPage = lazyPage(() => import('./pages/LegalPage'))
 
 const App = () => {
@@ -65,7 +60,6 @@ const App = () => {
       <Routes>
         <Route path="/" element={<Navigate to="/dashboard" replace />} />
         <Route path="/login" element={<LoginPage />} />
-        <Route path="/signup" element={<SignupPage />} />
         <Route path="/terms" element={<LegalPage />} />
         <Route path="/privacy" element={<LegalPage />} />
         <Route path="/forgot-password" element={<ForgotPasswordPage />} />
@@ -80,18 +74,16 @@ const App = () => {
           <Route path="/dashboard" element={<SuperAdminDashboardPage />} />
           <Route path="/attendance" element={<AttendancePage />} />
           <Route path="/attendance/team" element={<TeamAttendancePage />} />
-          <Route path="/employees" element={<EmployeesPage />} />
+          <Route path="/employees" element={<PeoplePage />} />
           <Route path="/employees/new" element={<NewEmployeePage />} />
           <Route path="/employees/:employeeId" element={<EmployeeDetailPage />} />
           <Route path="/leave" element={<LeaveRequestPage />} />
           <Route path="/leave/approvals" element={<TeamApprovalsPage />} />
           <Route path="/my-team" element={<MyTeamPage />} />
-          <Route path="/teams" element={<TeamsPage />} />
+          <Route path="/teams" element={<Navigate to="/employees?tab=teams" replace />} />
           <Route path="/activity" element={<ActivityPage />} />
           <Route path="/company-setup" element={<CompanySetupPage />} />
           <Route path="/invoice-billing" element={<BillingRoute page="overview"><InvoiceOverviewPage /></BillingRoute>} />
-          <Route path="/invoice-billing/clients" element={<BillingRoute page="clients"><ClientsPage /></BillingRoute>} />
-          <Route path="/invoice-billing/clients/:clientId" element={<BillingRoute page="clients"><ClientDetailPage /></BillingRoute>} />
           <Route path="/invoice-billing/invoices" element={<BillingRoute page="invoices"><InvoicesPage /></BillingRoute>} />
           <Route path="/invoice-billing/invoices/:invoiceNo" element={<BillingRoute page="invoices"><InvoiceDetailPage /></BillingRoute>} />
           <Route path="/invoice-billing/payments" element={<BillingRoute page="payments"><PaymentsPage /></BillingRoute>} />
@@ -120,7 +112,7 @@ const App = () => {
           <Route path="/payroll/reports" element={<PayrollReportsPage />} />
           <Route path="/spreadsheet" element={<SpreadsheetPage />} />
           <Route path="/settings" element={<UserProfileSettingsPage />} />
-          <Route path="/roles" element={<RolesPermissionsPage />} />
+          <Route path="/roles" element={<Navigate to="/company-setup?section=roles" replace />} />
           <Route path="/audit-flags" element={<AuditFlagsPage />} />
           <Route path="*" element={<NotFoundPage />} />
         </Route>

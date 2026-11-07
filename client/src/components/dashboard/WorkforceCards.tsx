@@ -6,11 +6,10 @@ import { useAuth } from '../../context/AuthContext'
 import { api } from '../../lib/api'
 import { fetchTeamAttendance, todayKeyInCompanyZone } from '../../lib/attendanceQueries'
 import { employeePhotoSrc } from '../../lib/employeePhoto'
-import { formatDate, formatTime } from '../../lib/format'
+import { formatDate } from '../../lib/format'
 import { usePendingApprovals } from '../../lib/pendingApprovals'
 import type { Employee, PaginatedResult } from '../../types/api'
 import Avatar from '../ui/Avatar'
-import Badge from '../ui/Badge'
 import { Card, CardHeader } from '../ui/Card'
 import LazyChart from '../ui/LazyChart'
 import { ListSkeleton, Skeleton, SkeletonRegion } from '../ui/Skeleton'
@@ -123,10 +122,6 @@ export const TodayAttendanceSummaryCard = () => {
   const checkedIn = records.filter((record) => record.checkInAt).length
   const notCheckedIn = Math.max(0, activeCount - checkedIn)
   const checkedInPercent = activeCount ? Math.round((checkedIn / activeCount) * 100) : 0
-  const latest = [...records]
-    .filter((record) => record.checkInAt)
-    .sort((a, b) => (b.checkInAt ?? '').localeCompare(a.checkInAt ?? ''))
-    .slice(0, 4)
 
   return (
     <Card>
@@ -179,11 +174,8 @@ export const TodayAttendanceSummaryCard = () => {
                     to={`/attendance/team?status=${row.key}`}
                     className="block h-full rounded-control border border-transparent bg-surface-container-low px-3 py-2.5 transition hover:bg-surface-container"
                   >
-                    <p className="flex items-center gap-1.5 text-xs text-on-surface-variant">
-                      <span className={`h-2 w-2 rounded-full ${row.dot} ${count ? '' : 'opacity-40'}`} aria-hidden="true" />
-                      {row.label}
-                    </p>
-                    <p className={`mt-0.5 text-xl font-bold tabular-nums ${count ? 'text-on-surface' : 'text-outline'}`}>{count}</p>
+                    <p className={`text-xl font-bold tabular-nums ${count ? 'text-on-surface' : 'text-outline'}`}>{count}</p>
+                    <p className="mt-0.5 text-xs text-on-surface-variant">{row.label}</p>
                   </Link>
                 </li>
               )
@@ -193,40 +185,11 @@ export const TodayAttendanceSummaryCard = () => {
                 to="/attendance/team"
                 className="block h-full rounded-control border border-dashed border-border-base px-3 py-2.5 transition hover:bg-surface-container-low"
               >
-                <p className="flex items-center gap-1.5 text-xs text-on-surface-variant">
-                  <span className="h-2 w-2 rounded-full bg-outline" aria-hidden="true" />
-                  Not checked in
-                </p>
-                <p className={`mt-0.5 text-xl font-bold tabular-nums ${notCheckedIn ? 'text-on-surface' : 'text-outline'}`}>{notCheckedIn}</p>
+                <p className={`text-xl font-bold tabular-nums ${notCheckedIn ? 'text-on-surface' : 'text-outline'}`}>{notCheckedIn}</p>
+                <p className="mt-0.5 text-xs text-on-surface-variant">Not checked in</p>
               </Link>
             </li>
           </ul>
-
-          <p className="mt-5 text-xs font-semibold uppercase text-on-surface-variant">Latest check-ins</p>
-          {latest.length === 0 ? (
-            <div className="mt-2 flex flex-col items-center gap-1.5 rounded-control border border-dashed border-border-base px-4 py-6 text-center">
-              <span className="flex h-10 w-10 items-center justify-center rounded-full bg-primary/10 text-primary">
-                <Clock size={18} />
-              </span>
-              <p className="text-sm font-semibold text-on-surface">No check-ins yet today</p>
-              <p className="text-xs text-on-surface-variant">People appear here as they arrive.</p>
-            </div>
-          ) : (
-            <ul className="mt-1 divide-y divide-border-base">
-              {latest.map((record, index) =>
-                record.employee ? (
-                  <li key={record.id} className="flex items-center gap-3 py-2">
-                    <Avatar name={personName(record.employee)} src={employeePhotoSrc(record.employee.id, record.employee.profilePhotoUrl)} seed={index} size="sm" />
-                    <span className="min-w-0 flex-1 truncate text-sm font-semibold text-on-surface">
-                      {personName(record.employee)}
-                    </span>
-                    <Badge status={record.status} />
-                    <span className="w-16 text-right text-xs tabular-nums text-on-surface-variant">{formatTime(record.checkInAt)}</span>
-                  </li>
-                ) : null,
-              )}
-            </ul>
-          )}
         </>
       )}
     </Card>

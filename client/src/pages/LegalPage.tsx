@@ -56,8 +56,8 @@ const LegalPage = () => {
         <p className="mt-8 text-xs text-on-surface-variant">
           This is a summary. Your organisation may supply its own legal terms.
         </p>
-        <Link to="/signup" className="mt-6 inline-block text-sm font-semibold text-primary hover:text-surface-tint">
-          Back to sign up
+        <Link to="/login" className="mt-6 inline-block text-sm font-semibold text-primary hover:text-surface-tint">
+          Back to login
         </Link>
       </main>
     </div>

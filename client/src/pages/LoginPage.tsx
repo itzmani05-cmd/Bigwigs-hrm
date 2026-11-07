@@ -60,7 +60,7 @@ const LoginPage = () => {
 
   return (
     <AuthLayout title="Welcome back" subtitle="Sign in to your account to continue.">
-      <form className="w-full space-y-7" onSubmit={handleSubmit(onSubmit)} noValidate>
+      <form className="w-full space-y-4" onSubmit={handleSubmit(onSubmit)} noValidate>
         <FormAlert message={formError} />
         <FormField
           id="email"
@@ -103,18 +103,11 @@ const LoginPage = () => {
         <AuthButton
           loading={isLoading}
           loadingText={redirecting ? 'Opening dashboard...' : 'Signing in...'}
-          className="mt-6"
+          className="mt-4"
         >
           Login
         </AuthButton>
       </form>
-
-      <div className="mt-7 border-t border-border-base pt-6 text-center text-sm text-on-surface-variant">
-        Don&apos;t have an account?{' '}
-        <Link to="/signup" className="font-semibold text-primary transition-colors hover:text-primary-container">
-          Sign Up
-        </Link>
-      </div>
     </AuthLayout>
   )
 }

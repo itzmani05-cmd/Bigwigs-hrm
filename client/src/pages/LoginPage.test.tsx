@@ -16,7 +16,6 @@ const renderLogin = (route: string | { pathname: string; state?: unknown } = '/l
       <Route path="/dashboard" element={<p>Dashboard</p>} />
       <Route path="/payroll/runs" element={<p>Payroll runs</p>} />
       <Route path="/forgot-password" element={<p>Forgot password page</p>} />
-      <Route path="/signup" element={<p>Signup page</p>} />
     </Routes>,
     { route: route as string },
   )
@@ -147,11 +146,5 @@ describe('LoginPage', () => {
     renderLogin()
     await userEvent.click(screen.getByRole('link', { name: 'Forgot Password?' }))
     expect(await screen.findByText('Forgot password page')).toBeInTheDocument()
-  })
-
-  it('links to sign up', async () => {
-    renderLogin()
-    await userEvent.click(screen.getByRole('link', { name: 'Sign Up' }))
-    expect(await screen.findByText('Signup page')).toBeInTheDocument()
   })
 })

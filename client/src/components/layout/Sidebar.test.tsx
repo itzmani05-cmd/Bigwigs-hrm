@@ -114,7 +114,6 @@ describe('Sidebar', () => {
       expect(links('People')).toEqual([
         'Team Attendance',
         'People',
-        'Teams',
         'Leave Approvals',
         'Offboarding',
       ])
@@ -136,7 +135,8 @@ describe('Sidebar', () => {
       render()
       expect(screen.getByText('Administration')).toBeInTheDocument()
       expect(screen.getByRole('link', { name: 'Audit Flags' })).toBeInTheDocument()
-      expect(screen.getByRole('link', { name: 'Roles & Permissions' })).toBeInTheDocument()
+      expect(screen.getByRole('link', { name: 'Company Setup' })).toBeInTheDocument()
+      expect(screen.queryByRole('link', { name: 'Roles & Permissions' })).not.toBeInTheDocument()
     })
   })
 

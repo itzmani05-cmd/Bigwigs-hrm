@@ -4,10 +4,8 @@ import RecentActivityCard from '../../components/dashboard/RecentActivityCard'
 import UpcomingHolidaysCard from '../../components/dashboard/UpcomingHolidaysCard'
 import {
   AdminStatTiles,
-  DepartmentHeadcountCard,
   NewJoinersCard,
   TodayAttendanceSummaryCard,
-  WorkAnniversariesCard,
 } from '../../components/dashboard/WorkforceCards'
 import { useAuth } from '../../context/AuthContext'
 import { useRoleView } from '../../lib/roleView'
@@ -62,11 +60,8 @@ const SuperAdminDashboardPage = () => {
           <div className="flex-1 [&>*]:h-full">{canAudit ? <RecentActivityCard /> : <NewJoinersCard />}</div>
         </div>
         <div className="order-first flex min-w-0 flex-col gap-gutter lg:order-none lg:col-span-5">
-          <PendingApprovalsCard />
-          <UpcomingHolidaysCard />
-          <WorkAnniversariesCard />
           <div className="flex-1 [&>*]:h-full">
-            <DepartmentHeadcountCard />
+            <PendingApprovalsCard />
           </div>
         </div>
       </div>

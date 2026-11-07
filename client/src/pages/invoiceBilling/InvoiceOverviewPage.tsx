@@ -273,19 +273,11 @@ const InvoiceOverviewPage = () => {
             <div>
               <p className="text-body-semibold text-on-surface">Get started with invoicing</p>
               <p className="text-sm text-on-surface-variant">
-                Add a client, create an invoice, then record payments as they come in.
+                Create an invoice, then record payments as they come in.
               </p>
             </div>
           </div>
           <div className="flex shrink-0 items-center gap-2">
-            {can.createClient && (
-              <Link
-                to="/invoice-billing/clients"
-                className="rounded-control border border-border-base bg-surface-container-lowest px-4 py-2 text-sm font-semibold text-on-surface"
-              >
-                Add a client
-              </Link>
-            )}
             {can.createInvoice && (
               <Link
                 to="/invoice-billing/invoices?new=1"
