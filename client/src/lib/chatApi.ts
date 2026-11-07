@@ -29,6 +29,14 @@ export interface ChatChannel {
   canModerate: boolean
 }
 
+/** One channel's unread count, as returned by the cheap /chat/unread poll. */
+export interface ChatChannelUnread {
+  channelId: string
+  type: 'COMPANY' | 'PROJECT'
+  projectId: string | null
+  unreadCount: number
+}
+
 export interface ChatMessagePage {
   items: ChatMessage[]
   hasMore: boolean
@@ -41,6 +49,8 @@ export const CHAT_EVENT_TYPES: ChatEventType[] = ['message.created', 'message.up
 export const MESSAGE_MAX_LENGTH = 4000
 
 export const fetchChatChannels = () => api.get<ChatChannel[]>('/chat/channels').then((res) => res.data)
+
+export const fetchChatUnread = () => api.get<ChatChannelUnread[]>('/chat/unread').then((res) => res.data)
 
 export const fetchCompanyChannel = () => api.get<ChatChannel>('/chat/channels/company').then((res) => res.data)
 

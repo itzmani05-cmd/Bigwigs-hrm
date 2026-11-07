@@ -1,7 +1,12 @@
-@import url('https://fonts.googleapis.com/css2?family=Inter:ital,opsz,wght@0,14..32,100..900;1,14..32,100..900&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Inter:ital,opsz,wght@0,14..32,100..900;1,14..32,100..900&family=Manrope:wght@200..800&display=swap');
 @import "tailwindcss";
 
 @theme {
+  /* Fonts: Inter (body), Manrope (headings), Segoe UI (fallback) only. */
+  --font-sans: 'Inter', 'Segoe UI', sans-serif;
+  --font-heading: 'Manrope', 'Inter', 'Segoe UI', sans-serif;
+  --font-mono: 'Inter', 'Segoe UI', sans-serif;
+
   /* Design system: Kinetic Enterprise (see data/ui/kinetic_enterprise/DESIGN.md) */
   --color-surface: #f2f4f7;
   --color-surface-dim: #d8dce3;
@@ -266,7 +271,7 @@ html {
 
 body {
   margin: 0;
-  font-family: 'Inter', 'Segoe UI', Roboto, sans-serif;
+  font-family: 'Inter', 'Segoe UI', sans-serif;
   font-feature-settings: 'cv11', 'ss01';
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
@@ -275,6 +280,7 @@ body {
 
 /* Tighter, bolder headings; aligned digits in tables so figures line up. */
 h1, h2, h3 {
+  font-family: 'Manrope', 'Inter', 'Segoe UI', sans-serif;
   letter-spacing: -0.015em;
 }
 

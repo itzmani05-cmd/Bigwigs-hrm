@@ -10,7 +10,11 @@ import { PrismaService } from '../prisma/prisma.service';
 import { ProjectAccessService } from '../projects/project-access.service';
 import { RbacService } from '../rbac/rbac.service';
 import { ChatEventsService } from './chat-events.service';
-import type { ChatChannelSummary, ChatMessageResponse } from './chat.types';
+import type {
+  ChatChannelSummary,
+  ChatChannelUnread,
+  ChatMessageResponse,
+} from './chat.types';
 import type { QueryMessagesDto } from './dto/chat.dto';
 
 export const CHAT_MODERATE_PERMISSION = 'chat:moderate';
@@ -137,6 +141,74 @@ export class ChatService {
       const bAt = b.lastMessage?.createdAt.getTime() ?? 0;
       return bAt - aAt || a.name.localeCompare(b.name);
     });
+  }
+
+  /**
+   * Unread counts for every channel `listChannels` would show, and nothing
+   * else — the sidebar polls this, so it must stay cheap. Two queries however
+   * many channels there are: one for which channels the caller can see, and
+   * one that counts all of their unread messages together.
+   *
+   * The counting rules match `summarize`: deleted messages and the caller's
+   * own are ignored, only messages after the caller's last read count, and
+   * company chat starts from the day the caller's account was created.
+   * Unlike `listChannels` this never creates a missing project channel, which
+   * is fine: a channel with no row has no messages to be unread.
+   */
+  async unreadCounts(userId: string): Promise<ChatChannelUnread[]> {
+    const channels = await this.prisma.chatChannel.findMany({
+      where: {
+        OR: [
+          { type: 'COMPANY' },
+          {
+            project: {
+              isArchived: false,
+              members: { some: { isActive: true, employee: { userId } } },
+            },
+          },
+        ],
+      },
+      select: { id: true, type: true, projectId: true },
+    });
+    if (channels.length === 0) return [];
+
+    // One LATERAL count per channel, written so both cutoffs (last read, and
+    // the join date for company chat) are plain range conditions on created_at.
+    // That lets Postgres use the (channel_id, created_at) index and touch only
+    // the unread messages; a join with the cutoffs in an OR would scan the
+    // whole messages table instead.
+    const rows = await this.prisma.$queryRaw<
+      Array<{ channel_id: string; unread: number }>
+    >`
+      SELECT c.id AS channel_id, counted.unread
+      FROM chat_channels c
+      LEFT JOIN chat_read_states rs
+        ON rs.channel_id = c.id AND rs.user_id = ${userId}::uuid
+      CROSS JOIN LATERAL (
+        SELECT COUNT(*)::int AS unread
+        FROM chat_messages m
+        WHERE m.channel_id = c.id
+          AND m.deleted_at IS NULL
+          AND m.author_id <> ${userId}::uuid
+          AND m.created_at > COALESCE(rs.last_read_at, '-infinity'::timestamptz)
+          AND m.created_at >= CASE
+            WHEN c.type = 'COMPANY' THEN COALESCE(
+              (SELECT created_at FROM users WHERE id = ${userId}::uuid),
+              '-infinity'::timestamptz
+            )
+            ELSE '-infinity'::timestamptz
+          END
+      ) counted
+      WHERE c.id = ANY(${channels.map((channel) => channel.id)}::uuid[])
+    `;
+    const unread = new Map(rows.map((row) => [row.channel_id, row.unread]));
+
+    return channels.map((channel) => ({
+      channelId: channel.id,
+      type: channel.type,
+      projectId: channel.projectId,
+      unreadCount: unread.get(channel.id) ?? 0,
+    }));
   }
 
   async companyChannel(userId: string) {

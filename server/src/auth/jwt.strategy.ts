@@ -29,9 +29,17 @@ export class JwtStrategy extends PassportStrategy(Strategy) {
 
   async validate(req: Request, payload: JwtPayload) {
     const token = tokenExtractor(req);
+    // Runs on every authenticated request, so fetch only what is used: the
+    // three session columns checked below, and the user without their
+    // password hash (nothing downstream needs it; /auth/me strips it anyway).
     const session = await this.prisma.authSession.findUnique({
       where: { tokenHash: this.authService.hashToken(token ?? '') },
-      include: { user: true },
+      select: {
+        userId: true,
+        revokedAt: true,
+        expiresAt: true,
+        user: { omit: { passwordHash: true } },
+      },
     });
 
     if (!session || session.revokedAt || session.expiresAt < new Date()) {

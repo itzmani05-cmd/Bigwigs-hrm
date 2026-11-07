@@ -27,3 +27,12 @@ export interface ChatChannelSummary {
   canPost: boolean;
   canModerate: boolean;
 }
+
+/** Just the unread count of a channel the caller can see (for the nav badges). */
+export interface ChatChannelUnread {
+  channelId: string;
+  type: 'COMPANY' | 'PROJECT';
+  /** Set for project channels, so the UI can match them to its project list. */
+  projectId: string | null;
+  unreadCount: number;
+}

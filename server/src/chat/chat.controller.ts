@@ -40,6 +40,13 @@ export class ChatController {
     return this.chatService.listChannels(currentUser.id);
   }
 
+  /** Unread counts only: what the sidebar polls instead of the full channel list. */
+  @Get('unread')
+  @RequirePermissions('chat:read')
+  unread(@CurrentUser() currentUser: User) {
+    return this.chatService.unreadCounts(currentUser.id);
+  }
+
   @Get('channels/company')
   @RequirePermissions('chat:read')
   companyChannel(@CurrentUser() currentUser: User) {

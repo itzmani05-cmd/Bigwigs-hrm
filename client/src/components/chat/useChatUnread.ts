@@ -1,21 +1,21 @@
 import { useQuery, type QueryClient } from '@tanstack/react-query'
 import { useAuth } from '../../context/AuthContext'
-import { fetchChatChannels, type ChatChannel } from '../../lib/chatApi'
+import { fetchChatUnread, type ChatChannelUnread } from '../../lib/chatApi'
 
-export const CHAT_CHANNELS_KEY = ['chat', 'channels'] as const
+export const CHAT_UNREAD_KEY = ['chat', 'unread'] as const
 
 const POLL_INTERVAL_MS = 30_000
 
 export const clearChannelUnread = (queryClient: QueryClient, channelId: string) =>
-  queryClient.setQueryData<ChatChannel[]>(CHAT_CHANNELS_KEY, (channels) =>
-    channels?.map((channel) => (channel.id === channelId ? { ...channel, unreadCount: 0 } : channel)),
+  queryClient.setQueryData<ChatChannelUnread[]>(CHAT_UNREAD_KEY, (channels) =>
+    channels?.map((channel) => (channel.channelId === channelId ? { ...channel, unreadCount: 0 } : channel)),
   )
 
 export const useChatUnread = () => {
   const { hasPermission } = useAuth()
   const { data: channels = [] } = useQuery({
-    queryKey: CHAT_CHANNELS_KEY,
-    queryFn: fetchChatChannels,
+    queryKey: CHAT_UNREAD_KEY,
+    queryFn: fetchChatUnread,
     enabled: hasPermission('chat:read'),
     refetchInterval: POLL_INTERVAL_MS,
     refetchOnWindowFocus: true,
@@ -25,7 +25,7 @@ export const useChatUnread = () => {
   let company = 0
   for (const channel of channels) {
     if (channel.type === 'COMPANY') company = channel.unreadCount
-    else if (channel.project) byProject.set(channel.project.id, channel.unreadCount)
+    else if (channel.projectId) byProject.set(channel.projectId, channel.unreadCount)
   }
 
   return { company, byProject }

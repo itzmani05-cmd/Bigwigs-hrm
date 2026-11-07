@@ -15,6 +15,9 @@ const ROLE_PERMISSION: Record<Exclude<ExitTaskRole, 'MANAGER'>, string> = {
   HR: 'exit:manage',
 };
 
+/** How many exits' checklists are loaded at once by openTasks(). */
+const CHECKLIST_BATCH_SIZE = 8;
+
 const isTaskRole = (role: string | null): role is ExitTaskRole =>
   EXIT_TASK_ROLES.includes(role as ExitTaskRole);
 
@@ -72,12 +75,26 @@ export class ExitTasksService {
       take: 200,
     });
 
+    // Each exit's checklist is independent, so load them in small parallel
+    // batches rather than one at a time. The batch size keeps us well inside
+    // the database connection pool; results stay in the original order.
+    const checklistOf = new Map<
+      string,
+      Awaited<ReturnType<ChecklistsService['get']>>
+    >();
+    for (let i = 0; i < exits.length; i += CHECKLIST_BATCH_SIZE) {
+      const batch = exits.slice(i, i + CHECKLIST_BATCH_SIZE);
+      const loaded = await Promise.all(
+        batch.map((exit) =>
+          this.checklists.get(exit.employeeId, 'OFFBOARDING'),
+        ),
+      );
+      batch.forEach((exit, index) => checklistOf.set(exit.id, loaded[index]));
+    }
+
     const tasks: ExitTask[] = [];
     for (const exit of exits) {
-      const checklist = await this.checklists.get(
-        exit.employeeId,
-        'OFFBOARDING',
-      );
+      const checklist = checklistOf.get(exit.id);
       if (!checklist || checklist.status === 'CANCELLED') continue;
       const { employee } = exit;
       const employeeName =

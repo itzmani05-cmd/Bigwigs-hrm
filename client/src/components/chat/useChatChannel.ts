@@ -10,7 +10,7 @@ import {
   sendMessage,
   type ChatMessage,
 } from '../../lib/chatApi'
-import { CHAT_CHANNELS_KEY, clearChannelUnread } from './useChatUnread'
+import { CHAT_UNREAD_KEY, clearChannelUnread } from './useChatUnread'
 
 export type ConnectionState = 'connecting' | 'live' | 'reconnecting'
 
@@ -52,7 +52,7 @@ export const useChatChannel = (channelId: string) => {
     readTimer.current = setTimeout(() => {
       clearChannelUnread(queryClient, channelId)
       markChannelRead(channelId)
-        .then(() => queryClient.invalidateQueries({ queryKey: CHAT_CHANNELS_KEY }))
+        .then(() => queryClient.invalidateQueries({ queryKey: CHAT_UNREAD_KEY }))
         .catch(() => undefined)
     }, READ_DEBOUNCE_MS)
   }, [channelId, queryClient])
