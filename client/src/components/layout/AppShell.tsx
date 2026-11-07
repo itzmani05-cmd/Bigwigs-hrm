@@ -3,7 +3,6 @@ import { Outlet, useLocation } from 'react-router-dom'
 import { useActivityTracking } from '../../hooks/useActivityTracking'
 import ErrorBoundary from '../ui/ErrorBoundary'
 import { PageSkeleton } from '../ui/Skeleton'
-import GlobalFooter from './GlobalFooter'
 import Sidebar from './Sidebar'
 import TopBar from './TopBar'
 import WorkspacePanel from './WorkspacePanel'
@@ -13,8 +12,6 @@ const AppShell = () => {
   const [mobileNavOpen, setMobileNavOpen] = useState(false)
   const mainRef = useRef<HTMLElement>(null)
   const { pathname } = useLocation()
-  // Chat pages fill the screen like a messaging app, so they skip the footer.
-  const hideFooter = pathname.startsWith('/chat')
 
   // AppShell is now a persistent layout route (see App.tsx), so Sidebar/TopBar
   // no longer remount on every navigation and keep their own scroll/open
@@ -42,7 +39,6 @@ const AppShell = () => {
                   </ErrorBoundary>
                 </div>
               </div>
-              {!hideFooter && <GlobalFooter />}
             </div>
           </main>
         </div>

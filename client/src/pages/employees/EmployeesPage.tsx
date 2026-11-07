@@ -1,5 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { MoreHorizontal, RefreshCw, Search, UserPlus } from 'lucide-react'
+import { MoreHorizontal, UserPlus } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { toast } from 'sonner'
@@ -15,6 +15,7 @@ import type { Department, Designation, Employee, PaginatedResult } from '../../t
 import { formatDate } from '../../lib/format'
 import AvatarPhoto from '../../components/ui/AvatarPhoto'
 import { employeePhotoSrc } from '../../lib/employeePhoto'
+import FilterBar, { filterFieldClass, type FilterChip } from '../../components/ui/FilterBar'
 import PageHeader from '../../components/ui/PageHeader'
 
 const roleNames = (employee: Employee) =>
@@ -34,8 +35,7 @@ const AVATAR_PALETTE = [
   'bg-secondary-container/15 text-secondary',
 ]
 
-const selectClass =
-  'rounded-control border border-border-base bg-surface-container-lowest px-3 py-2 text-sm text-on-surface focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20'
+const selectClass = filterFieldClass
 
 const employeeName = (employee: Employee) =>
   employee.displayName || [employee.firstName, employee.lastName].filter(Boolean).join(' ')
@@ -212,6 +212,13 @@ const EmployeesPageContent = () => {
   })
 
   const departments = departmentsQuery.data ?? []
+
+  const filterChips: FilterChip[] = []
+  const activeDepartment = departments.find((item) => item.id === departmentId)
+  const activeDesignation = (designationsQuery.data ?? []).find((item) => item.id === designationId)
+  if (activeDepartment) filterChips.push({ label: `Department: ${activeDepartment.name}`, onRemove: () => updateDepartment('') })
+  if (activeDesignation) filterChips.push({ label: `Designation: ${activeDesignation.name}`, onRemove: () => updateDesignation('') })
+  if (employmentStatus) filterChips.push({ label: `Status: ${formatStatusLabel(employmentStatus)}`, onRemove: () => updateStatus('') })
   const total = data?.total ?? 0
   const totalPages = Math.max(1, Math.ceil(total / PAGE_SIZE))
   const rangeStart = total === 0 ? 0 : (page - 1) * PAGE_SIZE + 1
@@ -241,55 +248,37 @@ const EmployeesPageContent = () => {
 
       <PendingBankChanges />
 
-      <div className="flex flex-col gap-3 rounded-surface border border-border-base bg-surface-container-lowest shadow-sm p-3.5 lg:flex-row lg:flex-wrap lg:items-center lg:justify-between">
-        <div className="flex flex-1 flex-col gap-3 lg:flex-row lg:flex-wrap lg:items-center">
-          <div className="relative w-full lg:w-72">
-            <Search size={16} className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-on-surface-variant" />
-            <input
-              value={search}
-              onChange={(event) => updateSearch(event.target.value)}
-              placeholder="Search by name, code or email..."
-              className="w-full rounded-control border border-border-base bg-surface py-2 pl-9 pr-3 text-sm focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20"
-            />
-          </div>
-          <select value={departmentId} onChange={(event) => updateDepartment(event.target.value)} className={selectClass}>
-            <option value="">All Departments</option>
-            {departments.map((department) => (
-              <option key={department.id} value={department.id}>
-                {department.name}
-              </option>
-            ))}
-          </select>
-          <select value={designationId} onChange={(event) => updateDesignation(event.target.value)} className={selectClass}>
-            <option value="">All Designations</option>
-            {(designationsQuery.data ?? []).map((designation) => (
-              <option key={designation.id} value={designation.id}>
-                {designation.name}
-              </option>
-            ))}
-          </select>
-          <select
-            value={employmentStatus}
-            onChange={(event) => updateStatus(event.target.value)}
-            className={selectClass}
-          >
-            <option value="">All Status</option>
-            {STATUSES.map((status) => (
-              <option key={status} value={status}>
-                {formatStatusLabel(status)}
-              </option>
-            ))}
-          </select>
-        </div>
-        <button
-          type="button"
-          onClick={resetFilters}
-          disabled={!hasFilters}
-          className="shrink-0 self-end rounded-control px-3 py-2 text-sm font-semibold text-on-surface-variant transition hover:text-primary disabled:cursor-not-allowed disabled:opacity-50 lg:self-auto"
-        >
-          <RefreshCw size={14} />
-        </button>
-      </div>
+      <FilterBar
+        search={{ value: search, onChange: updateSearch, placeholder: 'Search by name, code or email...' }}
+        onReset={resetFilters}
+        hasFilters={hasFilters}
+        chips={filterChips.length > 1 ? filterChips : undefined}
+      >
+        <select value={departmentId} onChange={(event) => updateDepartment(event.target.value)} aria-label="Department" className={selectClass}>
+          <option value="">All Departments</option>
+          {departments.map((department) => (
+            <option key={department.id} value={department.id}>
+              {department.name}
+            </option>
+          ))}
+        </select>
+        <select value={designationId} onChange={(event) => updateDesignation(event.target.value)} aria-label="Designation" className={selectClass}>
+          <option value="">All Designations</option>
+          {(designationsQuery.data ?? []).map((designation) => (
+            <option key={designation.id} value={designation.id}>
+              {designation.name}
+            </option>
+          ))}
+        </select>
+        <select value={employmentStatus} onChange={(event) => updateStatus(event.target.value)} aria-label="Status" className={selectClass}>
+          <option value="">All Status</option>
+          {STATUSES.map((status) => (
+            <option key={status} value={status}>
+              {formatStatusLabel(status)}
+            </option>
+          ))}
+        </select>
+      </FilterBar>
 
       <Card className="p-0">
         {isLoading ? (

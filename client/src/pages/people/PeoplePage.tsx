@@ -1,4 +1,5 @@
 import { useSearchParams } from 'react-router-dom'
+import { PageTabsContext } from '../../components/ui/PageHeader'
 import Tabs from '../../components/ui/Tabs'
 import { useAuth } from '../../context/AuthContext'
 import EmployeesPage from '../employees/EmployeesPage'
@@ -19,14 +20,13 @@ const PeoplePage = () => {
   const requested = params.get('tab')
   const tab: TabId = tabs.some((item) => item.id === requested) ? (requested as TabId) : (tabs[0]?.id ?? 'employees')
 
-  return (
-    <div className="flex flex-col gap-6">
-      {tabs.length > 1 && (
-        <Tabs tabs={tabs} value={tab} onChange={(id) => setParams(id === 'employees' ? {} : { tab: id }, { replace: true })} />
-      )}
-      {tab === 'employees' ? <EmployeesPage /> : <TeamsPage />}
-    </div>
-  )
+  const tabBar =
+    tabs.length > 1 ? (
+      <Tabs tabs={tabs} value={tab} onChange={(id) => setParams(id === 'employees' ? {} : { tab: id }, { replace: true })} />
+    ) : null
+
+  // The tabs render inside the page's own header (under the title), like the project page.
+  return <PageTabsContext.Provider value={tabBar}>{tab === 'employees' ? <EmployeesPage /> : <TeamsPage />}</PageTabsContext.Provider>
 }
 
 export default PeoplePage

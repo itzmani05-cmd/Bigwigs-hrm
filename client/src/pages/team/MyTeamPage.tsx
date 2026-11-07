@@ -1,4 +1,5 @@
-import { CalendarX2, Gauge, Mail, Phone, Search, UserCheck, Users } from 'lucide-react'
+import { CalendarX2, Gauge, Mail, Phone, UserCheck, Users } from 'lucide-react'
+import { SearchInput } from '../../components/ui/FilterBar'
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import RequirePermission from '../../components/layout/RequirePermission'
@@ -232,15 +233,7 @@ const MyTeamPageContent = () => {
               </button>
             ))}
           </div>
-          <label className="relative block lg:w-72">
-            <Search size={16} className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-outline" />
-            <input
-              value={search}
-              onChange={(event) => setSearch(event.target.value)}
-              placeholder="Search name, role or project"
-              className="h-9 w-full rounded-control border border-border-base bg-surface pl-9 pr-3 text-sm text-on-surface focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20"
-            />
-          </label>
+          <SearchInput value={search} onChange={setSearch} placeholder="Search name, role or project" />
         </div>
 
         {data.members.length === 0 ? (

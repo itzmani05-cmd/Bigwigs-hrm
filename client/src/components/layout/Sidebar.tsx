@@ -13,6 +13,7 @@ import {
   MessagesSquare,
   ScrollText,
   PackageCheck,
+  Phone,
   Receipt,
   UserCircle2,
   UserMinus,
@@ -31,7 +32,7 @@ import logo from '../../assets/logoOnDark.webp'
 import { useAuth } from '../../context/AuthContext'
 import UnreadBadge from '../chat/UnreadBadge'
 import { useChatUnread } from '../chat/useChatUnread'
-import { BILLING_PAGE_PERMISSIONS, canManageAssets, canUseBilling, canUseCompanySetup, canUseMyAssets } from '../../lib/access'
+import { billingTabs, canManageAssets, canUseBilling, canUseCompanySetup, canUseMyAssets } from '../../lib/access'
 import { fetchMyOnboarding, MY_ONBOARDING_KEY } from '../../lib/checklistApi'
 import { EXIT_TASKS_KEY, fetchExitTasks } from '../../lib/exitApi'
 import { useRoleView } from '../../lib/roleView'
@@ -98,14 +99,6 @@ const payrollNavItems: PayrollNavItem[] = [
   { to: '/payroll/statutory-rules', label: 'Statutory Rules' },
   { to: '/payroll/tax-declarations', label: 'Tax Declarations' },
   { to: '/payroll/reports', label: 'Reports' },
-]
-
-/** Each billing page shows only to users holding its read permission. */
-const invoiceBillingNavItems = (hasPermission: (key: string) => boolean): PayrollNavItem[] => [
-  { to: '/invoice-billing', label: 'Overview', end: true, show: hasPermission(BILLING_PAGE_PERMISSIONS.overview) },
-  { to: '/invoice-billing/invoices', label: 'Invoices', show: hasPermission(BILLING_PAGE_PERMISSIONS.invoices) },
-  { to: '/invoice-billing/payments', label: 'Payments', show: hasPermission(BILLING_PAGE_PERMISSIONS.payments) },
-  { to: '/invoice-billing/reports', label: 'Reports', show: hasPermission(BILLING_PAGE_PERMISSIONS.reports) },
 ]
 
 const topLevelClass = (active: boolean) =>
@@ -183,16 +176,10 @@ const Sidebar = ({ mobileOpen = false, onClose }: { mobileOpen?: boolean; onClos
   const [wasPayrollActive, setWasPayrollActive] = useState(payrollActive)
 
   const invoiceBillingActive = location.pathname.startsWith('/invoice-billing')
-  const [invoiceBillingOpen, setInvoiceBillingOpen] = useState(invoiceBillingActive)
-  const [wasInvoiceBillingActive, setWasInvoiceBillingActive] = useState(invoiceBillingActive)
 
   if (payrollActive !== wasPayrollActive) {
     setWasPayrollActive(payrollActive)
     if (payrollActive) setPayrollOpen(true)
-  }
-  if (invoiceBillingActive !== wasInvoiceBillingActive) {
-    setWasInvoiceBillingActive(invoiceBillingActive)
-    if (invoiceBillingActive) setInvoiceBillingOpen(true)
   }
 
   const isSuperAdmin = hasPermission('roles:create')
@@ -396,15 +383,14 @@ const Sidebar = ({ mobileOpen = false, onClose }: { mobileOpen?: boolean; onClos
                     />
                   )}
                   {showBilling && (
-                    <NavGroup
-                      label="Invoice & Billing"
-                      icon={Receipt}
-                      items={invoiceBillingNavItems(hasPermission)}
-                      active={invoiceBillingActive}
-                      open={invoiceBillingOpen}
-                      onToggle={() => setInvoiceBillingOpen((open) => !open)}
-                      onNavigate={onClose}
-                    />
+                    <NavLink
+                      to={billingTabs(hasPermission)[0]?.to ?? '/invoice-billing'}
+                      onClick={onClose}
+                      className={topLevelClass(invoiceBillingActive)}
+                    >
+                      <Receipt size={18} strokeWidth={invoiceBillingActive ? 2.25 : 1.75} className="shrink-0" />
+                      <span className="truncate">Invoice & Billing</span>
+                    </NavLink>
                   )}
                 </div>
               )
@@ -442,6 +428,20 @@ const Sidebar = ({ mobileOpen = false, onClose }: { mobileOpen?: boolean; onClos
                 <span>Profile</span>
               </NavLink>
             )}
+            <div className="mt-2 rounded-control bg-sidebar-hover/60 px-3 py-2.5 text-[11px] leading-snug text-sidebar-muted">
+              <a
+                href="tel:+916369925623"
+                className="flex items-center gap-2 text-xs font-medium text-sidebar-text transition-colors hover:text-sidebar-text-strong"
+              >
+                <Phone size={14} strokeWidth={1.75} className="shrink-0 text-sidebar-accent" aria-hidden="true" />
+                <span className="text-sidebar-muted">Support</span>
+                <span className="tabular-nums">+91 6369925623</span>
+              </a>
+              <div className="mt-2 flex items-center justify-between gap-2 border-t border-sidebar-border pt-2">
+                <span className="truncate">&copy; 2026 Bigwigs Technologies Pvt Ltd</span>
+                <span className="shrink-0 rounded-full bg-sidebar-active px-1.5 py-0.5 font-medium tabular-nums text-sidebar-text">v1.0.0</span>
+              </div>
+            </div>
           </div>
         </div>
       </aside>

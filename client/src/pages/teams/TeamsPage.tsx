@@ -1,5 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { Loader2, Pencil, Plus, Search, UserMinus, UsersRound } from 'lucide-react'
+import { Loader2, Pencil, Plus, UserMinus, UsersRound } from 'lucide-react'
 import { useMemo, useState, type FormEvent } from 'react'
 import { toast } from 'sonner'
 import RequirePermission from '../../components/layout/RequirePermission'
@@ -7,6 +7,7 @@ import Avatar from '../../components/ui/Avatar'
 import { Card } from '../../components/ui/Card'
 import { Drawer } from '../../components/ui/Drawer'
 import { Modal } from '../../components/ui/Modal'
+import FilterBar, { filterFieldClass } from '../../components/ui/FilterBar'
 import PageHeader from '../../components/ui/PageHeader'
 import { CardSkeleton, ListSkeleton } from '../../components/ui/Skeleton'
 import { EmptyState, ErrorState, emptyActionClass } from '../../components/ui/States'
@@ -344,24 +345,25 @@ const TeamsContent = () => {
       />
 
       {hasTeams && (
-        <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
-          <div className="relative w-full sm:max-w-xs">
-            <Search size={16} strokeWidth={1.5} className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-on-surface-variant" />
-            <input
-              type="search"
-              value={search}
-              onChange={(e) => setSearch(e.target.value)}
-              placeholder="Search teams, codes or leaders"
-              aria-label="Search teams"
-              className={`${inputClass} pl-9`}
-            />
-          </div>
+        <FilterBar
+          search={{ value: search, onChange: setSearch, placeholder: 'Search teams, codes or leaders' }}
+          onReset={() => {
+            setSearch('')
+            setDepartmentFilter('')
+          }}
+          hasFilters={Boolean(search || departmentFilter)}
+          trailing={
+            <p className="whitespace-nowrap text-sm text-on-surface-variant">
+              {visibleTeams.length} {visibleTeams.length === 1 ? 'team' : 'teams'}
+            </p>
+          }
+        >
           {departmentOptions.length > 0 && (
             <select
               value={departmentFilter}
               onChange={(e) => setDepartmentFilter(e.target.value)}
               aria-label="Filter by department"
-              className={`${inputClass} sm:w-52`}
+              className={filterFieldClass}
             >
               <option value="">All departments</option>
               {departmentOptions.map(([id, name]) => (
@@ -371,10 +373,7 @@ const TeamsContent = () => {
               ))}
             </select>
           )}
-          <p className="text-sm text-on-surface-variant sm:ml-auto">
-            {visibleTeams.length} {visibleTeams.length === 1 ? 'team' : 'teams'}
-          </p>
-        </div>
+        </FilterBar>
       )}
 
       {isLoading ? (

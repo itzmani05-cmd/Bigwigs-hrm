@@ -4,6 +4,7 @@ import type { ReactNode } from 'react'
 import Avatar from '../ui/Avatar'
 import { Card, CardHeader } from '../ui/Card'
 import ProgressBar from '../ui/ProgressBar'
+import StatTile from '../ui/StatTile'
 import { ErrorState } from '../ui/States'
 import { CardSkeleton, StatTilesSkeleton } from '../ui/Skeleton'
 import { api, getApiErrorMessage } from '../../lib/api'
@@ -45,35 +46,6 @@ const PRIORITY_DOTS: Record<'URGENT' | 'HIGH' | 'MEDIUM' | 'LOW', string> = {
 const ROLE_LABEL: Record<string, string> = { OWNER: 'Owner', MANAGER: 'Manager', MEMBER: 'Member', VIEWER: 'Viewer' }
 
 /** One cell of the summary strip: icon, big number, label, small context line. */
-const Metric = ({
-  label,
-  value,
-  hint,
-  icon,
-  tone = 'default',
-}: {
-  label: string
-  value: ReactNode
-  hint: string
-  icon: ReactNode
-  tone?: 'default' | 'danger'
-}) => (
-  <div className="flex min-w-0 items-start gap-3 px-5 py-4">
-    <span
-      className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-control ${
-        tone === 'danger' ? 'bg-danger/10 text-danger-text' : 'bg-primary/10 text-primary'
-      }`}
-    >
-      {icon}
-    </span>
-    <div className="min-w-0">
-      <p className="text-caption font-semibold uppercase tracking-wide text-on-surface-variant">{label}</p>
-      <p className={`mt-0.5 text-2xl font-bold leading-tight ${tone === 'danger' ? 'text-danger-text' : 'text-on-surface'}`}>{value}</p>
-      <p className="mt-0.5 truncate text-caption text-on-surface-variant">{hint}</p>
-    </div>
-  </div>
-)
-
 const DetailRow = ({ label, children }: { label: string; children: ReactNode }) => (
   <div className="flex items-start justify-between gap-4 py-2.5 text-sm">
     <dt className="shrink-0 text-on-surface-variant">{label}</dt>
@@ -113,34 +85,35 @@ const ProjectOverviewTab = ({ project, onOpenTab }: { project: Project; onOpenTa
 
   return (
     <div className="space-y-gutter">
-      {/* Summary strip: one neutral card instead of four differently coloured tiles. */}
-      <Card className="grid grid-cols-2 divide-border-base p-0 lg:grid-cols-4 lg:divide-x [&>*:nth-child(-n+2)]:border-b [&>*:nth-child(-n+2)]:border-border-base lg:[&>*]:border-b-0">
-        <Metric
+      <div className="grid grid-cols-2 gap-gutter lg:grid-cols-4">
+        <StatTile
           label="Complete"
-          icon={<CircleCheckBig size={20} />}
+          icon={CircleCheckBig}
+          tone="success"
           value={`${tasks.percent}%`}
-          hint={hasTasks ? `${tasks.completed} of ${tasks.total} tasks done` : 'No tasks yet'}
+          sublabel={hasTasks ? `${tasks.completed} of ${tasks.total} tasks done` : 'No tasks yet'}
         />
-        <Metric
+        <StatTile
           label="Open tasks"
-          icon={<ListTodo size={20} />}
+          icon={ListTodo}
           value={tasks.open}
-          hint={tasks.unassignedOpen ? `${tasks.unassignedOpen} unassigned` : `${tasks.dueNext7Days} due in the next 7 days`}
+          sublabel={tasks.unassignedOpen ? `${tasks.unassignedOpen} unassigned` : `${tasks.dueNext7Days} due in the next 7 days`}
         />
-        <Metric
+        <StatTile
           label="Overdue"
-          icon={<AlertTriangle size={20} />}
+          icon={AlertTriangle}
           value={tasks.overdue}
-          hint={tasks.overdue ? 'Past due date, not done' : 'Nothing overdue'}
-          tone={tasks.overdue ? 'danger' : 'default'}
+          sublabel={tasks.overdue ? 'Past due date, not done' : 'Nothing overdue'}
+          alert={tasks.overdue > 0}
         />
-        <Metric
+        <StatTile
           label="Team"
-          icon={<Users size={20} />}
+          icon={Users}
+          tone="neutral"
           value={summary.members.length}
-          hint={`${tasks.completedLast7Days} task${tasks.completedLast7Days === 1 ? '' : 's'} done this week`}
+          sublabel={`${tasks.completedLast7Days} task${tasks.completedLast7Days === 1 ? '' : 's'} done this week`}
         />
-      </Card>
+      </div>
 
       {/* Two independent columns so a tall card never leaves a gap beside a short one. */}
       <div className="grid grid-cols-1 items-start gap-gutter lg:grid-cols-12">

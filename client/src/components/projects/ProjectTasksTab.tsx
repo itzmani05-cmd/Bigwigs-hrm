@@ -11,7 +11,7 @@ import {
 } from '@dnd-kit/core'
 import { sortableKeyboardCoordinates } from '@dnd-kit/sortable'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { AlertTriangle, BrushCleaning, CheckCircle2, ChevronDown, KanbanSquare, ListChecks, Plus, Search, Table2, UserRound } from 'lucide-react'
+import { KanbanSquare, Plus, Table2, UserRound } from 'lucide-react'
 import { useState } from 'react'
 import { toast } from 'sonner'
 import BoardGroupColumn from './BoardGroupColumn'
@@ -19,8 +19,8 @@ import BoardTableView from './BoardTableView'
 import NewTaskModal, { type NewTaskInput } from './NewTaskModal'
 import { TaskCardView } from './TaskCard'
 import TaskDetailModal from './TaskDetailModal'
-import { daysFromToday } from '../team/teamFormat'
 import { buttonClass } from '../ui/Button'
+import FilterBar, { filterFieldClass, type FilterChip } from '../ui/FilterBar'
 import { EmptyState, ErrorState } from '../ui/States'
 import { Skeleton, SkeletonRegion, TableSkeleton } from '../ui/Skeleton'
 import { useAuth } from '../../context/AuthContext'
@@ -43,13 +43,6 @@ const readView = (): TaskView => {
     return 'kanban'
   }
 }
-
-const StatPill = ({ icon: Icon, label, tone }: { icon: typeof ListChecks; label: string; tone: string }) => (
-  <span className={`flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-semibold ${tone}`}>
-    <Icon size={13} />
-    {label}
-  </span>
-)
 
 const KanbanSkeleton = () => (
   <SkeletonRegion label="Loading tasks" className="flex gap-3 overflow-hidden">
@@ -216,14 +209,15 @@ const ProjectTasksTab = ({ projectId }: { projectId: string }) => {
   }
 
   const doneGroupIds = new Set(groups.filter((group) => group.isDone).map((group) => group.id))
-  const doneCount = allTasks.filter((task) => doneGroupIds.has(task.groupId)).length
-  const overdueCount = allTasks.filter(
-    (task) => !doneGroupIds.has(task.groupId) && task.dueDate && daysFromToday(task.dueDate.slice(0, 10)) < 0,
-  ).length
   const draggingTask = draggingId ? allTasks.find((task) => task.id === draggingId) : undefined
 
   const canCreateTask = hasPermission('tasks:create')
   const canManageGroup = hasPermission('board-groups:manage')
+
+  const filterChips: FilterChip[] = []
+  if (priority) filterChips.push({ label: `Priority: ${priority.charAt(0) + priority.slice(1).toLowerCase()}`, onRemove: () => setPriority('') })
+  if (mineOnly) filterChips.push({ label: 'My tasks', onRemove: () => setMineOnly(false) })
+  if (query) filterChips.push({ label: `Search: ${search.trim()}`, onRemove: () => setSearch('') })
 
   const clearFilters = () => {
     setSearch('')
@@ -309,7 +303,7 @@ const ProjectTasksTab = ({ projectId }: { projectId: string }) => {
       type="button"
       onClick={() => setView(value)}
       aria-pressed={view === value}
-      className={`flex items-center gap-1.5 rounded-control px-3 py-1.5 text-sm font-semibold transition ${
+      className={`flex h-full flex-1 items-center justify-center gap-1.5 rounded-md px-3 text-sm font-semibold transition ${
         view === value
           ? 'bg-surface-container-lowest text-primary shadow-sm'
           : 'text-on-surface-variant hover:text-on-surface'
@@ -321,79 +315,50 @@ const ProjectTasksTab = ({ projectId }: { projectId: string }) => {
 
   return (
     <div className="flex flex-col gap-4">
-      <div className="flex flex-wrap items-center gap-2.5 rounded-surface border border-border-base bg-surface-container-lowest p-3 shadow-sm">
-        <div className="flex flex-wrap items-center gap-1.5 border-r border-border-base pr-3">
-          <StatPill icon={ListChecks} label={`${allTasks.length} tasks`} tone="bg-surface-container-high text-on-surface-variant" />
-          <StatPill icon={CheckCircle2} label={`${doneCount} done`} tone="bg-success/10 text-success-text" />
-          {overdueCount > 0 && (
-            <StatPill icon={AlertTriangle} label={`${overdueCount} overdue`} tone="bg-danger/10 text-danger-text" />
-          )}
-        </div>
-
-        <label className="relative block sm:w-64">
-          <Search size={15} className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-outline" />
-          <input
-            value={search}
-            onChange={(event) => setSearch(event.target.value)}
-            placeholder="Search tasks"
-            aria-label="Search tasks"
-            className={`${toolbarInput} w-full pl-9`}
-          />
-        </label>
-        <div className="relative">
-          <select
-            value={priority}
-            onChange={(event) => setPriority(event.target.value)}
-            aria-label="Filter by priority"
-            className={`${toolbarInput} appearance-none pr-8`}
-          >
-            <option value="">All priorities</option>
-            {PRIORITY_OPTIONS.map((option) => (
-              <option key={option} value={option}>
-                {option.charAt(0) + option.slice(1).toLowerCase()}
-              </option>
-            ))}
-          </select>
-          <ChevronDown size={14} className="pointer-events-none absolute right-2.5 top-1/2 -translate-y-1/2 text-outline" />
-        </div>
+      <FilterBar
+        search={{ value: search, onChange: setSearch, placeholder: 'Search tasks...' }}
+        onReset={clearFilters}
+        hasFilters={isFiltered}
+        chips={filterChips.length > 1 ? filterChips : undefined}
+        trailing={
+          <>
+            <div className="flex h-12 items-center gap-0.5 rounded-lg border border-border-base bg-surface-container p-1 max-sm:w-full">
+              {viewButton('kanban', KanbanSquare, 'Kanban')}
+              {viewButton('table', Table2, 'Table')}
+            </div>
+            {canCreateTask && groups.length > 0 && (
+              <button type="button" onClick={() => setCreatingTask(true)} className={`${buttonClass('primary')} h-12 rounded-lg`}>
+                <Plus size={16} />
+                Add task
+              </button>
+            )}
+          </>
+        }
+      >
+        <select value={priority} onChange={(event) => setPriority(event.target.value)} aria-label="Priority" className={filterFieldClass}>
+          <option value="">All Priorities</option>
+          {PRIORITY_OPTIONS.map((option) => (
+            <option key={option} value={option}>
+              {option.charAt(0) + option.slice(1).toLowerCase()}
+            </option>
+          ))}
+        </select>
         {profile?.employeeId && (
           <button
             type="button"
             onClick={() => setMineOnly((value) => !value)}
             aria-pressed={mineOnly}
-            className={`flex h-9 items-center gap-1.5 rounded-control border px-3 text-sm font-semibold transition ${
+            className={`flex h-12 items-center justify-center gap-2 rounded-lg border px-4 text-sm font-semibold transition max-sm:w-full ${
               mineOnly
                 ? 'border-primary/40 bg-primary/10 text-primary'
                 : 'border-border-base bg-surface-container-lowest text-on-surface-variant hover:text-on-surface'
             }`}
           >
-            <UserRound size={15} />
+            <UserRound size={16} />
             My tasks
           </button>
         )}
-        {isFiltered && (
-          <button
-            type="button"
-            onClick={clearFilters}
-            className="flex h-9 items-center gap-1.5 rounded-control px-2 text-sm font-semibold text-on-surface-variant transition hover:text-primary"
-          >
-            <BrushCleaning size={15} />
-            Clear
-          </button>
-        )}
-        <div className="ml-auto flex items-center gap-2">
-          <div className="flex items-center gap-0.5 rounded-control bg-surface-container p-0.5">
-            {viewButton('kanban', KanbanSquare, 'Kanban')}
-            {viewButton('table', Table2, 'Table')}
-          </div>
-          {canCreateTask && groups.length > 0 && (
-            <button type="button" onClick={() => setCreatingTask(true)} className={`${buttonClass('primary')} h-9`}>
-              <Plus size={16} />
-              Add task
-            </button>
-          )}
-        </div>
-      </div>
+      </FilterBar>
 
       {groups.length === 0 ? (
         <div className="rounded-surface border border-dashed border-border-base bg-surface-container-lowest">

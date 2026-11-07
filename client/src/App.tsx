@@ -26,6 +26,8 @@ const PeoplePage = lazyPage(() => import('./pages/people/PeoplePage'))
 const NewEmployeePage = lazyPage(() => import('./pages/employees/NewEmployeePage'))
 const ForgotPasswordPage = lazyPage(() => import('./pages/ForgotPasswordPage'))
 const ResetPasswordPage = lazyPage(() => import('./pages/ResetPasswordPage'))
+const ClientDetailPage = lazyPage(() => import('./pages/invoiceBilling/ClientDetailPage'))
+const ClientsPage = lazyPage(() => import('./pages/invoiceBilling/ClientsPage'))
 const InvoiceDetailPage = lazyPage(() => import('./pages/invoiceBilling/InvoiceDetailPage'))
 const InvoiceOverviewPage = lazyPage(() => import('./pages/invoiceBilling/InvoiceOverviewPage'))
 const InvoiceReportsPage = lazyPage(() => import('./pages/invoiceBilling/InvoiceReportsPage'))
@@ -84,6 +86,8 @@ const App = () => {
           <Route path="/activity" element={<ActivityPage />} />
           <Route path="/company-setup" element={<CompanySetupPage />} />
           <Route path="/invoice-billing" element={<BillingRoute page="overview"><InvoiceOverviewPage /></BillingRoute>} />
+          <Route path="/invoice-billing/clients" element={<BillingRoute page="clients"><ClientsPage /></BillingRoute>} />
+          <Route path="/invoice-billing/clients/:clientId" element={<BillingRoute page="clients"><ClientDetailPage /></BillingRoute>} />
           <Route path="/invoice-billing/invoices" element={<BillingRoute page="invoices"><InvoicesPage /></BillingRoute>} />
           <Route path="/invoice-billing/invoices/:invoiceNo" element={<BillingRoute page="invoices"><InvoiceDetailPage /></BillingRoute>} />
           <Route path="/invoice-billing/payments" element={<BillingRoute page="payments"><PaymentsPage /></BillingRoute>} />

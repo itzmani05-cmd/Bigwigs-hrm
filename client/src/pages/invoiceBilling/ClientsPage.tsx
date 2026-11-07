@@ -1,5 +1,5 @@
 import { keepPreviousData, useQuery } from '@tanstack/react-query'
-import { Factory, Plus } from 'lucide-react'
+import { Plus } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { Card } from '../../components/ui/Card'
@@ -7,8 +7,6 @@ import Badge from '../../components/ui/Badge'
 import TableFooter from '../../components/ui/TableFooter'
 import InvoiceFilterBar, { selectClass } from '../../components/invoiceBilling/InvoiceFilterBar'
 import ClientFormModal from '../../components/invoiceBilling/ClientFormModal'
-import { clientIndustriesConfig } from '../../components/invoiceBilling/clientIndustriesConfig'
-import SetupSection from '../../components/companySetup/SetupSection'
 import { useBillingAccess } from '../../components/invoiceBilling/useBillingAccess'
 import { EmptyState, ErrorState, emptyActionClass, emptyLinkClass } from '../../components/ui/States'
 import { TableSkeleton } from '../../components/ui/Skeleton'
@@ -25,11 +23,9 @@ const ClientsPage = () => {
   const [search, setSearch] = useState('')
   const [debouncedSearch, setDebouncedSearch] = useState('')
   const [status, setStatus] = useState<'' | ClientStatus>('')
-  const [industryId, setIndustryId] = useState('')
   const [location, setLocation] = useState('')
   const [page, setPage] = useState(1)
   const [showAdd, setShowAdd] = useState(false)
-  const [showIndustries, setShowIndustries] = useState(false)
 
   useEffect(() => {
     const timer = setTimeout(() => setDebouncedSearch(search.trim()), SEARCH_DEBOUNCE_MS)
@@ -39,7 +35,6 @@ const ClientsPage = () => {
   const filters = {
     search: debouncedSearch || undefined,
     status: status || undefined,
-    industryId: industryId || undefined,
     location: location || undefined,
   }
 
@@ -50,7 +45,7 @@ const ClientsPage = () => {
   })
   const { data: filterOptions } = useQuery({ queryKey: ['clients', 'filters'], queryFn: fetchClientFilters })
 
-  const hasFilters = Boolean(search || status || industryId || location)
+  const hasFilters = Boolean(search || status || location)
   const items = data?.items ?? []
   const total = data?.total ?? 0
   const totalPages = Math.max(1, Math.ceil(total / PAGE_SIZE))
@@ -62,7 +57,6 @@ const ClientsPage = () => {
     setSearch('')
     setDebouncedSearch('')
     setStatus('')
-    setIndustryId('')
     setLocation('')
     setPage(1)
   }
@@ -74,21 +68,6 @@ const ClientsPage = () => {
         subtitle="Manage your clients, billing information and track their projects and invoices."
         actions={
           <>
-            {can.manageIndustries && (
-              <button
-                type="button"
-                onClick={() => setShowIndustries((value) => !value)}
-                aria-expanded={showIndustries}
-                className={`flex items-center gap-1.5 rounded-control border px-4 py-2 text-sm font-semibold transition ${
-                  showIndustries
-                    ? 'border-primary bg-primary/10 text-primary'
-                    : 'border-border-base text-on-surface hover:bg-surface-container-low'
-                }`}
-              >
-                <Factory size={16} />
-                Industries
-              </button>
-            )}
             {can.createClient && (
               <button
                 type="button"
@@ -103,8 +82,6 @@ const ClientsPage = () => {
           </>
         }
       />
-
-      {showIndustries && can.manageIndustries && <SetupSection config={clientIndustriesConfig} />}
 
       <InvoiceFilterBar
         searchValue={search}
@@ -127,21 +104,6 @@ const ClientsPage = () => {
           <option value="">All Status</option>
           <option value="ACTIVE">Active</option>
           <option value="INACTIVE">Inactive</option>
-        </select>
-        <select
-          value={industryId}
-          onChange={(event) => {
-            setIndustryId(event.target.value)
-            setPage(1)
-          }}
-          className={selectClass}
-        >
-          <option value="">All Industry</option>
-          {filterOptions?.industries.map((industry) => (
-            <option key={industry.id} value={industry.id}>
-              {industry.label || industry.name}
-            </option>
-          ))}
         </select>
         <select
           value={location}
@@ -196,9 +158,7 @@ const ClientsPage = () => {
                 <tr>
                   <th className="px-5 py-3">#</th>
                   <th className="px-5 py-3">Client Name</th>
-                  <th className="px-5 py-3">Contact Person</th>
                   <th className="px-5 py-3">Contact</th>
-                  <th className="px-5 py-3">Location</th>
                   <th className="px-5 py-3">Projects</th>
                   <th className="px-5 py-3">Total Billed</th>
                   <th className="px-5 py-3">Outstanding</th>
@@ -216,16 +176,15 @@ const ClientsPage = () => {
                       >
                         {client.name}
                       </Link>
+                      <p className="text-xs text-on-surface-variant">{client.location ?? '—'}</p>
                     </td>
                     <td className="px-5 py-3">
-                      <p className="text-on-surface">{client.contactPerson ?? '—'}</p>
-                      {client.contactRole && <p className="text-xs text-on-surface-variant">{client.contactRole}</p>}
+                      <p className="text-on-surface">
+                        {client.contactPerson ?? '—'}
+                        {client.contactRole && <span className="text-xs text-on-surface-variant"> · {client.contactRole}</span>}
+                      </p>
+                      <p className="text-xs text-on-surface-variant">{client.email ?? '—'}</p>
                     </td>
-                    <td className="px-5 py-3">
-                      <p className="text-on-surface-variant">{client.email ?? '—'}</p>
-                      {client.phone && <p className="text-xs text-on-surface-variant">{client.phone}</p>}
-                    </td>
-                    <td className="px-5 py-3 text-on-surface-variant">{client.location ?? '—'}</td>
                     <td className="px-5 py-3 text-on-surface-variant">{client.projects}</td>
                     <td className="px-5 py-3 font-semibold text-on-surface">{formatInr(client.totalBilled)}</td>
                     <td className={`px-5 py-3 ${client.outstanding > 0 ? 'text-danger-text' : 'text-on-surface-variant'}`}>

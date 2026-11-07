@@ -299,7 +299,7 @@ const InvoiceReportsPage = () => {
       />
 
       <Card>
-        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-6">
+        <div className="filter-bar grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-6">
           <div>
             <label className={labelClass}>Period</label>
             <select value={preset} onChange={(e) => choosePreset(e.target.value as Preset)} className={`${selectClass} w-full`}>

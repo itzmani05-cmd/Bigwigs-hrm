@@ -25,7 +25,7 @@ import {
   type AuditFlagType,
 } from '../../lib/auditFlagsApi'
 import { formatDateTime } from '../../lib/format'
-import { inputInlineClass as inputClass } from '../../components/ui/formStyles'
+import FilterBar, { filterFieldClass as inputClass } from '../../components/ui/FilterBar'
 
 const PAGE_SIZE = 10
 const EXPORT_LIMIT = 100
@@ -232,25 +232,27 @@ const AuditFlagsPageContent = () => {
         ]}
       />
 
-      <Card className={`${mobileFiltersOpen ? 'block' : 'hidden'} md:block`}>
-        <div className="flex flex-wrap items-center gap-3">
-          <input
-            type="text"
-            value={search}
-            onChange={(event) => {
-              setSearch(event.target.value)
+      <div className={`${mobileFiltersOpen ? 'block' : 'hidden'} md:block`}>
+        <FilterBar
+          search={{
+            value: search,
+            onChange: (value) => {
+              setSearch(value)
               setPage(1)
-            }}
-            placeholder="Search employee, ID..."
-            className={`${inputClass} w-full sm:w-48`}
-          />
+            },
+            placeholder: 'Search employee, ID...',
+          }}
+          onReset={resetFilters}
+          hasFilters={hasFilters}
+        >
           <select
             value={flagType}
             onChange={(event) => {
               setFlagType(event.target.value as AuditFlagType | '')
               setPage(1)
             }}
-            className={`${inputClass} sm:max-w-44`}
+            aria-label="Flag type"
+            className={inputClass}
           >
             <option value="">All flag types</option>
             {FLAG_TYPE_OPTIONS.map(([value, label]) => (
@@ -265,6 +267,7 @@ const AuditFlagsPageContent = () => {
               setPriority(event.target.value as AuditFlagPriority | '')
               setPage(1)
             }}
+            aria-label="Priority"
             className={inputClass}
           >
             <option value="">All priorities</option>
@@ -280,6 +283,7 @@ const AuditFlagsPageContent = () => {
               setStatus(event.target.value as AuditFlagStatus | '')
               setPage(1)
             }}
+            aria-label="Status"
             className={inputClass}
           >
             <option value="">All statuses</option>
@@ -295,6 +299,7 @@ const AuditFlagsPageContent = () => {
               setDepartmentId(event.target.value)
               setPage(1)
             }}
+            aria-label="Department"
             className={inputClass}
           >
             <option value="">All departments</option>
@@ -304,7 +309,7 @@ const AuditFlagsPageContent = () => {
               </option>
             ))}
           </select>
-          <div className="flex items-center gap-1.5">
+          <div className="flex items-center gap-2 max-sm:w-full [&>input]:min-w-0 max-sm:[&>input]:flex-1">
             <input
               type="date"
               value={fromDate}
@@ -326,13 +331,8 @@ const AuditFlagsPageContent = () => {
               aria-label="To date"
             />
           </div>
-          {hasFilters && (
-            <button type="button" onClick={resetFilters} className="text-sm font-semibold text-primary hover:underline">
-              Clear Filters
-            </button>
-          )}
-        </div>
-      </Card>
+        </FilterBar>
+      </div>
 
       <Card className="p-0">
         {isLoading ? (

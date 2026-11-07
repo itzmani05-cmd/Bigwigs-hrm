@@ -6,7 +6,7 @@ import type { LeaveRequest } from '../../types/api'
 import Badge from '../ui/Badge'
 import { TableSkeleton } from '../ui/Skeleton'
 import { EmptyState, ErrorState } from '../ui/States'
-import { leaveInputClass } from './leaveTypeIcons'
+import { filterFieldClass, SearchInput } from '../ui/FilterBar'
 
 const STATUSES = [
   { value: '', label: 'All statuses' },
@@ -41,15 +41,9 @@ const AllLeaveRequests = () => {
 
   return (
     <div className="rounded-surface border border-border-base bg-surface-container-lowest shadow-sm">
-      <div className="flex flex-col gap-2 border-b border-border-base p-4 sm:flex-row">
-        <input
-          className={leaveInputClass}
-          placeholder="Search by name or employee ID"
-          value={search}
-          onChange={(event) => setSearch(event.target.value)}
-          aria-label="Search leave requests"
-        />
-        <select className={`${leaveInputClass} sm:w-48`} value={status} onChange={(event) => setStatus(event.target.value)} aria-label="Status">
+      <div className="filter-bar flex flex-col gap-3 border-b border-border-base p-4 sm:flex-row sm:items-center">
+        <SearchInput value={search} onChange={setSearch} placeholder="Search by name or employee ID" aria-label="Search leave requests" className="sm:max-w-sm" />
+        <select className={`${filterFieldClass} sm:w-48`} value={status} onChange={(event) => setStatus(event.target.value)} aria-label="Status">
           {STATUSES.map((option) => (
             <option key={option.value} value={option.value}>
               {option.label}

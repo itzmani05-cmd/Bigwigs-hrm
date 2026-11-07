@@ -1,7 +1,17 @@
 import type { ReactNode } from 'react'
 import { useAuth } from '../../context/AuthContext'
-import { BILLING_PAGE_PERMISSIONS, canManageAssets, canUseMyAssets } from '../../lib/access'
+import { NavLink } from 'react-router-dom'
+import { BarChart3, CreditCard, FileText, LayoutDashboard, Users, type LucideIcon } from 'lucide-react'
+import { BILLING_PAGE_PERMISSIONS, billingTabs, canManageAssets, canUseMyAssets } from '../../lib/access'
 import RequireAccess from './RequireAccess'
+
+const BILLING_TAB_ICONS: Record<string, LucideIcon> = {
+  overview: LayoutDashboard,
+  clients: Users,
+  invoices: FileText,
+  payments: CreditCard,
+  reports: BarChart3,
+}
 
 /** Route guards matching the sidebar's visibility rules (lib/access.ts). */
 export const BillingRoute = ({
@@ -12,7 +22,39 @@ export const BillingRoute = ({
   children: ReactNode
 }) => {
   const { hasPermission } = useAuth()
-  return <RequireAccess allowed={hasPermission(BILLING_PAGE_PERMISSIONS[page])}>{children}</RequireAccess>
+  const tabs = billingTabs(hasPermission)
+  return (
+    <RequireAccess allowed={hasPermission(BILLING_PAGE_PERMISSIONS[page])}>
+      {tabs.length > 1 && (
+        <nav
+          aria-label="Invoice & Billing"
+          className="mb-5 flex w-full max-w-full gap-1 overflow-x-auto rounded-xl border border-border-base bg-surface-container-low p-1 sm:w-fit"
+        >
+          {tabs.map((tab) => {
+            const Icon = BILLING_TAB_ICONS[tab.page]
+            return (
+              <NavLink
+                key={tab.to}
+                to={tab.to}
+                end={tab.end}
+                className={({ isActive }) =>
+                  `flex shrink-0 items-center gap-2 rounded-lg px-4 py-1.5 text-sm transition-all duration-150 ${
+                    isActive
+                      ? 'bg-surface-container-lowest font-semibold text-primary shadow-sm'
+                      : 'font-medium text-on-surface-variant hover:bg-surface-container-lowest/60 hover:text-on-surface'
+                  }`
+                }
+              >
+                {Icon && <Icon size={16} aria-hidden="true" />}
+                {tab.label}
+              </NavLink>
+            )
+          })}
+        </nav>
+      )}
+      {children}
+    </RequireAccess>
+  )
 }
 
 export const AssetsRoute = ({ children }: { children: ReactNode }) => {

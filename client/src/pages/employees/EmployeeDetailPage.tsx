@@ -24,7 +24,6 @@ import { Building2, Calendar, ChevronRight, type LucideIcon, Mail, MapPin, Penci
 // Tabs other than the landing ones, and the edit modal, load on demand.
 const TeamSection = lazyPage(() => import('../../components/employee/TeamSection'))
 const LeaveBalancesSection = lazyPage(() => import('../../components/employee/LeaveBalancesSection'))
-const EmployeeScheduleSection = lazyPage(() => import('../../components/employee/EmployeeScheduleSection'))
 const DocumentsSection = lazyPage(() => import('../../components/employee/DocumentsSection'))
 const OnboardingChecklistSection = lazyPage(() => import('../../components/employee/OnboardingChecklistSection'))
 const EditEmployeeModal = lazyPage(() => import('../../components/employee/EditEmployeeModal'))
@@ -42,7 +41,7 @@ const InfoRow = ({ icon: Icon, label, value }: { icon: LucideIcon; label: string
   </div>
 )
 
-const TABS = ['Overview', 'Profile', 'Team', 'Leave', 'Upcoming', 'Documents', 'Onboarding'] as const
+const TABS = ['Overview', 'Profile', 'Team', 'Leave', 'Documents', 'Onboarding'] as const
 type Tab = (typeof TABS)[number]
 
 const EmployeeDetailContent = ({ employeeId }: { employeeId: string }) => {
@@ -265,7 +264,6 @@ const EmployeeDetailContent = ({ employeeId }: { employeeId: string }) => {
                   hasPermission('employee-bank-details:read')) &&
                 (item !== 'Leave' || hasPermission('leave-balances:read')) &&
                 (item !== 'Documents' || hasPermission('employee-documents:read')) &&
-                (item !== 'Upcoming' || hasPermission('calendar:read')) &&
                 (item !== 'Onboarding' || hasPermission('checklists:read')),
             ).map((item) => ({ id: item, label: item }))}
             value={tab}
@@ -289,7 +287,6 @@ const EmployeeDetailContent = ({ employeeId }: { employeeId: string }) => {
           <Suspense fallback={<CardSkeleton lines={6} label="Loading tab" />}>
             {tab === 'Team' && <TeamSection employeeId={employeeId} />}
             {tab === 'Leave' && <LeaveBalancesSection employeeId={employeeId} />}
-            {tab === 'Upcoming' && <EmployeeScheduleSection employeeId={employeeId} />}
             {tab === 'Documents' && <DocumentsSection employeeId={employeeId} />}
             {tab === 'Onboarding' && <OnboardingChecklistSection employeeId={employeeId} />}
           </Suspense>

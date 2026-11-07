@@ -10,8 +10,6 @@ import PageHeader from '../../components/ui/PageHeader'
 import { useBillingAccess } from '../../components/invoiceBilling/useBillingAccess'
 import { EmptyState, ErrorState } from '../../components/ui/States'
 import { CardSkeleton, ChartSkeleton, ListSkeleton, StatTilesSkeleton } from '../../components/ui/Skeleton'
-import { statusDonutEntries } from '../../components/invoiceBilling/invoiceStatusEntries'
-import InvoiceStatusPanel from '../../components/invoiceBilling/InvoiceStatusPanel'
 import RevenueTrend from '../../components/invoiceBilling/RevenueTrend'
 import SectionHeader, { ViewAllLink } from '../../components/invoiceBilling/SectionHeader'
 import { getApiErrorMessage } from '../../lib/api'
@@ -115,15 +113,11 @@ const InvoiceOverviewPage = () => {
       </div>
 
       <div className="grid grid-cols-1 gap-gutter lg:grid-cols-12">
-        <Card className="lg:col-span-5">
+        <Card className="lg:col-span-7">
           <RevenueTrend title={`Revenue Trend ${new Date().getFullYear()}`} data={data.revenueTrend.items} />
         </Card>
 
-        <Card className="lg:col-span-3">
-          <InvoiceStatusPanel data={statusDonutEntries(data.statusBreakdown)} total={data.statusBreakdown.total} />
-        </Card>
-
-        <Card className="lg:col-span-4">
+        <Card className="lg:col-span-5">
           <SectionHeader title="Due in the Next 30 Days" action={<ViewAllLink to="/invoice-billing/invoices" />} />
           {data.upcomingDues.length === 0 ? (
             <EmptyState message="Nothing due in the next 30 days." />

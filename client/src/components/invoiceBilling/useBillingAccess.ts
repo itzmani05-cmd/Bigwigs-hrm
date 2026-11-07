@@ -12,7 +12,6 @@ export const useBillingAccess = () => {
     createClient: hasPermission('clients:create'),
     updateClient: hasPermission('clients:update'),
     deleteClient: hasPermission('clients:delete'),
-    manageIndustries: hasPermission('client-industries:manage'),
     readProjects: hasPermission('projects:read'),
     // The invoice form picks a client, so creating needs clients:read too.
     createInvoice: hasPermission('invoices:create') && hasPermission('clients:read'),

@@ -239,8 +239,7 @@ const InvoicesPage = () => {
                 <tr>
                   <th className="px-5 py-3">#</th>
                   <th className="px-5 py-3">Invoice No</th>
-                  <th className="px-5 py-3">Client</th>
-                  <th className="px-5 py-3">Project</th>
+                  <th className="px-5 py-3">Client / Project</th>
                   <th className="px-5 py-3">Invoice Date</th>
                   <th className="px-5 py-3">Due Date</th>
                   <th className="px-5 py-3">Amount</th>
@@ -260,9 +259,11 @@ const InvoicesPage = () => {
                         {invoice.invoiceNo}
                       </Link>
                     </td>
-                    <td className="px-5 py-3 text-on-surface">{invoice.client.name}</td>
-                    <td className="px-5 py-3 text-on-surface-variant">
-                      {invoice.projects.map((p) => p.name).join(', ') || '—'}
+                    <td className="px-5 py-3">
+                      <div className="text-on-surface">{invoice.client.name}</div>
+                      <div className="text-xs text-on-surface-variant">
+                        {invoice.projects.map((p) => p.name).join(', ') || '—'}
+                      </div>
                     </td>
                     <td className="px-5 py-3 text-on-surface-variant">{formatDate(invoice.invoiceDate)}</td>
                     <td className="px-5 py-3 text-on-surface-variant">{formatDate(invoice.dueDate)}</td>

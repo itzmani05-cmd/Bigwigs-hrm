@@ -31,9 +31,10 @@ const AuthLayout = ({ title, subtitle, children, footer }: AuthLayoutProps) => {
 
           <div className="relative">
             <img src={logoOnDark} alt="" width={274} height={128} decoding="async" className="h-14 w-auto object-contain" />
-            <span className="mt-5 block h-1 w-12 rounded-full bg-[#7fb0ff]" />
-            <h2 className="mt-4 text-[30px] font-bold leading-[1.15] tracking-tight">
-              One workspace for your{' '}
+            <h2 className="mt-10 text-[38px] font-bold leading-[1.15] tracking-tight">
+              One workspace for
+              <br />
+              your{' '}
               <span className="bg-gradient-to-r from-[#a9c4ff] to-white bg-clip-text text-transparent">people</span> and{' '}
               <span className="bg-gradient-to-r from-[#a9c4ff] to-white bg-clip-text text-transparent">projects</span>.
             </h2>

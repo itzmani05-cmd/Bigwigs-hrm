@@ -1,8 +1,7 @@
-import { Search } from 'lucide-react'
 import type { ReactNode } from 'react'
+import FilterBar, { filterFieldClass, type FilterChip } from '../ui/FilterBar'
 
-export const payrollSelectClass =
-  'rounded-control border border-border-base bg-surface-container-lowest px-3 py-2 text-sm text-on-surface focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20'
+export const payrollSelectClass = filterFieldClass
 
 interface PayrollFilterBarProps {
   searchValue?: string
@@ -11,42 +10,26 @@ interface PayrollFilterBarProps {
   children?: ReactNode
   onReset?: () => void
   hasFilters?: boolean
+  chips?: FilterChip[]
 }
 
 const PayrollFilterBar = ({
-  searchValue,
+  searchValue = '',
   onSearchChange,
   searchPlaceholder = 'Search...',
   children,
   onReset,
   hasFilters,
+  chips,
 }: PayrollFilterBarProps) => (
-  <div className="flex flex-col gap-3 rounded-surface border border-border-base bg-surface-container-lowest shadow-sm p-3.5 lg:flex-row lg:items-center lg:justify-between">
-    <div className="flex flex-1 flex-col gap-3 lg:flex-row lg:flex-wrap lg:items-center">
-      {onSearchChange && (
-        <div className="relative w-full lg:w-64">
-          <Search size={16} className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-on-surface-variant" />
-          <input
-            value={searchValue}
-            onChange={(event) => onSearchChange(event.target.value)}
-            placeholder={searchPlaceholder}
-            className="w-full rounded-control border border-border-base bg-surface py-2 pl-9 pr-3 text-sm focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20"
-          />
-        </div>
-      )}
-      {children}
-    </div>
-    <div className="flex shrink-0 items-center gap-2 self-end lg:self-auto">
-      <button
-        type="button"
-        onClick={onReset}
-        disabled={!hasFilters}
-        className="rounded-control px-3 py-2 text-caption font-semibold text-on-surface-variant transition hover:text-primary disabled:cursor-not-allowed disabled:opacity-50"
-      >
-        Reset
-      </button>
-    </div>
-  </div>
+  <FilterBar
+    search={onSearchChange ? { value: searchValue, onChange: onSearchChange, placeholder: searchPlaceholder } : undefined}
+    onReset={onReset}
+    hasFilters={hasFilters}
+    chips={chips}
+  >
+    {children}
+  </FilterBar>
 )
 
 export default PayrollFilterBar

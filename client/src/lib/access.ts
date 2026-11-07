@@ -26,6 +26,16 @@ export const BILLING_PAGE_PERMISSIONS = {
 export const canUseBilling = (hasPermission: (key: string) => boolean) =>
   Object.values(BILLING_PAGE_PERMISSIONS).some((permission) => hasPermission(permission))
 
+/** Invoice & Billing tabs, in display order, that the user may open. */
+export const billingTabs = (hasPermission: (key: string) => boolean) =>
+  [
+    { to: '/invoice-billing', label: 'Overview', end: true, page: 'overview' },
+    { to: '/invoice-billing/clients', label: 'Clients', end: false, page: 'clients' },
+    { to: '/invoice-billing/invoices', label: 'Invoices', end: false, page: 'invoices' },
+    { to: '/invoice-billing/payments', label: 'Payments', end: false, page: 'payments' },
+    { to: '/invoice-billing/reports', label: 'Reports', end: false, page: 'reports' },
+  ].filter((tab) => hasPermission(BILLING_PAGE_PERMISSIONS[tab.page as keyof typeof BILLING_PAGE_PERMISSIONS]))
+
 /** Company Setup (departments, designations, shifts, leave policy, roles) — Super Admin only. */
 export const canUseCompanySetup = (profile: CurrentUserProfile | null | undefined) =>
   Boolean(profile?.roles?.includes('Super Admin'))

@@ -1,6 +1,6 @@
 import { useQuery } from '@tanstack/react-query'
 import { addDays, addMonths, format, parseISO } from 'date-fns'
-import { ChevronLeft, ChevronRight, Clock, LogOut, Pencil, Plus, RefreshCw, UserCheck, UserX } from 'lucide-react'
+import { ChevronLeft, ChevronRight, Clock, LogOut, Pencil, Plus, UserCheck, UserX } from 'lucide-react'
 import { useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import ManualAttendanceModal from '../../components/attendance/ManualAttendanceModal'
@@ -19,6 +19,7 @@ import { formatMinutes } from '../../lib/duration'
 import type { Attendance, Department, Employee, PaginatedResult } from '../../types/api'
 import { formatDate, formatTime } from '../../lib/format'
 import { employeePhotoSrc } from '../../lib/employeePhoto'
+import FilterBar, { filterFieldClass } from '../../components/ui/FilterBar'
 import PageHeader from '../../components/ui/PageHeader'
 
 const PAGE_SIZE = 15
@@ -33,8 +34,7 @@ const STATUS_OPTIONS = [
   { value: 'ABSENT', label: 'Absent' },
 ]
 
-const selectClass =
-  'rounded-control border border-border-base bg-surface-container-lowest px-3 py-2 text-sm text-on-surface focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20'
+const selectClass = filterFieldClass
 
 const employeeName = (employee: { firstName: string; lastName: string | null; displayName?: string | null }) =>
   employee.displayName || [employee.firstName, employee.lastName].filter(Boolean).join(' ')
@@ -231,64 +231,57 @@ const TeamAttendancePageContent = () => {
         <StatTile value={absentQuery.data ?? '—'} label="Absent" icon={UserX} tone="neutral" alert={(absentQuery.data ?? 0) > 0} />
       </div>
 
-      <div className="flex flex-col gap-3 rounded-surface border border-border-base bg-surface-container-lowest shadow-sm p-3.5 lg:flex-row lg:flex-wrap lg:items-center lg:justify-between">
-        <div className="flex flex-1 flex-col gap-3 lg:flex-row lg:flex-wrap lg:items-center">
-          <select
-            value={employeeId}
-            onChange={(event) => {
-              setEmployeeId(event.target.value)
-              setPage(1)
-            }}
-            className={selectClass}
-          >
-            <option value="">All employees</option>
-            {employees?.map((employee) => (
-              <option key={employee.id} value={employee.id}>
-                {employeeName(employee)} ({employee.employeeCode})
-              </option>
-            ))}
-          </select>
-
-          <select
-            value={departmentId}
-            onChange={(event) => {
-              setDepartmentId(event.target.value)
-              setPage(1)
-            }}
-            className={selectClass}
-          >
-            <option value="">All departments</option>
-            {departments?.map((department) => (
-              <option key={department.id} value={department.id}>
-                {department.name}
-              </option>
-            ))}
-          </select>
-
-          <select
-            value={status}
-            onChange={(event) => {
-              setStatus(event.target.value)
-              setPage(1)
-            }}
-            className={selectClass}
-          >
-            {STATUS_OPTIONS.map((option) => (
-              <option key={option.label} value={option.value}>
-                {option.label}
-              </option>
-            ))}
-          </select>
-        </div>
-        <button
-          type="button"
-          onClick={resetFilters}
-          disabled={!hasFilters}
-          className="shrink-0 self-end rounded-control px-3 py-2 text-sm font-semibold text-on-surface-variant transition hover:text-primary disabled:cursor-not-allowed disabled:opacity-50 lg:self-auto"
+      <FilterBar onReset={resetFilters} hasFilters={hasFilters}>
+        <select
+          value={employeeId}
+          onChange={(event) => {
+            setEmployeeId(event.target.value)
+            setPage(1)
+          }}
+          aria-label="Employee"
+          className={selectClass}
         >
-          <RefreshCw size={14} />
-        </button>
-      </div>
+          <option value="">All employees</option>
+          {employees?.map((employee) => (
+            <option key={employee.id} value={employee.id}>
+              {employeeName(employee)} ({employee.employeeCode})
+            </option>
+          ))}
+        </select>
+
+        <select
+          value={departmentId}
+          onChange={(event) => {
+            setDepartmentId(event.target.value)
+            setPage(1)
+          }}
+          aria-label="Department"
+          className={selectClass}
+        >
+          <option value="">All departments</option>
+          {departments?.map((department) => (
+            <option key={department.id} value={department.id}>
+              {department.name}
+            </option>
+          ))}
+        </select>
+
+        <select
+          value={status}
+          onChange={(event) => {
+            setStatus(event.target.value)
+            setPage(1)
+          }}
+          aria-label="Status"
+          className={selectClass}
+        >
+          {STATUS_OPTIONS.map((option) => (
+            <option key={option.label} value={option.value}>
+              {option.label}
+            </option>
+          ))}
+        </select>
+      </FilterBar>
 
       <Card className="p-0">
         {isLoading ? (

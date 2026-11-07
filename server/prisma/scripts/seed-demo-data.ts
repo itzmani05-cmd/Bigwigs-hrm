@@ -3,7 +3,7 @@
  * clearly labelled sample data so each page has something to show.
  *
  * Adds, for a fictional Indian company: departments, designations, shifts,
- * 51 employees with logins, teams, 30 weekdays of attendance (with work
+ * 20 employees with logins, teams, 44 weekdays (about two months) of attendance (with work
  * sessions and breaks), leave types, balances and requests in every status,
  * holidays and events, six client projects with boards, tasks and comments,
  * clients, invoices and payments, assets with assignments, maintenance and
@@ -160,7 +160,7 @@ const P = (
   ...extra,
 });
 
-const PEOPLE: Person[] = [
+const ALL_PEOPLE: Person[] = [
   P(101, 'Vikram', 'Rao', 'ENG', 'ENGM', 'Project Manager', undefined, '2022-04-11', 'GEN', 'Bengaluru', 'Karnataka', 'Male', '1986-03-14'),
   P(102, 'Ananya', 'Krishnan', 'ENG', 'SSE', 'Team Leader', 101, '2022-09-05', 'GEN', 'Bengaluru', 'Karnataka', 'Female', '1991-07-22'),
   P(103, 'Rahul', 'Verma', 'ENG', 'SE', 'Employee', 102, '2023-06-19', 'GEN', 'Bengaluru', 'Karnataka', 'Male', '1995-01-30'),
@@ -214,6 +214,23 @@ const PEOPLE: Person[] = [
   P(150, 'Nandini', 'Pillai', 'ENG', 'SE', 'Employee', 106, '2025-10-06', 'GEN', 'Bengaluru', 'Karnataka', 'Female', '2000-01-18'),
   P(151, 'Omkar', 'Patil', 'ENG', 'DEVOPS', 'Employee', 102, '2024-02-19', 'EAR', 'Pune', 'Maharashtra', 'Male', '1994-07-04'),
 ];
+
+/**
+ * A 20-person directory (all six departments). The full sample list above has 51; every reference to
+ * someone who is not kept is pointed at a kept person from the same department, so teams, projects,
+ * leave, assets and so on all still line up.
+ */
+const KEEP = [101, 102, 103, 104, 105, 106, 107, 108, 109, 110, 112, 113, 115, 117, 118, 121, 122, 124, 125, 126];
+const PEOPLE: Person[] = ALL_PEOPLE.filter((p) => KEEP.includes(Number(p.code.slice(4))));
+const numberOf = (n: number) => ALL_PEOPLE.find((p) => p.code === `DEMO${n}`);
+const remap = (n: number): number => {
+  if (KEEP.includes(n)) return n;
+  const dept = numberOf(n)?.dept;
+  const pool = PEOPLE.filter((p) => p.dept === dept && p.role === 'Employee').map((p) => Number(p.code.slice(4)));
+  const fallback = pool.length ? pool : KEEP;
+  return fallback[n % fallback.length];
+};
+const uniqueRemapped = (numbers: number[]) => [...new Set(numbers.map(remap))];
 
 const emailOf = (p: Person) =>
   `${p.first}.${p.last}@${DEMO_DOMAIN}`.toLowerCase();
@@ -937,9 +954,11 @@ async function seed(prisma: PrismaClient) {
     log('Employees: already present, kept.');
   }
 
-  const empId = (n: number) => emp.get(`DEMO${n}`)!.id;
-  const userId = (n: number) => emp.get(`DEMO${n}`)!.userId;
-  const personByNumber = new Map(PEOPLE.map((p) => [Number(p.code.slice(4)), p]));
+  const empId = (n: number) => emp.get(`DEMO${remap(n)}`)!.id;
+  const userId = (n: number) => emp.get(`DEMO${remap(n)}`)!.userId;
+  const keptByNumber = new Map(PEOPLE.map((p) => [Number(p.code.slice(4)), p]));
+  /** Looks a person up by number; someone who is not in the 20-person directory resolves to their stand-in. */
+  const personByNumber = { get: (n: number) => keptByNumber.get(remap(n)) };
 
   // ---- teams ----------------------------------------------------------------------
   for (const t of TEAMS) {
@@ -950,13 +969,13 @@ async function seed(prisma: PrismaClient) {
     });
     added('teams', 1);
     await prisma.teamMember.createMany({
-      data: [t.leader, ...t.members].map((n) => ({
+      data: uniqueRemapped([t.leader, ...t.members]).map((n) => ({
         teamId: created.id,
         employeeId: empId(n),
         joinedAt: dateOnly(personByNumber.get(n)!.joined > '2024-01-01' ? personByNumber.get(n)!.joined : '2024-01-01'),
       })),
     });
-    added('team_members', 1 + t.members.length);
+    added('team_members', uniqueRemapped([t.leader, ...t.members]).length);
   }
 
   // ---- holidays + events -------------------------------------------------------------
@@ -1202,7 +1221,7 @@ async function seed(prisma: PrismaClient) {
 
   // ---- attendance, work sessions, breaks ----------------------------------------------------
   const recentWeekdays: string[] = [];
-  for (let k = TODAY; recentWeekdays.length < 30; k = addDays(k, -1))
+  for (let k = TODAY; recentWeekdays.length < 44; k = addDays(k, -1))
     if (isWeekday(k) && !nonWorkingDays.has(k)) recentWeekdays.push(k);
   recentWeekdays.reverse();
   const rangeStart = recentWeekdays[0];
@@ -1515,6 +1534,7 @@ async function seed(prisma: PrismaClient) {
         { projectId: project.id, employeeId: empId(spec.owner), role: 'OWNER' as const, joinedAt: joined },
         ...spec.members.map(([n, role]) => ({ projectId: project.id, employeeId: empId(n), role, joinedAt: joined })),
       ],
+      skipDuplicates: true,
     });
     added('project_members', 1 + spec.members.length);
 
@@ -1570,7 +1590,7 @@ async function seed(prisma: PrismaClient) {
         completedAt: group === 'Done' && dueKey ? at(dueKey, 17 * 60) : null,
         createdBy: adminId,
       });
-      for (const n of assignees) assigneeRows.push({ taskId: id, employeeId: empId(n), assignedBy: adminId });
+      for (const n of uniqueRemapped(assignees)) assigneeRows.push({ taskId: id, employeeId: empId(n), assignedBy: adminId });
       if (index % 2 === 0) {
         const lead = assignees[0];
         commentRows.push({ taskId: id, authorId: empId(spec.owner), content: group === 'Done' ? 'Looks great, thanks for closing this out.' : 'Can we get an update on this by tomorrow\'s stand-up?' });
@@ -2029,7 +2049,7 @@ async function seed(prisma: PrismaClient) {
     const have = new Set(
       (await prisma.teamMember.findMany({ where: { teamId: team.id }, select: { employeeId: true } })).map((m) => m.employeeId),
     );
-    const rows = numbers
+    const rows = uniqueRemapped(numbers)
       .filter((n) => !have.has(empId(n)))
       .map((n) => ({
         teamId: team.id,
@@ -2037,7 +2057,7 @@ async function seed(prisma: PrismaClient) {
         joinedAt: dateOnly(personByNumber.get(n)!.joined > '2024-01-01' ? personByNumber.get(n)!.joined : '2024-01-01'),
       }));
     if (rows.length > 0) {
-      await prisma.teamMember.createMany({ data: rows });
+      await prisma.teamMember.createMany({ data: rows, skipDuplicates: true });
       added('team_members', rows.length);
     }
   }
@@ -2056,7 +2076,7 @@ async function seed(prisma: PrismaClient) {
         return { projectId: project.id, employeeId: empId(n), role, joinedAt: dateOnly(joined > projectStart ? joined : projectStart) };
       });
     if (rows.length > 0) {
-      await prisma.projectMember.createMany({ data: rows });
+      await prisma.projectMember.createMany({ data: rows, skipDuplicates: true });
       added('project_members', rows.length);
     }
   }

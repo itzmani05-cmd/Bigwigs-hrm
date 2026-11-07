@@ -1,26 +1,35 @@
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { useState } from 'react'
 import { toast } from 'sonner'
 import { Modal } from '../ui/Modal'
 import { toastApiError } from '../../lib/api'
 import {
   createClient,
-  fetchClientFilters,
   invalidateBilling,
   updateClient,
   type BillingClient,
   type ClientPayload,
   type ClientStatus,
 } from '../../lib/billingApi'
-import { billingInputClass as inputClass, billingLabelClass as labelClass } from './formStyles'
+import { billingInputClass, billingLabelClass as labelClass } from './formStyles'
+
+// This form sits on a page with no dimmed backdrop, so its fields get a darker border to stay visible.
+const inputClass = billingInputClass.replace('border-border-base', 'border-outline/60')
 
 /** Same rule as the server's GSTIN_PATTERN. */
 const GSTIN_PATTERN = /^[0-9]{2}[A-Z]{5}[0-9]{4}[A-Z][1-9A-Z]Z[0-9A-Z]$/
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
 
-type FormState = { [K in Exclude<keyof ClientPayload, 'gstin' | 'industryId' | 'status'>]-?: string } & {
+type FormField =
+  | 'name'
+  | 'contactPerson'
+  | 'contactRole'
+  | 'email'
+  | 'phone'
+  | 'billingCity'
+
+type FormState = { [K in FormField]: string } & {
   gstin: string
-  industryId: string
   status: ClientStatus
 }
 
@@ -30,17 +39,9 @@ const initialState = (client?: BillingClient & { notes?: string | null }): FormS
   contactRole: client?.contactRole ?? '',
   email: client?.email ?? '',
   phone: client?.phone ?? '',
-  website: client?.website ?? '',
   gstin: client?.gstin ?? '',
-  industryId: client?.industry?.id ?? '',
   status: client?.status ?? 'ACTIVE',
-  billingAddressLine1: client?.billingAddress.line1 ?? '',
-  billingAddressLine2: client?.billingAddress.line2 ?? '',
   billingCity: client?.billingAddress.city ?? '',
-  billingState: client?.billingAddress.state ?? '',
-  billingCountry: client?.billingAddress.country ?? 'India',
-  billingPostalCode: client?.billingAddress.postalCode ?? '',
-  notes: client?.notes ?? '',
 })
 
 interface ClientFormModalProps {
@@ -54,8 +55,6 @@ const ClientFormModal = ({ client, onClose, onSaved }: ClientFormModalProps) => 
   const queryClient = useQueryClient()
   const [form, setForm] = useState<FormState>(() => initialState(client))
   const set = <K extends keyof FormState>(key: K, value: FormState[K]) => setForm((f) => ({ ...f, [key]: value }))
-
-  const { data: filters } = useQuery({ queryKey: ['clients', 'filters'], queryFn: fetchClientFilters })
 
   const mutation = useMutation({
     mutationFn: (payload: ClientPayload) => (client ? updateClient(client.id, payload) : createClient(payload)),
@@ -89,24 +88,17 @@ const ClientFormModal = ({ client, onClose, onSaved }: ClientFormModalProps) => 
       contactRole: text(form.contactRole),
       email: text(form.email),
       phone: text(form.phone),
-      website: text(form.website),
       gstin: gstin || null,
-      industryId: form.industryId || null,
       status: form.status,
-      billingAddressLine1: text(form.billingAddressLine1),
-      billingAddressLine2: text(form.billingAddressLine2),
       billingCity: text(form.billingCity),
-      billingState: text(form.billingState),
-      billingCountry: text(form.billingCountry),
-      billingPostalCode: text(form.billingPostalCode),
-      notes: text(form.notes),
     })
   }
 
   const field = (key: keyof FormState, label: string, props: React.InputHTMLAttributes<HTMLInputElement> = {}) => (
     <div>
-      <label className={labelClass}>{label}</label>
+      <label htmlFor={`client-${key}`} className={labelClass}>{label}</label>
       <input
+        id={`client-${key}`}
         value={form[key]}
         onChange={(e) => set(key, e.target.value as FormState[typeof key])}
         className={inputClass}
@@ -116,64 +108,41 @@ const ClientFormModal = ({ client, onClose, onSaved }: ClientFormModalProps) => 
   )
 
   return (
-    <Modal title={client ? `Edit ${client.name}` : 'Add Client'} onClose={onClose} widthClassName="max-w-2xl">
-      <div className="space-y-5">
-        <section className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-          <div className="sm:col-span-2">{field('name', 'Client / Company Name *', { placeholder: 'e.g. Acme Technologies Pvt Ltd' })}</div>
-          {field('contactPerson', 'Contact Person')}
-          {field('contactRole', 'Contact Role', { placeholder: 'e.g. Finance Manager' })}
-          {field('email', 'Email', { type: 'email' })}
-          {field('phone', 'Phone')}
-          {field('website', 'Website')}
-          <div>
-            <label className={labelClass}>GSTIN</label>
-            <input
-              value={form.gstin}
-              onChange={(e) => set('gstin', e.target.value.toUpperCase())}
-              maxLength={15}
-              placeholder="15 characters"
-              className={inputClass}
-            />
-          </div>
-          <div>
-            <label className={labelClass}>Industry</label>
-            <select value={form.industryId} onChange={(e) => set('industryId', e.target.value)} className={inputClass}>
-              <option value="">Not set</option>
-              {filters?.industries.map((industry) => (
-                <option key={industry.id} value={industry.id}>
-                  {industry.label || industry.name}
-                </option>
-              ))}
-            </select>
-          </div>
-          <div>
-            <label className={labelClass}>Status</label>
-            <select value={form.status} onChange={(e) => set('status', e.target.value as ClientStatus)} className={inputClass}>
-              <option value="ACTIVE">Active</option>
-              <option value="INACTIVE">Inactive</option>
-            </select>
-          </div>
-        </section>
-
-        <section>
-          <h3 className="mb-2 text-sm font-semibold text-on-surface">Billing Address</h3>
-          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-            <div className="sm:col-span-2">{field('billingAddressLine1', 'Address Line 1')}</div>
-            <div className="sm:col-span-2">{field('billingAddressLine2', 'Address Line 2')}</div>
-            {field('billingCity', 'City')}
-            {field('billingState', 'State')}
-            {field('billingPostalCode', 'PIN Code')}
-            {field('billingCountry', 'Country')}
-          </div>
-        </section>
-
+    <Modal
+      title={client ? `Edit ${client.name}` : 'Add Client'}
+      subtitle={client ? undefined : 'Fields marked * are required.'}
+      onClose={onClose}
+      widthClassName="max-w-4xl"
+      dimBackdrop={false}
+    >
+      <div className="grid grid-cols-1 gap-x-4 gap-y-4 sm:grid-cols-2 lg:grid-cols-4">
+        <div className="sm:col-span-2">{field('name', 'Client / Company Name *', { placeholder: 'e.g. Acme Technologies Pvt Ltd' })}</div>
         <div>
-          <label className={labelClass}>Notes</label>
-          <textarea rows={2} value={form.notes} onChange={(e) => set('notes', e.target.value)} className={inputClass} />
+          <label htmlFor="client-gstin" className={labelClass}>GSTIN</label>
+          <input
+            id="client-gstin"
+            value={form.gstin}
+            onChange={(e) => set('gstin', e.target.value.toUpperCase())}
+            maxLength={15}
+            placeholder="15 characters"
+            className={inputClass}
+          />
         </div>
+        <div>
+          <label htmlFor="client-status" className={labelClass}>Status</label>
+          <select id="client-status" value={form.status} onChange={(e) => set('status', e.target.value as ClientStatus)} className={inputClass}>
+            <option value="ACTIVE">Active</option>
+            <option value="INACTIVE">Inactive</option>
+          </select>
+        </div>
+        {field('contactPerson', 'Contact Person')}
+        {field('contactRole', 'Contact Role', { placeholder: 'e.g. Finance Manager' })}
+        {field('email', 'Email', { type: 'email' })}
+        {field('phone', 'Phone', { type: 'tel' })}
+        {field('billingCity', 'City')}
       </div>
 
-      <div className="mt-5 flex justify-end gap-2">
+      <div className="mt-6 flex justify-end gap-2">
         <button
           type="button"
           onClick={onClose}

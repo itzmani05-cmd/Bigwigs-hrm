@@ -1,5 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { ExternalLink, FileText, Pencil, Plus, Search, Trash2 } from 'lucide-react'
+import { ExternalLink, FileText, Pencil, Plus, Trash2 } from 'lucide-react'
 import { useMemo, useState } from 'react'
 import { toast } from 'sonner'
 import PolicyFormModal from '../../components/policies/PolicyFormModal'
@@ -12,7 +12,7 @@ import { useConfirm } from '../../context/confirmContext'
 import { getApiErrorMessage, toastApiError } from '../../lib/api'
 import { formatDate } from '../../lib/format'
 import { deletePolicy, fetchPolicies, fetchPolicyUrl, formatFileSize, type Policy } from '../../lib/policiesApi'
-import { inputInlineClass as inputClass } from '../../components/ui/formStyles'
+import FilterBar, { filterFieldClass } from '../../components/ui/FilterBar'
 
 
 /** Sends a tab opened with window.open to `url`, cutting it off from this page first. */
@@ -103,24 +103,15 @@ const PoliciesPage = () => {
       />
 
       {total > 0 && (
-        <div className="flex flex-col gap-3 sm:flex-row">
-          <div className="relative flex-1">
-            <Search size={16} className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-outline" />
-            <input
-              type="search"
-              aria-label="Search policies"
-              placeholder="Search policies"
-              value={search}
-              onChange={(e) => setSearch(e.target.value)}
-              className={`${inputClass} w-full pl-9`}
-            />
-          </div>
-          <select
-            aria-label="Filter by category"
-            value={category}
-            onChange={(e) => setCategory(e.target.value)}
-            className={inputClass}
-          >
+        <FilterBar
+          search={{ value: search, onChange: setSearch, placeholder: 'Search policies' }}
+          onReset={() => {
+            setSearch('')
+            setCategory('')
+          }}
+          hasFilters={Boolean(search || category)}
+        >
+          <select aria-label="Filter by category" value={category} onChange={(e) => setCategory(e.target.value)} className={filterFieldClass}>
             <option value="">All categories</option>
             {categories.map((name) => (
               <option key={name} value={name}>
@@ -128,7 +119,7 @@ const PoliciesPage = () => {
               </option>
             ))}
           </select>
-        </div>
+        </FilterBar>
       )}
 
       {isLoading ? (
