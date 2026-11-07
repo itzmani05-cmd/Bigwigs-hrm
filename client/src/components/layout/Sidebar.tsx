@@ -6,14 +6,12 @@ import {
   ClipboardList,
   CalendarDays,
   Flag,
-  ShieldCheck,
   Building2,
   Fingerprint,
   FolderKanban,
   LayoutDashboard,
   MessagesSquare,
   ScrollText,
-  Network,
   PackageCheck,
   Receipt,
   UserCircle2,
@@ -60,7 +58,6 @@ const NAV_ORDER = [
   '/chat',
   '/attendance/team',
   '/employees',
-  '/teams',
   '/leave/approvals',
   '/offboarding',
   '/policies',
@@ -106,7 +103,6 @@ const payrollNavItems: PayrollNavItem[] = [
 /** Each billing page shows only to users holding its read permission. */
 const invoiceBillingNavItems = (hasPermission: (key: string) => boolean): PayrollNavItem[] => [
   { to: '/invoice-billing', label: 'Overview', end: true, show: hasPermission(BILLING_PAGE_PERMISSIONS.overview) },
-  { to: '/invoice-billing/clients', label: 'Clients', show: hasPermission(BILLING_PAGE_PERMISSIONS.clients) },
   { to: '/invoice-billing/invoices', label: 'Invoices', show: hasPermission(BILLING_PAGE_PERMISSIONS.invoices) },
   { to: '/invoice-billing/payments', label: 'Payments', show: hasPermission(BILLING_PAGE_PERMISSIONS.payments) },
   { to: '/invoice-billing/reports', label: 'Reports', show: hasPermission(BILLING_PAGE_PERMISSIONS.reports) },
@@ -246,14 +242,7 @@ const Sidebar = ({ mobileOpen = false, onClose }: { mobileOpen?: boolean; onClos
       section: 'people',
       label: 'People',
       icon: Users,
-      show: hasPermission('employees:read'),
-    },
-    {
-      to: '/teams',
-      section: 'people',
-      label: 'Teams',
-      icon: Network,
-      show: hasPermission('teams:read'),
+      show: hasPermission('employees:read') || hasPermission('teams:read'),
     },
     {
       to: '/leave/approvals',
@@ -334,9 +323,8 @@ const Sidebar = ({ mobileOpen = false, onClose }: { mobileOpen?: boolean; onClos
 
   // Administration tools, shown below the modules.
   const adminItems: Omit<NavItem, 'section'>[] = [
-    { to: '/company-setup', label: 'Company Setup', icon: Building2, show: canUseCompanySetup(profile) },
+    { to: '/company-setup', label: 'Company Setup', icon: Building2, show: canUseCompanySetup(profile) || hasPermission('roles:read') },
     { to: '/audit-flags', label: 'Audit Flags', icon: Flag, show: hasPermission('audit-flags:read') },
-    { to: '/roles', label: 'Roles & Permissions', icon: ShieldCheck, show: hasPermission('roles:read') },
   ].filter((item) => item.show)
 
   const visibleItems = navItems
@@ -357,7 +345,7 @@ const Sidebar = ({ mobileOpen = false, onClose }: { mobileOpen?: boolean; onClos
           mobileOpen ? 'translate-x-0' : ''
         }`}
       >
-        <div className="flex h-16 shrink-0 items-center justify-between gap-2 border-b border-sidebar-border px-2">
+        <div className="flex h-16 shrink-0 items-center justify-between gap-2 px-2">
           <img src={logo} alt="Bigwigs WorkOS" title="Bigwigs WorkOS" width={262} height={88} decoding="async" className="ml-3 h-11 w-auto object-contain" />
           <button
             type="button"

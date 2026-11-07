@@ -7,7 +7,6 @@ import StatTile from '../../components/ui/StatTile'
 import { useBillingAccess } from '../../components/invoiceBilling/useBillingAccess'
 import { ErrorState } from '../../components/ui/States'
 import { ListSkeleton } from '../../components/ui/Skeleton'
-import InvoiceBreadcrumb from '../../components/invoiceBilling/InvoiceBreadcrumb'
 import { statusDonutEntries } from '../../components/invoiceBilling/invoiceStatusEntries'
 import InvoiceStatusPanel from '../../components/invoiceBilling/InvoiceStatusPanel'
 import RevenueTrend from '../../components/invoiceBilling/RevenueTrend'
@@ -81,7 +80,7 @@ interface RevenueListProps {
   rows: RevenueRow[] | undefined
   loading: boolean
   /** Where a row's name links to. */
-  linkTo: (row: RevenueRow) => string
+  linkTo?: (row: RevenueRow) => string
   emptyTitle: string
   emptyHint: string
 }
@@ -140,13 +139,19 @@ const RevenueList = ({ title, icon: Icon, rows, loading, linkTo, emptyTitle, emp
                       {index + 1}
                     </span>
                     <div className="min-w-0">
-                      <Link
-                        to={linkTo(row)}
-                        className="block truncate text-sm font-semibold text-on-surface hover:text-primary hover:underline"
-                        title={row.name}
-                      >
-                        {row.name}
-                      </Link>
+                      {linkTo ? (
+                        <Link
+                          to={linkTo(row)}
+                          className="block truncate text-sm font-semibold text-on-surface hover:text-primary hover:underline"
+                          title={row.name}
+                        >
+                          {row.name}
+                        </Link>
+                      ) : (
+                        <p className="truncate text-sm font-semibold text-on-surface" title={row.name}>
+                          {row.name}
+                        </p>
+                      )}
                       <p className="text-caption text-on-surface-variant">
                         {row.invoiceCount} {row.invoiceCount === 1 ? 'invoice' : 'invoices'}
                       </p>
@@ -263,7 +268,6 @@ const InvoiceReportsPage = () => {
   return (
     <div className="space-y-6">
       <PageHeader
-        breadcrumb={<InvoiceBreadcrumb trail={['Reports']} />}
         title="Reports"
         subtitle="Get detailed insights on invoices, payments, revenue and outstanding amounts."
         actions={
@@ -453,7 +457,6 @@ const InvoiceReportsPage = () => {
           icon={Users}
           rows={byClientQ.data?.items}
           loading={byClientQ.isLoading}
-          linkTo={(row) => `/invoice-billing/clients/${row.id}`}
           emptyTitle="No invoiced revenue"
           emptyHint="No invoices were issued to any client in this period. Try a wider date range."
         />

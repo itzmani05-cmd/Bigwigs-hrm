@@ -6,7 +6,6 @@ import { toast } from 'sonner'
 import { Card } from '../../components/ui/Card'
 import Badge from '../../components/ui/Badge'
 import TableFooter from '../../components/ui/TableFooter'
-import InvoiceBreadcrumb from '../../components/invoiceBilling/InvoiceBreadcrumb'
 import InvoiceFilterBar, { selectClass } from '../../components/invoiceBilling/InvoiceFilterBar'
 import ApplyAdvanceModal from '../../components/invoiceBilling/ApplyAdvanceModal'
 import RecordPaymentModal from '../../components/invoiceBilling/RecordPaymentModal'
@@ -355,7 +354,6 @@ const PaymentsPage = () => {
   return (
     <div className="space-y-6">
       <PageHeader
-        breadcrumb={<InvoiceBreadcrumb trail={['Payments']} />}
         title="Payments"
         subtitle="Track all client payments, manage receivables and reconcile invoices."
         actions={

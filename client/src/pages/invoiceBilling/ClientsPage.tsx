@@ -5,7 +5,6 @@ import { Link, useNavigate } from 'react-router-dom'
 import { Card } from '../../components/ui/Card'
 import Badge from '../../components/ui/Badge'
 import TableFooter from '../../components/ui/TableFooter'
-import InvoiceBreadcrumb from '../../components/invoiceBilling/InvoiceBreadcrumb'
 import InvoiceFilterBar, { selectClass } from '../../components/invoiceBilling/InvoiceFilterBar'
 import ClientFormModal from '../../components/invoiceBilling/ClientFormModal'
 import { clientIndustriesConfig } from '../../components/invoiceBilling/clientIndustriesConfig'
@@ -71,7 +70,6 @@ const ClientsPage = () => {
   return (
     <div className="space-y-6">
       <PageHeader
-        breadcrumb={<InvoiceBreadcrumb trail={['Clients']} />}
         title="Clients"
         subtitle="Manage your clients, billing information and track their projects and invoices."
         actions={

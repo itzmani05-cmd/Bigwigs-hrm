@@ -26,7 +26,6 @@ import { Modal } from '../../components/ui/Modal'
 import { useBillingAccess } from '../../components/invoiceBilling/useBillingAccess'
 import { ErrorState } from '../../components/ui/States'
 import { DetailPageSkeleton } from '../../components/ui/Skeleton'
-import InvoiceBreadcrumb from '../../components/invoiceBilling/InvoiceBreadcrumb'
 import InvoiceFormModal from '../../components/invoiceBilling/InvoiceFormModal'
 import InvoiceAuditTrail from '../../components/invoiceBilling/InvoiceAuditTrail'
 import RecordPaymentModal from '../../components/invoiceBilling/RecordPaymentModal'
@@ -274,7 +273,6 @@ const InvoiceDetailPage = () => {
     const notFound = axios.isAxiosError(error) && error.response?.status === 404
     return (
       <div className="space-y-6">
-        <InvoiceBreadcrumb trail={[{ label: 'Invoices', to: '/invoice-billing/invoices' }, 'Not found']} />
         {error && !notFound ? (
           <ErrorState message={getApiErrorMessage(error, 'Could not load this invoice.')} />
         ) : (
@@ -317,7 +315,6 @@ const InvoiceDetailPage = () => {
   return (
     <div className="space-y-5">
       <PageHeader
-        breadcrumb={<InvoiceBreadcrumb trail={[{ label: 'Invoices', to: '/invoice-billing/invoices' }, invoice.invoiceNo]} />}
         title={
           <span className="flex flex-wrap items-center gap-3">
             {invoice.invoiceNo}
@@ -327,9 +324,7 @@ const InvoiceDetailPage = () => {
         subtitle={
           <>
             Billed to{' '}
-            <Link to={`/invoice-billing/clients/${client.id}`} className="font-semibold text-on-surface hover:text-primary hover:underline">
-              {client.name}
-            </Link>{' '}
+            <span className="font-semibold text-on-surface">{client.name}</span>{' '}
             · Issued {formatDate(invoice.invoiceDate)}
           </>
         }
@@ -406,12 +401,7 @@ const InvoiceDetailPage = () => {
           <div className="grid grid-cols-1 gap-5 border-b border-border-base p-5 sm:grid-cols-2">
             <div className="min-w-0">
               <p className="text-xs font-semibold uppercase tracking-wide text-on-surface-variant">Bill To</p>
-              <Link
-                to={`/invoice-billing/clients/${client.id}`}
-                className="mt-1.5 block truncate text-body-semibold text-on-surface hover:text-primary hover:underline"
-              >
-                {client.name}
-              </Link>
+              <p className="mt-1.5 truncate text-body-semibold text-on-surface">{client.name}</p>
               {client.contactPerson && <p className="text-sm text-on-surface-variant">Attn: {client.contactPerson}</p>}
               {client.billingAddressLines.length > 0 && (
                 <p className="mt-1 text-sm text-on-surface-variant">

@@ -5,7 +5,6 @@ import { Link, useSearchParams } from 'react-router-dom'
 import { Card } from '../../components/ui/Card'
 import Badge from '../../components/ui/Badge'
 import TableFooter from '../../components/ui/TableFooter'
-import InvoiceBreadcrumb from '../../components/invoiceBilling/InvoiceBreadcrumb'
 import InvoiceFilterBar, { selectClass } from '../../components/invoiceBilling/InvoiceFilterBar'
 import InvoiceFormModal from '../../components/invoiceBilling/InvoiceFormModal'
 import { useBillingAccess } from '../../components/invoiceBilling/useBillingAccess'
@@ -120,7 +119,6 @@ const InvoicesPage = () => {
   return (
     <div className="space-y-6">
       <PageHeader
-        breadcrumb={<InvoiceBreadcrumb trail={['Invoices']} />}
         title="Invoices"
         subtitle="Create, manage and track all your client invoices."
         actions={

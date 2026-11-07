@@ -11,7 +11,6 @@ import MiniRecordTable from '../../components/ui/MiniRecordTable'
 import { useBillingAccess } from '../../components/invoiceBilling/useBillingAccess'
 import { EmptyState, ErrorState } from '../../components/ui/States'
 import { DetailPageSkeleton } from '../../components/ui/Skeleton'
-import InvoiceBreadcrumb from '../../components/invoiceBilling/InvoiceBreadcrumb'
 import SectionHeader, { ViewAllLink } from '../../components/invoiceBilling/SectionHeader'
 import ClientFormModal from '../../components/invoiceBilling/ClientFormModal'
 import RecordPaymentModal from '../../components/invoiceBilling/RecordPaymentModal'
@@ -63,7 +62,6 @@ const ClientDetailPage = () => {
     const notFound = axios.isAxiosError(error) && [400, 404].includes(error.response?.status ?? 0)
     return (
       <div className="space-y-6">
-        <InvoiceBreadcrumb trail={[{ label: 'Clients', to: '/invoice-billing/clients' }, 'Not found']} />
         {error && !notFound ? (
           <ErrorState message={getApiErrorMessage(error, 'Could not load this client.')} />
         ) : (
@@ -135,7 +133,6 @@ const ClientDetailPage = () => {
   return (
     <div className="space-y-6">
       <PageHeader
-        breadcrumb={<InvoiceBreadcrumb trail={[{ label: 'Clients', to: '/invoice-billing/clients' }, client.name]} />}
         title={
           <span className="flex items-center gap-3">
             <Avatar name={client.name} size="lg" />
