@@ -108,7 +108,7 @@ const MyRequests = () => {
                       ? formatDate(request.startDate)
                       : `${formatDate(request.startDate)} → ${formatDate(request.endDate)}`}
                   </p>
-                  <p className="mt-0.5 text-caption text-outline-variant">Requested {formatDate(request.appliedAt)}</p>
+                  <p className="mt-0.5 text-caption text-on-surface-variant">Requested on {formatDate(request.appliedAt)}</p>
                 </div>
                 <div className="flex shrink-0 flex-col items-end gap-2">
                   <Badge status={request.status} />
