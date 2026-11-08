@@ -78,7 +78,7 @@ describe('Sidebar', () => {
     it('groups pages by who they are for, not one long list', () => {
       render()
       expect(links('Main')).toEqual(['Dashboard'])
-      expect(links('My work')).toEqual(['Attendance', 'Leave', 'Payroll', 'My Assets', 'Resignation'])
+      expect(links('My work')).toEqual(['Attendance', 'Leave', 'Payroll', 'My Assets', 'Resignation', 'My Attendance Reports'])
       expect(links('Work')).toEqual(['Projects', 'Chat3'])
       expect(links('Company')).toEqual(['Policies', 'Holidays & Events'])
     })

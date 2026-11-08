@@ -21,6 +21,7 @@ import { RequirePermissions } from '../rbac/require-permissions.decorator';
 import { AttendanceService } from './attendance.service';
 import { CorrectAttendanceDto } from './dto/correct-attendance.dto';
 import { MarkAttendanceDto } from './dto/mark-attendance.dto';
+import { AttendanceReportQueryDto } from './dto/attendance-report.dto';
 import { QueryAttendanceDto } from './dto/query-attendance.dto';
 
 @ApiTags('attendance')
@@ -36,6 +37,15 @@ export class AttendanceController {
   @RequirePermissions('attendance:read')
   list(@Query() query: QueryAttendanceDto, @CurrentUser() currentUser: User) {
     return this.attendanceService.list(query, currentUser.id);
+  }
+
+  @Get('report')
+  @RequirePermissions('attendance:read')
+  report(
+    @Query() query: AttendanceReportQueryDto,
+    @CurrentUser() currentUser: User,
+  ) {
+    return this.attendanceService.report(query, currentUser.id);
   }
 
   @Post('check-in')

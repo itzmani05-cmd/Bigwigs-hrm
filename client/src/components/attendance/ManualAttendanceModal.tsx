@@ -9,7 +9,7 @@ import { formatDate } from '../../lib/format'
 import { inputClass } from '../ui/formStyles'
 
 
-const labelClass = 'mb-1 block text-xs font-semibold text-on-surface-variant'
+const labelClass = 'mb-1 block text-sm font-semibold text-on-surface'
 
 const employeeName = (employee: { firstName: string; lastName: string | null; displayName?: string | null }) =>
   employee.displayName || [employee.firstName, employee.lastName].filter(Boolean).join(' ')
@@ -76,17 +76,25 @@ const ManualAttendanceModal = ({ record, employees, defaultDate, defaultEmployee
     ? `${employeeName(record.employee)} · ${formatDate(record.attendanceDate)}`
     : 'Record attendance for an employee who forgot to check in.'
 
+  const selectedEmployee = employees?.find((employee) => employee.id === employeeId)
+  const durationMinutes =
+    checkIn && checkOut && !checkOutBeforeIn
+      ? (Number(checkOut.slice(0, 2)) * 60 + Number(checkOut.slice(3)) - (Number(checkIn.slice(0, 2)) * 60 + Number(checkIn.slice(3))))
+      : null
+  const REASONS = ['Forgot to check in', 'Forgot to check out', 'System issue', 'Worked off-site']
+
   return (
-    <Modal title={title} subtitle={subtitle} onClose={onClose}>
+    <Modal title={title} subtitle={subtitle} onClose={onClose} widthClassName="max-w-xl">
       <form
-        className="space-y-3"
+        className="space-y-5"
         onSubmit={(event) => {
           event.preventDefault()
           if (canSubmit) mutation.mutate()
         }}
       >
         {!isEdit && (
-          <>
+          <section className="space-y-3">
+            <h3 className="text-caption font-semibold uppercase tracking-wide text-on-surface-variant">Who and when</h3>
             <div>
               <label htmlFor="manual-att-employee" className={labelClass}>
                 Employee
@@ -104,6 +112,11 @@ const ManualAttendanceModal = ({ record, employees, defaultDate, defaultEmployee
                   </option>
                 ))}
               </select>
+              {selectedEmployee && (
+                <p className="mt-1 text-xs text-on-surface-variant">
+                  Marking for <span className="font-semibold text-on-surface">{employeeName(selectedEmployee)}</span>
+                </p>
+              )}
             </div>
             <div>
               <label htmlFor="manual-att-date" className={labelClass}>
@@ -118,39 +131,64 @@ const ManualAttendanceModal = ({ record, employees, defaultDate, defaultEmployee
                 className={inputClass}
               />
             </div>
-          </>
+          </section>
         )}
 
-        <div className="grid grid-cols-2 gap-3">
-          <div>
-            <label htmlFor="manual-att-in" className={labelClass}>
-              Check-in time
-            </label>
-            <input
-              id="manual-att-in"
-              type="time"
-              value={checkIn}
-              onChange={(event) => setCheckIn(event.target.value)}
-              className={inputClass}
-            />
+        <section className="space-y-3">
+          <h3 className="text-caption font-semibold uppercase tracking-wide text-on-surface-variant">Working hours</h3>
+          <div className="grid grid-cols-2 gap-3 rounded-surface border border-border-base bg-surface-container-low p-3">
+            <div>
+              <label htmlFor="manual-att-in" className={labelClass}>
+                Check-in time
+              </label>
+              <input
+                id="manual-att-in"
+                type="time"
+                value={checkIn}
+                onChange={(event) => setCheckIn(event.target.value)}
+                className={inputClass}
+              />
+            </div>
+            <div>
+              <label htmlFor="manual-att-out" className={labelClass}>
+                Check-out time <span className="font-normal">(optional)</span>
+              </label>
+              <input
+                id="manual-att-out"
+                type="time"
+                value={checkOut}
+                onChange={(event) => setCheckOut(event.target.value)}
+                className={inputClass}
+              />
+            </div>
+            {checkOutBeforeIn && <p className="col-span-2 text-xs text-danger-text">Check-out must be after check-in.</p>}
+            {durationMinutes !== null && (
+              <p className="col-span-2 text-xs text-on-surface-variant">
+                Total time: <span className="font-semibold text-on-surface">{Math.floor(durationMinutes / 60)}h {durationMinutes % 60}m</span>
+              </p>
+            )}
           </div>
-          <div>
-            <label htmlFor="manual-att-out" className={labelClass}>
-              Check-out time <span className="font-normal">(optional)</span>
-            </label>
-            <input
-              id="manual-att-out"
-              type="time"
-              value={checkOut}
-              onChange={(event) => setCheckOut(event.target.value)}
-              className={inputClass}
-            />
-          </div>
-        </div>
-        {checkOutBeforeIn && <p className="text-xs text-danger-text">Check-out must be after check-in.</p>}
+        </section>
 
-        <div>
-          <label htmlFor="manual-att-reason" className={labelClass}>
+        <section className="space-y-2">
+          <h3 className="text-caption font-semibold uppercase tracking-wide text-on-surface-variant">Reason</h3>
+          <div className="flex flex-wrap gap-2">
+            {REASONS.map((preset) => (
+              <button
+                key={preset}
+                type="button"
+                onClick={() => setReason(preset)}
+                className={`rounded-full border px-3 py-1 text-xs font-semibold transition ${
+                  reason === preset
+                    ? 'border-primary bg-primary-fixed text-primary'
+                    : 'border-border-base text-on-surface-variant hover:bg-surface-container-low'
+                }`}
+              >
+                {preset}
+              </button>
+            ))}
+          </div>
+          <label htmlFor="manual-att-reason" className="sr-only">
             Reason
           </label>
           <textarea
@@ -158,12 +196,12 @@ const ManualAttendanceModal = ({ record, employees, defaultDate, defaultEmployee
             value={reason}
             onChange={(event) => setReason(event.target.value)}
             rows={2}
-            placeholder="e.g. Employee forgot to check out"
+            placeholder="Add a short reason (required)"
             className={inputClass}
           />
-        </div>
+        </section>
 
-        <div className="flex justify-end gap-2 pt-2">
+        <div className="flex justify-end gap-2 border-t border-border-base pt-4">
           <button
             type="button"
             onClick={onClose}
@@ -174,9 +212,9 @@ const ManualAttendanceModal = ({ record, employees, defaultDate, defaultEmployee
           <button
             type="submit"
             disabled={!canSubmit}
-            className="rounded-control bg-primary px-4 py-2 text-sm font-semibold text-on-primary transition hover:bg-primary-container disabled:cursor-not-allowed disabled:opacity-50"
+            className="rounded-control bg-primary px-5 py-2 text-sm font-semibold text-on-primary transition hover:bg-primary-container disabled:cursor-not-allowed disabled:opacity-50"
           >
-            {mutation.isPending ? 'Saving...' : 'Save'}
+            {mutation.isPending ? 'Saving...' : isEdit ? 'Save changes' : 'Mark attendance'}
           </button>
         </div>
       </form>

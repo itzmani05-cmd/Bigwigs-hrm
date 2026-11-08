@@ -22,6 +22,10 @@ import {
 import type { CorrectAttendanceDto } from './dto/correct-attendance.dto';
 import type { MarkAttendanceDto } from './dto/mark-attendance.dto';
 import type { QueryAttendanceDto } from './dto/query-attendance.dto';
+import {
+  ReportPeriod,
+  type AttendanceReportQueryDto,
+} from './dto/attendance-report.dto';
 
 const ATTENDANCE_INCLUDE = {
   employee: {
@@ -84,6 +88,134 @@ export class AttendanceService {
     ]);
 
     return { items, total, page, limit };
+  }
+
+  /**
+   * Daily / weekly (Mon–Sun) / monthly attendance report: one summary row per
+   * employee that has records in the period, plus company-wide totals.
+   * Non-elevated callers only ever see their own row.
+   */
+  async report(query: AttendanceReportQueryDto, userId: string) {
+    const { employeeId: ownEmployeeId, isElevated } =
+      await this.access.assertOwnOrElevated(
+        userId,
+        ATTENDANCE_READ_ALL_PERMISSION,
+        query.employeeId,
+      );
+
+    const anchorKey =
+      query.date?.slice(0, 10) ?? toDateKey(new Date(), getCompanyTimeZone());
+    const { from, to } = this.reportRange(query.period, anchorKey);
+
+    const records = await this.prisma.attendance.findMany({
+      where: {
+        employeeId: isElevated ? query.employeeId : (ownEmployeeId ?? undefined),
+        attendanceDate: { gte: new Date(from), lte: new Date(to) },
+        employee: query.departmentId
+          ? { departmentId: query.departmentId }
+          : undefined,
+      },
+      select: {
+        status: true,
+        lateMinutes: true,
+        totalWorkMinutes: true,
+        totalBreakMinutes: true,
+        employee: {
+          select: {
+            id: true,
+            employeeCode: true,
+            firstName: true,
+            lastName: true,
+            displayName: true,
+            department: { select: { name: true } },
+          },
+        },
+      },
+    });
+
+    const byEmployee = new Map<string, any>();
+    const totals = {
+      present: 0,
+      late: 0,
+      earlyCheckout: 0,
+      absent: 0,
+      workMinutes: 0,
+      lateMinutes: 0,
+    };
+    for (const record of records) {
+      const emp = record.employee;
+      let row = byEmployee.get(emp.id);
+      if (!row) {
+        row = {
+          employeeId: emp.id,
+          employeeCode: emp.employeeCode,
+          name:
+            emp.displayName ||
+            [emp.firstName, emp.lastName].filter(Boolean).join(' '),
+          department: emp.department?.name ?? null,
+          present: 0,
+          late: 0,
+          earlyCheckout: 0,
+          absent: 0,
+          workMinutes: 0,
+          breakMinutes: 0,
+          lateMinutes: 0,
+        };
+        byEmployee.set(emp.id, row);
+      }
+      if (record.status === AttendanceStatus.PRESENT) row.present += 1;
+      else if (record.status === AttendanceStatus.LATE) row.late += 1;
+      else if (record.status === AttendanceStatus.EARLY_CHECKOUT)
+        row.earlyCheckout += 1;
+      else if (record.status === AttendanceStatus.ABSENT) row.absent += 1;
+      row.workMinutes += record.totalWorkMinutes;
+      row.breakMinutes += record.totalBreakMinutes;
+      row.lateMinutes += record.lateMinutes;
+    }
+
+    const rows = [...byEmployee.values()].sort((a, b) =>
+      a.name.localeCompare(b.name),
+    );
+    for (const row of rows) {
+      totals.present += row.present;
+      totals.late += row.late;
+      totals.earlyCheckout += row.earlyCheckout;
+      totals.absent += row.absent;
+      totals.workMinutes += row.workMinutes;
+      totals.lateMinutes += row.lateMinutes;
+    }
+
+    return {
+      period: query.period,
+      fromDate: from,
+      toDate: to,
+      employees: rows.length,
+      totals,
+      rows,
+    };
+  }
+
+  private reportRange(period: ReportPeriod, anchorKey: string) {
+    const anchor = new Date(`${anchorKey}T00:00:00.000Z`);
+    const key = (d: Date) => d.toISOString().slice(0, 10);
+    if (period === ReportPeriod.DAILY) {
+      return { from: anchorKey, to: anchorKey };
+    }
+    if (period === ReportPeriod.WEEKLY) {
+      const mondayOffset = (anchor.getUTCDay() + 6) % 7;
+      const monday = new Date(anchor);
+      monday.setUTCDate(anchor.getUTCDate() - mondayOffset);
+      const sunday = new Date(monday);
+      sunday.setUTCDate(monday.getUTCDate() + 6);
+      return { from: key(monday), to: key(sunday) };
+    }
+    const first = new Date(
+      Date.UTC(anchor.getUTCFullYear(), anchor.getUTCMonth(), 1),
+    );
+    const last = new Date(
+      Date.UTC(anchor.getUTCFullYear(), anchor.getUTCMonth() + 1, 0),
+    );
+    return { from: key(first), to: key(last) };
   }
 
   listForEmployee(

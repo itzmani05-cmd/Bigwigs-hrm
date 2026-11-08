@@ -1,6 +1,6 @@
 import { useQuery } from '@tanstack/react-query'
-import { addDays, addMonths, format, parseISO } from 'date-fns'
-import { ChevronLeft, ChevronRight, Clock, LogOut, Pencil, Plus, UserCheck, UserX } from 'lucide-react'
+import { addDays, addMonths, addWeeks, endOfWeek, format, parseISO, startOfWeek } from 'date-fns'
+import { ChevronLeft, ChevronRight, Clock, Download, LogOut, Pencil, Plus, UserCheck, UserX } from 'lucide-react'
 import { useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import ManualAttendanceModal from '../../components/attendance/ManualAttendanceModal'
@@ -13,7 +13,9 @@ import { TableSkeleton } from '../../components/ui/Skeleton'
 import StatTile from '../../components/ui/StatTile'
 import TableFooter from '../../components/ui/TableFooter'
 import { useAuth } from '../../context/AuthContext'
-import { api, getApiErrorMessage } from '../../lib/api'
+import { toast } from 'sonner'
+import { api, getApiErrorMessage, toastApiError } from '../../lib/api'
+import { downloadReportCsv, fetchAttendanceReport } from '../../lib/attendanceReport'
 import { fetchTeamAttendance, monthRange, todayKeyInCompanyZone } from '../../lib/attendanceQueries'
 import { formatMinutes } from '../../lib/duration'
 import type { Attendance, Department, Employee, PaginatedResult } from '../../types/api'
@@ -39,7 +41,12 @@ const selectClass = filterFieldClass
 const employeeName = (employee: { firstName: string; lastName: string | null; displayName?: string | null }) =>
   employee.displayName || [employee.firstName, employee.lastName].filter(Boolean).join(' ')
 
-type ViewMode = 'day' | 'month'
+type ViewMode = 'day' | 'week' | 'month'
+
+const weekRange = (date: Date) => ({
+  fromDate: format(startOfWeek(date, { weekStartsOn: 1 }), 'yyyy-MM-dd'),
+  toDate: format(endOfWeek(date, { weekStartsOn: 1 }), 'yyyy-MM-dd'),
+})
 
 const TeamAttendancePageContent = () => {
   // Opens on today's attendance (company timezone); switch to Month for the full month.
@@ -73,10 +80,10 @@ const TeamAttendancePageContent = () => {
 
   const todayKey = todayKeyInCompanyZone()
   const dayKey = format(anchor, 'yyyy-MM-dd')
-  const range = view === 'day' ? { fromDate: dayKey, toDate: dayKey } : monthRange(anchor)
+  const range = view === 'day' ? { fromDate: dayKey, toDate: dayKey } : view === 'week' ? weekRange(anchor) : monthRange(anchor)
   const rangeKey = `${range.fromDate}_${range.toDate}`
   const isToday = view === 'day' && dayKey === todayKey
-  const canGoForward = view === 'day' ? dayKey < todayKey : format(anchor, 'yyyy-MM') < todayKey.slice(0, 7)
+  const canGoForward = view === 'day' ? dayKey < todayKey : view === 'week' ? range.toDate < todayKey : format(anchor, 'yyyy-MM') < todayKey.slice(0, 7)
 
   const { data, isLoading, error } = useQuery({
     queryKey: ['attendance', 'team', rangeKey, page, status, departmentId, employeeId],
@@ -126,7 +133,9 @@ const TeamAttendancePageContent = () => {
   const rangeEnd = data ? Math.min(data.total, page * PAGE_SIZE) : 0
 
   const step = (direction: -1 | 1) => {
-    setAnchor((current) => (view === 'day' ? addDays(current, direction) : addMonths(current, direction)))
+    setAnchor((current) =>
+      view === 'day' ? addDays(current, direction) : view === 'week' ? addWeeks(current, direction) : addMonths(current, direction),
+    )
     setPage(1)
   }
 
@@ -135,6 +144,23 @@ const TeamAttendancePageContent = () => {
     // Month view starts on the current month; day view goes back to today.
     setAnchor(parseISO(todayKeyInCompanyZone()))
     setPage(1)
+  }
+
+  const downloadReport = async () => {
+    try {
+      const report = await fetchAttendanceReport({
+        period: view === 'day' ? 'daily' : view === 'week' ? 'weekly' : 'monthly',
+        date: dayKey,
+        departmentId: departmentId || undefined,
+      })
+      if (report.rows.length === 0) {
+        toast.info('No attendance to export for this period.')
+        return
+      }
+      downloadReportCsv(report)
+    } catch (err) {
+      toastApiError(err, 'Could not download the report.')
+    }
   }
 
   const resetFilters = () => {
@@ -153,7 +179,9 @@ const TeamAttendancePageContent = () => {
         subtitle={
           view === 'month'
               ? `All attendance records for ${format(anchor, 'MMMM yyyy')}.`
-              : isToday
+              : view === 'week'
+                ? `Attendance from ${format(parseISO(range.fromDate), 'd MMM')} to ${format(parseISO(range.toDate), 'd MMM yyyy')}.`
+                : isToday
                 ? "Today's attendance for every employee."
                 : `Attendance for ${format(anchor, 'd MMMM yyyy')}.`
         }
@@ -170,8 +198,16 @@ const TeamAttendancePageContent = () => {
                   Mark Attendance
                 </button>
               )}
+              <button
+                type="button"
+                onClick={downloadReport}
+                className="flex h-9 items-center gap-1.5 rounded-control border border-border-base bg-surface-container-lowest px-3 text-sm font-semibold text-on-surface transition hover:bg-surface-container-low"
+              >
+                <Download size={16} />
+                Download report
+              </button>
               <div className="flex rounded-control border border-border-base bg-surface-container-lowest p-0.5">
-                {(['day', 'month'] as const).map((mode) => (
+                {(['day', 'week', 'month'] as const).map((mode) => (
                   <button
                     key={mode}
                     type="button"
@@ -180,7 +216,7 @@ const TeamAttendancePageContent = () => {
                       view === mode ? 'bg-primary text-on-primary' : 'text-on-surface-variant hover:text-on-surface'
                     }`}
                   >
-                    {mode === 'day' ? 'Day' : 'Month'}
+                    {mode === 'day' ? 'Day' : mode === 'week' ? 'Week' : 'Month'}
                   </button>
                 ))}
               </div>
@@ -188,7 +224,7 @@ const TeamAttendancePageContent = () => {
                 <button
                   type="button"
                   onClick={() => step(-1)}
-                  aria-label={view === 'day' ? 'Previous day' : 'Previous month'}
+                  aria-label={`Previous ${view}`}
                   className="flex h-9 w-9 items-center justify-center text-on-surface-variant transition-colors hover:bg-surface-container-low"
                 >
                   <ChevronLeft size={16} />
@@ -206,6 +242,10 @@ const TeamAttendancePageContent = () => {
                     aria-label="Attendance date"
                     className="bg-transparent px-1 text-sm font-semibold text-on-surface focus:outline-none"
                   />
+                ) : view === 'week' ? (
+                  <span className="px-2 text-sm font-semibold text-on-surface">
+                    {format(parseISO(range.fromDate), 'd MMM')} – {format(parseISO(range.toDate), 'd MMM')}
+                  </span>
                 ) : (
                   <span className="px-2 text-sm font-semibold text-on-surface">{format(anchor, 'MMM yyyy')}</span>
                 )}
@@ -213,7 +253,7 @@ const TeamAttendancePageContent = () => {
                   type="button"
                   onClick={() => step(1)}
                   disabled={!canGoForward}
-                  aria-label={view === 'day' ? 'Next day' : 'Next month'}
+                  aria-label={`Next ${view}`}
                   className="flex h-9 w-9 items-center justify-center text-on-surface-variant transition-colors hover:bg-surface-container-low disabled:cursor-not-allowed disabled:opacity-40"
                 >
                   <ChevronRight size={16} />
