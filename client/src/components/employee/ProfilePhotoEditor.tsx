@@ -1,6 +1,6 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { Camera, Loader2, Trash2 } from 'lucide-react'
-import { useRef, type ReactNode } from 'react'
+import { useRef, useState, type ReactNode } from 'react'
 import { toast } from 'sonner'
 import { ME_QUERY_KEY, useAuth } from '../../context/AuthContext'
 import { useConfirm } from '../../context/confirmContext'
@@ -8,12 +8,14 @@ import { api, toastApiError } from '../../lib/api'
 import { employeePhotoSrc } from '../../lib/employeePhoto'
 import type { Employee } from '../../types/api'
 import AvatarPhoto from '../ui/AvatarPhoto'
+import PhotoCropModal from './PhotoCropModal'
 import { MAX_UPLOAD_LABEL, uploadSizeError } from '../../lib/uploads'
 
 const ACCEPTED_PHOTO_TYPES = 'image/png,image/jpeg,image/webp'
 
 interface ProfilePhotoEditorProps {
-  employee: Employee
+  /** Only the id and photo are needed, so the signed-in profile can be passed in (no employees:read required). */
+  employee: Pick<Employee, 'id' | 'profilePhotoUrl'>
   initials: string
   /** Extra overlay on the photo, e.g. a status dot. */
   children?: ReactNode
@@ -25,6 +27,8 @@ const ProfilePhotoEditor = ({ employee, initials, children }: ProfilePhotoEditor
   const confirm = useConfirm()
   const { profile, hasPermission } = useAuth()
   const inputRef = useRef<HTMLInputElement>(null)
+  // The picture just chosen, waiting for the person to frame it before it uploads.
+  const [pendingFile, setPendingFile] = useState<File | null>(null)
 
   const isSelf = !!profile?.employeeId && profile.employeeId === employee.id
   const canEdit = isSelf || hasPermission('employees:update')
@@ -62,13 +66,18 @@ const ProfilePhotoEditor = ({ employee, initials, children }: ProfilePhotoEditor
 
   const onFileChosen = (file: File | undefined) => {
     if (inputRef.current) inputRef.current.value = ''
-    if (!file) return
-    const tooLarge = uploadSizeError(file)
+    if (file) setPendingFile(file)
+  }
+
+  // The size limit applies to the cropped picture (a small square), not the original camera shot.
+  const onCropped = (cropped: File) => {
+    setPendingFile(null)
+    const tooLarge = uploadSizeError(cropped)
     if (tooLarge) {
       toast.error(tooLarge)
       return
     }
-    uploadMutation.mutate(file)
+    uploadMutation.mutate(cropped)
   }
 
   const isBusy = uploadMutation.isPending || removeMutation.isPending
@@ -108,6 +117,7 @@ const ProfilePhotoEditor = ({ employee, initials, children }: ProfilePhotoEditor
         )}
         {children}
       </div>
+      {pendingFile && <PhotoCropModal file={pendingFile} onCancel={() => setPendingFile(null)} onConfirm={onCropped} />}
       {canEdit && employee.profilePhotoUrl && (
         <button
           type="button"

@@ -42,6 +42,11 @@ export class EmployeePhotoController {
     @Param('employeeId', ParseUUIDPipe) employeeId: string,
     @Res() res: Response,
   ) {
+    // helmet's default is `same-origin`, which makes the browser refuse to show
+    // this as an <img> when the web app and the API live on different origins
+    // (localhost:5173 vs :3000, or Vercel vs Render). The endpoint still needs
+    // the login cookie, so allowing cross-origin embedding here is safe.
+    res.setHeader('Cross-Origin-Resource-Policy', 'cross-origin');
     const url = await this.photoService.getPhotoUrl(employeeId);
     if (!url) throw new NotFoundException('No profile photo');
     // The client puts the photo's key in the URL, so a new photo is a new URL
