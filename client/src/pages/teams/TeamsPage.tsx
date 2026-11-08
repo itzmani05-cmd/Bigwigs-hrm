@@ -1,5 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { Loader2, Pencil, Plus, UserMinus, UsersRound } from 'lucide-react'
+import { Loader2, Pencil, Plus, UserMinus, UserRoundPlus, UsersRound } from 'lucide-react'
 import { useMemo, useState, type FormEvent } from 'react'
 import { toast } from 'sonner'
 import RequirePermission from '../../components/layout/RequirePermission'
@@ -201,6 +201,18 @@ const TeamMembersPanel = ({ teamId, onClose }: { teamId: string; onClose: () => 
     >
       <div className="space-y-5">
         {team?.description && <p className="text-sm text-on-surface-variant">{team.description}</p>}
+
+        {team && !team.teamLeader && (
+          <div className="flex items-center gap-3 rounded-surface border border-dashed border-warning/60 bg-warning/5 p-3">
+            <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-warning/10 text-warning-text">
+              <UserRoundPlus size={16} strokeWidth={1.75} aria-hidden="true" />
+            </span>
+            <div className="min-w-0">
+              <p className="text-label-caps uppercase text-on-surface-variant">Team leader</p>
+              <p className="text-sm font-semibold text-warning-text">Not assigned yet</p>
+            </div>
+          </div>
+        )}
 
         {team?.teamLeader && (
           <div className="flex items-center gap-3 rounded-surface border border-border-base bg-surface-container-lowest shadow-sm p-3">
@@ -464,7 +476,24 @@ const TeamsContent = () => {
                       </span>
                     </>
                   ) : (
-                    <span>No team leader</span>
+                    <>
+                      <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full border border-dashed border-warning/60 bg-warning/10 text-warning-text">
+                        <UserRoundPlus size={14} strokeWidth={1.75} aria-hidden="true" />
+                      </span>
+                      <span className="min-w-0 flex-1">
+                        <span className="block text-[11px] uppercase leading-3 tracking-wide text-on-surface-variant/80">Leader</span>
+                        <span className="block truncate font-medium text-warning-text">Not assigned yet</span>
+                      </span>
+                      {can.update && (
+                        <button
+                          type="button"
+                          onClick={() => setEditing(team)}
+                          className="shrink-0 rounded-control border border-border-base px-2.5 py-1 text-xs font-semibold text-primary transition-colors hover:bg-primary/5"
+                        >
+                          Assign
+                        </button>
+                      )}
+                    </>
                   )}
                 </div>
               </div>
