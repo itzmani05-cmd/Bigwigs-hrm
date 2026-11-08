@@ -9,7 +9,7 @@ import {
 } from '../util/payroll-item-where.util';
 import { resolveSort } from '../util/sort.util';
 
-export const LEAVE_LOP_SORT_FIELDS = ['employeeCode', 'lopAmount'] as const;
+const LEAVE_LOP_SORT_FIELDS = ['employeeCode', 'lopAmount'] as const;
 
 export async function generateLeaveLopReport(
   prisma: PrismaService,

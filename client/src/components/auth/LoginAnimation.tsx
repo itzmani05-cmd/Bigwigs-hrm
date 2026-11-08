@@ -27,12 +27,13 @@ const LoginAnimation = () => {
     }
   }, [])
 
-  if (data) return <Lottie src={data} loop className="mx-auto h-64 w-full max-w-sm" />
+  if (data) 
+    return <Lottie src={data} loop className="mx-auto h-54 w-full max-w-sm" />
 
   return (
     <div className="relative mx-auto h-56 w-72">
       <div className="absolute left-1/2 top-1/2 flex h-28 w-28 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-3xl bg-white text-[#0052e0] shadow-xl">
-        <Briefcase size={52} strokeWidth={1.6} />
+        <Briefcase size={42} strokeWidth={1.6} />
       </div>
       {TILES.map(({ icon: Icon, className }) => (
         <span key={className} className={`absolute flex h-14 w-14 items-center justify-center rounded-2xl bg-white/25 shadow-lg backdrop-blur ${className}`}>

@@ -14,7 +14,7 @@ import type { UpdateEmployeeDto } from './dto/update-employee.dto';
 
 const PASSWORD_SALT_ROUNDS = 10;
 
-export const DEFAULT_EMPLOYEE_ROLE = 'Employee';
+const DEFAULT_EMPLOYEE_ROLE = 'Employee';
 
 /**
  * Roles anyone who can create employees (HR, Admin) may grant while

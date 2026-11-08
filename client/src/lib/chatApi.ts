@@ -1,6 +1,6 @@
 import { api } from './api'
 
-export interface ChatAuthor {
+interface ChatAuthor {
   id: string
   name: string
   employeeId: string | null
@@ -47,8 +47,6 @@ export type ChatEventType = 'message.created' | 'message.updated' | 'message.del
 export const CHAT_EVENT_TYPES: ChatEventType[] = ['message.created', 'message.updated', 'message.deleted']
 
 export const MESSAGE_MAX_LENGTH = 4000
-
-export const fetchChatChannels = () => api.get<ChatChannel[]>('/chat/channels').then((res) => res.data)
 
 export const fetchChatUnread = () => api.get<ChatChannelUnread[]>('/chat/unread').then((res) => res.data)
 

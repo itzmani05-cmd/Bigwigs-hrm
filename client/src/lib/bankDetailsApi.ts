@@ -1,6 +1,6 @@
 import { api } from './api'
 
-export type BankAccountType = 'SAVINGS' | 'CURRENT'
+type BankAccountType = 'SAVINGS' | 'CURRENT'
 export type BankChangeStatus = 'PENDING' | 'APPROVED' | 'REJECTED' | 'CANCELLED'
 
 /** Bank details as every screen sees them: the account number is only ever masked. */

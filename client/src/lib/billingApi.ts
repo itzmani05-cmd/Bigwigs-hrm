@@ -31,7 +31,7 @@ export const INVOICE_STATUS_LABEL: Record<InvoiceStatus, string> = {
   CANCELLED: 'Cancelled',
 }
 
-export interface IdName {
+interface IdName {
   id: string
   name: string
 }
@@ -40,7 +40,7 @@ export interface IdName {
 // Invoices
 // ---------------------------------------------------------------------------
 
-export interface InvoiceListItem {
+interface InvoiceListItem {
   id: string
   invoiceNo: string
   client: IdName
@@ -70,7 +70,7 @@ export interface InvoiceListResult extends PaginatedResult<InvoiceListItem> {
   }
 }
 
-export interface InvoiceTimelineEvent {
+interface InvoiceTimelineEvent {
   type: 'CREATED' | 'SENT' | 'PAYMENT' | 'PAYMENT_REVERSED' | 'PAID' | 'CANCELLED'
   label: string
   timestamp: string
@@ -79,7 +79,7 @@ export interface InvoiceTimelineEvent {
   tone: 'success' | 'info' | 'danger'
 }
 
-export interface InvoiceItem {
+interface InvoiceItem {
   id: string
   description: string
   project: { id: string; name: string; projectCode: string } | null
@@ -122,7 +122,7 @@ export interface InvoiceDetail extends Omit<InvoiceListItem, 'client'> {
   timeline: InvoiceTimelineEvent[]
 }
 
-export interface InvoiceItemInput {
+interface InvoiceItemInput {
   description: string
   projectId?: string | null
   quantity: number
@@ -197,7 +197,7 @@ export interface ClientIndustry {
   label: string
 }
 
-export interface ClientBillingAddress {
+interface ClientBillingAddress {
   line1: string | null
   line2: string | null
   city: string | null
@@ -313,7 +313,7 @@ export const deleteClient = (id: string) => api.delete(`/clients/${id}`)
 // Payments
 // ---------------------------------------------------------------------------
 
-export interface PaymentAllocation {
+interface PaymentAllocation {
   invoiceId: string
   invoiceNo: string
   invoiceDate: string
@@ -325,7 +325,7 @@ export interface PaymentAllocation {
   amountApplied: number
 }
 
-export interface Payment {
+interface Payment {
   id: string
   paymentNo: string
   paymentDate: string
@@ -417,7 +417,7 @@ export interface DateRange {
   to: string
 }
 
-export interface Metric {
+interface Metric {
   value: number
   previous: number
   changePct: number
@@ -455,7 +455,7 @@ export interface RevenueRow {
   outstanding: number
 }
 
-export interface UpcomingDue {
+interface UpcomingDue {
   id: string
   invoiceNo: string
   client: IdName

@@ -59,7 +59,7 @@ export interface RuleRow {
   component: SalaryComponent;
 }
 
-export const toComponentRule = (row: RuleRow): ComponentRule => ({
+const toComponentRule = (row: RuleRow): ComponentRule => ({
   componentId: row.componentId,
   code: row.component.code,
   name: row.component.name,

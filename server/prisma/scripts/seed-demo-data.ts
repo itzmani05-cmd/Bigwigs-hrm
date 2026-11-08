@@ -83,11 +83,6 @@ const nextWeekday = (key: string) => {
   while (!isWeekday(k)) k = addDays(k, 1);
   return k;
 };
-const prevWeekday = (key: string) => {
-  let k = key;
-  while (!isWeekday(k)) k = addDays(k, -1);
-  return k;
-};
 /** The date `count` weekdays after `key` (key itself counts as day 1). */
 const weekdaysFrom = (key: string, count: number) => {
   let k = nextWeekday(key);

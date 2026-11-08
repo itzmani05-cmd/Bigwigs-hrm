@@ -9,7 +9,7 @@ import {
 } from '../util/payroll-item-where.util';
 import { resolveSort } from '../util/sort.util';
 
-export const BANK_TRANSFER_SORT_FIELDS = ['employeeCode', 'amount'] as const;
+const BANK_TRANSFER_SORT_FIELDS = ['employeeCode', 'amount'] as const;
 
 /** Payment statuses that represent a genuinely payable record. FAILED and
  * REVERSED are excluded by default — including them in a transfer file would

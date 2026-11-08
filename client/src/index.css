@@ -8,24 +8,24 @@
   --font-mono: 'Inter', 'Segoe UI', sans-serif;
 
   /* Design system: Kinetic Enterprise (see data/ui/kinetic_enterprise/DESIGN.md) */
-  --color-surface: #f2f4f7;
-  --color-surface-dim: #d8dce3;
-  --color-surface-bright: #f2f4f7;
-  --color-surface-container-lowest: #ffffff;
-  --color-surface-container-low: #eceff3;
-  --color-surface-container: #eaedf2;
-  --color-surface-container-high: #e3e7ed;
-  --color-surface-container-highest: #dbe0e8;
-  --color-surface-variant: #dbe0e8;
+  --color-surface: #F3EEE3;
+  --color-surface-dim: #d9d2c2;
+  --color-surface-bright: #F3EEE3;
+  --color-surface-container-lowest: #fbf9f4;
+  --color-surface-container-low: #eee8db;
+  --color-surface-container: #e9e2d3;
+  --color-surface-container-high: #e2dac9;
+  --color-surface-container-highest: #d9d0bd;
+  --color-surface-variant: #d9d0bd;
   --color-surface-tint: #015fff;
 
-  --color-on-surface: #0c1d37;
-  --color-on-surface-variant: #4a5568;
-  --color-inverse-surface: #16294a;
-  --color-inverse-on-surface: #eef2f9;
+  --color-on-surface: #111111;
+  --color-on-surface-variant: #4a463f;
+  --color-inverse-surface: #111111;
+  --color-inverse-on-surface: #F3EEE3;
 
-  --color-outline: #6b7585;
-  --color-outline-variant: #cdd3dc;
+  --color-outline: #7a7467;
+  --color-outline-variant: #d6cdb9;
 
   --color-primary: #0052e0;
   --color-on-primary: #ffffff;
@@ -35,12 +35,12 @@
   --color-primary-fixed-dim: #a9c4ff;
   --color-inverse-primary: #a9c4ff;
 
-  --color-secondary: #d93a10;
+  --color-secondary: #D9541E;
   --color-on-secondary: #ffffff;
-  --color-secondary-container: #ff4719;
-  --color-on-secondary-container: #1a0800;
-  --color-secondary-fixed: #ffe1d8;
-  --color-secondary-fixed-dim: #ffb8a3;
+  --color-secondary-container: #D9541E;
+  --color-on-secondary-container: #ffffff;
+  --color-secondary-fixed: #fbe0d3;
+  --color-secondary-fixed-dim: #f0b093;
 
   --color-tertiary: #002ea8;
   --color-on-tertiary: #ffffff;
@@ -55,12 +55,12 @@
   --color-error-container: #fde3e5;
   --color-on-error-container: #6e0f1a;
 
-  --color-background: #f2f4f7;
-  --color-on-background: #0c1d37;
-  --color-bg-subtle: #f7f8fa;
-  --color-border-base: #e3e7ed;
+  --color-background: #F3EEE3;
+  --color-on-background: #111111;
+  --color-bg-subtle: #f8f4ea;
+  --color-border-base: #e2dac9;
   /* The app canvas behind cards: a cool tint so white cards read as raised. */
-  --color-page: #e8ecf2;
+  --color-page: #F3EEE3;
 
   /* Status fills: dots, bars, icons, tinted backgrounds (bg-success/10). */
   --color-success: #2e9467;
@@ -77,18 +77,18 @@
   --color-info-text: #0046c4;
 
   /* App chrome: a deep navy sidebar (same in both themes) and a clean white header. */
-  --color-sidebar: #0c1d37;
-  --color-sidebar-border: #1a2e50;
-  --color-sidebar-text: #aebbd0;
+  --color-sidebar: #111111;
+  --color-sidebar-border: #2a2a2a;
+  --color-sidebar-text: #c9c3b4;
   --color-sidebar-text-strong: #ffffff;
-  --color-sidebar-muted: #7d8da8;
+  --color-sidebar-muted: #8a8577;
   --color-sidebar-hover: rgb(255 255 255 / 0.07);
   --color-sidebar-active: rgb(1 95 255 / 0.28);
-  --color-sidebar-accent: #ff4719;
-  --color-header: #ffffff;
+  --color-sidebar-accent: #D9541E;
+  --color-header: #fbf9f4;
 
   /* Modal / drawer / mobile-nav backdrop. */
-  --color-scrim: #07111f;
+  --color-scrim: #111111;
 
   /* Typography scale */
   --text-page-title: 28px;
@@ -175,24 +175,24 @@
 :root[data-theme='dark'] {
   color-scheme: dark;
 
-  --color-surface: #0d1626;
-  --color-surface-dim: #080f1b;
-  --color-surface-bright: #1b2740;
-  --color-surface-container-lowest: #121c2f;
-  --color-surface-container-low: #16213a;
-  --color-surface-container: #1a2640;
-  --color-surface-container-high: #22304d;
-  --color-surface-container-highest: #2a3a5a;
-  --color-surface-variant: #2a3a5a;
+  --color-surface: #161513;
+  --color-surface-dim: #0e0d0c;
+  --color-surface-bright: #2b2926;
+  --color-surface-container-lowest: #1c1b18;
+  --color-surface-container-low: #211f1c;
+  --color-surface-container: #262420;
+  --color-surface-container-high: #2f2d28;
+  --color-surface-container-highest: #3a3730;
+  --color-surface-variant: #3a3730;
   --color-surface-tint: #7aa8ff;
 
-  --color-on-surface: #e8edf6;
-  --color-on-surface-variant: #a9b4c8;
-  --color-inverse-surface: #e8edf6;
-  --color-inverse-on-surface: #16213a;
+  --color-on-surface: #F3EEE3;
+  --color-on-surface-variant: #b9b2a2;
+  --color-inverse-surface: #F3EEE3;
+  --color-inverse-on-surface: #111111;
 
-  --color-outline: #8490a6;
-  --color-outline-variant: #34435f;
+  --color-outline: #8c8575;
+  --color-outline-variant: #3f3b33;
 
   --color-primary: #7aa8ff;
   --color-on-primary: #00225e;
@@ -202,12 +202,12 @@
   --color-primary-fixed-dim: #24498f;
   --color-inverse-primary: #0052e0;
 
-  --color-secondary: #ff8e6e;
+  --color-secondary: #f27a4a;
   --color-on-secondary: #4a1100;
-  --color-secondary-container: #ffb8a3;
-  --color-on-secondary-container: #4a1100;
-  --color-secondary-fixed: #4a2218;
-  --color-secondary-fixed-dim: #6b3320;
+  --color-secondary-container: #D9541E;
+  --color-on-secondary-container: #ffffff;
+  --color-secondary-fixed: #4a2a1c;
+  --color-secondary-fixed-dim: #6b3a22;
 
   --color-tertiary: #9db3f5;
   --color-on-tertiary: #0a1d5c;
@@ -221,11 +221,11 @@
   --color-error-container: #5c1a22;
   --color-on-error-container: #fde3e5;
 
-  --color-background: #0d1626;
-  --color-on-background: #e8edf6;
-  --color-bg-subtle: #0a111e;
-  --color-border-base: #26344f;
-  --color-page: #0a111e;
+  --color-background: #161513;
+  --color-on-background: #F3EEE3;
+  --color-bg-subtle: #121110;
+  --color-border-base: #35322b;
+  --color-page: #111111;
 
   --color-success: #4cc38a;
   --color-warning: #f0b04a;
@@ -237,9 +237,9 @@
   --color-danger-text: #ffa3ab;
   --color-info-text: #a9c4ff;
 
-  --color-sidebar: #08111f;
-  --color-sidebar-border: #16233d;
-  --color-header: #121c2f;
+  --color-sidebar: #0b0b0b;
+  --color-sidebar-border: #262420;
+  --color-header: #1c1b18;
 
   --color-scrim: #000000;
 

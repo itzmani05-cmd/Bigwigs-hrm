@@ -19,7 +19,7 @@ import type {
   ResolveAuditFlagDto,
 } from './dto/audit-flags.dto';
 
-export const AUDIT_FLAGS_MANAGE_PERMISSION = 'audit-flags:manage';
+const AUDIT_FLAGS_MANAGE_PERMISSION = 'audit-flags:manage';
 
 const ACTIVE_STATUSES: AuditFlagStatus[] = ['OPEN', 'UNDER_REVIEW'];
 const MIDNIGHT = new Date(0);

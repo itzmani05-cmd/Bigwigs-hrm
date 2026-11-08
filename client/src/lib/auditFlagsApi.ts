@@ -29,27 +29,27 @@ export const FLAG_TYPE_LABELS: Record<AuditFlagType, string> = {
   ACTIVITY_INCONSISTENCY: 'Activity/Session Inconsistency',
 }
 
-export interface AuditFlagWorkSession {
+interface AuditFlagWorkSession {
   id: string
   startedAt: string
   endedAt: string | null
   durationMinutes: number | null
 }
 
-export interface AuditFlagTimelineEntry {
+interface AuditFlagTimelineEntry {
   at: string
   label: string
   actor: string
 }
 
-export interface AuditFlagResolution {
+interface AuditFlagResolution {
   type: string
   note: string
   resolvedBy: string
   resolvedAt: string
 }
 
-export interface AuditFlagDismissal {
+interface AuditFlagDismissal {
   reason: string
   note: string
   dismissedBy: string

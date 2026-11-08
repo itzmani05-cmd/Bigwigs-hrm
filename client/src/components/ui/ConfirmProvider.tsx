@@ -68,4 +68,3 @@ export const ConfirmProvider = ({ children }: { children: ReactNode }) => {
   )
 }
 
-export default ConfirmProvider

@@ -1,7 +1,7 @@
 import { api } from './api'
 
 /** Matches the server's limit for policy files (policies.storage.ts). */
-export const MAX_POLICY_BYTES = 5 * 1024 * 1024
+const MAX_POLICY_BYTES = 5 * 1024 * 1024
 export const MAX_POLICY_LABEL = '5 MB'
 
 export const POLICY_FILE_ACCEPT = '.pdf,.doc,.docx,.xls,.xlsx'

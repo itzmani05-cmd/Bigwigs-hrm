@@ -17,10 +17,10 @@ export const POLICY_STORAGE_FOLDER = 'company-policies';
  * Policies are often longer than an ID scan, so they get a roomier limit than
  * the 1 MB used for employee documents. The client checks the same number.
  */
-export const MAX_POLICY_SIZE_BYTES = 5 * 1024 * 1024;
-export const MAX_POLICY_SIZE_LABEL = '5 MB';
+const MAX_POLICY_SIZE_BYTES = 5 * 1024 * 1024;
+const MAX_POLICY_SIZE_LABEL = '5 MB';
 
-export const ALLOWED_POLICY_MIME_TYPES = new Set<string>([
+const ALLOWED_POLICY_MIME_TYPES = new Set<string>([
   'application/pdf',
   'application/msword',
   'application/vnd.openxmlformats-officedocument.wordprocessingml.document',

@@ -9,7 +9,7 @@ import {
 } from '../util/payroll-item-where.util';
 import { resolveSort } from '../util/sort.util';
 
-export const PAYSLIP_SORT_FIELDS = ['employeeCode', 'netSalary'] as const;
+const PAYSLIP_SORT_FIELDS = ['employeeCode', 'netSalary'] as const;
 
 const INCLUDE = {
   employee: { select: EMPLOYEE_SUMMARY_SELECT },

@@ -52,7 +52,7 @@ export interface Paginated<T> {
   limit: number
 }
 
-export interface IdName {
+interface IdName {
   id: string
   name: string
 }
@@ -140,7 +140,7 @@ export const deleteComponent = (id: string) => api.delete(`/payroll/components/$
 
 // --- Structures ---------------------------------------------------------------
 
-export interface StructureSummary {
+interface StructureSummary {
   id: string
   name: string
   code: string
@@ -155,7 +155,7 @@ export interface StructureSummary {
   employmentTypes: string[]
 }
 
-export interface StructureComponentInput {
+interface StructureComponentInput {
   componentId: string
   calculation: CalculationType
   baseComponentId?: string
@@ -222,7 +222,7 @@ export const deleteStructure = (id: string) => api.delete(`/payroll/salary-struc
 // --- Statutory rules ------------------------------------------------------------
 
 export type StatutoryType = 'PF' | 'ESI' | 'PROFESSIONAL_TAX' | 'TDS' | 'OTHER'
-export type RuleStatus = 'ACTIVE' | 'EXPIRED' | 'INACTIVE' | 'UPCOMING'
+type RuleStatus = 'ACTIVE' | 'EXPIRED' | 'INACTIVE' | 'UPCOMING'
 
 export interface StatutoryRuleRow {
   id: string
@@ -289,7 +289,7 @@ export const deleteProfessionalTaxRule = (id: string) => api.delete(`/payroll/pr
 
 // --- Employees & salaries ---------------------------------------------------------
 
-export interface SalarySummary {
+interface SalarySummary {
   id: string
   salaryStructure: { id: string; name: string; code: string }
   monthlyGross: number
@@ -302,7 +302,7 @@ export interface SalarySummary {
   isActive: boolean
 }
 
-export interface PayrollEmployeeRow extends EmployeeBrief {
+interface PayrollEmployeeRow extends EmployeeBrief {
   salary: SalarySummary | null
   grossSalary: number | null
   inPayroll: boolean
@@ -375,7 +375,7 @@ export const TIMELINE_LABEL: Record<string, { label: string; description: string
   PAYSLIP: { label: 'Payslip', description: 'Publish payslips to employees' },
 }
 
-export interface RunTotals {
+interface RunTotals {
   employees: number
   grossEarnings: number
   totalEarnings: number
@@ -385,7 +385,7 @@ export interface RunTotals {
   employerCost: number
 }
 
-export interface RunSummary extends RunTotals {
+interface RunSummary extends RunTotals {
   id: string
   payrollMonth: number
   payrollYear: number
@@ -401,7 +401,7 @@ export interface RunSummary extends RunTotals {
   createdBy?: string | null
 }
 
-export interface Timeline {
+interface Timeline {
   steps: string[]
   current: string
 }
@@ -640,7 +640,7 @@ export const fetchOverview = (month: number, year: number) =>
 
 // --- Tax declarations -------------------------------------------------------------
 
-export type DeclarationStatus = 'NOT_SUBMITTED' | 'DRAFT' | 'SUBMITTED' | 'VERIFIED' | 'REJECTED'
+type DeclarationStatus = 'NOT_SUBMITTED' | 'DRAFT' | 'SUBMITTED' | 'VERIFIED' | 'REJECTED'
 
 export const DECLARATION_FIELDS = [
   { key: 'rentPaid', label: 'Annual rent paid', hint: 'For the HRA exemption' },

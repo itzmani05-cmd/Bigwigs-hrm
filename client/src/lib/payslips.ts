@@ -6,7 +6,7 @@ export { formatDate } from './format'
 // PayrollReportAccessService restricts non-elevated callers to their own,
 // published payslips). Payroll processing itself lives in lib/payrollApi.ts.
 
-export interface PayslipLine {
+interface PayslipLine {
   code: string
   name: string
   amount: number
@@ -83,7 +83,7 @@ export const openPayslipPdf = async (payrollItemId: string, options: { download?
 const fileNameFrom = (header: unknown) =>
   typeof header === 'string' ? /filename="([^"]+)"/.exec(header)?.[1] : undefined
 
-export const MONTH_NAMES = [
+const MONTH_NAMES = [
   'January', 'February', 'March', 'April', 'May', 'June',
   'July', 'August', 'September', 'October', 'November', 'December',
 ]
@@ -92,7 +92,7 @@ export const monthLabel = (payrollMonth: number, payrollYear: number) =>
   `${MONTH_NAMES[payrollMonth - 1]} ${payrollYear}`
 
 /** FY start year for a given date, e.g. Sep 2026 -> 2026 (FY Apr 2026 - Mar 2027). */
-export const fyStartYearFor = (date: Date) => (date.getMonth() >= 3 ? date.getFullYear() : date.getFullYear() - 1)
+const fyStartYearFor = (date: Date) => (date.getMonth() >= 3 ? date.getFullYear() : date.getFullYear() - 1)
 
 export const fyLabel = (startYear: number) => `Apr ${startYear} - Mar ${startYear + 1}`
 

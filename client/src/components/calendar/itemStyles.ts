@@ -8,7 +8,7 @@ const HOLIDAY_DOT: Record<string, string> = {
   COMPANY: 'bg-secondary',
 }
 
-export const LEAVE_CHIP = 'bg-info/10 text-info-text'
+const LEAVE_CHIP = 'bg-info/10 text-info-text'
 export const BIRTHDAY_FILL = 'bg-secondary text-white'
 
 export const itemChipClass = (item: CalendarItem): { chip: string; dot: string } => {

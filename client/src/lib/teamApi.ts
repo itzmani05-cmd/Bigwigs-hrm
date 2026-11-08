@@ -3,9 +3,9 @@ import { api } from './api'
 
 export type MemberStatus = 'PRESENT' | 'LATE' | 'ON_LEAVE' | 'ABSENT' | 'NOT_CHECKED_IN' | 'OFF'
 export type WeekCell = 'P' | 'L' | 'A' | 'LV' | 'H' | '-'
-export type ProjectHealth = 'ON_TRACK' | 'AT_RISK' | 'DELAYED' | 'COMPLETED'
+type ProjectHealth = 'ON_TRACK' | 'AT_RISK' | 'DELAYED' | 'COMPLETED'
 
-export interface IdName {
+interface IdName {
   id: string
   name: string
 }
@@ -31,7 +31,7 @@ export interface TeamMember {
   nextLeave: { startDate: string; endDate: string; type: string; status: 'APPROVED' | 'PENDING' } | null
 }
 
-export interface TeamSummary {
+interface TeamSummary {
   total: number
   working: number
   late: number
@@ -64,7 +64,7 @@ export interface TeamLeave {
   status: 'APPROVED' | 'PENDING'
 }
 
-export interface TeamOverview {
+interface TeamOverview {
   generatedAt: string
   today: string
   weekDays: string[]
@@ -98,7 +98,7 @@ export interface UpcomingTask {
   dueDate: string
 }
 
-export interface MyProjects {
+interface MyProjects {
   today: string
   projects: PortfolioProject[]
   upcomingTasks: UpcomingTask[]
@@ -113,9 +113,9 @@ export interface MyProjects {
 
 const REFRESH_MS = 60_000
 
-export const fetchTeamOverview = () => api.get<TeamOverview>('/my-team').then((res) => res.data)
+const fetchTeamOverview = () => api.get<TeamOverview>('/my-team').then((res) => res.data)
 
-export const fetchMyProjects = () => api.get<MyProjects>('/my-team/projects').then((res) => res.data)
+const fetchMyProjects = () => api.get<MyProjects>('/my-team/projects').then((res) => res.data)
 
 export const useTeamOverview = () =>
   useQuery({ queryKey: ['my-team', 'overview'], queryFn: fetchTeamOverview, refetchInterval: REFRESH_MS })

@@ -6,14 +6,14 @@ import type {
 import { daysBetween, isWeekday } from '../../common/calendar-days';
 import type { PayrollPeriod } from './period';
 
-export interface AttendanceDay {
+interface AttendanceDay {
   id: string;
   /** YYYY-MM-DD */
   date: string;
   status: AttendanceStatus;
 }
 
-export interface ApprovedLeave {
+interface ApprovedLeave {
   id: string;
   /** YYYY-MM-DD */
   start: string;
@@ -23,7 +23,7 @@ export interface ApprovedLeave {
   isPaid: boolean;
 }
 
-export interface LopEntryDraft {
+interface LopEntryDraft {
   date: string;
   days: number;
   source: LOPSource;

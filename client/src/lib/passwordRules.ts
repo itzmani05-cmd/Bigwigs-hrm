@@ -1,8 +1,8 @@
 import { z } from 'zod'
 
 // Keep in sync with IsNewPassword in server/src/auth/dto/transforms.ts.
-export const PASSWORD_MIN_LENGTH = 8
-export const PASSWORD_MAX_LENGTH = 72
+const PASSWORD_MIN_LENGTH = 8
+const PASSWORD_MAX_LENGTH = 72
 
 export const newPasswordSchema = z
   .string()

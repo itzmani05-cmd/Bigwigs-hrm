@@ -1,4 +1,4 @@
-export interface ChatAuthor {
+interface ChatAuthor {
   id: string;
   name: string;
   /** The author's employee profile, if any (used for their photo). */

@@ -26,7 +26,7 @@ export const applyTheme = (theme: Theme = current) => {
   listeners.forEach((listener) => listener())
 }
 
-export const setTheme = (theme: Theme) => {
+const setTheme = (theme: Theme) => {
   try {
     localStorage.setItem(STORAGE_KEY, theme)
   } catch {

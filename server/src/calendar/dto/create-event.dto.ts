@@ -8,7 +8,7 @@ import {
   MinLength,
 } from 'class-validator';
 
-export const WITH_TIMEZONE = /(Z|[+-]\d{2}:?\d{2})$/;
+const WITH_TIMEZONE = /(Z|[+-]\d{2}:?\d{2})$/;
 const TIMEZONE_MESSAGE =
   'must be an ISO date-time with a timezone, e.g. 2026-10-07T04:30:00.000Z';
 

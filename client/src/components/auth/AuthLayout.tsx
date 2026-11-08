@@ -13,17 +13,17 @@ interface AuthLayoutProps {
 
 const AuthLayout = ({ title, subtitle, children, footer }: AuthLayoutProps) => {
   return (
-    <div className="relative flex min-h-full items-center justify-center overflow-hidden bg-gradient-to-br from-[#e8f0ff] via-[#f4f7fd] to-[#dbe6ff] p-4 md:p-6">
+    <div className="relative flex min-h-full items-center justify-center overflow-hidden bg-gradient-to-br from-[#F3EEE3] via-[#f8f4ea] to-[#e9e2d3] p-4 md:p-6">
       <div className="pointer-events-none absolute -left-32 -top-32 h-96 w-96 rounded-full bg-[#015fff]/20 blur-3xl" aria-hidden="true" />
-      <div className="pointer-events-none absolute -bottom-40 -right-32 h-[28rem] w-[28rem] rounded-full bg-[#0c1d37]/20 blur-3xl" aria-hidden="true" />
+      <div className="pointer-events-none absolute -bottom-40 -right-32 h-[28rem] w-[28rem] rounded-full bg-[#111111]/20 blur-3xl" aria-hidden="true" />
       <div className="pointer-events-none absolute right-1/4 top-10 h-48 w-48 rounded-full bg-[#a9c4ff]/40 blur-2xl" aria-hidden="true" />
       <div
-        className="pointer-events-none absolute inset-0 opacity-[0.35] [background-image:radial-gradient(#0052e0_1px,transparent_1px)] [background-size:24px_24px] [mask-image:radial-gradient(ellipse_at_center,transparent_35%,black_100%)]"
+        className="pointer-events-none absolute inset-0 opacity-[0.35] [background-image:radial-gradient(#015fff_1px,transparent_1px)] [background-size:24px_24px] [mask-image:radial-gradient(ellipse_at_center,transparent_35%,black_100%)]"
         aria-hidden="true"
       />
-      <div className="auth-enter relative grid w-full max-w-5xl overflow-hidden rounded-[2rem] bg-surface-container-lowest shadow-2xl shadow-[#0c1d37]/20 lg:grid-cols-[5fr_6fr]">
+      <div className="auth-enter relative grid w-full max-w-5xl overflow-hidden rounded-[2rem] bg-surface-container-lowest shadow-2xl shadow-[#111111]/20 lg:grid-cols-[5fr_6fr]">
         <aside
-          className="relative hidden flex-col justify-between overflow-hidden rounded-r-[2.5rem] bg-gradient-to-br from-[#0c1d37] via-[#0a3a99] to-[#015fff] p-8 text-white lg:flex"
+          className="relative hidden flex-col justify-between overflow-hidden rounded-r-[2.5rem] bg-gradient-to-br from-[#111111] via-[#0a3a99] to-[#015fff] p-8 text-white lg:flex"
           aria-hidden="true"
         >
           <div className="pointer-events-none absolute -bottom-24 -right-24 h-72 w-72 rounded-full bg-white/10" />

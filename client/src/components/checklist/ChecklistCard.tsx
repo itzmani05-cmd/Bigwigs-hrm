@@ -4,7 +4,7 @@ import { Card, CardHeader } from '../ui/Card'
 
 export type ChecklistItemStatus = 'PENDING' | 'DONE' | 'SKIPPED' | 'BLOCKED'
 
-export interface ChecklistItem {
+interface ChecklistItem {
   id: string
   title: string
   description: string | null

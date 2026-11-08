@@ -1,5 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { ArrowDown, ArrowUp, Plus, Trash2 } from 'lucide-react'
+import { ArrowDown, ArrowUp, Info, Plus, Trash2 } from 'lucide-react'
 import { useState } from 'react'
 import { toast } from 'sonner'
 import { Card } from '../../components/ui/Card'
@@ -74,17 +74,36 @@ const TemplateEditor = ({
   const valid = items.length > 0 && items.every((item) => item.title.trim().length >= 2 && (item.kind === 'MANUAL' || item.autoCheckKey))
 
   return (
-    <div className="space-y-4">
-      <p className="text-sm text-on-surface-variant">
-        Changes apply to checklists started from now on. Checklists already running keep the steps they began with.
+    <div className="space-y-5">
+      <div className="flex items-start gap-3 rounded-card border border-primary/20 bg-primary-fixed/50 px-4 py-3 text-sm text-on-surface">
+        <Info size={18} className="mt-0.5 shrink-0 text-primary" aria-hidden="true" />
+        <p>Changes apply to checklists started from now on. Checklists already running keep the steps they began with.</p>
+      </div>
+
+      <p className="text-sm font-semibold text-on-surface">
+        {items.length} {items.length === 1 ? 'step' : 'steps'}
+        {dirty && (
+          <span className="ml-2 rounded-full bg-warning/15 px-2 py-0.5 text-caption font-semibold text-warning-text">
+            Unsaved changes
+          </span>
+        )}
       </p>
 
-      <ul className="space-y-3">
+      {items.length === 0 && (
+        <Card className="border-2 border-dashed p-8 text-center text-sm text-on-surface-variant">
+          No steps yet. Add the first step to start building this checklist.
+        </Card>
+      )}
+
+      <ol className="space-y-3">
         {items.map((item, index) => (
           <li key={index}>
-            <Card className="p-4">
-              <div className="flex items-start gap-3">
-                <div className="flex shrink-0 flex-col">
+            <Card className="p-4 transition-shadow hover:shadow-md">
+              <div className="flex items-start gap-4">
+                <div className="flex shrink-0 flex-col items-center gap-1">
+                  <span className="flex h-8 w-8 items-center justify-center rounded-full bg-primary text-sm font-bold text-on-primary">
+                    {index + 1}
+                  </span>
                   <button
                     type="button"
                     disabled={index === 0}
@@ -116,7 +135,7 @@ const TemplateEditor = ({
                       maxLength={200}
                       placeholder="Step title"
                       onChange={(e) => patch(index, { title: e.target.value })}
-                      className={inputClass}
+                      className={`${inputClass} font-semibold`}
                     />
                   </div>
                   <div className="sm:col-span-2">
@@ -134,7 +153,7 @@ const TemplateEditor = ({
                   </div>
 
                   <div>
-                    <label className="mb-1 block text-caption font-semibold text-on-surface-variant" htmlFor={`kind-${index}`}>
+                    <label className="mb-1 block text-caption font-semibold uppercase tracking-wide text-on-surface-variant" htmlFor={`kind-${index}`}>
                       Completed by
                     </label>
                     <select
@@ -159,7 +178,7 @@ const TemplateEditor = ({
                   </div>
 
                   <div>
-                    <label className="mb-1 block text-caption font-semibold text-on-surface-variant" htmlFor={`who-${index}`}>
+                    <label className="mb-1 block text-caption font-semibold uppercase tracking-wide text-on-surface-variant" htmlFor={`who-${index}`}>
                       Owner
                     </label>
                     <select
@@ -178,7 +197,7 @@ const TemplateEditor = ({
                   </div>
 
                   <div>
-                    <label className="mb-1 block text-caption font-semibold text-on-surface-variant" htmlFor={`due-${index}`}>
+                    <label className="mb-1 block text-caption font-semibold uppercase tracking-wide text-on-surface-variant" htmlFor={`due-${index}`}>
                       Due (days from {dueAnchor})
                     </label>
                     <input
@@ -196,6 +215,7 @@ const TemplateEditor = ({
                   <label className="flex items-center gap-2 self-end pb-2 text-sm text-on-surface">
                     <input
                       type="checkbox"
+                      className="h-4 w-4 accent-primary"
                       checked={item.isRequired}
                       onChange={(e) => patch(index, { isRequired: e.target.checked })}
                     />
@@ -215,34 +235,36 @@ const TemplateEditor = ({
             </Card>
           </li>
         ))}
-      </ul>
+      </ol>
 
-      <div className="flex flex-wrap gap-2">
+      <div className="sticky bottom-0 flex flex-wrap items-center gap-2 rounded-card border border-border-base bg-header/95 px-4 py-3 shadow-md backdrop-blur">
         <button
           type="button"
           onClick={() => setItems((c) => [...c, blankItem()])}
           disabled={items.length >= 40}
-          className="flex items-center gap-1.5 rounded-control border border-border-base px-3 py-2 text-sm font-semibold text-on-surface hover:bg-surface-container-low disabled:opacity-50"
+          className="flex items-center gap-1.5 rounded-control border border-primary px-3 py-2 text-sm font-semibold text-primary hover:bg-primary-fixed/60 disabled:opacity-50"
         >
           <Plus size={16} /> Add step
         </button>
-        <button
-          type="button"
-          disabled={!dirty || !valid || save.isPending}
-          onClick={() => save.mutate()}
-          className="rounded-control bg-primary px-4 py-2 text-sm font-semibold text-on-primary hover:bg-primary-container disabled:opacity-50"
-        >
-          {save.isPending ? 'Saving…' : 'Save changes'}
-        </button>
-        {dirty && (
+        <div className="ml-auto flex items-center gap-2">
+          {dirty && (
+            <button
+              type="button"
+              onClick={() => setItems(template.items)}
+              className="rounded-control px-3 py-2 text-sm font-semibold text-on-surface-variant hover:bg-surface-container-low"
+            >
+              Discard
+            </button>
+          )}
           <button
             type="button"
-            onClick={() => setItems(template.items)}
-            className="rounded-control px-3 py-2 text-sm font-semibold text-on-surface-variant hover:bg-surface-container-low"
+            disabled={!dirty || !valid || save.isPending}
+            onClick={() => save.mutate()}
+            className="rounded-control bg-primary px-4 py-2 text-sm font-semibold text-on-primary hover:bg-primary-container disabled:opacity-50"
           >
-            Discard
+            {save.isPending ? 'Saving…' : 'Save changes'}
           </button>
-        )}
+        </div>
       </div>
     </div>
   )

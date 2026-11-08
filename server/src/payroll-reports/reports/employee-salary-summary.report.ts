@@ -8,7 +8,7 @@ import {
 } from '../util/payroll-item-where.util';
 import { resolveSort } from '../util/sort.util';
 
-export const SALARY_SUMMARY_SORT_FIELDS = [
+const SALARY_SUMMARY_SORT_FIELDS = [
   'employeeCode',
   'effectiveFrom',
   'monthlyCtc',

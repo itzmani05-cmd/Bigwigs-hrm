@@ -7,7 +7,7 @@ import {
 } from './payroll-item-where.util';
 import { resolveSort } from './sort.util';
 
-export const STATUTORY_REPORT_SORT_FIELDS = ['employeeCode'] as const;
+const STATUTORY_REPORT_SORT_FIELDS = ['employeeCode'] as const;
 
 /**
  * Shared query shape for the PF, ESI and Professional Tax reports: one row

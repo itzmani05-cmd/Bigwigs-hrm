@@ -101,7 +101,7 @@ export interface AssetListItem {
   updatedAt: string
 }
 
-export interface AssetHistoryEvent {
+interface AssetHistoryEvent {
   type: string
   label: string
   timestamp: string

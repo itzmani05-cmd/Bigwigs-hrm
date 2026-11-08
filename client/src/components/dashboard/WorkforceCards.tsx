@@ -1,6 +1,5 @@
 import { useQuery } from '@tanstack/react-query'
-import { Cake, ChevronRight, Clock, ClipboardCheck, UserCheck, UserPlus, UserX, Users } from 'lucide-react'
-import { lazy, useMemo } from 'react'
+import { ChevronRight, Clock, ClipboardCheck, UserCheck, UserPlus, UserX, Users } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import { useAuth } from '../../context/AuthContext'
 import { api } from '../../lib/api'
@@ -11,12 +10,9 @@ import { usePendingApprovals } from '../../lib/pendingApprovals'
 import type { Employee, PaginatedResult } from '../../types/api'
 import Avatar from '../ui/Avatar'
 import { Card, CardHeader } from '../ui/Card'
-import LazyChart from '../ui/LazyChart'
 import { ListSkeleton, Skeleton, SkeletonRegion } from '../ui/Skeleton'
 import StatTile from '../ui/StatTile'
 import { EmptyState, ErrorState } from '../ui/States'
-
-const DepartmentDonut = lazy(() => import('./DepartmentDonut'))
 
 const personName = (person: { firstName: string; lastName: string | null; displayName?: string | null }) =>
   person.displayName || [person.firstName, person.lastName].filter(Boolean).join(' ')
@@ -196,94 +192,6 @@ export const TodayAttendanceSummaryCard = () => {
   )
 }
 
-const MAX_DEPARTMENT_ROWS = 6
-const DEPARTMENT_COLORS = [
-  'var(--color-primary)',
-  'var(--color-success)',
-  'var(--color-warning)',
-  'var(--color-danger)',
-  'var(--color-info)',
-]
-
-/** Headcount per department: a ring for the shape, a legend with counts for the detail. */
-export const DepartmentHeadcountCard = () => {
-  const { hasPermission } = useAuth()
-  const allowed = hasPermission('employees:read')
-  const employees = useActiveEmployees(allowed)
-  const total = employees.data?.length ?? 0
-
-  const slices = useMemo(() => {
-    const counts = new Map<string, number>()
-    for (const employee of employees.data ?? []) {
-      const name = employee.department?.name ?? 'Unassigned'
-      counts.set(name, (counts.get(name) ?? 0) + 1)
-    }
-    const sorted = [...counts.entries()].sort((a, b) => b[1] - a[1])
-    // Past six departments the tail folds into "Other" so the ring stays legible.
-    const rows: Array<[string, number]> =
-      sorted.length <= MAX_DEPARTMENT_ROWS
-        ? sorted
-        : [
-            ...sorted.slice(0, MAX_DEPARTMENT_ROWS - 1),
-            ['Other', sorted.slice(MAX_DEPARTMENT_ROWS - 1).reduce((sum, [, count]) => sum + count, 0)],
-          ]
-    return rows.map(([name, value], index) => ({
-      name,
-      value,
-      color:
-        name === 'Other' || name === 'Unassigned'
-          ? 'var(--color-outline)'
-          : DEPARTMENT_COLORS[index % DEPARTMENT_COLORS.length],
-    }))
-  }, [employees.data])
-
-  if (!allowed) return null
-
-  return (
-    <Card>
-      <CardHeader title="Headcount by Department" subtitle={`${total} active employees`} action={<ViewAll to="/employees" />} />
-      {employees.isLoading ? (
-        <SkeletonRegion label="Loading headcount" className="flex flex-col gap-3">
-          {Array.from({ length: 5 }, (_, index) => (
-            <div key={index} className="space-y-1.5">
-              <div className="flex justify-between">
-                <Skeleton className="h-3.5 w-28" />
-                <Skeleton className="h-3.5 w-8" />
-              </div>
-              <Skeleton className="h-2 w-full rounded-full" />
-            </div>
-          ))}
-        </SkeletonRegion>
-      ) : employees.error ? (
-        <ErrorState message="Could not load headcount." />
-      ) : slices.length === 0 ? (
-        <EmptyState message="No active employees yet." />
-      ) : (
-        <div className="flex flex-col items-center gap-5 sm:flex-row">
-          <LazyChart heightClass="h-44 w-44">
-            <DepartmentDonut slices={slices} total={total} />
-          </LazyChart>
-          <ul className="w-full min-w-0 flex-1 space-y-2">
-            {slices.map((slice) => (
-              <li key={slice.name} className="flex items-center gap-2 text-sm">
-                <span className="h-2.5 w-2.5 shrink-0 rounded-full" style={{ backgroundColor: slice.color }} aria-hidden="true" />
-                <span
-                  className={`min-w-0 flex-1 truncate font-semibold ${slice.name === 'Unassigned' ? 'text-on-surface-variant' : 'text-on-surface'}`}
-                >
-                  {slice.name}
-                </span>
-                <span className="text-xs font-semibold text-on-surface-variant">
-                  {slice.value} · {total ? Math.round((slice.value / total) * 100) : 0}%
-                </span>
-              </li>
-            ))}
-          </ul>
-        </div>
-      )}
-    </Card>
-  )
-}
-
 /** Most recent joiners — HR's substitute for the audit-log activity feed. */
 export const NewJoinersCard = () => {
   const { hasPermission } = useAuth()
@@ -318,58 +226,6 @@ export const NewJoinersCard = () => {
                 <span className="flex shrink-0 items-center gap-1 text-xs text-on-surface-variant">
                   <UserPlus size={12} />
                   {formatDate(employee.joiningDate)}
-                </span>
-              </Link>
-            </li>
-          ))}
-        </ul>
-      )}
-    </Card>
-  )
-}
-
-const WEEK_MS = 7 * 24 * 60 * 60 * 1000
-
-/** Work anniversaries in the next 7 days, from joining dates (first-year joiners excluded). */
-export const WorkAnniversariesCard = () => {
-  const { hasPermission } = useAuth()
-  const allowed = hasPermission('employees:read')
-  const employees = useActiveEmployees(allowed)
-
-  const upcoming = useMemo(() => {
-    const now = new Date()
-    const startOfToday = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime()
-    return (employees.data ?? [])
-      .flatMap((employee) => {
-        const joined = new Date(employee.joiningDate)
-        let next = new Date(now.getFullYear(), joined.getMonth(), joined.getDate())
-        if (next.getTime() < startOfToday) next = new Date(now.getFullYear() + 1, joined.getMonth(), joined.getDate())
-        const years = next.getFullYear() - joined.getFullYear()
-        return years >= 1 && next.getTime() - startOfToday < WEEK_MS ? [{ employee, next, years }] : []
-      })
-      .sort((a, b) => a.next.getTime() - b.next.getTime())
-      .slice(0, 5)
-  }, [employees.data])
-
-  if (!allowed) return null
-
-  return (
-    <Card>
-      <CardHeader title="Work Anniversaries" subtitle="Celebrating this week." />
-      {employees.isLoading ? (
-        <ListSkeleton rows={3} label="Loading anniversaries" />
-      ) : upcoming.length === 0 ? (
-        <EmptyState message="No work anniversaries this week." />
-      ) : (
-        <ul className="divide-y divide-border-base">
-          {upcoming.map(({ employee, next, years }, index) => (
-            <li key={employee.id}>
-              <Link to={`/employees/${employee.id}`} className="flex items-center gap-3 py-2.5 hover:text-primary">
-                <Avatar name={personName(employee)} src={employeePhotoSrc(employee.id, employee.profilePhotoUrl)} seed={index} size="sm" />
-                <span className="min-w-0 flex-1 truncate text-sm font-semibold text-on-surface">{personName(employee)}</span>
-                <span className="flex shrink-0 items-center gap-1 text-xs text-on-surface-variant">
-                  <Cake size={12} />
-                  {years} {years === 1 ? 'year' : 'years'} · {formatDate(next)}
                 </span>
               </Link>
             </li>

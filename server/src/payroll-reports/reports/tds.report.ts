@@ -8,7 +8,7 @@ import {
 } from '../util/payroll-item-where.util';
 import { resolveSort } from '../util/sort.util';
 
-export const TDS_SORT_FIELDS = ['employeeCode', 'totalTax'] as const;
+const TDS_SORT_FIELDS = ['employeeCode', 'totalTax'] as const;
 
 export async function generateTdsReport(
   prisma: PrismaService,

@@ -122,8 +122,7 @@ describe('Sidebar', () => {
 
     it('puts Policies, Assets and Invoice & Billing under Company', () => {
       render()
-      expect(links('Company')).toEqual(['Policies', 'Assets'])
-      expect(group('Company').getByRole('button', { name: 'Invoice & Billing' })).toBeInTheDocument()
+      expect(links('Company')).toEqual(['Policies', 'Assets', 'Invoice & Billing'])
     })
 
     it('does not show personal pages to the super admin account', () => {

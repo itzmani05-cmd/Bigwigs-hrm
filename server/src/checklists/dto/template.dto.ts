@@ -18,7 +18,7 @@ import {
 const trim = ({ value }: { value: unknown }) =>
   typeof value === 'string' ? value.trim() : value;
 
-export const ASSIGNEE_ROLES = ['HR', 'IT', 'MANAGER', 'EMPLOYEE', 'FINANCE'];
+const ASSIGNEE_ROLES = ['HR', 'IT', 'MANAGER', 'EMPLOYEE', 'FINANCE'];
 
 export class TemplateItemDto {
   @Transform(trim)

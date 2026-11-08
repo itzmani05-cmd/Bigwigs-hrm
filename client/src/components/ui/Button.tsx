@@ -1,5 +1,3 @@
-import type { ButtonHTMLAttributes } from 'react'
-
 export type ButtonVariant = 'primary' | 'secondary' | 'danger' | 'ghost'
 export type ButtonSize = 'sm' | 'md'
 
@@ -21,13 +19,3 @@ const SIZE: Record<ButtonSize, string> = {
 export const buttonClass = (variant: ButtonVariant = 'primary', size: ButtonSize = 'md') =>
   `inline-flex items-center justify-center gap-1.5 rounded-control font-semibold transition duration-150 disabled:cursor-not-allowed disabled:opacity-50 ${SIZE[size]} ${VARIANT[variant]}`
 
-interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
-  variant?: ButtonVariant
-  size?: ButtonSize
-}
-
-const Button = ({ variant, size, className = '', type = 'button', ...rest }: ButtonProps) => (
-  <button type={type} className={`${buttonClass(variant, size)} ${className}`} {...rest} />
-)
-
-export default Button

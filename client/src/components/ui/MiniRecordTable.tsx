@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react'
 import { EmptyState } from './States'
 
-export interface MiniRecordTableColumn<T> {
+interface MiniRecordTableColumn<T> {
   header: string
   render: (row: T) => ReactNode
   className?: string

@@ -17,7 +17,7 @@ import {
 export type MemberStatus =
   'PRESENT' | 'LATE' | 'ON_LEAVE' | 'ABSENT' | 'NOT_CHECKED_IN' | 'OFF';
 
-export type WeekCell = 'P' | 'L' | 'A' | 'LV' | 'H' | '-';
+type WeekCell = 'P' | 'L' | 'A' | 'LV' | 'H' | '-';
 
 const ACTIVE_EMPLOYMENT = ['ACTIVE', 'ON_LEAVE'] as const;
 const OPEN_PROJECT_STATUSES = ['PLANNING', 'ACTIVE', 'ON_HOLD'] as const;

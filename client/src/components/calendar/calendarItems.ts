@@ -25,7 +25,7 @@ const spanKeys = (start: Date, end: Date) => {
   return Array.from({ length: length + 1 }, (_, index) => localKey(addDays(start, index)))
 }
 
-export const birthdayKey = (month: number, day: number) =>
+const birthdayKey = (month: number, day: number) =>
   `${String(month).padStart(2, '0')}-${String(day).padStart(2, '0')}`
 
 export const buildDayMap = (holidays: Holiday[], events: CompanyEvent[], leaves: CalendarLeave[]): DayMap => {

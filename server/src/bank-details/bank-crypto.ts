@@ -25,7 +25,7 @@ const parseKey = (raw: string): Buffer | null => {
   return decoded.length === KEY_BYTES ? decoded : null;
 };
 
-export const getBankKey = (): Buffer => {
+const getBankKey = (): Buffer => {
   const configured = process.env.BANK_DATA_KEY;
   if (configured) {
     const key = parseKey(configured);

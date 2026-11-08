@@ -9,7 +9,7 @@ import {
 } from '../util/payroll-item-where.util';
 import { resolveSort } from '../util/sort.util';
 
-export const PAYROLL_REGISTER_SORT_FIELDS = [
+const PAYROLL_REGISTER_SORT_FIELDS = [
   'employeeCode',
   'netSalary',
   'grossEarnings',

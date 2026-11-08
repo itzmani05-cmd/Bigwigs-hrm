@@ -4,7 +4,7 @@ import { useAuth } from '../context/AuthContext'
 import { api, toastApiError } from './api'
 import type { LeaveRequest } from '../types/api'
 
-export const PENDING_APPROVALS_KEY = ['leave-requests-pending'] as const
+const PENDING_APPROVALS_KEY = ['leave-requests-pending'] as const
 
 /** Leave requests waiting on the signed-in user. Shared by the greeting, tiles and approvals card. */
 export const usePendingApprovals = () => {

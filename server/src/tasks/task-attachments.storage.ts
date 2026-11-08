@@ -9,7 +9,7 @@ import { MAX_UPLOAD_SIZE_BYTES } from '../common/upload-limits';
 /** Also used for asset documents, which share these upload options. */
 export const MAX_ATTACHMENT_SIZE_BYTES = MAX_UPLOAD_SIZE_BYTES;
 
-export const ALLOWED_ATTACHMENT_MIME_TYPES = new Set<string>([
+const ALLOWED_ATTACHMENT_MIME_TYPES = new Set<string>([
   'image/png',
   'image/jpeg',
   'image/gif',

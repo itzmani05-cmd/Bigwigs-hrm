@@ -99,14 +99,14 @@ export function previousRange(range: DateRange): DateRange {
   };
 }
 
-export const inRange = (key: string, range: DateRange) =>
+const inRange = (key: string, range: DateRange) =>
   key >= range.from && key <= range.to;
 
 // ---------------------------------------------------------------------------
 // Time buckets
 // ---------------------------------------------------------------------------
 
-export function bucketKey(key: string, groupBy: GroupBy): string {
+function bucketKey(key: string, groupBy: GroupBy): string {
   const date = toDbDate(key);
   switch (groupBy) {
     case 'day':
@@ -339,7 +339,7 @@ export function revenueByProject(
 // Aging
 // ---------------------------------------------------------------------------
 
-export const AGING_BUCKETS = [
+const AGING_BUCKETS = [
   { key: 'current', label: 'Not yet due', min: -Infinity, max: 0 },
   { key: '1_30', label: '1-30 days', min: 1, max: 30 },
   { key: '31_60', label: '31-60 days', min: 31, max: 60 },
@@ -357,7 +357,7 @@ export interface AgingInvoice {
   client: { id: string; name: string };
 }
 
-export function agingKey(daysPastDue: number): AgingKey {
+function agingKey(daysPastDue: number): AgingKey {
   return AGING_BUCKETS.find(
     (b) => daysPastDue >= b.min && daysPastDue <= b.max,
   )!.key;

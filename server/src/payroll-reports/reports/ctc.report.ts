@@ -9,7 +9,7 @@ import {
 } from '../util/payroll-item-where.util';
 import { resolveSort } from '../util/sort.util';
 
-export const CTC_SORT_FIELDS = ['employeeCode', 'employerCost'] as const;
+const CTC_SORT_FIELDS = ['employeeCode', 'employerCost'] as const;
 
 export async function generateCtcReport(
   prisma: PrismaService,

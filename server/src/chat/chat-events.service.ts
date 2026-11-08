@@ -2,7 +2,7 @@ import { Injectable, OnModuleDestroy } from '@nestjs/common';
 import { filter, interval, map, merge, Observable, Subject } from 'rxjs';
 import type { ChatMessageResponse } from './chat.types';
 
-export type ChatEventType =
+type ChatEventType =
   'message.created' | 'message.updated' | 'message.deleted';
 
 export interface ChatEvent {

@@ -5,7 +5,7 @@ import { ChartEmpty } from '../ui/States'
 
 const RevenueBarChart = lazy(() => import('./RevenueBarChart'))
 
-export interface RevenuePoint {
+interface RevenuePoint {
   label: string
   invoiced: number
   paid: number

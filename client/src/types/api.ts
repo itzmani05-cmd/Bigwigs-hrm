@@ -1,4 +1,4 @@
-export interface SafeUser {
+interface SafeUser {
   id: string
   email: string
   fullName: string | null
@@ -49,7 +49,7 @@ export interface Shift {
   isActive: boolean
 }
 
-export interface EmployeeUserRef {
+interface EmployeeUserRef {
   id: string
   email: string
   isActive: boolean
@@ -157,7 +157,7 @@ export interface LeaveBalance {
   leaveType: LeaveType
 }
 
-export interface LeaveApproval {
+interface LeaveApproval {
   id: string
   leaveRequestId: string
   approverId: string
@@ -196,7 +196,7 @@ export interface Holiday {
   createdBy: string
 }
 
-export interface EventAttendee {
+interface EventAttendee {
   id: string
   eventId: string
   employeeId: string
@@ -223,7 +223,7 @@ export interface Birthday {
   day: number
 }
 
-export interface ProjectPersonRef {
+interface ProjectPersonRef {
   id: string
   employeeCode: string
   firstName: string
@@ -283,7 +283,7 @@ export interface ProjectSummary {
   }>
 }
 
-export interface ProjectMemberEmployee extends ProjectPersonRef {
+interface ProjectMemberEmployee extends ProjectPersonRef {
   designation: { id: string; name: string } | null
   department: { id: string; name: string } | null
   user: { id: string; email: string }
@@ -324,7 +324,7 @@ export interface Board {
   groups?: BoardGroup[]
 }
 
-export interface TaskAssignee {
+interface TaskAssignee {
   id: string
   taskId: string
   employeeId: string
@@ -374,7 +374,7 @@ export interface Task {
   board?: { id: string; name: string; projectId: string }
 }
 
-export interface AttendanceEmployeeRef {
+interface AttendanceEmployeeRef {
   id: string
   employeeCode: string
   firstName: string
@@ -425,7 +425,7 @@ export interface Permission {
   description: string | null
 }
 
-export interface RolePermission {
+interface RolePermission {
   id: string
   roleId: string
   permissionId: string

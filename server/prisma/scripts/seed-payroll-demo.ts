@@ -333,8 +333,6 @@ async function main() {
 
     // 4. Things that change a payslip --------------------------------------------
     const idOf = (code: string) => ids.get(code)!;
-    const month = (offsetFromCurrent: number) =>
-      addMonths(CURRENT, offsetFromCurrent);
 
     // Loss of pay: an explicit ABSENT mark on a working day. (No attendance row
     // is NOT treated as absence; HR has to mark it.)

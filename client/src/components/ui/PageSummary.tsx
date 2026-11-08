@@ -1,6 +1,6 @@
 import { Fragment, type ReactNode } from 'react'
 
-export interface SummaryItem {
+interface SummaryItem {
   label: string
   value: ReactNode
   /** Needs attention: shown in red. */

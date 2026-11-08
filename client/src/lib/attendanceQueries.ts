@@ -73,7 +73,7 @@ export const companyZonedIso = (dateKey: string, time: string): string => {
  * calendar day, so its UTC date part already *is* that day's key — no zone conversion
  * needed on that side, only for "now".
  */
-export const isAttendanceRecordForToday = (attendanceDateIso: string): boolean =>
+const isAttendanceRecordForToday = (attendanceDateIso: string): boolean =>
   attendanceDateIso.slice(0, 10) === dateKeyInCompanyZone(new Date())
 
 /**

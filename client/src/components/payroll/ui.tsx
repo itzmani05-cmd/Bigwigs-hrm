@@ -2,7 +2,7 @@ import type { ReactNode } from 'react'
 import { avatarPalette, initials } from '../../lib/payrollApi'
 
 export { inputClass } from '../ui/formStyles'
-export const labelClass = 'mb-1 block text-xs font-semibold text-on-surface-variant'
+const labelClass = 'mb-1 block text-xs font-semibold text-on-surface-variant'
 export const primaryButtonClass =
   'flex items-center gap-1.5 rounded-control bg-primary px-4 py-2 text-sm font-semibold text-on-primary transition hover:bg-primary-container disabled:cursor-not-allowed disabled:opacity-50'
 export const secondaryButtonClass =

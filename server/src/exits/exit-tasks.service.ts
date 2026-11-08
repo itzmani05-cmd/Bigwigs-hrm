@@ -5,8 +5,8 @@ import { NotificationsService } from '../notifications/notifications.service';
 import { PrismaService } from '../prisma/prisma.service';
 import { RbacService } from '../rbac/rbac.service';
 
-export const EXIT_TASK_ROLES = ['MANAGER', 'IT', 'FINANCE', 'HR'] as const;
-export type ExitTaskRole = (typeof EXIT_TASK_ROLES)[number];
+const EXIT_TASK_ROLES = ['MANAGER', 'IT', 'FINANCE', 'HR'] as const;
+type ExitTaskRole = (typeof EXIT_TASK_ROLES)[number];
 
 /** Who counts as IT / Finance / HR is decided by what their roles can do. */
 const ROLE_PERMISSION: Record<Exclude<ExitTaskRole, 'MANAGER'>, string> = {

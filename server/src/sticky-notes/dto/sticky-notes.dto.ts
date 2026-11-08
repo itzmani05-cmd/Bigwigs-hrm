@@ -16,7 +16,7 @@ import { StickyNoteColor } from '../../../generated/prisma/client';
 const trim = ({ value }: { value: unknown }) =>
   typeof value === 'string' ? value.trim() : value;
 
-export const MAX_IMPORT = 100;
+const MAX_IMPORT = 100;
 
 export class CreateStickyNoteDto {
   @Transform(trim)

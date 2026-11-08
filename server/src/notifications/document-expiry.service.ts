@@ -9,7 +9,7 @@ import { NotificationType, personName } from './notification-events.service';
 import { NotificationsService } from './notifications.service';
 
 const DAY_MS = 24 * 60 * 60 * 1000;
-export const EXPIRY_WARNING_DAYS = 30;
+const EXPIRY_WARNING_DAYS = 30;
 const INITIAL_DELAY_MS = 60_000;
 
 /**

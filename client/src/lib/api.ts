@@ -30,7 +30,7 @@ api.interceptors.response.use(
 
 const RATE_LIMITER_TEXT = /throttler|too many requests/i
 
-export interface ApiErrorBody {
+interface ApiErrorBody {
   message?: string | string[]
   error?: string
   statusCode?: number

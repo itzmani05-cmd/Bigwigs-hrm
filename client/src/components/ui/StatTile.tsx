@@ -3,7 +3,7 @@ import type { ReactNode } from 'react'
 import { Link } from 'react-router-dom'
 import { Skeleton } from './Skeleton'
 
-export type TrendDirection = 'up' | 'down' | 'flat'
+type TrendDirection = 'up' | 'down' | 'flat'
 
 const TREND_ICONS: Record<TrendDirection, LucideIcon> = { up: ArrowUp, down: ArrowDown, flat: ArrowRight }
 const TREND_TEXT: Record<TrendDirection, string> = {
@@ -12,7 +12,7 @@ const TREND_TEXT: Record<TrendDirection, string> = {
   flat: 'text-on-surface-variant',
 }
 
-export type StatTone = 'primary' | 'success' | 'warning' | 'danger' | 'neutral'
+type StatTone = 'primary' | 'success' | 'warning' | 'danger' | 'neutral'
 
 const TONE_CHIP: Record<StatTone, string> = {
   primary: 'bg-primary/10 text-primary',
@@ -22,7 +22,7 @@ const TONE_CHIP: Record<StatTone, string> = {
   neutral: 'bg-on-surface-variant/10 text-on-surface-variant',
 }
 
-export interface StatTrend {
+interface StatTrend {
   direction: TrendDirection
   value: string
   /** Color as if this direction, e.g. 'down' when a rise is bad (overdue going up). */

@@ -20,7 +20,7 @@ export interface SettlementInput {
 }
 
 /** Salary is divided over 30 days for leave and notice, the usual F&F convention. */
-export const DAYS_PER_MONTH_FOR_RATES = 30;
+const DAYS_PER_MONTH_FOR_RATES = 30;
 const DAY_MS = 24 * 60 * 60 * 1000;
 
 export const round2 = (value: number) => Math.round(value * 100) / 100;

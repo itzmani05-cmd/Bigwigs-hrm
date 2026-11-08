@@ -6,7 +6,7 @@
  * values. These helpers keep that UTC <-> company-timezone math in one place.
  */
 
-export const DEFAULT_COMPANY_TIMEZONE = 'Asia/Kolkata';
+const DEFAULT_COMPANY_TIMEZONE = 'Asia/Kolkata';
 
 export function getCompanyTimeZone(): string {
   return process.env.COMPANY_TIMEZONE ?? DEFAULT_COMPANY_TIMEZONE;

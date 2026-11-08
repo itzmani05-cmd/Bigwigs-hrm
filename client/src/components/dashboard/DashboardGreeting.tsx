@@ -19,7 +19,7 @@ const DashboardGreeting = () => {
       className="relative flex items-start justify-between gap-3 overflow-hidden rounded-surface border border-sidebar-border bg-sidebar px-5 py-6 shadow-md sm:px-7"
       style={{
         backgroundImage:
-          'radial-gradient(circle at 92% 0%, rgb(1 95 255 / 0.35), transparent 45%), linear-gradient(110deg, var(--color-sidebar), #14284a)',
+          'radial-gradient(circle at 92% 0%, rgb(1 95 255 / 0.35), transparent 45%), linear-gradient(110deg, var(--color-sidebar), #2a2a2a)',
       }}
     >
       <span className="absolute inset-y-0 left-0 w-1 bg-sidebar-accent" aria-hidden="true" />

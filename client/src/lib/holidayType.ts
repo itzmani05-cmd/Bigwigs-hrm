@@ -10,7 +10,7 @@ export const HOLIDAY_TYPE_FILL: Record<string, string> = {
 }
 
 /** Tinted badge for lists. */
-export const HOLIDAY_TYPE_BADGE_CLASS: Record<string, string> = {
+const HOLIDAY_TYPE_BADGE_CLASS: Record<string, string> = {
   NATIONAL: 'bg-primary/10 text-primary',
   PUBLIC: 'bg-tertiary/10 text-tertiary',
   RESTRICTED: 'bg-on-surface-variant/10 text-on-surface-variant',

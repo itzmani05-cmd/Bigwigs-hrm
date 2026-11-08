@@ -3,7 +3,7 @@ import {
   PAYROLL_REPORTS_READ_PERMISSION,
 } from '../payroll-report-access.service';
 
-export type ReportCategory = 'PAYROLL' | 'STATUTORY' | 'FINANCE';
+type ReportCategory = 'PAYROLL' | 'STATUTORY' | 'FINANCE';
 
 export interface PayrollReportMetadata {
   id: string;

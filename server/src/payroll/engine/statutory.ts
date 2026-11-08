@@ -5,9 +5,9 @@ import type {
 import { ceilRupee, round2, roundRupee } from './money';
 
 /** EPS and EDLI are always computed on wages capped at this statutory ceiling. */
-export const EPS_WAGE_CEILING = 15000;
-export const EPS_RATE = 8.33;
-export const EDLI_RATE = 0.5;
+const EPS_WAGE_CEILING = 15000;
+const EPS_RATE = 8.33;
+const EDLI_RATE = 0.5;
 
 export interface RateRule {
   ruleVersion: string;

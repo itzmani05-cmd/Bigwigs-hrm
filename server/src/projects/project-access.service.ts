@@ -6,7 +6,7 @@ import {
 import { PrismaService } from '../prisma/prisma.service';
 import { RbacService } from '../rbac/rbac.service';
 
-export const PROJECT_READ_ALL_PERMISSION = 'projects:read-all';
+const PROJECT_READ_ALL_PERMISSION = 'projects:read-all';
 
 interface AccessResult {
   employeeId: string | null;

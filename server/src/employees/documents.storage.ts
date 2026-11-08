@@ -10,14 +10,14 @@ export const EMPLOYEE_DOCUMENTS_BUCKET = () =>
 export const MAX_DOCUMENT_SIZE_BYTES = MAX_UPLOAD_SIZE_BYTES;
 export const MAX_PHOTO_SIZE_BYTES = MAX_UPLOAD_SIZE_BYTES;
 
-export const ALLOWED_DOCUMENT_MIME_TYPES = new Set<string>([
+const ALLOWED_DOCUMENT_MIME_TYPES = new Set<string>([
   'application/pdf',
   'image/png',
   'image/jpeg',
   'image/webp',
 ]);
 
-export const ALLOWED_PHOTO_MIME_TYPES = new Set<string>([
+const ALLOWED_PHOTO_MIME_TYPES = new Set<string>([
   'image/png',
   'image/jpeg',
   'image/webp',

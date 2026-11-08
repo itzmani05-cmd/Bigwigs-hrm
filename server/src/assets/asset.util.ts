@@ -33,7 +33,7 @@ type EmployeeSummaryRow = Prisma.EmployeeGetPayload<{
   select: typeof EMPLOYEE_SUMMARY_SELECT;
 }>;
 
-export const employeeName = (employee: {
+const employeeName = (employee: {
   displayName: string | null;
   firstName: string;
   lastName: string | null;

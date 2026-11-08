@@ -46,7 +46,7 @@ const STATUS_NAMES: Record<number, string> = {
 const GENERIC_500 = 'Something went wrong on our side. Please try again.';
 
 /** Readable messages for database errors no service handled itself. */
-export const resolvePrismaError = (
+const resolvePrismaError = (
   error: Prisma.PrismaClientKnownRequestError,
 ): Resolved | null => {
   switch (error.code) {

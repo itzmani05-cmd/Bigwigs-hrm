@@ -3,7 +3,7 @@ import { Prisma } from '../../../generated/prisma/client';
 import type { PrismaService } from '../../prisma/prisma.service';
 import type { QueryPayrollReportDto } from '../dto/query-payroll-report.dto';
 
-export const DEPARTMENT_PAYROLL_SORT_FIELDS = [
+const DEPARTMENT_PAYROLL_SORT_FIELDS = [
   'departmentName',
   'employeeCount',
   'netSalary',

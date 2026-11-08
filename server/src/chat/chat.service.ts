@@ -17,8 +17,8 @@ import type {
 } from './chat.types';
 import type { QueryMessagesDto } from './dto/chat.dto';
 
-export const CHAT_MODERATE_PERMISSION = 'chat:moderate';
-export const CHAT_POST_PERMISSION = 'chat:post';
+const CHAT_MODERATE_PERMISSION = 'chat:moderate';
+const CHAT_POST_PERMISSION = 'chat:post';
 const ASSISTANT_EMAIL = 'hr-assistant@system.invalid';
 
 const AUTHOR_SELECT = {

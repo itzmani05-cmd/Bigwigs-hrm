@@ -11,10 +11,10 @@ import { TableSkeleton } from '../ui/Skeleton'
 import { useConfirm } from '../../context/confirmContext'
 import { inputClass } from '../ui/formStyles'
 
-export type FieldType = 'text' | 'textarea' | 'time' | 'number' | 'checkbox'
+type FieldType = 'text' | 'textarea' | 'time' | 'number' | 'checkbox'
 export type FormValues = Record<string, string | boolean>
 
-export interface FieldDef {
+interface FieldDef {
   key: string
   label: string
   type: FieldType
@@ -25,7 +25,7 @@ export interface FieldDef {
   half?: boolean
 }
 
-export interface ColumnDef<T> {
+interface ColumnDef<T> {
   label: string
   render: (row: T) => ReactNode
   className?: string

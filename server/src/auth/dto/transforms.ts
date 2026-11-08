@@ -21,7 +21,7 @@ export const TrimString = () =>
   );
 
 // bcrypt only uses the first 72 bytes, so longer passwords are silently truncated.
-export const PASSWORD_MAX_BYTES = 72;
+const PASSWORD_MAX_BYTES = 72;
 
 /**
  * Password rules for new passwords (sign up and reset): 8+ characters with at

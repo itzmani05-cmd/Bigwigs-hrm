@@ -15,7 +15,7 @@ import { MyTeamService } from '../my-team/my-team.service';
 import { PrismaService } from '../prisma/prisma.service';
 import { RbacService } from '../rbac/rbac.service';
 
-export const LEAVE_READ_ALL_PERMISSION = 'attendance:read-all';
+const LEAVE_READ_ALL_PERMISSION = 'attendance:read-all';
 
 const MAX_RANGE_DAYS = 400;
 

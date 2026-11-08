@@ -42,7 +42,7 @@ export const STATUTORY_CODES = {
 } as const;
 export const RESERVED_COMPONENT_CODES: string[] =
   Object.values(STATUTORY_CODES);
-export const HRA_CODE = 'HRA';
+const HRA_CODE = 'HRA';
 
 export interface CalculatorComponent extends ComponentRule {
   taxable: boolean;
@@ -53,7 +53,7 @@ export interface CalculatorComponent extends ComponentRule {
   isRecurring: boolean;
 }
 
-export interface AdjustmentInput {
+interface AdjustmentInput {
   type: PayrollAdjustmentType;
   name: string;
   amount: number;
@@ -83,7 +83,7 @@ export interface CalculatorInput {
   };
 }
 
-export interface LineDraft {
+interface LineDraft {
   /** SalaryComponent code; resolved to an id when persisted. */
   code: string;
   componentId: string | null;
@@ -96,7 +96,7 @@ export interface LineDraft {
   displayOrder: number;
 }
 
-export interface TaxDraft {
+interface TaxDraft {
   regime: TaxRegime;
   annualGross: number;
   exemptions: number;

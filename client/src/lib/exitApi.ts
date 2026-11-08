@@ -39,9 +39,6 @@ export interface EmployeeExitDetail extends EmployeeExit {
   checklist: Checklist | null
 }
 
-/** Statuses in which the person is still leaving. */
-export const OPEN_EXIT_STATUSES: ExitStatus[] = ['SUBMITTED', 'MANAGER_APPROVED', 'NOTICE_PERIOD', 'CLEARED']
-
 export const EXIT_STATUS_LABEL: Record<ExitStatus, string> = {
   SUBMITTED: 'Awaiting manager',
   MANAGER_APPROVED: 'Awaiting HR',
@@ -87,9 +84,9 @@ export const revokeExitAccess = async (id: string, early: boolean) =>
   (await api.post<EmployeeExitDetail>(`/exits/${id}/revoke-access`, { early })).data
 export const closeExit = async (id: string) => (await api.post<EmployeeExitDetail>(`/exits/${id}/close`)).data
 
-export type SettlementStatus = 'DRAFT' | 'APPROVED' | 'PAID'
+type SettlementStatus = 'DRAFT' | 'APPROVED' | 'PAID'
 
-export interface SettlementLine {
+interface SettlementLine {
   id: string
   type: 'EARNING' | 'DEDUCTION'
   code: string
