@@ -112,6 +112,71 @@ describe('AttendanceService', () => {
     });
   });
 
+  describe('overnight shift (22:00-06:00)', () => {
+    const night = {
+      startTime: new Date('1970-01-01T22:00:00.000Z'),
+      endTime: new Date('1970-01-01T06:00:00.000Z'),
+      lateGraceMinutes: 10,
+      isOvernight: true,
+    };
+
+    it('check-in at 22:05 belongs to that calendar day and is on time', async () => {
+      jest.useFakeTimers().setSystemTime(new Date('2026-03-05T22:05:00.000Z'));
+      employeeFindUnique.mockResolvedValue({ id: 'emp-1', shift: night });
+      attendanceFindUnique.mockResolvedValue(null);
+      attendanceCreate.mockResolvedValue({ id: 'att-1' });
+
+      await service.checkIn('user-1');
+
+      const data = attendanceCreate.mock.calls[0][0].data;
+      expect(data.attendanceDate.toISOString()).toBe('2026-03-05T00:00:00.000Z');
+      expect(data.status).toBe('PRESENT');
+      jest.useRealTimers();
+    });
+
+    it('check-out at 06:10 finds the record of the previous day and is not early', async () => {
+      jest.useFakeTimers().setSystemTime(new Date('2026-03-06T06:10:00.000Z'));
+      employeeFindUnique.mockResolvedValue({ id: 'emp-1', shift: night });
+      attendanceFindUnique.mockResolvedValue({
+        id: 'att-1',
+        checkInAt: new Date('2026-03-05T22:00:00.000Z'),
+        checkOutAt: null,
+        status: 'PRESENT',
+      });
+      workSessionFindMany.mockResolvedValue([]);
+      attendanceUpdate.mockResolvedValue({ id: 'att-1' });
+
+      await service.checkOut('user-1');
+
+      const where = attendanceFindUnique.mock.calls[0][0].where;
+      expect(
+        where.employeeId_attendanceDate.attendanceDate.toISOString(),
+      ).toBe('2026-03-05T00:00:00.000Z');
+      expect(attendanceUpdate.mock.calls[0][0].data.status).toBe('PRESENT');
+      jest.useRealTimers();
+    });
+
+    it('check-out at 05:00 is an early checkout', async () => {
+      jest.useFakeTimers().setSystemTime(new Date('2026-03-06T05:00:00.000Z'));
+      employeeFindUnique.mockResolvedValue({ id: 'emp-1', shift: night });
+      attendanceFindUnique.mockResolvedValue({
+        id: 'att-1',
+        checkInAt: new Date('2026-03-05T22:00:00.000Z'),
+        checkOutAt: null,
+        status: 'PRESENT',
+      });
+      workSessionFindMany.mockResolvedValue([]);
+      attendanceUpdate.mockResolvedValue({ id: 'att-1' });
+
+      await service.checkOut('user-1');
+
+      expect(attendanceUpdate.mock.calls[0][0].data.status).toBe(
+        'EARLY_CHECKOUT',
+      );
+      jest.useRealTimers();
+    });
+  });
+
   describe('checkOut', () => {
     it('rejects checking out without a check-in', async () => {
       attendanceFindUnique.mockResolvedValue(null);

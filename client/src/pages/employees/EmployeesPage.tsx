@@ -12,7 +12,7 @@ import { TableSkeleton } from '../../components/ui/Skeleton'
 import { useAuth } from '../../context/AuthContext'
 import { api, getApiErrorMessage, toastApiError } from '../../lib/api'
 import type { Department, Designation, Employee, PaginatedResult } from '../../types/api'
-import { formatDate } from '../../lib/format'
+import { shiftLabel, timeOf } from '../../components/companySetup/shiftTime'
 import AvatarPhoto from '../../components/ui/AvatarPhoto'
 import { employeePhotoSrc } from '../../lib/employeePhoto'
 import FilterBar, { filterFieldClass, type FilterChip } from '../../components/ui/FilterBar'
@@ -282,7 +282,7 @@ const EmployeesPageContent = () => {
 
       <Card className="p-0">
         {isLoading ? (
-          <TableSkeleton columns={6} rows={8} label="Loading employees" />
+          <TableSkeleton columns={7} rows={8} label="Loading employees" />
         ) : error ? (
           <ErrorState message={getApiErrorMessage(error, 'Could not load employees.')} />
         ) : items.length === 0 ? (
@@ -336,7 +336,10 @@ const EmployeesPageContent = () => {
                     {roleNames(employee) || 'No role'} · {employee.department?.name ?? 'No department'}
                   </p>
                   <p className="truncate text-xs text-on-surface-variant">
-                    {employee.employeeCode} · Joined {formatDate(employee.joiningDate)}
+                    {employee.shift ? shiftLabel(employee.shift) : 'No shift'}
+                  </p>
+                  <p className="truncate text-xs text-on-surface-variant">
+                    {employee.employeeCode}
                   </p>
                 </div>
               </li>
@@ -351,8 +354,8 @@ const EmployeesPageContent = () => {
                   <th className="px-5 py-3">Role</th>
                   <th className="px-5 py-3">Department</th>
                   <th className="px-5 py-3">Designation</th>
+                  <th className="px-5 py-3">Shift</th>
                   <th className="px-5 py-3">Status</th>
-                  <th className="px-5 py-3">Joined</th>
                   <th className="px-5 py-3 text-right">Actions</th>
                 </tr>
               </thead>
@@ -391,11 +394,21 @@ const EmployeesPageContent = () => {
                     </td>
                     <td className="px-5 py-3 text-on-surface-variant">{employee.department?.name ?? '—'}</td>
                     <td className="px-5 py-3 text-on-surface-variant">{employee.designation?.name ?? '—'}</td>
+                    <td className="px-5 py-3 text-on-surface-variant">
+                      {employee.shift ? (
+                        <>
+                          <span className="block text-on-surface">{employee.shift.name}</span>
+                          <span className="block text-xs">
+                            {timeOf(employee.shift.startTime)} – {timeOf(employee.shift.endTime)}
+                            {employee.shift.isOvernight ? ' (overnight)' : ''}
+                          </span>
+                        </>
+                      ) : (
+                        '—'
+                      )}
+                    </td>
                     <td className="px-5 py-3">
                       <Badge status={employee.employmentStatus} />
-                    </td>
-                    <td className="px-5 py-3 text-on-surface-variant">
-                      {formatDate(employee.joiningDate)}
                     </td>
                     <td className="px-5 py-3 text-right">
                       <RowActionsMenu

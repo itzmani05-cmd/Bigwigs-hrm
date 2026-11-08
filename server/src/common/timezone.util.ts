@@ -76,3 +76,57 @@ export function combineDateAndTimeInZone(
   const offsetMs = getTimeZoneOffsetMs(timeZone, naiveUtc);
   return new Date(naiveUtc.getTime() - offsetMs);
 }
+
+/** Returns the date key `days` days after (or before, if negative) `dateKey`. */
+export function addDaysToDateKey(dateKey: string, days: number): string {
+  const [year, month, day] = dateKey.split('-').map(Number);
+  return new Date(Date.UTC(year, month - 1, day + days))
+    .toISOString()
+    .slice(0, 10);
+}
+
+interface ShiftTimes {
+  startTime: Date;
+  endTime: Date;
+  isOvernight?: boolean | null;
+}
+
+/** How long before an overnight shift starts an arrival still counts for that day's shift. */
+const OVERNIGHT_EARLY_ARRIVAL_MS = 3 * 60 * 60_000;
+
+/**
+ * The attendance day an instant belongs to. For a normal shift that is the
+ * calendar date. For an overnight shift (e.g. 22:00-06:00) everything after
+ * midnight - including a late check-out at 06:10 - still belongs to the day
+ * the shift started. Anything earlier than 3 hours before the shift start
+ * counts as the previous day's shift.
+ */
+export function resolveShiftDateKey(
+  instant: Date,
+  shift: ShiftTimes | null | undefined,
+  timeZone: string,
+): string {
+  const calendarKey = toDateKey(instant, timeZone);
+  if (!shift?.isOvernight) return calendarKey;
+  const startToday = combineDateAndTimeInZone(
+    calendarKey,
+    shift.startTime,
+    timeZone,
+  );
+  return instant.getTime() < startToday.getTime() - OVERNIGHT_EARLY_ARRIVAL_MS
+    ? addDaysToDateKey(calendarKey, -1)
+    : calendarKey;
+}
+
+/** The instant the shift that started on `dateKey` ends (next day if overnight). */
+export function shiftEndInstant(
+  dateKey: string,
+  shift: ShiftTimes,
+  timeZone: string,
+): Date {
+  return combineDateAndTimeInZone(
+    shift.isOvernight ? addDaysToDateKey(dateKey, 1) : dateKey,
+    shift.endTime,
+    timeZone,
+  );
+}

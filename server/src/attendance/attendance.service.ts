@@ -13,6 +13,8 @@ import { PrismaService } from '../prisma/prisma.service';
 import {
   combineDateAndTimeInZone,
   getCompanyTimeZone,
+  resolveShiftDateKey,
+  shiftEndInstant,
   toDateKey,
 } from '../common/timezone.util';
 import {
@@ -251,7 +253,7 @@ export class AttendanceService {
 
     const timeZone = getCompanyTimeZone();
     const now = new Date();
-    const dateKey = toDateKey(now, timeZone);
+    const dateKey = resolveShiftDateKey(now, employee?.shift, timeZone);
     const attendanceDate = new Date(`${dateKey}T00:00:00.000Z`);
 
     const existing = await this.prisma.attendance.findUnique({
@@ -264,8 +266,6 @@ export class AttendanceService {
     let status: AttendanceStatus = AttendanceStatus.PRESENT;
     let lateMinutes = 0;
     if (employee?.shift) {
-      // Overnight shifts aren't modelled here — lateness is only evaluated
-      // against the shift's start time on the same calendar day.
       const shiftStart = combineDateAndTimeInZone(
         dateKey,
         employee.shift.startTime,
@@ -322,7 +322,7 @@ export class AttendanceService {
 
     const timeZone = getCompanyTimeZone();
     const now = new Date();
-    const dateKey = toDateKey(now, timeZone);
+    const dateKey = resolveShiftDateKey(now, employee?.shift, timeZone);
     const attendanceDate = new Date(`${dateKey}T00:00:00.000Z`);
 
     const existing = await this.prisma.attendance.findUnique({
@@ -363,11 +363,7 @@ export class AttendanceService {
 
       let status = existing.status;
       if (status !== 'LATE' && employee?.shift) {
-        const shiftEnd = combineDateAndTimeInZone(
-          dateKey,
-          employee.shift.endTime,
-          timeZone,
-        );
+        const shiftEnd = shiftEndInstant(dateKey, employee.shift, timeZone);
         status =
           now.getTime() < shiftEnd.getTime() ? 'EARLY_CHECKOUT' : 'PRESENT';
       }
@@ -399,7 +395,7 @@ export class AttendanceService {
     this.assertValidTimes(checkInAt, checkOutAt);
 
     const timeZone = getCompanyTimeZone();
-    const dateKey = toDateKey(checkInAt, timeZone);
+    const dateKey = resolveShiftDateKey(checkInAt, employee.shift, timeZone);
     const attendanceDate = new Date(`${dateKey}T00:00:00.000Z`);
 
     const existing = await this.prisma.attendance.findUnique({
@@ -578,7 +574,10 @@ export class AttendanceService {
    * before the shift end, otherwise PRESENT.
    */
   private deriveStatus(
-    shift: Pick<Shift, 'startTime' | 'endTime' | 'lateGraceMinutes'> | null,
+    shift: Pick<
+      Shift,
+      'startTime' | 'endTime' | 'lateGraceMinutes' | 'isOvernight'
+    > | null,
     dateKey: string,
     checkInAt: Date,
     checkOutAt: Date | null,
@@ -602,11 +601,7 @@ export class AttendanceService {
       };
     }
     if (checkOutAt) {
-      const shiftEnd = combineDateAndTimeInZone(
-        dateKey,
-        shift.endTime,
-        timeZone,
-      );
+      const shiftEnd = shiftEndInstant(dateKey, shift, timeZone);
       if (checkOutAt.getTime() < shiftEnd.getTime()) {
         return { status: AttendanceStatus.EARLY_CHECKOUT, lateMinutes: 0 };
       }

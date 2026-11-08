@@ -7,6 +7,7 @@ import { toast } from 'sonner'
 import { z } from 'zod'
 import { api, toastApiError } from '../../lib/api'
 import type { Department, Designation, Employee, PaginatedResult, Shift } from '../../types/api'
+import { shiftLabel } from '../companySetup/shiftTime'
 import { Modal } from '../ui/Modal'
 import { inputClass } from '../ui/formStyles'
 
@@ -149,7 +150,7 @@ const EditEmployeeModal = ({ employee, onClose }: { employee: Employee; onClose:
             <option value="">None</option>
             {activeOrCurrent(shifts, employee.shiftId).map((shift) => (
               <option key={shift.id} value={shift.id}>
-                {shift.name}
+                {shiftLabel(shift)}
               </option>
             ))}
           </select>

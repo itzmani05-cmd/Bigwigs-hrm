@@ -11,6 +11,7 @@ import { Card } from '../../components/ui/Card'
 import PageHeader from '../../components/ui/PageHeader'
 import { api, toastApiError } from '../../lib/api'
 import type { Department, Designation, Employee, PaginatedResult, Shift } from '../../types/api'
+import { shiftLabel } from '../../components/companySetup/shiftTime'
 import { inputClass } from '../../components/ui/formStyles'
 
 const schema = z.object({
@@ -276,7 +277,7 @@ const NewEmployeePageContent = () => {
               <option value="">Select</option>
               {shifts?.map((shift) => (
                 <option key={shift.id} value={shift.id}>
-                  {shift.name}
+                  {shiftLabel(shift)}
                 </option>
               ))}
             </select>

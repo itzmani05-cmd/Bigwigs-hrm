@@ -14,3 +14,7 @@ export const shiftLengthMinutes = (shift: Shift) => {
   if (end <= start) end += 24 * 60 // overnight
   return end - start
 }
+
+/** "Night Shift (22:00 – 06:00)" for dropdowns and lists. */
+export const shiftLabel = (shift: Pick<Shift, 'name' | 'startTime' | 'endTime'>) =>
+  `${shift.name} (${timeOf(shift.startTime)} – ${timeOf(shift.endTime)})`
