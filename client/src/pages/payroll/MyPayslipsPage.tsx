@@ -1,10 +1,11 @@
 import { useQuery } from '@tanstack/react-query'
-import { Banknote, CalendarClock, Download, Eye, Headset, Landmark, TrendingDown, TrendingUp } from 'lucide-react'
+import { Banknote, CalendarClock, Download, Eye, Landmark, TrendingDown, TrendingUp } from 'lucide-react'
 import { useMemo, useState } from 'react'
 import PayslipDetailDrawer from '../../components/payroll/PayslipDetailDrawer'
 import { payrollSelectClass } from '../../components/payroll/PayrollFilterBar'
 import RequirePermission from '../../components/layout/RequirePermission'
 import Badge from '../../components/ui/Badge'
+import RowMenu from '../../components/ui/RowMenu'
 import { Card } from '../../components/ui/Card'
 import { EmptyState, ErrorState } from '../../components/ui/States'
 import { TableSkeleton } from '../../components/ui/Skeleton'
@@ -298,26 +299,19 @@ const MyPayslipsPageContent = () => {
                               <Badge status={badgeStatusFor(row)} label={badgeStatusFor(row) === 'PAID' ? 'Paid' : 'Pending'} />
                             </td>
                             <td className="px-5 py-3">
-                              <div className="flex items-center gap-3">
-                                <button
-                                  type="button"
-                                  onClick={() => setSelectedRow(row)}
-                                  className="flex items-center gap-1.5 text-caption font-semibold text-primary hover:underline"
-                                >
-                                  <Eye size={14} />
-                                  View
-                                </button>
-                                <button
-                                  type="button"
-                                  onClick={() => handlePdf(row)}
-                                  disabled={pdfItemId === row.payrollItemId}
-                                  aria-label={`Download payslip PDF for ${monthLabel(row.payPeriod.payrollMonth, row.payPeriod.payrollYear)}`}
-                                  className="flex items-center gap-1.5 text-caption font-semibold text-on-surface-variant hover:text-primary disabled:opacity-50"
-                                >
-                                  <Download size={14} />
-                                  {pdfItemId === row.payrollItemId ? 'Preparing…' : 'Download PDF'}
-                                </button>
-                              </div>
+                              <RowMenu
+                                label={`Actions for ${monthLabel(row.payPeriod.payrollMonth, row.payPeriod.payrollYear)}`}
+                                items={[
+                                  { label: 'View', icon: Eye, onSelect: () => setSelectedRow(row) },
+                                  {
+                                    label: pdfItemId === row.payrollItemId ? 'Preparing…' : 'Download PDF',
+                                    icon: Download,
+                                    disabled: pdfItemId === row.payrollItemId,
+                                    ariaLabel: `Download payslip PDF for ${monthLabel(row.payPeriod.payrollMonth, row.payPeriod.payrollYear)}`,
+                                    onSelect: () => handlePdf(row),
+                                  },
+                                ]}
+                              />
                             </td>
                           </tr>
                         ))}
@@ -448,26 +442,6 @@ const MyPayslipsPageContent = () => {
                 </p>
               </div>
             )}
-          </Card>
-
-          <Card className="border-primary/20 bg-primary/5">
-            <div className="flex items-start gap-3">
-              <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-control bg-primary/15 text-primary">
-                <Headset size={18} />
-              </span>
-              <div>
-                <p className="text-body-semibold text-on-surface">Need Help?</p>
-                <p className="mt-0.5 text-sm text-on-surface-variant">
-                  {profile?.user.fullName ? `Hi ${profile.user.fullName.split(' ')[0]}, for` : 'For'} any payroll related queries, please contact HR.
-                </p>
-                <a
-                  href="tel:+916369925623"
-                  className="mt-2 inline-flex items-center gap-1 text-sm font-semibold text-primary hover:underline"
-                >
-                  Contact HR →
-                </a>
-              </div>
-            </div>
           </Card>
         </div>
       </div>

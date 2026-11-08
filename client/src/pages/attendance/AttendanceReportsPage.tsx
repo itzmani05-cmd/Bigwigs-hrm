@@ -5,7 +5,6 @@ import { useState } from 'react'
 import { Card } from '../../components/ui/Card'
 import { buttonClass } from '../../components/ui/Button'
 import { filterFieldClass } from '../../components/ui/FilterBar'
-import PageHeader from '../../components/ui/PageHeader'
 import { EmptyState, ErrorState } from '../../components/ui/States'
 import { TableSkeleton } from '../../components/ui/Skeleton'
 import Tabs from '../../components/ui/Tabs'
@@ -66,21 +65,6 @@ const AttendanceReportsPage = () => {
 
   return (
     <div className="space-y-6">
-      <PageHeader
-        title="Attendance reports"
-        subtitle="Daily, weekly and monthly attendance summaries."
-        actions={
-          <button
-            type="button"
-            disabled={!data || data.rows.length === 0}
-            onClick={() => data && downloadReportCsv(data)}
-            className={`${buttonClass('secondary')} flex items-center gap-1.5 disabled:opacity-50`}
-          >
-            <Download size={16} /> Download CSV
-          </button>
-        }
-      />
-
       <Tabs
         tabs={PERIOD_TABS}
         value={period}
@@ -110,6 +94,14 @@ const AttendanceReportsPage = () => {
             ))}
           </select>
         )}
+        <button
+          type="button"
+          disabled={!data || data.rows.length === 0}
+          onClick={() => data && downloadReportCsv(data)}
+          className={`${buttonClass('secondary')} ml-auto flex items-center gap-1.5 disabled:opacity-50`}
+        >
+          <Download size={16} /> Download CSV
+        </button>
       </div>
 
       {isLoading ? (

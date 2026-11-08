@@ -8,6 +8,7 @@ import { Card } from '../../components/ui/Card'
 import { Drawer } from '../../components/ui/Drawer'
 import { Modal } from '../../components/ui/Modal'
 import FilterBar, { filterFieldClass } from '../../components/ui/FilterBar'
+import Tabs from '../../components/ui/Tabs'
 import PageHeader from '../../components/ui/PageHeader'
 import { CardSkeleton, ListSkeleton } from '../../components/ui/Skeleton'
 import { EmptyState, ErrorState, emptyActionClass } from '../../components/ui/States'
@@ -20,6 +21,7 @@ import {
   createTeam,
   fetchTeam,
   fetchTeams,
+  type TeamsScope,
   personName,
   removeTeamMember,
   TEAMS_QUERY_KEY,
@@ -295,12 +297,19 @@ const TeamsContent = () => {
     create: hasPermission('teams:create'),
     update: hasPermission('teams:update'),
   }
+  // Only people who manage teams may switch to every team; everyone else sees their own.
+  const canSeeAll = can.create || can.update
+  const [scope, setScope] = useState<TeamsScope>('mine')
+  const effectiveScope: TeamsScope = canSeeAll ? scope : 'mine'
   const [editing, setEditing] = useState<OrgTeam | 'new' | null>(null)
   const [openTeamId, setOpenTeamId] = useState<string | null>(null)
   const [search, setSearch] = useState('')
   const [departmentFilter, setDepartmentFilter] = useState('')
 
-  const { data: teams, isLoading, error } = useQuery({ queryKey: TEAMS_QUERY_KEY, queryFn: fetchTeams })
+  const { data: teams, isLoading, error } = useQuery({
+    queryKey: [...TEAMS_QUERY_KEY, 'list', effectiveScope],
+    queryFn: () => fetchTeams(effectiveScope),
+  })
 
   const departmentOptions = useMemo(() => {
     const seen = new Map<string, string>()
@@ -343,6 +352,17 @@ const TeamsContent = () => {
           )
         }
       />
+
+      {canSeeAll && (
+        <Tabs
+          tabs={[
+            { id: 'mine', label: 'My teams' },
+            { id: 'all', label: 'All teams' },
+          ]}
+          value={scope}
+          onChange={setScope}
+        />
+      )}
 
       {hasTeams && (
         <FilterBar
@@ -387,8 +407,8 @@ const TeamsContent = () => {
       ) : !hasTeams ? (
         <Card>
           <EmptyState
-            message="No teams yet."
-            hint={can.create ? 'Teams group people under a leader, so work and reports follow how you are organised.' : 'Teams appear here once they are created.'}
+            message={effectiveScope === 'mine' ? "You aren't in any team yet." : 'No teams yet.'}
+            hint={effectiveScope === 'mine' ? (canSeeAll ? 'Switch to All teams to see every team.' : 'Teams you lead or belong to appear here.') : can.create ? 'Teams group people under a leader, so work and reports follow how you are organised.' : 'Teams appear here once they are created.'}
             action={
               can.create ? (
                 <button type="button" onClick={() => setEditing('new')} className={emptyActionClass}>

@@ -1,4 +1,4 @@
-import { Activity, Calendar, ChevronDown, ListChecks, LogOut, Menu, Moon, Search, Sun, UserCircle2 } from 'lucide-react'
+import { Activity, Calendar, ChevronDown, ListChecks, LogOut, Menu, Moon, Search, Sun, UserCircle2, UserMinus } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { useAuth } from '../../context/AuthContext'
@@ -107,7 +107,12 @@ const TopBar = ({ onMenuClick }: { onMenuClick?: () => void }) => {
             <ListChecks size={18} strokeWidth={1.75} />
           </Link>
         )}
-        <Link to="/calendar" className={`${iconButton} hidden sm:flex`} aria-label="Holidays & events" title="Holidays & events">
+        {profile?.employeeId && !hasPermission('roles:create') && hasPermission('exit:submit') && (
+          <Link to="/exit" className={iconButton} aria-label="Resignation" title="Resignation">
+            <UserMinus size={18} strokeWidth={1.75} />
+          </Link>
+        )}
+        <Link to="/calendar" className={iconButton} aria-label="Holidays & events" title="Holidays & events">
           <Calendar size={18} strokeWidth={1.75} />
         </Link>
         <StickyNotesPopover />

@@ -1,12 +1,26 @@
+import { lazy, Suspense } from 'react'
+import { useSearchParams } from 'react-router-dom'
 import AttendanceHistoryCard from '../../components/attendance/AttendanceHistoryCard'
 import AttendanceStatsRow from '../../components/attendance/AttendanceStatsRow'
 import TodayAttendanceCard from '../../components/attendance/TodayAttendanceCard'
 import TodaySessionsCard from '../../components/attendance/TodaySessionsCard'
 import { useAuth } from '../../context/AuthContext'
 import PageHeader from '../../components/ui/PageHeader'
+import Tabs from '../../components/ui/Tabs'
+import { TableSkeleton } from '../../components/ui/Skeleton'
+
+const AttendanceReportsPage = lazy(() => import('./AttendanceReportsPage'))
+
+const TABS = [
+  { id: 'today', label: 'Attendance' },
+  { id: 'reports', label: 'My Attendance Report' },
+] as const
+type TabId = (typeof TABS)[number]['id']
 
 const AttendancePage = () => {
   const { profile } = useAuth()
+  const [params, setParams] = useSearchParams()
+  const tab: TabId = params.get('tab') === 'reports' ? 'reports' : 'today'
 
   if (!profile?.employeeId) {
     return (
@@ -18,7 +32,20 @@ const AttendancePage = () => {
 
   return (
     <div className="flex flex-col gap-6">
-      <PageHeader title="Attendance" subtitle="Check in and out, log work sessions and review your history." />
+      <PageHeader title="Attendance" subtitle="Check in and out, log work sessions and review your history and reports." />
+
+      <Tabs
+        tabs={[...TABS]}
+        value={tab}
+        onChange={(next) => setParams(next === 'reports' ? { tab: 'reports' } : {}, { replace: true })}
+      />
+
+      {tab === 'reports' ? (
+        <Suspense fallback={<TableSkeleton />}>
+          <AttendanceReportsPage />
+        </Suspense>
+      ) : (
+        <>
 
       <AttendanceStatsRow />
 
@@ -34,6 +61,8 @@ const AttendancePage = () => {
       </div>
 
       <AttendanceHistoryCard />
+        </>
+      )}
     </div>
   )
 }

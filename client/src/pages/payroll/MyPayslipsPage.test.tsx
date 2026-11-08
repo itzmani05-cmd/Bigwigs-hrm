@@ -110,32 +110,43 @@ describe('MyPayslipsPage', () => {
   })
 
   describe('downloading the PDF', () => {
+    const openMenu = async (month: string) =>
+      userEvent.click(await screen.findByRole('button', { name: new RegExp(`Actions for ${month}`) }))
+    const pdfItem = (month: string) => screen.findByRole('menuitem', { name: new RegExp(`Download payslip PDF for ${month}`) })
+
     it('saves the PDF for the row clicked', async () => {
       respond()
       renderWithProviders(<MyPayslipsPage />)
 
-      await userEvent.click(await screen.findByRole('button', { name: /Download payslip PDF for September/ }))
+      await openMenu('September')
+      await userEvent.click(await pdfItem('September'))
 
       await waitFor(() => expect(openPayslipPdf).toHaveBeenCalledWith('sep', { download: true }))
       expect(openPayslipPdf).toHaveBeenCalledTimes(1)
     })
 
-    it('shows a busy button for that row only while it works', async () => {
+    it('shows a busy item for that row only while it works', async () => {
       respond()
       let finish!: () => void
       openPayslipPdf.mockReturnValue(new Promise<void>((resolve) => (finish = resolve)))
       renderWithProviders(<MyPayslipsPage />)
 
-      await userEvent.click(await screen.findByRole('button', { name: /Download payslip PDF for September/ }))
+      await openMenu('September')
+      await userEvent.click(await pdfItem('September'))
 
-      const busy = await screen.findByRole('button', { name: /Download payslip PDF for September/ })
+      await openMenu('September')
+      const busy = await pdfItem('September')
       expect(busy).toBeDisabled()
       expect(busy).toHaveTextContent('Preparing…')
       // Other months stay available.
-      expect(screen.getByRole('button', { name: /Download payslip PDF for October/ })).toBeEnabled()
+      await userEvent.keyboard('{Escape}')
+      await openMenu('October')
+      expect(await pdfItem('October')).toBeEnabled()
+      await userEvent.keyboard('{Escape}')
 
       finish()
-      await waitFor(() => expect(screen.getByRole('button', { name: /Download payslip PDF for September/ })).toBeEnabled())
+      await openMenu('September')
+      await waitFor(async () => expect(await pdfItem('September')).toBeEnabled())
     })
 
     it('tells the user and recovers when the PDF cannot be fetched', async () => {
@@ -143,18 +154,19 @@ describe('MyPayslipsPage', () => {
       openPayslipPdf.mockRejectedValue(new Error('nope'))
       renderWithProviders(<MyPayslipsPage />)
 
-      await userEvent.click(await screen.findByRole('button', { name: /Download payslip PDF for August/ }))
+      await openMenu('August')
+      await userEvent.click(await pdfItem('August'))
 
-      await waitFor(() => expect(screen.getByRole('button', { name: /Download payslip PDF for August/ })).toBeEnabled())
+      await openMenu('August')
+      await waitFor(async () => expect(await pdfItem('August')).toBeEnabled())
     })
 
     it('offers the PDF as the main download in the payslip drawer, with CSV as the alternative', async () => {
       respond()
       renderWithProviders(<MyPayslipsPage />)
 
-      const table = await screen.findByRole('table')
-      const octoberRow = within(table).getByText(/October/).closest('tr')!
-      await userEvent.click(within(octoberRow).getByRole('button', { name: /View/ }))
+      await openMenu('October')
+      await userEvent.click(await screen.findByRole('menuitem', { name: /View/ }))
 
       const pdfButton = await screen.findByRole('button', { name: 'Download Payslip (PDF)' })
       expect(screen.getByRole('button', { name: 'Download as CSV' })).toBeInTheDocument()

@@ -78,9 +78,9 @@ describe('Sidebar', () => {
     it('groups pages by who they are for, not one long list', () => {
       render()
       expect(links('Main')).toEqual(['Dashboard'])
-      expect(links('My work')).toEqual(['Attendance', 'Leave', 'Payroll', 'My Assets', 'Resignation', 'My Attendance Reports'])
+      expect(links('My work')).toEqual(['Attendance', 'Leave', 'Payroll', 'My Assets'])
       expect(links('Work')).toEqual(['Projects', 'Chat3'])
-      expect(links('Company')).toEqual(['Policies', 'Holidays & Events'])
+      expect(links('Company')).toEqual(['Policies'])
     })
 
     it('leaves out whole sections they have nothing in, labels included', () => {
@@ -184,13 +184,7 @@ describe('Sidebar', () => {
       expect(screen.queryByRole('button', { name: 'Logout' })).not.toBeInTheDocument()
     })
 
-    it('links to the profile for people who have an employee record', () => {
-      render()
-      expect(screen.getByRole('link', { name: 'Profile' })).toBeInTheDocument()
-    })
-
-    it('has no profile link for an account without an employee record', () => {
-      auth.employeeId = null
+    it('has no profile link (it lives in the top bar menu)', () => {
       render()
       expect(screen.queryByRole('link', { name: 'Profile' })).not.toBeInTheDocument()
     })

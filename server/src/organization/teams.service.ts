@@ -3,6 +3,7 @@ import {
   Injectable,
   NotFoundException,
 } from '@nestjs/common';
+import type { Prisma } from '../../generated/prisma/client';
 import { PrismaService } from '../prisma/prisma.service';
 import type { AddTeamMemberDto } from './dto/add-team-member.dto';
 import type { CreateTeamDto } from './dto/create-team.dto';
@@ -21,8 +22,28 @@ const PERSON_SELECT = {
 export class TeamsService {
   constructor(private readonly prisma: PrismaService) {}
 
-  list() {
+  /**
+   * All teams, or with `forUserId` only the teams that person leads or is a
+   * current member of (a user with no employee record belongs to none).
+   */
+  async list(forUserId?: string) {
+    let where: Prisma.TeamWhereInput | undefined;
+    if (forUserId) {
+      const me = await this.prisma.employee.findUnique({
+        where: { userId: forUserId },
+        select: { id: true },
+      });
+      where = me
+        ? {
+            OR: [
+              { teamLeaderId: me.id },
+              { members: { some: { employeeId: me.id, isActive: true } } },
+            ],
+          }
+        : { id: { in: [] } };
+    }
     return this.prisma.team.findMany({
+      where,
       include: {
         department: { select: { id: true, name: true } },
         teamLeader: { select: PERSON_SELECT },

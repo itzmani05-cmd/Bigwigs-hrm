@@ -6,10 +6,14 @@ import {
   Param,
   Patch,
   Post,
+  Query,
   UseGuards,
   ParseUUIDPipe,
 } from '@nestjs/common';
 import { ApiTags } from '@nestjs/swagger';
+import { CurrentUser } from '../auth/current-user.decorator';
+import type { User } from '../../generated/prisma/client';
+import { RbacService } from '../rbac/rbac.service';
 import { JwtAuthGuard } from '../auth/jwt-auth.guard';
 import { PermissionsGuard } from '../rbac/permissions.guard';
 import { RequirePermissions } from '../rbac/require-permissions.decorator';
@@ -22,12 +26,21 @@ import { TeamsService } from './teams.service';
 @UseGuards(JwtAuthGuard, PermissionsGuard)
 @Controller('teams')
 export class TeamsController {
-  constructor(private readonly teamsService: TeamsService) {}
+  constructor(
+    private readonly teamsService: TeamsService,
+    private readonly rbacService: RbacService,
+  ) {}
 
   @Get()
   @RequirePermissions('teams:read')
-  list() {
-    return this.teamsService.list();
+  async list(@CurrentUser() currentUser: User, @Query('scope') scope?: string) {
+    // Only people who manage teams may ask for every team; everyone else, and
+    // anyone who doesn't ask, gets just the teams they lead or belong to.
+    const keys = await this.rbacService.getUserPermissionKeys(currentUser.id);
+    const canSeeAll = keys.has('teams:create') || keys.has('teams:update');
+    return this.teamsService.list(
+      canSeeAll && scope === 'all' ? undefined : currentUser.id,
+    );
   }
 
   @Get(':id')

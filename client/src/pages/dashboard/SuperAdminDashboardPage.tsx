@@ -32,7 +32,7 @@ const SuperAdminDashboardPage = () => {
   // Employees (and anyone else without org-wide access) get the self-service dashboard.
   if (!hasOrgWideAccess) {
     return profile?.employeeId ? (
-      <EmployeeDashboard employeeId={profile.employeeId} />
+      <EmployeeDashboard />
     ) : (
       <div className="space-y-6">
         <DashboardGreeting />

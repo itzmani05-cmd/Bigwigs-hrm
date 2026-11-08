@@ -43,6 +43,29 @@ describe('TeamsService', () => {
     });
   });
 
+  it('lists only teams the person leads or belongs to when given a user', async () => {
+    prisma.employee.findUnique.mockResolvedValue({ id: 'emp-1' });
+    prisma.team.findMany.mockResolvedValue([]);
+
+    await service.list('user-1');
+
+    expect(prisma.team.findMany.mock.calls[0][0].where).toEqual({
+      OR: [
+        { teamLeaderId: 'emp-1' },
+        { members: { some: { employeeId: 'emp-1', isActive: true } } },
+      ],
+    });
+  });
+
+  it('lists no teams for a user without an employee record', async () => {
+    prisma.employee.findUnique.mockResolvedValue(null);
+    prisma.team.findMany.mockResolvedValue([]);
+
+    await service.list('user-1');
+
+    expect(prisma.team.findMany.mock.calls[0][0].where).toEqual({ id: { in: [] } });
+  });
+
   it('shows only current members on a team', async () => {
     prisma.team.findUnique.mockResolvedValue(team());
 

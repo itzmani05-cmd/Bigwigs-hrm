@@ -44,9 +44,9 @@ const InfoRow = ({
   label: string
   value: string
 }) => (
-  <div className="flex items-center gap-3 rounded-control bg-bg-subtle px-3 py-2.5">
-    <span className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-full ${iconClass}`}>
-      <Icon size={18} strokeWidth={1.75} />
+  <div className="flex items-center gap-3 rounded-control bg-bg-subtle px-3 py-1.5">
+    <span className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-full ${iconClass}`}>
+      <Icon size={16} strokeWidth={1.75} />
     </span>
     <div className="min-w-0">
       <p className="text-caption text-on-surface-variant">{label}</p>
@@ -119,7 +119,7 @@ const TodayAttendanceCard = () => {
       : '--:--'
 
   return (
-    <Card className="flex h-full flex-col gap-5">
+    <Card className="flex flex-col gap-3">
       <div className="flex items-start justify-between gap-3">
         <div>
           <h3 className="text-base font-bold text-on-surface">Today's Attendance</h3>
@@ -135,7 +135,7 @@ const TodayAttendanceCard = () => {
         )}
       </div>
 
-      <div className="flex flex-1 flex-col items-center justify-center gap-5 sm:flex-row sm:items-center">
+      <div className="flex flex-col items-center justify-center gap-6 sm:flex-row sm:items-center">
         <div className="relative flex h-40 w-40 shrink-0 items-center justify-center self-center">
           <svg viewBox="0 0 120 120" className="h-full w-full -rotate-90">
             <circle cx="60" cy="60" r={RING_RADIUS} strokeWidth="10" className="fill-none stroke-surface-container-high" />
@@ -151,15 +151,15 @@ const TodayAttendanceCard = () => {
             />
           </svg>
           <div className="absolute flex flex-col items-center">
-            <span className="mb-1.5 flex h-9 w-9 items-center justify-center rounded-full bg-success/10 text-success-text">
-              <Briefcase size={20} strokeWidth={1.75} />
+            <span className="mb-1 flex h-8 w-8 items-center justify-center rounded-full bg-success/10 text-success-text">
+              <Briefcase size={18} strokeWidth={1.75} />
             </span>
             <span className="text-base font-bold text-on-surface">{ringTime}</span>
             <span className="text-caption font-semibold text-success-text">{ringLabel}</span>
           </div>
         </div>
 
-        <div className="flex flex-1 flex-col justify-center gap-2">
+        <div className="flex w-full flex-col justify-center gap-1.5 sm:w-56 sm:flex-none">
           <InfoRow
             icon={LogIn}
             iconClass="bg-info/10 text-info-text"
@@ -186,7 +186,7 @@ const TodayAttendanceCard = () => {
           type="button"
           onClick={() => checkInMutation.mutate()}
           disabled={Boolean(today?.checkInAt) || checkInMutation.isPending}
-          className={`flex flex-1 items-center justify-center gap-2 rounded-control px-4 py-2.5 text-body-semibold transition disabled:cursor-not-allowed disabled:opacity-50 ${
+          className={`flex flex-1 items-center justify-center gap-2 rounded-control px-4 py-2 text-body-semibold transition disabled:cursor-not-allowed disabled:opacity-50 ${
             today?.checkInAt ? SECONDARY_BUTTON : PRIMARY_BUTTON
           }`}
         >
@@ -197,7 +197,7 @@ const TodayAttendanceCard = () => {
           type="button"
           onClick={() => checkOutMutation.mutate()}
           disabled={!today?.checkInAt || Boolean(today?.checkOutAt) || checkOutMutation.isPending}
-          className={`flex flex-1 items-center justify-center gap-2 rounded-control px-4 py-2.5 text-body-semibold transition disabled:cursor-not-allowed disabled:opacity-50 ${
+          className={`flex flex-1 items-center justify-center gap-2 rounded-control px-4 py-2 text-body-semibold transition disabled:cursor-not-allowed disabled:opacity-50 ${
             today?.checkInAt && !today?.checkOutAt ? PRIMARY_BUTTON : SECONDARY_BUTTON
           }`}
         >

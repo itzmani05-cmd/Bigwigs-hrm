@@ -4,10 +4,8 @@ import {
   ChevronDown,
   ClipboardCheck,
   ClipboardList,
-  CalendarDays,
   Flag,
   Building2,
-  FileBarChart,
   Fingerprint,
   FolderKanban,
   LayoutDashboard,
@@ -16,8 +14,6 @@ import {
   PackageCheck,
   Phone,
   Receipt,
-  UserCircle2,
-  UserMinus,
   UserRoundX,
   ListChecks,
   UsersRound,
@@ -59,7 +55,6 @@ const NAV_ORDER = [
   '/projects',
   '/chat',
   '/attendance/team',
-  '/attendance/reports',
   '/employees',
   '/leave/approvals',
   '/offboarding',
@@ -213,13 +208,6 @@ const Sidebar = ({ mobileOpen = false, onClose }: { mobileOpen?: boolean; onClos
       show: hasPermission('attendance:read') && !isSuperAdmin,
     },
     {
-      to: '/attendance/reports',
-      section: 'mine',
-      label: 'My Attendance Reports',
-      icon: FileBarChart,
-      show: hasPermission('attendance:read') && !hasPermission('attendance:read-all') && !isSuperAdmin,
-    },
-    {
       to: '/attendance/team',
       section: 'people',
       label: 'Team Attendance',
@@ -264,13 +252,6 @@ const Sidebar = ({ mobileOpen = false, onClose }: { mobileOpen?: boolean; onClos
       show: onboarding?.status === 'IN_PROGRESS',
     },
     {
-      to: '/exit',
-      section: 'mine',
-      label: 'Resignation',
-      icon: UserMinus,
-      show: !isSuperAdmin && Boolean(profile?.employeeId) && hasPermission('exit:submit'),
-    },
-    {
       to: '/exit-tasks',
       section: 'mine',
       label: 'Exit tasks',
@@ -301,16 +282,6 @@ const Sidebar = ({ mobileOpen = false, onClose }: { mobileOpen?: boolean; onClos
       label: 'Payroll',
       icon: Wallet,
       show: hasPermission('payroll-reports:read') && !hasPermission('payroll-reports:read-all'),
-    },
-    {
-      to: '/calendar',
-      section: 'company',
-      label: 'Holidays & Events',
-      icon: CalendarDays,
-      // Hidden for Super Admin / Admin; they still reach the calendar from the top-bar icon.
-      show:
-        !profile?.roles?.some((role) => role === 'Super Admin' || role === 'Admin') &&
-        (hasPermission('holidays:read') || hasPermission('events:read')),
     },
     { to: '/policies', label: 'Policies', icon: ScrollText, section: 'company', show: hasPermission('policies:read') },
     // Company-wide chat; each project's chat lives on its project page.
@@ -427,16 +398,6 @@ const Sidebar = ({ mobileOpen = false, onClose }: { mobileOpen?: boolean; onClos
             )}
           </nav>
           <div className="flex shrink-0 flex-col gap-0.5 border-t border-sidebar-border px-3 py-3">
-            {profile?.employeeId && (
-              <NavLink
-                to="/settings"
-                onClick={onClose}
-                className={({ isActive }) => topLevelClass(isActive)}
-              >
-                <UserCircle2 size={18} strokeWidth={1.75} className="shrink-0" />
-                <span>Profile</span>
-              </NavLink>
-            )}
             <div className="mt-2 rounded-control bg-sidebar-hover/60 px-3 py-2.5 text-[11px] leading-snug text-sidebar-muted">
               <a
                 href="tel:+916369925623"

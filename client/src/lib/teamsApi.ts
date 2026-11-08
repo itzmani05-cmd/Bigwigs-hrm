@@ -40,7 +40,11 @@ export const personName = (person: Pick<TeamPerson, 'displayName' | 'firstName' 
 
 export const TEAMS_QUERY_KEY = ['org-teams'] as const
 
-export const fetchTeams = () => api.get<OrgTeam[]>('/teams').then((res) => res.data)
+export type TeamsScope = 'mine' | 'all'
+
+/** `mine` = teams the person leads or belongs to. `all` is honoured only for people who manage teams. */
+export const fetchTeams = (scope: TeamsScope = 'mine') =>
+  api.get<OrgTeam[]>('/teams', { params: { scope } }).then((res) => res.data)
 export const fetchTeam = (id: string) => api.get<OrgTeamDetail>(`/teams/${id}`).then((res) => res.data)
 export const createTeam = (input: TeamInput) => api.post<OrgTeam>('/teams', input).then((res) => res.data)
 /** null clears departmentId / teamLeaderId / description. */
