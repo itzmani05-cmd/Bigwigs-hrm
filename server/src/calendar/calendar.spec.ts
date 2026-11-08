@@ -45,6 +45,42 @@ describe('LeaveRequestsService.workingDuration', () => {
       service.workingDuration('2026-10-12', '2026-10-13', true),
     ).rejects.toBeInstanceOf(BadRequestException);
   });
+
+  it('takes half off for a half day at the start and/or end of a longer request', async () => {
+    // Mon 12 Oct to Tue 13 Oct = 2 working days.
+    await expect(
+      service.workingDuration('2026-10-12', '2026-10-13', false, true, false),
+    ).resolves.toBe(1.5);
+    await expect(
+      service.workingDuration('2026-10-12', '2026-10-13', false, true, true),
+    ).resolves.toBe(1);
+    // Mon 12 to Wed 14 = 3 days; half the first day = 2.5. Mon to Thu with both = 3.
+    await expect(
+      service.workingDuration('2026-10-12', '2026-10-14', false, true, false),
+    ).resolves.toBe(2.5);
+    await expect(
+      service.workingDuration('2026-10-12', '2026-10-15', false, true, true),
+    ).resolves.toBe(3);
+  });
+
+  it('rejects a start/end half day that falls on a weekend or holiday', async () => {
+    // Sat 10 Oct is not worked, so it cannot be a half day.
+    await expect(
+      service.workingDuration('2026-10-10', '2026-10-13', false, true, false),
+    ).rejects.toBeInstanceOf(BadRequestException);
+    await expect(
+      service.workingDuration('2026-10-12', '2026-10-17', false, false, true),
+    ).rejects.toBeInstanceOf(BadRequestException);
+  });
+
+  it('rejects start/end half days on a single day or alongside a half-day request', async () => {
+    await expect(
+      service.workingDuration('2026-10-12', '2026-10-12', false, true, false),
+    ).rejects.toBeInstanceOf(BadRequestException);
+    await expect(
+      service.workingDuration('2026-10-12', '2026-10-13', true, false, true),
+    ).rejects.toBeInstanceOf(BadRequestException);
+  });
 });
 
 describe('CalendarService leave visibility', () => {

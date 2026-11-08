@@ -940,6 +940,10 @@ model LeaveRequest {
   isHalfDay   Boolean      @default(false) @map("is_half_day")
   halfDayType HalfDayType? @map("half_day_type")
 
+  // Multi-day requests: only the second half of the first day / first half of the last day is taken.
+  startHalfDay Boolean @default(false) @map("start_half_day")
+  endHalfDay   Boolean @default(false) @map("end_half_day")
+
   reason String?
 
   attachmentId String? @map("attachment_id") @db.Uuid

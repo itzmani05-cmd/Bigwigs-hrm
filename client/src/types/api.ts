@@ -176,6 +176,8 @@ export interface LeaveRequest {
   durationDays: number
   isHalfDay: boolean
   halfDayType: string | null
+  startHalfDay?: boolean
+  endHalfDay?: boolean
   reason: string | null
   attachmentId: string | null
   status: string

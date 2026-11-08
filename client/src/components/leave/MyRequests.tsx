@@ -7,7 +7,7 @@ import { useAuth } from '../../context/AuthContext'
 import type { LeaveRequest } from '../../types/api'
 import Badge from '../ui/Badge'
 import { ErrorState } from '../ui/States'
-import { TableSkeleton } from '../ui/Skeleton'
+import { ListSkeleton } from '../ui/Skeleton'
 import { LEAVE_TYPE_ICONS } from './leaveTypeIcons'
 import { NEW_LEAVE_REQUEST_FORM_ID } from './NewLeaveRequestForm'
 import { formatDate } from '../../lib/format'
@@ -51,7 +51,7 @@ const MyRequests = () => {
         </div>
       </div>
       {isLoading ? (
-        <TableSkeleton columns={5} rows={4} label="Loading requests" />
+        <ListSkeleton rows={3} variant="boxed" trailing label="Loading requests" />
       ) : error ? (
         <div className="p-6">
           <ErrorState message={getApiErrorMessage(error, 'Could not load your leave requests.')} />
@@ -75,62 +75,58 @@ const MyRequests = () => {
           </button>
         </div>
       ) : (
-        <div className="flex-1 overflow-x-auto table-scroll">
-          <table className="w-full min-w-[600px] border-collapse text-left">
-            <thead>
-              <tr className="border-b border-border-base bg-bg-subtle">
-                <th className="text-label-caps px-5 py-3 uppercase text-on-surface-variant">Type</th>
-                <th className="text-label-caps px-5 py-3 uppercase text-on-surface-variant">Duration</th>
-                <th className="text-label-caps px-5 py-3 uppercase text-on-surface-variant">Req On</th>
-                <th className="text-label-caps px-5 py-3 uppercase text-on-surface-variant">Status</th>
-                <th className="text-label-caps px-5 py-3 text-right uppercase text-on-surface-variant">
-                  Action
-                </th>
-              </tr>
-            </thead>
-            <tbody>
-              {data.map((request) => (
-                <tr
-                  key={request.id}
-                  className="group border-b border-border-base transition-colors hover:bg-primary/5"
-                >
-                  <td className="px-6 py-3">
-                    <div className="flex items-center gap-2 text-caption font-semibold text-on-surface">
-                      {createElement(LEAVE_TYPE_ICONS[request.leaveType.code] ?? Calendar, { size: 16, strokeWidth: 1.75, className: 'text-primary' })}
-                      {request.leaveType.name}
-                    </div>
-                  </td>
-                  <td className="px-6 py-3 text-caption text-on-surface-variant">
-                    {formatDate(request.startDate)} to{' '}
-                    {formatDate(request.endDate)}
-                    <div className="text-caption mt-0.5 text-outline-variant">
-                      {Number(request.durationDays)} day(s)
-                    </div>
-                  </td>
-                  <td className="px-6 py-3 text-caption text-on-surface-variant">
-                    {formatDate(request.appliedAt)}
-                  </td>
-                  <td className="px-6 py-3">
-                    <Badge status={request.status} />
-                  </td>
-                  <td className="px-6 py-3 text-right">
-                    {hasPermission('leave-requests:cancel') &&
-                      ['PENDING', 'APPROVED'].includes(request.status) && (
-                        <button
-                          type="button"
-                          onClick={() => cancelMutation.mutate(request.id)}
-                          disabled={cancelMutation.isPending}
-                          className="rounded-control border border-danger/30 px-2.5 py-1 text-caption font-semibold text-danger-text transition-colors hover:bg-danger/10 disabled:opacity-60"
-                        >
-                          Cancel
-                        </button>
-                      )}
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
+        <ul className="flex flex-1 flex-col divide-y divide-border-base">
+          {data.map((request) => {
+            const days = Number(request.durationDays)
+            const sameDay = request.startDate.slice(0, 10) === request.endDate.slice(0, 10)
+            const canCancel =
+              hasPermission('leave-requests:cancel') && ['PENDING', 'APPROVED'].includes(request.status)
+            const halves = [
+              request.isHalfDay && 'Half day',
+              request.startHalfDay && 'First day half',
+              request.endHalfDay && 'Last day half',
+            ].filter(Boolean)
+            return (
+              <li key={request.id} className="flex items-start gap-3 px-5 py-4 transition-colors hover:bg-primary/5">
+                <span className="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-control bg-primary/10 text-primary">
+                  {createElement(LEAVE_TYPE_ICONS[request.leaveType.code] ?? Calendar, { size: 18, strokeWidth: 1.75 })}
+                </span>
+                <div className="min-w-0 flex-1">
+                  <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
+                    <p className="text-body-semibold text-on-surface">{request.leaveType.name}</p>
+                    <span className="rounded-full bg-primary/10 px-2 py-0.5 text-caption font-semibold text-primary">
+                      {days} {days === 1 ? 'day' : 'days'}
+                    </span>
+                    {halves.map((label) => (
+                      <span key={String(label)} className="rounded-full bg-surface-container px-2 py-0.5 text-caption text-on-surface-variant">
+                        {label}
+                      </span>
+                    ))}
+                  </div>
+                  <p className="mt-1 text-caption text-on-surface-variant">
+                    {sameDay
+                      ? formatDate(request.startDate)
+                      : `${formatDate(request.startDate)} → ${formatDate(request.endDate)}`}
+                  </p>
+                  <p className="mt-0.5 text-caption text-outline-variant">Requested {formatDate(request.appliedAt)}</p>
+                </div>
+                <div className="flex shrink-0 flex-col items-end gap-2">
+                  <Badge status={request.status} />
+                  {canCancel && (
+                    <button
+                      type="button"
+                      onClick={() => cancelMutation.mutate(request.id)}
+                      disabled={cancelMutation.isPending}
+                      className="rounded-control border border-danger/30 px-2.5 py-1 text-caption font-semibold text-danger-text transition-colors hover:bg-danger/10 disabled:opacity-60"
+                    >
+                      Cancel
+                    </button>
+                  )}
+                </div>
+              </li>
+            )
+          })}
+        </ul>
       )}
     </div>
   )

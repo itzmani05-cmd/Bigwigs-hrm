@@ -33,7 +33,13 @@ const REQUEST_INCLUDE = {
 export class LeaveRequestsService {
   constructor(private readonly prisma: PrismaService) {}
 
-  async workingDuration(startKey: string, endKey: string, isHalfDay: boolean) {
+  async workingDuration(
+    startKey: string,
+    endKey: string,
+    isHalfDay: boolean,
+    startHalf = false,
+    endHalf = false,
+  ) {
     if (daysBetween(startKey, endKey).length > MAX_LEAVE_SPAN_DAYS) {
       throw new BadRequestException(
         `A single leave request can span at most ${MAX_LEAVE_SPAN_DAYS} days`,
@@ -45,6 +51,12 @@ export class LeaveRequestsService {
       );
     }
 
+    if ((startHalf || endHalf) && (isHalfDay || startKey === endKey)) {
+      throw new BadRequestException(
+        'Half days at the start or end only apply to a request over several days; use a half-day request for a single day',
+      );
+    }
+
     const holidays = await this.prisma.holiday.findMany({
       where: {
         isActive: true,
@@ -53,18 +65,31 @@ export class LeaveRequestsService {
       },
       select: { holidayDate: true },
     });
-    const workingDays = workingDayKeys(
+    const workingKeys = workingDayKeys(
       startKey,
       endKey,
       new Set(holidays.map((holiday) => dateToKey(holiday.holidayDate))),
-    ).length;
+    );
+    const workingDays = workingKeys.length;
 
     if (workingDays === 0) {
       throw new BadRequestException(
         'The selected dates fall on weekends or holidays, so there are no working days to take leave on',
       );
     }
-    return isHalfDay ? 0.5 : workingDays;
+    if (isHalfDay) return 0.5;
+    // A half day only means something on a day that is actually worked.
+    if (startHalf && !workingKeys.includes(startKey)) {
+      throw new BadRequestException(
+        `${startKey} is a weekend or holiday, so it can't be a half day. Start the request on a working day or untick "First day is a half day"`,
+      );
+    }
+    if (endHalf && !workingKeys.includes(endKey)) {
+      throw new BadRequestException(
+        `${endKey} is a weekend or holiday, so it can't be a half day. End the request on a working day or untick "Last day is a half day"`,
+      );
+    }
+    return workingDays - (startHalf ? 0.5 : 0) - (endHalf ? 0.5 : 0);
   }
 
   async getEmployeeForUser(userId: string) {
@@ -97,6 +122,8 @@ export class LeaveRequestsService {
       dto.startDate.slice(0, 10),
       dto.endDate.slice(0, 10),
       Boolean(dto.isHalfDay),
+      Boolean(dto.startHalfDay),
+      Boolean(dto.endHalfDay),
     );
 
     const year = startDate.getFullYear();
@@ -125,6 +152,8 @@ export class LeaveRequestsService {
           durationDays,
           isHalfDay: dto.isHalfDay ?? false,
           halfDayType: dto.halfDayType,
+          startHalfDay: dto.startHalfDay ?? false,
+          endHalfDay: dto.endHalfDay ?? false,
           reason: dto.reason,
           attachmentId: dto.attachmentId,
           appliedAt: new Date(),

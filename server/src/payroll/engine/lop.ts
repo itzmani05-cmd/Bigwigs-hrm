@@ -20,6 +20,10 @@ interface ApprovedLeave {
   /** YYYY-MM-DD */
   end: string;
   isHalfDay: boolean;
+  /** Multi-day leave: only the second half of `start` is taken. */
+  startHalfDay?: boolean;
+  /** Multi-day leave: only the first half of `end` is taken. */
+  endHalfDay?: boolean;
   isPaid: boolean;
 }
 
@@ -117,8 +121,12 @@ export function buildDayLedger(input: LedgerInput): DayLedger {
     const attendance = attendanceByDate.get(key);
     const leave = leaveOn(key);
     if (leave) {
-      const leaveDays = leave.isHalfDay ? 0.5 : 1;
-      if (leave.isHalfDay) ledger.halfDays += 1;
+      const half =
+        leave.isHalfDay ||
+        (key === leave.start && Boolean(leave.startHalfDay)) ||
+        (key === leave.end && Boolean(leave.endHalfDay));
+      const leaveDays = half ? 0.5 : 1;
+      if (half) ledger.halfDays += 1;
       if (leave.isPaid) {
         ledger.paidLeaveDays += leaveDays;
       } else {
@@ -126,13 +134,13 @@ export function buildDayLedger(input: LedgerInput): DayLedger {
         ledger.lopEntries.push({
           date: key,
           days: leaveDays,
-          source: leave.isHalfDay ? 'HALF_DAY' : 'UNPAID_LEAVE',
+          source: half ? 'HALF_DAY' : 'UNPAID_LEAVE',
           leaveRequestId: leave.id,
-          reason: leave.isHalfDay ? 'Unpaid half-day leave' : 'Unpaid leave',
+          reason: half ? 'Unpaid half-day leave' : 'Unpaid leave',
         });
       }
       // The other half of a half-day leave counts as worked if they showed up.
-      if (leave.isHalfDay && attendance && attendance.status !== 'ABSENT') {
+      if (half && attendance && attendance.status !== 'ABSENT') {
         ledger.presentDays += 0.5;
       }
       continue;

@@ -17,6 +17,8 @@ const applySchema = z
     endDate: z.string().min(1, 'End date is required'),
     isHalfDay: z.boolean().optional(),
     halfDayType: z.string().optional(),
+    startHalfDay: z.boolean().optional(),
+    endHalfDay: z.boolean().optional(),
     reason: z.string().max(REASON_MAX_LENGTH).optional(),
   })
   .refine((values) => values.endDate >= values.startDate, {
@@ -55,13 +57,20 @@ const NewLeaveRequestForm = ({ employeeId }: { employeeId: string }) => {
   } = useForm<ApplyFormValues>({ resolver: zodResolver(applySchema) })
 
   const isHalfDay = useWatch({ control, name: 'isHalfDay' })
+  const startDate = useWatch({ control, name: 'startDate' })
+  const endDate = useWatch({ control, name: 'endDate' })
+  // A single day can only be a whole or a half day; several days can also begin or end on a half day (1.5, 2.5, 3.5…).
+  const isMultiDay = Boolean(startDate && endDate && endDate > startDate)
   const reasonLength = (useWatch({ control, name: 'reason' }) ?? '').length
 
   const mutation = useMutation({
     mutationFn: async (values: ApplyFormValues) => {
       const { data } = await api.post<LeaveRequest>('/leave-requests', {
         ...values,
-        halfDayType: values.isHalfDay ? values.halfDayType || 'FIRST_HALF' : undefined,
+        isHalfDay: isMultiDay ? false : values.isHalfDay,
+        halfDayType: !isMultiDay && values.isHalfDay ? values.halfDayType || 'FIRST_HALF' : undefined,
+        startHalfDay: isMultiDay ? Boolean(values.startHalfDay) : false,
+        endHalfDay: isMultiDay ? Boolean(values.endHalfDay) : false,
       })
       return data
     },
@@ -132,15 +141,33 @@ const NewLeaveRequestForm = ({ employeeId }: { employeeId: string }) => {
           </label>
         </div>
 
-        <label className="flex items-center gap-2 text-sm text-on-surface-variant">
-          <input type="checkbox" {...register('isHalfDay')} />
-          This is a half-day request
-        </label>
-        {isHalfDay && (
-          <select className={leaveInputClass} {...register('halfDayType')}>
-            <option value="FIRST_HALF">First Half</option>
-            <option value="SECOND_HALF">Second Half</option>
-          </select>
+        {isMultiDay ? (
+          <div className="flex flex-col gap-2 rounded-control bg-bg-subtle p-3">
+            <p className="text-caption text-on-surface-variant">
+              Need a half day at either end? Tick below to count 0.5 day instead of 1 (e.g. 1.5, 2.5 days). The first and last dates must be working days (not weekends or holidays).
+            </p>
+            <label className="flex items-center gap-2 text-sm text-on-surface-variant">
+              <input type="checkbox" {...register('startHalfDay')} />
+              First day is a half day (leave from the afternoon)
+            </label>
+            <label className="flex items-center gap-2 text-sm text-on-surface-variant">
+              <input type="checkbox" {...register('endHalfDay')} />
+              Last day is a half day (leave until the afternoon)
+            </label>
+          </div>
+        ) : (
+          <>
+            <label className="flex items-center gap-2 text-sm text-on-surface-variant">
+              <input type="checkbox" {...register('isHalfDay')} />
+              This is a half-day request
+            </label>
+            {isHalfDay && (
+              <select className={leaveInputClass} {...register('halfDayType')}>
+                <option value="FIRST_HALF">First Half</option>
+                <option value="SECOND_HALF">Second Half</option>
+              </select>
+            )}
+          </>
         )}
 
         <label className="block">

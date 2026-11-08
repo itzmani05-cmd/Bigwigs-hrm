@@ -22,6 +22,16 @@ export class ApplyLeaveDto {
   @IsBoolean()
   isHalfDay?: boolean;
 
+  /** Multi-day only: take just the second half of the first day. */
+  @IsOptional()
+  @IsBoolean()
+  startHalfDay?: boolean;
+
+  /** Multi-day only: take just the first half of the last day. */
+  @IsOptional()
+  @IsBoolean()
+  endHalfDay?: boolean;
+
   @IsOptional()
   @IsEnum(HalfDayType)
   halfDayType?: HalfDayType;
