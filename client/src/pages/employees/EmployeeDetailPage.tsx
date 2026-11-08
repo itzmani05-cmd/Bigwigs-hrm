@@ -19,7 +19,7 @@ import type { Employee, PaginatedResult, PersonalInfo } from '../../types/api'
 import { formatDate } from '../../lib/format'
 import { useConfirm } from '../../context/confirmContext'
 import { lazyPage } from '../../lib/lazyPage'
-import { Building2, Calendar, ChevronRight, type LucideIcon, Mail, MapPin, Pencil, Phone, Power } from 'lucide-react'
+import { Building2, Calendar, type LucideIcon, Mail, MapPin, Pencil, Phone, Power } from 'lucide-react'
 
 // Tabs other than the landing ones, and the edit modal, load on demand.
 const TeamSection = lazyPage(() => import('../../components/employee/TeamSection'))
@@ -108,14 +108,6 @@ const EmployeeDetailContent = ({ employeeId }: { employeeId: string }) => {
 
   return (
     <div>
-      <nav className="mb-6 flex items-center gap-2 text-caption text-outline">
-        <Link to="/employees" className="transition-colors hover:text-primary">
-          People
-        </Link>
-        <ChevronRight size={14} strokeWidth={1.75} />
-        <span className="text-body-semibold text-on-surface">{employeeName(employee)}</span>
-      </nav>
-
       <div className="flex flex-col gap-6 xl:flex-row">
         {/* Left column */}
         <div className="flex w-full flex-col gap-6 xl:w-1/3">
