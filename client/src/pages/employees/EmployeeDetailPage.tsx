@@ -19,7 +19,7 @@ import type { Employee, PaginatedResult, PersonalInfo } from '../../types/api'
 import { formatDate } from '../../lib/format'
 import { useConfirm } from '../../context/confirmContext'
 import { lazyPage } from '../../lib/lazyPage'
-import { Building2, Calendar, type LucideIcon, Mail, MapPin, Pencil, Phone, Power } from 'lucide-react'
+import { Building2, Calendar, Clock, type LucideIcon, Mail, MapPin, Pencil, Phone, Power } from 'lucide-react'
 
 // Tabs other than the landing ones, and the edit modal, load on demand.
 const TeamSection = lazyPage(() => import('../../components/employee/TeamSection'))
@@ -31,14 +31,62 @@ const EditEmployeeModal = lazyPage(() => import('../../components/employee/EditE
 const employeeName = (employee: { displayName: string | null; firstName: string; lastName: string | null }) =>
   employee.displayName || [employee.firstName, employee.lastName].filter(Boolean).join(' ')
 
+const initialsOf = (name: string) =>
+  name
+    .split(' ')
+    .map((part) => part[0])
+    .slice(0, 2)
+    .join('')
+    .toUpperCase()
+
+/** One line of contact info: icon, small caption, value (long emails wrap instead of overflowing). */
 const InfoRow = ({ icon: Icon, label, value }: { icon: LucideIcon; label: string; value: string }) => (
-  <div className="flex items-start">
-    <Icon size={20} strokeWidth={1.75} className="mr-3 mt-0.5 shrink-0 text-outline" />
-    <div>
-      <p className="text-label-caps mb-0.5 text-outline">{label}</p>
-      <p className="text-body text-on-surface">{value}</p>
+  <div className="flex items-start gap-3">
+    <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-control bg-primary/10 text-primary">
+      <Icon size={18} strokeWidth={1.75} />
+    </span>
+    <div className="min-w-0">
+      <p className="text-label-caps text-outline">{label}</p>
+      <p className="text-body break-words text-on-surface">{value}</p>
     </div>
   </div>
+)
+
+/** A cell in the quick-facts strip under the profile header. */
+const Fact = ({ icon: Icon, label, value, sub }: { icon: LucideIcon; label: string; value: string; sub?: string }) => (
+  <div className="flex items-start gap-3 p-5">
+    <Icon size={24} strokeWidth={1.75} className="mt-1 shrink-0 text-primary" />
+    <div className="min-w-0">
+      <p className="text-label-caps text-xs text-outline">{label}</p>
+      <p className="mt-0.5 truncate text-lg font-semibold text-on-surface">{value}</p>
+      {sub && <p className="text-sm text-on-surface-variant">{sub}</p>}
+    </div>
+  </div>
+)
+
+const PersonLink = ({
+  person,
+  size = 'md',
+}: {
+  person: { id: string; displayName: string | null; firstName: string; lastName: string | null; designation?: { name: string } | null }
+  size?: 'sm' | 'md'
+}) => (
+  <Link
+    to={`/employees/${person.id}`}
+    className="flex items-center gap-3 rounded-control border border-border-base p-2.5 transition-colors hover:border-primary/40 hover:bg-primary/5"
+  >
+    <span
+      className={`flex shrink-0 items-center justify-center rounded-full bg-primary/10 font-bold text-primary ${
+        size === 'md' ? 'h-10 w-10 text-xs' : 'h-8 w-8 text-[11px]'
+      }`}
+    >
+      {initialsOf(employeeName(person))}
+    </span>
+    <span className="min-w-0">
+      <span className="text-body-semibold block truncate text-on-surface">{employeeName(person)}</span>
+      <span className="text-caption block truncate text-outline">{person.designation?.name ?? ''}</span>
+    </span>
+  </Link>
 )
 
 const TABS = ['Overview', 'Profile', 'Team', 'Leave', 'Documents', 'Onboarding'] as const
@@ -99,47 +147,64 @@ const EmployeeDetailContent = ({ employeeId }: { employeeId: string }) => {
     return <ErrorState message={getApiErrorMessage(error, 'Could not load this employee.')} />
 
   const isActive = employee.employmentStatus === 'ACTIVE'
-  const initials = employeeName(employee)
-    .split(' ')
-    .map((part) => part[0])
-    .slice(0, 2)
-    .join('')
-    .toUpperCase()
+  const initials = initialsOf(employeeName(employee))
+  const shift = employee.shift
+  const visibleTabs = TABS.filter(
+    (item) =>
+      (item !== 'Profile' ||
+        hasPermission('employee-personal-info:read') ||
+        hasPermission('employee-emergency-contacts:read') ||
+        hasPermission('employee-bank-details:read')) &&
+      (item !== 'Leave' || hasPermission('leave-balances:read')) &&
+      (item !== 'Documents' || hasPermission('employee-documents:read')) &&
+      (item !== 'Onboarding' || hasPermission('checklists:read')),
+  )
 
   return (
-    <div>
-      <div className="flex flex-col gap-6 xl:flex-row">
-        {/* Left column */}
-        <div className="flex w-full flex-col gap-6 xl:w-1/3">
-          {/* Profile header */}
-          <div className="flex flex-col items-center rounded-surface border border-border-base bg-surface-container-lowest p-5 shadow-sm text-center">
-            <div className="mb-4">
-              <ProfilePhotoEditor employee={employee} initials={initials}>
+    <div className="space-y-6">
+      {/* Profile header */}
+      <section className="overflow-hidden rounded-surface border border-border-base bg-surface-container-lowest shadow-sm">
+        <div className="h-24 bg-gradient-to-r from-primary/20 via-primary/10 to-transparent sm:h-28" />
+        <div className="flex flex-col gap-5 px-5 pb-5 sm:px-6 md:flex-row md:items-end md:justify-between">
+          <div className="-mt-16 flex flex-col items-center gap-4 text-center md:-mt-14 md:flex-row md:items-end md:text-left">
+            <ProfilePhotoEditor employee={employee} initials={initials}>
               <span
                 className={`absolute bottom-1 right-1 h-5 w-5 rounded-full border-2 border-surface ${
                   isActive ? 'bg-success' : 'bg-outline'
                 }`}
                 title={isActive ? 'Active' : 'Inactive'}
               />
-              </ProfilePhotoEditor>
+            </ProfilePhotoEditor>
+            <div className="min-w-0 md:pb-1">
+              <h1 className="text-page-title text-on-surface">{employeeName(employee)}</h1>
+              <p className="mb-2 font-medium text-primary">{employee.designation?.name ?? 'No designation'}</p>
+              <div className="flex flex-wrap items-center justify-center gap-2 md:justify-start">
+                <span className="text-caption rounded-control border border-border-base bg-surface-container-high px-2 py-0.5 text-on-surface-variant">
+                  ID: {employee.employeeCode}
+                </span>
+                <span
+                  className={`text-caption rounded-control border px-2 py-0.5 ${
+                    isActive ? 'border-success/20 bg-success/10 text-success-text' : 'border-outline/20 bg-outline/10 text-outline'
+                  }`}
+                >
+                  {isActive ? 'Active' : 'Inactive'}
+                </span>
+                {presence && <PresenceBadge status={presence.status} lastActiveAt={presence.lastActiveAt} />}
+              </div>
             </div>
-            <h1 className="text-page-title text-on-surface">{employeeName(employee)}</h1>
-            <p className="mb-1 font-medium text-primary">{employee.designation?.name ?? 'No designation'}</p>
-            <div className="mb-3 min-h-4">
-              {presence && <PresenceBadge status={presence.status} lastActiveAt={presence.lastActiveAt} />}
-            </div>
-            <div className="mb-6 flex items-center gap-2">
-              <span className="text-caption rounded-control border border-border-base bg-surface-container-high px-2 py-0.5 text-on-surface-variant">
-                ID: {employee.employeeCode}
-              </span>
-              <span
-                className={`text-caption rounded-control border px-2 py-0.5 ${
-                  isActive ? 'border-success/20 bg-success/10 text-success-text' : 'border-outline/20 bg-outline/10 text-outline'
-                }`}
+          </div>
+
+          <div className="flex flex-wrap items-center justify-center gap-2 md:justify-end md:pb-1">
+            {hasPermission('employees:update') && (
+              <button
+                type="button"
+                onClick={() => setEditing(true)}
+                className="text-body-semibold flex items-center gap-2 rounded-control border border-border-base px-4 py-2 text-primary transition-colors hover:bg-primary/5"
               >
-                {isActive ? 'Active' : 'Inactive'}
-              </span>
-            </div>
+                <Pencil size={14} strokeWidth={1.75} />
+                Edit details
+              </button>
+            )}
             {hasPermission(isActive ? 'employees:deactivate' : 'employees:activate') && (
               <button
                 type="button"
@@ -153,7 +218,7 @@ const EmployeeDetailContent = ({ employeeId }: { employeeId: string }) => {
                   statusMutation.mutate(!isActive)
                 }}
                 disabled={statusMutation.isPending}
-                className={`text-body-semibold flex w-full items-center justify-center gap-2 rounded-control border py-2 transition-colors disabled:opacity-60 ${
+                className={`text-body-semibold flex items-center gap-2 rounded-control border px-4 py-2 transition-colors disabled:opacity-60 ${
                   isActive
                     ? 'border-danger/40 text-danger-text hover:bg-danger/10'
                     : 'border-success/40 text-success-text hover:bg-success/10'
@@ -163,105 +228,27 @@ const EmployeeDetailContent = ({ employeeId }: { employeeId: string }) => {
                 {isActive ? 'Deactivate' : 'Activate'}
               </button>
             )}
-            {hasPermission('employees:update') && (
-              <button
-                type="button"
-                onClick={() => setEditing(true)}
-                className="text-body-semibold mt-2 flex w-full items-center justify-center gap-2 rounded-control border border-border-base py-2 text-primary transition-colors hover:bg-primary/5"
-              >
-                <Pencil size={14} strokeWidth={1.75} />
-                Edit details
-              </button>
-            )}
           </div>
-
-          {/* Core information */}
-          <div className="rounded-surface border border-border-base bg-surface-container-lowest p-5 shadow-sm">
-            <h3 className="mb-4 text-section-heading text-on-surface">Core Information</h3>
-            <div className="space-y-4">
-              <InfoRow icon={Mail} label="EMAIL" value={employee.user.email} />
-              {canPersonalInfo && personalInfo?.phone && <InfoRow icon={Phone} label="PHONE" value={personalInfo.phone} />}
-              <InfoRow icon={Building2} label="DEPARTMENT" value={employee.department?.name ?? '—'} />
-              <InfoRow
-                icon={Calendar}
-                label="JOINING DATE"
-                value={formatDate(employee.joiningDate)}
-              />
-              {employee.workLocation && <InfoRow icon={MapPin} label="WORK LOCATION" value={employee.workLocation} />}
-            </div>
-          </div>
-
-          {/* Hierarchy */}
-          {(employee.reportingManager || directReports.length > 0) && (
-            <div className="rounded-surface border border-border-base bg-surface-container-lowest p-5 shadow-sm">
-              <h3 className="mb-4 text-section-heading text-on-surface">Hierarchy</h3>
-              {employee.reportingManager && (
-                <div className="mb-4">
-                  <p className="text-label-caps mb-2 text-outline">REPORTS TO</p>
-                  <Link
-                    to={`/employees/${employee.reportingManager.id}`}
-                    className="flex items-center gap-3 rounded-control border border-border-base bg-bg-subtle p-3 transition-colors hover:bg-surface-container-low"
-                  >
-                    <div className="flex h-10 w-10 items-center justify-center rounded-full bg-surface-container-high text-xs font-bold text-primary">
-                      {employeeName(employee.reportingManager)
-                        .split(' ')
-                        .map((part) => part[0])
-                        .slice(0, 2)
-                        .join('')
-                        .toUpperCase()}
-                    </div>
-                    <div>
-                      <p className="text-body-semibold text-on-surface">{employeeName(employee.reportingManager)}</p>
-                      <p className="text-caption text-outline">
-                        {employee.reportingManager.designation?.name ?? ''}
-                      </p>
-                    </div>
-                  </Link>
-                </div>
-              )}
-              {directReports.length > 0 && (
-                <div className="mt-4">
-                  <p className="text-label-caps mb-2 text-outline">DIRECT REPORTS ({directReports.length})</p>
-                  <div className="space-y-2">
-                    {directReports.map((report) => (
-                      <Link
-                        key={report.id}
-                        to={`/employees/${report.id}`}
-                        className="flex items-center gap-3 rounded-control border border-border-base p-2 transition-colors hover:bg-surface-container-low"
-                      >
-                        <div className="flex h-8 w-8 items-center justify-center rounded-full bg-surface-container-high text-[11px] font-bold text-primary">
-                          {employeeName(report).split(' ').map((part) => part[0]).slice(0, 2).join('').toUpperCase()}
-                        </div>
-                        <div>
-                          <p className="text-body text-on-surface">{employeeName(report)}</p>
-                          <p className="text-caption text-outline">{report.designation?.name ?? ''}</p>
-                        </div>
-                      </Link>
-                    ))}
-                  </div>
-                </div>
-              )}
-            </div>
-          )}
         </div>
 
-        {/* Right column: tabs */}
-        <div className="flex w-full flex-col xl:w-2/3">
-          <Tabs
-            tabs={TABS.filter(
-              (item) =>
-                (item !== 'Profile' ||
-                  hasPermission('employee-personal-info:read') ||
-                  hasPermission('employee-emergency-contacts:read') ||
-                  hasPermission('employee-bank-details:read')) &&
-                (item !== 'Leave' || hasPermission('leave-balances:read')) &&
-                (item !== 'Documents' || hasPermission('employee-documents:read')) &&
-                (item !== 'Onboarding' || hasPermission('checklists:read')),
-            ).map((item) => ({ id: item, label: item }))}
-            value={tab}
-            onChange={setTab}
-            className="mb-6"
+        {/* Quick facts */}
+        <div className="grid grid-cols-1 divide-y divide-border-base border-t border-border-base sm:grid-cols-2 sm:divide-y-0 lg:grid-cols-4 lg:divide-x">
+          <Fact icon={Building2} label="DEPARTMENT" value={employee.department?.name ?? '—'} />
+          <Fact
+            icon={Clock}
+            label="SHIFT"
+            value={shift?.name ?? 'No shift'}
+            sub={shift?.isOvernight ? 'Overnight' : undefined}
           />
+          <Fact icon={MapPin} label="WORK LOCATION" value={employee.workLocation ?? '—'} />
+          <Fact icon={Calendar} label="JOINED" value={formatDate(employee.joiningDate)} />
+        </div>
+      </section>
+
+      <div className="flex flex-col gap-6 xl:flex-row xl:items-start">
+        {/* Main column: tabs */}
+        <div className="flex min-w-0 flex-1 flex-col">
+          <Tabs tabs={visibleTabs.map((item) => ({ id: item, label: item }))} value={tab} onChange={setTab} className="mb-6" />
 
           {tab === 'Overview' && <EmployeeOverview employee={employee} />}
           {tab === 'Profile' && (
@@ -269,10 +256,7 @@ const EmployeeDetailContent = ({ employeeId }: { employeeId: string }) => {
               <PersonalInfoSection employeeId={employeeId} canEdit={hasPermission('employee-personal-info:update')} />
               <EmergencyContactsSection employeeId={employeeId} />
               {hasPermission('employee-bank-details:read') && (
-                <BankDetailsSection
-                  employeeId={employeeId}
-                  canRequest={employeeId === profile?.employeeId}
-                />
+                <BankDetailsSection employeeId={employeeId} canRequest={employeeId === profile?.employeeId} />
               )}
             </div>
           )}
@@ -283,6 +267,39 @@ const EmployeeDetailContent = ({ employeeId }: { employeeId: string }) => {
             {tab === 'Onboarding' && <OnboardingChecklistSection employeeId={employeeId} />}
           </Suspense>
         </div>
+
+        {/* Side column */}
+        <aside className="flex w-full flex-col gap-6 xl:w-[26rem] xl:shrink-0">
+          <div className="rounded-surface border border-border-base bg-surface-container-lowest p-5 shadow-sm">
+            <h3 className="mb-4 text-section-heading text-on-surface">Contact</h3>
+            <div className="space-y-4">
+              <InfoRow icon={Mail} label="EMAIL" value={employee.user.email} />
+              {canPersonalInfo && personalInfo?.phone && <InfoRow icon={Phone} label="PHONE" value={personalInfo.phone} />}
+            </div>
+          </div>
+
+          {(employee.reportingManager || directReports.length > 0) && (
+            <div className="rounded-surface border border-border-base bg-surface-container-lowest p-5 shadow-sm">
+              <h3 className="mb-4 text-section-heading text-on-surface">Hierarchy</h3>
+              {employee.reportingManager && (
+                <div>
+                  <p className="text-label-caps mb-2 text-outline">REPORTS TO</p>
+                  <PersonLink person={employee.reportingManager} />
+                </div>
+              )}
+              {directReports.length > 0 && (
+                <div className={employee.reportingManager ? 'mt-5' : ''}>
+                  <p className="text-label-caps mb-2 text-outline">DIRECT REPORTS ({directReports.length})</p>
+                  <div className="max-h-72 space-y-2 overflow-y-auto">
+                    {directReports.map((report) => (
+                      <PersonLink key={report.id} person={report} size="sm" />
+                    ))}
+                  </div>
+                </div>
+              )}
+            </div>
+          )}
+        </aside>
       </div>
 
       {editing && (

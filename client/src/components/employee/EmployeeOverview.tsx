@@ -47,14 +47,15 @@ const EmployeeOverview = ({ employee }: { employee: Employee }) => {
   return (
     <div className="space-y-6">
       <div className="grid grid-cols-2 gap-gutter">
-        <StatTile value={roles[0] ?? 'No role'} label="Role" sublabel={roles.slice(1).join(', ') || undefined} />
-        <StatTile value={formatEnum(employee.employmentType)} label="Employment type" />
+        <StatTile size="sm" value={roles[0] ?? 'No role'} label="Role" sublabel={roles.slice(1).join(', ') || undefined} />
+        <StatTile size="sm" value={formatEnum(employee.employmentType)} label="Employment type" />
         <StatTile
+          size="sm"
           value={employee.shift?.name ?? 'No shift'}
           label="Shift"
-          sublabel={employee.shift ? `${employee.shift.startTime.slice(11, 16)} – ${employee.shift.endTime.slice(11, 16)}` : undefined}
+          sublabel={employee.shift?.isOvernight ? 'Overnight' : undefined}
         />
-        <StatTile value={tenure(employee.joiningDate)} label="Tenure" sublabel={`Joined ${formatDate(employee.joiningDate)}`} />
+        <StatTile size="sm" value={tenure(employee.joiningDate)} label="Tenure" sublabel={`Joined ${formatDate(employee.joiningDate)}`} />
       </div>
 
       <Card>

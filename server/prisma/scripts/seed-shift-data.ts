@@ -473,6 +473,57 @@ async function seed(prisma: PrismaClient) {
     console.log('Attendance: every day in range already present, nothing added.');
   }
 
+  // ---- sign-in sessions + page visits (Activity page, "last seen") ----------------------------
+  const userIds = PEOPLE.map((p) => emp.get(p.code)!.userId);
+  const haveSessions = await prisma.userSession.count({ where: { userId: { in: userIds } } });
+  if (haveSessions === 0) {
+    const userOf = new Map(PEOPLE.map((p) => [emp.get(p.code)!.id, emp.get(p.code)!.userId]));
+    const worked = await prisma.attendance.findMany({
+      where: { employeeId: { in: ids }, checkInAt: { not: null }, checkOutAt: { not: null } },
+      select: { employeeId: true, attendanceDate: true, checkInAt: true, checkOutAt: true },
+    });
+    const PAGES: Array<[string, string]> = [
+      ['/dashboard', 'Dashboard'],
+      ['/attendance', 'Attendance'],
+      ['/leave', 'Leave'],
+      ['/my-team', 'My Team'],
+      ['/calendar', 'Holidays & Events'],
+      ['/chat', 'Chat'],
+      ['/policies', 'Policies'],
+    ];
+    const sessionRows: Prisma.UserSessionCreateManyInput[] = [];
+    const visitRows: Prisma.PageVisitCreateManyInput[] = [];
+    for (const a of worked) {
+      const userId = userOf.get(a.employeeId)!;
+      const r = rng(`${a.employeeId}:${ymd(a.attendanceDate)}:session`);
+      const startedAt = new Date(a.checkInAt!.getTime() + Math.floor(r() * 5) * 60_000);
+      const endedAt = a.checkOutAt!;
+      const sessionId = randomUUID();
+      sessionRows.push({ id: sessionId, userId, startedAt, lastActiveAt: endedAt, endedAt, currentPath: '/dashboard', status: 'ENDED' });
+      let cursor = startedAt.getTime();
+      const visits = 4 + Math.floor(r() * 3);
+      for (let v = 0; v < visits && cursor < endedAt.getTime(); v += 1) {
+        const [url, pageName] = PAGES[Math.floor(r() * PAGES.length)];
+        const minutes = 5 + Math.floor(r() * 50);
+        const leftAt = Math.min(cursor + minutes * 60_000, endedAt.getTime());
+        visitRows.push({
+          userId,
+          sessionId,
+          url,
+          pageName,
+          visitedAt: new Date(cursor),
+          leftAt: new Date(leftAt),
+          durationSeconds: Math.round((leftAt - cursor) / 1000),
+        });
+        cursor = leftAt + Math.floor(r() * 40) * 60_000;
+      }
+    }
+    for (const part of chunk(sessionRows)) await prisma.userSession.createMany({ data: part });
+    for (const part of chunk(visitRows)) await prisma.pageVisit.createMany({ data: part });
+    added('user_sessions', sessionRows.length);
+    added('page_visits', visitRows.length);
+  }
+
   console.log('\nAdded:');
   const entries = Object.entries(tally);
   const width = Math.max(...entries.map(([k]) => k.length), 5);

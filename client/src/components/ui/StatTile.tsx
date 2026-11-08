@@ -46,6 +46,8 @@ interface StatTileProps {
   loading?: boolean
   /** Makes the whole tile a link to the list behind the number. */
   to?: string
+  /** `sm` for tiles that hold a word or two (a role, a shift) rather than a big number. */
+  size?: 'md' | 'sm'
 }
 
 /**
@@ -53,7 +55,7 @@ interface StatTileProps {
  * note underneath. An icon chip is optional and its colour carries meaning
  * (see `tone`), so only add one where it tells the tiles in a row apart.
  */
-const StatTile = ({ value, label, sublabel, trend, icon: Icon, tone = 'primary', alert = false, loading = false, to }: StatTileProps) => {
+const StatTile = ({ value, label, sublabel, trend, icon: Icon, tone = 'primary', alert = false, loading = false, to, size = 'md' }: StatTileProps) => {
   const TrendIcon = trend ? TREND_ICONS[trend.direction] : null
   const className = `flex min-w-0 items-start justify-between gap-3 rounded-surface border border-border-base bg-surface-container-lowest p-5 shadow-sm ${
     to ? 'transition duration-150 hover:border-primary/40 hover:shadow-md motion-safe:hover:-translate-y-0.5' : ''
@@ -68,7 +70,7 @@ const StatTile = ({ value, label, sublabel, trend, icon: Icon, tone = 'primary',
         </span>
       ) : (
         <p
-          className={`mt-1.5 truncate text-[1.75rem] font-bold leading-tight tracking-tight tabular-nums ${alert ? 'text-danger-text' : 'text-on-surface'}`}
+          className={`mt-1.5 truncate font-bold leading-tight tracking-tight tabular-nums ${size === 'sm' ? 'text-lg' : 'text-[1.75rem]'} ${alert ? 'text-danger-text' : 'text-on-surface'}`}
         >
           {value}
         </p>
