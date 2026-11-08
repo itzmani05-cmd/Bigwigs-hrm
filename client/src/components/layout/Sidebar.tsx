@@ -408,7 +408,7 @@ const Sidebar = ({ mobileOpen = false, onClose }: { mobileOpen?: boolean; onClos
                 <span className="tabular-nums">+91 6369925623</span>
               </a>
               <div className="mt-2 flex items-center justify-between gap-2 border-t border-sidebar-border pt-2">
-                <span className="truncate">&copy; 2026 Bigwigs Technologies Pvt Ltd</span>
+                <span className="truncate">Version</span>
                 <span className="shrink-0 rounded-full bg-sidebar-active px-1.5 py-0.5 font-medium tabular-nums text-sidebar-text">v1.0.0</span>
               </div>
             </div>
