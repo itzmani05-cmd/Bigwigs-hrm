@@ -43,15 +43,16 @@ The repository is a monorepo with two applications:
 ## Features
 
 ### People
-- **Employee directory** with profiles, departments, designations, shifts and reporting lines
-- **Profile photos** and **employee documents** stored in private Supabase Storage, served through short-lived signed URLs
+- **Employee directory** with profiles, departments, designations, shifts (name and hours shown in the list and on each profile) and reporting lines
+- **Profile photos** with a built-in crop step (drag to reposition, zoom, then save a square image) and **employee documents**, stored in private Supabase Storage and served through short-lived signed URLs. Employees change their own photo from **Profile & Settings**; HR and admins can change anyone's
 - Personal information, emergency contacts and document verification
 - **Teams** with leaders and members, and an organisation-wide **Company Setup**
 
 ### Time and attendance
 - Check-in / check-out with **work sessions** and automatic total-hours calculation
 - Team attendance view, manual corrections and **attendance audit flags**
-- Shift-aware late and early-leave detection
+- Shift-aware late and early-leave detection, including **overnight shifts** (for example 22:00 to 06:00): a night shift's attendance belongs to the day it started, and the shift end is the next morning
+- Any number of shifts, one assigned per employee (no rotating rosters yet)
 
 ### Leave
 - Configurable leave types and yearly allowances
@@ -193,6 +194,41 @@ WHERE u.email = 'you@company.com' AND r.name = 'Super Admin';
 
 Log in again. From here, every further employee, role and setting can be managed from the app.
 
+### 6. (Optional) Load demo data
+
+To see every screen filled in, load the sample data into a **development** database. Each script only adds rows, skips anything already there, can be run twice, and refuses to run with `NODE_ENV=production`. Run them from `server/`, and pass `--yes` to confirm:
+
+```bash
+npm run seed:demo-data -- --yes     # company, 20 people, ~2 months of attendance, leave, projects, invoices, assets, chat
+npm run seed:shift-data -- --yes    # 3 shifts, 12 people, ~2 months of shift-wise attendance
+npm run seed:payroll-demo -- --yes  # sample payroll runs and payslips (needs the payroll setup first)
+```
+
+`seed:demo-data` expects the Super Admin `admin@company.com` from step 5 to exist, and the base seed from step 3.
+
+**Shifts in the sample data**
+
+| Shift | Hours | Overnight | People |
+|---|---|---|---|
+| Morning (`MRN`) | 06:00–14:00 | no | 4 |
+| Afternoon (`AFT`) | 14:00–22:00 | no | 4 |
+| Night (`NGT`) | 22:00–06:00 | yes | 4 |
+
+The earlier demo shifts (`EAR`, `GEN`, `FLX`) are day-time shifts. Night attendance is stored against the day the shift started: a check-in at 22:00 on Monday and a check-out at 06:00 on Tuesday are one record dated Monday.
+
+**Demo logins** all use the password `Demo@12345`. Emails end in `@bigwigs-demo.test`, and employee codes start with `DEMO` or `SHF`.
+
+| Role | Email |
+|---|---|
+| HR | `meenakshi.pillai@bigwigs-demo.test` |
+| Project Manager | `vikram.rao@bigwigs-demo.test` |
+| Team Leader | `ananya.krishnan@bigwigs-demo.test` |
+| Employee | `aditi.chawla@bigwigs-demo.test` |
+| Team Leader, Morning / Afternoon / Night shift | `harsh.vardhan@…`, `smita.deshpande@…`, `jaideep.mehta@…` |
+| Employee, Night shift | `naveen.kumar@bigwigs-demo.test` |
+
+There are no demo logins for the Super Admin or Admin roles; use the account you created in step 5. Never run the demo seeds against a production database.
+
 ---
 
 ## Environment variables
@@ -238,6 +274,9 @@ Log in again. From here, every further employee, role and setting can be managed
 | `npm run start:prod` | Run the compiled API |
 | `npm run prisma:generate` | Generate the Prisma client |
 | `npm run prisma:deploy` | Apply database migrations |
+| `npm run seed:demo-data -- --yes` | Add the sample company, people and two months of data |
+| `npm run seed:shift-data -- --yes` | Add the Morning, Afternoon and Night shifts with people and attendance |
+| `npm run seed:payroll-demo -- --yes` | Add sample payroll runs and payslips |
 | `npm test` | Run unit tests (Jest) |
 | `npm run lint` | Lint and auto-fix with ESLint |
 
@@ -292,6 +331,8 @@ All endpoints live under `/api/v1`. See [`data/docs/using-swagger.md`](data/docs
 | Database and storage | **Supabase** | Use the pooled URL for `DATABASE_URL` and the direct URL for `DIRECT_URL`. Create the private `employee_details` bucket. |
 
 On Render, set `NODE_ENV=production` and point `CLIENT_URL` at the Vercel URL. The client and API are on different sites, so the auth cookie is only sent cross-site (`SameSite=None; Secure`) in production mode — without it, logins will not stick.
+
+Profile photos are loaded as plain `<img>` tags from the API, so the photo endpoint sends `Cross-Origin-Resource-Policy: cross-origin` (the rest of the API keeps helmet's stricter default). If photos upload but only initials show after deploying, check that the server includes this change.
 
 ---
 
