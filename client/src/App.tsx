@@ -2,6 +2,7 @@ import { Suspense } from 'react'
 import { Navigate, Route, Routes } from 'react-router-dom'
 import AppShell from './components/layout/AppShell'
 import ProtectedRoute from './components/layout/ProtectedRoute'
+import { useDocumentTitle } from './hooks/useDocumentTitle'
 import { lazyPage } from './lib/lazyPage'
 import { BillingRoute, AssetsRoute, ChatRoute, ChecklistTemplatesRoute, ExitRoute, ExitTasksRoute, MyAssetsRoute, OffboardingRoute, PoliciesRoute } from './components/layout/ModuleRoutes'
 
@@ -57,6 +58,7 @@ const SpreadsheetPage = lazyPage(() => import('./pages/spreadsheet/SpreadsheetPa
 const LegalPage = lazyPage(() => import('./pages/LegalPage'))
 
 const App = () => {
+  useDocumentTitle()
   return (
     <Suspense fallback={null}>
       <Routes>
