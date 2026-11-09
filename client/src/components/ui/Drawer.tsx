@@ -1,4 +1,5 @@
 import { X } from 'lucide-react'
+import { createPortal } from 'react-dom'
 import { useEffect, useId, type ReactNode } from 'react'
 
 interface DrawerProps {
@@ -33,7 +34,7 @@ export const Drawer = ({
     return () => document.removeEventListener('keydown', onKeyDown)
   }, [onClose])
 
-  return (
+  return createPortal(
     <div className="fixed inset-0 z-50 flex justify-end">
       <div className="anim-fade absolute inset-0 bg-scrim/50" onClick={onClose} aria-hidden="true" />
       <div
@@ -63,7 +64,8 @@ export const Drawer = ({
         <div className="flex-1 overflow-y-auto px-5 py-4">{children}</div>
         {footer && <div className="border-t border-border-base px-5 py-3">{footer}</div>}
       </div>
-    </div>
+    </div>,
+    document.body,
   )
 }
 

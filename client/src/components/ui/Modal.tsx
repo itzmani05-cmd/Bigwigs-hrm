@@ -1,4 +1,5 @@
 import { X } from 'lucide-react'
+import { createPortal } from 'react-dom'
 import { useEffect, type ReactNode } from 'react'
 
 interface ModalProps {
@@ -29,7 +30,7 @@ export const Modal = ({
     return () => document.removeEventListener('keydown', onKeyDown)
   }, [onClose])
 
-  return (
+  return createPortal(
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
       <div className={`anim-fade absolute inset-0 ${dimBackdrop ? 'bg-scrim/50' : ''}`} onClick={onClose} aria-hidden="true" />
       <div
@@ -56,7 +57,8 @@ export const Modal = ({
         </div>
         <div className="overflow-y-auto px-5 py-4">{children}</div>
       </div>
-    </div>
+    </div>,
+    document.body,
   )
 }
 
