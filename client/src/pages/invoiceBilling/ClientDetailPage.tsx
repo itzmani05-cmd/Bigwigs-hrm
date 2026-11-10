@@ -5,6 +5,7 @@ import { useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import { toast } from 'sonner'
 import { Card } from '../../components/ui/Card'
+import { buttonClass } from '../../components/ui/Button'
 import Badge from '../../components/ui/Badge'
 import Avatar from '../../components/ui/Avatar'
 import MiniRecordTable from '../../components/ui/MiniRecordTable'
@@ -164,7 +165,7 @@ const ClientDetailPage = () => {
               <button
                 type="button"
                 onClick={() => setShowEdit(true)}
-                className="rounded-control border border-border-base bg-surface-container-lowest px-4 py-2 text-sm font-semibold text-on-surface"
+                className={buttonClass('secondary')}
               >
                 Edit
               </button>
@@ -173,7 +174,7 @@ const ClientDetailPage = () => {
               <button
                 type="button"
                 onClick={() => setShowPayment(true)}
-                className="rounded-control border border-border-base bg-surface-container-lowest px-4 py-2 text-sm font-semibold text-on-surface"
+                className={buttonClass('secondary')}
               >
                 Record Payment
               </button>
@@ -181,7 +182,7 @@ const ClientDetailPage = () => {
             {isActive && can.createInvoice && (
               <Link
                 to={newInvoiceLink}
-                className="rounded-control bg-primary px-4 py-2 text-sm font-semibold text-on-primary transition hover:bg-primary-container"
+                className={buttonClass()}
               >
                 Create Invoice
               </Link>
@@ -284,7 +285,7 @@ const ClientDetailPage = () => {
                 <div className="mt-4 flex items-center gap-2 border-t border-border-base pt-4">
                   <Link
                     to={newInvoiceLink}
-                    className="flex-1 rounded-control bg-primary px-4 py-2 text-center text-sm font-semibold text-on-primary transition hover:bg-primary-container"
+                    className={`${buttonClass()} flex-1`}
                   >
                     Create Invoice
                   </Link>

@@ -4,7 +4,7 @@ import { Link } from 'react-router-dom'
 import { useAuth } from '../../context/AuthContext'
 import { employeeLabel, fetchBankApprovals } from '../../lib/bankDetailsApi'
 import { formatDate } from '../../lib/format'
-import { Card, CardHeader } from '../ui/Card'
+import NoticeStrip from '../ui/NoticeStrip'
 
 /**
  * Approvers' to-do list: bank detail changes waiting on a decision, each
@@ -26,18 +26,17 @@ const PendingBankChanges = () => {
   if (!canApprove || pending.length === 0) return null
 
   return (
-    <Card>
-      <CardHeader
-        title={`${pending.length} bank detail change${pending.length > 1 ? 's' : ''} awaiting approval`}
-        subtitle="Open the employee's profile → Profile tab → Bank Details to approve or reject."
-        action={<Landmark size={18} className="text-warning-text" aria-hidden="true" />}
-      />
-      <ul className="divide-y divide-border-base">
+    <NoticeStrip
+      icon={Landmark}
+      title={`${pending.length} bank detail change${pending.length > 1 ? 's' : ''} awaiting approval`}
+      hint="Open the employee's profile → Profile tab → Bank Details to approve or reject."
+    >
+      <ul className="mt-1.5 divide-y divide-warning/15">
         {pending.map((row) => (
           <li key={row.id}>
             <Link
               to={`/employees/${row.employee.id}`}
-              className="flex items-center justify-between gap-3 py-2.5 text-sm transition-colors hover:text-primary"
+              className="flex items-center justify-between gap-3 py-1.5 text-sm transition-colors hover:text-primary"
             >
               <span className="font-semibold text-on-surface">
                 {employeeLabel(row.employee)}{' '}
@@ -48,7 +47,7 @@ const PendingBankChanges = () => {
           </li>
         ))}
       </ul>
-    </Card>
+    </NoticeStrip>
   )
 }
 

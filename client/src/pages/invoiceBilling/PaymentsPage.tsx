@@ -5,8 +5,11 @@ import { Link, useSearchParams } from 'react-router-dom'
 import { toast } from 'sonner'
 import { Card } from '../../components/ui/Card'
 import Badge from '../../components/ui/Badge'
+import { buttonClass } from '../../components/ui/Button'
+import type { FilterChip } from '../../components/ui/FilterBar'
+import { tableBusyClass, tableClass, tableFrameClass, tbodyClass, tdClass, thClass, theadClass } from '../../components/ui/tableStyles'
 import TableFooter from '../../components/ui/TableFooter'
-import InvoiceFilterBar, { selectClass } from '../../components/invoiceBilling/InvoiceFilterBar'
+import InvoiceFilterBar, { selectClass as baseSelectClass } from '../../components/invoiceBilling/InvoiceFilterBar'
 import ApplyAdvanceModal from '../../components/invoiceBilling/ApplyAdvanceModal'
 import RecordPaymentModal from '../../components/invoiceBilling/RecordPaymentModal'
 import { useBillingAccess } from '../../components/invoiceBilling/useBillingAccess'
@@ -30,6 +33,8 @@ import {
 } from '../../lib/billingApi'
 import { formatDate } from '../../lib/format'
 import PageHeader from '../../components/ui/PageHeader'
+
+const selectClass = `${baseSelectClass} min-w-[9.5rem] flex-1 sm:flex-none`
 
 const PAGE_SIZE = 10
 const SEARCH_DEBOUNCE_MS = 300
@@ -331,6 +336,13 @@ const PaymentsPage = () => {
   // Show the first row until the user picks one.
   const activeNo = selectedNo ?? items[0]?.paymentNo ?? null
 
+  const clientName = clients.find((client) => client.id === clientId)?.name
+  const filterChips: FilterChip[] = []
+  if (search) filterChips.push({ label: `Search: ${search}`, onRemove: () => { setSearch(''); setDebouncedSearch(''); setPage(1) } })
+  if (status) filterChips.push({ label: `Status: ${STATUS_LABEL[status]}`, onRemove: () => { setStatus(''); setPage(1) } })
+  if (method) filterChips.push({ label: `Method: ${PAYMENT_METHOD_LABEL[method] ?? method}`, onRemove: () => { setMethod(''); setPage(1) } })
+  if (clientId && clientName) filterChips.push({ label: `Client: ${clientName}`, onRemove: () => { setClientId(''); setPage(1) } })
+
   const resetFilters = () => {
     setSearch('')
     setDebouncedSearch('')
@@ -352,32 +364,22 @@ const PaymentsPage = () => {
   }
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-4">
       <PageHeader
         title="Payments"
         subtitle="Track all client payments, manage receivables and reconcile invoices."
         actions={
           <>
-            <button
-              type="button"
-              onClick={exportCsv}
-              disabled={exporting}
-              className="flex items-center gap-1.5 rounded-control border border-border-base bg-surface-container-lowest px-3.5 py-2 text-sm font-semibold text-on-surface disabled:opacity-50"
-            >
+            <button type="button" onClick={exportCsv} disabled={exporting} className={buttonClass('secondary')}>
               <Download size={16} className="text-on-surface-variant" />
               {exporting ? 'Exporting...' : 'Export'}
             </button>
             {can.createPayment && (
-              <button
-                type="button"
-                onClick={() => setShowRecord(true)}
-                className="flex items-center gap-1.5 rounded-control bg-primary px-4 py-2 text-sm font-semibold text-on-primary transition hover:bg-primary-container"
-              >
+              <button type="button" onClick={() => setShowRecord(true)} className={buttonClass()}>
                 <Plus size={16} />
                 Record Payment
               </button>
             )}
-        
           </>
         }
       />
@@ -391,6 +393,8 @@ const PaymentsPage = () => {
         searchPlaceholder="Search by client, payment no, reference, invoice no..."
         onReset={resetFilters}
         hasFilters={hasFilters}
+        chips={filterChips}
+        compact
       >
         <select
           value={status}
@@ -398,6 +402,7 @@ const PaymentsPage = () => {
             setStatus(event.target.value as '' | PaymentStatus)
             setPage(1)
           }}
+          aria-label="Status"
           className={selectClass}
         >
           <option value="">All Status</option>
@@ -413,6 +418,7 @@ const PaymentsPage = () => {
             setMethod(event.target.value as '' | PaymentMethod)
             setPage(1)
           }}
+          aria-label="Method"
           className={selectClass}
         >
           <option value="">All Methods</option>
@@ -428,6 +434,7 @@ const PaymentsPage = () => {
             setClientId(event.target.value)
             setPage(1)
           }}
+          aria-label="Client"
           className={selectClass}
         >
           <option value="">All Clients</option>
@@ -439,12 +446,11 @@ const PaymentsPage = () => {
         </select>
       </InvoiceFilterBar>
 
-
       {error && <ErrorState message={getApiErrorMessage(error, 'Could not load payments.')} />}
 
       <div className="grid grid-cols-1 items-start gap-gutter lg:grid-cols-12">
         <div className="flex flex-col gap-gutter lg:col-span-8">
-          <Card className={`p-0 transition-opacity ${isFetching && !isLoading ? 'opacity-70' : ''}`}>
+          <div className={`${tableFrameClass} transition-opacity ${isFetching && !isLoading ? tableBusyClass : ''}`}>
             {isLoading ? (
               <TableSkeleton columns={5} rows={8} label="Loading payments" />
             ) : items.length === 0 ? (
@@ -472,57 +478,94 @@ const PaymentsPage = () => {
                 />
               )
             ) : (
-              <div className="overflow-x-auto table-scroll">
-                <table className="w-full text-left text-sm">
-                  <thead className="border-b border-border-base bg-surface-container-low text-xs font-semibold uppercase tracking-wide text-on-surface-variant">
-                    <tr>
-                      <th className="px-5 py-3">Payment</th>
-                      <th className="px-5 py-3">Client / Invoices</th>
-                      <th className="px-5 py-3">Method</th>
-                      <th className="px-5 py-3 text-right">Amount</th>
-                      <th className="px-5 py-3">Status</th>
-                    </tr>
-                  </thead>
-                  <tbody className="divide-y divide-border-base">
-                    {items.map((payment) => {
-                      const badge = statusBadge(payment.status)
-                      return (
-                        <tr
-                          key={payment.id}
-                          onClick={() => setSelectedNo(payment.paymentNo)}
-                          className={`cursor-pointer transition-colors hover:bg-surface-container-low ${
-                            activeNo === payment.paymentNo ? 'bg-primary/5' : ''
-                          }`}
-                        >
-                          <td className="whitespace-nowrap px-5 py-3">
-                            <p className="font-semibold text-on-surface">{payment.paymentNo}</p>
-                            <p className="text-xs text-on-surface-variant">{formatDate(payment.paymentDate)}</p>
-                          </td>
-                          <td className="max-w-[240px] px-5 py-3">
-                            <p className="truncate text-on-surface">{payment.client.name}</p>
-                            <p className="truncate text-xs text-on-surface-variant">
-                              {payment.allocations.map((a) => a.invoiceNo).join(', ') || 'Not applied yet'}
-                              {payment.allocations.length > 0 && payment.unallocatedAmount > 0 && (
-                                <span className="text-warning-text"> · {formatInr(payment.unallocatedAmount)} unapplied</span>
-                              )}
-                            </p>
-                          </td>
-                          <td className="whitespace-nowrap px-5 py-3">
-                            <p className="text-on-surface">{PAYMENT_METHOD_LABEL[payment.method] ?? payment.method}</p>
-                            {payment.referenceNo && <p className="text-xs text-on-surface-variant">{payment.referenceNo}</p>}
-                          </td>
-                          <td className="whitespace-nowrap px-5 py-3 text-right font-semibold text-on-surface">
-                            {formatInr(payment.amount)}
-                          </td>
-                          <td className="px-5 py-3">
-                            <Badge status={badge.status} label={badge.label} />
-                          </td>
-                        </tr>
-                      )
-                    })}
-                  </tbody>
-                </table>
-              </div>
+              <>
+                {/* Below desktop width: one tappable card per payment instead of a cut-off table. */}
+                <ul className="divide-y divide-border-base xl:hidden">
+                  {items.map((payment) => {
+                    const badge = statusBadge(payment.status)
+                    return (
+                      <li
+                        key={payment.id}
+                        onClick={() => setSelectedNo(payment.paymentNo)}
+                        className={`cursor-pointer px-4 py-3 transition-colors hover:bg-surface-container-low ${activeNo === payment.paymentNo ? 'bg-primary/5' : ''}`}
+                      >
+                        <div className="flex items-start justify-between gap-3">
+                          <div className="min-w-0">
+                            <p className="font-semibold tabular-nums text-on-surface">{payment.paymentNo}</p>
+                            <p className="text-xs tabular-nums text-on-surface-variant">{formatDate(payment.paymentDate)}</p>
+                          </div>
+                          <Badge status={badge.status} label={badge.label} />
+                        </div>
+                        <p className="mt-1 truncate text-sm text-on-surface">{payment.client.name}</p>
+                        <p className="truncate text-xs text-on-surface-variant">
+                          {payment.allocations.map((a) => a.invoiceNo).join(', ') || 'Not applied yet'}
+                          {payment.allocations.length > 0 && payment.unallocatedAmount > 0 && (
+                            <span className="text-warning-text"> · {formatInr(payment.unallocatedAmount)} unapplied</span>
+                          )}
+                        </p>
+                        <div className="mt-1.5 flex items-baseline justify-between gap-3 text-xs">
+                          <span className="text-on-surface-variant">
+                            {PAYMENT_METHOD_LABEL[payment.method] ?? payment.method}
+                            {payment.referenceNo ? ` · ${payment.referenceNo}` : ''}
+                          </span>
+                          <span className="text-sm font-semibold tabular-nums text-on-surface">{formatInr(payment.amount)}</span>
+                        </div>
+                      </li>
+                    )
+                  })}
+                </ul>
+                <div className="hidden overflow-x-auto table-scroll xl:block">
+                  <table className={tableClass}>
+                    <thead className={theadClass}>
+                      <tr>
+                        <th className={thClass}>Payment</th>
+                        <th className={thClass}>Client / Invoices</th>
+                        <th className={thClass}>Method</th>
+                        <th className={`${thClass} text-right`}>Amount</th>
+                        <th className={thClass}>Status</th>
+                      </tr>
+                    </thead>
+                    <tbody className={tbodyClass}>
+                      {items.map((payment) => {
+                        const badge = statusBadge(payment.status)
+                        return (
+                          <tr
+                            key={payment.id}
+                            onClick={() => setSelectedNo(payment.paymentNo)}
+                            className={`cursor-pointer transition-colors hover:bg-surface-container-low ${
+                              activeNo === payment.paymentNo ? 'bg-primary/5' : ''
+                            }`}
+                          >
+                            <td className={`${tdClass} whitespace-nowrap`}>
+                              <p className="font-semibold tabular-nums text-on-surface">{payment.paymentNo}</p>
+                              <p className="text-xs tabular-nums text-on-surface-variant">{formatDate(payment.paymentDate)}</p>
+                            </td>
+                            <td className={`${tdClass} max-w-[240px]`}>
+                              <p className="truncate text-on-surface">{payment.client.name}</p>
+                              <p className="truncate text-xs text-on-surface-variant">
+                                {payment.allocations.map((a) => a.invoiceNo).join(', ') || 'Not applied yet'}
+                                {payment.allocations.length > 0 && payment.unallocatedAmount > 0 && (
+                                  <span className="text-warning-text"> · {formatInr(payment.unallocatedAmount)} unapplied</span>
+                                )}
+                              </p>
+                            </td>
+                            <td className={`${tdClass} whitespace-nowrap`}>
+                              <p className="text-on-surface">{PAYMENT_METHOD_LABEL[payment.method] ?? payment.method}</p>
+                              {payment.referenceNo && <p className="text-xs tabular-nums text-on-surface-variant">{payment.referenceNo}</p>}
+                            </td>
+                            <td className={`${tdClass} whitespace-nowrap text-right font-semibold tabular-nums text-on-surface`}>
+                              {formatInr(payment.amount)}
+                            </td>
+                            <td className={tdClass}>
+                              <Badge status={badge.status} label={badge.label} />
+                            </td>
+                          </tr>
+                        )
+                      })}
+                    </tbody>
+                  </table>
+                </div>
+              </>
             )}
 
             <TableFooter
@@ -533,8 +576,9 @@ const PaymentsPage = () => {
               page={currentPage}
               totalPages={totalPages}
               onPageChange={setPage}
+              compact
             />
-          </Card>
+          </div>
         </div>
 
         <div className="lg:sticky lg:top-4 lg:col-span-4">

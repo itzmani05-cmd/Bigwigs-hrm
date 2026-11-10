@@ -2,10 +2,13 @@ import { keepPreviousData, useQuery } from '@tanstack/react-query'
 import { Download, Plus } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
-import { Card } from '../../components/ui/Card'
+import { buttonClass } from '../../components/ui/Button'
+import Tabs from '../../components/ui/Tabs'
+import type { FilterChip } from '../../components/ui/FilterBar'
+import { tableBusyClass, tableClass, tableFrameClass, tbodyClass, tdClass, thClass, theadClass, trClass } from '../../components/ui/tableStyles'
 import Badge from '../../components/ui/Badge'
 import TableFooter from '../../components/ui/TableFooter'
-import InvoiceFilterBar, { selectClass } from '../../components/invoiceBilling/InvoiceFilterBar'
+import InvoiceFilterBar, { selectClass as baseSelectClass } from '../../components/invoiceBilling/InvoiceFilterBar'
 import InvoiceFormModal from '../../components/invoiceBilling/InvoiceFormModal'
 import { useBillingAccess } from '../../components/invoiceBilling/useBillingAccess'
 import { EmptyState, ErrorState, emptyActionClass, emptyLinkClass } from '../../components/ui/States'
@@ -25,6 +28,8 @@ import PageHeader from '../../components/ui/PageHeader'
 
 const PAGE_SIZE = 10
 const SEARCH_DEBOUNCE_MS = 300
+
+const selectClass = `${baseSelectClass} min-w-[9.5rem] flex-1 sm:flex-none`
 
 const STATUS_TABS: { label: string; value: '' | InvoiceStatus }[] = [
   { label: 'All Invoices', value: '' },
@@ -92,6 +97,13 @@ const InvoicesPage = () => {
   const rangeStart = total === 0 ? 0 : (currentPage - 1) * PAGE_SIZE + 1
   const rangeEnd = Math.min(currentPage * PAGE_SIZE, total)
 
+  const statusLabel = STATUS_TABS.find((tab) => tab.value === status)?.label
+  const clientName = clients.find((client) => client.id === clientId)?.name
+  const filterChips: FilterChip[] = []
+  if (search) filterChips.push({ label: `Search: ${search}`, onRemove: () => { setSearch(''); setDebouncedSearch(''); setPage(1) } })
+  if (status && statusLabel) filterChips.push({ label: `Status: ${statusLabel}`, onRemove: () => selectTab('') })
+  if (clientId && clientName) filterChips.push({ label: `Client: ${clientName}`, onRemove: () => { setClientId(''); setPage(1) } })
+
   const resetFilters = () => {
     setSearch('')
     setDebouncedSearch('')
@@ -117,32 +129,22 @@ const InvoicesPage = () => {
   }
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-4">
       <PageHeader
         title="Invoices"
         subtitle="Create, manage and track all your client invoices."
         actions={
           <>
-            <button
-              type="button"
-              onClick={exportCsv}
-              disabled={exporting}
-              className="flex items-center gap-1.5 rounded-control border border-border-base bg-surface-container-lowest px-3.5 py-2 text-sm font-semibold text-on-surface disabled:opacity-50"
-            >
+            <button type="button" onClick={exportCsv} disabled={exporting} className={buttonClass('secondary')}>
               <Download size={16} className="text-on-surface-variant" />
               {exporting ? 'Exporting...' : 'Export'}
             </button>
             {can.createInvoice && (
-              <button
-                type="button"
-                onClick={() => setShowCreate(true)}
-                className="flex items-center gap-1.5 rounded-control bg-primary px-4 py-2 text-sm font-semibold text-on-primary transition hover:bg-primary-container"
-              >
+              <button type="button" onClick={() => setShowCreate(true)} className={buttonClass()}>
                 <Plus size={16} />
                 Create Invoice
               </button>
             )}
-        
           </>
         }
       />
@@ -156,10 +158,13 @@ const InvoicesPage = () => {
         searchPlaceholder="Search by invoice no, client, project..."
         onReset={resetFilters}
         hasFilters={hasFilters}
+        chips={filterChips}
+        compact
       >
         <select
           value={status}
           onChange={(event) => selectTab(event.target.value as '' | InvoiceStatus)}
+          aria-label="Status"
           className={selectClass}
         >
           <option value="">All Status</option>
@@ -176,6 +181,7 @@ const InvoicesPage = () => {
               setClientId(event.target.value)
               setPage(1)
             }}
+            aria-label="Client"
             className={selectClass}
           >
             <option value="">All Clients</option>
@@ -188,24 +194,15 @@ const InvoicesPage = () => {
         )}
       </InvoiceFilterBar>
 
-      <div className="flex items-center gap-4 overflow-x-auto overflow-y-hidden border-b border-border-base text-sm">
-        {STATUS_TABS.map((t) => (
-          <button
-            key={t.label}
-            type="button"
-            onClick={() => selectTab(t.value)}
-            className={`shrink-0 whitespace-nowrap border-b-2 pb-3 font-semibold transition-colors ${
-              status === t.value ? 'border-primary text-primary' : 'border-transparent text-on-surface-variant hover:text-on-surface'
-            }`}
-          >
-            {t.label} ({data?.statusCounts[t.value || 'ALL'] ?? 0})
-          </button>
-        ))}
-      </div>
+      <Tabs
+        tabs={STATUS_TABS.map((t) => ({ id: t.value, label: `${t.label} (${data?.statusCounts[t.value || 'ALL'] ?? 0})` }))}
+        value={status}
+        onChange={selectTab}
+      />
 
       {error && <ErrorState message={getApiErrorMessage(error, 'Could not load invoices.')} />}
 
-      <Card className={`p-0 transition-opacity ${isFetching && !isLoading ? 'opacity-70' : ''}`}>
+      <div className={`${tableFrameClass} transition-opacity ${isFetching && !isLoading ? tableBusyClass : ''}`}>
         {isLoading ? (
           <TableSkeleton columns={7} rows={8} label="Loading invoices" />
         ) : items.length === 0 ? (
@@ -233,50 +230,80 @@ const InvoicesPage = () => {
             />
           )
         ) : (
-          <div className="overflow-x-auto table-scroll">
-            <table className="w-full text-left text-sm">
-              <thead className="border-b border-border-base bg-surface-container-low text-xs font-semibold uppercase tracking-wide text-on-surface-variant">
-                <tr>
-                  <th className="px-5 py-3">#</th>
-                  <th className="px-5 py-3">Invoice No</th>
-                  <th className="px-5 py-3">Client / Project</th>
-                  <th className="px-5 py-3">Invoice Date</th>
-                  <th className="px-5 py-3">Due Date</th>
-                  <th className="px-5 py-3">Amount</th>
-                  <th className="px-5 py-3">Balance Due</th>
-                  <th className="px-5 py-3">Status</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-border-base">
-                {items.map((invoice, index) => (
-                  <tr key={invoice.id} className="transition-colors hover:bg-primary/5">
-                    <td className="px-5 py-3 text-on-surface-variant">{(currentPage - 1) * PAGE_SIZE + index + 1}</td>
-                    <td className="px-5 py-3">
-                      <Link
-                        to={`/invoice-billing/invoices/${invoice.invoiceNo}`}
-                        className="font-semibold text-primary hover:underline"
-                      >
-                        {invoice.invoiceNo}
-                      </Link>
-                    </td>
-                    <td className="px-5 py-3">
-                      <div className="text-on-surface">{invoice.client.name}</div>
-                      <div className="text-xs text-on-surface-variant">
-                        {invoice.projects.map((p) => p.name).join(', ') || '—'}
-                      </div>
-                    </td>
-                    <td className="px-5 py-3 text-on-surface-variant">{formatDate(invoice.invoiceDate)}</td>
-                    <td className="px-5 py-3 text-on-surface-variant">{formatDate(invoice.dueDate)}</td>
-                    <td className="px-5 py-3 font-semibold text-on-surface">{formatInr(invoice.grandTotal)}</td>
-                    <td className="px-5 py-3 text-on-surface-variant">{formatInr(invoice.balanceDue)}</td>
-                    <td className="px-5 py-3">
-                      <Badge status={invoice.status} />
-                    </td>
+          <>
+            {/* Below desktop width: one card per invoice instead of a cut-off table. */}
+            <ul className="divide-y divide-border-base lg:hidden">
+              {items.map((invoice) => (
+                <li key={invoice.id} className="px-4 py-3">
+                  <div className="flex items-start justify-between gap-3">
+                    <Link to={`/invoice-billing/invoices/${invoice.invoiceNo}`} className="font-semibold text-primary hover:underline">
+                      {invoice.invoiceNo}
+                    </Link>
+                    <Badge status={invoice.status} />
+                  </div>
+                  <p className="mt-0.5 text-sm text-on-surface">{invoice.client.name}</p>
+                  <p className="text-xs text-on-surface-variant">{invoice.projects.map((p) => p.name).join(', ') || '—'}</p>
+                  <dl className="mt-2 grid grid-cols-2 gap-x-4 gap-y-1 text-xs tabular-nums">
+                    <div>
+                      <dt className="text-on-surface-variant">Amount</dt>
+                      <dd className="font-semibold text-on-surface">{formatInr(invoice.grandTotal)}</dd>
+                    </div>
+                    <div>
+                      <dt className="text-on-surface-variant">Balance due</dt>
+                      <dd className="text-on-surface">{formatInr(invoice.balanceDue)}</dd>
+                    </div>
+                    <div>
+                      <dt className="text-on-surface-variant">Invoice date</dt>
+                      <dd className="text-on-surface">{formatDate(invoice.invoiceDate)}</dd>
+                    </div>
+                    <div>
+                      <dt className="text-on-surface-variant">Due date</dt>
+                      <dd className="text-on-surface">{formatDate(invoice.dueDate)}</dd>
+                    </div>
+                  </dl>
+                </li>
+              ))}
+            </ul>
+            <div className="hidden overflow-x-auto table-scroll lg:block">
+              <table className={tableClass}>
+                <thead className={theadClass}>
+                  <tr>
+                    <th className={`${thClass} w-12`}>#</th>
+                    <th className={thClass}>Invoice No</th>
+                    <th className={thClass}>Client / Project</th>
+                    <th className={thClass}>Invoice Date</th>
+                    <th className={thClass}>Due Date</th>
+                    <th className={`${thClass} text-right`}>Amount</th>
+                    <th className={`${thClass} text-right`}>Balance Due</th>
+                    <th className={thClass}>Status</th>
                   </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
+                </thead>
+                <tbody className={tbodyClass}>
+                  {items.map((invoice, index) => (
+                    <tr key={invoice.id} className={trClass}>
+                      <td className={`${tdClass} tabular-nums text-on-surface-variant`}>{(currentPage - 1) * PAGE_SIZE + index + 1}</td>
+                      <td className={`${tdClass} whitespace-nowrap`}>
+                        <Link to={`/invoice-billing/invoices/${invoice.invoiceNo}`} className="font-semibold tabular-nums text-primary hover:underline">
+                          {invoice.invoiceNo}
+                        </Link>
+                      </td>
+                      <td className={tdClass}>
+                        <div className="text-on-surface">{invoice.client.name}</div>
+                        <div className="text-xs text-on-surface-variant">{invoice.projects.map((p) => p.name).join(', ') || '—'}</div>
+                      </td>
+                      <td className={`${tdClass} whitespace-nowrap tabular-nums text-on-surface-variant`}>{formatDate(invoice.invoiceDate)}</td>
+                      <td className={`${tdClass} whitespace-nowrap tabular-nums text-on-surface-variant`}>{formatDate(invoice.dueDate)}</td>
+                      <td className={`${tdClass} whitespace-nowrap text-right font-semibold tabular-nums text-on-surface`}>{formatInr(invoice.grandTotal)}</td>
+                      <td className={`${tdClass} whitespace-nowrap text-right tabular-nums text-on-surface-variant`}>{formatInr(invoice.balanceDue)}</td>
+                      <td className={tdClass}>
+                        <Badge status={invoice.status} />
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </>
         )}
 
         <TableFooter
@@ -287,8 +314,9 @@ const InvoicesPage = () => {
           page={currentPage}
           totalPages={totalPages}
           onPageChange={setPage}
+          compact
         />
-      </Card>
+      </div>
 
       {showCreate && can.createInvoice && <InvoiceFormModal initialClientId={createForClientId} onClose={() => setShowCreate(false)} />}
     </div>

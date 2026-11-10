@@ -2,10 +2,12 @@ import { keepPreviousData, useQuery } from '@tanstack/react-query'
 import { Plus } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
-import { Card } from '../../components/ui/Card'
+import { buttonClass } from '../../components/ui/Button'
+import type { FilterChip } from '../../components/ui/FilterBar'
+import { tableBusyClass, tableClass, tableFrameClass, tbodyClass, tdClass, thClass, theadClass, trClass } from '../../components/ui/tableStyles'
 import Badge from '../../components/ui/Badge'
 import TableFooter from '../../components/ui/TableFooter'
-import InvoiceFilterBar, { selectClass } from '../../components/invoiceBilling/InvoiceFilterBar'
+import InvoiceFilterBar, { selectClass as baseSelectClass } from '../../components/invoiceBilling/InvoiceFilterBar'
 import ClientFormModal from '../../components/invoiceBilling/ClientFormModal'
 import { useBillingAccess } from '../../components/invoiceBilling/useBillingAccess'
 import { EmptyState, ErrorState, emptyActionClass, emptyLinkClass } from '../../components/ui/States'
@@ -13,6 +15,8 @@ import { TableSkeleton } from '../../components/ui/Skeleton'
 import { getApiErrorMessage } from '../../lib/api'
 import { fetchClientFilters, fetchClients, formatInr, type ClientStatus } from '../../lib/billingApi'
 import PageHeader from '../../components/ui/PageHeader'
+
+const selectClass = `${baseSelectClass} min-w-[9.5rem] flex-1 sm:flex-none`
 
 const PAGE_SIZE = 10
 const SEARCH_DEBOUNCE_MS = 300
@@ -53,6 +57,11 @@ const ClientsPage = () => {
   const rangeStart = total === 0 ? 0 : (currentPage - 1) * PAGE_SIZE + 1
   const rangeEnd = Math.min(currentPage * PAGE_SIZE, total)
 
+  const filterChips: FilterChip[] = []
+  if (search) filterChips.push({ label: `Search: ${search}`, onRemove: () => { setSearch(''); setDebouncedSearch(''); setPage(1) } })
+  if (status) filterChips.push({ label: `Status: ${status === 'ACTIVE' ? 'Active' : 'Inactive'}`, onRemove: () => { setStatus(''); setPage(1) } })
+  if (location) filterChips.push({ label: `Location: ${location}`, onRemove: () => { setLocation(''); setPage(1) } })
+
   const resetFilters = () => {
     setSearch('')
     setDebouncedSearch('')
@@ -62,23 +71,18 @@ const ClientsPage = () => {
   }
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-4">
       <PageHeader
         title="Clients"
         subtitle="Manage your clients, billing information and track their projects and invoices."
         actions={
           <>
             {can.createClient && (
-              <button
-                type="button"
-                onClick={() => setShowAdd(true)}
-                className="flex items-center gap-1.5 rounded-control bg-primary px-4 py-2 text-sm font-semibold text-on-primary transition hover:bg-primary-container"
-              >
+              <button type="button" onClick={() => setShowAdd(true)} className={buttonClass()}>
                 <Plus size={16} />
                 Add Client
               </button>
             )}
-        
           </>
         }
       />
@@ -92,6 +96,8 @@ const ClientsPage = () => {
         searchPlaceholder="Search clients by name, email, contact person or GSTIN..."
         onReset={resetFilters}
         hasFilters={hasFilters}
+        chips={filterChips}
+        compact
       >
         <select
           value={status}
@@ -99,6 +105,7 @@ const ClientsPage = () => {
             setStatus(event.target.value as '' | ClientStatus)
             setPage(1)
           }}
+          aria-label="Status"
           className={selectClass}
         >
           <option value="">All Status</option>
@@ -111,6 +118,7 @@ const ClientsPage = () => {
             setLocation(event.target.value)
             setPage(1)
           }}
+          aria-label="Location"
           className={selectClass}
         >
           <option value="">All Location</option>
@@ -124,7 +132,7 @@ const ClientsPage = () => {
 
       {error && <ErrorState message={getApiErrorMessage(error, 'Could not load clients.')} />}
 
-      <Card className={`p-0 transition-opacity ${isFetching && !isLoading ? 'opacity-70' : ''}`}>
+      <div className={`${tableFrameClass} transition-opacity ${isFetching && !isLoading ? tableBusyClass : ''}`}>
         {isLoading ? (
           <TableSkeleton columns={6} rows={8} label="Loading clients" />
         ) : items.length === 0 ? (
@@ -152,52 +160,87 @@ const ClientsPage = () => {
             />
           )
         ) : (
-          <div className="overflow-x-auto table-scroll">
-            <table className="w-full text-left text-sm">
-              <thead className="border-b border-border-base bg-surface-container-low text-xs font-semibold uppercase tracking-wide text-on-surface-variant">
-                <tr>
-                  <th className="px-5 py-3">#</th>
-                  <th className="px-5 py-3">Client Name</th>
-                  <th className="px-5 py-3">Contact</th>
-                  <th className="px-5 py-3">Projects</th>
-                  <th className="px-5 py-3">Total Billed</th>
-                  <th className="px-5 py-3">Outstanding</th>
-                  <th className="px-5 py-3">Status</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-border-base">
-                {items.map((client, index) => (
-                  <tr key={client.id} className="transition-colors hover:bg-primary/5">
-                    <td className="px-5 py-3 text-on-surface-variant">{(currentPage - 1) * PAGE_SIZE + index + 1}</td>
-                    <td className="px-5 py-3">
-                      <Link
-                        to={`/invoice-billing/clients/${client.id}`}
-                        className="font-semibold text-on-surface hover:text-primary hover:underline"
-                      >
-                        {client.name}
-                      </Link>
-                      <p className="text-xs text-on-surface-variant">{client.location ?? '—'}</p>
-                    </td>
-                    <td className="px-5 py-3">
-                      <p className="text-on-surface">
-                        {client.contactPerson ?? '—'}
-                        {client.contactRole && <span className="text-xs text-on-surface-variant"> · {client.contactRole}</span>}
-                      </p>
-                      <p className="text-xs text-on-surface-variant">{client.email ?? '—'}</p>
-                    </td>
-                    <td className="px-5 py-3 text-on-surface-variant">{client.projects}</td>
-                    <td className="px-5 py-3 font-semibold text-on-surface">{formatInr(client.totalBilled)}</td>
-                    <td className={`px-5 py-3 ${client.outstanding > 0 ? 'text-danger-text' : 'text-on-surface-variant'}`}>
-                      {formatInr(client.outstanding)}
-                    </td>
-                    <td className="px-5 py-3">
-                      <Badge status={client.status} />
-                    </td>
+          <>
+            {/* Below desktop width: one card per client instead of a cut-off table. */}
+            <ul className="divide-y divide-border-base lg:hidden">
+              {items.map((client) => (
+                <li key={client.id} className="px-4 py-3">
+                  <div className="flex items-start justify-between gap-3">
+                    <Link to={`/invoice-billing/clients/${client.id}`} className="font-semibold text-on-surface hover:text-primary hover:underline">
+                      {client.name}
+                    </Link>
+                    <Badge status={client.status} />
+                  </div>
+                  <p className="text-xs text-on-surface-variant">{client.location ?? '—'}</p>
+                  <p className="mt-1 text-sm text-on-surface">
+                    {client.contactPerson ?? '—'}
+                    {client.contactRole && <span className="text-xs text-on-surface-variant"> · {client.contactRole}</span>}
+                  </p>
+                  <p className="truncate text-xs text-on-surface-variant">{client.email ?? '—'}</p>
+                  <dl className="mt-2 grid grid-cols-3 gap-x-3 text-xs tabular-nums">
+                    <div>
+                      <dt className="text-on-surface-variant">Projects</dt>
+                      <dd className="text-on-surface">{client.projects}</dd>
+                    </div>
+                    <div>
+                      <dt className="text-on-surface-variant">Total billed</dt>
+                      <dd className="font-semibold text-on-surface">{formatInr(client.totalBilled)}</dd>
+                    </div>
+                    <div>
+                      <dt className="text-on-surface-variant">Outstanding</dt>
+                      <dd className={client.outstanding > 0 ? 'text-danger-text' : 'text-on-surface'}>{formatInr(client.outstanding)}</dd>
+                    </div>
+                  </dl>
+                </li>
+              ))}
+            </ul>
+            <div className="hidden overflow-x-auto table-scroll lg:block">
+              <table className={tableClass}>
+                <thead className={theadClass}>
+                  <tr>
+                    <th className={`${thClass} w-12`}>#</th>
+                    <th className={thClass}>Client Name</th>
+                    <th className={thClass}>Contact</th>
+                    <th className={`${thClass} text-right`}>Projects</th>
+                    <th className={`${thClass} text-right`}>Total Billed</th>
+                    <th className={`${thClass} text-right`}>Outstanding</th>
+                    <th className={thClass}>Status</th>
                   </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
+                </thead>
+                <tbody className={tbodyClass}>
+                  {items.map((client, index) => (
+                    <tr key={client.id} className={trClass}>
+                      <td className={`${tdClass} tabular-nums text-on-surface-variant`}>{(currentPage - 1) * PAGE_SIZE + index + 1}</td>
+                      <td className={tdClass}>
+                        <Link
+                          to={`/invoice-billing/clients/${client.id}`}
+                          className="font-semibold text-on-surface hover:text-primary hover:underline"
+                        >
+                          {client.name}
+                        </Link>
+                        <p className="text-xs text-on-surface-variant">{client.location ?? '—'}</p>
+                      </td>
+                      <td className={tdClass}>
+                        <p className="text-on-surface">
+                          {client.contactPerson ?? '—'}
+                          {client.contactRole && <span className="text-xs text-on-surface-variant"> · {client.contactRole}</span>}
+                        </p>
+                        <p className="text-xs text-on-surface-variant">{client.email ?? '—'}</p>
+                      </td>
+                      <td className={`${tdClass} text-right tabular-nums text-on-surface-variant`}>{client.projects}</td>
+                      <td className={`${tdClass} whitespace-nowrap text-right font-semibold tabular-nums text-on-surface`}>{formatInr(client.totalBilled)}</td>
+                      <td className={`${tdClass} whitespace-nowrap text-right tabular-nums ${client.outstanding > 0 ? 'text-danger-text' : 'text-on-surface-variant'}`}>
+                        {formatInr(client.outstanding)}
+                      </td>
+                      <td className={tdClass}>
+                        <Badge status={client.status} />
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </>
         )}
 
         <TableFooter
@@ -208,8 +251,9 @@ const ClientsPage = () => {
           page={currentPage}
           totalPages={totalPages}
           onPageChange={setPage}
+          compact
         />
-      </Card>
+      </div>
 
       {showAdd && can.createClient && (
         <ClientFormModal onClose={() => setShowAdd(false)} onSaved={(client) => navigate(`/invoice-billing/clients/${client.id}`)} />

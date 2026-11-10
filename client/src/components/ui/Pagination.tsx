@@ -2,6 +2,8 @@ interface PaginationProps {
   page: number
   totalPages: number
   onPageChange: (page: number) => void
+  /** 32px square buttons with a solid current page, for dense tables. Opt-in. */
+  compact?: boolean
 }
 
 /** Full page list for small counts; for large counts, keeps first/last and a
@@ -20,15 +22,26 @@ const pageEntries = (current: number, total: number): (number | 'ellipsis')[] =>
   return result
 }
 
-const Pagination = ({ page, totalPages, onPageChange }: PaginationProps) => {
+const Pagination = ({ page, totalPages, onPageChange, compact = false }: PaginationProps) => {
   if (totalPages <= 1) return null
+  const navClass = compact
+    ? 'flex h-8 w-8 items-center justify-center rounded-control border border-border-base text-on-surface-variant transition hover:bg-surface-container-low disabled:cursor-not-allowed disabled:opacity-40'
+    : 'rounded-control border border-border-base px-2.5 py-1.5 text-on-surface-variant transition hover:bg-surface-container-low disabled:cursor-not-allowed disabled:opacity-40'
+  const pageClass = (current: boolean) =>
+    compact
+      ? `h-8 min-w-8 rounded-control border px-2 text-xs font-semibold tabular-nums transition ${
+          current ? 'border-primary bg-primary text-on-primary' : 'border-border-base text-on-surface-variant hover:bg-surface-container-low'
+        }`
+      : `min-w-[2rem] rounded-control border px-2.5 py-1.5 font-semibold transition ${
+          current ? 'border-primary bg-primary/10 text-primary' : 'border-border-base text-on-surface-variant hover:bg-surface-container-low'
+        }`
   return (
     <div className="flex items-center gap-1">
       <button
         type="button"
         onClick={() => onPageChange(Math.max(1, page - 1))}
         disabled={page === 1}
-        className="rounded-control border border-border-base px-2.5 py-1.5 text-on-surface-variant transition hover:bg-surface-container-low disabled:cursor-not-allowed disabled:opacity-40"
+        className={navClass}
         aria-label="Previous page"
       >
         ‹
@@ -43,11 +56,7 @@ const Pagination = ({ page, totalPages, onPageChange }: PaginationProps) => {
             key={entry}
             type="button"
             onClick={() => onPageChange(entry)}
-            className={`min-w-[2rem] rounded-control border px-2.5 py-1.5 font-semibold transition ${
-              entry === page
-                ? 'border-primary bg-primary/10 text-primary'
-                : 'border-border-base text-on-surface-variant hover:bg-surface-container-low'
-            }`}
+            className={pageClass(entry === page)}
           >
             {entry}
           </button>
@@ -57,7 +66,7 @@ const Pagination = ({ page, totalPages, onPageChange }: PaginationProps) => {
         type="button"
         onClick={() => onPageChange(Math.min(totalPages, page + 1))}
         disabled={page === totalPages}
-        className="rounded-control border border-border-base px-2.5 py-1.5 text-on-surface-variant transition hover:bg-surface-container-low disabled:cursor-not-allowed disabled:opacity-40"
+        className={navClass}
         aria-label="Next page"
       >
         ›

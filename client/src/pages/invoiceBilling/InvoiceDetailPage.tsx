@@ -22,6 +22,7 @@ import { Link, useNavigate, useParams } from 'react-router-dom'
 import { toast } from 'sonner'
 import { Card } from '../../components/ui/Card'
 import Badge from '../../components/ui/Badge'
+import { buttonClass } from '../../components/ui/Button'
 import { Modal } from '../../components/ui/Modal'
 import { useBillingAccess } from '../../components/invoiceBilling/useBillingAccess'
 import { ErrorState } from '../../components/ui/States'
@@ -47,10 +48,8 @@ import {
 import { formatDate, formatDateTime } from '../../lib/format'
 import PageHeader from '../../components/ui/PageHeader'
 
-const outlineButton =
-  'flex items-center gap-1.5 rounded-control border border-border-base bg-surface-container-lowest px-3.5 py-2 text-sm font-semibold text-on-surface transition hover:bg-surface-container-low disabled:opacity-50'
-const primaryButton =
-  'flex items-center gap-1.5 rounded-control bg-primary px-4 py-2 text-sm font-semibold text-on-primary transition hover:bg-primary-container disabled:opacity-50'
+const outlineButton = buttonClass('secondary')
+const primaryButton = buttonClass()
 
 const CancelInvoiceModal = ({
   invoiceNo,
@@ -460,7 +459,7 @@ const InvoiceDetailPage = () => {
           {/* Line items */}
           <div className="overflow-x-auto table-scroll">
             <table className="w-full text-sm">
-              <thead className="border-b border-border-base bg-surface-container-low text-xs font-semibold uppercase tracking-wide text-on-surface-variant">
+              <thead className="border-b border-border-base bg-surface-container-low text-label-caps uppercase text-on-surface-variant">
                 <tr>
                   <th className="px-5 py-3 text-left">#</th>
                   <th className="px-3 py-2.5 text-left">Description</th>
@@ -474,23 +473,23 @@ const InvoiceDetailPage = () => {
               <tbody className="divide-y divide-border-base">
                 {invoice.items.map((item, index) => (
                   <tr key={item.id} className="align-top">
-                    <td className="px-5 py-3 text-on-surface-variant">{index + 1}</td>
+                    <td className="px-5 py-3 tabular-nums text-on-surface-variant">{index + 1}</td>
                     <td className="min-w-[200px] px-3 py-3">
                       <p className="font-medium text-on-surface">{item.description}</p>
                       {item.project && <p className="text-xs text-on-surface-variant">{item.project.name}</p>}
                     </td>
-                    <td className="whitespace-nowrap px-3 py-3 text-right text-on-surface">{item.quantity}</td>
-                    <td className="whitespace-nowrap px-3 py-3 text-right text-on-surface">{formatInr(item.unitRate)}</td>
+                    <td className="whitespace-nowrap px-3 py-3 text-right tabular-nums text-on-surface">{item.quantity}</td>
+                    <td className="whitespace-nowrap px-3 py-3 text-right tabular-nums text-on-surface">{formatInr(item.unitRate)}</td>
                     {hasLineDiscount && (
-                      <td className="whitespace-nowrap px-3 py-3 text-right text-on-surface-variant">
+                      <td className="whitespace-nowrap px-3 py-3 text-right tabular-nums text-on-surface-variant">
                         {item.discount > 0 ? `− ${formatInr(item.discount)}` : '—'}
                       </td>
                     )}
-                    <td className="whitespace-nowrap px-3 py-3 text-right text-on-surface-variant">
+                    <td className="whitespace-nowrap px-3 py-3 text-right tabular-nums text-on-surface-variant">
                       <span className="block">{item.taxRate}%</span>
                       <span className="text-xs">{formatInr(item.lineTax)}</span>
                     </td>
-                    <td className="whitespace-nowrap px-5 py-3 text-right font-semibold text-on-surface">
+                    <td className="whitespace-nowrap px-5 py-3 text-right font-semibold tabular-nums text-on-surface">
                       {formatInr(item.lineTotal)}
                     </td>
                   </tr>

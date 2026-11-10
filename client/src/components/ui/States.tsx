@@ -10,7 +10,7 @@ export const ErrorState = ({ message }: { message: string }) => (
 
 /** Classes for the button or link passed as an empty state's `action`. */
 export const emptyActionClass =
-  'inline-flex items-center gap-1.5 rounded-control bg-gradient-to-b from-primary-container to-primary px-3.5 py-2 text-sm font-semibold text-on-primary shadow-sm transition duration-150 hover:brightness-110'
+  'inline-flex items-center gap-1.5 rounded-control bg-primary px-3.5 py-2 text-sm font-semibold text-on-primary transition duration-150 hover:bg-primary-container'
 export const emptyLinkClass =
   'inline-flex items-center gap-1.5 rounded-control border border-border-base bg-surface-container-lowest px-3.5 py-2 text-sm font-semibold text-primary shadow-sm transition duration-150 hover:bg-primary/5'
 

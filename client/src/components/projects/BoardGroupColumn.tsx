@@ -232,7 +232,7 @@ const BoardGroupColumn = ({
                     type="button"
                     onClick={() => submit(false)}
                     disabled={!title.trim()}
-                    className="rounded-control bg-gradient-to-b from-primary-container to-primary px-2.5 py-1 text-xs font-bold text-on-primary shadow-sm hover:brightness-110 disabled:opacity-50"
+                    className="rounded-control bg-primary px-2.5 py-1 text-xs font-bold text-on-primary hover:bg-primary-container disabled:opacity-50"
                   >
                     Add
                   </button>

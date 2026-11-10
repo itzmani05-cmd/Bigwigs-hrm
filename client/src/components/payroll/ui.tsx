@@ -1,12 +1,11 @@
 import type { ReactNode } from 'react'
-import { avatarPalette, initials } from '../../lib/payrollApi'
+import PersonCell from '../ui/PersonCell'
+import { buttonClass } from '../ui/Button'
 
 export { inputClass } from '../ui/formStyles'
 const labelClass = 'mb-1 block text-xs font-semibold text-on-surface-variant'
-export const primaryButtonClass =
-  'flex items-center gap-1.5 rounded-control bg-primary px-4 py-2 text-sm font-semibold text-on-primary transition hover:bg-primary-container disabled:cursor-not-allowed disabled:opacity-50'
-export const secondaryButtonClass =
-  'flex items-center gap-1.5 rounded-control border border-border-base bg-surface-container-lowest px-3.5 py-2 text-sm font-semibold text-on-surface transition hover:bg-surface-container-low disabled:cursor-not-allowed disabled:opacity-50'
+export const primaryButtonClass = buttonClass()
+export const secondaryButtonClass = buttonClass('secondary')
 export const dangerButtonClass =
   'flex items-center gap-1.5 rounded-control border border-danger/30 px-3.5 py-2 text-sm font-semibold text-danger-text transition hover:bg-danger/10 disabled:cursor-not-allowed disabled:opacity-50'
 
@@ -46,17 +45,7 @@ export const ModalActions = ({
 )
 
 export const EmployeeCell = ({ name, sub, index }: { name: string; sub?: string; index: number }) => (
-  <div className="flex items-center gap-3">
-    <span
-      className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-xs font-bold ${avatarPalette[index % avatarPalette.length]}`}
-    >
-      {initials(name)}
-    </span>
-    <div className="min-w-0">
-      <p className="font-semibold text-on-surface">{name}</p>
-      {sub && <p className="truncate text-xs text-on-surface-variant">{sub}</p>}
-    </div>
-  </div>
+  <PersonCell name={name} secondary={sub} seed={index} />
 )
 
 export const AmountRow = ({ label, value, strong }: { label: ReactNode; value: ReactNode; strong?: boolean }) => (

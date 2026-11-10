@@ -3,7 +3,7 @@ export type ButtonSize = 'sm' | 'md'
 
 const VARIANT: Record<ButtonVariant, string> = {
   primary:
-    'bg-gradient-to-b from-primary-container to-primary text-on-primary shadow-sm hover:brightness-110 active:brightness-95',
+    'bg-primary text-on-primary hover:bg-primary-container active:bg-primary',
   secondary:
     'border border-border-base bg-surface-container-lowest text-on-surface shadow-sm hover:bg-surface-container-low',
   danger: 'bg-danger-text text-on-primary hover:opacity-90',

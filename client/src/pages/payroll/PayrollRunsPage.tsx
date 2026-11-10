@@ -6,10 +6,11 @@ import RequirePermission from '../../components/layout/RequirePermission'
 import PayrollFilterBar, { payrollSelectClass } from '../../components/payroll/PayrollFilterBar'
 import PayrollPageHeader from '../../components/payroll/PayrollPageHeader'
 import CreateRunModal from '../../components/payroll/CreateRunModal'
-import { primaryButtonClass } from '../../components/payroll/ui'
+import { buttonClass } from '../../components/ui/Button'
+import type { FilterChip } from '../../components/ui/FilterBar'
+import { tableBusyClass, tableClass, tableFrameClass, tbodyClass, tdClass, thClass, theadClass, trClass } from '../../components/ui/tableStyles'
 import { PAGE_SIZE, pageRange, useDebounced } from '../../components/payroll/payrollHelpers'
 import Badge from '../../components/ui/Badge'
-import { Card } from '../../components/ui/Card'
 import { TableSkeleton } from '../../components/ui/Skeleton'
 import PageSummary from '../../components/ui/PageSummary'
 import { EmptyState, ErrorState, emptyActionClass } from '../../components/ui/States'
@@ -18,6 +19,8 @@ import { useAuth } from '../../context/AuthContext'
 import { getApiErrorMessage } from '../../lib/api'
 import { formatDate, formatDateTime } from '../../lib/format'
 import { fetchRuns, formatInr, humanize, RUN_STATUSES } from '../../lib/payrollApi'
+
+const selectClass = `${payrollSelectClass} min-w-[9.5rem] flex-1 sm:flex-none`
 
 const PayrollRunsPageContent = () => {
   const { hasPermission } = useAuth()
@@ -28,7 +31,7 @@ const PayrollRunsPageContent = () => {
   const [creating, setCreating] = useState(false)
   const debouncedSearch = useDebounced(search)
 
-  const { data, isLoading, error } = useQuery({
+  const { data, isLoading, error, isPlaceholderData } = useQuery({
     queryKey: ['payroll', 'runs', { search: debouncedSearch, status, page }],
     queryFn: () => fetchRuns({ search: debouncedSearch || undefined, status: status || undefined, page, limit: PAGE_SIZE }),
     placeholderData: keepPreviousData,
@@ -39,15 +42,19 @@ const PayrollRunsPageContent = () => {
   const total = data?.total ?? 0
   const { rangeStart, rangeEnd, totalPages } = pageRange(page, PAGE_SIZE, total)
 
+  const filterChips: FilterChip[] = []
+  if (search) filterChips.push({ label: `Search: ${search}`, onRemove: () => { setSearch(''); setPage(1) } })
+  if (status) filterChips.push({ label: `Status: ${humanize(status)}`, onRemove: () => { setStatus(''); setPage(1) } })
+
   return (
-    <div className="space-y-6">
+    <div className="space-y-4">
       <PayrollPageHeader
         trail={['Payroll Runs']}
         title="Payroll Runs"
         subtitle="Create, calculate, approve and pay monthly payroll."
         actions={
           hasPermission('payroll:process') && (
-            <button type="button" onClick={() => setCreating(true)} className={primaryButtonClass}>
+            <button type="button" onClick={() => setCreating(true)} className={buttonClass()}>
               <Plus size={16} />
               Create Payroll Run
             </button>
@@ -73,6 +80,8 @@ const PayrollRunsPageContent = () => {
           setPage(1)
         }}
         hasFilters={Boolean(search || status)}
+        chips={filterChips}
+        compact
       >
         <select
           value={status}
@@ -80,7 +89,8 @@ const PayrollRunsPageContent = () => {
             setStatus(event.target.value)
             setPage(1)
           }}
-          className={payrollSelectClass}
+          aria-label="Status"
+          className={selectClass}
         >
           <option value="">All Statuses</option>
           {RUN_STATUSES.map((option) => (
@@ -94,7 +104,7 @@ const PayrollRunsPageContent = () => {
       {error ? (
         <ErrorState message={getApiErrorMessage(error, 'Could not load payroll runs.')} />
       ) : (
-        <Card className="p-0">
+        <div className={tableFrameClass}>
           {isLoading ? (
             <TableSkeleton columns={8} />
           ) : items.length === 0 ? (
@@ -114,38 +124,77 @@ const PayrollRunsPageContent = () => {
               />
             )
           ) : (
-            <div className="overflow-x-auto table-scroll">
-              <table className="w-full text-left text-sm">
-                <thead className="border-b border-border-base bg-surface-container-low text-xs font-semibold uppercase tracking-wide text-on-surface-variant">
-                  <tr>
-                    <th className="px-5 py-3">Month</th>
-                    <th className="px-5 py-3">Pay Period</th>
-                    <th className="px-5 py-3">Status</th>
-                    <th className="px-5 py-3">Employees</th>
-                    <th className="px-5 py-3">Net Salary</th>
-                    <th className="px-5 py-3">Deductions</th>
-                    <th className="px-5 py-3">Created By</th>
-                    <th className="px-5 py-3">Created On</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-border-base">
-                  {items.map((run) => (
-                    <tr key={run.id} onClick={() => navigate(`/payroll/runs/${run.id}`)} className="cursor-pointer hover:bg-surface-container-low">
-                      <td className="px-5 py-3 font-semibold text-on-surface">{run.label}</td>
-                      <td className="px-5 py-3 text-on-surface-variant">
-                        {formatDate(run.periodStart)} – {formatDate(run.periodEnd)}
-                      </td>
-                      <td className="px-5 py-3"><Badge status={run.status} /></td>
-                      <td className="px-5 py-3 text-on-surface-variant">{run.employees}</td>
-                      <td className="px-5 py-3 font-semibold text-on-surface">{formatInr(run.netSalary)}</td>
-                      <td className="px-5 py-3 text-on-surface-variant">{formatInr(run.totalDeductions)}</td>
-                      <td className="px-5 py-3 text-on-surface-variant">{run.createdBy ?? '—'}</td>
-                      <td className="px-5 py-3 text-on-surface-variant">{formatDateTime(run.createdAt)}</td>
+            <>
+              {/* Below desktop width: one tappable card per run instead of a cut-off table. */}
+              <ul className="divide-y divide-border-base xl:hidden">
+                {items.map((run) => (
+                  <li
+                    key={run.id}
+                    onClick={() => navigate(`/payroll/runs/${run.id}`)}
+                    className="cursor-pointer px-4 py-3 transition-colors hover:bg-surface-container-low"
+                  >
+                    <div className="flex items-start justify-between gap-3">
+                      <div className="min-w-0">
+                        <p className="font-semibold text-on-surface">{run.label}</p>
+                        <p className="text-xs tabular-nums text-on-surface-variant">
+                          {formatDate(run.periodStart)} – {formatDate(run.periodEnd)}
+                        </p>
+                      </div>
+                      <Badge status={run.status} />
+                    </div>
+                    <dl className="mt-2 grid grid-cols-3 gap-x-3 text-xs tabular-nums">
+                      <div>
+                        <dt className="text-on-surface-variant">Employees</dt>
+                        <dd className="text-on-surface">{run.employees}</dd>
+                      </div>
+                      <div>
+                        <dt className="text-on-surface-variant">Net salary</dt>
+                        <dd className="font-semibold text-on-surface">{formatInr(run.netSalary)}</dd>
+                      </div>
+                      <div>
+                        <dt className="text-on-surface-variant">Deductions</dt>
+                        <dd className="text-on-surface">{formatInr(run.totalDeductions)}</dd>
+                      </div>
+                    </dl>
+                    <p className="mt-1.5 text-xs text-on-surface-variant">
+                      {run.createdBy ?? '—'} · {formatDateTime(run.createdAt)}
+                    </p>
+                  </li>
+                ))}
+              </ul>
+              <div className={`hidden overflow-x-auto table-scroll transition-opacity xl:block ${isPlaceholderData ? tableBusyClass : ''}`} aria-busy={isPlaceholderData}>
+                <table className={tableClass}>
+                  <thead className={theadClass}>
+                    <tr>
+                      <th className={thClass}>Month</th>
+                      <th className={thClass}>Pay Period</th>
+                      <th className={thClass}>Status</th>
+                      <th className={`${thClass} text-right`}>Employees</th>
+                      <th className={`${thClass} text-right`}>Net Salary</th>
+                      <th className={`${thClass} text-right`}>Deductions</th>
+                      <th className={thClass}>Created By</th>
+                      <th className={thClass}>Created On</th>
                     </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
+                  </thead>
+                  <tbody className={tbodyClass}>
+                    {items.map((run) => (
+                      <tr key={run.id} onClick={() => navigate(`/payroll/runs/${run.id}`)} className={`${trClass} cursor-pointer`}>
+                        <td className={`${tdClass} whitespace-nowrap font-semibold text-on-surface`}>{run.label}</td>
+                        <td className={`${tdClass} whitespace-nowrap tabular-nums text-on-surface-variant`}>
+                          {formatDate(run.periodStart)} – {formatDate(run.periodEnd)}
+                        </td>
+                        <td className={tdClass}><Badge status={run.status} /></td>
+                        <td className={`${tdClass} text-right tabular-nums text-on-surface-variant`}>{run.employees}</td>
+                        <td className={`${tdClass} whitespace-nowrap text-right font-semibold tabular-nums text-on-surface`}>{formatInr(run.netSalary)}</td>
+                        <td className={`${tdClass} whitespace-nowrap text-right tabular-nums text-on-surface-variant`}>{formatInr(run.totalDeductions)}</td>
+                        <td className={`${tdClass} text-on-surface-variant`}>{run.createdBy ?? '—'}</td>
+                        <td className={`${tdClass} whitespace-nowrap tabular-nums text-on-surface-variant`}>{formatDateTime(run.createdAt)}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            </>
           )}
           <TableFooter
             total={total}
@@ -155,8 +204,9 @@ const PayrollRunsPageContent = () => {
             page={page}
             totalPages={totalPages}
             onPageChange={setPage}
+            compact
           />
-        </Card>
+        </div>
       )}
 
       {creating && <CreateRunModal onClose={() => setCreating(false)} />}

@@ -1,10 +1,12 @@
-import { useQuery } from '@tanstack/react-query'
+import { keepPreviousData, useQuery } from '@tanstack/react-query'
 import { addDays, addMonths, addWeeks, format, parseISO } from 'date-fns'
 import { ChevronLeft, ChevronRight, Download } from 'lucide-react'
 import { useState } from 'react'
-import { Card } from '../../components/ui/Card'
 import { buttonClass } from '../../components/ui/Button'
-import { filterFieldClass } from '../../components/ui/FilterBar'
+import FilterBar, { filterFieldClass } from '../../components/ui/FilterBar'
+import PersonCell from '../../components/ui/PersonCell'
+import StatStrip from '../../components/ui/StatStrip'
+import { tableBusyClass, tableClass, tableFrameClass, tbodyClass, tdClass, thClass, theadClass, trClass } from '../../components/ui/tableStyles'
 import { EmptyState, ErrorState } from '../../components/ui/States'
 import { TableSkeleton } from '../../components/ui/Skeleton'
 import Tabs from '../../components/ui/Tabs'
@@ -39,8 +41,10 @@ const AttendanceReportsPage = () => {
     enabled: canFilter,
   })
 
-  const { data, isLoading, error } = useQuery({
+  const { data, isLoading, error, isPlaceholderData } = useQuery({
     queryKey: ['attendance', 'report', period, dateKey, departmentId],
+    // Keep the figures on screen while the next period or department loads.
+    placeholderData: keepPreviousData,
     queryFn: () => fetchAttendanceReport({ period, date: dateKey, departmentId: departmentId || undefined }),
   })
 
@@ -53,18 +57,10 @@ const AttendanceReportsPage = () => {
     : ''
   const canGoForward = data ? data.toDate < todayKey : false
 
-  const tiles = data
-    ? [
-        { label: 'Present', value: data.totals.present, tone: 'text-success-text' },
-        { label: 'Late', value: data.totals.late, tone: 'text-warning-text' },
-        { label: 'Early checkout', value: data.totals.earlyCheckout, tone: 'text-info-text' },
-        { label: 'Absent', value: data.totals.absent, tone: 'text-danger-text' },
-        { label: 'Hours worked', value: formatMinutes(data.totals.workMinutes), tone: 'text-on-surface' },
-      ]
-    : []
+  const count = (value: number) => <span className={value === 0 ? 'text-on-surface-variant' : 'text-on-surface'}>{value}</span>
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-4">
       <Tabs
         tabs={PERIOD_TABS}
         value={period}
@@ -74,18 +70,46 @@ const AttendanceReportsPage = () => {
         }}
       />
 
-      <div className="flex flex-wrap items-center gap-3">
-        <div className="flex items-center gap-1">
-          <button type="button" aria-label="Previous period" onClick={() => setAnchor((a) => stepDate(a, period, -1))} className="rounded-control p-2 hover:bg-surface-container-low">
-            <ChevronLeft size={18} />
+      <FilterBar
+        compact
+        trailing={
+          <button
+            type="button"
+            disabled={!data || data.rows.length === 0}
+            onClick={() => data && downloadReportCsv(data)}
+            className={buttonClass('secondary')}
+          >
+            <Download size={16} /> Download CSV
           </button>
-          <span className="min-w-52 text-center text-sm font-semibold text-on-surface">{label}</span>
-          <button type="button" aria-label="Next period" disabled={!canGoForward} onClick={() => setAnchor((a) => stepDate(a, period, 1))} className="rounded-control p-2 hover:bg-surface-container-low disabled:opacity-30">
-            <ChevronRight size={18} />
+        }
+      >
+        <div className="flex h-9 items-center rounded-control border border-border-base bg-surface-container-lowest">
+          <button
+            type="button"
+            aria-label="Previous period"
+            onClick={() => setAnchor((a) => stepDate(a, period, -1))}
+            className="flex h-9 w-9 items-center justify-center text-on-surface-variant transition-colors hover:bg-surface-container-low"
+          >
+            <ChevronLeft size={16} />
+          </button>
+          <span className="min-w-44 px-2 text-center text-[13px] font-semibold tabular-nums text-on-surface">{label || '…'}</span>
+          <button
+            type="button"
+            aria-label="Next period"
+            disabled={!canGoForward}
+            onClick={() => setAnchor((a) => stepDate(a, period, 1))}
+            className="flex h-9 w-9 items-center justify-center text-on-surface-variant transition-colors hover:bg-surface-container-low disabled:cursor-not-allowed disabled:opacity-40"
+          >
+            <ChevronRight size={16} />
           </button>
         </div>
         {canFilter && (
-          <select value={departmentId} onChange={(e) => setDepartmentId(e.target.value)} className={filterFieldClass} aria-label="Department">
+          <select
+            value={departmentId}
+            onChange={(e) => setDepartmentId(e.target.value)}
+            className={`${filterFieldClass} min-w-[9.5rem] flex-1 sm:flex-none`}
+            aria-label="Department"
+          >
             <option value="">All departments</option>
             {(departments ?? []).map((department) => (
               <option key={department.id} value={department.id}>
@@ -94,15 +118,7 @@ const AttendanceReportsPage = () => {
             ))}
           </select>
         )}
-        <button
-          type="button"
-          disabled={!data || data.rows.length === 0}
-          onClick={() => data && downloadReportCsv(data)}
-          className={`${buttonClass('secondary')} ml-auto flex items-center gap-1.5 disabled:opacity-50`}
-        >
-          <Download size={16} /> Download CSV
-        </button>
-      </div>
+      </FilterBar>
 
       {isLoading ? (
         <TableSkeleton />
@@ -110,49 +126,66 @@ const AttendanceReportsPage = () => {
         <ErrorState message={getApiErrorMessage(error, 'Could not load the report.')} />
       ) : data ? (
         <>
-          <div className="grid grid-cols-2 gap-3 md:grid-cols-5">
-            {tiles.map((tile) => (
-              <Card key={tile.label} className="p-4">
-                <p className="text-caption font-semibold uppercase tracking-wide text-on-surface-variant">{tile.label}</p>
-                <p className={`mt-1 text-2xl font-bold ${tile.tone}`}>{tile.value}</p>
-              </Card>
-            ))}
-          </div>
+          <StatStrip
+            label="Attendance totals for this period"
+            items={[
+              { label: 'Present', value: data.totals.present, tone: 'success' },
+              { label: 'Late', value: data.totals.late, tone: 'warning' },
+              { label: 'Early checkout', value: data.totals.earlyCheckout, tone: 'info' },
+              { label: 'Absent', value: data.totals.absent, tone: data.totals.absent > 0 ? 'danger' : 'neutral' },
+              { label: 'Hours worked', value: formatMinutes(data.totals.workMinutes) },
+            ]}
+          />
 
           {data.rows.length === 0 ? (
             <EmptyState message="No attendance recorded" hint="There are no attendance records for this period." />
           ) : (
-            <Card className="overflow-x-auto p-0">
-              <table className="w-full min-w-[720px] text-left text-sm">
-                <thead className="bg-surface-container-low text-caption uppercase tracking-wide text-on-surface-variant">
-                  <tr>
-                    <th className="px-4 py-3">Employee</th>
-                    <th className="px-4 py-3">Department</th>
-                    <th className="px-4 py-3 text-right">Present</th>
-                    <th className="px-4 py-3 text-right">Late</th>
-                    <th className="px-4 py-3 text-right">Early out</th>
-                    <th className="px-4 py-3 text-right">Absent</th>
-                    <th className="px-4 py-3 text-right">Hours worked</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-border-base">
-                  {data.rows.map((row) => (
-                    <tr key={row.employeeId} className="hover:bg-surface-container-low/60">
-                      <td className="px-4 py-3">
-                        <p className="font-semibold text-on-surface">{row.name}</p>
-                        <p className="text-caption text-on-surface-variant">{row.employeeCode}</p>
-                      </td>
-                      <td className="px-4 py-3 text-on-surface-variant">{row.department ?? '—'}</td>
-                      <td className="px-4 py-3 text-right">{row.present}</td>
-                      <td className="px-4 py-3 text-right">{row.late}</td>
-                      <td className="px-4 py-3 text-right">{row.earlyCheckout}</td>
-                      <td className="px-4 py-3 text-right">{row.absent}</td>
-                      <td className="px-4 py-3 text-right font-semibold">{formatMinutes(row.workMinutes)}</td>
+            <div className={tableFrameClass}>
+              {/* Below desktop width: one card per person instead of a cut-off table. */}
+              <ul className={`divide-y divide-border-base lg:hidden ${isPlaceholderData ? tableBusyClass : ''}`}>
+                {data.rows.map((row, index) => (
+                  <li key={row.employeeId} className="px-4 py-3">
+                    <div className="flex items-center justify-between gap-3">
+                      <PersonCell name={row.name} seed={index} secondary={[row.employeeCode, row.department].filter(Boolean).join(' · ')} />
+                      <span className="shrink-0 text-sm font-semibold tabular-nums text-on-surface">{formatMinutes(row.workMinutes)}</span>
+                    </div>
+                    <p className="mt-1.5 pl-11 text-xs tabular-nums text-on-surface-variant">
+                      Present {row.present} · Late {row.late} · Early out {row.earlyCheckout} · Absent {row.absent}
+                    </p>
+                  </li>
+                ))}
+              </ul>
+              <div className={`hidden overflow-x-auto table-scroll transition-opacity lg:block ${isPlaceholderData ? tableBusyClass : ''}`} aria-busy={isPlaceholderData}>
+                <table className={tableClass}>
+                  <thead className={theadClass}>
+                    <tr>
+                      <th className={thClass}>Employee</th>
+                      <th className={thClass}>Department</th>
+                      <th className={`${thClass} text-right`}>Present</th>
+                      <th className={`${thClass} text-right`}>Late</th>
+                      <th className={`${thClass} text-right`}>Early out</th>
+                      <th className={`${thClass} text-right`}>Absent</th>
+                      <th className={`${thClass} text-right`}>Hours worked</th>
                     </tr>
-                  ))}
-                </tbody>
-              </table>
-            </Card>
+                  </thead>
+                  <tbody className={tbodyClass}>
+                    {data.rows.map((row, index) => (
+                      <tr key={row.employeeId} className={trClass}>
+                        <td className={tdClass}>
+                          <PersonCell name={row.name} seed={index} secondary={row.employeeCode} />
+                        </td>
+                        <td className={`${tdClass} text-on-surface-variant`}>{row.department ?? '—'}</td>
+                        <td className={`${tdClass} text-right tabular-nums`}>{count(row.present)}</td>
+                        <td className={`${tdClass} text-right tabular-nums`}>{count(row.late)}</td>
+                        <td className={`${tdClass} text-right tabular-nums`}>{count(row.earlyCheckout)}</td>
+                        <td className={`${tdClass} text-right tabular-nums`}>{count(row.absent)}</td>
+                        <td className={`${tdClass} text-right font-semibold tabular-nums text-on-surface`}>{formatMinutes(row.workMinutes)}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            </div>
           )}
         </>
       ) : null}

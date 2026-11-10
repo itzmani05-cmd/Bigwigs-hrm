@@ -482,6 +482,13 @@ tbody tr:hover {
   border-radius: 0.5rem;
   background-color: var(--color-surface-container-lowest);
 }
+.filter-bar--compact select,
+.filter-bar--compact input[type='date'],
+.filter-bar--compact input[type='month'] {
+  height: 2.25rem;
+  border-radius: var(--radius-control);
+  font-size: 0.8125rem;
+}
 .filter-bar select {
   appearance: none;
   padding-right: 2.5rem;

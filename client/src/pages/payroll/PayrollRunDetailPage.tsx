@@ -1,5 +1,5 @@
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { AlertTriangle, Banknote, Calculator, CheckCircle2, Landmark, Lock, RotateCcw, Send, Trash2, Users, XCircle } from 'lucide-react'
+import { Banknote, Calculator, CheckCircle2, Landmark, Lock, RotateCcw, Send, Trash2, Users, XCircle } from 'lucide-react'
 import { useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import { toast } from 'sonner'
@@ -11,6 +11,9 @@ import { dangerButtonClass, EmployeeCell, primaryButtonClass, secondaryButtonCla
 import { PAGE_SIZE, pageRange, useDebounced } from '../../components/payroll/payrollHelpers'
 import Badge from '../../components/ui/Badge'
 import { Card } from '../../components/ui/Card'
+import NoticeStrip from '../../components/ui/NoticeStrip'
+import type { FilterChip } from '../../components/ui/FilterBar'
+import { tableBusyClass, tableClass, tableFrameClass, tbodyClass, tdClass, thClass, theadClass, trClass } from '../../components/ui/tableStyles'
 import { DetailPageSkeleton, TableSkeleton } from '../../components/ui/Skeleton'
 import StatTile from '../../components/ui/StatTile'
 import { EmptyState, ErrorState } from '../../components/ui/States'
@@ -83,6 +86,10 @@ const PayrollRunDetailContent = ({ runId }: { runId: string }) => {
     queryFn: () => fetchRunItems(runId, { search: debouncedSearch || undefined, status: status || undefined, page, limit: PAGE_SIZE }),
     placeholderData: keepPreviousData,
   })
+
+  const filterChips: FilterChip[] = []
+  if (search) filterChips.push({ label: `Search: ${search}`, onRemove: () => { setSearch(''); setPage(1) } })
+  if (status) filterChips.push({ label: `Status: ${status === 'HOLD' ? 'On hold' : 'Calculated'}`, onRemove: () => { setStatus(''); setPage(1) } })
 
   const refresh = (run?: RunDetail) => {
     if (run) queryClient.setQueryData(['payroll', 'run', runId], run)
@@ -279,21 +286,15 @@ const PayrollRunDetailContent = ({ runId }: { runId: string }) => {
       </Card>
 
       {missing.length > 0 && (
-        <div className="flex items-start gap-3 rounded-surface border border-warning/30 bg-warning/5 px-4 py-3 text-sm">
-          <AlertTriangle size={18} className="mt-0.5 shrink-0 text-warning-text" />
-          <div>
-            <p className="font-semibold text-on-surface">
-              {missing.length} active employee(s) have no salary and won&apos;t be paid in this run
-            </p>
-            <p className="text-on-surface-variant">
-              {missing.slice(0, 6).map((m) => m.name).join(', ')}
-              {missing.length > 6 ? ` and ${missing.length - 6} more` : ''}.{' '}
-              <Link to="/payroll/employees?inPayroll=false" className="font-semibold text-primary hover:underline">
-                Add them to payroll
-              </Link>
-            </p>
-          </div>
-        </div>
+        <NoticeStrip title={`${missing.length} active employee(s) have no salary and won't be paid in this run`}>
+          <p className="mt-1 text-sm text-on-surface-variant">
+            {missing.slice(0, 6).map((m) => m.name).join(', ')}
+            {missing.length > 6 ? ` and ${missing.length - 6} more` : ''}.{' '}
+            <Link to="/payroll/employees?inPayroll=false" className="font-semibold text-primary hover:underline">
+              Add them to payroll
+            </Link>
+          </p>
+        </NoticeStrip>
       )}
 
       <div className="grid grid-cols-2 gap-gutter lg:grid-cols-4">
@@ -344,6 +345,8 @@ const PayrollRunDetailContent = ({ runId }: { runId: string }) => {
           setPage(1)
         }}
         hasFilters={Boolean(search || status)}
+        chips={filterChips}
+        compact
       >
         <select
           value={status}
@@ -351,7 +354,8 @@ const PayrollRunDetailContent = ({ runId }: { runId: string }) => {
             setStatus(e.target.value)
             setPage(1)
           }}
-          className={payrollSelectClass}
+          aria-label="Status"
+          className={`${payrollSelectClass} min-w-[9.5rem] flex-1 sm:flex-none`}
         >
           <option value="">All</option>
           <option value="CALCULATED">Calculated</option>
@@ -362,7 +366,7 @@ const PayrollRunDetailContent = ({ runId }: { runId: string }) => {
       {itemsQuery.error ? (
         <ErrorState message={getApiErrorMessage(itemsQuery.error, 'Could not load employees in this run.')} />
       ) : (
-        <Card className="p-0">
+        <div className={tableFrameClass}>
           {itemsQuery.isLoading ? (
             <TableSkeleton columns={7} />
           ) : items.length === 0 ? (
@@ -376,47 +380,89 @@ const PayrollRunDetailContent = ({ runId }: { runId: string }) => {
               }
             />
           ) : (
-            <div className="overflow-x-auto table-scroll">
-              <table className="w-full text-left text-sm">
-                <thead className="border-b border-border-base bg-surface-container-low text-xs font-semibold uppercase tracking-wide text-on-surface-variant">
-                  <tr>
-                    <th className="px-5 py-3">Employee</th>
-                    <th className="px-5 py-3">Paid Days</th>
-                    <th className="px-5 py-3">Gross</th>
-                    <th className="px-5 py-3">Deductions</th>
-                    <th className="px-5 py-3">Net Salary</th>
-                    <th className="px-5 py-3">Status</th>
-                    {run.status === 'FINALIZED' && <th className="px-5 py-3">Payment</th>}
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-border-base">
-                  {items.map((item, index) => (
-                    <tr key={item.id} onClick={() => setSelectedItem(item.id)} className="cursor-pointer hover:bg-surface-container-low">
-                      <td className="px-5 py-3">
-                        <EmployeeCell name={item.employee.name} sub={item.employee.employeeCode} index={index} />
-                      </td>
-                      <td className="px-5 py-3 text-on-surface-variant">
-                        {item.paidDays}
-                        {item.lopDays > 0 && <span className="ml-1 text-xs text-danger-text">({item.lopDays} LOP)</span>}
-                      </td>
-                      <td className="px-5 py-3 text-on-surface-variant">{formatInr(item.totalEarnings)}</td>
-                      <td className="px-5 py-3 text-on-surface-variant">{formatInr(item.totalDeductions)}</td>
-                      <td className="px-5 py-3 font-semibold text-on-surface">
-                        {formatInr(item.netSalary)}
-                        {item.adjustmentCount > 0 && <span className="ml-1 text-xs font-normal text-info-text">+{item.adjustmentCount} adj.</span>}
-                      </td>
-                      <td className="px-5 py-3"><Badge status={item.status} /></td>
-                      {run.status === 'FINALIZED' && (
-                        <td className="px-5 py-3">{item.payment ? <Badge status={item.payment.status} /> : <span className="text-xs text-on-surface-variant">—</span>}</td>
-                      )}
+            <>
+              {/* Below desktop width: one tappable card per employee instead of a cut-off table. */}
+              <ul className="divide-y divide-border-base xl:hidden">
+                {items.map((item, index) => (
+                  <li
+                    key={item.id}
+                    onClick={() => setSelectedItem(item.id)}
+                    className="cursor-pointer px-4 py-3 transition-colors hover:bg-surface-container-low"
+                  >
+                    <div className="flex items-start justify-between gap-3">
+                      <EmployeeCell name={item.employee.name} sub={item.employee.employeeCode} index={index} />
+                      <div className="flex shrink-0 flex-col items-end gap-1">
+                        <Badge status={item.status} />
+                        {run.status === 'FINALIZED' && item.payment && <Badge status={item.payment.status} />}
+                      </div>
+                    </div>
+                    <dl className="mt-2 grid grid-cols-3 gap-x-3 text-xs tabular-nums">
+                      <div>
+                        <dt className="text-on-surface-variant">Paid days</dt>
+                        <dd className="text-on-surface">
+                          {item.paidDays}
+                          {item.lopDays > 0 && <span className="ml-1 text-danger-text">({item.lopDays} LOP)</span>}
+                        </dd>
+                      </div>
+                      <div>
+                        <dt className="text-on-surface-variant">Gross / Deductions</dt>
+                        <dd className="text-on-surface">
+                          {formatInr(item.totalEarnings)} / {formatInr(item.totalDeductions)}
+                        </dd>
+                      </div>
+                      <div>
+                        <dt className="text-on-surface-variant">Net salary</dt>
+                        <dd className="font-semibold text-on-surface">
+                          {formatInr(item.netSalary)}
+                          {item.adjustmentCount > 0 && <span className="ml-1 font-normal text-info-text">+{item.adjustmentCount} adj.</span>}
+                        </dd>
+                      </div>
+                    </dl>
+                  </li>
+                ))}
+              </ul>
+              <div className={`hidden overflow-x-auto table-scroll transition-opacity xl:block ${itemsQuery.isPlaceholderData ? tableBusyClass : ''}`} aria-busy={itemsQuery.isPlaceholderData}>
+                <table className={tableClass}>
+                  <thead className={theadClass}>
+                    <tr>
+                      <th className={thClass}>Employee</th>
+                      <th className={`${thClass} text-right`}>Paid Days</th>
+                      <th className={`${thClass} text-right`}>Gross</th>
+                      <th className={`${thClass} text-right`}>Deductions</th>
+                      <th className={`${thClass} text-right`}>Net Salary</th>
+                      <th className={thClass}>Status</th>
+                      {run.status === 'FINALIZED' && <th className={thClass}>Payment</th>}
                     </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
+                  </thead>
+                  <tbody className={tbodyClass}>
+                    {items.map((item, index) => (
+                      <tr key={item.id} onClick={() => setSelectedItem(item.id)} className={`${trClass} cursor-pointer`}>
+                        <td className={tdClass}>
+                          <EmployeeCell name={item.employee.name} sub={item.employee.employeeCode} index={index} />
+                        </td>
+                        <td className={`${tdClass} whitespace-nowrap text-right tabular-nums text-on-surface-variant`}>
+                          {item.paidDays}
+                          {item.lopDays > 0 && <span className="ml-1 text-xs text-danger-text">({item.lopDays} LOP)</span>}
+                        </td>
+                        <td className={`${tdClass} whitespace-nowrap text-right tabular-nums text-on-surface-variant`}>{formatInr(item.totalEarnings)}</td>
+                        <td className={`${tdClass} whitespace-nowrap text-right tabular-nums text-on-surface-variant`}>{formatInr(item.totalDeductions)}</td>
+                        <td className={`${tdClass} whitespace-nowrap text-right font-semibold tabular-nums text-on-surface`}>
+                          {formatInr(item.netSalary)}
+                          {item.adjustmentCount > 0 && <span className="ml-1 text-xs font-normal text-info-text">+{item.adjustmentCount} adj.</span>}
+                        </td>
+                        <td className={tdClass}><Badge status={item.status} /></td>
+                        {run.status === 'FINALIZED' && (
+                          <td className={tdClass}>{item.payment ? <Badge status={item.payment.status} /> : <span className="text-xs text-on-surface-variant">—</span>}</td>
+                        )}
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            </>
           )}
-          <TableFooter total={total} rangeStart={rangeStart} rangeEnd={rangeEnd} noun="employees" page={page} totalPages={totalPages} onPageChange={setPage} />
-        </Card>
+          <TableFooter total={total} rangeStart={rangeStart} rangeEnd={rangeEnd} noun="employees" page={page} totalPages={totalPages} onPageChange={setPage} compact />
+        </div>
       )}
 
       {run.history.length > 0 && (

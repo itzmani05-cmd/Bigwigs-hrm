@@ -9,6 +9,7 @@ const PALETTE = [
 ]
 
 const SIZES = {
+  xs: 'h-8 w-8 text-[11px]',
   sm: 'h-9 w-9 text-xs',
   md: 'h-10 w-10 text-sm',
   lg: 'h-11 w-11 text-sm',

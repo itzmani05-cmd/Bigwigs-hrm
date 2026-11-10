@@ -17,3 +17,6 @@ Thumbs.db
 .idea
 .vscode/*
 !.vscode/extensions.json
+
+# Local Playwright login session for manual browser testing (contains auth tokens, never commit)
+billing-storage-state.json

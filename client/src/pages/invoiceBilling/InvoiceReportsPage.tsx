@@ -2,6 +2,7 @@ import { keepPreviousData, useQuery } from '@tanstack/react-query'
 import { Download, FolderKanban, Users } from 'lucide-react'
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
+import { buttonClass } from '../../components/ui/Button'
 import { Card } from '../../components/ui/Card'
 import StatTile from '../../components/ui/StatTile'
 import { useBillingAccess } from '../../components/invoiceBilling/useBillingAccess'
@@ -72,7 +73,7 @@ const presetRange = (preset: Exclude<Preset, 'Custom'>) => {
   }
 }
 
-const labelClass = 'mb-1 block text-xs font-semibold text-on-surface-variant'
+const labelClass = 'mb-1 block text-label-caps uppercase text-on-surface-variant'
 
 interface RevenueListProps {
   title: string
@@ -107,7 +108,7 @@ const RevenueList = ({ title, icon: Icon, rows, loading, linkTo, emptyTitle, emp
         </div>
         {items.length > 0 && (
           <div className="shrink-0 text-right">
-            <p className="text-sm font-bold text-on-surface">{formatInr(totalInvoiced)}</p>
+            <p className="text-sm font-bold tabular-nums text-on-surface">{formatInr(totalInvoiced)}</p>
             <p className={`text-caption ${totalOutstanding > 0 ? 'text-danger-text' : 'text-on-surface-variant'}`}>
               {formatInr(totalOutstanding)} outstanding
             </p>
@@ -158,7 +159,7 @@ const RevenueList = ({ title, icon: Icon, rows, loading, linkTo, emptyTitle, emp
                     </div>
                   </div>
                   <div className="shrink-0 text-right">
-                    <p className="text-sm font-bold text-on-surface">{formatInr(row.totalInvoiced)}</p>
+                    <p className="text-sm font-bold tabular-nums text-on-surface">{formatInr(row.totalInvoiced)}</p>
                     <p className="text-caption text-on-surface-variant">invoiced</p>
                   </div>
                 </div>
@@ -266,43 +267,39 @@ const InvoiceReportsPage = () => {
   }
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-4">
       <PageHeader
         title="Reports"
         subtitle="Get detailed insights on invoices, payments, revenue and outstanding amounts."
         actions={
           <>
-            <select
-              value={exportType}
-              onChange={(e) => setExportType(e.target.value as typeof exportType)}
-              className={selectClass}
-              aria-label="Report to export"
-            >
-              {EXPORTS.map((option) => (
-                <option key={option.value} value={option.value}>
-                  {option.label}
-                </option>
-              ))}
-            </select>
-            <button
-              type="button"
-              onClick={exportReport}
-              disabled={exporting || !rangeValid}
-              className="flex items-center gap-1.5 rounded-control bg-primary px-4 py-2 text-sm font-semibold text-on-primary transition hover:bg-primary-container disabled:opacity-50"
-            >
+            <div className="filter-bar filter-bar--compact">
+              <select
+                value={exportType}
+                onChange={(e) => setExportType(e.target.value as typeof exportType)}
+                className={selectClass}
+                aria-label="Report to export"
+              >
+                {EXPORTS.map((option) => (
+                  <option key={option.value} value={option.value}>
+                    {option.label}
+                  </option>
+                ))}
+              </select>
+            </div>
+            <button type="button" onClick={exportReport} disabled={exporting || !rangeValid} className={buttonClass()}>
               <Download size={16} />
               {exporting ? 'Exporting...' : 'Export CSV'}
             </button>
-        
           </>
         }
       />
 
-      <Card>
-        <div className="filter-bar grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-6">
-          <div>
+      <div className="rounded-surface border border-border-base bg-surface-container-lowest p-4">
+        <div className="filter-bar filter-bar--compact grid grid-cols-2 gap-3 lg:grid-cols-7">
+          <div className="col-span-2 lg:col-span-1">
             <label className={labelClass}>Period</label>
-            <select value={preset} onChange={(e) => choosePreset(e.target.value as Preset)} className={`${selectClass} w-full`}>
+            <select value={preset} onChange={(e) => choosePreset(e.target.value as Preset)} aria-label="Period" className={`${selectClass} w-full`}>
               {PRESETS.map((p) => (
                 <option key={p} value={p}>
                   {p}
@@ -315,6 +312,7 @@ const InvoiceReportsPage = () => {
             <input
               type="date"
               value={range.from}
+              aria-label="From date"
               onChange={(e) => {
                 setPreset('Custom')
                 setRange((r) => ({ ...r, from: e.target.value }))
@@ -328,6 +326,7 @@ const InvoiceReportsPage = () => {
               type="date"
               value={range.to}
               min={range.from}
+              aria-label="To date"
               onChange={(e) => {
                 setPreset('Custom')
                 setRange((r) => ({ ...r, to: e.target.value }))
@@ -337,7 +336,7 @@ const InvoiceReportsPage = () => {
           </div>
           <div>
             <label className={labelClass}>Client</label>
-            <select value={clientId} onChange={(e) => setClientId(e.target.value)} className={`${selectClass} w-full`}>
+            <select value={clientId} onChange={(e) => setClientId(e.target.value)} aria-label="Client" className={`${selectClass} w-full`}>
               <option value="">All</option>
               {clients.map((c) => (
                 <option key={c.id} value={c.id}>
@@ -348,7 +347,7 @@ const InvoiceReportsPage = () => {
           </div>
           <div>
             <label className={labelClass}>Project</label>
-            <select value={projectId} onChange={(e) => setProjectId(e.target.value)} className={`${selectClass} w-full`}>
+            <select value={projectId} onChange={(e) => setProjectId(e.target.value)} aria-label="Project" className={`${selectClass} w-full`}>
               <option value="">All</option>
               {projects.map((p) => (
                 <option key={p.id} value={p.id}>
@@ -357,36 +356,35 @@ const InvoiceReportsPage = () => {
               ))}
             </select>
           </div>
-          <div className="grid grid-cols-2 gap-3">
-            <div>
-              <label className={labelClass}>Status</label>
-              <select
-                value={status}
-                onChange={(e) => setStatus(e.target.value as '' | InvoiceStatus)}
-                className={`${selectClass} w-full`}
-              >
-                <option value="">Issued</option>
-                {(Object.keys(INVOICE_STATUS_LABEL) as InvoiceStatus[]).map((s) => (
-                  <option key={s} value={s}>
-                    {INVOICE_STATUS_LABEL[s]}
-                  </option>
-                ))}
-              </select>
-            </div>
-            <div>
-              <label className={labelClass}>Group By</label>
-              <select value={groupBy} onChange={(e) => setGroupBy(e.target.value as GroupBy)} className={`${selectClass} w-full`}>
-                {GROUP_BY_OPTIONS.map((g) => (
-                  <option key={g.value} value={g.value}>
-                    {g.label}
-                  </option>
-                ))}
-              </select>
-            </div>
+          <div>
+            <label className={labelClass}>Status</label>
+            <select
+              value={status}
+              onChange={(e) => setStatus(e.target.value as '' | InvoiceStatus)}
+              aria-label="Status"
+              className={`${selectClass} w-full`}
+            >
+              <option value="">Issued</option>
+              {(Object.keys(INVOICE_STATUS_LABEL) as InvoiceStatus[]).map((s) => (
+                <option key={s} value={s}>
+                  {INVOICE_STATUS_LABEL[s]}
+                </option>
+              ))}
+            </select>
+          </div>
+          <div>
+            <label className={labelClass}>Group By</label>
+            <select value={groupBy} onChange={(e) => setGroupBy(e.target.value as GroupBy)} aria-label="Group by" className={`${selectClass} w-full`}>
+              {GROUP_BY_OPTIONS.map((g) => (
+                <option key={g.value} value={g.value}>
+                  {g.label}
+                </option>
+              ))}
+            </select>
           </div>
         </div>
         {!rangeValid && <p className="mt-2 text-sm text-danger-text">Pick a valid date range (From must be on or before To).</p>}
-      </Card>
+      </div>
 
       {firstError && <ErrorState message={getApiErrorMessage(firstError, 'Could not load the report.')} />}
 
@@ -436,7 +434,7 @@ const InvoiceReportsPage = () => {
                 <div key={entry.id}>
                   <div className="flex items-center justify-between text-sm">
                     <span className="truncate pr-2 text-on-surface-variant">{entry.name}</span>
-                    <span className="shrink-0 font-semibold text-on-surface">{formatInr(entry.totalInvoiced)}</span>
+                    <span className="shrink-0 font-semibold tabular-nums text-on-surface">{formatInr(entry.totalInvoiced)}</span>
                   </div>
                   <div className="mt-1.5 h-2 rounded-full bg-surface-container-high">
                     <div
@@ -481,13 +479,13 @@ const InvoiceReportsPage = () => {
           {(agingQ.data?.buckets ?? []).map((bucket) => (
             <div key={bucket.key} className="rounded-control bg-surface-container-low p-3">
               <p className="text-xs text-on-surface-variant">{bucket.label}</p>
-              <p className="mt-1 text-lg font-bold text-on-surface">{formatInr(bucket.amount)}</p>
+              <p className="mt-1 text-lg font-bold tabular-nums text-on-surface">{formatInr(bucket.amount)}</p>
               <p className="text-xs text-on-surface-variant">{bucket.count} invoices</p>
             </div>
           ))}
           <div className="rounded-control bg-primary/10 p-3">
             <p className="text-xs text-on-surface-variant">Total Outstanding</p>
-            <p className="mt-1 text-lg font-bold text-on-surface">{formatInr(agingQ.data?.total ?? 0)}</p>
+            <p className="mt-1 text-lg font-bold tabular-nums text-on-surface">{formatInr(agingQ.data?.total ?? 0)}</p>
           </div>
         </div>
       </Card>

@@ -5,6 +5,9 @@ import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { Card } from '../../components/ui/Card'
 import Badge from '../../components/ui/Badge'
+import { buttonClass } from '../../components/ui/Button'
+import Tabs from '../../components/ui/Tabs'
+import { tableClass, tableFrameClass, tbodyClass, tdClass, thClass, theadClass, trClass } from '../../components/ui/tableStyles'
 import StatTile from '../../components/ui/StatTile'
 import PageHeader from '../../components/ui/PageHeader'
 import { useBillingAccess } from '../../components/invoiceBilling/useBillingAccess'
@@ -30,15 +33,12 @@ const InvoiceOverviewPage = () => {
       subtitle="Manage clients, create invoices, track payments and monitor your revenue."
       actions={
         <>
-          <span className="flex items-center gap-2 rounded-control border border-border-base bg-surface-container-lowest px-3.5 py-2 text-sm font-semibold text-on-surface">
+          <span className="flex h-9 items-center gap-2 rounded-control border border-border-base bg-surface-container-lowest px-3 text-sm font-semibold tabular-nums text-on-surface">
             <CalendarClock size={16} className="text-on-surface-variant" />
             {format(new Date(), 'MMM yyyy')}
           </span>
           {can.createInvoice && (
-            <Link
-              to="/invoice-billing/invoices?new=1"
-              className="flex items-center gap-1.5 rounded-control bg-primary px-4 py-2 text-sm font-semibold text-on-primary transition hover:bg-primary-container"
-            >
+            <Link to="/invoice-billing/invoices?new=1" className={buttonClass()}>
               <Plus size={16} />
               Create Invoice
             </Link>
@@ -50,7 +50,7 @@ const InvoiceOverviewPage = () => {
 
   if (isLoading) {
     return (
-      <div className="space-y-6">
+      <div className="space-y-4">
         {header}
         <StatTilesSkeleton label="Loading billing overview" />
         <div className="grid grid-cols-1 gap-gutter lg:grid-cols-12">
@@ -66,7 +66,7 @@ const InvoiceOverviewPage = () => {
   }
   if (!data) {
     return (
-      <div className="space-y-6">
+      <div className="space-y-4">
         {header}
         <ErrorState message={getApiErrorMessage(error, 'Could not load the billing overview.')} />
       </div>
@@ -77,7 +77,7 @@ const InvoiceOverviewPage = () => {
   const invoiceRows = tab === 'Recent Invoices' ? data.recentInvoices : data.overdueInvoices
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-4">
       {header}
 
       <div className="grid grid-cols-2 gap-gutter lg:grid-cols-4">
@@ -130,7 +130,7 @@ const InvoiceOverviewPage = () => {
                   className="flex items-center gap-3 py-3 first:pt-0 last:pb-0 hover:opacity-80"
                 >
                   <div className="flex h-12 w-12 shrink-0 flex-col items-center justify-center rounded-control bg-surface-container-high">
-                    <span className="text-sm font-bold leading-tight text-on-surface">{format(new Date(due.dueDate), 'dd')}</span>
+                    <span className="text-sm font-bold leading-tight tabular-nums text-on-surface">{format(new Date(due.dueDate), 'dd')}</span>
                     <span className="text-[11px] uppercase text-on-surface-variant">{format(new Date(due.dueDate), 'MMM')}</span>
                   </div>
                   <div className="min-w-0 flex-1">
@@ -153,22 +153,14 @@ const InvoiceOverviewPage = () => {
         </Card>
       </div>
 
-      <Card className="p-0">
-        <div className="flex flex-wrap items-center justify-between gap-3 p-5 pb-0">
-          <div className="flex items-center gap-4 overflow-x-auto overflow-y-hidden text-sm">
-            {TABS.map((t) => (
-              <button
-                key={t}
-                type="button"
-                onClick={() => setTab(t)}
-                className={`shrink-0 border-b-2 pb-3 font-semibold transition-colors ${
-                  tab === t ? 'border-primary text-primary' : 'border-transparent text-on-surface-variant hover:text-on-surface'
-                }`}
-              >
-                {t}
-              </button>
-            ))}
-          </div>
+      <div className={tableFrameClass}>
+        <div className="flex flex-wrap items-end justify-between gap-x-3 border-b border-border-base px-4">
+          <Tabs
+            className="border-b-0"
+            tabs={TABS.map((t) => ({ id: t, label: t }))}
+            value={tab}
+            onChange={setTab}
+          />
           <Link
             to={tab === 'Recent Payments' ? '/invoice-billing/payments' : '/invoice-billing/invoices'}
             className="pb-3 text-caption font-semibold text-primary hover:underline"
@@ -176,86 +168,121 @@ const InvoiceOverviewPage = () => {
             View All
           </Link>
         </div>
-        <div className="overflow-x-auto table-scroll">
-          {tab === 'Recent Payments' ? (
-            <table className="w-full text-left text-sm">
-              <thead className="border-b border-border-base bg-surface-container-low text-xs font-semibold uppercase tracking-wide text-on-surface-variant">
-                <tr>
-                  <th className="px-5 py-3">Payment No</th>
-                  <th className="px-5 py-3">Client</th>
-                  <th className="px-5 py-3">Date</th>
-                  <th className="px-5 py-3">Method</th>
-                  <th className="px-5 py-3">Amount</th>
-                  <th className="px-5 py-3">Status</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-border-base">
-                {data.recentPayments.length === 0 ? (
-                  <tr>
-                    <td colSpan={6} className="px-5 py-8 text-center text-on-surface-variant">
-                      No payments yet.
-                    </td>
-                  </tr>
-                ) : (
-                  data.recentPayments.map((payment) => (
-                    <tr key={payment.id} className="hover:bg-primary/5">
-                      <td className="px-5 py-3 font-semibold text-on-surface">{payment.paymentNo}</td>
-                      <td className="px-5 py-3 text-on-surface">{payment.client.name}</td>
-                      <td className="px-5 py-3 text-on-surface-variant">{formatDate(payment.paymentDate)}</td>
-                      <td className="px-5 py-3 text-on-surface-variant">{PAYMENT_METHOD_LABEL[payment.method] ?? payment.method}</td>
-                      <td className="px-5 py-3 font-semibold text-on-surface">{formatInr(payment.amount)}</td>
-                      <td className="px-5 py-3">
-                        <Badge status={payment.status} />
-                      </td>
-                    </tr>
-                  ))
-                )}
-              </tbody>
-            </table>
+        {tab === 'Recent Payments' ? (
+          data.recentPayments.length === 0 ? (
+            <p className="px-4 py-8 text-center text-sm text-on-surface-variant">No payments yet.</p>
           ) : (
-            <table className="w-full text-left text-sm">
-              <thead className="border-b border-border-base bg-surface-container-low text-xs font-semibold uppercase tracking-wide text-on-surface-variant">
-                <tr>
-                  <th className="px-5 py-3">Invoice No</th>
-                  <th className="px-5 py-3">Client</th>
-                  <th className="px-5 py-3">Project</th>
-                  <th className="px-5 py-3">Invoice Date</th>
-                  <th className="px-5 py-3">Due Date</th>
-                  <th className="px-5 py-3">Amount</th>
-                  <th className="px-5 py-3">Status</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-border-base">
-                {invoiceRows.length === 0 ? (
+            <>
+              <ul className="divide-y divide-border-base lg:hidden">
+                {data.recentPayments.map((payment) => (
+                  <li key={payment.id} className="px-4 py-3">
+                    <div className="flex items-start justify-between gap-3">
+                      <div className="min-w-0">
+                        <p className="font-semibold tabular-nums text-on-surface">{payment.paymentNo}</p>
+                        <p className="text-sm text-on-surface">{payment.client.name}</p>
+                      </div>
+                      <Badge status={payment.status} />
+                    </div>
+                    <div className="mt-1 flex items-baseline justify-between gap-3 text-xs text-on-surface-variant">
+                      <span className="tabular-nums">
+                        {formatDate(payment.paymentDate)} · {PAYMENT_METHOD_LABEL[payment.method] ?? payment.method}
+                      </span>
+                      <span className="text-sm font-semibold tabular-nums text-on-surface">{formatInr(payment.amount)}</span>
+                    </div>
+                  </li>
+                ))}
+              </ul>
+              <div className="hidden overflow-x-auto table-scroll lg:block">
+                <table className={tableClass}>
+                  <thead className={theadClass}>
+                    <tr>
+                      <th className={thClass}>Payment No</th>
+                      <th className={thClass}>Client</th>
+                      <th className={thClass}>Date</th>
+                      <th className={thClass}>Method</th>
+                      <th className={`${thClass} text-right`}>Amount</th>
+                      <th className={thClass}>Status</th>
+                    </tr>
+                  </thead>
+                  <tbody className={tbodyClass}>
+                    {data.recentPayments.map((payment) => (
+                      <tr key={payment.id} className={trClass}>
+                        <td className={`${tdClass} whitespace-nowrap font-semibold tabular-nums text-on-surface`}>{payment.paymentNo}</td>
+                        <td className={`${tdClass} text-on-surface`}>{payment.client.name}</td>
+                        <td className={`${tdClass} whitespace-nowrap tabular-nums text-on-surface-variant`}>{formatDate(payment.paymentDate)}</td>
+                        <td className={`${tdClass} text-on-surface-variant`}>{PAYMENT_METHOD_LABEL[payment.method] ?? payment.method}</td>
+                        <td className={`${tdClass} whitespace-nowrap text-right font-semibold tabular-nums text-on-surface`}>{formatInr(payment.amount)}</td>
+                        <td className={tdClass}>
+                          <Badge status={payment.status} />
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            </>
+          )
+        ) : invoiceRows.length === 0 ? (
+          <p className="px-4 py-8 text-center text-sm text-on-surface-variant">
+            {tab === 'Overdue Invoices' ? 'No overdue invoices.' : 'No invoices yet.'}
+          </p>
+        ) : (
+          <>
+            <ul className="divide-y divide-border-base lg:hidden">
+              {invoiceRows.map((invoice) => (
+                <li key={invoice.id} className="px-4 py-3">
+                  <div className="flex items-start justify-between gap-3">
+                    <Link to={`/invoice-billing/invoices/${invoice.invoiceNo}`} className="font-semibold tabular-nums text-primary hover:underline">
+                      {invoice.invoiceNo}
+                    </Link>
+                    <Badge status={invoice.status} />
+                  </div>
+                  <p className="text-sm text-on-surface">{invoice.client.name}</p>
+                  <p className="text-xs text-on-surface-variant">{invoice.projects.map((p) => p.name).join(', ') || '—'}</p>
+                  <div className="mt-1 flex items-baseline justify-between gap-3 text-xs text-on-surface-variant">
+                    <span className="tabular-nums">Due {formatDate(invoice.dueDate)}</span>
+                    <span className="text-sm font-semibold tabular-nums text-on-surface">{formatInr(invoice.grandTotal)}</span>
+                  </div>
+                </li>
+              ))}
+            </ul>
+            <div className="hidden overflow-x-auto table-scroll lg:block">
+              <table className={tableClass}>
+                <thead className={theadClass}>
                   <tr>
-                    <td colSpan={7} className="px-5 py-8 text-center text-on-surface-variant">
-                      {tab === 'Overdue Invoices' ? 'No overdue invoices.' : 'No invoices yet.'}
-                    </td>
+                    <th className={thClass}>Invoice No</th>
+                    <th className={thClass}>Client</th>
+                    <th className={thClass}>Project</th>
+                    <th className={thClass}>Invoice Date</th>
+                    <th className={thClass}>Due Date</th>
+                    <th className={`${thClass} text-right`}>Amount</th>
+                    <th className={thClass}>Status</th>
                   </tr>
-                ) : (
-                  invoiceRows.map((invoice) => (
-                    <tr key={invoice.id} className="hover:bg-primary/5">
-                      <td className="px-5 py-3">
-                        <Link to={`/invoice-billing/invoices/${invoice.invoiceNo}`} className="font-semibold text-primary hover:underline">
+                </thead>
+                <tbody className={tbodyClass}>
+                  {invoiceRows.map((invoice) => (
+                    <tr key={invoice.id} className={trClass}>
+                      <td className={`${tdClass} whitespace-nowrap`}>
+                        <Link to={`/invoice-billing/invoices/${invoice.invoiceNo}`} className="font-semibold tabular-nums text-primary hover:underline">
                           {invoice.invoiceNo}
                         </Link>
                       </td>
-                      <td className="px-5 py-3 text-on-surface">{invoice.client.name}</td>
-                      <td className="px-5 py-3 text-on-surface-variant">{invoice.projects.map((p) => p.name).join(', ') || '—'}</td>
-                      <td className="px-5 py-3 text-on-surface-variant">{formatDate(invoice.invoiceDate)}</td>
-                      <td className="px-5 py-3 text-on-surface-variant">{formatDate(invoice.dueDate)}</td>
-                      <td className="px-5 py-3 font-semibold text-on-surface">{formatInr(invoice.grandTotal)}</td>
-                      <td className="px-5 py-3">
+                      <td className={`${tdClass} text-on-surface`}>{invoice.client.name}</td>
+                      <td className={`${tdClass} text-on-surface-variant`}>{invoice.projects.map((p) => p.name).join(', ') || '—'}</td>
+                      <td className={`${tdClass} whitespace-nowrap tabular-nums text-on-surface-variant`}>{formatDate(invoice.invoiceDate)}</td>
+                      <td className={`${tdClass} whitespace-nowrap tabular-nums text-on-surface-variant`}>{formatDate(invoice.dueDate)}</td>
+                      <td className={`${tdClass} whitespace-nowrap text-right font-semibold tabular-nums text-on-surface`}>{formatInr(invoice.grandTotal)}</td>
+                      <td className={tdClass}>
                         <Badge status={invoice.status} />
                       </td>
                     </tr>
-                  ))
-                )}
-              </tbody>
-            </table>
-          )}
-        </div>
-      </Card>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </>
+        )}
+      </div>
 
       {/* Onboarding prompt — only while there are no invoices yet. */}
       {!data.hasInvoices && (

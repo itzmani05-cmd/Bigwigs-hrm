@@ -11,6 +11,8 @@ interface PayrollFilterBarProps {
   onReset?: () => void
   hasFilters?: boolean
   chips?: FilterChip[]
+  /** 36px controls (opt-in per page while payroll is migrated). */
+  compact?: boolean
 }
 
 const PayrollFilterBar = ({
@@ -21,12 +23,14 @@ const PayrollFilterBar = ({
   onReset,
   hasFilters,
   chips,
+  compact,
 }: PayrollFilterBarProps) => (
   <FilterBar
     search={onSearchChange ? { value: searchValue, onChange: onSearchChange, placeholder: searchPlaceholder } : undefined}
     onReset={onReset}
     hasFilters={hasFilters}
     chips={chips}
+    compact={compact}
   >
     {children}
   </FilterBar>
