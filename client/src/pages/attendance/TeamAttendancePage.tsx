@@ -1,6 +1,6 @@
 import { keepPreviousData, useQuery } from '@tanstack/react-query'
 import { addDays, addMonths, addWeeks, endOfWeek, format, parseISO, startOfWeek } from 'date-fns'
-import { ChevronLeft, ChevronRight, Download, LogOut, Pencil, Plus } from 'lucide-react'
+import { ChevronLeft, ChevronRight, Clock, Download, LogOut, Pencil, Plus, UserCheck, UserX } from 'lucide-react'
 import { useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import ManualAttendanceModal from '../../components/attendance/ManualAttendanceModal'
@@ -11,7 +11,7 @@ import { buttonClass } from '../../components/ui/Button'
 import PersonCell from '../../components/ui/PersonCell'
 import { EmptyState, ErrorState } from '../../components/ui/States'
 import { TableSkeleton } from '../../components/ui/Skeleton'
-import StatStrip from '../../components/ui/StatStrip'
+import StatTile from '../../components/ui/StatTile'
 import { tableBusyClass, tableClass, tableFrameClass, tbodyClass, tdClass, thClass, theadClass, trClass } from '../../components/ui/tableStyles'
 import TableFooter from '../../components/ui/TableFooter'
 import { useAuth } from '../../context/AuthContext'
@@ -268,15 +268,19 @@ const TeamAttendancePageContent = () => {
 
       <div className="xl:hidden">{controls}</div>
 
-      <StatStrip
-        label="Attendance summary for this period"
-        items={[
-          { label: 'Present', value: presentQuery.data ?? '—', tone: 'success' },
-          { label: 'Late', value: lateQuery.data ?? '—', tone: 'warning' },
-          { label: 'Early checkout', value: earlyCheckoutQuery.data ?? '—', tone: 'warning' },
-          { label: 'Absent', value: absentQuery.data ?? '—', tone: (absentQuery.data ?? 0) > 0 ? 'danger' : 'neutral' },
-        ]}
-      />
+      <div className="stagger grid grid-cols-2 gap-gutter lg:grid-cols-4" role="group" aria-label="Attendance summary for this period">
+        <StatTile label="Present" value={presentQuery.data ?? 0} loading={presentQuery.isLoading} icon={UserCheck} tone="success" />
+        <StatTile label="Late" value={lateQuery.data ?? 0} loading={lateQuery.isLoading} icon={Clock} tone="warning" />
+        <StatTile label="Early checkout" value={earlyCheckoutQuery.data ?? 0} loading={earlyCheckoutQuery.isLoading} icon={LogOut} tone="warning" />
+        <StatTile
+          label="Absent"
+          value={absentQuery.data ?? 0}
+          loading={absentQuery.isLoading}
+          icon={UserX}
+          tone="neutral"
+          alert={(absentQuery.data ?? 0) > 0}
+        />
+      </div>
 
       <FilterBar onReset={resetFilters} hasFilters={hasFilters} chips={filterChips} compact>
         <select

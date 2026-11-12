@@ -1,7 +1,9 @@
 import { ArrowDown, ArrowRight, ArrowUp, type LucideIcon } from 'lucide-react'
 import type { ReactNode } from 'react'
 import { Link } from 'react-router-dom'
+import CountUp from './CountUp'
 import { Skeleton } from './Skeleton'
+import Sparkline from './Sparkline'
 
 type TrendDirection = 'up' | 'down' | 'flat'
 
@@ -20,6 +22,14 @@ const TONE_CHIP: Record<StatTone, string> = {
   warning: 'bg-warning/10 text-warning-text',
   danger: 'bg-danger/10 text-danger-text',
   neutral: 'bg-on-surface-variant/10 text-on-surface-variant',
+}
+
+const TONE_COLOR: Record<StatTone, string> = {
+  primary: 'var(--color-primary)',
+  success: 'var(--color-success)',
+  warning: 'var(--color-warning)',
+  danger: 'var(--color-danger)',
+  neutral: 'var(--color-outline)',
 }
 
 interface StatTrend {
@@ -48,6 +58,8 @@ interface StatTileProps {
   to?: string
   /** `sm` for tiles that hold a word or two (a role, a shift) rather than a big number. */
   size?: 'md' | 'sm'
+  /** Recent values, oldest first, drawn as a small self-drawing trend line under the figure. */
+  spark?: number[]
 }
 
 /**
@@ -55,7 +67,7 @@ interface StatTileProps {
  * note underneath. An icon chip is optional and its colour carries meaning
  * (see `tone`), so only add one where it tells the tiles in a row apart.
  */
-const StatTile = ({ value, label, sublabel, trend, icon: Icon, tone = 'primary', alert = false, loading = false, to, size = 'md' }: StatTileProps) => {
+const StatTile = ({ value, label, sublabel, trend, icon: Icon, tone = 'primary', alert = false, loading = false, to, size = 'md', spark }: StatTileProps) => {
   const TrendIcon = trend ? TREND_ICONS[trend.direction] : null
   const className = `flex min-w-0 items-start justify-between gap-3 rounded-surface border border-border-base bg-surface-container-lowest p-5 shadow-sm ${
     to ? 'transition duration-150 hover:border-primary/40 hover:shadow-md motion-safe:hover:-translate-y-0.5' : ''
@@ -72,7 +84,7 @@ const StatTile = ({ value, label, sublabel, trend, icon: Icon, tone = 'primary',
         <p
           className={`mt-1.5 truncate font-bold leading-tight tracking-tight tabular-nums ${size === 'sm' ? 'text-lg' : 'text-[1.75rem]'} ${alert ? 'text-danger-text' : 'text-on-surface'}`}
         >
-          {value}
+          {typeof value === 'number' ? <CountUp value={value} /> : value}
         </p>
       )}
       {loading && (trend || sublabel) ? (
@@ -89,6 +101,11 @@ const StatTile = ({ value, label, sublabel, trend, icon: Icon, tone = 'primary',
             {sublabel && <span className="truncate">{sublabel}</span>}
           </p>
         )
+      )}
+      {!loading && spark && spark.length > 1 && (
+        <div className="mt-2.5 w-full max-w-36">
+          <Sparkline data={spark} color={alert ? 'var(--color-danger)' : TONE_COLOR[tone]} />
+        </div>
       )}
     </div>
   )

@@ -2,7 +2,6 @@ import { Briefcase, CalendarCheck, FolderKanban, Users, Wallet } from 'lucide-re
 import { Lottie } from 'lottie-react'
 import { useEffect, useState } from 'react'
 
-/** Any Lottie JSON dropped into src/assets/lottie is picked up (first file, alphabetically); lazy-loaded. */
 const animationFiles = import.meta.glob('../../assets/lottie/*.json', { import: 'default' })
 const firstLoader = Object.keys(animationFiles).sort().map((key) => animationFiles[key])[0]
 

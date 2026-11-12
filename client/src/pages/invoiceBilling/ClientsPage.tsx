@@ -74,7 +74,7 @@ const ClientsPage = () => {
     <div className="space-y-4">
       <PageHeader
         title="Clients"
-        subtitle="Manage your clients, billing information and track their projects and invoices."
+        subtitle="Clients with their billing details, projects and invoices."
         actions={
           <>
             {can.createClient && (

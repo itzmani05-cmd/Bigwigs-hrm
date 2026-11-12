@@ -59,7 +59,7 @@ const LoginPage = () => {
   const passwordField = register('password')
 
   return (
-    <AuthLayout title="Welcome back" subtitle="Sign in to your account to continue.">
+    <AuthLayout title="Sign in" subtitle="Use your work email and password.">
       <form className="w-full space-y-4" onSubmit={handleSubmit(onSubmit)} noValidate>
         <FormAlert message={formError} />
         <FormField

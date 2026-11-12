@@ -7,6 +7,7 @@ import { fetchTeamAttendance, todayKeyInCompanyZone } from '../../lib/attendance
 import { employeePhotoSrc } from '../../lib/employeePhoto'
 import { formatDate } from '../../lib/format'
 import { usePendingApprovals } from '../../lib/pendingApprovals'
+import { useWeekAttendance } from '../../lib/weekAttendance'
 import type { Employee, PaginatedResult } from '../../types/api'
 import Avatar from '../ui/Avatar'
 import { Card, CardHeader } from '../ui/Card'
@@ -63,6 +64,7 @@ export const AdminStatTiles = () => {
   const attendance = useTodayAttendance(allowed)
   const employees = useActiveEmployees(allowed)
   const pending = usePendingApprovals()
+  const week = useWeekAttendance(allowed)
 
   if (!allowed) return null
 
@@ -75,7 +77,7 @@ export const AdminStatTiles = () => {
   const pendingCount = pending.data?.length ?? 0
 
   return (
-    <div className="grid grid-cols-2 gap-gutter lg:grid-cols-5">
+    <div className="stagger grid grid-cols-2 gap-gutter lg:grid-cols-5">
       <StatTile value={total} label="Active employees" icon={Users} to="/employees" loading={loading} />
       <StatTile
         value={checkedIn}
@@ -83,11 +85,12 @@ export const AdminStatTiles = () => {
         icon={UserCheck}
         tone="success"
         sublabel={total ? `${Math.round((checkedIn / total) * 100)}% of workforce` : undefined}
+        spark={week.days.map((d) => d.checkedIn)}
         to="/attendance/team"
         loading={loading}
       />
-      <StatTile value={late} label="Late today" icon={Clock} tone="warning" to="/attendance/team?status=LATE" loading={loading} />
-      <StatTile value={absent} label="Absent today" icon={UserX} tone="neutral" alert={absent > 0} to="/attendance/team?status=ABSENT" loading={loading} />
+      <StatTile value={late} label="Late today" icon={Clock} tone="warning" spark={week.days.map((d) => d.late)} to="/attendance/team?status=LATE" loading={loading} />
+      <StatTile value={absent} label="Absent today" icon={UserX} tone="neutral" alert={absent > 0} spark={week.days.map((d) => d.absent)} to="/attendance/team?status=ABSENT" loading={loading} />
       {pending.enabled && (
         <StatTile
           value={pendingCount}

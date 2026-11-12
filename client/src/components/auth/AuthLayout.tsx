@@ -13,33 +13,21 @@ interface AuthLayoutProps {
 
 const AuthLayout = ({ title, subtitle, children, footer }: AuthLayoutProps) => {
   return (
-    <div className="relative flex min-h-full items-center justify-center overflow-hidden bg-gradient-to-br from-[#F3EEE3] via-[#f8f4ea] to-[#e9e2d3] p-4 md:p-6">
-      <div className="pointer-events-none absolute -left-32 -top-32 h-96 w-96 rounded-full bg-[#015fff]/20 blur-3xl" aria-hidden="true" />
-      <div className="pointer-events-none absolute -bottom-40 -right-32 h-[28rem] w-[28rem] rounded-full bg-[#111111]/20 blur-3xl" aria-hidden="true" />
-      <div className="pointer-events-none absolute right-1/4 top-10 h-48 w-48 rounded-full bg-[#a9c4ff]/40 blur-2xl" aria-hidden="true" />
-      <div
-        className="pointer-events-none absolute inset-0 opacity-[0.35] [background-image:radial-gradient(#015fff_1px,transparent_1px)] [background-size:24px_24px] [mask-image:radial-gradient(ellipse_at_center,transparent_35%,black_100%)]"
-        aria-hidden="true"
-      />
-      <div className="auth-enter relative grid w-full max-w-5xl overflow-hidden rounded-[2rem] bg-surface-container-lowest shadow-2xl shadow-[#111111]/20 lg:grid-cols-[5fr_6fr]">
+    <div className="relative flex min-h-full items-center justify-center overflow-hidden bg-surface p-4 md:p-6">
+      <div className="auth-enter relative grid w-full max-w-5xl overflow-hidden rounded-surface border border-border-base bg-surface-container-lowest shadow-md lg:grid-cols-[5fr_6fr]">
         <aside
-          className="relative hidden flex-col justify-between overflow-hidden rounded-r-[2.5rem] bg-gradient-to-br from-[#111111] via-[#0a3a99] to-[#015fff] p-8 text-white lg:flex"
+          className="relative hidden flex-col justify-between overflow-hidden bg-primary p-8 text-white lg:flex"
           aria-hidden="true"
         >
-          <div className="pointer-events-none absolute -bottom-24 -right-24 h-72 w-72 rounded-full bg-white/10" />
-          <div className="pointer-events-none absolute -left-16 top-1/2 h-48 w-48 rounded-full bg-white/10" />
-
           <div className="relative">
             <img src={logoOnDark} alt="" width={274} height={128} decoding="async" className="h-14 w-auto object-contain" />
             <h2 className="mt-10 text-[38px] font-bold leading-[1.15] tracking-tight">
               One workspace for
               <br />
-              your{' '}
-              <span className="bg-gradient-to-r from-[#a9c4ff] to-white bg-clip-text text-transparent">people</span> and{' '}
-              <span className="bg-gradient-to-r from-[#a9c4ff] to-white bg-clip-text text-transparent">projects</span>.
+              your people and projects.
             </h2>
             <p className="mt-3 max-w-sm text-sm leading-relaxed text-white/80">
-              Everything your team needs to work smarter, together, in one place.
+              Attendance, leave, payroll and projects for your whole team.
             </p>
           </div>
 

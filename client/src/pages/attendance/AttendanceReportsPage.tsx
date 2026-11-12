@@ -1,11 +1,11 @@
 import { keepPreviousData, useQuery } from '@tanstack/react-query'
 import { addDays, addMonths, addWeeks, format, parseISO } from 'date-fns'
-import { ChevronLeft, ChevronRight, Download } from 'lucide-react'
+import { ChevronLeft, ChevronRight, Clock, Download, LogOut, Timer, UserCheck, UserX } from 'lucide-react'
 import { useState } from 'react'
 import { buttonClass } from '../../components/ui/Button'
 import FilterBar, { filterFieldClass } from '../../components/ui/FilterBar'
 import PersonCell from '../../components/ui/PersonCell'
-import StatStrip from '../../components/ui/StatStrip'
+import StatTile from '../../components/ui/StatTile'
 import { tableBusyClass, tableClass, tableFrameClass, tbodyClass, tdClass, thClass, theadClass, trClass } from '../../components/ui/tableStyles'
 import { EmptyState, ErrorState } from '../../components/ui/States'
 import { TableSkeleton } from '../../components/ui/Skeleton'
@@ -126,16 +126,13 @@ const AttendanceReportsPage = () => {
         <ErrorState message={getApiErrorMessage(error, 'Could not load the report.')} />
       ) : data ? (
         <>
-          <StatStrip
-            label="Attendance totals for this period"
-            items={[
-              { label: 'Present', value: data.totals.present, tone: 'success' },
-              { label: 'Late', value: data.totals.late, tone: 'warning' },
-              { label: 'Early checkout', value: data.totals.earlyCheckout, tone: 'info' },
-              { label: 'Absent', value: data.totals.absent, tone: data.totals.absent > 0 ? 'danger' : 'neutral' },
-              { label: 'Hours worked', value: formatMinutes(data.totals.workMinutes) },
-            ]}
-          />
+          <div className="stagger grid grid-cols-2 gap-gutter lg:grid-cols-5" role="group" aria-label="Attendance totals for this period">
+            <StatTile label="Present" value={data.totals.present} icon={UserCheck} tone="success" />
+            <StatTile label="Late" value={data.totals.late} icon={Clock} tone="warning" />
+            <StatTile label="Early checkout" value={data.totals.earlyCheckout} icon={LogOut} tone="primary" />
+            <StatTile label="Absent" value={data.totals.absent} icon={UserX} tone="neutral" alert={data.totals.absent > 0} />
+            <StatTile label="Hours worked" value={formatMinutes(data.totals.workMinutes)} icon={Timer} tone="primary" />
+          </div>
 
           {data.rows.length === 0 ? (
             <EmptyState message="No attendance recorded" hint="There are no attendance records for this period." />

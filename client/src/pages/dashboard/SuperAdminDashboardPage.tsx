@@ -1,3 +1,5 @@
+import type { CSSProperties } from 'react'
+import AnimatedAttendanceStats from '../../components/dashboard/AnimatedAttendanceStats'
 import DashboardGreeting from '../../components/dashboard/DashboardGreeting'
 import PendingApprovalsCard from '../../components/dashboard/PendingApprovalsCard'
 import RecentActivityCard from '../../components/dashboard/RecentActivityCard'
@@ -44,17 +46,21 @@ const SuperAdminDashboardPage = () => {
   const canAudit = hasPermission('audit-logs:read')
 
   return (
-    <div className="space-y-6">
+    <div className="stagger space-y-6">
       <DashboardGreeting />
 
       <AdminStatTiles />
+
+      <div style={{ '--i': 2 } as CSSProperties}>
+        <AnimatedAttendanceStats />
+      </div>
 
       {/*
         Two independent columns so a tall card never leaves a gap beside a short
         one; the last card in each column stretches to square off the bottom.
         HR has no audit-log access, so New Joiners takes Recent Activity's place.
       */}
-      <div className="grid grid-cols-1 gap-gutter lg:grid-cols-12">
+      <div style={{ '--i': 3 } as CSSProperties} className="grid grid-cols-1 gap-gutter lg:grid-cols-12">
         <div className="flex min-w-0 flex-col gap-gutter lg:col-span-7">
           <TodayAttendanceSummaryCard />
           <div className="flex-1 [&>*]:h-full">{canAudit ? <RecentActivityCard /> : <NewJoinersCard />}</div>

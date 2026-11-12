@@ -164,7 +164,7 @@ const EmployeeDetailContent = ({ employeeId }: { employeeId: string }) => {
     <div className="space-y-6">
       {/* Profile header */}
       <section className="overflow-hidden rounded-surface border border-border-base bg-surface-container-lowest shadow-sm">
-        <div className="h-24 bg-gradient-to-r from-primary/20 via-primary/10 to-transparent sm:h-28" />
+        <div className="h-24 bg-primary/10 sm:h-28" />
         <div className="flex flex-col gap-5 px-5 pb-5 sm:px-6 md:flex-row md:items-end md:justify-between">
           <div className="-mt-16 flex flex-col items-center gap-4 text-center md:-mt-14 md:flex-row md:items-end md:text-left">
             <ProfilePhotoEditor employee={employee} initials={initials}>

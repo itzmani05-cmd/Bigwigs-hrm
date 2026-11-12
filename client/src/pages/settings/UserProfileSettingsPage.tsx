@@ -37,7 +37,7 @@ const UserProfileSettingsPage = () => {
 
   return (
     <div className="flex flex-col gap-6">
-      <PageHeader title="Profile & Settings" subtitle="Manage your personal information, emergency contacts and documents." />
+      <PageHeader title="Profile & Settings" subtitle="Your personal details, emergency contacts and documents." />
 
       <section className="flex flex-col items-center gap-5 rounded-surface border border-border-base bg-surface-container-lowest p-5 shadow-sm sm:flex-row sm:p-6">
         <ProfilePhotoEditor
