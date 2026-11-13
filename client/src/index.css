@@ -5,39 +5,39 @@
   --font-sans: 'Inter', system-ui, 'Segoe UI', sans-serif;
   --font-heading: 'Manrope', 'Inter', system-ui, sans-serif;
   --font-mono: 'Roboto Mono', ui-monospace, 'SFMono-Regular', Consolas, monospace;
-  --color-surface: #fafafa;
-  --color-surface-dim: #d4d4d8;
+  --color-surface: #f8faff;
+  --color-surface-dim: #d6ddec;
   --color-surface-bright: #ffffff;
   --color-surface-container-lowest: #ffffff;
-  --color-surface-container-low: #f6f6f7;
-  --color-surface-container: #f1f1f3;
-  --color-surface-container-high: #eaeaed;
-  --color-surface-container-highest: #e2e2e6;
-  --color-surface-variant: #e2e2e6;
-  --color-surface-tint: #18181b;
+  --color-surface-container-low: #f4f7fd;
+  --color-surface-container: #eef2fa;
+  --color-surface-container-high: #e7ecf7;
+  --color-surface-container-highest: #dfe6f3;
+  --color-surface-variant: #dfe6f3;
+  --color-surface-tint: #2f6ae8;
 
-  --color-on-surface: #18181b;
-  --color-on-surface-variant: #6b6b76;
-  --color-inverse-surface: #18181b;
-  --color-inverse-on-surface: #fafafa;
+  --color-on-surface: #1f2a44;
+  --color-on-surface-variant: #64708a;
+  --color-inverse-surface: #1f2a44;
+  --color-inverse-on-surface: #f8faff;
 
-  --color-outline: #a1a1aa;
-  --color-outline-variant: #e4e4e7;
+  --color-outline: #9ba6bd;
+  --color-outline-variant: #e6ebf5;
 
-  --color-primary: #18181b;
+  --color-primary: #2f6ae8;
   --color-on-primary: #ffffff;
-  --color-primary-container: #2e2e33;
+  --color-primary-container: #2559d0;
   --color-on-primary-container: #ffffff;
-  --color-primary-fixed: #f1f1f3;
-  --color-primary-fixed-dim: #d4d4d8;
-  --color-inverse-primary: #e4e4e7;
+  --color-primary-fixed: #eef4ff;
+  --color-primary-fixed-dim: #c7d9fb;
+  --color-inverse-primary: #b8cdfb;
 
   --color-secondary: #ea6a1f;
   --color-on-secondary: #ffffff;
   --color-secondary-container: #ea6a1f;
   --color-on-secondary-container: #ffffff;
-  --color-secondary-fixed: #fdebdd;
-  --color-secondary-fixed-dim: #f6c4a3;
+  --color-secondary-fixed: #fff4ea;
+  --color-secondary-fixed-dim: #fbd5b8;
 
   --color-tertiary: #5b4bd6;
   --color-on-tertiary: #ffffff;
@@ -51,11 +51,11 @@
   --color-on-error-container: #6e0f1a;
 
   --color-background: #ffffff;
-  --color-on-background: #18181b;
-  --color-bg-subtle: #fafafa;
-  --color-border-base: #e4e4e8;
+  --color-on-background: #1f2a44;
+  --color-bg-subtle: #f8faff;
+  --color-border-base: #e6ebf5;
 
-  --color-page: #fafafa;
+  --color-page: #f8faff;
 
   /* Status fills: dots, bars, icons, tinted backgrounds (bg-success/10). */
   --color-success: #2e9467;
@@ -72,18 +72,18 @@
   --color-info-text: #1d4ed8;
 
   /* App chrome: a pale grey sidebar and a white header, both hairline-bordered. */
-  --color-sidebar: #f6f6f7;
-  --color-sidebar-border: #dcdce1;
-  --color-sidebar-text: #52525b;
-  --color-sidebar-text-strong: #18181b;
-  --color-sidebar-muted: #a1a1aa;
-  --color-sidebar-hover: rgb(24 24 27 / 0.05);
-  --color-sidebar-active: rgb(24 24 27 / 0.08);
-  --color-sidebar-accent: #18181b;
+  --color-sidebar: #f4f7fd;
+  --color-sidebar-border: #e1e7f3;
+  --color-sidebar-text: #56637d;
+  --color-sidebar-text-strong: #1f2a44;
+  --color-sidebar-muted: #9ba6bd;
+  --color-sidebar-hover: rgb(47 106 232 / 0.06);
+  --color-sidebar-active: rgb(47 106 232 / 0.11);
+  --color-sidebar-accent: #2f6ae8;
   --color-header: #ffffff;
 
   /* Modal / drawer / mobile-nav backdrop. */
-  --color-scrim: #18181b;
+  --color-scrim: #1f2a44;
 
   /* Typography scale */
   --text-page-title: 24px;
@@ -143,10 +143,10 @@
 
   /* Elevation. Cards (shadow-sm) are mostly a hairline border with a whisper of
      shadow; menus, modals and drawers (shadow-lg / shadow-xl) float above. */
-  --shadow-sm: 0 1px 2px 0 rgb(24 24 27 / 0.04), 0 1px 3px 0 rgb(24 24 27 / 0.03);
-  --shadow-md: 0 4px 12px -2px rgb(24 24 27 / 0.07);
-  --shadow-lg: 0 8px 24px -6px rgb(24 24 27 / 0.12);
-  --shadow-xl: 0 16px 40px -10px rgb(24 24 27 / 0.2);
+  --shadow-sm: 0 1px 2px 0 rgb(31 42 68 / 0.04), 0 1px 3px 0 rgb(31 42 68 / 0.03);
+  --shadow-md: 0 4px 12px -2px rgb(31 42 68 / 0.07);
+  --shadow-lg: 0 8px 24px -6px rgb(31 42 68 / 0.12);
+  --shadow-xl: 0 16px 40px -10px rgb(31 42 68 / 0.2);
 
   /* Layout */
   --spacing-base: 4px;
@@ -179,32 +179,32 @@
 :root[data-theme='dark'] {
   color-scheme: dark;
 
-  --color-surface: #111113;
-  --color-surface-dim: #09090b;
-  --color-surface-bright: #27272a;
-  --color-surface-container-lowest: #18181b;
-  --color-surface-container-low: #1c1c1f;
-  --color-surface-container: #202024;
-  --color-surface-container-high: #27272a;
-  --color-surface-container-highest: #323237;
-  --color-surface-variant: #323237;
-  --color-surface-tint: #fafafa;
+  --color-surface: #0d1424;
+  --color-surface-dim: #080d19;
+  --color-surface-bright: #243049;
+  --color-surface-container-lowest: #121a2d;
+  --color-surface-container-low: #162036;
+  --color-surface-container: #1a2540;
+  --color-surface-container-high: #22304d;
+  --color-surface-container-highest: #2c3b5a;
+  --color-surface-variant: #2c3b5a;
+  --color-surface-tint: #a9c4ff;
 
-  --color-on-surface: #f4f4f5;
-  --color-on-surface-variant: #a1a1aa;
-  --color-inverse-surface: #f4f4f5;
-  --color-inverse-on-surface: #18181b;
+  --color-on-surface: #eaf0fb;
+  --color-on-surface-variant: #9aa7c0;
+  --color-inverse-surface: #eaf0fb;
+  --color-inverse-on-surface: #0f1a2e;
 
-  --color-outline: #71717a;
-  --color-outline-variant: #2e2e33;
+  --color-outline: #6b7894;
+  --color-outline-variant: #25324d;
 
-  --color-primary: #f4f4f5;
-  --color-on-primary: #18181b;
-  --color-primary-container: #e4e4e7;
-  --color-on-primary-container: #18181b;
-  --color-primary-fixed: #27272a;
-  --color-primary-fixed-dim: #3f3f46;
-  --color-inverse-primary: #18181b;
+  --color-primary: #6f9cff;
+  --color-on-primary: #06183f;
+  --color-primary-container: #8fb2ff;
+  --color-on-primary-container: #06183f;
+  --color-primary-fixed: #1b2b52;
+  --color-primary-fixed-dim: #2b4180;
+  --color-inverse-primary: #1e56d6;
 
   --color-secondary: #f58a4d;
   --color-on-secondary: #4a1100;
@@ -225,11 +225,11 @@
   --color-error-container: #5c1a22;
   --color-on-error-container: #fde3e5;
 
-  --color-background: #111113;
-  --color-on-background: #f4f4f5;
-  --color-bg-subtle: #0c0c0e;
-  --color-border-base: #2a2a2f;
-  --color-page: #0c0c0e;
+  --color-background: #0d1424;
+  --color-on-background: #eaf0fb;
+  --color-bg-subtle: #0a101e;
+  --color-border-base: #25324d;
+  --color-page: #0a101e;
 
   --color-success: #4cc38a;
   --color-warning: #f0b04a;
@@ -241,15 +241,15 @@
   --color-danger-text: #ffa3ab;
   --color-info-text: #a9c4ff;
 
-  --color-sidebar: #101012;
-  --color-sidebar-border: #34343a;
-  --color-sidebar-text: #a1a1aa;
-  --color-sidebar-text-strong: #fafafa;
-  --color-sidebar-muted: #71717a;
+  --color-sidebar: #0b1220;
+  --color-sidebar-border: #2a3857;
+  --color-sidebar-text: #9aa7c0;
+  --color-sidebar-text-strong: #f1f5fd;
+  --color-sidebar-muted: #6b7894;
   --color-sidebar-hover: rgb(255 255 255 / 0.05);
   --color-sidebar-active: rgb(255 255 255 / 0.09);
-  --color-sidebar-accent: #fafafa;
-  --color-header: #141416;
+  --color-sidebar-accent: #6f9cff;
+  --color-header: #101828;
 
   --color-scrim: #000000;
 
