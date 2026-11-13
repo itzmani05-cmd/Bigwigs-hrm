@@ -4,7 +4,7 @@ import AppShell from './components/layout/AppShell'
 import ProtectedRoute from './components/layout/ProtectedRoute'
 import { useDocumentTitle } from './hooks/useDocumentTitle'
 import { lazyPage } from './lib/lazyPage'
-import { BillingRoute, AssetsRoute, ChatRoute, ExitRoute, ExitTasksRoute, MyAssetsRoute, OffboardingRoute, PoliciesRoute } from './components/layout/ModuleRoutes'
+import { BillingRoute, AssetsRoute, ChatRoute, ExitRoute, ExitTasksRoute, MyAssetsRoute, OffboardingRoute, PoliciesRoute, PayrollLayout } from './components/layout/ModuleRoutes'
 
 // Each page is its own chunk, downloaded the first time it's opened. AppShell
 // shows a skeleton while a page chunk loads (see its Suspense boundary).
@@ -105,15 +105,17 @@ const App = () => {
           <Route path="/projects" element={<ProjectsPage />} />
           <Route path="/projects/new" element={<NewProjectPage />} />
           <Route path="/projects/:projectId" element={<ProjectDetailPage />} />
-          <Route path="/payroll" element={<PayrollLandingPage />} />
-          <Route path="/payroll/runs" element={<PayrollRunsPage />} />
-          <Route path="/payroll/runs/:runId" element={<PayrollRunDetailPage />} />
-          <Route path="/payroll/employees" element={<PayrollEmployeesPage />} />
-          <Route path="/payroll/salary-structures" element={<SalaryStructuresPage />} />
-          <Route path="/payroll/components" element={<ComponentsPage />} />
-          <Route path="/payroll/statutory-rules" element={<StatutoryRulesPage />} />
-          <Route path="/payroll/tax-declarations" element={<TaxDeclarationsPage />} />
-          <Route path="/payroll/reports" element={<PayrollReportsPage />} />
+          <Route path="/payroll" element={<PayrollLayout />}>
+            <Route index element={<PayrollLandingPage />} />
+            <Route path="runs" element={<PayrollRunsPage />} />
+            <Route path="runs/:runId" element={<PayrollRunDetailPage />} />
+            <Route path="employees" element={<PayrollEmployeesPage />} />
+            <Route path="salary-structures" element={<SalaryStructuresPage />} />
+            <Route path="components" element={<ComponentsPage />} />
+            <Route path="statutory-rules" element={<StatutoryRulesPage />} />
+            <Route path="tax-declarations" element={<TaxDeclarationsPage />} />
+            <Route path="reports" element={<PayrollReportsPage />} />
+          </Route>
           <Route path="/spreadsheet" element={<SpreadsheetPage />} />
           <Route path="/settings" element={<UserProfileSettingsPage />} />
           <Route path="/roles" element={<Navigate to="/company-setup?section=roles" replace />} />

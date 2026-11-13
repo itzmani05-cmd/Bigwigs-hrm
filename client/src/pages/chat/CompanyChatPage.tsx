@@ -2,7 +2,6 @@ import { useQuery } from '@tanstack/react-query'
 import { Megaphone } from 'lucide-react'
 import CelebrationBanner from '../../components/chat/CelebrationBanner'
 import ChannelChat from '../../components/chat/ChannelChat'
-import PageHeader from '../../components/ui/PageHeader'
 import { fetchCompanyChannel } from '../../lib/chatApi'
 
 const CompanyChatPage = () => {
@@ -12,8 +11,7 @@ const CompanyChatPage = () => {
   })
 
   return (
-    <div className="flex h-[calc(var(--app-vh)*100-8rem)] min-h-[32rem] flex-col gap-4">
-      <PageHeader title="Company Chat" subtitle="One conversation for everyone in the company." />
+    <div className="flex h-[calc(var(--app-vh)*100-6rem)] min-h-[24rem] md:h-[calc(var(--app-vh)*100-8.5rem)] flex-col gap-4">
       <CelebrationBanner />
       <ChannelChat
         channel={channel}

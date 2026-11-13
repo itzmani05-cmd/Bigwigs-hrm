@@ -116,8 +116,9 @@ describe('Sidebar', () => {
         'People',
         'Leave Approvals',
         'Offboarding',
+        'Payroll',
       ])
-      expect(group('People').getByRole('button', { name: 'Payroll' })).toBeInTheDocument()
+      expect(group('People').getByRole('link', { name: 'Payroll' })).toHaveAttribute('href', '/payroll')
     })
 
     it('puts Policies, Assets and Invoice & Billing under Company', () => {

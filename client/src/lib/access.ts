@@ -36,6 +36,18 @@ export const billingTabs = (hasPermission: (key: string) => boolean) =>
     { to: '/invoice-billing/reports', label: 'Reports', end: false, page: 'reports' },
   ].filter((tab) => hasPermission(BILLING_PAGE_PERMISSIONS[tab.page as keyof typeof BILLING_PAGE_PERMISSIONS]))
 
+/** Payroll admin tabs (shown only to users who can see every employee's payroll). */
+export const PAYROLL_TABS = [
+  { to: '/payroll', label: 'Overview', end: true },
+  { to: '/payroll/runs', label: 'Payroll Runs', end: false },
+  { to: '/payroll/employees', label: 'Employees', end: false },
+  { to: '/payroll/salary-structures', label: 'Salary Structures', end: false },
+  { to: '/payroll/components', label: 'Components', end: false },
+  { to: '/payroll/statutory-rules', label: 'Statutory Rules', end: false },
+  { to: '/payroll/tax-declarations', label: 'Tax Declarations', end: false },
+  { to: '/payroll/reports', label: 'Reports', end: false },
+]
+
 /** Company Setup (departments, designations, shifts, leave policy, roles) — Super Admin only. */
 export const canUseCompanySetup = (profile: CurrentUserProfile | null | undefined) =>
   Boolean(profile?.roles?.includes('Super Admin'))

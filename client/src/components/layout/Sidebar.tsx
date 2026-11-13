@@ -1,7 +1,6 @@
 import {
   Box,
   CalendarCheck2,
-  ChevronDown,
   ClipboardCheck,
   ClipboardList,
   Flag,
@@ -14,7 +13,6 @@ import {
   PanelLeftOpen,
   ScrollText,
   PackageCheck,
-  Phone,
   Receipt,
   UserRoundX,
   ListChecks,
@@ -82,24 +80,6 @@ interface NavItem {
   badge?: number
 }
 
-interface PayrollNavItem {
-  to: string
-  label: string
-  end?: boolean
-  show?: boolean
-}
-
-const payrollNavItems: PayrollNavItem[] = [
-  { to: '/payroll', label: 'Overview', end: true },
-  { to: '/payroll/runs', label: 'Payroll Runs' },
-  { to: '/payroll/employees', label: 'Employees' },
-  { to: '/payroll/salary-structures', label: 'Salary Structures' },
-  { to: '/payroll/components', label: 'Components' },
-  { to: '/payroll/statutory-rules', label: 'Statutory Rules' },
-  { to: '/payroll/tax-declarations', label: 'Tax Declarations' },
-  { to: '/payroll/reports', label: 'Reports' },
-]
-
 const COLLAPSED_KEY = 'bigwigs-sidebar-collapsed'
 
 const readCollapsed = () => {
@@ -109,9 +89,6 @@ const readCollapsed = () => {
     return false
   }
 }
-
-/** The collapse only applies on desktop (md and up); the mobile drawer always shows full labels. */
-const isDesktop = () => window.matchMedia('(min-width: 768px)').matches
 
 const topLevelClass = (active: boolean, collapsed = false) =>
   `relative flex h-9 items-center gap-3 rounded-control px-3 text-sm transition-colors duration-150 ease-in-out ${
@@ -134,78 +111,6 @@ const SectionLabel = ({ children, collapsed }: { children: ReactNode; collapsed:
   </>
 )
 
-interface NavGroupProps {
-  label: string
-  icon: LucideIcon
-  items: PayrollNavItem[]
-  active: boolean
-  open: boolean
-  onToggle: () => void
-  onNavigate?: () => void
-  collapsed?: boolean
-  onExpand?: () => void
-}
-
-/** Collapsible top-level entry (Payroll, Invoice & Billing) with a compact sub-menu. */
-const NavGroup = ({ label, icon: Icon, items, active, open, onToggle, onNavigate, collapsed = false, onExpand }: NavGroupProps) => (
-  <div className="flex flex-col">
-    <button
-      type="button"
-      onClick={() => {
-        // In the icon rail there is no room for the sub-menu, so open the full sidebar first.
-        if (collapsed && isDesktop()) {
-          onExpand?.()
-          if (!open) onToggle()
-          return
-        }
-        onToggle()
-      }}
-      aria-expanded={open}
-      aria-label={label}
-      title={collapsed ? label : undefined}
-      className={topLevelClass(active, collapsed)}
-    >
-      <Icon size={18} strokeWidth={active ? 2.25 : 1.75} className="shrink-0" />
-      <span className={`flex-1 truncate text-left ${collapsed ? 'md:hidden' : ''}`}>{label}</span>
-      <ChevronDown
-        size={15}
-        className={`shrink-0 transition-transform duration-150 ${open ? 'rotate-180' : ''} ${collapsed ? 'md:hidden' : ''}`}
-      />
-    </button>
-    <div
-      className={`grid transition-[grid-template-rows] duration-200 ease-in-out ${
-        open ? 'grid-rows-[1fr]' : 'grid-rows-[0fr]'
-      } ${collapsed ? 'md:hidden' : ''}`}
-    >
-      <div className="overflow-hidden">
-        {/* Guide line sits under the parent icon so the sub-items read as its children. */}
-        <div className="ml-[26px] mt-0.5 mb-1 flex flex-col border-l border-sidebar-border pl-2">
-          {items
-            .filter((item) => item.show !== false)
-            .map((item) => (
-              <NavLink
-                key={item.to}
-                to={item.to}
-                end={item.end}
-                onClick={onNavigate}
-                tabIndex={open ? undefined : -1}
-                className={({ isActive }) =>
-                  `block h-8 truncate rounded-control px-2.5 text-[13px] leading-8 transition-colors duration-150 ease-in-out ${
-                    isActive
-                      ? 'bg-sidebar-active font-semibold text-sidebar-text-strong'
-                      : 'text-sidebar-text hover:bg-sidebar-hover hover:text-sidebar-text-strong'
-                  }`
-                }
-              >
-                {item.label}
-              </NavLink>
-            ))}
-        </div>
-      </div>
-    </div>
-  </div>
-)
-
 const Sidebar = ({ mobileOpen = false, onClose }: { mobileOpen?: boolean; onClose?: () => void }) => {
   const { hasPermission, profile } = useAuth()
   const chatUnread = useChatUnread()
@@ -220,15 +125,8 @@ const Sidebar = ({ mobileOpen = false, onClose }: { mobileOpen?: boolean; onClos
   }
   const location = useLocation()
   const payrollActive = location.pathname.startsWith('/payroll')
-  const [payrollOpen, setPayrollOpen] = useState(payrollActive)
-  const [wasPayrollActive, setWasPayrollActive] = useState(payrollActive)
 
   const invoiceBillingActive = location.pathname.startsWith('/invoice-billing')
-
-  if (payrollActive !== wasPayrollActive) {
-    setWasPayrollActive(payrollActive)
-    if (payrollActive) setPayrollOpen(true)
-  }
 
   const isSuperAdmin = hasPermission('roles:create')
   const roleView = useRoleView()
@@ -435,17 +333,16 @@ const Sidebar = ({ mobileOpen = false, onClose }: { mobileOpen?: boolean; onClos
                     </NavLink>
                   ))}
                   {showPayroll && (
-                    <NavGroup
-                      label="Payroll"
-                      icon={Wallet}
-                      items={payrollNavItems}
-                      active={payrollActive}
-                      open={payrollOpen}
-                      onToggle={() => setPayrollOpen((open) => !open)}
-                      onNavigate={onClose}
-                      collapsed={collapsed}
-                      onExpand={() => setCollapsedSaved(false)}
-                    />
+                    <NavLink
+                      to="/payroll"
+                      onClick={onClose}
+                      aria-label="Payroll"
+                      title={collapsed ? 'Payroll' : undefined}
+                      className={topLevelClass(payrollActive, collapsed)}
+                    >
+                      <Wallet size={18} strokeWidth={payrollActive ? 2.25 : 1.75} className="shrink-0" />
+                      <span className={`truncate ${collapsed ? 'md:hidden' : ''}`}>Payroll</span>
+                    </NavLink>
                   )}
                   {showBilling && (
                     <NavLink
@@ -490,22 +387,6 @@ const Sidebar = ({ mobileOpen = false, onClose }: { mobileOpen?: boolean; onClos
               </div>
             )}
           </nav>
-          <div className={`flex shrink-0 flex-col gap-0.5 border-t border-sidebar-border px-3 py-3 ${collapsed ? 'md:hidden' : ''}`}>
-            <div className="mt-2 rounded-control bg-sidebar-hover/60 px-3 py-2.5 text-[11px] leading-snug text-sidebar-muted">
-              <a
-                href="tel:+916369925623"
-                className="flex items-center gap-2 text-xs font-medium text-sidebar-text transition-colors hover:text-sidebar-text-strong"
-              >
-                <Phone size={14} strokeWidth={1.75} className="shrink-0 text-sidebar-accent" aria-hidden="true" />
-                <span className="text-sidebar-muted">Support</span>
-                <span className="tabular-nums">+91 6369925623</span>
-              </a>
-              <div className="mt-2 flex items-center justify-between gap-2 border-t border-sidebar-border pt-2">
-                <span className="truncate">Version</span>
-                <span className="shrink-0 rounded-full bg-sidebar-active px-1.5 py-0.5 font-medium tabular-nums text-sidebar-text">v1.0.0</span>
-              </div>
-            </div>
-          </div>
         </div>
       </aside>
     </>

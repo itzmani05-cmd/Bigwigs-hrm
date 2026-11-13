@@ -1,8 +1,20 @@
 import type { ReactNode } from 'react'
 import { useAuth } from '../../context/AuthContext'
-import { NavLink } from 'react-router-dom'
-import { BarChart3, CreditCard, FileText, LayoutDashboard, Users, type LucideIcon } from 'lucide-react'
-import { BILLING_PAGE_PERMISSIONS, billingTabs, canManageAssets, canUseMyAssets } from '../../lib/access'
+import { NavLink, Outlet } from 'react-router-dom'
+import {
+  BarChart3,
+  Banknote,
+  CreditCard,
+  FileText,
+  LayoutDashboard,
+  Layers,
+  Landmark,
+  ListPlus,
+  Receipt,
+  Users,
+  type LucideIcon,
+} from 'lucide-react'
+import { BILLING_PAGE_PERMISSIONS, billingTabs, canManageAssets, canUseMyAssets, PAYROLL_TABS } from '../../lib/access'
 import RequireAccess from './RequireAccess'
 
 const BILLING_TAB_ICONS: Record<string, LucideIcon> = {
@@ -28,7 +40,7 @@ export const BillingRoute = ({
       {tabs.length > 1 && (
         <nav
           aria-label="Invoice & Billing"
-          className="mb-5 flex w-full max-w-full gap-1 overflow-x-auto rounded-xl border border-border-base bg-surface-container-low p-1 sm:w-fit"
+          className="slim-scrollbar -mx-4 mb-6 flex gap-1 overflow-x-auto border-b border-border-base px-4 md:mx-0 md:px-0"
         >
           {tabs.map((tab) => {
             const Icon = BILLING_TAB_ICONS[tab.page]
@@ -38,14 +50,14 @@ export const BillingRoute = ({
                 to={tab.to}
                 end={tab.end}
                 className={({ isActive }) =>
-                  `flex shrink-0 items-center gap-2 rounded-lg px-4 py-1.5 text-sm transition-all duration-150 ${
+                  `-mb-px flex shrink-0 items-center gap-2 whitespace-nowrap border-b-2 px-3.5 py-2.5 text-sm transition-colors duration-150 ${
                     isActive
-                      ? 'bg-surface-container-lowest font-semibold text-primary shadow-sm'
-                      : 'font-medium text-on-surface-variant hover:bg-surface-container-lowest/60 hover:text-on-surface'
+                      ? 'border-primary font-semibold text-primary'
+                      : 'border-transparent font-medium text-on-surface-variant hover:border-border-base hover:text-on-surface'
                   }`
                 }
               >
-                {Icon && <Icon size={16} aria-hidden="true" />}
+                {Icon && <Icon size={16} strokeWidth={1.75} aria-hidden="true" />}
                 {tab.label}
               </NavLink>
             )
@@ -54,6 +66,54 @@ export const BillingRoute = ({
       )}
       {children}
     </RequireAccess>
+  )
+}
+
+const PAYROLL_TAB_ICONS: Record<string, LucideIcon> = {
+  '/payroll': LayoutDashboard,
+  '/payroll/runs': Banknote,
+  '/payroll/employees': Users,
+  '/payroll/salary-structures': Layers,
+  '/payroll/components': ListPlus,
+  '/payroll/statutory-rules': Landmark,
+  '/payroll/tax-declarations': Receipt,
+  '/payroll/reports': BarChart3,
+}
+
+/** Layout for /payroll/*: admins get a tab bar like Invoice & Billing; employees see just their page. */
+export const PayrollLayout = () => {
+  const { hasPermission } = useAuth()
+  return (
+    <>
+      {hasPermission('payroll-reports:read-all') && (
+        <nav
+          aria-label="Payroll"
+          className="slim-scrollbar -mx-4 mb-6 flex gap-1 overflow-x-auto border-b border-border-base px-4 md:mx-0 md:px-0"
+        >
+          {PAYROLL_TABS.map((tab) => {
+            const Icon = PAYROLL_TAB_ICONS[tab.to]
+            return (
+              <NavLink
+                key={tab.to}
+                to={tab.to}
+                end={tab.end}
+                className={({ isActive }) =>
+                  `-mb-px flex shrink-0 items-center gap-2 whitespace-nowrap border-b-2 px-3.5 py-2.5 text-sm transition-colors duration-150 ${
+                    isActive
+                      ? 'border-primary font-semibold text-primary'
+                      : 'border-transparent font-medium text-on-surface-variant hover:border-border-base hover:text-on-surface'
+                  }`
+                }
+              >
+                {Icon && <Icon size={16} strokeWidth={1.75} aria-hidden="true" />}
+                {tab.label}
+              </NavLink>
+            )
+          })}
+        </nav>
+      )}
+      <Outlet />
+    </>
   )
 }
 
