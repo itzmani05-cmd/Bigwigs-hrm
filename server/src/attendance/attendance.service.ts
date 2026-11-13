@@ -62,17 +62,26 @@ export class AttendanceService {
 
     const page = query.page ?? 1;
     const limit = query.limit ?? 20;
+    const search = query.search?.trim() || undefined;
 
     const where = {
       employeeId: isElevated ? query.employeeId : (ownEmployeeId ?? undefined),
       status: query.status,
       attendanceDate: this.dateRangeFilter(query.fromDate, query.toDate),
       employee:
-        query.departmentId || query.teamId
+        query.departmentId || query.teamId || search
           ? {
               departmentId: query.departmentId,
               teamMemberships: query.teamId
                 ? { some: { teamId: query.teamId, isActive: true } }
+                : undefined,
+              OR: search
+                ? [
+                    { firstName: { contains: search, mode: 'insensitive' as const } },
+                    { lastName: { contains: search, mode: 'insensitive' as const } },
+                    { displayName: { contains: search, mode: 'insensitive' as const } },
+                    { employeeCode: { contains: search, mode: 'insensitive' as const } },
+                  ]
                 : undefined,
             }
           : undefined,

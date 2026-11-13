@@ -25,6 +25,7 @@ import { formatDate, formatTime } from '../../lib/format'
 import { employeePhotoSrc } from '../../lib/employeePhoto'
 import FilterBar, { filterFieldClass, type FilterChip } from '../../components/ui/FilterBar'
 import PageHeader from '../../components/ui/PageHeader'
+import { useDebounced } from '../../components/payroll/payrollHelpers'
 
 const PAGE_SIZE = 15
 /** The "not checked in" list can hold hundreds of people; show it in batches. */
@@ -70,6 +71,9 @@ const TeamAttendancePageContent = () => {
     return STATUS_OPTIONS.some((option) => option.value === requested) ? requested : ''
   })
   const [departmentId, setDepartmentId] = useState('')
+  // Free-text employee search (name or code). employeeId is only set by the week list's "View" button.
+  const [search, setSearch] = useState('')
+  const debouncedSearch = useDebounced(search.trim())
   const [employeeId, setEmployeeId] = useState('')
   // null = closed, 'new' = mark a missing day, Attendance = correct / check out that record
   const [manualTarget, setManualTarget] = useState<Attendance | 'new' | null>(null)
@@ -96,7 +100,7 @@ const TeamAttendancePageContent = () => {
   const canGoForward = view === 'day' ? dayKey < todayKey : view === 'week' ? range.toDate < todayKey : format(anchor, 'yyyy-MM') < todayKey.slice(0, 7)
 
   const { data, isLoading, error, isPlaceholderData } = useQuery({
-    queryKey: ['attendance', 'team', rangeKey, page, status, departmentId, employeeId],
+    queryKey: ['attendance', 'team', rangeKey, page, status, departmentId, employeeId, debouncedSearch],
     // Keep the rows on screen while the next page, date or filter loads.
     placeholderData: keepPreviousData,
     queryFn: () =>
@@ -107,19 +111,24 @@ const TeamAttendancePageContent = () => {
         status: status || undefined,
         departmentId: departmentId || undefined,
         employeeId: employeeId || undefined,
+        search: debouncedSearch || undefined,
       }),
   })
 
-  // Week view lists one row per employee (days present / absent, hours worked).
+  // Week and Month views list one row per employee (days present / absent, hours worked).
   // Picking an employee's "View" switches to their day-by-day records below.
-  const weekSummaryMode = view === 'week' && !employeeId
+  const weekSummaryMode = view !== 'day' && !employeeId
   const weekReport = useQuery({
-    queryKey: ['attendance', 'week-report', range.fromDate, departmentId],
+    queryKey: ['attendance', 'period-report', view, range.fromDate, departmentId],
     enabled: weekSummaryMode,
     placeholderData: keepPreviousData,
-    queryFn: () => fetchAttendanceReport({ period: 'weekly', date: range.fromDate, departmentId: departmentId || undefined }),
+    queryFn: () => fetchAttendanceReport({ period: view === 'month' ? 'monthly' : 'weekly', date: range.fromDate, departmentId: departmentId || undefined }),
   })
   const weekRows = (weekReport.data?.rows ?? []).filter((row) => {
+    if (debouncedSearch) {
+      const needle = debouncedSearch.toLowerCase()
+      if (!row.name.toLowerCase().includes(needle) && !row.employeeCode.toLowerCase().includes(needle)) return false
+    }
     if (!status) return true
     const key = WEEK_STATUS_COUNT[status]
     return key ? Number(row[key]) > 0 : true
@@ -128,8 +137,10 @@ const TeamAttendancePageContent = () => {
   const weekPageRows = weekRows.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE)
 
   const statQuery = (statStatus: string) => ({
-    queryKey: ['attendance', 'team-stat', rangeKey, statStatus],
-    queryFn: async () => (await fetchTeamAttendance({ range, page: 1, limit: 1, status: statStatus })).total,
+    enabled: view === 'day',
+    queryKey: ['attendance', 'team-stat', rangeKey, statStatus, debouncedSearch, departmentId],
+    queryFn: async () =>
+      (await fetchTeamAttendance({ range, page: 1, limit: 1, status: statStatus, search: debouncedSearch || undefined, departmentId: departmentId || undefined })).total,
   })
   const presentQuery = useQuery(statQuery('PRESENT'))
   const lateQuery = useQuery(statQuery('LATE'))
@@ -153,7 +164,10 @@ const TeamAttendancePageContent = () => {
             employee.employmentStatus === 'ACTIVE' &&
             !checkedInIds.has(employee.id) &&
             (!departmentId || employee.departmentId === departmentId) &&
-            (!employeeId || employee.id === employeeId),
+            (!employeeId || employee.id === employeeId) &&
+            (!debouncedSearch ||
+              employeeName(employee).toLowerCase().includes(debouncedSearch.toLowerCase()) ||
+              employee.employeeCode.toLowerCase().includes(debouncedSearch.toLowerCase())),
         )
       : []
 
@@ -170,6 +184,8 @@ const TeamAttendancePageContent = () => {
 
   const changeView = (next: ViewMode) => {
     setView(next)
+    // The status filter only exists on the Day view.
+    if (next !== 'day') setStatus('')
     // Month view starts on the current month; day view goes back to today.
     setAnchor(parseISO(todayKeyInCompanyZone()))
     setPage(1)
@@ -196,10 +212,11 @@ const TeamAttendancePageContent = () => {
     setStatus('')
     setDepartmentId('')
     setEmployeeId('')
+    setSearch('')
     setPage(1)
   }
 
-  const hasFilters = Boolean(status || departmentId || employeeId)
+  const hasFilters = Boolean(status || departmentId || employeeId || search.trim())
   const departmentName = (id: string | null | undefined) => departments?.find((item) => item.id === id)?.name
   const filterChips: FilterChip[] = []
   const chipEmployee = employees?.find((item) => item.id === employeeId)
@@ -209,12 +226,6 @@ const TeamAttendancePageContent = () => {
 
   const controls = (
       <div className="flex flex-wrap items-center gap-2">
-        {canCorrect && (
-          <button type="button" onClick={() => setManualTarget('new')} className={buttonClass()}>
-            <Plus size={16} />
-            Mark Attendance
-          </button>
-        )}
         <button type="button" onClick={downloadReport} className={buttonClass('secondary')}>
           <Download size={16} />
           Download report
@@ -293,38 +304,36 @@ const TeamAttendancePageContent = () => {
 
       <div className="xl:hidden">{controls}</div>
 
-      <div className="stagger grid grid-cols-2 gap-gutter lg:grid-cols-4" role="group" aria-label="Attendance summary for this period">
-        <StatTile label="Present" value={presentQuery.data ?? 0} loading={presentQuery.isLoading} icon={UserCheck} tone="success" />
-        <StatTile label="Late" value={lateQuery.data ?? 0} loading={lateQuery.isLoading} icon={Clock} tone="warning" />
-        <StatTile label="Early checkout" value={earlyCheckoutQuery.data ?? 0} loading={earlyCheckoutQuery.isLoading} icon={LogOut} tone="warning" />
-        <StatTile
-          label="Absent"
-          value={absentQuery.data ?? 0}
-          loading={absentQuery.isLoading}
-          icon={UserX}
-          tone="neutral"
-          alert={(absentQuery.data ?? 0) > 0}
-        />
-      </div>
+      {view === 'day' && (
+        <div className="stagger grid grid-cols-2 gap-gutter lg:grid-cols-4" role="group" aria-label="Attendance summary for this period">
+          <StatTile label="Present" value={presentQuery.data ?? 0} loading={presentQuery.isLoading} icon={UserCheck} tone="success" />
+          <StatTile label="Late" value={lateQuery.data ?? 0} loading={lateQuery.isLoading} icon={Clock} tone="warning" />
+          <StatTile label="Early checkout" value={earlyCheckoutQuery.data ?? 0} loading={earlyCheckoutQuery.isLoading} icon={LogOut} tone="warning" />
+          <StatTile
+            label="Absent"
+            value={absentQuery.data ?? 0}
+            loading={absentQuery.isLoading}
+            icon={UserX}
+            tone="neutral"
+            alert={(absentQuery.data ?? 0) > 0}
+          />
+        </div>
+      )}
 
-      <FilterBar onReset={resetFilters} hasFilters={hasFilters} chips={filterChips} compact>
-        <select
-          value={employeeId}
-          onChange={(event) => {
-            setEmployeeId(event.target.value)
+      <FilterBar
+        search={{
+          value: search,
+          onChange: (value) => {
+            setSearch(value)
             setPage(1)
-          }}
-          aria-label="Employee"
-          className={selectClass}
-        >
-          <option value="">All employees</option>
-          {employees?.map((employee) => (
-            <option key={employee.id} value={employee.id}>
-              {employeeName(employee)} ({employee.employeeCode})
-            </option>
-          ))}
-        </select>
-
+          },
+          placeholder: 'Search employee by name or ID…',
+        }}
+        onReset={resetFilters}
+        hasFilters={hasFilters}
+        chips={filterChips}
+        compact
+      >
         <select
           value={departmentId}
           onChange={(event) => {
@@ -342,31 +351,33 @@ const TeamAttendancePageContent = () => {
           ))}
         </select>
 
-        <select
-          value={status}
-          onChange={(event) => {
-            setStatus(event.target.value)
-            setPage(1)
-          }}
-          aria-label="Status"
-          className={selectClass}
-        >
-          {STATUS_OPTIONS.map((option) => (
-            <option key={option.label} value={option.value}>
-              {option.label}
-            </option>
-          ))}
-        </select>
+        {view === 'day' && (
+          <select
+            value={status}
+            onChange={(event) => {
+              setStatus(event.target.value)
+              setPage(1)
+            }}
+            aria-label="Status"
+            className={selectClass}
+          >
+            {STATUS_OPTIONS.map((option) => (
+              <option key={option.label} value={option.value}>
+                {option.label}
+              </option>
+            ))}
+          </select>
+        )}
       </FilterBar>
 
       {weekSummaryMode && (
         <div className={tableFrameClass}>
           {weekReport.isLoading ? (
-            <TableSkeleton columns={6} rows={8} label="Loading weekly attendance" />
+            <TableSkeleton columns={6} rows={8} label="Loading attendance" />
           ) : weekReport.error ? (
-            <ErrorState message={getApiErrorMessage(weekReport.error, 'Could not load weekly attendance.')} />
+            <ErrorState message={getApiErrorMessage(weekReport.error, 'Could not load attendance.')} />
           ) : weekRows.length === 0 ? (
-            <EmptyState message="No attendance for this week." />
+            <EmptyState message={`No attendance for this ${view}.`} />
           ) : (
             <div className={`table-scroll overflow-x-auto transition-opacity ${weekReport.isPlaceholderData ? tableBusyClass : ''}`} aria-busy={weekReport.isPlaceholderData}>
               <table className={tableClass}>
@@ -412,7 +423,7 @@ const TeamAttendancePageContent = () => {
                             setPage(1)
                           }}
                           className={buttonClass('secondary', 'sm')}
-                          aria-label={`View ${row.name}'s week`}
+                          aria-label={`View ${row.name}'s days`}
                         >
                           <Eye size={14} />
                           View

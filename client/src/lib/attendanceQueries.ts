@@ -135,6 +135,8 @@ export interface TeamAttendanceQuery {
   page: number
   limit: number
   employeeId?: string
+  /** Employee name or code. */
+  search?: string
   departmentId?: string
   status?: string
 }
@@ -154,6 +156,7 @@ export async function fetchTeamAttendance(query: TeamAttendanceQuery): Promise<P
       limit: query.limit,
       status: query.status,
       employeeId: query.employeeId,
+      search: query.search || undefined,
       departmentId: query.departmentId,
     },
   })
