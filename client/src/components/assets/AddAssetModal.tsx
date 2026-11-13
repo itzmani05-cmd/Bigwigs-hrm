@@ -29,8 +29,6 @@ const withCurrent = <T extends { id: string; name: string }>(options: T[], curre
 const AddAssetModal = ({ filters, asset, onClose, onSaved }: AddAssetModalProps) => {
   const isEdit = Boolean(asset)
   const categories = withCurrent(filters?.categories ?? [], asset?.category)
-  const vendors = withCurrent(filters?.vendors ?? [], asset?.purchaseVendor)
-  const locations = withCurrent(filters?.locations ?? [], asset?.location)
   const [name, setName] = useState(asset?.name ?? '')
   const [categoryId, setCategoryId] = useState(asset?.category.id ?? '')
   const [brand, setBrand] = useState(asset?.brand ?? '')
@@ -40,8 +38,6 @@ const AddAssetModal = ({ filters, asset, onClose, onSaved }: AddAssetModalProps)
   const [purchaseDate, setPurchaseDate] = useState(asset?.purchaseDate?.slice(0, 10) ?? '')
   const [purchaseCost, setPurchaseCost] = useState(asset?.purchaseCost != null ? String(asset.purchaseCost) : '')
   const [warrantyExpiresAt, setWarrantyExpiresAt] = useState(asset?.warrantyExpiresAt?.slice(0, 10) ?? '')
-  const [purchaseVendorId, setPurchaseVendorId] = useState(asset?.purchaseVendor?.id ?? '')
-  const [currentLocationId, setCurrentLocationId] = useState(asset?.location?.id ?? '')
   const [specification, setSpecification] = useState(asset?.specification ?? '')
 
   const effectiveCategoryId = categoryId || categories[0]?.id || ''
@@ -63,14 +59,12 @@ const AddAssetModal = ({ filters, asset, onClose, onSaved }: AddAssetModalProps)
         purchaseDate: purchaseDate || undefined,
         purchaseCost: cost ? Number(cost) : undefined,
         warrantyExpiresAt: warrantyExpiresAt || undefined,
-        purchaseVendorId: purchaseVendorId || undefined,
-        currentLocationId: currentLocationId || undefined,
       }
       if (!asset) return createAsset(values)
 
       // Send only what changed (an emptied field becomes null to clear it), so
-      // an untouched vendor or location that was since deactivated still saves.
-      const original: Record<keyof typeof values, unknown> = {
+      // an untouched category that was since deactivated still saves.
+      const original: Partial<Record<keyof typeof values, unknown>> = {
         name: asset.name,
         categoryId: asset.category.id,
         brand: asset.brand ?? undefined,
@@ -81,8 +75,6 @@ const AddAssetModal = ({ filters, asset, onClose, onSaved }: AddAssetModalProps)
         purchaseDate: asset.purchaseDate?.slice(0, 10) ?? undefined,
         purchaseCost: asset.purchaseCost ?? undefined,
         warrantyExpiresAt: asset.warrantyExpiresAt?.slice(0, 10) ?? undefined,
-        purchaseVendorId: asset.purchaseVendor?.id ?? undefined,
-        currentLocationId: asset.location?.id ?? undefined,
       }
       const changes: Record<string, unknown> = {}
       for (const key of Object.keys(values) as Array<keyof typeof values>) {
@@ -172,34 +164,10 @@ const AddAssetModal = ({ filters, asset, onClose, onSaved }: AddAssetModalProps)
             {!costValid && <p className="mt-1 text-xs text-danger-text">Enter an amount like 45000 or 45000.50</p>}
           </div>
         </div>
-        <div className="grid grid-cols-2 gap-3">
-          <div>
-            <label className={labelClass}>Warranty Expiry</label>
-            <input type="date" value={warrantyExpiresAt} onChange={(e) => setWarrantyExpiresAt(e.target.value)} className={inputClass} />
-            {!warrantyValid && <p className="mt-1 text-xs text-danger-text">Must be after the purchase date</p>}
-          </div>
-          <div>
-            <label className={labelClass}>Vendor</label>
-            <select value={purchaseVendorId} onChange={(e) => setPurchaseVendorId(e.target.value)} className={`${selectClass} w-full`}>
-              <option value="">—</option>
-              {vendors.map((v) => (
-                <option key={v.id} value={v.id}>
-                  {v.name}
-                </option>
-              ))}
-            </select>
-          </div>
-        </div>
         <div>
-          <label className={labelClass}>Location</label>
-          <select value={currentLocationId} onChange={(e) => setCurrentLocationId(e.target.value)} className={`${selectClass} w-full`}>
-            <option value="">—</option>
-            {locations.map((l) => (
-              <option key={l.id} value={l.id}>
-                {l.name}
-              </option>
-            ))}
-          </select>
+          <label className={labelClass}>Warranty Expiry</label>
+          <input type="date" value={warrantyExpiresAt} onChange={(e) => setWarrantyExpiresAt(e.target.value)} className={inputClass} />
+          {!warrantyValid && <p className="mt-1 text-xs text-danger-text">Must be after the purchase date</p>}
         </div>
       </div>
       <div className="mt-5 flex justify-end gap-2">

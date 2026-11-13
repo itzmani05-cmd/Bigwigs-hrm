@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { useSearchParams } from 'react-router-dom'
 import UserActivityDetail from '../../components/activity/UserActivityDetail'
 import BankDetailsSection from '../../components/employee/BankDetailsSection'
 import DocumentsSection from '../../components/employee/DocumentsSection'
@@ -10,6 +11,7 @@ import Tabs from '../../components/ui/Tabs'
 import ProfilePhotoEditor from '../../components/employee/ProfilePhotoEditor'
 import { useAuth } from '../../context/AuthContext'
 import { MAX_UPLOAD_LABEL } from '../../lib/uploads'
+import ExitPage from '../exit/ExitPage'
 import { initialsOf, profileName } from '../../lib/profileName'
 import NotFoundPage from '../NotFoundPage'
 
@@ -20,13 +22,18 @@ const SETTINGS_TABS = [
   { id: 'team', label: 'My team' },
   { id: 'documents', label: 'Documents' },
   { id: 'activity', label: 'My activity' },
+  { id: 'resignation', label: 'Resignation' },
 ] as const
 
 type SettingsTab = (typeof SETTINGS_TABS)[number]['id']
 
 const UserProfileSettingsPage = () => {
   const { profile, hasPermission } = useAuth()
-  const [tab, setTab] = useState<SettingsTab>('personal-info')
+  const [searchParams] = useSearchParams()
+  const requested = SETTINGS_TABS.find((item) => item.id === searchParams.get('tab'))?.id
+  const [tab, setTab] = useState<SettingsTab>(requested ?? 'personal-info')
+  // Same rule the top bar icon used: people who can submit a resignation, except the Super Admin account.
+  const canResign = hasPermission('exit:submit') && !hasPermission('roles:create')
 
   if (!profile?.employeeId) {
     // Accounts with no linked employee record (e.g. Super Admin) have nothing
@@ -57,7 +64,8 @@ const UserProfileSettingsPage = () => {
         tabs={SETTINGS_TABS.filter(
           (item) =>
             (item.id !== 'activity' || hasPermission('activity:read')) &&
-            (item.id !== 'bank-details' || hasPermission('employee-bank-details:read')),
+            (item.id !== 'bank-details' || hasPermission('employee-bank-details:read')) &&
+            (item.id !== 'resignation' || canResign),
         )}
         value={tab}
         onChange={setTab}
@@ -71,6 +79,7 @@ const UserProfileSettingsPage = () => {
       {tab === 'team' && <TeamSection employeeId={profile.employeeId} />}
       {tab === 'documents' && <DocumentsSection employeeId={profile.employeeId} />}
       {tab === 'activity' && <UserActivityDetail selfUserId={profile.user.id} />}
+      {tab === 'resignation' && canResign && <ExitPage embedded />}
     </div>
   )
 }

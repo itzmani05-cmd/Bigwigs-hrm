@@ -1,4 +1,4 @@
-import { MapPin, Store, Tags } from 'lucide-react'
+import { Tags } from 'lucide-react'
 import type { FormValues, SetupConfig } from '../companySetup/SetupSection'
 import { AssetCountCell, Primary, type AssetCount } from './assetSetupCells'
 
@@ -15,22 +15,6 @@ export interface AssetCategoryRow extends AssetCount {
   name: string
   code: string
   description: string | null
-  isActive: boolean
-}
-
-export interface AssetLocationRow extends AssetCount {
-  id: string
-  name: string
-  address: string | null
-  isActive: boolean
-}
-
-export interface AssetVendorRow extends AssetCount {
-  id: string
-  name: string
-  contactEmail: string | null
-  contactPhone: string | null
-  address: string | null
   isActive: boolean
 }
 
@@ -61,64 +45,5 @@ export const assetCategoriesConfig: SetupConfig<AssetCategoryRow> = {
     name: text(values, 'name'),
     code: text(values, 'code').toUpperCase(),
     description: optionalText(values, 'description'),
-  }),
-}
-
-export const assetLocationsConfig: SetupConfig<AssetLocationRow> = {
-  endpoint: '/asset-locations',
-  queryKey: 'asset-locations',
-  title: 'Asset locations',
-  description: 'Offices or rooms where assets are kept.',
-  noun: 'location',
-  icon: MapPin,
-  permissions,
-  relatedQueryKeys,
-  fields: [
-    { key: 'name', label: 'Name', type: 'text', required: true, placeholder: 'e.g. Chennai HQ – 2nd floor' },
-    { key: 'address', label: 'Address', type: 'textarea', placeholder: 'Optional' },
-  ],
-  columns: [
-    { label: 'Location', render: (row) => <Primary title={row.name} detail={row.address} /> },
-    { label: 'In use', render: (row) => <AssetCountCell row={row} /> },
-  ],
-  emptyValues: { name: '', address: '' },
-  toForm: (row) => ({ name: row.name, address: row.address ?? '' }),
-  toPayload: (values) => ({ name: text(values, 'name'), address: optionalText(values, 'address') }),
-}
-
-export const assetVendorsConfig: SetupConfig<AssetVendorRow> = {
-  endpoint: '/asset-vendors',
-  queryKey: 'asset-vendors',
-  title: 'Asset vendors',
-  description: 'Suppliers assets are bought from.',
-  noun: 'vendor',
-  icon: Store,
-  permissions,
-  relatedQueryKeys,
-  fields: [
-    { key: 'name', label: 'Name', type: 'text', required: true, placeholder: 'e.g. Dell India' },
-    { key: 'contactEmail', label: 'Contact email', type: 'text', placeholder: 'sales@vendor.com', half: true },
-    { key: 'contactPhone', label: 'Contact phone', type: 'text', placeholder: 'Optional', half: true },
-    { key: 'address', label: 'Address', type: 'textarea', placeholder: 'Optional' },
-  ],
-  columns: [
-    {
-      label: 'Vendor',
-      render: (row) => <Primary title={row.name} detail={[row.contactEmail, row.contactPhone].filter(Boolean).join(' · ')} />,
-    },
-    { label: 'In use', render: (row) => <AssetCountCell row={row} /> },
-  ],
-  emptyValues: { name: '', contactEmail: '', contactPhone: '', address: '' },
-  toForm: (row) => ({
-    name: row.name,
-    contactEmail: row.contactEmail ?? '',
-    contactPhone: row.contactPhone ?? '',
-    address: row.address ?? '',
-  }),
-  toPayload: (values) => ({
-    name: text(values, 'name'),
-    contactEmail: optionalText(values, 'contactEmail'),
-    contactPhone: optionalText(values, 'contactPhone'),
-    address: optionalText(values, 'address'),
   }),
 }

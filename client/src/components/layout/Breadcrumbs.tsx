@@ -7,7 +7,6 @@ const LABELS: Record<string, string> = {
   'my-assets': 'My Assets',
   'company-setup': 'Company Setup',
   'invoice-billing': 'Invoice & Billing',
-  'checklist-templates': 'Checklists',
   'exit-tasks': 'Exit Tasks',
   'audit-flags': 'Audit Flags',
   'salary-structures': 'Salary Structures',

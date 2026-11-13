@@ -8,7 +8,7 @@ import type { LifecycleMode } from '../../components/assets/AssetLifecycleModal'
 import AssetStatsRow from '../../components/assets/AssetStatsRow'
 import AssetTable from '../../components/assets/AssetTable'
 import AssetTabsBar from '../../components/assets/AssetTabsBar'
-import { assetCategoriesConfig, assetLocationsConfig, assetVendorsConfig } from '../../components/assets/assetSetupConfigs'
+import { assetCategoriesConfig } from '../../components/assets/assetSetupConfigs'
 import SetupSection from '../../components/companySetup/SetupSection'
 import { PAGE_SIZE } from '../../components/assets/constants'
 import { TAB_STATUS, type AssetAction, type DetailTab, type Tab } from '../../components/assets/types'
@@ -224,8 +224,6 @@ const AssetManagementPage = () => {
           <Suspense fallback={<CardSkeleton lines={6} label="Loading setup" />}>
             <div className="space-y-6">
               <SetupSection config={assetCategoriesConfig} />
-              <SetupSection config={assetLocationsConfig} />
-              <SetupSection config={assetVendorsConfig} />
             </div>
           </Suspense>
         ) : (

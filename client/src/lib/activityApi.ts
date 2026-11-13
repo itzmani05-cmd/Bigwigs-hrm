@@ -10,10 +10,6 @@ export interface Presence {
   currentPath: string | null
 }
 
-export interface PresenceRow extends Presence {
-  user: { id: string; email: string; fullName: string | null }
-}
-
 export type UserActivity = Presence
 
 export interface ActivitySession {
@@ -24,9 +20,6 @@ export interface ActivitySession {
   currentPath: string | null
   status: string
 }
-
-export const fetchPresenceList = (page: number, limit = 25) =>
-  api.get<PaginatedResult<PresenceRow>>('/presence', { params: { page, limit } }).then((res) => res.data)
 
 export const fetchPresence = (userId: string) => api.get<Presence>(`/presence/${userId}`).then((res) => res.data)
 

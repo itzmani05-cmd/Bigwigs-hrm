@@ -1,5 +1,8 @@
+import { useQuery } from '@tanstack/react-query'
 import { useEffect } from 'react'
 import { useLocation } from 'react-router-dom'
+import { useAuth } from '../context/AuthContext'
+import { fetchUnreadCount, NOTIFICATIONS_UNREAD_KEY } from '../lib/notificationsApi'
 
 const APP = 'Bigwigs WorkOS'
 
@@ -18,7 +21,7 @@ const TITLES: Array<[string, string]> = [
   ['/leave/approvals', 'Leave approvals'],
   ['/leave', 'Leave'],
   ['/my-team', 'My team'],
-  ['/activity', 'Activity'],
+  ['/notifications', 'Notifications'],
   ['/company-setup', 'Company setup'],
   ['/invoice-billing/clients', 'Clients'],
   ['/invoice-billing/invoices', 'Invoices'],
@@ -27,7 +30,6 @@ const TITLES: Array<[string, string]> = [
   ['/invoice-billing', 'Billing'],
   ['/calendar', 'Holidays & events'],
   ['/onboarding', 'Onboarding'],
-  ['/checklist-templates', 'Checklist templates'],
   ['/exit-tasks', 'Exit tasks'],
   ['/exit', 'Exit'],
   ['/offboarding', 'Offboarding'],
@@ -50,7 +52,7 @@ const TITLES: Array<[string, string]> = [
   ['/audit-flags', 'Audit flags'],
 ]
 
-export function titleForPath(pathname: string): string {
+export function titleForPath(pathname: string, unread = 0): string {
   let best: [string, string] | null = null
   for (const entry of TITLES) {
     const [prefix] = entry
@@ -58,12 +60,22 @@ export function titleForPath(pathname: string): string {
       best = entry
     }
   }
-  return best ? `${best[1]} | ${APP}` : APP
+  const title = best ? `${best[1]} | ${APP}` : APP
+  return unread > 0 ? `(${unread > 99 ? '99+' : unread}) ${title}` : title
 }
 
 export function useDocumentTitle() {
   const { pathname } = useLocation()
+  const { profile } = useAuth()
+  // Read-only: the bell keeps this count fresh; here we only follow the cached value.
+  const { data: unread = 0 } = useQuery({
+    queryKey: NOTIFICATIONS_UNREAD_KEY,
+    queryFn: fetchUnreadCount,
+    enabled: false,
+  })
+  const shown = profile ? unread : 0
+
   useEffect(() => {
-    document.title = titleForPath(pathname)
-  }, [pathname])
+    document.title = titleForPath(pathname, shown)
+  }, [pathname, shown])
 }

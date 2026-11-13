@@ -1,4 +1,4 @@
-import { Activity, Calendar, ChevronDown, ListChecks, LogOut, Menu, Moon, Search, Sun, UserCircle2, UserMinus } from 'lucide-react'
+import { Calendar, ChevronDown, LogOut, Menu, Moon, Sun, UserCircle2 } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { useAuth } from '../../context/AuthContext'
@@ -6,8 +6,8 @@ import { employeePhotoSrc } from '../../lib/employeePhoto'
 import AvatarPhoto from '../ui/AvatarPhoto'
 import { initialsOf, profileName } from '../../lib/profileName'
 import { useTheme } from '../../lib/theme'
+import NotificationBell from '../notifications/NotificationBell'
 import Breadcrumbs from './Breadcrumbs'
-import CommandPalette from './CommandPalette'
 import StickyNotesPopover from './StickyNotesPopover'
 
 const iconButton =
@@ -18,24 +18,12 @@ const iconButton =
  * sidebar now, so the bar no longer changes between the dashboard and other pages.
  */
 const TopBar = ({ onMenuClick }: { onMenuClick?: () => void }) => {
-  const { profile, hasPermission, logout } = useAuth()
+  const { profile, logout } = useAuth()
   const { theme, toggle } = useTheme()
   const navigate = useNavigate()
   const name = profileName(profile)
   const [menuOpen, setMenuOpen] = useState(false)
   const menuRef = useRef<HTMLDivElement>(null)
-  const [paletteOpen, setPaletteOpen] = useState(false)
-
-  useEffect(() => {
-    const onKeyDown = (event: KeyboardEvent) => {
-      if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'k') {
-        event.preventDefault()
-        setPaletteOpen((open) => !open)
-      }
-    }
-    document.addEventListener('keydown', onKeyDown)
-    return () => document.removeEventListener('keydown', onKeyDown)
-  }, [])
 
   useEffect(() => {
     if (!menuOpen) return
@@ -74,19 +62,6 @@ const TopBar = ({ onMenuClick }: { onMenuClick?: () => void }) => {
         <Breadcrumbs />
       </div>
 
-      <div className="hidden min-w-0 flex-1 justify-center px-4 md:flex">
-        <button
-          type="button"
-          onClick={() => setPaletteOpen(true)}
-          aria-label="Search pages"
-          className="flex w-full max-w-sm items-center gap-2 rounded-full border border-border-base bg-surface-container-low px-4 py-2 text-left text-sm text-on-surface-variant transition-colors hover:border-outline-variant hover:bg-surface-container-lowest"
-        >
-          <Search size={16} strokeWidth={1.5} className="shrink-0" />
-          <span className="flex-1 truncate">Search pages...</span>
-          <kbd className="rounded-control border border-border-base bg-surface-container-lowest px-1.5 py-0.5 text-[10px] font-semibold text-on-surface-variant">Ctrl K</kbd>
-        </button>
-      </div>
-
       <div className="flex items-center gap-2 md:gap-3">
         <button
           type="button"
@@ -97,25 +72,11 @@ const TopBar = ({ onMenuClick }: { onMenuClick?: () => void }) => {
         >
           {theme === 'dark' ? <Sun size={18} strokeWidth={1.75} /> : <Moon size={18} strokeWidth={1.75} />}
         </button>
-        {hasPermission('activity:read-all') && (
-          <Link to="/activity" className={iconButton} aria-label="Activity" title="Activity">
-            <Activity size={18} strokeWidth={1.75} />
-          </Link>
-        )}
-        {hasPermission('checklists:manage') && (
-          <Link to="/checklist-templates" className={iconButton} aria-label="Checklists" title="Checklists">
-            <ListChecks size={18} strokeWidth={1.75} />
-          </Link>
-        )}
-        {profile?.employeeId && !hasPermission('roles:create') && hasPermission('exit:submit') && (
-          <Link to="/exit" className={iconButton} aria-label="Resignation" title="Resignation">
-            <UserMinus size={18} strokeWidth={1.75} />
-          </Link>
-        )}
         <Link to="/calendar" className={iconButton} aria-label="Holidays & events" title="Holidays & events">
           <Calendar size={18} strokeWidth={1.75} />
         </Link>
         <StickyNotesPopover />
+        <NotificationBell />
         <div ref={menuRef} className="relative">
           <button
             type="button"
@@ -166,7 +127,6 @@ const TopBar = ({ onMenuClick }: { onMenuClick?: () => void }) => {
           )}
         </div>
       </div>
-      <CommandPalette open={paletteOpen} onClose={() => setPaletteOpen(false)} />
     </header>
   )
 }

@@ -53,7 +53,7 @@ const EmployeeAttentionBar = () => {
   if (myExit && (myExit.status === 'NOTICE_PERIOD' || myExit.status === 'MANAGER_APPROVED' || myExit.status === 'SUBMITTED')) {
     items.push({
       key: 'my-exit',
-      to: '/exit',
+      to: '/settings?tab=resignation',
       icon: UserMinus,
       title: myExit.status === 'NOTICE_PERIOD' ? 'Your notice period is running' : 'Your resignation is in progress',
       detail:

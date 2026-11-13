@@ -1,4 +1,4 @@
-import { screen, within } from '@testing-library/react'
+import { fireEvent, screen, within } from '@testing-library/react'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { renderWithProviders } from '../../test/utils'
 import Sidebar from './Sidebar'
@@ -169,12 +169,38 @@ describe('Sidebar', () => {
   })
 
   describe('logo', () => {
-    it('is the version made for the dark sidebar, with no white box behind it', () => {
+    it('is the version made for the light sidebar, which gets a light chip only in dark mode', () => {
       render()
       const logo = screen.getByAltText('Bigwigs WorkOS')
-      expect(logo.getAttribute('src')).toContain('logoOnDark')
+      expect(logo.getAttribute('src')).not.toContain('logoOnDark')
       expect(logo.className).not.toMatch(/bg-white/)
-      expect(logo.className).not.toContain('app-logo')
+      expect(logo.className).toContain('app-logo')
+    })
+  })
+
+  describe('collapse toggle', () => {
+    beforeEach(() => localStorage.removeItem('bigwigs-sidebar-collapsed'))
+
+    it('shrinks to an icon rail and back, remembering the choice', () => {
+      const { container } = render()
+      const aside = container.querySelector('aside') as HTMLElement
+      expect(aside.className).toContain('md:w-sidebar-expanded')
+
+      fireEvent.click(screen.getByRole('button', { name: 'Collapse sidebar' }))
+      expect(aside.className).toContain('md:w-sidebar-collapsed')
+      expect(localStorage.getItem('bigwigs-sidebar-collapsed')).toBe('1')
+      // Items keep an accessible name even though their labels are hidden.
+      expect(screen.getByRole('link', { name: 'Dashboard' })).toHaveAttribute('title', 'Dashboard')
+
+      fireEvent.click(screen.getByRole('button', { name: 'Expand sidebar' }))
+      expect(aside.className).toContain('md:w-sidebar-expanded')
+      expect(localStorage.getItem('bigwigs-sidebar-collapsed')).toBe('0')
+    })
+
+    it('starts collapsed when that was the last choice', () => {
+      localStorage.setItem('bigwigs-sidebar-collapsed', '1')
+      const { container } = render()
+      expect(container.querySelector('aside')?.className).toContain('md:w-sidebar-collapsed')
     })
   })
 

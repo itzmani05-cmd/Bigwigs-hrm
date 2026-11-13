@@ -71,18 +71,17 @@ describe('AddAssetModal', () => {
       purchaseDate: undefined,
       purchaseCost: undefined,
       warrantyExpiresAt: undefined,
-      purchaseVendorId: undefined,
-      currentLocationId: undefined,
     })
     expect(updateAsset).not.toHaveBeenCalled()
   })
 
-  it('prefills the form when editing, keeping an inactive vendor selectable', () => {
+  it('prefills the form when editing, with no vendor or location fields', () => {
     renderWithProviders(<AddAssetModal filters={filters} asset={asset} onClose={vi.fn()} onSaved={vi.fn()} />)
 
     expect(screen.getByText('Edit BW-LAP-001')).toBeInTheDocument()
     expect(screen.getByDisplayValue('MacBook Pro')).toBeInTheDocument()
-    expect(screen.getByDisplayValue('Old Supplier')).toBeInTheDocument()
+    expect(screen.queryByText('Vendor')).not.toBeInTheDocument()
+    expect(screen.queryByText('Location')).not.toBeInTheDocument()
     expect(screen.getByDisplayValue('150000')).toBeInTheDocument()
   })
 
@@ -98,7 +97,7 @@ describe('AddAssetModal', () => {
     await userEvent.click(screen.getByRole('button', { name: 'Save Changes' }))
 
     await waitFor(() => expect(onSaved).toHaveBeenCalled())
-    // The untouched (now inactive) vendor is not re-sent, so the save can't fail on it.
+    // Untouched fields are not re-sent.
     expect(updateAsset).toHaveBeenCalledWith('asset-1', { name: 'MacBook Pro 14', serialNumber: null })
     expect(createAsset).not.toHaveBeenCalled()
   })

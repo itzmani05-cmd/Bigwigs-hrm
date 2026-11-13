@@ -10,6 +10,8 @@ import {
   FolderKanban,
   LayoutDashboard,
   MessagesSquare,
+  PanelLeftClose,
+  PanelLeftOpen,
   ScrollText,
   PackageCheck,
   Phone,
@@ -25,7 +27,7 @@ import {
 import { useQuery } from '@tanstack/react-query'
 import { useState, type ReactNode } from 'react'
 import { NavLink, useLocation } from 'react-router-dom'
-import logo from '../../assets/logoOnDark.webp'
+import logo from '../../assets/logo.webp'
 import { useAuth } from '../../context/AuthContext'
 import UnreadBadge from '../chat/UnreadBadge'
 import { useChatUnread } from '../chat/useChatUnread'
@@ -98,15 +100,38 @@ const payrollNavItems: PayrollNavItem[] = [
   { to: '/payroll/reports', label: 'Reports' },
 ]
 
-const topLevelClass = (active: boolean) =>
+const COLLAPSED_KEY = 'bigwigs-sidebar-collapsed'
+
+const readCollapsed = () => {
+  try {
+    return localStorage.getItem(COLLAPSED_KEY) === '1'
+  } catch {
+    return false
+  }
+}
+
+/** The collapse only applies on desktop (md and up); the mobile drawer always shows full labels. */
+const isDesktop = () => window.matchMedia('(min-width: 768px)').matches
+
+const topLevelClass = (active: boolean, collapsed = false) =>
   `relative flex h-9 items-center gap-3 rounded-control px-3 text-sm transition-colors duration-150 ease-in-out ${
+    collapsed ? 'md:justify-center md:px-0' : ''
+  } ${
     active
-      ? "bg-sidebar-active font-semibold text-sidebar-text-strong before:absolute before:-left-3 before:top-1/2 before:h-5 before:w-[3px] before:-translate-y-1/2 before:rounded-r-full before:bg-sidebar-accent before:content-['']"
+      ? 'bg-sidebar-active font-semibold text-sidebar-text-strong'
       : 'font-medium text-sidebar-text hover:bg-sidebar-hover hover:text-sidebar-text-strong'
   }`
 
-const SectionLabel = ({ children }: { children: ReactNode }) => (
-  <p className="px-3 pb-1 pt-3 text-[11px] font-semibold uppercase tracking-[0.08em] text-sidebar-muted">{children}</p>
+const SectionLabel = ({ children, collapsed }: { children: ReactNode; collapsed: boolean }) => (
+  <>
+    <p
+      className={`px-3 pb-1 pt-3 text-[11px] font-semibold uppercase tracking-[0.08em] text-sidebar-muted ${collapsed ? 'md:hidden' : ''}`}
+    >
+      {children}
+    </p>
+    {/* In the icon rail a thin rule stands in for the section name. */}
+    {collapsed && <hr className="mx-2 my-2 hidden border-sidebar-border md:block" />}
+  </>
 )
 
 interface NavGroupProps {
@@ -117,23 +142,40 @@ interface NavGroupProps {
   open: boolean
   onToggle: () => void
   onNavigate?: () => void
+  collapsed?: boolean
+  onExpand?: () => void
 }
 
 /** Collapsible top-level entry (Payroll, Invoice & Billing) with a compact sub-menu. */
-const NavGroup = ({ label, icon: Icon, items, active, open, onToggle, onNavigate }: NavGroupProps) => (
+const NavGroup = ({ label, icon: Icon, items, active, open, onToggle, onNavigate, collapsed = false, onExpand }: NavGroupProps) => (
   <div className="flex flex-col">
-    <button type="button" onClick={onToggle} aria-expanded={open} className={topLevelClass(active)}>
+    <button
+      type="button"
+      onClick={() => {
+        // In the icon rail there is no room for the sub-menu, so open the full sidebar first.
+        if (collapsed && isDesktop()) {
+          onExpand?.()
+          if (!open) onToggle()
+          return
+        }
+        onToggle()
+      }}
+      aria-expanded={open}
+      aria-label={label}
+      title={collapsed ? label : undefined}
+      className={topLevelClass(active, collapsed)}
+    >
       <Icon size={18} strokeWidth={active ? 2.25 : 1.75} className="shrink-0" />
-      <span className="flex-1 truncate text-left">{label}</span>
+      <span className={`flex-1 truncate text-left ${collapsed ? 'md:hidden' : ''}`}>{label}</span>
       <ChevronDown
         size={15}
-        className={`shrink-0 transition-transform duration-150 ${open ? 'rotate-180' : ''}`}
+        className={`shrink-0 transition-transform duration-150 ${open ? 'rotate-180' : ''} ${collapsed ? 'md:hidden' : ''}`}
       />
     </button>
     <div
       className={`grid transition-[grid-template-rows] duration-200 ease-in-out ${
         open ? 'grid-rows-[1fr]' : 'grid-rows-[0fr]'
-      }`}
+      } ${collapsed ? 'md:hidden' : ''}`}
     >
       <div className="overflow-hidden">
         {/* Guide line sits under the parent icon so the sub-items read as its children. */}
@@ -167,6 +209,15 @@ const NavGroup = ({ label, icon: Icon, items, active, open, onToggle, onNavigate
 const Sidebar = ({ mobileOpen = false, onClose }: { mobileOpen?: boolean; onClose?: () => void }) => {
   const { hasPermission, profile } = useAuth()
   const chatUnread = useChatUnread()
+  const [collapsed, setCollapsed] = useState(readCollapsed)
+  const setCollapsedSaved = (value: boolean) => {
+    setCollapsed(value)
+    try {
+      localStorage.setItem(COLLAPSED_KEY, value ? '1' : '0')
+    } catch {
+      // the choice just will not survive a reload
+    }
+  }
   const location = useLocation()
   const payrollActive = location.pathname.startsWith('/payroll')
   const [payrollOpen, setPayrollOpen] = useState(payrollActive)
@@ -308,12 +359,37 @@ const Sidebar = ({ mobileOpen = false, onClose }: { mobileOpen?: boolean; onClos
         />
       )}
       <aside
-        className={`fixed inset-y-0 left-0 z-40 flex w-64 max-w-[calc(var(--app-vw)*80)] min-h-0 -translate-x-full flex-col bg-sidebar transition-transform duration-200 ease-in-out md:static md:z-auto md:w-sidebar-expanded md:translate-x-0 md:flex ${
-          mobileOpen ? 'translate-x-0' : ''
-        }`}
+        className={`fixed inset-y-0 left-0 z-40 flex w-64 max-w-[calc(var(--app-vw)*80)] min-h-0 -translate-x-full flex-col border-r border-sidebar-border bg-sidebar transition-[transform,width] duration-200 ease-in-out md:static md:z-auto md:translate-x-0 md:flex ${
+          collapsed ? 'md:w-sidebar-collapsed' : 'md:w-sidebar-expanded'
+        } ${mobileOpen ? 'translate-x-0' : ''}`}
       >
-        <div className="flex h-16 shrink-0 items-center justify-between gap-2 px-2">
-          <img src={logo} alt="Bigwigs WorkOS" title="Bigwigs WorkOS" width={262} height={88} decoding="async" className="ml-3 h-11 w-auto object-contain" />
+        <div
+          className={`flex h-20 shrink-0 items-center justify-between gap-2 px-2 ${
+            collapsed ? 'md:h-auto md:flex-col md:justify-center md:gap-2 md:py-4' : ''
+          }`}
+        >
+          <img
+            src={logo}
+            alt="Bigwigs WorkOS"
+            title="Bigwigs WorkOS"
+            width={262}
+            height={88}
+            decoding="async"
+            className={`app-logo ml-3 h-14 w-auto object-contain ${collapsed ? 'md:hidden' : ''}`}
+          />
+          {/* Icon rail: just the B mark. */}
+          {collapsed && (
+            <img src="/logo.png" alt="" aria-hidden="true" width={36} height={36} className="hidden h-9 w-9 object-contain md:block" />
+          )}
+          <button
+            type="button"
+            onClick={() => setCollapsedSaved(!collapsed)}
+            aria-label={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}
+            title={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}
+            className={`hidden h-8 w-8 shrink-0 items-center justify-center rounded-control text-sidebar-text transition-colors hover:bg-sidebar-hover hover:text-sidebar-text-strong md:flex ${collapsed ? '' : 'ml-auto'}`}
+          >
+            {collapsed ? <PanelLeftOpen size={18} strokeWidth={1.75} /> : <PanelLeftClose size={18} strokeWidth={1.75} />}
+          </button>
           <button
             type="button"
             onClick={onClose}
@@ -323,9 +399,9 @@ const Sidebar = ({ mobileOpen = false, onClose }: { mobileOpen?: boolean; onClos
             <X size={18} />
           </button>
         </div>
-        <div className="flex min-h-0 flex-1 flex-col border-r border-sidebar-border">
+        <div className="flex min-h-0 flex-1 flex-col">
           {/* shrink-0 on children: when a group expands, the nav scrolls instead of squashing the items above it. */}
-          <nav className="flex flex-1 flex-col gap-0.5 overflow-hidden px-3 pb-2 pt-1 [&>*]:shrink-0">
+          <nav className={`flex flex-1 flex-col gap-0.5 overflow-hidden px-3 pb-2 pt-1 [&>*]:shrink-0 ${collapsed ? 'md:px-2' : ''}`}>
             {SECTIONS.map(({ id, label }) => {
               const items = visibleItems.filter((item) => item.section === id)
               const showPayroll = id === 'people' && hasPermission('payroll-reports:read-all')
@@ -333,20 +409,27 @@ const Sidebar = ({ mobileOpen = false, onClose }: { mobileOpen?: boolean; onClos
               if (items.length === 0 && !showPayroll && !showBilling) return null
               return (
                 <div key={id} role="group" aria-label={label ?? 'Main'} className="flex flex-col gap-0.5">
-                  {label && <SectionLabel>{label}</SectionLabel>}
+                  {label && <SectionLabel collapsed={collapsed}>{label}</SectionLabel>}
                   {items.map((item) => (
                     <NavLink
                       key={item.to}
                       to={item.to}
                       end={item.to === '/attendance' || item.to === '/leave'}
                       onClick={onClose}
-                      className={({ isActive }) => topLevelClass(isActive)}
+                      aria-label={item.label}
+                      title={collapsed ? item.label : undefined}
+                      className={({ isActive }) => topLevelClass(isActive, collapsed)}
                     >
                       {({ isActive }) => (
                         <>
                           <item.icon size={18} strokeWidth={isActive ? 2.25 : 1.75} className="shrink-0" />
-                          <span className="truncate">{item.label}</span>
-                          {item.badge ? <UnreadBadge count={item.badge} className="ml-auto" /> : null}
+                          <span className={`truncate ${collapsed ? 'md:hidden' : ''}`}>{item.label}</span>
+                          {item.badge ? (
+                            <UnreadBadge
+                              count={item.badge}
+                              className={collapsed ? 'ml-auto md:absolute md:right-0.5 md:top-0.5 md:ml-0 md:scale-75' : 'ml-auto'}
+                            />
+                          ) : null}
                         </>
                       )}
                     </NavLink>
@@ -360,16 +443,20 @@ const Sidebar = ({ mobileOpen = false, onClose }: { mobileOpen?: boolean; onClos
                       open={payrollOpen}
                       onToggle={() => setPayrollOpen((open) => !open)}
                       onNavigate={onClose}
+                      collapsed={collapsed}
+                      onExpand={() => setCollapsedSaved(false)}
                     />
                   )}
                   {showBilling && (
                     <NavLink
                       to={billingTabs(hasPermission)[0]?.to ?? '/invoice-billing'}
                       onClick={onClose}
-                      className={topLevelClass(invoiceBillingActive)}
+                      aria-label="Invoice & Billing"
+                      title={collapsed ? 'Invoice & Billing' : undefined}
+                      className={topLevelClass(invoiceBillingActive, collapsed)}
                     >
                       <Receipt size={18} strokeWidth={invoiceBillingActive ? 2.25 : 1.75} className="shrink-0" />
-                      <span className="truncate">Invoice & Billing</span>
+                      <span className={`truncate ${collapsed ? 'md:hidden' : ''}`}>Invoice & Billing</span>
                     </NavLink>
                   )}
                 </div>
@@ -378,18 +465,24 @@ const Sidebar = ({ mobileOpen = false, onClose }: { mobileOpen?: boolean; onClos
 
             {adminItems.length > 0 && (
               <div className="mt-2 flex flex-col gap-0.5 border-t border-sidebar-border pt-2">
-                <p className="px-3 pb-1.5 pt-2 text-[11px] font-semibold uppercase tracking-[0.08em] text-sidebar-muted">Administration</p>
+                <p
+                  className={`px-3 pb-1.5 pt-2 text-[11px] font-semibold uppercase tracking-[0.08em] text-sidebar-muted ${collapsed ? 'md:hidden' : ''}`}
+                >
+                  Administration
+                </p>
                 {adminItems.map((item) => (
                   <NavLink
                     key={item.to}
                     to={item.to}
                     onClick={onClose}
-                    className={({ isActive }) => topLevelClass(isActive)}
+                    aria-label={item.label}
+                    title={collapsed ? item.label : undefined}
+                    className={({ isActive }) => topLevelClass(isActive, collapsed)}
                   >
                     {({ isActive }) => (
                       <>
                         <item.icon size={18} strokeWidth={isActive ? 2.25 : 1.75} className="shrink-0" />
-                        <span className="truncate">{item.label}</span>
+                        <span className={`truncate ${collapsed ? 'md:hidden' : ''}`}>{item.label}</span>
                       </>
                     )}
                   </NavLink>
@@ -397,7 +490,7 @@ const Sidebar = ({ mobileOpen = false, onClose }: { mobileOpen?: boolean; onClos
               </div>
             )}
           </nav>
-          <div className="flex shrink-0 flex-col gap-0.5 border-t border-sidebar-border px-3 py-3">
+          <div className={`flex shrink-0 flex-col gap-0.5 border-t border-sidebar-border px-3 py-3 ${collapsed ? 'md:hidden' : ''}`}>
             <div className="mt-2 rounded-control bg-sidebar-hover/60 px-3 py-2.5 text-[11px] leading-snug text-sidebar-muted">
               <a
                 href="tel:+916369925623"

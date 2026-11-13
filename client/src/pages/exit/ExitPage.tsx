@@ -167,7 +167,8 @@ const TeamExits = () => {
   )
 }
 
-const ExitPage = () => {
+/** `embedded` hides the page title when the page sits inside another page (the profile tab). */
+const ExitPage = ({ embedded = false }: { embedded?: boolean }) => {
   const queryClient = useQueryClient()
   const confirm = useConfirm()
   const { data: mine, isLoading, error } = useQuery({ queryKey: ['exit', 'mine'], queryFn: fetchMyExit })
@@ -199,7 +200,7 @@ const ExitPage = () => {
 
   return (
     <div className="space-y-6">
-      <PageHeader title="Resignation" subtitle="Submit or follow your exit from the company." />
+      {!embedded && <PageHeader title="Resignation" subtitle="Submit or follow your exit from the company." />}
 
       {active ? (
         <Card>
