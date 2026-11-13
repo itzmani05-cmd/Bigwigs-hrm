@@ -110,7 +110,7 @@ interface FilterBarProps {
   children?: ReactNode
   onReset?: () => void
   hasFilters?: boolean
-  /** Removable chips for the filters that are active; a Clear all link shows when there are two or more. */
+  /** Removable chips for the filters that are active. Reset (on the right) clears them all. */
   chips?: FilterChip[]
   /** Extra content beside Reset (counts, toggles). */
   trailing?: ReactNode
@@ -149,11 +149,6 @@ const FilterBar = ({ search, children, onReset, hasFilters = false, chips = [], 
             </button>
           </span>
         ))}
-        {chips.length > 1 && onReset && (
-          <button type="button" onClick={onReset} className="px-1 text-caption font-semibold text-on-surface-variant hover:text-primary">
-            Clear all
-          </button>
-        )}
       </div>
     )}
   </div>

@@ -6,6 +6,7 @@ import {
   Param,
   Patch,
   Post,
+  Put,
   Query,
   UseGuards,
   ParseUUIDPipe,
@@ -19,7 +20,9 @@ import { PermissionsGuard } from '../rbac/permissions.guard';
 import { RequirePermissions } from '../rbac/require-permissions.decorator';
 import { CreateProjectDto } from './dto/create-project.dto';
 import { QueryProjectsDto } from './dto/query-projects.dto';
+import { SaveProjectSheetDto } from './dto/save-project-sheet.dto';
 import { UpdateProjectDto } from './dto/update-project.dto';
+import { ProjectSheetService } from './project-sheet.service';
 import { ProjectsService } from './projects.service';
 
 @ApiTags('projects')
@@ -29,6 +32,7 @@ export class ProjectsController {
   constructor(
     private readonly projectsService: ProjectsService,
     private readonly auditService: AuditService,
+    private readonly sheetService: ProjectSheetService,
   ) {}
 
   @Get()
@@ -44,6 +48,25 @@ export class ProjectsController {
     @CurrentUser() currentUser: User,
   ) {
     return this.projectsService.summary(id, currentUser.id);
+  }
+
+  @Get(':id/sheet')
+  @RequirePermissions('projects:read')
+  getSheet(
+    @Param('id', ParseUUIDPipe) id: string,
+    @CurrentUser() currentUser: User,
+  ) {
+    return this.sheetService.get(id, currentUser.id);
+  }
+
+  @Put(':id/sheet')
+  @RequirePermissions('projects:read')
+  saveSheet(
+    @Param('id', ParseUUIDPipe) id: string,
+    @Body() dto: SaveProjectSheetDto,
+    @CurrentUser() currentUser: User,
+  ) {
+    return this.sheetService.save(id, currentUser.id, dto.baseVersion, dto.data);
   }
 
   @Get(':id')

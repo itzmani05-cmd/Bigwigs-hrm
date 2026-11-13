@@ -14,16 +14,6 @@ type CellMap = Record<string, Record<string, Cell>>
 const buttonClass =
   'flex h-6 items-center gap-1 whitespace-nowrap rounded border border-border-base bg-surface-container-lowest px-2 text-xs font-semibold text-on-surface transition-colors hover:border-primary hover:bg-primary-fixed hover:text-primary'
 
-const loadSaved = (key?: string) => {
-  if (!key) return undefined
-  try {
-    const raw = localStorage.getItem(key)
-    return raw ? JSON.parse(raw) : undefined
-  } catch {
-    return undefined
-  }
-}
-
 type Snapshot = {
   name?: string
   sheetOrder: string[]
@@ -54,14 +44,24 @@ const buildXlsx = async (snapshot: Snapshot) => {
   return new Blob([await workbook.xlsx.writeBuffer()], { type: XLSX_MIME })
 }
 
+interface SpreadsheetEditorProps {
+  /** A saved workbook snapshot to open. Without one the sheet starts blank. */
+  initialData?: unknown
+  /** Called (after a short pause) with the workbook snapshot whenever the sheet changes. */
+  onChange?: (snapshot: unknown) => void
+  /** Open the sheet for reading only. */
+  readOnly?: boolean
+  className?: string
+}
+
 /**
- * Excel-style editor. Everything lives in the browser: nothing is sent to or
- * stored by the server. With a storageKey the sheet is also kept in this
- * browser's local storage so it survives tab switches and reloads. After the
- * user downloads (in browsers that support it), the chosen file stays linked and
- * is rewritten on every change.
+ * Excel-style editor. It does not store anything itself: the page that uses it decides where
+ * the sheet lives. Pass `initialData` to open a saved sheet and `onChange` to be told about
+ * edits (the project sheet saves them to the server; the standalone page keeps nothing).
+ * After the user downloads (in browsers that support it), the chosen file stays linked and
+ * is rewritten on every change. Remount the editor (change its `key`) to load different data.
  */
-const SpreadsheetEditor = ({ storageKey, className = '' }: { storageKey?: string; className?: string }) => {
+const SpreadsheetEditor = ({ initialData, onChange, readOnly = false, className = '' }: SpreadsheetEditorProps) => {
   const containerRef = useRef<HTMLDivElement>(null)
   const apiRef = useRef<UniverAPI | null>(null)
   const fileRef = useRef<HTMLInputElement>(null)
@@ -69,6 +69,9 @@ const SpreadsheetEditor = ({ storageKey, className = '' }: { storageKey?: string
   const writeQueueRef = useRef<Promise<void>>(Promise.resolve())
   // The header buttons are rendered by Univer, so they call the latest handlers through this ref.
   const actionsRef = useRef({ onNew: () => {}, onOpen: () => {}, onDownload: () => {} })
+  const onChangeRef = useRef(onChange)
+  onChangeRef.current = onChange
+  const persistRef = useRef<() => void>(() => {})
 
   const syncLinkedFile = (snapshot: Snapshot) => {
     const handle = linkedFileRef.current
@@ -95,7 +98,8 @@ const SpreadsheetEditor = ({ storageKey, className = '' }: { storageKey?: string
       locales: { [LocaleType.EN_US]: mergeLocales(sheetsCoreEnUS) },
       presets: [UniverSheetsCorePreset({ container: containerRef.current })],
     })
-    univerAPI.createWorkbook(loadSaved(storageKey) ?? {})
+    univerAPI.createWorkbook((initialData as Parameters<typeof univerAPI.createWorkbook>[0]) ?? {})
+    if (readOnly) univerAPI.getActiveWorkbook()?.setEditable(false)
     apiRef.current = univerAPI
 
     // Put the actions on the same row as the ribbon tabs (Start, Insert, Formula, ...).
@@ -103,41 +107,50 @@ const SpreadsheetEditor = ({ storageKey, className = '' }: { storageKey?: string
       createElement(
         'div',
         { className: 'flex items-center gap-2' },
-        createElement('button', { type: 'button', className: buttonClass, onClick: () => actionsRef.current.onNew() },
-          createElement(FilePlus2, { size: 14 }), 'New'),
-        createElement('button', { type: 'button', className: buttonClass, onClick: () => actionsRef.current.onOpen() },
-          createElement(Upload, { size: 14 }), 'Open .xlsx'),
+        !readOnly &&
+          createElement('button', { type: 'button', className: buttonClass, onClick: () => actionsRef.current.onNew() },
+            createElement(FilePlus2, { size: 14 }), 'New'),
+        !readOnly &&
+          createElement('button', { type: 'button', className: buttonClass, onClick: () => actionsRef.current.onOpen() },
+            createElement(Upload, { size: 14 }), 'Open .xlsx'),
         createElement('button', { type: 'button', className: buttonClass, onClick: () => actionsRef.current.onDownload() },
           createElement(Download, { size: 14 }), 'Download .xlsx'),
       )
     const headerPart = univerAPI.registerUIPart(univerAPI.Enum.BuiltInUIPart.HEADER_MENU, HeaderActions)
 
+    // True from an edit until it has been handed to onChange; closing the editor only saves real edits.
+    let dirty = false
+    // What was last handed out: clicking around fires editor commands too, so only real changes are reported.
+    let lastSent = JSON.stringify(univerAPI.getActiveWorkbook()?.save() ?? null)
     const persist = () => {
+      dirty = false
       const snapshot = univerAPI.getActiveWorkbook()?.save()
       if (!snapshot) return
+      const serialized = JSON.stringify(snapshot)
+      if (serialized === lastSent) return
+      lastSent = serialized
       syncLinkedFile(snapshot as unknown as Snapshot)
-      if (!storageKey) return
-      try {
-        localStorage.setItem(storageKey, JSON.stringify(snapshot))
-      } catch {
-        // Storage full or blocked: the sheet still works, it just will not be remembered.
-      }
+      if (!readOnly) onChangeRef.current?.(snapshot)
     }
+    persistRef.current = persist
     let timer: ReturnType<typeof setTimeout> | undefined
     const listener = univerAPI.addEvent(univerAPI.Event.CommandExecuted, () => {
+      dirty = true
       clearTimeout(timer)
       timer = setTimeout(persist, 800)
     })
 
     return () => {
       clearTimeout(timer)
-      persist()
+      if (dirty) persist()
       listener.dispose()
       headerPart.dispose()
       apiRef.current = null
       univerAPI.dispose()
     }
-  }, [storageKey])
+    // The editor is opened once per mount; the parent remounts it (new key) to load other data.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [])
 
   const replaceWorkbook = (data: Parameters<UniverAPI['createWorkbook']>[0]) => {
     const api = apiRef.current
@@ -150,7 +163,7 @@ const SpreadsheetEditor = ({ storageKey, className = '' }: { storageKey?: string
   const handleNew = () => {
     if (!window.confirm('Start a new blank sheet? The current sheet will be cleared.')) return
     replaceWorkbook({})
-    if (storageKey) localStorage.removeItem(storageKey)
+    persistRef.current()
   }
 
   const handleImport = useCallback(async (file: File) => {
@@ -193,6 +206,7 @@ const SpreadsheetEditor = ({ storageKey, className = '' }: { storageKey?: string
 
       if (sheetOrder.length === 0) throw new Error('empty')
       replaceWorkbook({ id: `import-${Date.now()}`, name: file.name, sheetOrder, sheets } as never)
+      persistRef.current()
       toast.success(`Opened ${file.name}`)
     } catch {
       toast.error('Could not read that file. Please choose a valid .xlsx file.')

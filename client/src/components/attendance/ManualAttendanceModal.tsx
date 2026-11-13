@@ -72,11 +72,14 @@ const ManualAttendanceModal = ({ record, employees, defaultDate, defaultEmployee
     Boolean(employeeId && date && checkIn) && reason.trim().length >= 3 && !checkOutBeforeIn && !mutation.isPending
 
   const title = !record ? 'Mark Attendance' : record.checkInAt && !record.checkOutAt ? 'Check Out Employee' : 'Edit Attendance'
+  // Who and which day are already known when the form opens, so the subtitle says it instead of asking again.
+  const chosen = employees?.find((employee) => employee.id === employeeId)
   const subtitle = record?.employee
     ? `${employeeName(record.employee)} · ${formatDate(record.attendanceDate)}`
-    : 'Record attendance for an employee who forgot to check in.'
+    : chosen
+      ? `${employeeName(chosen)} (${chosen.employeeCode}) · ${formatDate(date)}`
+      : 'Record attendance for an employee who forgot to check in.'
 
-  const selectedEmployee = employees?.find((employee) => employee.id === employeeId)
   const durationMinutes =
     checkIn && checkOut && !checkOutBeforeIn
       ? (Number(checkOut.slice(0, 2)) * 60 + Number(checkOut.slice(3)) - (Number(checkIn.slice(0, 2)) * 60 + Number(checkIn.slice(3))))
@@ -92,7 +95,7 @@ const ManualAttendanceModal = ({ record, employees, defaultDate, defaultEmployee
           if (canSubmit) mutation.mutate()
         }}
       >
-        {!isEdit && (
+        {!isEdit && !defaultEmployeeId && (
           <section className="space-y-3">
             <h3 className="text-caption font-semibold uppercase tracking-wide text-on-surface-variant">Who and when</h3>
             <div>
@@ -112,11 +115,6 @@ const ManualAttendanceModal = ({ record, employees, defaultDate, defaultEmployee
                   </option>
                 ))}
               </select>
-              {selectedEmployee && (
-                <p className="mt-1 text-xs text-on-surface-variant">
-                  Marking for <span className="font-semibold text-on-surface">{employeeName(selectedEmployee)}</span>
-                </p>
-              )}
             </div>
             <div>
               <label htmlFor="manual-att-date" className={labelClass}>

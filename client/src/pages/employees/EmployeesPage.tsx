@@ -299,7 +299,7 @@ const EmployeesPageContent = () => {
                     <Link to={`/employees/${employee.id}`} className="truncate font-semibold text-on-surface hover:text-primary">
                       {employeeName(employee)}
                     </Link>
-                    <Badge status={employee.employmentStatus} />
+                    <Badge status={employee.employmentStatus} dot={false} />
                   </div>
                   <p className="truncate text-xs text-on-surface-variant">
                     {roleNames(employee) || 'No role'} · {employee.department?.name ?? 'No department'}
@@ -350,21 +350,21 @@ const EmployeesPageContent = () => {
                       <span className="block text-on-surface">{employee.department?.name ?? '—'}</span>
                       <span className="block text-xs text-on-surface-variant">{employee.designation?.name ?? '—'}</span>
                     </td>
-                    <td className={`${tdClass} text-on-surface-variant`}>
+                    <td className={`${tdClass} whitespace-nowrap`}>
                       {employee.shift ? (
-                        <span className="whitespace-nowrap">
-                          <span className="text-on-surface">{employee.shift.name}</span>{' '}
-                          <span className="text-xs tabular-nums">
+                        <>
+                          <span className="block text-on-surface">{employee.shift.name}</span>
+                          <span className="block text-xs tabular-nums text-on-surface-variant">
                             {timeOf(employee.shift.startTime)}–{timeOf(employee.shift.endTime)}
                             {employee.shift.isOvernight ? ' · overnight' : ''}
                           </span>
-                        </span>
+                        </>
                       ) : (
-                        '—'
+                        <span className="text-on-surface-variant">—</span>
                       )}
                     </td>
                     <td className={tdClass}>
-                      <Badge status={employee.employmentStatus} />
+                      <Badge status={employee.employmentStatus} dot={false} />
                     </td>
                     <td className={`${tdClass} text-right`}>
                       <RowActionsMenu

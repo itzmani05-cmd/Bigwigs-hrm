@@ -1,5 +1,5 @@
 interface TabsProps<T extends string> {
-  tabs: ReadonlyArray<{ id: T; label: string}>
+  tabs: ReadonlyArray<{ id: T; label: string; count?: number }>
   value: T
   onChange: (id: T) => void
   className?: string
@@ -24,6 +24,15 @@ const Tabs = <T extends string>({ tabs, value, onChange, className = '' }: TabsP
           }`}
         >
           {tab.label}
+          {tab.count !== undefined && (
+            <span
+              className={`ml-2 rounded-full px-2 py-0.5 text-xs font-semibold tabular-nums ${
+                active ? 'bg-primary/10 text-primary' : 'bg-surface-container text-on-surface-variant'
+              }`}
+            >
+              {tab.count}
+            </span>
+          )}
         </button>
       )
     })}

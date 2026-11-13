@@ -16,6 +16,9 @@ async function bootstrap() {
   // keys on the real client IP instead of the proxy's.
   app.set('trust proxy', 1);
 
+  // A project's shared sheet is saved as one JSON snapshot, which can run to a few MB.
+  app.useBodyParser('json', { limit: '10mb' });
+
   app.use(requestLogger);
   app.use(helmet());
   app.use(apiCompression());

@@ -311,8 +311,15 @@ const TeamsContent = () => {
   }
   // Only people who manage teams may switch to every team; everyone else sees their own.
   const canSeeAll = can.create || can.update
-  const [scope, setScope] = useState<TeamsScope>('mine')
+  // Managers start on every team; "My teams" only matters if they belong to or lead one.
+  const [scope, setScope] = useState<TeamsScope>(canSeeAll ? 'all' : 'mine')
   const effectiveScope: TeamsScope = canSeeAll ? scope : 'mine'
+  const { data: ownTeams } = useQuery({
+    queryKey: [...TEAMS_QUERY_KEY, 'list', 'mine'],
+    queryFn: () => fetchTeams('mine'),
+    enabled: canSeeAll,
+  })
+  const hasOwnTeams = (ownTeams?.length ?? 0) > 0
   const [editing, setEditing] = useState<OrgTeam | 'new' | null>(null)
   const [openTeamId, setOpenTeamId] = useState<string | null>(null)
   const [search, setSearch] = useState('')
@@ -365,7 +372,7 @@ const TeamsContent = () => {
         }
       />
 
-      {canSeeAll && (
+      {canSeeAll && hasOwnTeams && (
         <Tabs
           tabs={[
             { id: 'mine', label: 'My teams' },
