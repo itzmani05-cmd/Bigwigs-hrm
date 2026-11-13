@@ -59,8 +59,8 @@ const LoginPage = () => {
   const passwordField = register('password')
 
   return (
-    <AuthLayout title="Sign in" subtitle="Use your work email and password.">
-      <form className="w-full space-y-4" onSubmit={handleSubmit(onSubmit)} noValidate>
+    <AuthLayout title="Welcome back!" subtitle="Sign in with your work email to pick up where you left off.">
+      <form className="w-full space-y-3" onSubmit={handleSubmit(onSubmit)} noValidate>
         <FormAlert message={formError} />
         <FormField
           id="email"
@@ -90,12 +90,12 @@ const LoginPage = () => {
           }}
         />
         <div className="-mt-1 flex justify-end">
-          <Link to="/forgot-password" className="text-xs font-medium text-primary transition-colors hover:text-primary-container hover:underline">
+          <Link to="/forgot-password" className="text-sm font-medium text-primary transition-colors hover:text-primary-container hover:underline">
             Forgot Password?
           </Link>
         </div>
         {capsLock && (
-          <p role="status" className="flex items-center gap-1.5 text-xs text-warning-text">
+          <p role="status" className="flex items-center gap-1.5 text-sm text-warning-text">
             <TriangleAlert size={14} aria-hidden="true" />
             Caps Lock is on
           </p>

@@ -33,7 +33,7 @@ const FormField = forwardRef<HTMLInputElement, FormFieldProps>(
         <div className="flex items-center justify-between gap-3">
           <label
             htmlFor={id}
-            className="flex items-center gap-1 text-sm font-semibold text-on-surface"
+            className="flex items-center gap-1 text-base font-medium text-on-surface"
           >
             {label}
 
@@ -51,9 +51,9 @@ const FormField = forwardRef<HTMLInputElement, FormFieldProps>(
           {labelRight}
         </div>
 
-        <div className="relative -mt-1">
+        <div className="relative mt-1.5">
           {icon && (
-            <span className="pointer-events-none absolute left-0 top-1/2 -translate-y-1/2 text-outline">{icon}</span>
+            <span className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-outline">{icon}</span>
           )}
 
           <input
@@ -62,26 +62,26 @@ const FormField = forwardRef<HTMLInputElement, FormFieldProps>(
             aria-invalid={error ? true : undefined}
             aria-describedby={error || hint ? messageId : undefined}
             {...props}
-            className={`w-full rounded-none border-0 border-b border-outline-variant bg-transparent py-3 ${icon ? 'pl-8' : 'pl-0'} ${
-              rightElement ? 'pr-10' : 'pr-1'
-            } text-base text-on-surface placeholder:text-on-surface-variant/60 transition-colors focus:border-primary focus:outline-none focus:ring-0 focus:shadow-[0_1px_0_0_var(--color-primary)] sm:text-sm ${
+            className={`w-full rounded-full border border-outline-variant bg-surface-container-lowest py-2.5 ${icon ? 'pl-11' : 'pl-4'} ${
+              rightElement ? 'pr-12' : 'pr-4'
+            } text-base text-on-surface placeholder:text-on-surface-variant/60 transition-colors hover:border-outline focus:border-primary focus:outline-none focus:ring-4 focus:ring-primary/10 ${
               className ?? ''
             }`}
           />
 
           {rightElement && (
-            <span className="absolute right-1 top-1/2 -translate-y-1/2">
+            <span className="absolute right-3 top-1/2 -translate-y-1/2">
               {rightElement}
             </span>
           )}
         </div>
 
         {error ? (
-          <p id={messageId} role="alert" className="mt-1.5 text-xs text-danger-text">
+          <p id={messageId} role="alert" className="mt-1.5 text-sm text-danger-text">
             {error}
           </p>
         ) : hint ? (
-          <p id={messageId} className="mt-1.5 text-xs text-on-surface-variant">
+          <p id={messageId} className="mt-1.5 text-sm text-on-surface-variant">
             {hint}
           </p>
         ) : null}

@@ -1,8 +1,7 @@
 import type { ReactNode } from 'react'
 import { Link } from 'react-router-dom'
 import logo from '../../assets/logo.webp'
-import logoOnDark from '../../assets/logoOnDark.webp'
-import LoginAnimation from './LoginAnimation'
+import AuthShowcase from './AuthShowcase'
 
 interface AuthLayoutProps {
   title: string
@@ -13,41 +12,35 @@ interface AuthLayoutProps {
 
 const AuthLayout = ({ title, subtitle, children, footer }: AuthLayoutProps) => {
   return (
-    <div className="relative flex min-h-full items-center justify-center overflow-hidden bg-surface p-4 md:p-6">
-      <div className="auth-enter relative grid w-full max-w-5xl overflow-hidden rounded-surface border border-border-base bg-surface-container-lowest shadow-md lg:grid-cols-[5fr_6fr]">
-        <aside
-          className="relative hidden flex-col justify-between overflow-hidden bg-primary p-8 text-white lg:flex"
-          aria-hidden="true"
-        >
-          <div className="relative">
-            <img src={logoOnDark} alt="" width={274} height={128} decoding="async" className="h-14 w-auto object-contain" />
-            <h2 className="mt-10 text-[38px] font-bold leading-[1.15] tracking-tight">
-              One workspace for
-              <br />
-              your people and projects.
-            </h2>
-            <p className="mt-3 max-w-sm text-sm leading-relaxed text-white/80">
-              Attendance, leave, payroll and projects for your whole team.
-            </p>
+    <div className="relative flex min-h-full items-center justify-center overflow-hidden bg-surface-container-lowest">
+      <div className="auth-enter relative grid w-full bg-surface-container-lowest p-0 lg:h-[110vh] lg:grid-cols-[1.1fr_1fr] lg:p-4">
+        <main className="flex flex-col justify-center gap-6 lg:order-2 px-6 pb-3 pt-3 sm:px-12 lg:px-16">
+          <img src={logo} alt="BIGWIGS WORKOS Logo" width={274} height={128} decoding="async" className="app-logo mx-auto h-16 w-auto object-contain" />
+
+          <div className="mx-auto w-full max-w-md">
+            <h1 className="text-center font-heading text-[28px] font-bold leading-tight tracking-tight text-on-surface">{title}</h1>
+            <p className="mx-auto mt-2 max-w-sm text-center text-base text-on-surface-variant">{subtitle}</p>
+            <div className="mt-4 w-full">{children}</div>
+            {footer && <div className="mt-4 text-center text-base text-on-surface-variant">{footer}</div>}
           </div>
 
-          <div className="relative mt-4">
-            <LoginAnimation />
-          </div>
-        </aside>
-
-        <main className="flex flex-col justify-center px-6 py-6 sm:px-12 md:px-16">
-          <img src={logo} alt="BIGWIGS WORKOS Logo" width={274} height={128} decoding="async" className="app-logo mb-4 h-12 w-auto self-start object-contain lg:hidden" />
-          <h1 className="text-2xl font-semibold tracking-tight text-on-surface">{title}</h1>
-          <p className="mt-1.5 text-sm text-on-surface-variant">{subtitle}</p>
-          <div className="mt-5 w-full">{children}</div>
-          {footer && <div className="mt-4 text-center">{footer}</div>}
-          <nav aria-label="Legal" className="mt-5 flex items-center justify-center gap-3 text-xs text-on-surface-variant">
+          <nav aria-label="Legal" className="flex items-center justify-center gap-3 text-xs text-on-surface-variant">
             <Link to="/privacy" className="rounded px-1 transition-colors hover:text-primary hover:underline">Privacy Policy</Link>
             <span aria-hidden="true" className="h-3 w-px bg-border-base" />
             <Link to="/terms" className="rounded px-1 transition-colors hover:text-primary hover:underline">Terms of Service</Link>
           </nav>
         </main>
+
+        <aside
+          className="relative hidden flex-col items-center justify-center overflow-hidden rounded-surface bg-secondary-fixed px-10 py-4 lg:order-1 lg:flex"
+        >
+          <div className="pointer-events-none absolute -right-16 -top-16 h-64 w-64 rounded-full bg-secondary/15" />
+          <div className="pointer-events-none absolute -bottom-20 -left-12 h-56 w-56 rounded-full bg-secondary/10" />
+
+          <div className="relative w-full">
+            <AuthShowcase />
+          </div>
+        </aside>
       </div>
     </div>
   )

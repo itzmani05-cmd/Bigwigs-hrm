@@ -48,7 +48,7 @@ describe('sign-in redirect flow', () => {
     renderApp('/payroll/runs')
 
     // Bounced to the login page first.
-    expect(await screen.findByRole('heading', { name: 'Sign in' })).toBeInTheDocument()
+    expect(await screen.findByRole('heading', { name: 'Welcome back!' })).toBeInTheDocument()
     await signIn()
 
     expect(await screen.findByText('Payroll runs')).toBeInTheDocument()
