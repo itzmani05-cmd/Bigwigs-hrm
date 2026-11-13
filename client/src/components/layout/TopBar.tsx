@@ -60,7 +60,7 @@ const TopBar = ({ onMenuClick }: { onMenuClick?: () => void }) => {
   }
 
   return (
-    <header className="sticky top-0 z-10 flex h-16 shrink-0 items-center justify-between gap-4 border-b border-border-base bg-header px-4 shadow-[0_1px_3px_rgb(15_23_42/0.06)] md:px-margin-page">
+    <header className="sticky top-0 z-10 flex h-16 shrink-0 items-center justify-between gap-4 border-b border-border-base bg-header px-4 shadow-sm md:px-margin-page">
       <div className="flex items-center gap-3 md:gap-6">
         <button
           type="button"
