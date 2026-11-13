@@ -281,7 +281,7 @@ const EmployeeSalaryDrawer = ({
                   {data.salaryHistory.map((salary) => (
                     <li key={salary.id} className="flex items-center justify-between gap-3 px-4 py-2.5 text-sm">
                       <div className={salary.isActive ? '' : 'opacity-50 line-through'}>
-                        <p className="font-semibold text-on-surface">
+                        <p className="font-mono font-semibold text-on-surface">
                           {formatInr(salary.monthlyGross)} · {salary.salaryStructure.name}
                         </p>
                         <p className="text-xs text-on-surface-variant">
@@ -492,7 +492,7 @@ const PayrollEmployeesPageContent = () => {
                       <td className="px-5 py-3">
                         <EmployeeCell name={employee.name} sub={employee.email} index={index} />
                       </td>
-                      <td className="px-5 py-3 text-on-surface-variant">{employee.employeeCode}</td>
+                      <td className="px-5 py-3 text-on-surface-variant font-mono">{employee.employeeCode}</td>
                       <td className="px-5 py-3 text-on-surface-variant">{employee.department?.name ?? '—'}</td>
                       <td className="px-5 py-3">
                         {employee.employmentType ? <Badge status={employee.employmentType} /> : <span className="text-on-surface-variant">—</span>}

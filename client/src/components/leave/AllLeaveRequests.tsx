@@ -80,7 +80,7 @@ const AllLeaveRequests = () => {
                 <tr key={request.id} className="hover:bg-primary/5">
                   <td className="px-5 py-3">
                     <p className="font-semibold text-on-surface">{employeeLabel(request)}</p>
-                    <p className="text-xs text-on-surface-variant">{request.employee.employeeCode}</p>
+                    <p className="text-xs text-on-surface-variant font-mono">{request.employee.employeeCode}</p>
                   </td>
                   <td className="px-5 py-3 text-on-surface">{request.leaveType.name}</td>
                   <td className="whitespace-nowrap px-5 py-3 text-on-surface-variant">

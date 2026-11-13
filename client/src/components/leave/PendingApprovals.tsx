@@ -84,7 +84,7 @@ const PendingApprovals = () => {
                   </span>
                   <div className="min-w-0 flex-1">
                     <p className="truncate text-body-semibold text-on-surface">{name}</p>
-                    <p className="text-caption text-on-surface-variant">{request.employee.employeeCode}</p>
+                    <p className="text-caption text-on-surface-variant font-mono">{request.employee.employeeCode}</p>
                   </div>
                   <Badge status={request.status} />
                 </div>

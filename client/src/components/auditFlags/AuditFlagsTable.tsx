@@ -35,7 +35,7 @@ const AuditFlagsTable = ({ flags, onSelect }: { flags: AuditFlag[]; onSelect: (f
               <td className="whitespace-nowrap px-5 py-3 font-semibold text-on-surface">{flag.reference}</td>
               <td className="px-5 py-3">
                 <p className="font-semibold text-on-surface">{flag.employeeName}</p>
-                <p className="text-xs text-on-surface-variant">{flag.employeeCode}</p>
+                <p className="text-xs text-on-surface-variant font-mono">{flag.employeeCode}</p>
               </td>
               <td className="whitespace-nowrap px-5 py-3 text-on-surface-variant">{dateOnly(flag.attendanceDate)}</td>
               <td className="px-5 py-3 text-on-surface-variant">{FLAG_TYPE_LABELS[flag.flagType]}</td>

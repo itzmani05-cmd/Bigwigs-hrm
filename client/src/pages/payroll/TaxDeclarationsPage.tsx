@@ -374,7 +374,7 @@ const TaxDeclarationsPageContent = () => {
                       <td className="px-5 py-3">
                         <EmployeeCell name={row.employee.name} sub={row.employee.email} index={index} />
                       </td>
-                      <td className="px-5 py-3 text-on-surface-variant">{row.employee.employeeCode}</td>
+                      <td className="px-5 py-3 text-on-surface-variant font-mono">{row.employee.employeeCode}</td>
                       <td className="px-5 py-3 text-on-surface-variant">{row.employee.department?.name ?? '—'}</td>
                       <td className="px-5 py-3">
                         {row.declaration ? <Badge status={row.declaration.taxRegime} label={row.declaration.taxRegime} /> : '—'}

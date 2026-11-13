@@ -32,7 +32,7 @@ const Ring = ({ percent, animate }: { percent: number; animate: boolean }) => {
         />
       </svg>
       <div className="absolute inset-0 flex flex-col items-center justify-center">
-        <span className="text-2xl font-bold tabular-nums text-on-surface">{Math.round(shown)}%</span>
+        <span className="text-metric tabular-nums font-mono text-on-surface">{Math.round(shown)}%</span>
         <span className="text-[11px] text-on-surface-variant">checked in</span>
       </div>
     </div>

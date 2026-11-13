@@ -551,7 +551,7 @@ const PaymentsPage = () => {
                             </td>
                             <td className={`${tdClass} whitespace-nowrap`}>
                               <p className="text-on-surface">{PAYMENT_METHOD_LABEL[payment.method] ?? payment.method}</p>
-                              {payment.referenceNo && <p className="text-xs tabular-nums text-on-surface-variant">{payment.referenceNo}</p>}
+                              {payment.referenceNo && <p className="font-mono text-xs tabular-nums text-on-surface-variant">{payment.referenceNo}</p>}
                             </td>
                             <td className={`${tdClass} whitespace-nowrap text-right font-semibold tabular-nums text-on-surface`}>
                               {formatInr(payment.amount)}

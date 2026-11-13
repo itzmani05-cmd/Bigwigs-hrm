@@ -1,10 +1,10 @@
-@import url('https://fonts.googleapis.com/css2?family=Inter:ital,opsz,wght@0,14..32,100..900;1,14..32,100..900&display=swap');
 @import "tailwindcss";
 
 @theme {
-  --font-sans: 'Inter', 'Segoe UI', sans-serif;
-  --font-heading: 'Inter', 'Segoe UI', sans-serif;
-  --font-mono: 'Inter', 'Segoe UI', sans-serif;
+  /* Typography families: Inter (UI), Manrope (headings), Roboto Mono (IDs, amounts, codes). */
+  --font-sans: 'Inter', system-ui, 'Segoe UI', sans-serif;
+  --font-heading: 'Manrope', 'Inter', system-ui, sans-serif;
+  --font-mono: 'Roboto Mono', ui-monospace, 'SFMono-Regular', Consolas, monospace;
   --color-surface: #fafafa;
   --color-surface-dim: #d4d4d8;
   --color-surface-bright: #ffffff;
@@ -88,17 +88,26 @@
   /* Typography scale */
   --text-page-title: 24px;
   --text-page-title--line-height: 32px;
-  --text-page-title--font-weight: 600;
+  --text-page-title--font-weight: 700;
   --text-page-title--letter-spacing: -0.02em;
 
   --text-page-title-mobile: 24px;
   --text-page-title-mobile--line-height: 32px;
-  --text-page-title-mobile--font-weight: 600;
+  --text-page-title-mobile--font-weight: 700;
 
-  --text-section-heading: 20px;
-  --text-section-heading--line-height: 28px;
+  --text-section-heading: 18px;
+  --text-section-heading--line-height: 26px;
   --text-section-heading--font-weight: 600;
   --text-section-heading--letter-spacing: -0.01em;
+
+  --text-card-heading: 15px;
+  --text-card-heading--line-height: 22px;
+  --text-card-heading--font-weight: 600;
+
+  --text-metric: 26px;
+  --text-metric--line-height: 32px;
+  --text-metric--font-weight: 700;
+  --text-metric--letter-spacing: -0.01em;
 
   --text-body-semibold: 14px;
   --text-body-semibold--line-height: 20px;
@@ -112,7 +121,7 @@
 
   --text-label-caps: 11px;
   --text-label-caps--line-height: 12px;
-  --text-label-caps--font-weight: 700;
+  --text-label-caps--font-weight: 600;
   --text-label-caps--letter-spacing: 0.05em;
 
   /* Shape. Three semantic radii, everything else is an alias of one of them:
@@ -272,7 +281,10 @@ html {
 
 body {
   margin: 0;
-  font-family: 'Inter', 'Segoe UI', sans-serif;
+  font-family: var(--font-sans);
+  font-size: 14px;
+  font-weight: 400;
+  line-height: 1.5;
   font-feature-settings: 'cv11', 'ss01';
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
@@ -280,13 +292,35 @@ body {
 }
 
 /* Tighter, bolder headings; aligned digits in tables so figures line up. */
-h1, h2, h3 {
-  font-family: 'Inter', 'Segoe UI', sans-serif;
-  letter-spacing: -0.015em;
-}
+@layer base {
+  h1, h2, h3, h4 {
+    font-family: var(--font-heading);
+    letter-spacing: -0.015em;
+  }
 
-td, th {
-  font-variant-numeric: tabular-nums;
+  h1 { font-size: 24px; font-weight: 700; line-height: 32px; }
+  h2 { font-size: 18px; font-weight: 600; line-height: 26px; }
+  h3, h4 { font-size: 15px; font-weight: 600; line-height: 22px; }
+
+  /* Form controls inherit the UI font instead of browser defaults. */
+  button, input, select, textarea, optgroup {
+    font-family: inherit;
+  }
+
+  button { font-weight: 600; }
+  label { font-weight: 500; }
+
+  table { font-size: 13px; }
+
+  td, th {
+    font-variant-numeric: tabular-nums;
+  }
+
+  code, kbd, samp, pre {
+    font-family: var(--font-mono);
+    font-variant-numeric: tabular-nums;
+    letter-spacing: 0;
+  }
 }
 
 :focus-visible {
