@@ -1,16 +1,20 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { Check, Mail, Search, Trash2, UserPlus } from 'lucide-react'
+import { ArrowLeft, Check, Mail, Search, Settings2, Trash2, UserPlus } from 'lucide-react'
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { toast } from 'sonner'
 import Avatar from '../ui/Avatar'
+import Badge from '../ui/Badge'
 import { Card } from '../ui/Card'
 import Modal from '../ui/Modal'
 import { EmptyState, ErrorState } from '../ui/States'
 import { ListSkeleton, TableSkeleton } from '../ui/Skeleton'
 import { useAuth } from '../../context/AuthContext'
 import { api, getApiErrorMessage, toastApiError } from '../../lib/api'
-import { formatDate } from '../../lib/format'
+import { formatDate, formatTime } from '../../lib/format'
+import { fetchAttendanceReport } from '../../lib/attendanceReport'
+import { fetchTeamAttendance, todayKeyInCompanyZone } from '../../lib/attendanceQueries'
+import { formatMinutes } from '../../lib/duration'
 import type { Employee, PaginatedResult, ProjectMember } from '../../types/api'
 import { employeePhotoSrc } from '../../lib/employeePhoto'
 import { inputClass } from '../ui/formStyles'
@@ -34,8 +38,8 @@ const personName = (person: { displayName: string | null; firstName: string; las
 const seedFor = (id: string) => [...id].reduce((sum, char) => sum + char.charCodeAt(0), 0)
 
 
-/** Searchable employee picker + role choice, in a modal instead of an always-open form. */
-const AddMemberModal = ({
+/** Searchable employee picker + role choice. Lives inside the Manage window. */
+const AddMemberForm = ({
   projectId,
   existingIds,
   onClose,
@@ -78,7 +82,7 @@ const AddMemberModal = ({
   })
 
   return (
-    <Modal title="Add member" subtitle="Pick a person and the role they'll have on this project." onClose={onClose}>
+    <>
       <div className="flex flex-col gap-4">
         <label className="relative block">
           <Search size={15} className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-on-surface-variant" />
@@ -169,7 +173,7 @@ const AddMemberModal = ({
             onClick={onClose}
             className="rounded-control px-4 py-2 text-sm font-semibold text-on-surface-variant transition hover:bg-surface-container-low"
           >
-            Cancel
+            Back
           </button>
           <button
             type="button"
@@ -182,24 +186,25 @@ const AddMemberModal = ({
           </button>
         </div>
       </div>
-    </Modal>
+    </>
   )
 }
 
-const ProjectMembersTab = ({ projectId }: { projectId: string }) => {
-  const { hasPermission, profile } = useAuth()
+/** One place to add people, change their project role and remove them. */
+const ManageMembersModal = ({
+  projectId,
+  members,
+  onClose,
+}: {
+  projectId: string
+  members: ProjectMember[]
+  onClose: () => void
+}) => {
   const queryClient = useQueryClient()
-  const [adding, setAdding] = useState(false)
-  const [search, setSearch] = useState('')
+  const { profile } = useAuth()
+  const [view, setView] = useState<'list' | 'add'>('list')
   const [removing, setRemoving] = useState<ProjectMember | null>(null)
-
-  const canManage = hasPermission('project-members:manage')
-  const canOpenProfiles = hasPermission('employees:read')
-
-  const { data: members, isLoading, error } = useQuery({
-    queryKey: ['project-members', projectId],
-    queryFn: async () => (await api.get<ProjectMember[]>(`/projects/${projectId}/members`)).data,
-  })
+  const [search, setSearch] = useState('')
 
   const invalidate = () => {
     queryClient.invalidateQueries({ queryKey: ['project-members', projectId] })
@@ -226,6 +231,185 @@ const ProjectMembersTab = ({ projectId }: { projectId: string }) => {
     onError: (err) => toastApiError(err, 'Could not remove member.'),
   })
 
+  const query = search.trim().toLowerCase()
+  const shown = members.filter(
+    (member) =>
+      !query ||
+      personName(member.employee).toLowerCase().includes(query) ||
+      member.employee.employeeCode?.toLowerCase().includes(query) ||
+      member.employee.designation?.name.toLowerCase().includes(query),
+  )
+
+  return (
+    <Modal
+      title="Manage members"
+      subtitle={
+        view === 'add'
+          ? "Pick a person and the role they'll have on this project."
+          : 'Add people, change their project role or remove them.'
+      }
+      onClose={onClose}
+      widthClassName="max-w-2xl"
+    >
+      {view === 'add' ? (
+        <div className="flex flex-col gap-3">
+          <button
+            type="button"
+            onClick={() => setView('list')}
+            className="flex w-fit items-center gap-1.5 text-sm font-semibold text-on-surface-variant hover:text-primary"
+          >
+            <ArrowLeft size={14} /> Back to members
+          </button>
+          <AddMemberForm projectId={projectId} existingIds={new Set(members.map((member) => member.employeeId))} onClose={() => setView('list')} />
+        </div>
+      ) : removing ? (
+        <div className="flex flex-col gap-4">
+          <p className="text-sm text-on-surface-variant">
+            Remove <span className="font-semibold text-on-surface">{personName(removing.employee)}</span> from this project? They will lose
+            access to the project and its chat.
+          </p>
+          <div className="flex justify-end gap-2">
+            <button
+              type="button"
+              onClick={() => setRemoving(null)}
+              className="rounded-control px-4 py-2 text-sm font-semibold text-on-surface-variant transition hover:bg-surface-container-low"
+            >
+              Cancel
+            </button>
+            <button
+              type="button"
+              disabled={removeMutation.isPending}
+              onClick={() => removeMutation.mutate(removing.id)}
+              className="rounded-control bg-danger-text px-4 py-2 text-sm font-semibold text-on-primary transition hover:opacity-90 disabled:opacity-60"
+            >
+              {removeMutation.isPending ? 'Removing...' : 'Remove'}
+            </button>
+          </div>
+        </div>
+      ) : (
+        <div className="flex flex-col gap-3">
+          <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+            <label className="relative block sm:w-64">
+              <Search size={15} className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-on-surface-variant" />
+              <input
+                value={search}
+                onChange={(event) => setSearch(event.target.value)}
+                placeholder="Search members"
+                aria-label="Search members"
+                className={`${inputClass} h-9 pl-9`}
+              />
+            </label>
+            <button
+              type="button"
+              onClick={() => setView('add')}
+              className="flex items-center justify-center gap-1.5 rounded-control bg-primary px-4 py-2 text-sm font-semibold text-on-primary transition hover:bg-primary-container"
+            >
+              <UserPlus size={16} />
+              Add member
+            </button>
+          </div>
+
+          <ul className="max-h-[26rem] divide-y divide-border-base overflow-y-auto rounded-control border border-border-base">
+            {shown.length === 0 ? (
+              <li className="px-4 py-6 text-center text-sm text-on-surface-variant">
+                {members.length === 0 ? 'No one on this project yet.' : `No members match "${search}".`}
+              </li>
+            ) : (
+              shown.map((member) => {
+                const name = personName(member.employee)
+                const isMe = Boolean(profile?.employeeId) && member.employeeId === profile?.employeeId
+                return (
+                  <li key={member.id} className="flex items-center gap-3 px-3 py-2.5">
+                    <Avatar name={name} src={employeePhotoSrc(member.employeeId, member.employee.profilePhotoUrl)} seed={seedFor(member.employeeId)} size="sm" />
+                    <div className="min-w-0 flex-1">
+                      <p className="flex items-center gap-2 text-sm font-semibold text-on-surface">
+                        <span className="truncate">{name}</span>
+                        {isMe && <span className="shrink-0 rounded-full bg-primary/10 px-1.5 py-0.5 text-[11px] font-semibold uppercase text-primary">You</span>}
+                      </p>
+                      <p className="truncate text-xs text-on-surface-variant">
+                        {[member.employee.designation?.name, member.employee.employeeCode].filter(Boolean).join(' · ')}
+                      </p>
+                    </div>
+                    <select
+                      value={member.role}
+                      disabled={roleMutation.isPending}
+                      onChange={(event) => roleMutation.mutate({ memberId: member.id, role: event.target.value })}
+                      aria-label={`Role for ${name}`}
+                      title={roleMeta(member.role).hint}
+                      className={`h-8 shrink-0 cursor-pointer rounded-full border-0 py-0 pl-3 pr-8 text-xs font-semibold focus:outline-none focus:ring-2 focus:ring-primary/30 ${roleMeta(member.role).pill}`}
+                    >
+                      {ROLES.map((role) => (
+                        <option key={role} value={role}>
+                          {ROLE_META[role].label}
+                        </option>
+                      ))}
+                    </select>
+                    <button
+                      type="button"
+                      onClick={() => setRemoving(member)}
+                      aria-label={`Remove ${name} from project`}
+                      title="Remove from project"
+                      className="shrink-0 rounded-control p-2 text-on-surface-variant transition hover:bg-danger/10 hover:text-danger-text"
+                    >
+                      <Trash2 size={15} />
+                    </button>
+                  </li>
+                )
+              })
+            )}
+          </ul>
+          <div className="flex justify-end pt-1">
+            <button
+              type="button"
+              onClick={onClose}
+              className="rounded-control border border-border-base px-4 py-2 text-sm font-semibold text-on-surface transition hover:bg-surface-container-low"
+            >
+              Done
+            </button>
+          </div>
+        </div>
+      )}
+    </Modal>
+  )
+}
+
+// Wide screens: with attendance the Joined column makes way for the attendance columns.
+const GRID = 'lg:grid lg:grid-cols-[minmax(0,2.4fr)_minmax(0,1.6fr)_7.5rem_7rem] lg:items-center lg:gap-4'
+const GRID_ATTENDANCE =
+  'lg:grid lg:grid-cols-[minmax(0,2.2fr)_minmax(0,1.4fr)_7.5rem_7rem_5rem_7rem] lg:items-center lg:gap-3'
+
+const ProjectMembersTab = ({ projectId }: { projectId: string }) => {
+  const { hasPermission, profile } = useAuth()
+  const [managing, setManaging] = useState(false)
+  const [search, setSearch] = useState('')
+  const [roleFilter, setRoleFilter] = useState<Role | ''>('')
+
+  const canManage = hasPermission('project-members:manage')
+  const canOpenProfiles = hasPermission('employees:read')
+  // Attendance is sensitive: only people who may see everyone's attendance get these columns.
+  const showAttendance = hasPermission('attendance:read-all')
+
+  const { data: members, isLoading, error } = useQuery({
+    queryKey: ['project-members', projectId],
+    queryFn: async () => (await api.get<ProjectMember[]>(`/projects/${projectId}/members`)).data,
+  })
+
+  const todayKey = todayKeyInCompanyZone()
+  // Today's check-ins, and this month's totals per employee (one report call covers everyone).
+  const todayQuery = useQuery({
+    queryKey: ['attendance', 'project-members-today', todayKey],
+    enabled: showAttendance,
+    queryFn: () => fetchTeamAttendance({ range: { fromDate: todayKey, toDate: todayKey }, page: 1, limit: 500 }),
+  })
+  const monthQuery = useQuery({
+    queryKey: ['attendance', 'project-members-month', todayKey.slice(0, 7)],
+    enabled: showAttendance,
+    queryFn: () => fetchAttendanceReport({ period: 'monthly', date: todayKey }),
+  })
+  const todayByEmployee = new Map((todayQuery.data?.items ?? []).map((record) => [record.employeeId, record]))
+  const monthByEmployee = new Map((monthQuery.data?.rows ?? []).map((row) => [row.employeeId, row]))
+  const grid = showAttendance ? GRID_ATTENDANCE : GRID
+
   const all = [...(members ?? [])].sort(
     (a, b) =>
       ROLES.indexOf(a.role as Role) - ROLES.indexOf(b.role as Role) ||
@@ -234,58 +418,76 @@ const ProjectMembersTab = ({ projectId }: { projectId: string }) => {
   const query = search.trim().toLowerCase()
   const visible = all.filter(
     (member) =>
-      !query ||
-      personName(member.employee).toLowerCase().includes(query) ||
-      member.employee.user.email.toLowerCase().includes(query) ||
-      member.employee.designation?.name.toLowerCase().includes(query),
+      (!roleFilter || member.role === roleFilter) &&
+      (!query ||
+        personName(member.employee).toLowerCase().includes(query) ||
+        member.employee.employeeCode?.toLowerCase().includes(query) ||
+        member.employee.user.email.toLowerCase().includes(query) ||
+        member.employee.designation?.name.toLowerCase().includes(query) ||
+        member.employee.department?.name.toLowerCase().includes(query)),
   )
-  const roleCounts = ROLES.map((role) => ({ role, count: all.filter((member) => member.role === role).length })).filter(
-    (entry) => entry.count > 0,
+  const roleCounts = ROLES.map((role) => ({ role, count: all.filter((member) => member.role === role).length }))
+  const hasFilters = Boolean(query || roleFilter)
+
+  const filterChip = (value: Role | '', label: string, count: number) => (
+    <button
+      key={value || 'all'}
+      type="button"
+      onClick={() => setRoleFilter(value)}
+      aria-pressed={roleFilter === value}
+      className={`flex items-center gap-1.5 whitespace-nowrap rounded-full border px-3 py-1 text-xs font-semibold transition ${
+        roleFilter === value
+          ? 'border-primary bg-primary/10 text-primary'
+          : 'border-border-base text-on-surface-variant hover:border-outline-variant hover:text-on-surface'
+      }`}
+    >
+      {label}
+      <span className="tabular-nums opacity-70">{count}</span>
+    </button>
   )
 
   return (
     <div className="space-y-gutter">
-      <Card className="p-0">
-        <div className="flex flex-col gap-3 border-b border-border-base px-5 py-4 sm:flex-row sm:items-center sm:justify-between">
-          <div>
-            <h2 className="text-base font-bold text-on-surface">
-              Members <span className="font-normal text-on-surface-variant">({all.length})</span>
-            </h2>
-            {roleCounts.length > 0 && (
-              <p className="mt-1 flex flex-wrap gap-1.5">
-                {roleCounts.map(({ role, count }) => (
-                  <span key={role} className={`rounded-full px-2 py-0.5 text-xs font-semibold ${ROLE_META[role].pill}`}>
-                    {count} {ROLE_META[role].label.toLowerCase()}
-                    {count === 1 ? '' : 's'}
-                  </span>
-                ))}
+      <Card className="overflow-hidden p-0">
+        <div className="flex flex-col gap-4 border-b border-border-base px-5 py-4">
+          <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+            <div>
+              <h2 className="text-base font-bold text-on-surface">Project team</h2>
+              <p className="text-sm text-on-surface-variant">
+                {all.length} {all.length === 1 ? 'person has' : 'people have'} access to this project.
+                {showAttendance && ` Attendance totals are for ${new Date(`${todayKey}T00:00:00`).toLocaleString('en-IN', { month: 'long', year: 'numeric' })}.`}
               </p>
+            </div>
+            {canManage && (
+              <button
+                type="button"
+                onClick={() => setManaging(true)}
+                className="flex items-center justify-center gap-1.5 rounded-control bg-primary px-4 py-2 text-sm font-semibold text-on-primary transition hover:bg-primary-container"
+              >
+                <Settings2 size={16} />
+                Manage
+              </button>
             )}
           </div>
-          <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
-            {all.length > 4 && (
-              <label className="relative block sm:w-56">
+
+          {all.length > 0 && (
+            <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
+              <div className="flex gap-2 overflow-x-auto pb-1 lg:pb-0" role="group" aria-label="Filter by role">
+                {filterChip('', 'All', all.length)}
+                {roleCounts.filter((entry) => entry.count > 0).map((entry) => filterChip(entry.role, ROLE_META[entry.role].label, entry.count))}
+              </div>
+              <label className="relative block lg:w-72">
                 <Search size={15} className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-on-surface-variant" />
                 <input
                   value={search}
                   onChange={(event) => setSearch(event.target.value)}
-                  placeholder="Search members"
+                  placeholder="Search by name, email or team"
                   aria-label="Search members"
                   className={`${inputClass} h-9 pl-9`}
                 />
               </label>
-            )}
-            {canManage && (
-              <button
-                type="button"
-                onClick={() => setAdding(true)}
-                className="flex items-center justify-center gap-1.5 rounded-control bg-primary px-4 py-2 text-sm font-semibold text-on-primary transition hover:bg-primary-container"
-              >
-                <UserPlus size={16} />
-                Add member
-              </button>
-            )}
-          </div>
+            </div>
+          )}
         </div>
 
         {isLoading ? (
@@ -306,7 +508,7 @@ const ProjectMembersTab = ({ projectId }: { projectId: string }) => {
             {canManage && (
               <button
                 type="button"
-                onClick={() => setAdding(true)}
+                onClick={() => setManaging(true)}
                 className="rounded-control bg-primary px-4 py-2 text-sm font-semibold text-on-primary transition hover:bg-primary-container"
               >
                 Add the first member
@@ -314,121 +516,142 @@ const ProjectMembersTab = ({ projectId }: { projectId: string }) => {
             )}
           </div>
         ) : visible.length === 0 ? (
-          <EmptyState message={`No members match "${search}".`} />
+          <div className="flex flex-col items-center gap-2 px-5 py-10 text-center">
+            <EmptyState message="No members match your filters." />
+            {hasFilters && (
+              <button
+                type="button"
+                onClick={() => {
+                  setSearch('')
+                  setRoleFilter('')
+                }}
+                className="text-sm font-semibold text-primary hover:underline"
+              >
+                Clear filters
+              </button>
+            )}
+          </div>
         ) : (
-          <ul className="divide-y divide-border-base">
-            {visible.map((member) => {
-              const name = personName(member.employee)
-              const meta = roleMeta(member.role)
-              const isMe = Boolean(profile?.employeeId) && member.employeeId === profile?.employeeId
-              const details = [member.employee.designation?.name, member.employee.department?.name].filter(Boolean).join(' · ')
-              return (
-                <li key={member.id} className="flex flex-wrap items-center gap-x-4 gap-y-3 px-5 py-3.5 sm:flex-nowrap">
-                  <div className="flex min-w-0 flex-1 items-center gap-3">
-                    <Avatar name={name} src={employeePhotoSrc(member.employeeId, member.employee.profilePhotoUrl)} seed={seedFor(member.employeeId)} />
-                    <div className="min-w-0">
-                      <p className="flex items-center gap-2 truncate text-sm font-semibold text-on-surface">
-                        {canOpenProfiles ? (
-                          <Link to={`/employees/${member.employeeId}`} className="truncate hover:text-primary hover:underline">
-                            {name}
-                          </Link>
-                        ) : (
-                          <span className="truncate">{name}</span>
-                        )}
-                        {isMe && (
-                          <span className="shrink-0 rounded-full bg-surface-container-high px-1.5 py-0.5 text-[11px] font-semibold uppercase text-on-surface-variant">
-                            You
-                          </span>
-                        )}
-                      </p>
-                      <p className="truncate text-xs text-on-surface-variant">{details || 'No designation'}</p>
-                      <a
-                        href={`mailto:${member.employee.user.email}`}
-                        className="mt-0.5 inline-flex max-w-full items-center gap-1 truncate text-xs text-on-surface-variant hover:text-primary"
-                      >
-                        <Mail size={11} className="shrink-0" />
-                        <span className="truncate">{member.employee.user.email}</span>
-                      </a>
+          <div>
+            <div className={`hidden border-b border-border-base bg-surface-container-low px-5 py-2.5 text-xs font-semibold uppercase tracking-wide text-on-surface-variant ${grid}`}>
+              <span>Member</span>
+              <span>Designation</span>
+              {showAttendance ? (
+                <>
+                  <span>Today</span>
+                  <span className="text-right">Present / Absent</span>
+                  <span className="text-right">Worked</span>
+                </>
+              ) : (
+                <span>Joined</span>
+              )}
+              <span>Project role</span>
+            </div>
+            <ul className="divide-y divide-border-base">
+              {visible.map((member) => {
+                const name = personName(member.employee)
+                const meta = roleMeta(member.role)
+                const isMe = Boolean(profile?.employeeId) && member.employeeId === profile?.employeeId
+                return (
+                  <li key={member.id} className={`flex flex-col gap-3 px-5 py-3.5 transition-colors hover:bg-surface-container-low/60 ${grid}`}>
+                    <div className="flex min-w-0 items-center gap-3">
+                      <Avatar name={name} src={employeePhotoSrc(member.employeeId, member.employee.profilePhotoUrl)} seed={seedFor(member.employeeId)} />
+                      <div className="min-w-0">
+                        <p className="flex items-center gap-2 text-sm font-semibold text-on-surface">
+                          {canOpenProfiles ? (
+                            <Link to={`/employees/${member.employeeId}`} className="truncate hover:text-primary hover:underline">
+                              {name}
+                            </Link>
+                          ) : (
+                            <span className="truncate">{name}</span>
+                          )}
+                          {isMe && (
+                            <span className="shrink-0 rounded-full bg-primary/10 px-1.5 py-0.5 text-[11px] font-semibold uppercase text-primary">
+                              You
+                            </span>
+                          )}
+                        </p>
+                        <a
+                          href={`mailto:${member.employee.user.email}`}
+                          className="inline-flex max-w-full items-center gap-1 text-xs text-on-surface-variant hover:text-primary"
+                        >
+                          <Mail size={11} className="shrink-0" aria-hidden="true" />
+                          <span className="truncate">{member.employee.user.email}</span>
+                        </a>
+                      </div>
                     </div>
-                  </div>
 
-                  <p className="hidden w-28 shrink-0 text-xs text-on-surface-variant md:block">
-                    Joined
-                    <span className="block font-medium text-on-surface">{formatDate(member.joinedAt)}</span>
-                  </p>
+                    <div className="min-w-0 text-sm">
+                      <p className="truncate text-on-surface">{member.employee.designation?.name ?? '—'}</p>
+                      <p className="truncate text-xs text-on-surface-variant">{member.employee.department?.name ?? ''}</p>
+                    </div>
 
-                  <div className="flex shrink-0 items-center gap-1">
-                    {canManage ? (
-                      <select
-                        value={member.role}
-                        disabled={roleMutation.isPending}
-                        onChange={(event) => roleMutation.mutate({ memberId: member.id, role: event.target.value })}
-                        aria-label={`Role for ${name}`}
-                        className={`h-8 cursor-pointer rounded-full border-0 py-0 pl-3 pr-8 text-xs font-semibold focus:outline-none focus:ring-2 focus:ring-primary/30 ${meta.pill}`}
-                      >
-                        {ROLES.map((role) => (
-                          <option key={role} value={role}>
-                            {ROLE_META[role].label}
-                          </option>
-                        ))}
-                      </select>
+                    {showAttendance ? (
+                      <>
+                        {(() => {
+                          const record = todayByEmployee.get(member.employeeId)
+                          const month = monthByEmployee.get(member.employeeId)
+                          const loading = todayQuery.isLoading || monthQuery.isLoading
+                          const status = record?.status ?? 'NOT_CHECKED_IN'
+                          const days = month ? month.present + month.late + month.earlyCheckout : 0
+                          const dash = <span className="text-on-surface-variant">—</span>
+                          return (
+                            <>
+                              <div className="flex items-center gap-2 lg:block">
+                                {loading ? dash : <Badge status={status} dot={false} />}
+                                {record?.checkInAt && (
+                                  <p className="text-xs tabular-nums text-on-surface-variant lg:mt-1">In {formatTime(record.checkInAt)}</p>
+                                )}
+                              </div>
+                              <dl className="grid grid-cols-2 gap-2 text-sm lg:contents">
+                                <div className="lg:text-right">
+                                  <dt className="text-[11px] uppercase text-on-surface-variant lg:hidden">Present / Absent</dt>
+                                  <dd className="tabular-nums">
+                                    {loading ? (
+                                      dash
+                                    ) : (
+                                      <>
+                                        <span className="font-semibold text-on-surface">{days}</span>
+                                        <span className="text-on-surface-variant"> / </span>
+                                        <span className={month && month.absent > 0 ? 'font-semibold text-danger-text' : 'text-on-surface-variant'}>
+                                          {month?.absent ?? 0}
+                                        </span>
+                                      </>
+                                    )}
+                                  </dd>
+                                </div>
+                                <div className="lg:text-right">
+                                  <dt className="text-[11px] uppercase text-on-surface-variant lg:hidden">Worked</dt>
+                                  <dd className="whitespace-nowrap tabular-nums text-on-surface">
+                                    {loading ? dash : month && month.workMinutes > 0 ? formatMinutes(month.workMinutes) : '—'}
+                                  </dd>
+                                </div>
+                              </dl>
+                            </>
+                          )
+                        })()}
+                      </>
                     ) : (
-                      <span className={`rounded-full px-3 py-1 text-xs font-semibold ${meta.pill}`}>{meta.label}</span>
+                      <p className="text-xs text-on-surface-variant lg:text-sm">
+                        <span className="lg:hidden">Joined </span>
+                        <span className="font-medium text-on-surface lg:font-normal">{formatDate(member.joinedAt)}</span>
+                      </p>
                     )}
-                    {canManage && (
-                      <button
-                        type="button"
-                        onClick={() => setRemoving(member)}
-                        aria-label={`Remove ${name} from project`}
-                        title="Remove from project"
-                        className="rounded-control p-2 text-on-surface-variant transition hover:bg-danger/10 hover:text-danger-text"
-                      >
-                        <Trash2 size={15} />
-                      </button>
-                    )}
-                  </div>
-                </li>
-              )
-            })}
-          </ul>
+
+                    <div>
+                      <span title={meta.hint} className={`inline-block rounded-full px-3 py-1 text-xs font-semibold ${meta.pill}`}>
+                        {meta.label}
+                      </span>
+                    </div>
+                  </li>
+                )
+              })}
+            </ul>
+          </div>
         )}
       </Card>
 
-      {adding && (
-        <AddMemberModal
-          projectId={projectId}
-          existingIds={new Set(all.map((member) => member.employeeId))}
-          onClose={() => setAdding(false)}
-        />
-      )}
-
-      {removing && (
-        <Modal title="Remove member" onClose={() => setRemoving(null)} widthClassName="max-w-sm">
-          <div className="flex flex-col gap-4">
-            <p className="text-sm text-on-surface-variant">
-              Remove <span className="font-semibold text-on-surface">{personName(removing.employee)}</span> from this project?
-              They will lose access to the project and its chat.
-            </p>
-            <div className="flex justify-end gap-2">
-              <button
-                type="button"
-                onClick={() => setRemoving(null)}
-                className="rounded-control px-4 py-2 text-sm font-semibold text-on-surface-variant transition hover:bg-surface-container-low"
-              >
-                Cancel
-              </button>
-              <button
-                type="button"
-                disabled={removeMutation.isPending}
-                onClick={() => removeMutation.mutate(removing.id)}
-                className="rounded-control bg-danger-text px-4 py-2 text-sm font-semibold text-on-primary transition hover:opacity-90 disabled:opacity-60"
-              >
-                {removeMutation.isPending ? 'Removing...' : 'Remove'}
-              </button>
-            </div>
-          </div>
-        </Modal>
-      )}
+      {managing && <ManageMembersModal projectId={projectId} members={all} onClose={() => setManaging(false)} />}
     </div>
   )
 }
