@@ -1,6 +1,6 @@
 import { keepPreviousData, useQuery } from '@tanstack/react-query'
 import { addDays, addMonths, addWeeks, endOfWeek, format, parseISO, startOfWeek } from 'date-fns'
-import { ChevronLeft, ChevronRight, Clock, Download, LogOut, Pencil, Plus, UserCheck, UserX } from 'lucide-react'
+import { ChevronLeft, ChevronRight, Clock, Download, Eye, LogOut, Pencil, Plus, UserCheck, UserX } from 'lucide-react'
 import { useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import ManualAttendanceModal from '../../components/attendance/ManualAttendanceModal'
@@ -17,7 +17,7 @@ import TableFooter from '../../components/ui/TableFooter'
 import { useAuth } from '../../context/AuthContext'
 import { toast } from 'sonner'
 import { api, getApiErrorMessage, toastApiError } from '../../lib/api'
-import { downloadReportCsv, fetchAttendanceReport } from '../../lib/attendanceReport'
+import { downloadReportCsv, fetchAttendanceReport, type AttendanceReportRow } from '../../lib/attendanceReport'
 import { fetchTeamAttendance, monthRange, todayKeyInCompanyZone } from '../../lib/attendanceQueries'
 import { formatMinutes } from '../../lib/duration'
 import type { Attendance, Department, Employee, PaginatedResult } from '../../types/api'
@@ -37,6 +37,14 @@ const STATUS_OPTIONS = [
   { value: 'EARLY_CHECKOUT', label: 'Early checkout' },
   { value: 'ABSENT', label: 'Absent' },
 ]
+
+/** Which of a week row's day counts a status filter keeps. */
+const WEEK_STATUS_COUNT: Record<string, keyof AttendanceReportRow> = {
+  PRESENT: 'present',
+  LATE: 'late',
+  EARLY_CHECKOUT: 'earlyCheckout',
+  ABSENT: 'absent',
+}
 
 const selectClass = `${filterFieldClass} min-w-[9.5rem] flex-1 sm:flex-none`
 
@@ -101,6 +109,23 @@ const TeamAttendancePageContent = () => {
         employeeId: employeeId || undefined,
       }),
   })
+
+  // Week view lists one row per employee (days present / absent, hours worked).
+  // Picking an employee's "View" switches to their day-by-day records below.
+  const weekSummaryMode = view === 'week' && !employeeId
+  const weekReport = useQuery({
+    queryKey: ['attendance', 'week-report', range.fromDate, departmentId],
+    enabled: weekSummaryMode,
+    placeholderData: keepPreviousData,
+    queryFn: () => fetchAttendanceReport({ period: 'weekly', date: range.fromDate, departmentId: departmentId || undefined }),
+  })
+  const weekRows = (weekReport.data?.rows ?? []).filter((row) => {
+    if (!status) return true
+    const key = WEEK_STATUS_COUNT[status]
+    return key ? Number(row[key]) > 0 : true
+  })
+  const weekPages = Math.max(1, Math.ceil(weekRows.length / PAGE_SIZE))
+  const weekPageRows = weekRows.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE)
 
   const statQuery = (statStatus: string) => ({
     queryKey: ['attendance', 'team-stat', rangeKey, statStatus],
@@ -334,6 +359,85 @@ const TeamAttendancePageContent = () => {
         </select>
       </FilterBar>
 
+      {weekSummaryMode && (
+        <div className={tableFrameClass}>
+          {weekReport.isLoading ? (
+            <TableSkeleton columns={6} rows={8} label="Loading weekly attendance" />
+          ) : weekReport.error ? (
+            <ErrorState message={getApiErrorMessage(weekReport.error, 'Could not load weekly attendance.')} />
+          ) : weekRows.length === 0 ? (
+            <EmptyState message="No attendance for this week." />
+          ) : (
+            <div className={`table-scroll overflow-x-auto transition-opacity ${weekReport.isPlaceholderData ? tableBusyClass : ''}`} aria-busy={weekReport.isPlaceholderData}>
+              <table className={tableClass}>
+                <thead className={theadClass}>
+                  <tr>
+                    <th className={thClass}>Employee</th>
+                    <th className={thClass}>Department</th>
+                    <th className={`${thClass} text-right`}>Present</th>
+                    <th className={`${thClass} text-right`}>Absent</th>
+                    <th className={`${thClass} text-right`}>Worked hrs</th>
+                    <th className={`${thClass} text-right`}>Action</th>
+                  </tr>
+                </thead>
+                <tbody className={tbodyClass}>
+                  {weekPageRows.map((row, index) => (
+                    <tr key={row.employeeId} className={trClass}>
+                      <td className={tdClass}>
+                        <PersonCell
+                          name={row.name}
+                          src={(() => {
+                            const person = employees?.find((item) => item.id === row.employeeId)
+                            return employeePhotoSrc(row.employeeId, person?.profilePhotoUrl)
+                          })()}
+                          seed={index}
+                          secondary={row.employeeCode}
+                        />
+                      </td>
+                      <td className={`${tdClass} text-on-surface-variant`}>{row.department ?? '—'}</td>
+                      <td className={`${tdClass} text-right tabular-nums font-semibold text-on-surface`}>
+                        {row.present + row.late + row.earlyCheckout}
+                      </td>
+                      <td className={`${tdClass} text-right tabular-nums ${row.absent > 0 ? 'font-semibold text-danger-text' : 'text-on-surface-variant'}`}>
+                        {row.absent}
+                      </td>
+                      <td className={`${tdClass} whitespace-nowrap text-right tabular-nums text-on-surface`}>
+                        {row.workMinutes > 0 ? formatMinutes(row.workMinutes) : '—'}
+                      </td>
+                      <td className={`${tdClass} text-right`}>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setEmployeeId(row.employeeId)
+                            setPage(1)
+                          }}
+                          className={buttonClass('secondary', 'sm')}
+                          aria-label={`View ${row.name}'s week`}
+                        >
+                          <Eye size={14} />
+                          View
+                        </button>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          )}
+          <TableFooter
+            total={weekRows.length}
+            rangeStart={weekRows.length > 0 ? (page - 1) * PAGE_SIZE + 1 : 0}
+            rangeEnd={Math.min(weekRows.length, page * PAGE_SIZE)}
+            noun="employees"
+            page={page}
+            totalPages={weekPages}
+            onPageChange={setPage}
+            compact
+          />
+        </div>
+      )}
+
+      {!weekSummaryMode && (
       <div className={tableFrameClass}>
         {isLoading ? (
           <TableSkeleton columns={6} rows={8} label="Loading attendance" />
@@ -353,7 +457,7 @@ const TeamAttendancePageContent = () => {
                     <p className="truncate font-semibold text-on-surface">
                       {record.employee ? employeeName(record.employee) : '—'}
                     </p>
-                    <Badge status={record.status} />
+                    <Badge status={record.status} dot={false} />
                   </div>
                   <p className="text-xs tabular-nums text-on-surface-variant">
                     {formatDate(record.attendanceDate)} · In {formatTime(record.checkInAt)} · Out {formatTime(record.checkOutAt)}
@@ -380,12 +484,13 @@ const TeamAttendancePageContent = () => {
               <thead className={theadClass}>
                 <tr>
                   <th className={thClass}>Employee</th>
-                  <th className={thClass}>Date</th>
+                  <th className={thClass}>Department</th>
+                  {view !== 'day' && <th className={thClass}>Date</th>}
                   <th className={thClass}>Check in</th>
                   <th className={thClass}>Check out</th>
                   <th className={`${thClass} text-right`}>Worked</th>
                   <th className={thClass}>Status</th>
-                  {canCorrect && <th className={`${thClass} text-right`}>Actions</th>}
+                  {canCorrect && <th className={`${thClass} text-right`}>Action</th>}
                 </tr>
               </thead>
               <tbody className={tbodyClass}>
@@ -397,13 +502,18 @@ const TeamAttendancePageContent = () => {
                           name={employeeName(record.employee)}
                           src={employeePhotoSrc(record.employee.id, record.employee.profilePhotoUrl)}
                           seed={index}
-                          secondary={[record.employee.employeeCode, departmentName(record.employee.departmentId)].filter(Boolean).join(' · ')}
+                          secondary={record.employee.employeeCode}
                         />
                       ) : (
                         '—'
                       )}
                     </td>
-                    <td className={`${tdClass} whitespace-nowrap tabular-nums text-on-surface-variant`}>{formatDate(record.attendanceDate)}</td>
+                    <td className={`${tdClass} text-on-surface-variant`}>
+                      {(record.employee && departmentName(record.employee.departmentId)) || '—'}
+                    </td>
+                    {view !== 'day' && (
+                      <td className={`${tdClass} whitespace-nowrap tabular-nums text-on-surface-variant`}>{formatDate(record.attendanceDate)}</td>
+                    )}
                     <td className={`${tdClass} whitespace-nowrap tabular-nums`}>
                       {record.checkInAt ? (
                         <>
@@ -423,26 +533,26 @@ const TeamAttendancePageContent = () => {
                       {record.checkInAt ? formatMinutes(record.totalWorkMinutes) : '—'}
                     </td>
                     <td className={tdClass}>
-                      <Badge status={record.status} />
+                      <Badge status={record.status} dot={false} />
                     </td>
                     {canCorrect && (
                       <td className={`${tdClass} text-right`}>
-                        {record.checkInAt && !record.checkOutAt ? (
-                          <button type="button" onClick={() => setManualTarget(record)} className={buttonClass('secondary', 'sm')}>
-                            <LogOut size={14} />
-                            Check out
-                          </button>
-                        ) : (
-                          <button
-                            type="button"
-                            onClick={() => setManualTarget(record)}
-                            aria-label="Edit attendance"
-                            title={record.checkInAt ? 'Edit attendance' : 'Mark check-in'}
-                            className="rounded-control p-1.5 text-on-surface-variant transition hover:bg-surface-container-low hover:text-primary"
-                          >
-                            <Pencil size={14} />
-                          </button>
-                        )}
+                        {(() => {
+                          const needsCheckout = Boolean(record.checkInAt && !record.checkOutAt)
+                          const label = needsCheckout ? 'Check out' : record.checkInAt ? 'Edit' : 'Mark'
+                          const Icon = needsCheckout ? LogOut : record.checkInAt ? Pencil : Plus
+                          return (
+                            <button
+                              type="button"
+                              onClick={() => setManualTarget(record)}
+                              title={needsCheckout ? 'Record the check-out time' : record.checkInAt ? 'Edit attendance' : 'Mark check-in'}
+                              className={`${buttonClass(needsCheckout ? 'primary' : 'secondary', 'sm')} min-w-[6.5rem] justify-center`}
+                            >
+                              <Icon size={14} />
+                              {label}
+                            </button>
+                          )
+                        })()}
                       </td>
                     )}
                   </tr>
@@ -464,6 +574,7 @@ const TeamAttendancePageContent = () => {
           compact
         />
       </div>
+      )}
 
       {notCheckedIn.length > 0 && (
         <div className={tableFrameClass}>
