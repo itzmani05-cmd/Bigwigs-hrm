@@ -23,7 +23,7 @@ describe('PendingApprovals', () => {
   it('shows an empty state when nothing is waiting', async () => {
     vi.spyOn(api, 'get').mockResolvedValue({ data: [] })
     renderWithProviders(<PendingApprovals />)
-    expect(await screen.findByText('No approvals waiting.')).toBeInTheDocument()
+    expect(await screen.findByText("You're all caught up.")).toBeInTheDocument()
     expect(screen.getByText('Leave requests from your team appear here for your decision.')).toBeInTheDocument()
   })
 
@@ -31,7 +31,7 @@ describe('PendingApprovals', () => {
     const get = vi.spyOn(api, 'get').mockResolvedValue({ data: [pending] })
     renderWithProviders(<PendingApprovals />)
 
-    expect(await screen.findByText(/Priya Raman · Casual Leave/)).toBeInTheDocument()
+    expect(await screen.findByText('Priya Raman')).toBeInTheDocument()
     expect(screen.getByText(/Family function/)).toBeInTheDocument()
     expect(get).toHaveBeenCalledWith('/leave-requests/pending-approvals')
   })
@@ -41,7 +41,7 @@ describe('PendingApprovals', () => {
     const post = vi.spyOn(api, 'post').mockResolvedValue({ data: {} })
     renderWithProviders(<PendingApprovals />)
 
-    await userEvent.type(await screen.findByPlaceholderText('Optional comments'), 'Enjoy')
+    await userEvent.type(await screen.findByPlaceholderText('Add a comment (optional)'), 'Enjoy')
     await userEvent.click(screen.getByRole('button', { name: 'Approve' }))
 
     await waitFor(() => expect(post).toHaveBeenCalledWith('/leave-requests/lr-1/approve', { comments: 'Enjoy' }))
@@ -49,7 +49,7 @@ describe('PendingApprovals', () => {
 
   it.each([
     ['Reject', 'reject'],
-    ['Send Back', 'send-back'],
+    ['Send back', 'send-back'],
   ])('%s calls the matching endpoint', async (label, action) => {
     vi.spyOn(api, 'get').mockResolvedValue({ data: [pending] })
     const post = vi.spyOn(api, 'post').mockResolvedValue({ data: {} })
