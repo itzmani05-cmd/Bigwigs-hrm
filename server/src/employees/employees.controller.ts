@@ -20,6 +20,7 @@ import type { User } from '../../generated/prisma/client';
 import { CreateEmployeeDto } from './dto/create-employee.dto';
 import { QueryEmployeesDto } from './dto/query-employees.dto';
 import { UpdateEmployeeDto } from './dto/update-employee.dto';
+import { diffEmployee } from './employee-changes';
 import { EmployeesService } from './employees.service';
 
 @ApiTags('employees')
@@ -75,6 +76,7 @@ export class EmployeesController {
     @Body() dto: UpdateEmployeeDto,
     @CurrentUser() currentUser: User,
   ) {
+    const before = await this.employeesService.get(employeeId);
     const employee = await this.employeesService.update(
       employeeId,
       dto,
@@ -85,6 +87,7 @@ export class EmployeesController {
       action: 'EMPLOYEE_UPDATED',
       entityType: 'Employee',
       entityId: employeeId,
+      metadata: { changes: diffEmployee(before, employee) },
     });
     return employee;
   }

@@ -1,4 +1,5 @@
 import {
+  BadRequestException,
   ConflictException,
   Injectable,
   NotFoundException,
@@ -26,26 +27,38 @@ export class ShiftsService {
 
   async create(dto: CreateShiftDto) {
     await this.assertCodeFree(dto.code);
+    const isOvernight = this.isOvernight(dto.startTime, dto.endTime);
     return this.prisma.shift.create({
       data: {
         ...dto,
         startTime: this.toTime(dto.startTime),
         endTime: this.toTime(dto.endTime),
+        isOvernight,
       },
     });
   }
 
   async update(id: string, dto: UpdateShiftDto) {
-    await this.get(id);
+    const current = await this.get(id);
     if (dto.code) {
       await this.assertCodeFree(dto.code, id);
     }
+    const timesChanged = Boolean(dto.startTime || dto.endTime);
+    // Overnight is always derived from the times so it can never disagree
+    // with them (a 22:00-06:00 shift without the flag breaks check-out).
+    const isOvernight = timesChanged
+      ? this.isOvernight(
+          dto.startTime ?? this.fromTime(current.startTime),
+          dto.endTime ?? this.fromTime(current.endTime),
+        )
+      : undefined;
     return this.prisma.shift.update({
       where: { id },
       data: {
         ...dto,
         startTime: dto.startTime ? this.toTime(dto.startTime) : undefined,
         endTime: dto.endTime ? this.toTime(dto.endTime) : undefined,
+        isOvernight,
       },
     });
   }
@@ -61,6 +74,20 @@ export class ShiftsService {
 
   private toTime(value: string): Date {
     return new Date(`1970-01-01T${value}:00.000Z`);
+  }
+
+  private fromTime(value: Date): string {
+    return value.toISOString().slice(11, 16);
+  }
+
+  /** A shift that ends at or before its start time ends the next day. */
+  private isOvernight(startTime: string, endTime: string): boolean {
+    if (startTime === endTime) {
+      throw new BadRequestException(
+        'Shift start and end time cannot be the same',
+      );
+    }
+    return endTime < startTime;
   }
 
   private async assertCodeFree(code: string, excludeId?: string) {

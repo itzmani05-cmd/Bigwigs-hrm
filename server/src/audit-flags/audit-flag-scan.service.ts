@@ -8,7 +8,12 @@ import {
 } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import type { Prisma } from '../../generated/prisma/client';
-import { getCompanyTimeZone, toDateKey } from '../common/timezone.util';
+import { dateToKey } from '../common/calendar-days';
+import {
+  getCompanyTimeZone,
+  shiftEndInstant,
+  toDateKey,
+} from '../common/timezone.util';
 import { PrismaService } from '../prisma/prisma.service';
 import {
   DEFAULT_SCAN_CONFIG,
@@ -135,7 +140,14 @@ export class AuditFlagScanService
         checkOutAt: true,
         correctedAt: true,
         correctionReason: true,
-        employee: { select: { userId: true } },
+        employee: {
+          select: {
+            userId: true,
+            shift: {
+              select: { startTime: true, endTime: true, isOvernight: true },
+            },
+          },
+        },
         workSessions: {
           select: {
             id: true,
@@ -179,7 +191,16 @@ export class AuditFlagScanService
 
     const detected = detectFlags(
       {
-        attendances,
+        attendances: attendances.map((row) => ({
+          ...row,
+          shiftEndsAt: row.employee.shift
+            ? shiftEndInstant(
+                dateToKey(row.attendanceDate),
+                row.employee.shift,
+                timeZone,
+              )
+            : null,
+        })),
         markedAttendanceIds,
         checkInCounts,
         activityByEmployee,

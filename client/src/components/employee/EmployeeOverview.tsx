@@ -8,6 +8,7 @@ import { formatMinutes } from '../../lib/duration'
 import type { Employee } from '../../types/api'
 import { Card, CardHeader } from '../ui/Card'
 import { Skeleton, SkeletonRegion } from '../ui/Skeleton'
+import EmployeeTimeline from './EmployeeTimeline'
 
 /** Overview tab of the employee profile: this month's attendance (the rest of the summary sits in the page header). */
 const EmployeeOverview = ({ employee }: { employee: Employee }) => {
@@ -62,6 +63,8 @@ const EmployeeOverview = ({ employee }: { employee: Employee }) => {
           )}
         </Card>
       )}
+
+      <EmployeeTimeline employeeId={employee.id} />
     </div>
   )
 }

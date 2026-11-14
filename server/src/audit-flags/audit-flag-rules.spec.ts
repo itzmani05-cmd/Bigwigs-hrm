@@ -224,6 +224,39 @@ describe('detectFlags', () => {
     ]);
   });
 
+  it('does not flag an overnight shift that is still in progress', () => {
+    const nightShift = {
+      today: '2026-10-02',
+      now: at('2026-10-02', '01:00'),
+      attendances: [
+        attendance({
+          checkInAt: at('2026-10-01', '22:00'),
+          checkOutAt: null,
+          shiftEndsAt: at('2026-10-02', '06:00'),
+          workSessions: [session('s-1', '2026-10-01', '22:05', null)],
+        }),
+      ],
+    };
+    expect(types(nightShift)).toEqual([]);
+  });
+
+  it('flags an overnight shift once it has ended without a check-out', () => {
+    expect(
+      types({
+        today: '2026-10-02',
+        now: at('2026-10-02', '09:00'),
+        attendances: [
+          attendance({
+            checkInAt: at('2026-10-01', '22:00'),
+            checkOutAt: null,
+            shiftEndsAt: at('2026-10-02', '06:00'),
+            workSessions: [session('s-1', '2026-10-01', '22:05', '23:30')],
+          }),
+        ],
+      }),
+    ).toContain('MISSING_CHECK_OUT');
+  });
+
   it('flags a session still running from a previous day', () => {
     expect(
       types({

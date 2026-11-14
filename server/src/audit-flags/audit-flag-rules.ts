@@ -20,6 +20,8 @@ export interface ScanAttendance {
   checkOutAt: Date | null;
   correctedAt: Date | null;
   correctionReason: string | null;
+  /** When the employee's shift for this attendance day ends (null if no shift). */
+  shiftEndsAt?: Date | null;
   workSessions: ScanSession[];
 }
 
@@ -99,7 +101,12 @@ export function detectFlags(
 
   for (const attendance of input.attendances) {
     const date = attendance.attendanceDate.toISOString().slice(0, 10);
-    const isPastDay = date < input.today;
+    // An overnight shift that started yesterday is still in progress until
+    // its end instant, so it must not be treated as a finished past day.
+    const shiftInProgress = Boolean(
+      attendance.shiftEndsAt && input.now < attendance.shiftEndsAt,
+    );
+    const isPastDay = date < input.today && !shiftInProgress;
     const sessions = [...attendance.workSessions].sort(
       (a, b) => a.startedAt.getTime() - b.startedAt.getTime(),
     );
@@ -210,7 +217,10 @@ export function detectFlags(
             details: { sessionId: session.id, minutes: actual },
           });
         }
-      } else if (toDateKey(session.startedAt, input.timeZone) < input.today) {
+      } else if (
+        !shiftInProgress &&
+        toDateKey(session.startedAt, input.timeZone) < input.today
+      ) {
         push({
           type: 'INVALID_SESSION_DURATION',
           priority: 'HIGH',

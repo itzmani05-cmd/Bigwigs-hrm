@@ -5,6 +5,10 @@ import { DocumentsService } from './documents.service';
 import { EmployeeAccessService } from './employee-access.service';
 import { EmergencyContactsController } from './emergency-contacts.controller';
 import { EmergencyContactsService } from './emergency-contacts.service';
+import { EmployeeTimelineController } from './employee-timeline.controller';
+import { EmployeeTimelineService } from './employee-timeline.service';
+import { EmployeeProjectsController } from './employee-projects.controller';
+import { EmployeeProjectsService } from './employee-projects.service';
 import { EmployeeTeamController } from './employee-team.controller';
 import { EmployeeTeamService } from './employee-team.service';
 import { EmployeePhotoController } from './employee-photo.controller';
@@ -23,6 +27,8 @@ import { PersonalInfoService } from './personal-info.service';
     DocumentsController,
     EmployeePhotoController,
     EmployeeTeamController,
+    EmployeeProjectsController,
+    EmployeeTimelineController,
   ],
   providers: [
     EmployeesService,
@@ -32,6 +38,8 @@ import { PersonalInfoService } from './personal-info.service';
     EmployeeAccessService,
     EmployeePhotoService,
     EmployeeTeamService,
+    EmployeeProjectsService,
+    EmployeeTimelineService,
   ],
   exports: [EmployeesService, EmployeeAccessService],
 })

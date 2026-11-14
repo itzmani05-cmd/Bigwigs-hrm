@@ -1,6 +1,10 @@
 import { ForbiddenException, Injectable } from '@nestjs/common';
 import type { Prisma } from '../../generated/prisma/client';
-import { getCompanyTimeZone, toDateKey } from '../common/timezone.util';
+import {
+  getCompanyTimeZone,
+  resolveShiftDateKey,
+  toDateKey,
+} from '../common/timezone.util';
 import { PrismaService } from '../prisma/prisma.service';
 import {
   addDays,
@@ -40,6 +44,7 @@ const EMPLOYEE_SELECT = {
   designation: { select: { name: true } },
   user: { select: { email: true } },
   personalInfo: { select: { phone: true } },
+  shift: { select: { startTime: true, endTime: true, isOvernight: true } },
 } satisfies Prisma.EmployeeSelect;
 
 const nameOf = (employee: {
@@ -221,16 +226,19 @@ export class MyTeamService {
       };
       const attended = (key: string) => Boolean(days.get(key)?.checkInAt);
 
-      const todayRow = days.get(today);
+      // An overnight worker's "today" is the day their shift started, so at
+      // 01:00 they are still on yesterday's shift, not "not checked in".
+      const memberToday = resolveShiftDateKey(now, employee.shift, timeZone);
+      const todayRow = days.get(memberToday);
       const status: MemberStatus = todayRow?.checkInAt
         ? todayRow.status === 'LATE'
           ? 'LATE'
           : 'PRESENT'
-        : leaveDays.has(today)
+        : leaveDays.has(memberToday)
           ? 'ON_LEAVE'
           : todayRow?.status === 'ABSENT'
             ? 'ABSENT'
-            : !isWeekday(today) || holidays.has(today)
+            : !isWeekday(memberToday) || holidays.has(memberToday)
               ? 'OFF'
               : 'NOT_CHECKED_IN';
 
@@ -239,12 +247,13 @@ export class MyTeamService {
         if (row?.checkInAt) return row.status === 'LATE' ? 'L' : 'P';
         if (leaveDays.has(key)) return 'LV';
         if (holidays.has(key)) return 'H';
-        if (key >= today) return '-';
+        if (key >= memberToday) return '-';
         return isExpectedDay(key, rules) ? 'A' : '-';
       });
 
-      const rateDays = daysBetween(rateFrom, today).filter(
-        (key) => isExpectedDay(key, rules) && (key < today || attended(key)),
+      const rateDays = daysBetween(rateFrom, memberToday).filter(
+        (key) =>
+          isExpectedDay(key, rules) && (key < memberToday || attended(key)),
       );
       const checkIns = [...days.entries()].filter(
         ([key, row]) => key >= rateFrom && row.checkInAt,
@@ -255,8 +264,8 @@ export class MyTeamService {
           bucket.weekStart,
           addDays(bucket.weekStart, 4),
         )) {
-          if (key > today || !isExpectedDay(key, rules)) continue;
-          if (key === today && !attended(key)) continue;
+          if (key > memberToday || !isExpectedDay(key, rules)) continue;
+          if (key === memberToday && !attended(key)) continue;
           bucket.expectedDays += 1;
           if (attended(key)) bucket.attendedDays += 1;
         }

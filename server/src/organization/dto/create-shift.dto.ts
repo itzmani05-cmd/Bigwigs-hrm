@@ -3,9 +3,12 @@ import {
   IsInt,
   IsOptional,
   IsString,
+  Matches,
   Min,
   MinLength,
 } from 'class-validator';
+
+const HH_MM = /^([01]\d|2[0-3]):[0-5]\d$/;
 
 export class CreateShiftDto {
   @IsString()
@@ -16,10 +19,10 @@ export class CreateShiftDto {
   @MinLength(2)
   code: string;
 
-  @IsString()
+  @Matches(HH_MM, { message: 'startTime must be in HH:mm (24-hour) format' })
   startTime: string;
 
-  @IsString()
+  @Matches(HH_MM, { message: 'endTime must be in HH:mm (24-hour) format' })
   endTime: string;
 
   @IsOptional()

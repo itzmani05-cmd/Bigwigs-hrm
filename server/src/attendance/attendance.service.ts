@@ -591,14 +591,16 @@ export class AttendanceService {
     // fixes LATE / EARLY_CHECKOUT.
     let status = dto.status;
     let lateMinutes: number | undefined;
-    if (!status && timesChanged && checkInAt) {
+    if (timesChanged && checkInAt) {
       const derived = this.deriveStatus(
         attendance.employee.shift,
         attendance.attendanceDate.toISOString().slice(0, 10),
         checkInAt,
         checkOutAt,
       );
-      status = derived.status;
+      // An explicit status wins, but late minutes must still follow the
+      // corrected check-in time or they go stale.
+      status = status ?? derived.status;
       lateMinutes = derived.lateMinutes;
     }
 

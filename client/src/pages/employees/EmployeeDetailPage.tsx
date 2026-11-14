@@ -7,8 +7,6 @@ import EmergencyContactsSection from '../../components/employee/EmergencyContact
 import PersonalInfoSection from '../../components/employee/PersonalInfoSection'
 import RequirePermission from '../../components/layout/RequirePermission'
 import EmployeeOverview from '../../components/employee/EmployeeOverview'
-import { PresenceBadge } from '../../components/activity/UserActivityDetail'
-import { fetchPresence } from '../../lib/activityApi'
 import ProfilePhotoEditor from '../../components/employee/ProfilePhotoEditor'
 import { ErrorState } from '../../components/ui/States'
 import { CardSkeleton, DetailPageSkeleton } from '../../components/ui/Skeleton'
@@ -24,6 +22,7 @@ import { Building2, Calendar, Clock, type LucideIcon, Mail, Pencil, Phone, Power
 
 // Tabs other than the landing ones, and the edit modal, load on demand.
 const TeamSection = lazyPage(() => import('../../components/employee/TeamSection'))
+const ProjectsSection = lazyPage(() => import('../../components/employee/ProjectsSection'))
 const LeaveBalancesSection = lazyPage(() => import('../../components/employee/LeaveBalancesSection'))
 const DocumentsSection = lazyPage(() => import('../../components/employee/DocumentsSection'))
 const OnboardingChecklistSection = lazyPage(() => import('../../components/employee/OnboardingChecklistSection'))
@@ -96,7 +95,7 @@ const Fact = ({ icon: Icon, label, value, sub }: { icon: LucideIcon; label: stri
   </div>
 )
 
-const TABS = ['Overview', 'Profile', 'Attendance', 'Team', 'Leave', 'Documents', 'Onboarding'] as const
+const TABS = ['Overview', 'Profile', 'Attendance', 'Team', 'Projects', 'Leave', 'Documents', 'Onboarding'] as const
 type Tab = (typeof TABS)[number]
 
 const EmployeeDetailContent = ({ employeeId }: { employeeId: string }) => {
@@ -116,18 +115,6 @@ const EmployeeDetailContent = ({ employeeId }: { employeeId: string }) => {
       const { data } = await api.get<Employee>(`/employees/${employeeId}`)
       return data
     },
-  })
-
-  // Presence is visible for yourself, or for everyone with activity:read-all.
-  const canSeePresence =
-    !!employee &&
-    hasPermission('activity:read') &&
-    (hasPermission('activity:read-all') || profile?.user.id === employee.userId)
-  const { data: presence } = useQuery({
-    queryKey: ['presence', 'user', employee?.userId],
-    queryFn: () => fetchPresence(employee!.userId),
-    enabled: canSeePresence,
-    refetchInterval: 60_000,
   })
 
   const canPersonalInfo = hasPermission('employee-personal-info:read')
@@ -198,7 +185,6 @@ const EmployeeDetailContent = ({ employeeId }: { employeeId: string }) => {
                 <span className="text-caption rounded-control border border-border-base bg-surface-container-high px-2 py-0.5 text-on-surface-variant">
                   {formatEnum(employee.employmentType)}
                 </span>
-                {presence && <PresenceBadge status={presence.status} lastActiveAt={presence.lastActiveAt} />}
               </div>
             </div>
           </div>
@@ -285,6 +271,7 @@ const EmployeeDetailContent = ({ employeeId }: { employeeId: string }) => {
           <Suspense fallback={<CardSkeleton lines={6} label="Loading tab" />}>
             {tab === 'Attendance' && <EmployeeAttendanceSection employeeId={employeeId} />}
             {tab === 'Team' && <TeamSection employeeId={employeeId} />}
+            {tab === 'Projects' && <ProjectsSection employeeId={employeeId} />}
             {tab === 'Leave' && <LeaveBalancesSection employeeId={employeeId} />}
             {tab === 'Documents' && <DocumentsSection employeeId={employeeId} />}
             {tab === 'Onboarding' && <OnboardingChecklistSection employeeId={employeeId} />}

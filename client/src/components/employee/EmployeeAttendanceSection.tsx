@@ -5,7 +5,6 @@ import {
   ChevronLeft,
   ChevronRight,
   Clock,
-  Hourglass,
   LogOut,
   Percent,
   Timer,
@@ -60,7 +59,6 @@ const EmployeeAttendanceSection = ({ employeeId }: { employeeId: string }) => {
   })
 
   const totals = data?.totals
-  const row = data?.rows[0]
   const rate = totals ? attendanceRate(totals) : null
   const workedDays = totals ? totals.present + totals.late + totals.earlyCheckout : 0
   const avgMinutes = totals && workedDays > 0 ? Math.round(totals.workMinutes / workedDays) : 0
@@ -126,12 +124,6 @@ const EmployeeAttendanceSection = ({ employeeId }: { employeeId: string }) => {
               icon={Timer}
               tone="primary"
               sublabel={avgMinutes ? `${formatMinutes(avgMinutes)} per day` : undefined}
-            />
-            <StatTile
-              label="Break time"
-              value={formatMinutes(row?.breakMinutes ?? 0)}
-              icon={Hourglass}
-              tone="neutral"
             />
             <StatTile
               label="Leave"
