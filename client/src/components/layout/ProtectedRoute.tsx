@@ -19,7 +19,6 @@ const SessionSplash = () => (
       <div className="h-1 w-48 overflow-hidden rounded-full bg-primary/15">
         <div className="splash-bar h-full w-1/3 rounded-full bg-primary" />
       </div>
-      <p className="text-xs font-medium tracking-wide text-on-surface-variant">Securing your session</p>
     </div>
 
     <span className="sr-only">Loading...</span>
