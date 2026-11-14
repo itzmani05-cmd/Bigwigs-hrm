@@ -75,7 +75,7 @@ const App = () => {
         >
           <Route path="/dashboard" element={<SuperAdminDashboardPage />} />
           <Route path="/attendance" element={<AttendancePage />} />
-          <Route path="/attendance/reports" element={<Navigate to="/attendance?tab=reports" replace />} />
+          <Route path="/attendance/reports" element={<Navigate to="/attendance" replace />} />
           <Route path="/attendance/team" element={<TeamAttendancePage />} />
           <Route path="/employees" element={<PeoplePage />} />
           <Route path="/employees/new" element={<NewEmployeePage />} />

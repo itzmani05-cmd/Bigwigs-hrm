@@ -1,4 +1,4 @@
-import { Calendar, ChevronDown, LogOut, Menu, Moon, Sun, UserCircle2 } from 'lucide-react'
+import { ChevronDown, LogOut, Menu, Moon, Sun, UserCircle2 } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { useAuth } from '../../context/AuthContext'
@@ -76,9 +76,6 @@ const TopBar = ({ onMenuClick }: { onMenuClick?: () => void }) => {
         >
           {theme === 'dark' ? <Sun size={18} strokeWidth={1.75} /> : <Moon size={18} strokeWidth={1.75} />}
         </button>
-        <Link to="/calendar" className={iconButton} aria-label="Holidays & events" title="Holidays & events">
-          <Calendar size={18} strokeWidth={1.75} />
-        </Link>
         <StickyNotesPopover />
         <NotificationBell />
         <span aria-hidden="true" className="mx-1 hidden h-6 w-px bg-border-base sm:block" />

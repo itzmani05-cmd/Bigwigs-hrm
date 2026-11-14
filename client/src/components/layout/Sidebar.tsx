@@ -1,6 +1,7 @@
 import {
   Box,
   CalendarCheck2,
+  CalendarDays,
   ClipboardCheck,
   ClipboardList,
   Flag,
@@ -214,6 +215,7 @@ const Sidebar = ({ mobileOpen = false, onClose }: { mobileOpen?: boolean; onClos
       icon: Wallet,
       show: hasPermission('payroll-reports:read') && !hasPermission('payroll-reports:read-all'),
     },
+    { to: '/calendar', label: 'Holidays & Events', icon: CalendarDays, section: 'company' },
     { to: '/policies', label: 'Policies', icon: ScrollText, section: 'company', show: hasPermission('policies:read') },
     // Company-wide chat; each project's chat lives on its project page.
     { to: '/chat', label: 'Chat', icon: MessagesSquare, section: 'work', show: hasPermission('chat:read'), badge: chatUnread.company },

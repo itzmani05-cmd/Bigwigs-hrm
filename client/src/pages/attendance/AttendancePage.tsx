@@ -1,26 +1,20 @@
 import { lazy, Suspense } from 'react'
-import { useSearchParams } from 'react-router-dom'
+import AttendanceCalendar from '../../components/attendance/AttendanceCalendar'
 import AttendanceHistoryCard from '../../components/attendance/AttendanceHistoryCard'
 import AttendanceStatsRow from '../../components/attendance/AttendanceStatsRow'
 import TodayAttendanceCard from '../../components/attendance/TodayAttendanceCard'
 import TodaySessionsCard from '../../components/attendance/TodaySessionsCard'
 import { useAuth } from '../../context/AuthContext'
+import { Card } from '../../components/ui/Card'
 import PageHeader from '../../components/ui/PageHeader'
-import Tabs from '../../components/ui/Tabs'
 import { TableSkeleton } from '../../components/ui/Skeleton'
 
 const AttendanceReportsPage = lazy(() => import('./AttendanceReportsPage'))
 
-const TABS = [
-  { id: 'today', label: 'Attendance' },
-  { id: 'reports', label: 'My Attendance Report' },
-] as const
-type TabId = (typeof TABS)[number]['id']
-
 const AttendancePage = () => {
   const { profile } = useAuth()
-  const [params, setParams] = useSearchParams()
-  const tab: TabId = params.get('tab') === 'reports' ? 'reports' : 'today'
+  // The report is for HR, Project Managers, Team Leaders and Employees; Admin and Super Admin have their own org-wide views.
+  const showReport = !(profile?.roles ?? []).some((role) => role === 'Admin' || role === 'Super Admin')
 
   if (!profile?.employeeId) {
     return (
@@ -32,20 +26,7 @@ const AttendancePage = () => {
 
   return (
     <div className="flex flex-col gap-6">
-      <PageHeader title="Attendance" subtitle="Check in and out, log work sessions and review your history and reports." />
-
-      <Tabs
-        tabs={[...TABS]}
-        value={tab}
-        onChange={(next) => setParams(next === 'reports' ? { tab: 'reports' } : {}, { replace: true })}
-      />
-
-      {tab === 'reports' ? (
-        <Suspense fallback={<TableSkeleton />}>
-          <AttendanceReportsPage />
-        </Suspense>
-      ) : (
-        <>
+      <PageHeader title="Attendance" subtitle="Check in and out, log work sessions and review your history and report." />
 
       <AttendanceStatsRow />
 
@@ -61,7 +42,20 @@ const AttendancePage = () => {
       </div>
 
       <AttendanceHistoryCard />
-        </>
+
+      {showReport && (
+        <Card className="p-0">
+          <div className="border-b border-border-base px-5 py-4">
+            <h2 className="text-base font-bold text-on-surface">Attendance Report</h2>
+            <p className="text-sm text-on-surface-variant">Daily, weekly and monthly totals, with your calendar alongside.</p>
+          </div>
+          <div className="grid grid-cols-1 items-start gap-5 p-5 lg:grid-cols-[19rem_minmax(0,1fr)]">
+            <AttendanceCalendar />
+            <Suspense fallback={<TableSkeleton />}>
+              <AttendanceReportsPage />
+            </Suspense>
+          </div>
+        </Card>
       )}
     </div>
   )

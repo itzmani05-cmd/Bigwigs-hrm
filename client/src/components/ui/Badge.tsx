@@ -53,7 +53,7 @@ const STATUS_STYLES: Record<string, string> = {
   LOW: 'bg-on-surface-variant/10 text-on-surface-variant',
 }
 
-const Badge = ({ status, label, dot = true }: { status: string; label?: string; dot?: boolean }) => (
+const Badge = ({ status, label, dot = false }: { status: string; label?: string; dot?: boolean }) => (
   <span
     className={`inline-flex items-center gap-1.5 whitespace-nowrap rounded-full px-2.5 py-1 text-xs font-semibold capitalize ${
       STATUS_STYLES[status] ?? 'bg-info/10 text-info-text'

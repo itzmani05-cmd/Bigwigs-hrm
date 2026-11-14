@@ -6,7 +6,7 @@ const FormAlert = ({ message }: { message?: string | null }) => {
   return (
     <div
       role="alert"
-      className="flex items-start gap-2 rounded-control border border-danger-text/30 bg-danger-text/5 p-3 text-sm text-danger-text"
+      className="flex items-start gap-2 rounded-control border border-danger-text/25 border-l-4 border-l-danger-text bg-danger-text/5 px-3 py-2.5 text-sm font-medium text-danger-text"
     >
       <CircleAlert size={18} strokeWidth={1.75} className="shrink-0" aria-hidden="true" />
       <span>{message}</span>

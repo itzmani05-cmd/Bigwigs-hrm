@@ -1,0 +1,131 @@
+import { useQuery } from '@tanstack/react-query'
+import {
+  addMonths,
+  eachDayOfInterval,
+  endOfMonth,
+  endOfWeek,
+  format,
+  isSameMonth,
+  startOfMonth,
+  startOfWeek,
+  subMonths,
+} from 'date-fns'
+import { ChevronLeft, ChevronRight } from 'lucide-react'
+import { useMemo, useState } from 'react'
+import { useAuth } from '../../context/AuthContext'
+import { fetchAttendanceHistory } from '../../lib/attendanceQueries'
+import { fetchCalendarYear } from '../../lib/calendarApi'
+
+const WEEKDAYS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun']
+
+const STATUS_STYLE: Record<string, { label: string; cell: string; dot: string }> = {
+  PRESENT: { label: 'Present', cell: 'bg-success/10 text-success-text', dot: 'bg-success' },
+  LATE: { label: 'Late', cell: 'bg-warning/10 text-warning-text', dot: 'bg-warning' },
+  EARLY_CHECKOUT: { label: 'Early checkout', cell: 'bg-warning/10 text-warning-text', dot: 'bg-warning' },
+  ABSENT: { label: 'Absent', cell: 'bg-danger/10 text-danger-text', dot: 'bg-danger' },
+}
+const HOLIDAY_STYLE = { label: 'Holiday', cell: 'bg-tertiary/15 text-on-surface', dot: 'bg-tertiary' }
+
+/** A month grid of the signed-in employee's own attendance, with company holidays marked. */
+const AttendanceCalendar = () => {
+  const { profile } = useAuth()
+  const employeeId = profile?.employeeId
+  const [month, setMonth] = useState(() => new Date())
+  const monthKey = format(month, 'yyyy-MM')
+
+  const { data: history } = useQuery({
+    queryKey: ['attendance', 'calendar', employeeId, monthKey],
+    queryFn: () => fetchAttendanceHistory({ employeeId: employeeId!, month, page: 1, limit: 100 }),
+    enabled: Boolean(employeeId),
+  })
+  const { data: calendar } = useQuery({
+    queryKey: ['calendar', 'year', month.getFullYear()],
+    queryFn: () => fetchCalendarYear(month.getFullYear()),
+    staleTime: 5 * 60_000,
+  })
+
+  const statusByDay = useMemo(
+    () => new Map((history?.items ?? []).map((record) => [record.attendanceDate.slice(0, 10), record.status])),
+    [history],
+  )
+  const holidayByDay = useMemo(
+    () =>
+      new Map(
+        (calendar?.holidays ?? []).filter((h) => h.isActive).map((holiday) => [holiday.holidayDate.slice(0, 10), holiday.name]),
+      ),
+    [calendar],
+  )
+
+  const days = eachDayOfInterval({
+    start: startOfWeek(startOfMonth(month), { weekStartsOn: 1 }),
+    end: endOfWeek(endOfMonth(month), { weekStartsOn: 1 }),
+  })
+  const todayKey = format(new Date(), 'yyyy-MM-dd')
+
+  return (
+    <div className="w-full max-w-[19rem] rounded-surface border border-border-base bg-surface-container-lowest p-3">
+      <div className="mb-2 flex items-center justify-between gap-2">
+        <h4 className="text-xs font-semibold text-on-surface">My calendar</h4>
+        <div className="flex items-center rounded-control border border-border-base bg-surface-container-lowest">
+          <button
+            type="button"
+            aria-label="Previous month"
+            onClick={() => setMonth((m) => subMonths(m, 1))}
+            className="flex h-7 w-7 items-center justify-center text-on-surface-variant transition-colors hover:bg-surface-container-low"
+          >
+            <ChevronLeft size={14} />
+          </button>
+          <span className="min-w-24 px-1 text-center text-xs font-semibold text-on-surface">{format(month, 'MMMM yyyy')}</span>
+          <button
+            type="button"
+            aria-label="Next month"
+            onClick={() => setMonth((m) => addMonths(m, 1))}
+            className="flex h-7 w-7 items-center justify-center text-on-surface-variant transition-colors hover:bg-surface-container-low"
+          >
+            <ChevronRight size={14} />
+          </button>
+        </div>
+      </div>
+
+      <div className="grid grid-cols-7 gap-0.5 text-center text-[10px] font-semibold uppercase tracking-wide text-on-surface-variant">
+        {WEEKDAYS.map((day) => (
+          <div key={day} className="py-0.5">
+            {day}
+          </div>
+        ))}
+      </div>
+      <div className="grid grid-cols-7 gap-0.5">
+        {days.map((day) => {
+          const key = format(day, 'yyyy-MM-dd')
+          const inMonth = isSameMonth(day, month)
+          const status = statusByDay.get(key)
+          const holiday = holidayByDay.get(key)
+          const style = status ? STATUS_STYLE[status] : holiday ? HOLIDAY_STYLE : undefined
+          const title = [holiday, status ? STATUS_STYLE[status]?.label : undefined].filter(Boolean).join(' · ')
+          return (
+            <div
+              key={key}
+              title={title || undefined}
+              className={`flex h-8 items-center justify-center rounded text-xs tabular-nums ${
+                inMonth ? (style?.cell ?? 'text-on-surface') : 'text-on-surface-variant/40'
+              } ${key === todayKey ? 'ring-2 ring-primary/50' : ''}`}
+            >
+              <span className="font-medium">{format(day, 'd')}</span>
+            </div>
+          )
+        })}
+      </div>
+
+      <ul className="mt-3 grid grid-cols-3 gap-x-2 gap-y-1.5 border-t border-border-base pt-3 text-[11px] text-on-surface-variant" aria-label="Legend">
+        {[...Object.values(STATUS_STYLE).filter((s, i, a) => a.findIndex((x) => x.label === s.label) === i), HOLIDAY_STYLE].map((s) => (
+          <li key={s.label} className="flex items-center gap-1.5 whitespace-nowrap">
+            <span className={`h-2.5 w-2.5 shrink-0 rounded-sm ${s.dot}`} aria-hidden="true" />
+            {s.label}
+          </li>
+        ))}
+      </ul>
+    </div>
+  )
+}
+
+export default AttendanceCalendar

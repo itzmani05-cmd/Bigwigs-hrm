@@ -1,14 +1,14 @@
 import { keepPreviousData, useQuery } from '@tanstack/react-query'
 import { addDays, addMonths, addWeeks, format, parseISO } from 'date-fns'
-import { ChevronLeft, ChevronRight, Clock, Download, LogOut, Timer, UserCheck, UserX } from 'lucide-react'
+import { ChevronLeft, ChevronRight, Download } from 'lucide-react'
 import { useState } from 'react'
 import { buttonClass } from '../../components/ui/Button'
 import FilterBar, { filterFieldClass } from '../../components/ui/FilterBar'
 import PersonCell from '../../components/ui/PersonCell'
-import StatTile from '../../components/ui/StatTile'
 import { tableBusyClass, tableClass, tableFrameClass, tbodyClass, tdClass, thClass, theadClass, trClass } from '../../components/ui/tableStyles'
 import { EmptyState, ErrorState } from '../../components/ui/States'
 import { TableSkeleton } from '../../components/ui/Skeleton'
+import DayWiseAttendance from '../../components/attendance/DayWiseAttendance'
 import Tabs from '../../components/ui/Tabs'
 import { useAuth } from '../../context/AuthContext'
 import { api, getApiErrorMessage } from '../../lib/api'
@@ -126,14 +126,6 @@ const AttendanceReportsPage = () => {
         <ErrorState message={getApiErrorMessage(error, 'Could not load the report.')} />
       ) : data ? (
         <>
-          <div className="stagger grid grid-cols-2 gap-gutter lg:grid-cols-5" role="group" aria-label="Attendance totals for this period">
-            <StatTile label="Present" value={data.totals.present} icon={UserCheck} tone="success" />
-            <StatTile label="Late" value={data.totals.late} icon={Clock} tone="warning" />
-            <StatTile label="Early checkout" value={data.totals.earlyCheckout} icon={LogOut} tone="primary" />
-            <StatTile label="Absent" value={data.totals.absent} icon={UserX} tone="neutral" alert={data.totals.absent > 0} />
-            <StatTile label="Hours worked" value={formatMinutes(data.totals.workMinutes)} icon={Timer} tone="primary" />
-          </div>
-
           {data.rows.length === 0 ? (
             <EmptyState message="No attendance recorded" hint="There are no attendance records for this period." />
           ) : (
@@ -143,7 +135,11 @@ const AttendanceReportsPage = () => {
                 {data.rows.map((row, index) => (
                   <li key={row.employeeId} className="px-4 py-3">
                     <div className="flex items-center justify-between gap-3">
-                      <PersonCell name={row.name} seed={index} secondary={[row.employeeCode, row.department].filter(Boolean).join(' · ')} />
+                      {canFilter ? (
+                        <PersonCell name={row.name} seed={index} secondary={[row.employeeCode, row.department].filter(Boolean).join(' · ')} />
+                      ) : (
+                        <span className="text-sm font-medium text-on-surface">Total hours</span>
+                      )}
                       <span className="shrink-0 text-sm font-semibold tabular-nums text-on-surface">{formatMinutes(row.workMinutes)}</span>
                     </div>
                     <p className="mt-1.5 pl-11 text-xs tabular-nums text-on-surface-variant">
@@ -159,8 +155,8 @@ const AttendanceReportsPage = () => {
                 <table className={tableClass}>
                   <thead className={theadClass}>
                     <tr>
-                      <th className={thClass}>Employee</th>
-                      <th className={thClass}>Department</th>
+                      {canFilter && <th className={thClass}>Employee</th>}
+                      {canFilter && <th className={thClass}>Department</th>}
                       <th className={`${thClass} text-right`}>Present</th>
                       <th className={`${thClass} text-right`}>Late</th>
                       <th className={`${thClass} text-right`}>Early out</th>
@@ -174,10 +170,12 @@ const AttendanceReportsPage = () => {
                   <tbody className={tbodyClass}>
                     {data.rows.map((row, index) => (
                       <tr key={row.employeeId} className={trClass}>
-                        <td className={tdClass}>
-                          <PersonCell name={row.name} seed={index} secondary={row.employeeCode} />
-                        </td>
-                        <td className={`${tdClass} text-on-surface-variant`}>{row.department ?? '—'}</td>
+                        {canFilter && (
+                          <td className={tdClass}>
+                            <PersonCell name={row.name} seed={index} secondary={row.employeeCode} />
+                          </td>
+                        )}
+                        {canFilter && <td className={`${tdClass} text-on-surface-variant`}>{row.department ?? '—'}</td>}
                         <td className={`${tdClass} text-right tabular-nums`}>{count(row.present)}</td>
                         <td className={`${tdClass} text-right tabular-nums`}>{count(row.late)}</td>
                         <td className={`${tdClass} text-right tabular-nums`}>{count(row.earlyCheckout)}</td>
@@ -195,6 +193,8 @@ const AttendanceReportsPage = () => {
           )}
         </>
       ) : null}
+
+      {data && period !== 'daily' && <DayWiseAttendance fromDate={data.fromDate} toDate={data.toDate} paginate={period === 'monthly'} />}
     </div>
   )
 }

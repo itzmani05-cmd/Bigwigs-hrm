@@ -1,7 +1,7 @@
 import { useQuery } from '@tanstack/react-query'
 import { addMonths, format, subMonths } from 'date-fns'
 import { ChevronLeft, ChevronRight, History } from 'lucide-react'
-import { useState } from 'react'
+import { useState, type ReactNode } from 'react'
 import { getApiErrorMessage } from '../../lib/api'
 import { fetchAttendanceHistory } from '../../lib/attendanceQueries'
 import { formatMinutes } from '../../lib/duration'
@@ -26,7 +26,8 @@ const STATUS_OPTIONS = [
 const selectClass =
   'h-9 rounded-control border border-border-base bg-surface-container-lowest px-3 text-sm text-on-surface focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20'
 
-const AttendanceHistoryCard = () => {
+/** `children` renders inside the same card, under the history table (used for the period report). */
+const AttendanceHistoryCard = ({ children }: { children?: ReactNode }) => {
   const { profile } = useAuth()
   const employeeId = profile?.employeeId
   const [month, setMonth] = useState(() => new Date())
@@ -167,6 +168,8 @@ const AttendanceHistoryCard = () => {
         totalPages={totalPages}
         onPageChange={setPage}
       />
+
+      {children && <div className="border-t border-border-base p-5">{children}</div>}
     </Card>
   )
 }
