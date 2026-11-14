@@ -13,6 +13,10 @@ export class QueryAttendanceDto extends PaginationQueryDto {
 
   @IsOptional()
   @IsUUID('4')
+  shiftId?: string;
+
+  @IsOptional()
+  @IsUUID('4')
   teamId?: string;
 
   @IsOptional()

@@ -91,18 +91,18 @@ const readCollapsed = () => {
 }
 
 const topLevelClass = (active: boolean, collapsed = false) =>
-  `relative flex h-9 items-center gap-3 rounded-control px-3 text-sm transition-colors duration-150 ease-in-out ${
+  `group/nav relative flex h-10 items-center gap-3 rounded-control px-3 text-sm transition-all duration-150 ease-in-out ${
     collapsed ? 'md:justify-center md:px-0' : ''
   } ${
     active
-      ? 'bg-sidebar-active font-semibold text-sidebar-text-strong'
-      : 'font-medium text-sidebar-text hover:bg-sidebar-hover hover:text-sidebar-text-strong'
+      ? "bg-sidebar-active font-semibold text-sidebar-text-strong before:absolute before:-left-3 before:top-2 before:bottom-2 before:w-[3px] before:rounded-r-full before:bg-primary before:content-[''] [&>svg:first-child]:text-primary"
+      : 'font-medium text-sidebar-text hover:bg-sidebar-hover hover:text-sidebar-text-strong hover:[&>svg:first-child]:text-primary'
   }`
 
 const SectionLabel = ({ children, collapsed }: { children: ReactNode; collapsed: boolean }) => (
   <>
     <p
-      className={`px-3 pb-1 pt-3 text-[11px] font-semibold uppercase tracking-[0.08em] text-sidebar-muted ${collapsed ? 'md:hidden' : ''}`}
+      className={`px-3 pb-1.5 pt-4 text-[10.5px] font-semibold uppercase tracking-[0.1em] text-sidebar-muted/80 ${collapsed ? 'md:hidden' : ''}`}
     >
       {children}
     </p>
@@ -262,7 +262,7 @@ const Sidebar = ({ mobileOpen = false, onClose }: { mobileOpen?: boolean; onClos
         } ${mobileOpen ? 'translate-x-0' : ''}`}
       >
         <div
-          className={`flex h-20 shrink-0 items-center justify-between gap-2 px-2 ${
+          className={`mx-3 mb-1 flex h-20 shrink-0 items-center justify-between gap-2 border-b border-sidebar-border px-0 ${
             collapsed ? 'md:h-auto md:flex-col md:justify-center md:gap-2 md:py-4' : ''
           }`}
         >
@@ -273,7 +273,7 @@ const Sidebar = ({ mobileOpen = false, onClose }: { mobileOpen?: boolean; onClos
             width={262}
             height={88}
             decoding="async"
-            className={`app-logo ml-3 h-14 w-auto object-contain ${collapsed ? 'md:hidden' : ''}`}
+            className={`app-logo ml-1 h-14 w-auto object-contain ${collapsed ? 'md:hidden' : ''}`}
           />
           {/* Icon rail: just the B mark. */}
           {collapsed && (

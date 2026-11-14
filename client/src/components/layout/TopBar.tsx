@@ -11,7 +11,7 @@ import Breadcrumbs from './Breadcrumbs'
 import StickyNotesPopover from './StickyNotesPopover'
 
 const iconButton =
-  'flex h-8 w-8 items-center justify-center rounded-surface text-on-surface-variant transition-all hover:bg-surface-container active:scale-95'
+  'flex h-9 w-9 items-center justify-center rounded-full text-on-surface-variant transition-all hover:bg-primary/10 hover:text-primary active:scale-95'
 
 /**
  * One fixed set of actions on every page. Roles and Audit Flags live in the
@@ -48,7 +48,7 @@ const TopBar = ({ onMenuClick }: { onMenuClick?: () => void }) => {
   }
 
   return (
-    <header className="sticky top-0 z-10 flex h-16 shrink-0 items-center justify-between gap-4 border-b border-border-base bg-header px-4 shadow-sm md:px-margin-page">
+    <header className="sticky top-0 z-10 flex h-16 shrink-0 items-center justify-between gap-4 border-b border-border-base bg-header/85 px-4 shadow-[0_1px_8px_rgb(15_23_42/0.04)] backdrop-blur-md supports-[backdrop-filter]:bg-header/75 md:px-margin-page">
       <div className="flex items-center gap-3 md:gap-6">
         <button
           type="button"
@@ -77,6 +77,7 @@ const TopBar = ({ onMenuClick }: { onMenuClick?: () => void }) => {
         </Link>
         <StickyNotesPopover />
         <NotificationBell />
+        <span aria-hidden="true" className="mx-1 hidden h-6 w-px bg-border-base sm:block" />
         <div ref={menuRef} className="relative">
           <button
             type="button"
@@ -85,11 +86,14 @@ const TopBar = ({ onMenuClick }: { onMenuClick?: () => void }) => {
             aria-expanded={menuOpen}
             aria-label={`${name} — account menu`}
             title={name}
-            className="flex items-center gap-1 rounded-full p-0.5 pr-1.5 transition-colors hover:bg-surface-container"
+            className="flex items-center gap-2 rounded-full p-0.5 pr-2 transition-colors hover:bg-primary/10"
           >
-            <span className="relative flex h-8 w-8 shrink-0 items-center justify-center overflow-hidden rounded-full bg-primary text-xs font-bold text-on-primary">
+            <span className="relative flex h-9 w-9 shrink-0 items-center justify-center overflow-hidden rounded-full bg-primary text-xs font-bold text-on-primary ring-2 ring-primary/20">
               {initialsOf(name)}
               <AvatarPhoto src={employeePhotoSrc(profile?.employeeId, profile?.profilePhotoUrl)} />
+            </span>
+            <span aria-hidden="true" className="hidden max-w-[10rem] truncate text-sm font-medium text-on-surface lg:block">
+              {name}
             </span>
             <ChevronDown
               size={16}

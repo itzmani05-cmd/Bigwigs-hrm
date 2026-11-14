@@ -149,6 +149,9 @@ const AttendanceReportsPage = () => {
                     <p className="mt-1.5 pl-11 text-xs tabular-nums text-on-surface-variant">
                       Present {row.present} · Late {row.late} · Early out {row.earlyCheckout} · Absent {row.absent}
                     </p>
+                    <p className="mt-0.5 pl-11 text-xs tabular-nums text-on-surface-variant">
+                      Permission {row.permissionLeave} · Half-day permission {row.halfDayPermission} · LOP {row.lopLeave}
+                    </p>
                   </li>
                 ))}
               </ul>
@@ -162,6 +165,9 @@ const AttendanceReportsPage = () => {
                       <th className={`${thClass} text-right`}>Late</th>
                       <th className={`${thClass} text-right`}>Early out</th>
                       <th className={`${thClass} text-right`}>Absent</th>
+                      <th className={`${thClass} text-right`}>Permission leave</th>
+                      <th className={`${thClass} text-right`}>Half day permission</th>
+                      <th className={`${thClass} text-right`}>LOP leave</th>
                       <th className={`${thClass} text-right`}>Hours worked</th>
                     </tr>
                   </thead>
@@ -176,6 +182,9 @@ const AttendanceReportsPage = () => {
                         <td className={`${tdClass} text-right tabular-nums`}>{count(row.late)}</td>
                         <td className={`${tdClass} text-right tabular-nums`}>{count(row.earlyCheckout)}</td>
                         <td className={`${tdClass} text-right tabular-nums`}>{count(row.absent)}</td>
+                        <td className={`${tdClass} text-right tabular-nums`}>{count(row.permissionLeave)}</td>
+                        <td className={`${tdClass} text-right tabular-nums`}>{count(row.halfDayPermission)}</td>
+                        <td className={`${tdClass} text-right tabular-nums`}>{count(row.lopLeave)}</td>
                         <td className={`${tdClass} text-right font-semibold tabular-nums text-on-surface`}>{formatMinutes(row.workMinutes)}</td>
                       </tr>
                     ))}
