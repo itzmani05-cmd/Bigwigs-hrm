@@ -82,12 +82,12 @@ interface NavItem {
 const collapsed = true
 
 const topLevelClass = (active: boolean, collapsed = false) =>
-  `group/nav relative flex h-10 items-center gap-3 rounded-control px-3 text-sm transition-all duration-150 ease-in-out ${
-    collapsed ? 'md:justify-center md:px-0' : ''
+  `relative flex h-10 items-center gap-3 rounded-xl px-3 text-sm transition-all duration-150 ease-in-out ${
+    collapsed ? 'md:mx-auto md:h-11 md:w-11 md:justify-center md:px-0' : ''
   } ${
     active
-      ? "bg-sidebar-active font-semibold text-sidebar-text-strong before:absolute before:-left-3 before:top-2 before:bottom-2 before:w-[3px] before:rounded-r-full before:bg-primary before:content-[''] [&>svg:first-child]:text-primary"
-      : 'font-medium text-sidebar-text hover:bg-sidebar-hover hover:text-sidebar-text-strong hover:[&>svg:first-child]:text-primary'
+      ? 'bg-sidebar-text-strong font-semibold text-sidebar shadow-sm'
+      : 'font-medium text-sidebar-text hover:bg-sidebar-hover hover:text-sidebar-text-strong'
   }`
 
 const SectionLabel = ({ children, collapsed }: { children: ReactNode; collapsed: boolean }) => (
