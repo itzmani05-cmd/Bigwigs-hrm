@@ -45,7 +45,6 @@ export class PayrollOverviewService {
       recentRuns,
       pendingPayments,
       unpublishedPayslips,
-      declarationsDone,
     ] = await Promise.all([
       this.prisma.employee.groupBy({
         by: ['employmentStatus'],
@@ -78,14 +77,6 @@ export class PayrollOverviewService {
       }),
       this.prisma.payslip.count({
         where: { status: { in: ['GENERATED', 'REGENERATED'] } },
-      }),
-      this.prisma.employee.count({
-        where: {
-          salaries: { some: onPayroll },
-          taxDeclarations: {
-            some: { financialYear, status: { in: ['SUBMITTED', 'VERIFIED'] } },
-          },
-        },
       }),
     ]);
 
@@ -123,7 +114,6 @@ export class PayrollOverviewService {
       runPayments = { unpaid, unpublished };
     }
 
-    const pendingDeclarations = Math.max(inPayroll - declarationsDone, 0);
     const reminders: Array<{
       type: string;
       label: string;
@@ -141,14 +131,6 @@ export class PayrollOverviewService {
         type: 'RUN_IN_PROGRESS',
         label: `Complete ${monthLabel(m, y)} payroll`,
         description: `The run is ${run.status.toLowerCase()}`,
-      });
-    }
-    if (pendingDeclarations > 0) {
-      reminders.push({
-        type: 'TAX_DECLARATIONS',
-        label: 'Collect tax declarations',
-        description: `${pendingDeclarations} employee(s) yet to submit for FY ${financialYear}`,
-        count: pendingDeclarations,
       });
     }
     const pendingCount = pendingPayments._count._all;

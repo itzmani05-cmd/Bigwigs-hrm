@@ -19,7 +19,7 @@ const LeaveBalances = ({ employeeId }: { employeeId: string }) => {
   const hasBalances = Boolean(data && data.length > 0)
 
   return (
-    <section>
+    <section className="rounded-surface border border-border-base bg-surface-container-lowest p-5 shadow-sm">
       <div className="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
         <div className="flex items-center gap-3">
           <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-control bg-primary/10 text-primary">
@@ -68,7 +68,7 @@ const LeaveBalances = ({ employeeId }: { employeeId: string }) => {
       )}
 
       {hasBalances && (
-        <div className="mt-6 grid grid-cols-1 gap-gutter sm:grid-cols-2 lg:grid-cols-4">
+        <div className="mt-5 grid grid-cols-1 gap-gutter sm:grid-cols-2 lg:grid-cols-4">
           {data!.map((balance) => {
             const total = Number(balance.allocatedDays) + Number(balance.carriedForwardDays)
             const remaining = Number(balance.remainingDays)
@@ -79,7 +79,7 @@ const LeaveBalances = ({ employeeId }: { employeeId: string }) => {
             return (
               <div
                 key={balance.id}
-                className="flex flex-col gap-4 rounded-surface border border-border-base bg-surface-container-lowest p-4 shadow-sm transition-colors hover:border-primary/30"
+                className="flex flex-col gap-4 rounded-surface border border-border-base bg-surface-container-low p-4 transition-colors hover:border-primary/40 hover:bg-surface-container-lowest"
               >
                 <div className="flex items-center gap-3">
                   <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-control bg-primary/10 text-primary">
@@ -105,14 +105,18 @@ const LeaveBalances = ({ employeeId }: { employeeId: string }) => {
                   <div className="h-2 bg-warning" style={{ width: `${pct(pending)}%` }} />
                 </div>
 
-                <div className="flex items-center justify-between text-caption text-on-surface-variant">
-                  <span className="flex items-center gap-1.5">
-                    <span className="h-2 w-2 rounded-full bg-primary" aria-hidden="true" /> Used {used}
-                  </span>
-                  <span className="flex items-center gap-1.5">
-                    <span className="h-2 w-2 rounded-full bg-warning" aria-hidden="true" /> Pending {pending}
-                  </span>
-                </div>
+                <dl className="grid grid-cols-3 divide-x divide-border-base border-t border-border-base pt-3 text-center">
+                  {[
+                    ['Total', total],
+                    ['Used', used],
+                    ['Pending', pending],
+                  ].map(([label, value]) => (
+                    <div key={label} className="px-1">
+                      <dd className="text-sm font-semibold tabular-nums text-on-surface">{value}</dd>
+                      <dt className="text-caption text-on-surface-variant">{label}</dt>
+                    </div>
+                  ))}
+                </dl>
               </div>
             )
           })}

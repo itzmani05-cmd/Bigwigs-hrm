@@ -85,7 +85,7 @@ const NewLeaveRequestForm = ({ employeeId }: { employeeId: string }) => {
 
   return (
     <div id={NEW_LEAVE_REQUEST_FORM_ID} className="rounded-surface border border-border-base bg-surface-container-lowest p-5 shadow-sm">
-      <div className="mb-6 flex items-center gap-3">
+      <div className="mb-5 flex items-center gap-3 border-b border-border-base pb-4">
         <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-control bg-primary/10 text-primary">
           <FilePlus size={18} />
         </span>

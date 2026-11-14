@@ -7,7 +7,6 @@ export const NotificationType = {
   LEAVE_DECIDED: 'LEAVE_DECIDED',
   PAYSLIP_PUBLISHED: 'PAYSLIP_PUBLISHED',
   PAYMENT_FAILED: 'PAYMENT_FAILED',
-  TAX_DECLARATION_REVIEWED: 'TAX_DECLARATION_REVIEWED',
   TASK_ASSIGNED: 'TASK_ASSIGNED',
   TASK_COMMENTED: 'TASK_COMMENTED',
   CHAT_MENTION: 'CHAT_MENTION',
@@ -224,32 +223,6 @@ export class NotificationEventsService {
         link: '/payroll',
         entityType: 'PayrollPayment',
         entityId: payment.id,
-      });
-    });
-  }
-
-  taxDeclarationReviewed(
-    declarationId: string,
-    decision: 'VERIFIED' | 'REJECTED',
-    reason?: string,
-  ) {
-    return this.safely('taxDeclarationReviewed', async () => {
-      const declaration = await this.prisma.taxDeclaration.findUnique({
-        where: { id: declarationId },
-        select: {
-          id: true,
-          financialYear: true,
-          employee: { select: { userId: true } },
-        },
-      });
-      if (!declaration) return;
-      await this.notifications.notify([declaration.employee.userId], {
-        type: NotificationType.TAX_DECLARATION_REVIEWED,
-        title: `Your FY ${declaration.financialYear} tax declaration was ${decision === 'VERIFIED' ? 'verified' : 'rejected'}`,
-        body: decision === 'REJECTED' && reason ? reason : null,
-        link: '/payroll',
-        entityType: 'TaxDeclaration',
-        entityId: declaration.id,
       });
     });
   }

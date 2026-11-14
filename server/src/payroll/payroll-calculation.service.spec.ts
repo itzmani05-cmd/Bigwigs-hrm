@@ -3,7 +3,7 @@ import { PayrollCalculationService } from './payroll-calculation.service';
 import { STATUTORY_CODES } from './engine/payroll-calculator';
 
 // Characterization tests for the service that loads a month's attendance,
-// leave, overtime, rules and tax declarations, runs the (separately tested)
+// leave, overtime and rules, runs the (separately tested)
 // engine for each employee and saves the result. Prisma is faked in memory;
 // the engine behind it is the real one, so these pin what ends up persisted.
 
@@ -124,7 +124,6 @@ interface World {
   attendance?: Row[];
   leaves?: Row[];
   overtime?: Row[];
-  declarations?: Row[];
   /** Items already booked in earlier months of the financial year. */
   priorItems?: Row[];
   /** Items already in this run (their adjustments are carried over). */
@@ -141,7 +140,6 @@ const setup = (world: World = {}) => {
     attendance: [],
     leaves: [],
     overtime: [],
-    declarations: [],
     priorItems: [],
     existingItems: [],
     ...world,
@@ -188,7 +186,6 @@ const setup = (world: World = {}) => {
     attendance: { findMany: jest.fn().mockResolvedValue(w.attendance) },
     leaveRequest: { findMany: jest.fn().mockResolvedValue(w.leaves) },
     payrollOvertime: { findMany: jest.fn().mockResolvedValue(w.overtime) },
-    taxDeclaration: { findMany: jest.fn().mockResolvedValue(w.declarations) },
     // Two different reads: earlier months' totals (by payrollRun) and this
     // run's current items (by payrollRunId).
     payrollItem: {
@@ -786,7 +783,7 @@ describe('PayrollCalculationService', () => {
     // April: all 12 months of the year are still ahead, so the projection is a full year.
     const april = { ...RUN, payrollMonth: 4 };
 
-    it('uses the new regime when the employee has no declaration', async () => {
+    it('always uses the new regime', async () => {
       const { service, tx } = setup({
         run: april,
         employees: [highEarner()],
@@ -802,41 +799,6 @@ describe('PayrollCalculationService', () => {
         status: 'CALCULATED',
       });
       expect(data.totalTax).toBeGreaterThan(0);
-    });
-
-    it('uses the regime and amounts from a submitted or verified declaration', async () => {
-      const declaration = {
-        id: 'decl-1',
-        employeeId: 'emp-1',
-        taxRegime: 'OLD',
-        rentPaid: 180000,
-        investments: 120000,
-        medicalInsurance: 20000,
-      };
-      const neu = setup({ run: april, employees: [highEarner()] });
-      await neu.service.calculate('run-1');
-      const old = setup({
-        run: april,
-        employees: [highEarner()],
-        declarations: [declaration],
-      });
-      await old.service.calculate('run-1');
-
-      const create = old.tx.taxComputation.createMany.mock.calls[0][0].data[0];
-      expect(create).toMatchObject({
-        regime: 'OLD',
-        taxDeclarationId: 'decl-1',
-      });
-      expect(create.totalTax).not.toBe(
-        neu.tx.taxComputation.createMany.mock.calls[0][0].data[0].totalTax,
-      );
-      expect(old.prisma.taxDeclaration.findMany.mock.calls[0][0].where).toEqual(
-        {
-          employeeId: { in: ['emp-1'] },
-          financialYear: '2026-2027',
-          status: { in: ['SUBMITTED', 'VERIFIED'] },
-        },
-      );
     });
 
     it('projects the year only from months it has data for (no earlier items means a low projection)', async () => {

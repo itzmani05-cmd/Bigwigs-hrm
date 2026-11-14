@@ -1,5 +1,5 @@
 import { keepPreviousData, useQuery } from '@tanstack/react-query'
-import { Banknote, CalendarClock, Clock, FileCheck2, Plus, Send, Users } from 'lucide-react'
+import { Banknote, CalendarClock, Clock, Plus, Send, Users } from 'lucide-react'
 import { lazy, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import RequirePermission from '../../components/layout/RequirePermission'
@@ -23,7 +23,6 @@ const PayrollSummaryChart = lazy(() => import('../../components/payroll/PayrollS
 const REMINDER_STYLE: Record<string, { tone: string; icon: typeof Clock; to: string }> = {
   RUN_NOT_CREATED: { tone: 'bg-danger/10 text-danger-text', icon: Clock, to: '/payroll/runs' },
   RUN_IN_PROGRESS: { tone: 'bg-warning/10 text-warning-text', icon: Clock, to: '/payroll/runs' },
-  TAX_DECLARATIONS: { tone: 'bg-warning/10 text-warning-text', icon: FileCheck2, to: '/payroll/tax-declarations' },
   PENDING_PAYMENTS: { tone: 'bg-info/10 text-info-text', icon: Banknote, to: '/payroll/runs' },
   UNPUBLISHED_PAYSLIPS: { tone: 'bg-primary/10 text-primary', icon: Send, to: '/payroll/runs' },
 }

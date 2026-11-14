@@ -38,7 +38,6 @@ import {
   type EmployeeSalaryWithComponents,
 } from './payroll-employees.service';
 import { employeeName, lockKey, num, numOrNull, toDate } from './payroll.util';
-import { declarationAmounts } from './tax-declarations.service';
 
 /** Components the engine writes lines for, created on first use. */
 const RESERVED_COMPONENTS: Array<{
@@ -219,7 +218,6 @@ export class PayrollCalculationService {
       attendance,
       leaves,
       overtime,
-      declarations,
       priorItems,
       existingItems,
     ] = await Promise.all([
@@ -283,13 +281,6 @@ export class PayrollCalculationService {
         },
         select: { id: true, employeeId: true, amount: true },
       }),
-      this.prisma.taxDeclaration.findMany({
-        where: {
-          employeeId: { in: ids },
-          financialYear,
-          status: { in: ['SUBMITTED', 'VERIFIED'] },
-        },
-      }),
       this.priorItemsInFinancialYear(ids, run, financialYear),
       this.prisma.payrollItem.findMany({
         where: { payrollRunId: runId, employeeId: { in: ids } },
@@ -311,7 +302,6 @@ export class PayrollCalculationService {
     const attendanceBy = byEmployee(attendance);
     const leavesBy = byEmployee(leaves);
     const overtimeBy = byEmployee(overtime);
-    const declarationBy = new Map(declarations.map((d) => [d.employeeId, d]));
     const priorBy = byEmployee(priorItems);
     const adjustmentsBy = new Map<string, CarriedAdjustment[]>(
       existingItems.map((item) => [
@@ -364,7 +354,6 @@ export class PayrollCalculationService {
         lastEnd,
       );
 
-      const declaration = declarationBy.get(employee.id) ?? null;
       const prior = priorBy.get(employee.id) ?? [];
       const adjustments = adjustmentsBy.get(employee.id) ?? [];
       const overtimeRows = overtimeBy.get(employee.id) ?? [];
@@ -423,8 +412,9 @@ export class PayrollCalculationService {
             tdsEnabled: tdsRule !== null,
           },
           tax: {
-            regime: declaration?.taxRegime ?? 'NEW',
-            declaration: declaration ? declarationAmounts(declaration) : null,
+            // Tax declarations were removed: everyone is taxed under the new regime with no declared deductions.
+            regime: 'NEW',
+            declaration: null,
             ytdTaxableIncome,
             ytdTds: round2(prior.reduce((s, p) => s + p.tds, 0)),
             monthsLeftIncludingCurrent: monthsLeft,
@@ -435,7 +425,7 @@ export class PayrollCalculationService {
           salary,
           adjustments,
           overtimeIds: overtimeRows.map((o) => o.id),
-          declarationId: declaration?.id ?? null,
+          declarationId: null,
           ytdTaxableIncome,
           result,
         });

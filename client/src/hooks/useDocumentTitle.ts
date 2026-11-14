@@ -44,7 +44,6 @@ const TITLES: Array<[string, string]> = [
   ['/payroll/salary-structures', 'Salary structures'],
   ['/payroll/components', 'Pay components'],
   ['/payroll/statutory-rules', 'Statutory rules'],
-  ['/payroll/tax-declarations', 'Tax declarations'],
   ['/payroll/reports', 'Payroll reports'],
   ['/payroll', 'Payroll'],
   ['/spreadsheet', 'Spreadsheet'],

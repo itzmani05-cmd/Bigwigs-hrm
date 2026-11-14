@@ -9,8 +9,6 @@ import { PayrollSetupController } from './payroll-setup.controller';
 import { SalaryComponentsService } from './salary-components.service';
 import { SalaryStructuresService } from './salary-structures.service';
 import { StatutoryRulesService } from './statutory-rules.service';
-import { TaxDeclarationsController } from './tax-declarations.controller';
-import { TaxDeclarationsService } from './tax-declarations.service';
 
 /**
  * Payroll processing: salary setup, employee salaries, monthly runs
@@ -22,7 +20,6 @@ import { TaxDeclarationsService } from './tax-declarations.service';
     PayrollSetupController,
     PayrollEmployeesController,
     PayrollRunsController,
-    TaxDeclarationsController,
   ],
   providers: [
     SalaryComponentsService,
@@ -32,7 +29,6 @@ import { TaxDeclarationsService } from './tax-declarations.service';
     PayrollCalculationService,
     PayrollRunsService,
     PayrollOverviewService,
-    TaxDeclarationsService,
   ],
 })
 export class PayrollModule {}

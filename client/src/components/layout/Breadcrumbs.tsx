@@ -11,7 +11,6 @@ const LABELS: Record<string, string> = {
   'audit-flags': 'Audit Flags',
   'salary-structures': 'Salary Structures',
   'statutory-rules': 'Statutory Rules',
-  'tax-declarations': 'Tax Declarations',
   calendar: 'Holidays & Events',
   settings: 'Profile',
   roles: 'Roles & Permissions',

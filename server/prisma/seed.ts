@@ -389,7 +389,7 @@ const permissionCatalog: Array<{
     module: 'payroll',
     action: 'read',
     description:
-      'View payroll runs, employee salaries, salary setup and tax declarations',
+      'View payroll runs, employee salaries, salary setup',
   },
   {
     module: 'payroll',
@@ -406,16 +406,6 @@ const permissionCatalog: Array<{
     module: 'payroll',
     action: 'approve',
     description: 'Approve, finalize and pay payroll runs, and publish payslips',
-  },
-  {
-    module: 'tax-declarations',
-    action: 'verify',
-    description: "Verify or reject employees' tax declarations, or file one for them",
-  },
-  {
-    module: 'tax-declarations',
-    action: 'submit',
-    description: 'File your own tax declaration',
   },
 
   { module: 'clients', action: 'read', description: 'View billing clients' },
@@ -754,8 +744,6 @@ const rolePermissionMap: Record<
       'payroll:manage',
       'payroll:process',
       'payroll:approve',
-      'tax-declarations:verify',
-      'tax-declarations:submit',
       ...assetManagerPermissions,
       'chat:moderate',
       'audit-flags:read',
@@ -883,7 +871,6 @@ const rolePermissionMap: Record<
       'work-sessions:manage',
       'activity:read',
       'payroll-reports:read',
-      'tax-declarations:submit',
       ...selfServiceAssetPermissions,
       ...chatPermissions,
     ],

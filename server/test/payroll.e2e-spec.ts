@@ -62,7 +62,6 @@ suite('Payroll (e2e)', () => {
       ['get', '/api/v1/payroll/employees'],
       ['get', '/api/v1/payroll/runs'],
       ['get', '/api/v1/payroll/overview'],
-      ['get', '/api/v1/payroll/tax-declarations'],
       ['get', '/api/v1/payroll/reports/summary'],
       ['get', '/api/v1/payroll/reports/payroll-register'],
     ];
@@ -422,82 +421,6 @@ suite('Payroll (e2e)', () => {
           effectiveFrom: '2026-04-01',
         })
         .expect(400);
-    });
-  });
-
-  // -------------------------------------------------------------------------
-  describe('tax declarations', () => {
-    const body = {
-      financialYear: '2026-2027',
-      taxRegime: 'OLD',
-      rentPaid: 180000,
-      investments: 120000,
-      medicalInsurance: 20000,
-    };
-
-    it('lets an employee save, view and submit their own declaration', async () => {
-      await alice
-        .put('/api/v1/payroll/my/tax-declaration')
-        .send(body)
-        .expect(200);
-      const mine = await alice
-        .get('/api/v1/payroll/my/tax-declaration?financialYear=2026-2027')
-        .expect(200);
-      expect(JSON.stringify(mine.body)).toContain('OLD');
-      await alice
-        .post('/api/v1/payroll/my/tax-declaration/submit')
-        .send({ financialYear: '2026-2027' })
-        .expect(201);
-    });
-
-    it('rejects a malformed financial year', async () => {
-      await alice
-        .put('/api/v1/payroll/my/tax-declaration')
-        .send({ ...body, financialYear: '2026-2029' })
-        .expect(400);
-    });
-
-    it('lets the administrator review, reject and verify', async () => {
-      const list = await admin
-        .get('/api/v1/payroll/tax-declarations?financialYear=2026-2027')
-        .expect(200);
-      const entry = list.body.items.find(
-        (d: any) => d.employee.id === ids.aliceEmployee,
-      );
-      expect(entry.declaration).not.toBeNull();
-      ids.declaration = entry.declaration.id;
-
-      await admin
-        .post(`/api/v1/payroll/tax-declarations/${ids.declaration}/reject`)
-        .send({ reason: 'Please attach proofs' })
-        .expect(201);
-      await admin
-        .post(`/api/v1/payroll/tax-declarations/${ids.declaration}/reject`)
-        .send({})
-        .expect(400);
-
-      // Resubmit and verify.
-      await alice
-        .put('/api/v1/payroll/my/tax-declaration')
-        .send(body)
-        .expect(200);
-      await alice
-        .post('/api/v1/payroll/my/tax-declaration/submit')
-        .send({ financialYear: '2026-2027' })
-        .expect(201);
-      await admin
-        .post(`/api/v1/payroll/tax-declarations/${ids.declaration}/verify`)
-        .expect(201);
-      await admin
-        .get(`/api/v1/payroll/tax-declarations/${ids.declaration}`)
-        .expect(200);
-    });
-
-    it('lets the administrator file a declaration for an employee', async () => {
-      await admin
-        .put(`/api/v1/payroll/tax-declarations/employees/${ids.bobEmployee}`)
-        .send({ ...body, taxRegime: 'NEW' })
-        .expect(200);
     });
   });
 

@@ -10,7 +10,6 @@ import {
   Layers,
   Landmark,
   ListPlus,
-  Receipt,
   Users,
   type LucideIcon,
 } from 'lucide-react'
@@ -76,7 +75,6 @@ const PAYROLL_TAB_ICONS: Record<string, LucideIcon> = {
   '/payroll/salary-structures': Layers,
   '/payroll/components': ListPlus,
   '/payroll/statutory-rules': Landmark,
-  '/payroll/tax-declarations': Receipt,
   '/payroll/reports': BarChart3,
 }
 

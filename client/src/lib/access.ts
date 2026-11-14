@@ -44,7 +44,6 @@ export const PAYROLL_TABS = [
   { to: '/payroll/salary-structures', label: 'Salary Structures', end: false },
   { to: '/payroll/components', label: 'Components', end: false },
   { to: '/payroll/statutory-rules', label: 'Statutory Rules', end: false },
-  { to: '/payroll/tax-declarations', label: 'Tax Declarations', end: false },
   { to: '/payroll/reports', label: 'Reports', end: false },
 ]
 

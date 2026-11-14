@@ -372,7 +372,7 @@ suite('Payroll integrity (e2e)', () => {
       if (res.status === 200) expect(res.text).not.toContain('Erin');
     });
 
-    it('stops an employee reading runs, salaries and declarations', async () => {
+    it('stops an employee reading runs, salaries', async () => {
       await mallory.get(`/api/v1/payroll/runs/${ids.aug}`).expect(403);
       await mallory.get(`/api/v1/payroll/employees/${emp.carol}`).expect(403);
       await mallory
@@ -411,78 +411,11 @@ suite('Payroll integrity (e2e)', () => {
       await hr.get('/api/v1/payroll/reports/payroll-register?' + q).expect(200);
     });
 
-    it('lets an employee publish nothing and file nothing for anyone else', async () => {
-      await carolAgent
-        .put(`/api/v1/payroll/tax-declarations/employees/${emp.erin}`)
-        .send({ financialYear: '2026-2027', taxRegime: 'NEW' })
-        .expect(403);
+    it('lets an employee publish nothing', async () => {
       await carolAgent
         .post(`/api/v1/payroll/runs/${ids.aug}/payslips/publish`)
         .send({})
         .expect(403);
-    });
-  });
-
-  // -------------------------------------------------------------------------
-  describe('tax declarations cannot be edited around the review', () => {
-    const body = (rent: number) => ({
-      financialYear: '2026-2027',
-      taxRegime: 'OLD',
-      rentPaid: rent,
-      investments: 100000,
-    });
-
-    it('sends a verified declaration back for review when the employee changes it', async () => {
-      await carolAgent
-        .put('/api/v1/payroll/my/tax-declaration')
-        .send(body(100000))
-        .expect(200);
-      await carolAgent
-        .post('/api/v1/payroll/my/tax-declaration/submit')
-        .send({ financialYear: '2026-2027' })
-        .expect(201);
-      const list = await admin
-        .get('/api/v1/payroll/tax-declarations?financialYear=2026-2027')
-        .expect(200);
-      const declaration = list.body.items.find(
-        (d: any) => d.employee.id === emp.carol,
-      ).declaration;
-      await admin
-        .post(`/api/v1/payroll/tax-declarations/${declaration.id}/verify`)
-        .expect(201);
-
-      // The employee now inflates the rent after verification.
-      const edited = await carolAgent
-        .put('/api/v1/payroll/my/tax-declaration')
-        .send(body(900000));
-      const after = await h.prisma.taxDeclaration.findUnique({
-        where: { id: declaration.id },
-      });
-      // Either the edit is refused, or the declaration is no longer "verified".
-      if (edited.status < 300) {
-        expect(after.status).not.toBe('VERIFIED');
-      } else {
-        expect(Number(after.rentPaid)).toBe(100000);
-      }
-    });
-
-    it('does not let verification skip the submit step', async () => {
-      await h.prisma.taxDeclaration.deleteMany({
-        where: { employeeId: emp.gina },
-      });
-      await admin
-        .put(`/api/v1/payroll/tax-declarations/employees/${emp.gina}`)
-        .send({ financialYear: '2026-2027', taxRegime: 'NEW' })
-        .expect(200);
-      const list = await admin
-        .get('/api/v1/payroll/tax-declarations?financialYear=2026-2027')
-        .expect(200);
-      const d = list.body.items.find(
-        (x: any) => x.employee.id === emp.gina,
-      ).declaration;
-      await admin
-        .post(`/api/v1/payroll/tax-declarations/${d.id}/verify`)
-        .expect((r) => expect([201, 409]).toContain(r.status));
     });
   });
 
@@ -523,7 +456,7 @@ suite('Payroll integrity (e2e)', () => {
         .expect(201);
     });
 
-    it('rejects out-of-range amounts on rules, structures and declarations', async () => {
+    it('rejects out-of-range amounts on rules and structures', async () => {
       await admin
         .post('/api/v1/payroll/professional-tax-rules')
         .send({
@@ -539,14 +472,6 @@ suite('Payroll integrity (e2e)', () => {
           `/api/v1/payroll/salary-structures/${ids.structure}/preview?monthlyGross=1e15`,
         )
         .expect((r) => expect(r.status).toBeLessThan(500));
-      await carolAgent
-        .put('/api/v1/payroll/my/tax-declaration')
-        .send({
-          financialYear: '2026-2027',
-          taxRegime: 'OLD',
-          rentPaid: 1e15,
-        })
-        .expect(400);
     });
 
     it('rejects absurd adjustment amounts and names with a 400', async () => {
@@ -609,7 +534,6 @@ suite('Payroll integrity (e2e)', () => {
           'employees',
           'runs',
           'components',
-          'tax-declarations',
         ]) {
           await admin
             .get(`/api/v1/payroll/${path}?${qs}`)
@@ -637,8 +561,6 @@ suite('Payroll integrity (e2e)', () => {
         `/api/v1/payroll/reports/pf?payrollRunId=${NIL}`,
         '/api/v1/payroll/reports/pf?payrollRunId=nope',
         '/api/v1/payroll/overview?month=99&year=2026',
-        '/api/v1/payroll/tax-declarations?financialYear=garbage',
-        '/api/v1/payroll/my/tax-declaration?financialYear=1999-2000',
       ]) {
         await admin.get(url).expect(noServerError);
       }

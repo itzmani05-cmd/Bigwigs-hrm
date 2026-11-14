@@ -39,7 +39,7 @@ const MyRequests = () => {
 
   return (
     <div className="flex h-full flex-col overflow-hidden rounded-surface border border-border-base bg-surface-container-lowest shadow-sm">
-      <div className="flex flex-col gap-4 border-b border-border-base p-6 sm:flex-row sm:items-center sm:justify-between">
+      <div className="flex flex-col gap-4 border-b border-border-base px-5 py-4 sm:flex-row sm:items-center sm:justify-between">
         <div className="flex items-center gap-3">
           <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-control bg-primary/10 text-primary">
             <ListPlus size={18} />
@@ -49,6 +49,11 @@ const MyRequests = () => {
             <p className="text-caption text-on-surface-variant">View and track the status of your leave requests.</p>
           </div>
         </div>
+        {data && data.length > 0 && (
+          <span className="w-fit rounded-full bg-surface-container px-2.5 py-1 text-caption font-semibold text-on-surface-variant">
+            {data.length} {data.length === 1 ? 'request' : 'requests'}
+          </span>
+        )}
       </div>
       {isLoading ? (
         <ListSkeleton rows={3} variant="boxed" trailing label="Loading requests" />
@@ -75,7 +80,7 @@ const MyRequests = () => {
           </button>
         </div>
       ) : (
-        <ul className="flex flex-1 flex-col divide-y divide-border-base">
+        <ul className="flex max-h-[34rem] flex-1 flex-col divide-y divide-border-base overflow-y-auto">
           {data.map((request) => {
             const days = Number(request.durationDays)
             const sameDay = request.startDate.slice(0, 10) === request.endDate.slice(0, 10)

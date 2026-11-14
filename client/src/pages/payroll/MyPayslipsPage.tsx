@@ -1,5 +1,5 @@
 import { useQuery } from '@tanstack/react-query'
-import { Banknote, CalendarClock, Download, Eye, Landmark, TrendingDown, TrendingUp } from 'lucide-react'
+import { Banknote, CalendarClock, Download, Eye, Landmark, TrendingDown } from 'lucide-react'
 import { useMemo, useState } from 'react'
 import PayslipDetailDrawer from '../../components/payroll/PayslipDetailDrawer'
 import { payrollSelectClass } from '../../components/payroll/PayrollFilterBar'
@@ -14,8 +14,7 @@ import TableFooter from '../../components/ui/TableFooter'
 import { useAuth } from '../../context/AuthContext'
 import { api, getApiErrorMessage, toastApiError } from '../../lib/api'
 import { fetchEmployeeBankDetails } from '../../lib/bankDetailsApi'
-import { fetchMyDeclaration, financialYearOf, formatInr } from '../../lib/payrollApi'
-import MyTaxDeclaration from '../../components/payroll/MyTaxDeclaration'
+import { formatInr } from '../../lib/payrollApi'
 import {
   formatDate,
   fyLabel,
@@ -31,10 +30,9 @@ import PageHeader from '../../components/ui/PageHeader'
 
 const PAGE_SIZE = 6
 
-const TABS: Array<{ id: 'payslips' | 'salary' | 'tax'; label: string }> = [
+const TABS: Array<{ id: 'payslips' | 'salary'; label: string }> = [
   { id: 'payslips', label: 'Payslips' },
   { id: 'salary', label: 'Salary Details' },
-  { id: 'tax', label: 'Tax Declarations' },
 ]
 
 const downloadBlob = (blob: Blob, filename: string) => {
@@ -72,15 +70,6 @@ const LineTotals = ({ title, lines, total }: { title: string; lines: PayslipRow[
 
 const MyPayslipsPageContent = () => {
   const { profile, hasPermission } = useAuth()
-
-  const canSeeTax = hasPermission('tax-declarations:submit')
-  const taxYear = financialYearOf()
-  const { data: taxData, isLoading: taxLoading } = useQuery({
-    queryKey: ['my-tax-declaration', taxYear],
-    queryFn: () => fetchMyDeclaration(taxYear),
-    enabled: canSeeTax,
-  })
-  const taxDeclaration = taxData?.declaration
 
   const canReadPersonalInfo = hasPermission('employee-personal-info:read') && Boolean(profile?.employeeId)
   const { data: personalInfo } = useQuery({
@@ -135,17 +124,6 @@ const MyPayslipsPageContent = () => {
   const pageRows = filteredRows.slice((currentPage - 1) * PAGE_SIZE, currentPage * PAGE_SIZE)
 
   const latest = rows[0]
-  const ytdEarnings = rows.reduce((sum, row) => sum + row.totalEarnings, 0)
-  const ytdDeductions = rows.reduce((sum, row) => sum + row.totalDeductions, 0)
-
-  const now = new Date()
-  const currentMonthNum = now.getMonth() + 1
-  const hasCurrentMonthPayslip = rows.some(
-    (row) => row.payPeriod.payrollYear === now.getFullYear() && row.payPeriod.payrollMonth === currentMonthNum,
-  )
-  const nextPayrollDate = hasCurrentMonthPayslip
-    ? new Date(now.getFullYear(), now.getMonth() + 2, 0)
-    : new Date(now.getFullYear(), now.getMonth() + 1, 0)
 
   const handleFyChange = (value: string) => {
     setFyStartYear(Number(value))
@@ -211,36 +189,6 @@ const MyPayslipsPageContent = () => {
           </>
         }
       />
-
-      <div className="grid grid-cols-2 gap-gutter lg:grid-cols-4">
-        <StatTile
-          label="Last Paid Salary"
-          icon={Banknote}
-          tone="success"
-          value={latest ? formatInr(latest.netSalary) : '—'}
-          sublabel={latest ? monthLabel(latest.payPeriod.payrollMonth, latest.payPeriod.payrollYear) : 'No payslips yet'}
-        />
-        <StatTile
-          label="Next Payroll Date"
-          icon={CalendarClock}
-          value={formatDate(nextPayrollDate)}
-          sublabel={hasCurrentMonthPayslip ? 'Upcoming' : 'Processing this month'}
-        />
-        <StatTile
-          label="Total Earnings (YTD)"
-          icon={TrendingUp}
-          tone="success"
-          value={formatInr(ytdEarnings)}
-          sublabel={fyLabel(fyStartYear)}
-        />
-        <StatTile
-          label="Total Deductions (YTD)"
-          icon={TrendingDown}
-          tone="neutral"
-          value={formatInr(ytdDeductions)}
-          sublabel={fyLabel(fyStartYear)}
-        />
-      </div>
 
       <Tabs tabs={TABS} value={tab} onChange={setTab} />
 
@@ -360,15 +308,6 @@ const MyPayslipsPageContent = () => {
               )}
             </Card>
           )}
-
-          {tab === 'tax' &&
-            (hasPermission('tax-declarations:submit') ? (
-              <MyTaxDeclaration />
-            ) : (
-              <Card className="px-5 py-10 text-center text-sm text-on-surface-variant">
-                Contact HR to submit or update your investment declarations for {fyLabel(fyStartYear)}.
-              </Card>
-            ))}
         </div>
 
         <div className="flex flex-col gap-gutter lg:col-span-4">
@@ -406,42 +345,12 @@ const MyPayslipsPageContent = () => {
               <h2 className="text-section-heading text-on-surface">Tax Information</h2>
               <Banknote size={18} className="text-on-surface-variant" />
             </div>
-            {!canSeeTax ? (
-              <p className="mt-3 text-sm text-on-surface-variant">Contact HR for your tax details.</p>
-            ) : taxLoading ? (
-              <p className="mt-3 text-sm text-on-surface-variant">Loading…</p>
-            ) : taxDeclaration ? (
-              <dl className="mt-3 space-y-1 text-sm">
-                <div className="flex justify-between gap-3">
-                  <dt className="text-on-surface-variant">PAN</dt>
-                  <dd className="font-mono text-on-surface">{maskedPan ?? 'Not added'}</dd>
-                </div>
-                <div className="flex justify-between gap-3">
-                  <dt className="text-on-surface-variant">Tax regime</dt>
-                  <dd className="font-semibold text-on-surface">{taxDeclaration.taxRegime === 'NEW' ? 'New regime' : 'Old regime'}</dd>
-                </div>
-                <div className="flex justify-between gap-3">
-                  <dt className="text-on-surface-variant">Financial year</dt>
-                  <dd className="text-on-surface">{fyLabel(Number(taxYear.slice(0, 4)))}</dd>
-                </div>
-                <div className="flex justify-between gap-3">
-                  <dt className="text-on-surface-variant">Declaration</dt>
-                  <dd>
-                    <Badge status={taxDeclaration.status} />
-                  </dd>
-                </div>
-              </dl>
-            ) : (
-              <div className="mt-3 space-y-2 text-sm">
-                <div className="flex justify-between gap-3">
-                  <span className="text-on-surface-variant">PAN</span>
-                  <span className="font-mono text-on-surface">{maskedPan ?? 'Not added'}</span>
-                </div>
-                <p className="text-on-surface-variant">
-                  You haven&apos;t chosen a tax regime for {fyLabel(Number(taxYear.slice(0, 4)))} yet. Submit one under the Tax Declarations tab.
-                </p>
+            <dl className="mt-3 space-y-1 text-sm">
+              <div className="flex justify-between gap-3">
+                <dt className="text-on-surface-variant">PAN</dt>
+                <dd className="font-mono text-on-surface">{maskedPan ?? 'Not added'}</dd>
               </div>
-            )}
+            </dl>
           </Card>
         </div>
       </div>
