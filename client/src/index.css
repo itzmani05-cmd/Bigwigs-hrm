@@ -425,8 +425,29 @@ select:focus-visible {
   animation: auth-enter 0.35s ease-out both;
 }
 
+/* Slow, subtle drift for the login background waves. */
+@keyframes auth-wave {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(14px); }
+}
+
+.auth-wave {
+  animation: auth-wave 9s ease-in-out infinite;
+}
+
+.auth-wave-2 {
+  animation-duration: 12s;
+  animation-delay: -4s;
+}
+
+.auth-wave-3 {
+  animation-duration: 15s;
+  animation-delay: -8s;
+}
+
 @media (prefers-reduced-motion: reduce) {
-  .auth-enter {
+  .auth-enter,
+  .auth-wave {
     animation: none;
   }
 }
