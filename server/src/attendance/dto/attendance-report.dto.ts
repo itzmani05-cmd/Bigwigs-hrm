@@ -21,5 +21,9 @@ export class AttendanceReportQueryDto {
 
   @IsOptional()
   @IsUUID('4')
+  shiftId?: string;
+
+  @IsOptional()
+  @IsUUID('4')
   employeeId?: string;
 }

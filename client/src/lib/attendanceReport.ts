@@ -14,6 +14,12 @@ export interface AttendanceReportRow {
   workMinutes: number
   breakMinutes: number
   lateMinutes: number
+  /** Approved "permission" leave days in the period. */
+  permissionLeave: number
+  /** Approved half-day permission, in days (0.5 each). */
+  halfDayPermission: number
+  /** Approved unpaid (loss of pay) leave days in the period. */
+  lopLeave: number
 }
 
 export interface AttendanceReport {
@@ -28,6 +34,9 @@ export interface AttendanceReport {
     absent: number
     workMinutes: number
     lateMinutes: number
+    permissionLeave: number
+    halfDayPermission: number
+    lopLeave: number
   }
   rows: AttendanceReportRow[]
 }
@@ -36,13 +45,14 @@ export const fetchAttendanceReport = async (params: {
   period: ReportPeriod
   date: string
   departmentId?: string
+  shiftId?: string
 }) => (await api.get<AttendanceReport>('/attendance/report', { params })).data
 
 const csvCell = (value: string | number) => `"${String(value).replace(/"/g, '""')}"`
 
 /** Downloads the report rows as a CSV file. */
 export const downloadReportCsv = (report: AttendanceReport) => {
-  const header = ['Code', 'Employee', 'Department', 'Present', 'Late', 'Early checkout', 'Absent', 'Hours worked', 'Late minutes']
+  const header = ['Code', 'Employee', 'Department', 'Present', 'Late', 'Early checkout', 'Absent', 'Permission leave', 'Half day permission', 'LOP leave', 'Hours worked', 'Late minutes']
   const lines = report.rows.map((row) =>
     [
       row.employeeCode,
@@ -52,6 +62,9 @@ export const downloadReportCsv = (report: AttendanceReport) => {
       row.late,
       row.earlyCheckout,
       row.absent,
+      row.permissionLeave,
+      row.halfDayPermission,
+      row.lopLeave,
       (row.workMinutes / 60).toFixed(2),
       row.lateMinutes,
     ]

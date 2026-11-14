@@ -6,6 +6,7 @@ import {
 } from '@nestjs/common';
 import {
   AttendanceStatus,
+  LeaveStatus,
   Prisma,
   type Shift,
 } from '../../generated/prisma/client';
@@ -28,6 +29,36 @@ import {
   ReportPeriod,
   type AttendanceReportQueryDto,
 } from './dto/attendance-report.dto';
+
+/**
+ * Days of an approved leave that fall inside [from, to] (YYYY-MM-DD keys).
+ * A single half-day request counts 0.5; a half-day start/end of a longer
+ * request takes 0.5 off that edge day when the edge is inside the range.
+ */
+function leaveDaysInRange(
+  leave: {
+    startDate: Date;
+    endDate: Date;
+    isHalfDay: boolean;
+    startHalfDay: boolean;
+    endHalfDay: boolean;
+  },
+  from: string,
+  to: string,
+): number {
+  const startKey = leave.startDate.toISOString().slice(0, 10);
+  const endKey = leave.endDate.toISOString().slice(0, 10);
+  if (leave.isHalfDay) return startKey >= from && startKey <= to ? 0.5 : 0;
+  const lo = startKey > from ? startKey : from;
+  const hi = endKey < to ? endKey : to;
+  if (lo > hi) return 0;
+  const DAY = 86_400_000;
+  let days =
+    (Date.parse(`${hi}T00:00:00Z`) - Date.parse(`${lo}T00:00:00Z`)) / DAY + 1;
+  if (leave.startHalfDay && startKey >= from) days -= 0.5;
+  if (leave.endHalfDay && endKey <= to && endKey !== startKey) days -= 0.5;
+  return days;
+}
 
 const ATTENDANCE_INCLUDE = {
   employee: {
@@ -69,9 +100,10 @@ export class AttendanceService {
       status: query.status,
       attendanceDate: this.dateRangeFilter(query.fromDate, query.toDate),
       employee:
-        query.departmentId || query.teamId || search
+        query.departmentId || query.shiftId || query.teamId || search
           ? {
               departmentId: query.departmentId,
+              shiftId: query.shiftId,
               teamMemberships: query.teamId
                 ? { some: { teamId: query.teamId, isActive: true } }
                 : undefined,
@@ -122,9 +154,10 @@ export class AttendanceService {
       where: {
         employeeId: isElevated ? query.employeeId : (ownEmployeeId ?? undefined),
         attendanceDate: { gte: new Date(from), lte: new Date(to) },
-        employee: query.departmentId
-          ? { departmentId: query.departmentId }
-          : undefined,
+        employee:
+          query.departmentId || query.shiftId
+            ? { departmentId: query.departmentId, shiftId: query.shiftId }
+            : undefined,
       },
       select: {
         status: true,
@@ -152,6 +185,9 @@ export class AttendanceService {
       absent: 0,
       workMinutes: 0,
       lateMinutes: 0,
+      permissionLeave: 0,
+      halfDayPermission: 0,
+      lopLeave: 0,
     };
     for (const record of records) {
       const emp = record.employee;
@@ -187,6 +223,48 @@ export class AttendanceService {
     const rows = [...byEmployee.values()].sort((a, b) =>
       a.name.localeCompare(b.name),
     );
+
+    // Approved leave in the period, for the people already in the report.
+    const leaves = rows.length
+      ? await this.prisma.leaveRequest.findMany({
+          where: {
+            employeeId: { in: rows.map((r) => r.employeeId) },
+            status: LeaveStatus.APPROVED,
+            startDate: { lte: new Date(to) },
+            endDate: { gte: new Date(from) },
+          },
+          select: {
+            employeeId: true,
+            startDate: true,
+            endDate: true,
+            isHalfDay: true,
+            startHalfDay: true,
+            endHalfDay: true,
+            leaveType: { select: { name: true, code: true, isPaid: true } },
+          },
+        })
+      : [];
+    for (const row of rows) {
+      row.permissionLeave = 0;
+      row.halfDayPermission = 0;
+      row.lopLeave = 0;
+    }
+    const rowById = new Map(rows.map((r) => [r.employeeId, r]));
+    for (const leave of leaves) {
+      const row = rowById.get(leave.employeeId);
+      if (!row) continue;
+      const days = leaveDaysInRange(leave, from, to);
+      if (days === 0) continue;
+      const isPermission = /permission/i.test(
+        `${leave.leaveType.name} ${leave.leaveType.code}`,
+      );
+      if (isPermission) {
+        if (leave.isHalfDay) row.halfDayPermission += days;
+        else row.permissionLeave += days;
+      }
+      if (!leave.leaveType.isPaid) row.lopLeave += days;
+    }
+
     for (const row of rows) {
       totals.present += row.present;
       totals.late += row.late;
@@ -194,6 +272,9 @@ export class AttendanceService {
       totals.absent += row.absent;
       totals.workMinutes += row.workMinutes;
       totals.lateMinutes += row.lateMinutes;
+      totals.permissionLeave += row.permissionLeave;
+      totals.halfDayPermission += row.halfDayPermission;
+      totals.lopLeave += row.lopLeave;
     }
 
     return {

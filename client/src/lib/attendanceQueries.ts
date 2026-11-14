@@ -138,6 +138,7 @@ export interface TeamAttendanceQuery {
   /** Employee name or code. */
   search?: string
   departmentId?: string
+  shiftId?: string
   status?: string
 }
 
@@ -158,6 +159,7 @@ export async function fetchTeamAttendance(query: TeamAttendanceQuery): Promise<P
       employeeId: query.employeeId,
       search: query.search || undefined,
       departmentId: query.departmentId,
+      shiftId: query.shiftId,
     },
   })
   return data

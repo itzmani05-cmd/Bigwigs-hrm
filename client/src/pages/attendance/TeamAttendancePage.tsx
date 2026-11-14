@@ -20,7 +20,7 @@ import { api, getApiErrorMessage, toastApiError } from '../../lib/api'
 import { downloadReportCsv, fetchAttendanceReport, type AttendanceReportRow } from '../../lib/attendanceReport'
 import { fetchTeamAttendance, monthRange, todayKeyInCompanyZone } from '../../lib/attendanceQueries'
 import { formatMinutes } from '../../lib/duration'
-import type { Attendance, Department, Employee, PaginatedResult } from '../../types/api'
+import type { Attendance, Department, Employee, PaginatedResult, Shift } from '../../types/api'
 import { formatDate, formatTime } from '../../lib/format'
 import { employeePhotoSrc } from '../../lib/employeePhoto'
 import FilterBar, { filterFieldClass, type FilterChip } from '../../components/ui/FilterBar'
@@ -71,6 +71,7 @@ const TeamAttendancePageContent = () => {
     return STATUS_OPTIONS.some((option) => option.value === requested) ? requested : ''
   })
   const [departmentId, setDepartmentId] = useState('')
+  const [shiftId, setShiftId] = useState('')
   // Free-text employee search (name or code). employeeId is only set by the week list's "View" button.
   const [search, setSearch] = useState('')
   const debouncedSearch = useDebounced(search.trim())
@@ -87,6 +88,11 @@ const TeamAttendancePageContent = () => {
     queryFn: async () => (await api.get<Department[]>('/departments')).data,
   })
 
+  const { data: shifts } = useQuery({
+    queryKey: ['shifts'],
+    queryFn: async () => (await api.get<Shift[]>('/shifts')).data,
+  })
+
   const { data: employees } = useQuery({
     queryKey: ['employees', 'for-attendance-filter'],
     queryFn: async () => (await api.get<PaginatedResult<Employee>>('/employees', { params: { limit: 500 } })).data.items,
@@ -100,7 +106,7 @@ const TeamAttendancePageContent = () => {
   const canGoForward = view === 'day' ? dayKey < todayKey : view === 'week' ? range.toDate < todayKey : format(anchor, 'yyyy-MM') < todayKey.slice(0, 7)
 
   const { data, isLoading, error, isPlaceholderData } = useQuery({
-    queryKey: ['attendance', 'team', rangeKey, page, status, departmentId, employeeId, debouncedSearch],
+    queryKey: ['attendance', 'team', rangeKey, page, status, departmentId, shiftId, employeeId, debouncedSearch],
     // Keep the rows on screen while the next page, date or filter loads.
     placeholderData: keepPreviousData,
     queryFn: () =>
@@ -110,6 +116,7 @@ const TeamAttendancePageContent = () => {
         limit: PAGE_SIZE,
         status: status || undefined,
         departmentId: departmentId || undefined,
+        shiftId: shiftId || undefined,
         employeeId: employeeId || undefined,
         search: debouncedSearch || undefined,
       }),
@@ -119,10 +126,10 @@ const TeamAttendancePageContent = () => {
   // Picking an employee's "View" switches to their day-by-day records below.
   const weekSummaryMode = view !== 'day' && !employeeId
   const weekReport = useQuery({
-    queryKey: ['attendance', 'period-report', view, range.fromDate, departmentId],
+    queryKey: ['attendance', 'period-report', view, range.fromDate, departmentId, shiftId],
     enabled: weekSummaryMode,
     placeholderData: keepPreviousData,
-    queryFn: () => fetchAttendanceReport({ period: view === 'month' ? 'monthly' : 'weekly', date: range.fromDate, departmentId: departmentId || undefined }),
+    queryFn: () => fetchAttendanceReport({ period: view === 'month' ? 'monthly' : 'weekly', date: range.fromDate, departmentId: departmentId || undefined, shiftId: shiftId || undefined }),
   })
   const weekRows = (weekReport.data?.rows ?? []).filter((row) => {
     if (debouncedSearch) {
@@ -138,9 +145,9 @@ const TeamAttendancePageContent = () => {
 
   const statQuery = (statStatus: string) => ({
     enabled: view === 'day',
-    queryKey: ['attendance', 'team-stat', rangeKey, statStatus, debouncedSearch, departmentId],
+    queryKey: ['attendance', 'team-stat', rangeKey, statStatus, debouncedSearch, departmentId, shiftId],
     queryFn: async () =>
-      (await fetchTeamAttendance({ range, page: 1, limit: 1, status: statStatus, search: debouncedSearch || undefined, departmentId: departmentId || undefined })).total,
+      (await fetchTeamAttendance({ range, page: 1, limit: 1, status: statStatus, search: debouncedSearch || undefined, departmentId: departmentId || undefined, shiftId: shiftId || undefined })).total,
   })
   const presentQuery = useQuery(statQuery('PRESENT'))
   const lateQuery = useQuery(statQuery('LATE'))
@@ -164,6 +171,7 @@ const TeamAttendancePageContent = () => {
             employee.employmentStatus === 'ACTIVE' &&
             !checkedInIds.has(employee.id) &&
             (!departmentId || employee.departmentId === departmentId) &&
+            (!shiftId || employee.shiftId === shiftId) &&
             (!employeeId || employee.id === employeeId) &&
             (!debouncedSearch ||
               employeeName(employee).toLowerCase().includes(debouncedSearch.toLowerCase()) ||
@@ -197,6 +205,7 @@ const TeamAttendancePageContent = () => {
         period: view === 'day' ? 'daily' : view === 'week' ? 'weekly' : 'monthly',
         date: dayKey,
         departmentId: departmentId || undefined,
+        shiftId: shiftId || undefined,
       })
       if (report.rows.length === 0) {
         toast.info('No attendance to export for this period.')
@@ -211,17 +220,20 @@ const TeamAttendancePageContent = () => {
   const resetFilters = () => {
     setStatus('')
     setDepartmentId('')
+    setShiftId('')
     setEmployeeId('')
     setSearch('')
     setPage(1)
   }
 
-  const hasFilters = Boolean(status || departmentId || employeeId || search.trim())
+  const hasFilters = Boolean(status || departmentId || shiftId || employeeId || search.trim())
   const departmentName = (id: string | null | undefined) => departments?.find((item) => item.id === id)?.name
   const filterChips: FilterChip[] = []
   const chipEmployee = employees?.find((item) => item.id === employeeId)
   if (chipEmployee) filterChips.push({ label: `Employee: ${employeeName(chipEmployee)}`, onRemove: () => { setEmployeeId(''); setPage(1) } })
   if (departmentId && departmentName(departmentId)) filterChips.push({ label: `Department: ${departmentName(departmentId)}`, onRemove: () => { setDepartmentId(''); setPage(1) } })
+  const shiftLabel = shifts?.find((item) => item.id === shiftId)?.name
+  if (shiftId && shiftLabel) filterChips.push({ label: `Shift: ${shiftLabel}`, onRemove: () => { setShiftId(''); setPage(1) } })
   if (status) filterChips.push({ label: `Status: ${STATUS_OPTIONS.find((o) => o.value === status)?.label ?? status}`, onRemove: () => { setStatus(''); setPage(1) } })
 
   const controls = (
@@ -351,6 +363,23 @@ const TeamAttendancePageContent = () => {
           ))}
         </select>
 
+        <select
+          value={shiftId}
+          onChange={(event) => {
+            setShiftId(event.target.value)
+            setPage(1)
+          }}
+          aria-label="Shift"
+          className={selectClass}
+        >
+          <option value="">All shifts</option>
+          {shifts?.map((shift) => (
+            <option key={shift.id} value={shift.id}>
+              {shift.name}
+            </option>
+          ))}
+        </select>
+
         {view === 'day' && (
           <select
             value={status}
@@ -373,7 +402,7 @@ const TeamAttendancePageContent = () => {
       {weekSummaryMode && (
         <div className={tableFrameClass}>
           {weekReport.isLoading ? (
-            <TableSkeleton columns={6} rows={8} label="Loading attendance" />
+            <TableSkeleton columns={10} rows={8} label="Loading attendance" />
           ) : weekReport.error ? (
             <ErrorState message={getApiErrorMessage(weekReport.error, 'Could not load attendance.')} />
           ) : weekRows.length === 0 ? (
@@ -386,7 +415,12 @@ const TeamAttendancePageContent = () => {
                     <th className={thClass}>Employee</th>
                     <th className={thClass}>Department</th>
                     <th className={`${thClass} text-right`}>Present</th>
+                    <th className={`${thClass} text-right`}>Late</th>
+                    <th className={`${thClass} text-right`}>Early checkout</th>
                     <th className={`${thClass} text-right`}>Absent</th>
+                    <th className={`${thClass} text-right`}>Permission leave</th>
+                    <th className={`${thClass} text-right`}>Half day permission</th>
+                    <th className={`${thClass} text-right`}>LOP leave</th>
                     <th className={`${thClass} text-right`}>Worked hrs</th>
                     <th className={`${thClass} text-right`}>Action</th>
                   </tr>
@@ -409,9 +443,19 @@ const TeamAttendancePageContent = () => {
                       <td className={`${tdClass} text-right tabular-nums font-semibold text-on-surface`}>
                         {row.present + row.late + row.earlyCheckout}
                       </td>
+                      {[row.late, row.earlyCheckout].map((value, i) => (
+                        <td key={i} className={`${tdClass} text-right tabular-nums ${value > 0 ? 'text-on-surface' : 'text-on-surface-variant'}`}>
+                          {value}
+                        </td>
+                      ))}
                       <td className={`${tdClass} text-right tabular-nums ${row.absent > 0 ? 'font-semibold text-danger-text' : 'text-on-surface-variant'}`}>
                         {row.absent}
                       </td>
+                      {[row.permissionLeave, row.halfDayPermission, row.lopLeave].map((value, i) => (
+                        <td key={i} className={`${tdClass} text-right tabular-nums ${value > 0 ? 'text-on-surface' : 'text-on-surface-variant'}`}>
+                          {value ?? 0}
+                        </td>
+                      ))}
                       <td className={`${tdClass} whitespace-nowrap text-right tabular-nums text-on-surface`}>
                         {row.workMinutes > 0 ? formatMinutes(row.workMinutes) : '—'}
                       </td>
