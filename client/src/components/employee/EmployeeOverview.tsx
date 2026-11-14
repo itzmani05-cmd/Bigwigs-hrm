@@ -1,39 +1,18 @@
 import { useQuery } from '@tanstack/react-query'
-import { differenceInMonths } from 'date-fns'
+import { format } from 'date-fns'
+import { Clock, Timer, UserCheck, UserX } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import { useAuth } from '../../context/AuthContext'
 import { fetchAttendanceForMonth } from '../../lib/attendanceQueries'
 import { formatMinutes } from '../../lib/duration'
-import { formatDate, formatEnum } from '../../lib/format'
 import type { Employee } from '../../types/api'
 import { Card, CardHeader } from '../ui/Card'
-import StatTile from '../ui/StatTile'
 import { Skeleton, SkeletonRegion } from '../ui/Skeleton'
 
-const personName = (person: { displayName: string | null; firstName: string; lastName: string | null }) =>
-  person.displayName || [person.firstName, person.lastName].filter(Boolean).join(' ')
-
-const tenure = (joiningDate: string) => {
-  const months = Math.max(0, differenceInMonths(new Date(), new Date(joiningDate)))
-  if (months < 1) return 'New'
-  if (months < 12) return `${months} mo`
-  const years = Math.floor(months / 12)
-  const rest = months % 12
-  return rest ? `${years} yr ${rest} mo` : `${years} yr`
-}
-
-const Detail = ({ label, children }: { label: string; children: React.ReactNode }) => (
-  <div>
-    <dt className="text-xs font-semibold uppercase text-on-surface-variant">{label}</dt>
-    <dd className="mt-1 text-sm text-on-surface">{children}</dd>
-  </div>
-)
-
-/** Overview tab of the employee profile: role, job details and this month's attendance. */
+/** Overview tab of the employee profile: this month's attendance (the rest of the summary sits in the page header). */
 const EmployeeOverview = ({ employee }: { employee: Employee }) => {
   const { hasPermission } = useAuth()
   const canAttendance = hasPermission('attendance:read-all')
-  const roles = employee.user.userRoles?.map((grant) => grant.role.name) ?? []
 
   const { data: attendance, isLoading } = useQuery({
     queryKey: ['attendance', 'month', employee.id, 'overview'],
@@ -46,45 +25,14 @@ const EmployeeOverview = ({ employee }: { employee: Employee }) => {
 
   return (
     <div className="space-y-6">
-      <div className="grid grid-cols-2 gap-gutter">
-        <StatTile size="sm" value={roles[0] ?? 'No role'} label="Role" sublabel={roles.slice(1).join(', ') || undefined} />
-        <StatTile size="sm" value={formatEnum(employee.employmentType)} label="Employment type" />
-        <StatTile
-          size="sm"
-          value={employee.shift?.name ?? 'No shift'}
-          label="Shift"
-          sublabel={employee.shift?.isOvernight ? 'Overnight' : undefined}
-        />
-        <StatTile size="sm" value={tenure(employee.joiningDate)} label="Tenure" sublabel={`Joined ${formatDate(employee.joiningDate)}`} />
-      </div>
-
-      <Card>
-        <CardHeader title="Job details" />
-        <dl className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-          <Detail label="Department">{employee.department?.name ?? '—'}</Detail>
-          <Detail label="Designation">{employee.designation?.name ?? '—'}</Detail>
-          <Detail label="Reports to">
-            {employee.reportingManager ? (
-              <Link to={`/employees/${employee.reportingManager.id}`} className="font-semibold text-primary hover:underline">
-                {personName(employee.reportingManager)}
-              </Link>
-            ) : (
-              '—'
-            )}
-          </Detail>
-          <Detail label="Work location">{employee.workLocation || '—'}</Detail>
-          <Detail label="Employee code">{employee.employeeCode}</Detail>
-          <Detail label="Status">{formatEnum(employee.employmentStatus)}</Detail>
-        </dl>
-      </Card>
-
       {canAttendance && (
         <Card>
           <CardHeader
             title="Attendance this month"
+            subtitle={format(new Date(), 'MMMM yyyy')}
             action={
               <Link to="/attendance/team" className="text-sm font-semibold text-primary hover:underline">
-                Team attendance
+                Team attendance →
               </Link>
             }
           />
@@ -97,17 +45,17 @@ const EmployeeOverview = ({ employee }: { employee: Employee }) => {
           ) : (
             <ul className="grid grid-cols-2 gap-3 sm:grid-cols-4">
               {[
-                { label: 'Present', value: count('PRESENT'), dot: 'bg-success' },
-                { label: 'Late', value: count('LATE'), dot: 'bg-warning' },
-                { label: 'Absent', value: count('ABSENT'), dot: 'bg-danger' },
-                { label: 'Worked', value: formatMinutes(workedMinutes), dot: 'bg-primary' },
+                { label: 'Present', value: count('PRESENT'), icon: UserCheck, tile: 'bg-success/10 text-success-text' },
+                { label: 'Late', value: count('LATE'), icon: Clock, tile: 'bg-warning/10 text-warning-text' },
+                { label: 'Absent', value: count('ABSENT'), icon: UserX, tile: 'bg-danger/10 text-danger-text' },
+                { label: 'Worked', value: formatMinutes(workedMinutes), icon: Timer, tile: 'bg-primary/10 text-primary' },
               ].map((item) => (
-                <li key={item.label} className="rounded-control bg-surface-container-low px-3 py-2.5">
-                  <p className="flex items-center gap-1.5 text-xs text-on-surface-variant">
-                    <span className={`h-2 w-2 rounded-full ${item.dot}`} aria-hidden="true" />
+                <li key={item.label} className={`rounded-control px-4 py-3 ${item.tile}`}>
+                  <p className="flex items-center gap-1.5 text-xs font-semibold">
+                    <item.icon size={14} aria-hidden="true" />
                     {item.label}
                   </p>
-                  <p className="mt-0.5 text-xl font-bold text-on-surface">{item.value}</p>
+                  <p className="mt-1 text-xl font-bold tabular-nums text-on-surface">{item.value}</p>
                 </li>
               ))}
             </ul>

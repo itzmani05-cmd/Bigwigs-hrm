@@ -27,3 +27,24 @@ export interface ChecklistTemplate {
   items: TemplateItem[]
 }
 
+
+export interface ChecklistSummary {
+  id: string
+  status: 'IN_PROGRESS' | 'COMPLETED' | 'CANCELLED'
+  startedAt: string
+  completedAt: string | null
+  progress: { done: number; total: number; percent: number }
+  overdueCount: number
+  employee: {
+    id: string
+    employeeCode: string
+    name: string
+    department: string | null
+    designation: string | null
+    joiningDate: string
+  }
+}
+
+/** Everyone's checklist of one type, for HR. */
+export const fetchChecklists = async (type: TemplateType) =>
+  (await api.get<ChecklistSummary[]>('/checklists', { params: { type } })).data

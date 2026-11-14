@@ -1,6 +1,8 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useState } from 'react'
 import { toast } from 'sonner'
+import OnboardingList from '../../components/checklist/OnboardingList'
+import Tabs from '../../components/ui/Tabs'
 import ChecklistCard, { type Checklist, type ChecklistItemStatus } from '../../components/checklist/ChecklistCard'
 import NoteDialog from '../../components/exit/NoteDialog'
 import HandoverCard from '../../components/exit/HandoverCard'
@@ -42,7 +44,6 @@ const FILTERS: Array<{ id: ExitStatus | 'ALL'; label: string }> = [
   { id: 'CLOSED', label: 'Closed' },
 ]
 
-
 const ApproveDialog = ({
   exit,
   pending,
@@ -76,7 +77,8 @@ const ApproveDialog = ({
             className={inputClass}
           />
           <p className="mt-1 text-caption text-on-surface-variant">
-            Requested {formatDate(exit.requestedLastDay)}. Approving starts the offboarding checklist and sets their exit date for payroll.
+            Requested {formatDate(exit.requestedLastDay)}. Approving starts the offboarding checklist and sets their
+            exit date for payroll.
           </p>
         </div>
         <div className="flex justify-end gap-2">
@@ -268,7 +270,12 @@ const ExitDrawer = ({ exitId, onClose }: { exitId: string; onClose: () => void }
       )}
 
       {exit && dialog === 'approve' && (
-        <ApproveDialog exit={exit} pending={approve.isPending} onClose={() => setDialog(null)} onSubmit={(body) => approve.mutate(body)} />
+        <ApproveDialog
+          exit={exit}
+          pending={approve.isPending}
+          onClose={() => setDialog(null)}
+          onSubmit={(body) => approve.mutate(body)}
+        />
       )}
       {exit && dialog === 'reject' && (
         <NoteDialog
@@ -285,91 +292,118 @@ const ExitDrawer = ({ exitId, onClose }: { exitId: string; onClose: () => void }
 }
 
 const OffboardingPage = () => {
+  const { hasPermission } = useAuth()
+  const canSeeOnboarding = hasPermission('checklists:read')
+  const [view, setView] = useState<'offboarding' | 'onboarding'>('offboarding')
   const [filter, setFilter] = useState<ExitStatus | 'ALL'>('ALL')
   const [openId, setOpenId] = useState<string | null>(null)
 
-  const { data: exits = [], isLoading, error } = useQuery({
+  const {
+    data: exits = [],
+    isLoading,
+    error,
+  } = useQuery({
     queryKey: ['exit', 'list', filter],
     queryFn: () => fetchExits(filter === 'ALL' ? undefined : filter),
   })
 
   return (
     <div className="space-y-6">
-      <PageHeader title="Offboarding" subtitle="Resignations, notice periods and exit checklists." />
+      <PageHeader
+        title="Onboarding & Offboarding"
+        subtitle="New joiner checklists, resignations, notice periods and exit checklists."
+      />
 
-      <div className="flex flex-wrap gap-2" role="tablist" aria-label="Filter by status">
-        {FILTERS.map((item) => (
-          <button
-            key={item.id}
-            type="button"
-            role="tab"
-            aria-selected={filter === item.id}
-            onClick={() => setFilter(item.id)}
-            className={`rounded-full border px-3 py-1 text-caption font-semibold transition ${
-              filter === item.id
-                ? 'border-primary bg-primary/10 text-primary'
-                : 'border-border-base text-on-surface-variant hover:bg-surface-container-low'
-            }`}
-          >
-            {item.label}
-          </button>
-        ))}
-      </div>
+      {canSeeOnboarding && (
+        <Tabs
+          tabs={[
+            { id: 'offboarding' as const, label: 'Offboarding' },
+            { id: 'onboarding' as const, label: 'Onboarding' },
+          ]}
+          value={view}
+          onChange={setView}
+        />
+      )}
 
-      <Card className="p-0">
-        {isLoading ? (
-          <div className="p-5">
-            <TableSkeleton />
+      {view === 'onboarding' && canSeeOnboarding ? (
+        <OnboardingList />
+      ) : (
+        <>
+          <div className="flex flex-wrap gap-2" role="tablist" aria-label="Filter by status">
+            {FILTERS.map((item) => (
+              <button
+                key={item.id}
+                type="button"
+                role="tab"
+                aria-selected={filter === item.id}
+                onClick={() => setFilter(item.id)}
+                className={`rounded-full border px-3 py-1 text-caption font-semibold transition ${
+                  filter === item.id
+                    ? 'border-primary bg-primary/10 text-primary'
+                    : 'border-border-base text-on-surface-variant hover:bg-surface-container-low'
+                }`}
+              >
+                {item.label}
+              </button>
+            ))}
           </div>
-        ) : error ? (
-          <div className="p-5">
-            <ErrorState message={getApiErrorMessage(error, 'Could not load exits.')} />
-          </div>
-        ) : exits.length === 0 ? (
-          <EmptyState message="No exits to show." hint="Resignations and exits that are started appear here." />
-        ) : (
-          <div className="overflow-x-auto table-scroll">
-            <table className="w-full text-left text-sm">
-              <thead className="border-b border-border-base bg-surface-container-low text-xs font-semibold uppercase tracking-wide text-on-surface-variant">
-                <tr>
-                  <th className="px-5 py-3">Employee</th>
-                  <th className="px-5 py-3">Type</th>
-                  <th className="px-5 py-3">Last working day</th>
-                  <th className="px-5 py-3">Status</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-border-base">
-                {exits.map((exit: EmployeeExit) => (
-                  <tr
-                    key={exit.id}
-                    tabIndex={0}
-                    onClick={() => setOpenId(exit.id)}
-                    onKeyDown={(event) => event.key === 'Enter' && setOpenId(exit.id)}
-                    className="cursor-pointer hover:bg-surface-container-low"
-                  >
-                    <td className="px-5 py-3">
-                      <p className="font-semibold text-on-surface">{exit.employee.name}</p>
-                      <p className="text-caption text-on-surface-variant">
-                        {exit.employee.employeeCode}
-                        {exit.employee.department ? ` · ${exit.employee.department}` : ''}
-                      </p>
-                    </td>
-                    <td className="px-5 py-3 text-on-surface-variant">{EXIT_TYPE_LABEL[exit.type]}</td>
-                    <td className="px-5 py-3 text-on-surface-variant">
-                      {formatDate(exit.approvedLastDay ?? exit.requestedLastDay)}
-                    </td>
-                    <td className="px-5 py-3">
-                      <Badge status={EXIT_BADGE_STATUS[exit.status]} label={EXIT_STATUS_LABEL[exit.status]} />
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        )}
-      </Card>
 
-      {openId && <ExitDrawer exitId={openId} onClose={() => setOpenId(null)} />}
+          <Card className="p-0">
+            {isLoading ? (
+              <div className="p-5">
+                <TableSkeleton />
+              </div>
+            ) : error ? (
+              <div className="p-5">
+                <ErrorState message={getApiErrorMessage(error, 'Could not load exits.')} />
+              </div>
+            ) : exits.length === 0 ? (
+              <EmptyState message="No exits to show." hint="Resignations and exits that are started appear here." />
+            ) : (
+              <div className="overflow-x-auto table-scroll">
+                <table className="w-full text-left text-sm">
+                  <thead className="border-b border-border-base bg-surface-container-low text-xs font-semibold uppercase tracking-wide text-on-surface-variant">
+                    <tr>
+                      <th className="px-5 py-3">Employee</th>
+                      <th className="px-5 py-3">Type</th>
+                      <th className="px-5 py-3">Last working day</th>
+                      <th className="px-5 py-3">Status</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-border-base">
+                    {exits.map((exit: EmployeeExit) => (
+                      <tr
+                        key={exit.id}
+                        tabIndex={0}
+                        onClick={() => setOpenId(exit.id)}
+                        onKeyDown={(event) => event.key === 'Enter' && setOpenId(exit.id)}
+                        className="cursor-pointer hover:bg-surface-container-low"
+                      >
+                        <td className="px-5 py-3">
+                          <p className="font-semibold text-on-surface">{exit.employee.name}</p>
+                          <p className="text-caption text-on-surface-variant">
+                            {exit.employee.employeeCode}
+                            {exit.employee.department ? ` · ${exit.employee.department}` : ''}
+                          </p>
+                        </td>
+                        <td className="px-5 py-3 text-on-surface-variant">{EXIT_TYPE_LABEL[exit.type]}</td>
+                        <td className="px-5 py-3 text-on-surface-variant">
+                          {formatDate(exit.approvedLastDay ?? exit.requestedLastDay)}
+                        </td>
+                        <td className="px-5 py-3">
+                          <Badge status={EXIT_BADGE_STATUS[exit.status]} label={EXIT_STATUS_LABEL[exit.status]} />
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            )}
+          </Card>
+
+          {openId && <ExitDrawer exitId={openId} onClose={() => setOpenId(null)} />}
+        </>
+      )}
     </div>
   )
 }

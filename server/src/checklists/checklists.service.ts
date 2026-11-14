@@ -58,6 +58,51 @@ export class ChecklistsService {
     await this.defaultTemplate('OFFBOARDING');
   }
 
+  /** Every employee's checklist of this type with its progress, newest first. Cancelled ones are left out. */
+  async list(type: ChecklistType) {
+    const rows = await this.prisma.employeeChecklist.findMany({
+      where: { type, status: { not: 'CANCELLED' } },
+      include: {
+        ...CHECKLIST_INCLUDE,
+        employee: {
+          select: {
+            id: true,
+            employeeCode: true,
+            firstName: true,
+            lastName: true,
+            displayName: true,
+            joiningDate: true,
+            department: { select: { name: true } },
+            designation: { select: { name: true } },
+          },
+        },
+      },
+      orderBy: { startedAt: 'desc' },
+    });
+    return rows.map((row) => {
+      const { employee, items: _items, ...checklist } = row;
+      const { progress, items } = this.present(row);
+      return {
+        id: checklist.id,
+        status: checklist.status,
+        startedAt: checklist.startedAt,
+        completedAt: checklist.completedAt,
+        progress,
+        overdueCount: items.filter((item) => item.overdue).length,
+        employee: {
+          id: employee.id,
+          employeeCode: employee.employeeCode,
+          name:
+            employee.displayName ||
+            [employee.firstName, employee.lastName].filter(Boolean).join(' '),
+          department: employee.department?.name ?? null,
+          designation: employee.designation?.name ?? null,
+          joiningDate: employee.joiningDate,
+        },
+      };
+    });
+  }
+
   /** The signed-in employee's own onboarding checklist, if they have one. */
   async mine(userId: string) {
     const employee = await this.prisma.employee.findUnique({

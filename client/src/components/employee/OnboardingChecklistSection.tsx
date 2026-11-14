@@ -1,10 +1,11 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { ListChecks } from 'lucide-react'
 import { toast } from 'sonner'
 import { useAuth } from '../../context/AuthContext'
 import { api, getApiErrorMessage, toastApiError } from '../../lib/api'
 import ChecklistCard, { type Checklist, type ChecklistItemStatus } from '../checklist/ChecklistCard'
 import { Card } from '../ui/Card'
-import { EmptyState, ErrorState } from '../ui/States'
+import { ErrorState } from '../ui/States'
 import { TableSkeleton } from '../ui/Skeleton'
 
 const OnboardingChecklistSection = ({ employeeId }: { employeeId: string }) => {
@@ -41,9 +42,17 @@ const OnboardingChecklistSection = ({ employeeId }: { employeeId: string }) => {
   if (!data) {
     return (
       <Card>
-        <EmptyState message="No onboarding checklist for this employee." />
+        <div className="flex flex-col items-center gap-2 px-6 py-10 text-center">
+          <span className="flex h-14 w-14 items-center justify-center rounded-full bg-primary/10 text-primary">
+            <ListChecks size={26} strokeWidth={1.5} />
+          </span>
+          <h3 className="mt-2 text-body-semibold text-on-surface">No onboarding checklist yet</h3>
+          <p className="max-w-sm text-caption text-on-surface-variant">
+            An onboarding checklist tracks the steps a new joiner needs to complete, such as documents, equipment and access.
+          </p>
+        </div>
         {canManage && (
-          <div className="flex justify-center pb-4">
+          <div className="flex justify-center pb-6">
             <button
               type="button"
               onClick={() => start.mutate()}

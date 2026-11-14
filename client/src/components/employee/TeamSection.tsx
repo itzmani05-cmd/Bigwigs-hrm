@@ -56,17 +56,6 @@ const TeamSection = ({ employeeId }: { employeeId: string }) => {
 
   return (
     <div className="flex flex-col gap-6">
-      <Card>
-        <CardHeader title="Reporting manager" subtitle="The person this employee reports to." />
-        {data.reportingManager ? (
-          <ul>
-            <PersonRow person={data.reportingManager} />
-          </ul>
-        ) : (
-          <EmptyState message="No reporting manager assigned yet." />
-        )}
-      </Card>
-
       {data.teams.length === 0 ? (
         <Card>
           <CardHeader title="Team" subtitle="The teams this employee works in." />

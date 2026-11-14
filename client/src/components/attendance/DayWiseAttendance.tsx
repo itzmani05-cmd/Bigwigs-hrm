@@ -17,9 +17,21 @@ import { tableClass, tableFrameClass, tbodyClass, tdClass, thClass, theadClass, 
 /** Every day of a weekly or monthly report period, with the signed-in employee's own attendance for each. */
 const PAGE_SIZE = 10
 
-const DayWiseAttendance = ({ fromDate, toDate, paginate = false }: { fromDate: string; toDate: string; paginate?: boolean }) => {
+const DayWiseAttendance = ({
+  fromDate,
+  toDate,
+  paginate = false,
+  employeeId: employeeIdProp,
+  title = 'My day-wise attendance',
+}: {
+  fromDate: string
+  toDate: string
+  paginate?: boolean
+  employeeId?: string
+  title?: string
+}) => {
   const { profile } = useAuth()
-  const employeeId = profile?.employeeId
+  const employeeId = employeeIdProp ?? profile?.employeeId
   const [page, setPage] = useState(1)
   // Back to the first page when the user moves to another month.
   useEffect(() => setPage(1), [fromDate, paginate])
@@ -57,7 +69,7 @@ const DayWiseAttendance = ({ fromDate, toDate, paginate = false }: { fromDate: s
 
   return (
     <div className="space-y-2">
-      <h3 className="text-sm font-semibold text-on-surface">My day-wise attendance</h3>
+      <h3 className="text-sm font-semibold text-on-surface">{title}</h3>
       <div className={tableFrameClass}>
         <div className="overflow-x-auto table-scroll">
           <table className={tableClass}>

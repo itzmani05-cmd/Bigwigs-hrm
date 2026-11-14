@@ -27,10 +27,18 @@ const STATUS_STYLE: Record<string, { label: string; cell: string; dot: string }>
 const HOLIDAY_STYLE = { label: 'Holiday', cell: 'bg-tertiary/15 text-on-surface', dot: 'bg-tertiary' }
 
 /** A month grid of the signed-in employee's own attendance, with company holidays marked. */
-const AttendanceCalendar = () => {
+interface AttendanceCalendarProps {
+  employeeId?: string
+  title?: string
+  /** When given, the month is controlled by the parent and the calendar's own month stepper is hidden. */
+  month?: Date
+}
+
+const AttendanceCalendar = ({ employeeId: employeeIdProp, title = 'My calendar', month: monthProp }: AttendanceCalendarProps) => {
   const { profile } = useAuth()
-  const employeeId = profile?.employeeId
-  const [month, setMonth] = useState(() => new Date())
+  const employeeId = employeeIdProp ?? profile?.employeeId
+  const [ownMonth, setMonth] = useState(() => new Date())
+  const month = monthProp ?? ownMonth
   const monthKey = format(month, 'yyyy-MM')
 
   const { data: history } = useQuery({
@@ -65,7 +73,8 @@ const AttendanceCalendar = () => {
   return (
     <div className="w-full max-w-[19rem] rounded-surface border border-border-base bg-surface-container-lowest p-3">
       <div className="mb-2 flex items-center justify-between gap-2">
-        <h4 className="text-xs font-semibold text-on-surface">My calendar</h4>
+        <h4 className="text-xs font-semibold text-on-surface">{title}</h4>
+        {!monthProp && (
         <div className="flex items-center rounded-control border border-border-base bg-surface-container-lowest">
           <button
             type="button"
@@ -85,6 +94,8 @@ const AttendanceCalendar = () => {
             <ChevronRight size={14} />
           </button>
         </div>
+        )}
+        {monthProp && <span className="text-xs font-semibold text-on-surface-variant">{format(month, 'MMMM yyyy')}</span>}
       </div>
 
       <div className="grid grid-cols-7 gap-0.5 text-center text-[10px] font-semibold uppercase tracking-wide text-on-surface-variant">

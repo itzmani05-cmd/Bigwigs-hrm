@@ -6,7 +6,7 @@ import { useForm } from 'react-hook-form'
 import { toast } from 'sonner'
 import { z } from 'zod'
 import { api, toastApiError } from '../../lib/api'
-import type { Department, Designation, Employee, PaginatedResult, Shift } from '../../types/api'
+import type { Department, Designation, Employee, Shift } from '../../types/api'
 import { shiftLabel } from '../companySetup/shiftTime'
 import { Modal } from '../ui/Modal'
 import { inputClass } from '../ui/formStyles'
@@ -19,8 +19,6 @@ const schema = z.object({
   designationId: z.string(),
   shiftId: z.string(),
   employmentType: z.string(),
-  reportingManagerId: z.string(),
-  workLocation: z.string(),
   exitDate: z.string(),
 })
 
@@ -49,8 +47,6 @@ const toForm = (employee: Employee): FormValues => ({
   designationId: employee.designationId ?? '',
   shiftId: employee.shiftId ?? '',
   employmentType: employee.employmentType ?? '',
-  reportingManagerId: employee.reportingManagerId ?? '',
-  workLocation: employee.workLocation ?? '',
   exitDate: employee.exitDate?.slice(0, 10) ?? '',
 })
 
@@ -75,11 +71,6 @@ const EditEmployeeModal = ({ employee, onClose }: { employee: Employee; onClose:
     queryKey: ['shifts'],
     queryFn: async () => (await api.get<Shift[]>('/shifts')).data,
   })
-  const { data: managers } = useQuery({
-    queryKey: ['employees', 'managers'],
-    queryFn: async () => (await api.get<PaginatedResult<Employee>>('/employees', { params: { limit: 200 } })).data.items,
-  })
-
   // Keep the current selection visible even if it has since been deactivated.
   const activeOrCurrent = <T extends { id: string; isActive: boolean }>(rows: T[] | undefined, currentId: string | null) =>
     (rows ?? []).filter((row) => row.isActive || row.id === currentId)
@@ -94,8 +85,6 @@ const EditEmployeeModal = ({ employee, onClose }: { employee: Employee; onClose:
         designationId: orNull(values.designationId),
         shiftId: orNull(values.shiftId),
         employmentType: orNull(values.employmentType),
-        reportingManagerId: orNull(values.reportingManagerId),
-        workLocation: orNull(values.workLocation),
         exitDate: orNull(values.exitDate),
       })
       return data
@@ -163,21 +152,6 @@ const EditEmployeeModal = ({ employee, onClose }: { employee: Employee; onClose:
             <option value="CONTRACT">Contract</option>
             <option value="INTERN">Intern</option>
           </select>
-        </Field>
-        <Field label="Reporting manager">
-          <select className={inputClass} {...register('reportingManagerId')}>
-            <option value="">None</option>
-            {(managers ?? [])
-              .filter((manager) => manager.id !== employee.id)
-              .map((manager) => (
-                <option key={manager.id} value={manager.id}>
-                  {nameOf(manager)} ({manager.employeeCode})
-                </option>
-              ))}
-          </select>
-        </Field>
-        <Field label="Work location">
-          <input className={inputClass} placeholder="e.g. Chennai office" {...register('workLocation')} />
         </Field>
         <Field label="Exit date">
           <input type="date" className={inputClass} {...register('exitDate')} />

@@ -1,6 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { Suspense, useState } from 'react'
-import { Link, useParams } from 'react-router-dom'
+import { useParams } from 'react-router-dom'
 import { toast } from 'sonner'
 import BankDetailsSection from '../../components/employee/BankDetailsSection'
 import EmergencyContactsSection from '../../components/employee/EmergencyContactsSection'
@@ -15,21 +15,32 @@ import { CardSkeleton, DetailPageSkeleton } from '../../components/ui/Skeleton'
 import Tabs from '../../components/ui/Tabs'
 import { useAuth } from '../../context/AuthContext'
 import { api, getApiErrorMessage, toastApiError } from '../../lib/api'
-import type { Employee, PaginatedResult, PersonalInfo } from '../../types/api'
-import { formatDate } from '../../lib/format'
+import type { Employee, PersonalInfo } from '../../types/api'
+import { differenceInMonths } from 'date-fns'
+import { formatDate, formatEnum } from '../../lib/format'
 import { useConfirm } from '../../context/confirmContext'
 import { lazyPage } from '../../lib/lazyPage'
-import { Building2, Calendar, Clock, type LucideIcon, Mail, MapPin, Pencil, Phone, Power } from 'lucide-react'
+import { Building2, Calendar, Clock, type LucideIcon, Mail, Pencil, Phone, Power } from 'lucide-react'
 
 // Tabs other than the landing ones, and the edit modal, load on demand.
 const TeamSection = lazyPage(() => import('../../components/employee/TeamSection'))
 const LeaveBalancesSection = lazyPage(() => import('../../components/employee/LeaveBalancesSection'))
 const DocumentsSection = lazyPage(() => import('../../components/employee/DocumentsSection'))
 const OnboardingChecklistSection = lazyPage(() => import('../../components/employee/OnboardingChecklistSection'))
+const EmployeeAttendanceSection = lazyPage(() => import('../../components/employee/EmployeeAttendanceSection'))
 const EditEmployeeModal = lazyPage(() => import('../../components/employee/EditEmployeeModal'))
 
 const employeeName = (employee: { displayName: string | null; firstName: string; lastName: string | null }) =>
   employee.displayName || [employee.firstName, employee.lastName].filter(Boolean).join(' ')
+
+const tenure = (joiningDate: string) => {
+  const months = Math.max(0, differenceInMonths(new Date(), new Date(joiningDate)))
+  if (months < 1) return 'New joiner'
+  if (months < 12) return `${months} mo`
+  const years = Math.floor(months / 12)
+  const rest = months % 12
+  return rest ? `${years} yr ${rest} mo` : `${years} yr`
+}
 
 const initialsOf = (name: string) =>
   name
@@ -40,56 +51,52 @@ const initialsOf = (name: string) =>
     .toUpperCase()
 
 /** One line of contact info: icon, small caption, value (long emails wrap instead of overflowing). */
-const InfoRow = ({ icon: Icon, label, value }: { icon: LucideIcon; label: string; value: string }) => (
+const InfoRow = ({
+  icon: Icon,
+  label,
+  value,
+  href,
+}: {
+  icon: LucideIcon
+  label: string
+  value: string
+  href?: string
+}) => (
   <div className="flex items-start gap-3">
     <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-control bg-primary/10 text-primary">
       <Icon size={18} strokeWidth={1.75} />
     </span>
     <div className="min-w-0">
       <p className="text-label-caps text-outline">{label}</p>
-      <p className="text-body break-words text-on-surface">{value}</p>
+      {href ? (
+        <a
+          href={href}
+          className="text-body break-words text-on-surface transition-colors hover:text-primary hover:underline"
+        >
+          {value}
+        </a>
+      ) : (
+        <p className="text-body break-words text-on-surface">{value}</p>
+      )}
     </div>
   </div>
 )
 
 /** A cell in the quick-facts strip under the profile header. */
 const Fact = ({ icon: Icon, label, value, sub }: { icon: LucideIcon; label: string; value: string; sub?: string }) => (
-  <div className="flex items-start gap-3 p-5">
-    <Icon size={24} strokeWidth={1.75} className="mt-1 shrink-0 text-primary" />
+  <div className="flex items-center gap-3 p-5">
+    <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-control bg-primary/10 text-primary">
+      <Icon size={20} strokeWidth={1.75} />
+    </span>
     <div className="min-w-0">
       <p className="text-label-caps text-xs text-outline">{label}</p>
-      <p className="mt-0.5 truncate text-lg font-semibold text-on-surface">{value}</p>
+      <p className="mt-0.5 truncate text-base font-semibold text-on-surface">{value}</p>
       {sub && <p className="text-sm text-on-surface-variant">{sub}</p>}
     </div>
   </div>
 )
 
-const PersonLink = ({
-  person,
-  size = 'md',
-}: {
-  person: { id: string; displayName: string | null; firstName: string; lastName: string | null; designation?: { name: string } | null }
-  size?: 'sm' | 'md'
-}) => (
-  <Link
-    to={`/employees/${person.id}`}
-    className="flex items-center gap-3 rounded-control border border-border-base p-2.5 transition-colors hover:border-primary/40 hover:bg-primary/5"
-  >
-    <span
-      className={`flex shrink-0 items-center justify-center rounded-full bg-primary/10 font-bold text-primary ${
-        size === 'md' ? 'h-10 w-10 text-xs' : 'h-8 w-8 text-[11px]'
-      }`}
-    >
-      {initialsOf(employeeName(person))}
-    </span>
-    <span className="min-w-0">
-      <span className="text-body-semibold block truncate text-on-surface">{employeeName(person)}</span>
-      <span className="text-caption block truncate text-outline">{person.designation?.name ?? ''}</span>
-    </span>
-  </Link>
-)
-
-const TABS = ['Overview', 'Profile', 'Team', 'Leave', 'Documents', 'Onboarding'] as const
+const TABS = ['Overview', 'Profile', 'Attendance', 'Team', 'Leave', 'Documents', 'Onboarding'] as const
 type Tab = (typeof TABS)[number]
 
 const EmployeeDetailContent = ({ employeeId }: { employeeId: string }) => {
@@ -99,7 +106,11 @@ const EmployeeDetailContent = ({ employeeId }: { employeeId: string }) => {
   const [tab, setTab] = useState<Tab>('Overview')
   const [editing, setEditing] = useState(false)
 
-  const { data: employee, isLoading, error } = useQuery({
+  const {
+    data: employee,
+    isLoading,
+    error,
+  } = useQuery({
     queryKey: ['employee', employeeId],
     queryFn: async () => {
       const { data } = await api.get<Employee>(`/employees/${employeeId}`)
@@ -109,7 +120,9 @@ const EmployeeDetailContent = ({ employeeId }: { employeeId: string }) => {
 
   // Presence is visible for yourself, or for everyone with activity:read-all.
   const canSeePresence =
-    !!employee && hasPermission('activity:read') && (hasPermission('activity:read-all') || profile?.user.id === employee.userId)
+    !!employee &&
+    hasPermission('activity:read') &&
+    (hasPermission('activity:read-all') || profile?.user.id === employee.userId)
   const { data: presence } = useQuery({
     queryKey: ['presence', 'user', employee?.userId],
     queryFn: () => fetchPresence(employee!.userId),
@@ -124,14 +137,6 @@ const EmployeeDetailContent = ({ employeeId }: { employeeId: string }) => {
     enabled: canPersonalInfo,
   })
 
-  const canReadEmployees = hasPermission('employees:read')
-  const { data: allEmployees } = useQuery({
-    queryKey: ['employees', 'directory'],
-    queryFn: async () => (await api.get<PaginatedResult<Employee>>('/employees', { params: { limit: 200 } })).data.items,
-    enabled: canReadEmployees,
-  })
-  const directReports = (allEmployees ?? []).filter((candidate) => candidate.reportingManagerId === employeeId)
-
   const statusMutation = useMutation({
     mutationFn: (activate: boolean) =>
       api.patch<Employee>(`/employees/${employeeId}/${activate ? 'activate' : 'deactivate'}`),
@@ -143,11 +148,11 @@ const EmployeeDetailContent = ({ employeeId }: { employeeId: string }) => {
   })
 
   if (isLoading) return <DetailPageSkeleton label="Loading employee" />
-  if (error || !employee)
-    return <ErrorState message={getApiErrorMessage(error, 'Could not load this employee.')} />
+  if (error || !employee) return <ErrorState message={getApiErrorMessage(error, 'Could not load this employee.')} />
 
   const isActive = employee.employmentStatus === 'ACTIVE'
   const initials = initialsOf(employeeName(employee))
+  const roleNames = employee.user.userRoles?.map((grant) => grant.role.name) ?? []
   const shift = employee.shift
   const visibleTabs = TABS.filter(
     (item) =>
@@ -155,6 +160,7 @@ const EmployeeDetailContent = ({ employeeId }: { employeeId: string }) => {
         hasPermission('employee-personal-info:read') ||
         hasPermission('employee-emergency-contacts:read') ||
         hasPermission('employee-bank-details:read')) &&
+      (item !== 'Attendance' || hasPermission('attendance:read-all') || employeeId === profile?.employeeId) &&
       (item !== 'Leave' || hasPermission('leave-balances:read')) &&
       (item !== 'Documents' || hasPermission('employee-documents:read')) &&
       (item !== 'Onboarding' || hasPermission('checklists:read')),
@@ -164,17 +170,10 @@ const EmployeeDetailContent = ({ employeeId }: { employeeId: string }) => {
     <div className="space-y-6">
       {/* Profile header */}
       <section className="overflow-hidden rounded-surface border border-border-base bg-surface-container-lowest shadow-sm">
-        <div className="h-24 bg-primary/10 sm:h-28" />
+        <div className="h-24 bg-linear-to-r from-primary/25 via-primary/10 to-tertiary/20 sm:h-28" />
         <div className="flex flex-col gap-5 px-5 pb-5 sm:px-6 md:flex-row md:items-end md:justify-between">
           <div className="-mt-16 flex flex-col items-center gap-4 text-center md:-mt-14 md:flex-row md:items-end md:text-left">
-            <ProfilePhotoEditor employee={employee} initials={initials}>
-              <span
-                className={`absolute bottom-1 right-1 h-5 w-5 rounded-full border-2 border-surface ${
-                  isActive ? 'bg-success' : 'bg-outline'
-                }`}
-                title={isActive ? 'Active' : 'Inactive'}
-              />
-            </ProfilePhotoEditor>
+            <ProfilePhotoEditor employee={employee} initials={initials} />
             <div className="min-w-0 md:pb-1">
               <h1 className="text-page-title text-on-surface">{employeeName(employee)}</h1>
               <p className="mb-2 font-medium text-primary">{employee.designation?.name ?? 'No designation'}</p>
@@ -184,10 +183,20 @@ const EmployeeDetailContent = ({ employeeId }: { employeeId: string }) => {
                 </span>
                 <span
                   className={`text-caption rounded-control border px-2 py-0.5 ${
-                    isActive ? 'border-success/20 bg-success/10 text-success-text' : 'border-outline/20 bg-outline/10 text-outline'
+                    isActive
+                      ? 'border-success/20 bg-success/10 text-success-text'
+                      : 'border-outline/20 bg-outline/10 text-outline'
                   }`}
                 >
                   {isActive ? 'Active' : 'Inactive'}
+                </span>
+                {roleNames[0] && (
+                  <span className="text-caption rounded-control border border-primary/20 bg-primary/10 px-2 py-0.5 font-medium text-primary">
+                    {roleNames.join(', ')}
+                  </span>
+                )}
+                <span className="text-caption rounded-control border border-border-base bg-surface-container-high px-2 py-0.5 text-on-surface-variant">
+                  {formatEnum(employee.employmentType)}
                 </span>
                 {presence && <PresenceBadge status={presence.status} lastActiveAt={presence.lastActiveAt} />}
               </div>
@@ -199,7 +208,7 @@ const EmployeeDetailContent = ({ employeeId }: { employeeId: string }) => {
               <button
                 type="button"
                 onClick={() => setEditing(true)}
-                className="text-body-semibold flex items-center gap-2 rounded-control border border-border-base px-4 py-2 text-primary transition-colors hover:bg-primary/5"
+                className="text-body-semibold flex items-center gap-2 rounded-control bg-primary px-4 py-2 text-on-primary shadow-sm transition-colors hover:bg-primary-container"
               >
                 <Pencil size={14} strokeWidth={1.75} />
                 Edit details
@@ -212,7 +221,11 @@ const EmployeeDetailContent = ({ employeeId }: { employeeId: string }) => {
                   // Deactivating blocks the person's login, so confirm first.
                   if (
                     isActive &&
-                    !(await confirm({ title: `Deactivate ${employeeName(employee)}?`, message: 'They will no longer be able to log in.', confirmLabel: 'Deactivate' }))
+                    !(await confirm({
+                      title: `Deactivate ${employeeName(employee)}?`,
+                      message: 'They will no longer be able to log in.',
+                      confirmLabel: 'Deactivate',
+                    }))
                   )
                     return
                   statusMutation.mutate(!isActive)
@@ -232,7 +245,7 @@ const EmployeeDetailContent = ({ employeeId }: { employeeId: string }) => {
         </div>
 
         {/* Quick facts */}
-        <div className="grid grid-cols-1 divide-y divide-border-base border-t border-border-base sm:grid-cols-2 sm:divide-y-0 lg:grid-cols-4 lg:divide-x">
+        <div className="grid grid-cols-1 divide-y divide-border-base border-t border-border-base sm:grid-cols-3 sm:divide-y-0 sm:divide-x">
           <Fact icon={Building2} label="DEPARTMENT" value={employee.department?.name ?? '—'} />
           <Fact
             icon={Clock}
@@ -240,15 +253,24 @@ const EmployeeDetailContent = ({ employeeId }: { employeeId: string }) => {
             value={shift?.name ?? 'No shift'}
             sub={shift?.isOvernight ? 'Overnight' : undefined}
           />
-          <Fact icon={MapPin} label="WORK LOCATION" value={employee.workLocation ?? '—'} />
-          <Fact icon={Calendar} label="JOINED" value={formatDate(employee.joiningDate)} />
+          <Fact
+            icon={Calendar}
+            label="JOINED"
+            value={formatDate(employee.joiningDate)}
+            sub={`Tenure ${tenure(employee.joiningDate)}`}
+          />
         </div>
       </section>
 
       <div className="flex flex-col gap-6 xl:flex-row xl:items-start">
         {/* Main column: tabs */}
         <div className="flex min-w-0 flex-1 flex-col">
-          <Tabs tabs={visibleTabs.map((item) => ({ id: item, label: item }))} value={tab} onChange={setTab} className="mb-6" />
+          <Tabs
+            tabs={visibleTabs.map((item) => ({ id: item, label: item }))}
+            value={tab}
+            onChange={setTab}
+            className="mb-6"
+          />
 
           {tab === 'Overview' && <EmployeeOverview employee={employee} />}
           {tab === 'Profile' && (
@@ -261,6 +283,7 @@ const EmployeeDetailContent = ({ employeeId }: { employeeId: string }) => {
             </div>
           )}
           <Suspense fallback={<CardSkeleton lines={6} label="Loading tab" />}>
+            {tab === 'Attendance' && <EmployeeAttendanceSection employeeId={employeeId} />}
             {tab === 'Team' && <TeamSection employeeId={employeeId} />}
             {tab === 'Leave' && <LeaveBalancesSection employeeId={employeeId} />}
             {tab === 'Documents' && <DocumentsSection employeeId={employeeId} />}
@@ -269,37 +292,19 @@ const EmployeeDetailContent = ({ employeeId }: { employeeId: string }) => {
         </div>
 
         {/* Side column */}
-        <aside className="flex w-full flex-col gap-6 xl:w-[26rem] xl:shrink-0">
-          <div className="rounded-surface border border-border-base bg-surface-container-lowest p-5 shadow-sm">
-            <h3 className="mb-4 text-section-heading text-on-surface">Contact</h3>
-            <div className="space-y-4">
-              <InfoRow icon={Mail} label="EMAIL" value={employee.user.email} />
-              {canPersonalInfo && personalInfo?.phone && <InfoRow icon={Phone} label="PHONE" value={personalInfo.phone} />}
-            </div>
-          </div>
-
-          {(employee.reportingManager || directReports.length > 0) && (
+        {tab !== 'Attendance' && (
+          <aside className="flex w-full flex-col gap-6 xl:w-[26rem] xl:shrink-0">
             <div className="rounded-surface border border-border-base bg-surface-container-lowest p-5 shadow-sm">
-              <h3 className="mb-4 text-section-heading text-on-surface">Hierarchy</h3>
-              {employee.reportingManager && (
-                <div>
-                  <p className="text-label-caps mb-2 text-outline">REPORTS TO</p>
-                  <PersonLink person={employee.reportingManager} />
-                </div>
-              )}
-              {directReports.length > 0 && (
-                <div className={employee.reportingManager ? 'mt-5' : ''}>
-                  <p className="text-label-caps mb-2 text-outline">DIRECT REPORTS ({directReports.length})</p>
-                  <div className="max-h-72 space-y-2 overflow-y-auto">
-                    {directReports.map((report) => (
-                      <PersonLink key={report.id} person={report} size="sm" />
-                    ))}
-                  </div>
-                </div>
-              )}
+              <h3 className="mb-4 border-b border-border-base pb-3 text-section-heading text-on-surface">Contact</h3>
+              <div className="space-y-4">
+                <InfoRow icon={Mail} label="EMAIL" value={employee.user.email} href={`mailto:${employee.user.email}`} />
+                {canPersonalInfo && personalInfo?.phone && (
+                  <InfoRow icon={Phone} label="PHONE" value={personalInfo.phone} href={`tel:${personalInfo.phone}`} />
+                )}
+              </div>
             </div>
-          )}
-        </aside>
+          </aside>
+        )}
       </div>
 
       {editing && (

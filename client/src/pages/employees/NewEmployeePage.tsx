@@ -10,7 +10,7 @@ import RequirePermission from '../../components/layout/RequirePermission'
 import { Card } from '../../components/ui/Card'
 import PageHeader from '../../components/ui/PageHeader'
 import { api, toastApiError } from '../../lib/api'
-import type { Department, Designation, Employee, PaginatedResult, Shift } from '../../types/api'
+import type { Department, Designation, Employee, Shift } from '../../types/api'
 import { shiftLabel } from '../../components/companySetup/shiftTime'
 import { inputClass } from '../../components/ui/formStyles'
 
@@ -26,8 +26,6 @@ const schema = z.object({
   shiftId: z.string().optional(),
   employmentType: z.string().optional(),
   joiningDate: z.string().min(1, 'Joining date is required'),
-  reportingManagerId: z.string().optional(),
-  workLocation: z.string().optional(),
   roleId: z.string().min(1, 'Select a role'),
 })
 
@@ -108,12 +106,6 @@ const NewEmployeePageContent = () => {
     if (defaultRole && !roleId) setValue('roleId', defaultRole.id)
   }, [roles, roleId, setValue])
 
-  const { data: managers } = useQuery({
-    queryKey: ['employees', 'managers'],
-    queryFn: async () =>
-      (await api.get<PaginatedResult<Employee>>('/employees', { params: { limit: 200 } })).data.items,
-  })
-
   const mutation = useMutation({
     mutationFn: async (values: FormValues) => {
       const payload = {
@@ -124,8 +116,6 @@ const NewEmployeePageContent = () => {
         designationId: values.designationId || undefined,
         shiftId: values.shiftId || undefined,
         employmentType: values.employmentType || undefined,
-        reportingManagerId: values.reportingManagerId || undefined,
-        workLocation: values.workLocation || undefined,
       }
       const { data } = await api.post<Employee>('/employees', payload)
       return data
@@ -136,9 +126,6 @@ const NewEmployeePageContent = () => {
     },
     onError: (error) => toastApiError(error, 'Could not create employee.'),
   })
-
-  const employeeName = (employee: Employee) =>
-    employee.displayName || [employee.firstName, employee.lastName].filter(Boolean).join(' ')
 
   return (
     <div className="space-y-6">
@@ -222,10 +209,6 @@ const NewEmployeePageContent = () => {
             <input className={inputClass} {...register('displayName')} />
           </Field>
 
-          <Field label="Work Location">
-            <input className={inputClass} {...register('workLocation')} />
-          </Field>
-
           <Field label="Employment Type">
             <select className={inputClass} {...register('employmentType')}>
               <option value="">Select</option>
@@ -278,17 +261,6 @@ const NewEmployeePageContent = () => {
               {shifts?.map((shift) => (
                 <option key={shift.id} value={shift.id}>
                   {shiftLabel(shift)}
-                </option>
-              ))}
-            </select>
-          </Field>
-
-          <Field label="Reporting Manager">
-            <select className={inputClass} {...register('reportingManagerId')}>
-              <option value="">Select</option>
-              {managers?.map((manager) => (
-                <option key={manager.id} value={manager.id}>
-                  {employeeName(manager)}
                 </option>
               ))}
             </select>

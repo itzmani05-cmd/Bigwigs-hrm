@@ -7,6 +7,7 @@ import {
   Patch,
   Post,
   Put,
+  Query,
   UseGuards,
 } from '@nestjs/common';
 import { ApiTags } from '@nestjs/swagger';
@@ -47,6 +48,13 @@ export class ChecklistsController {
     @CurrentUser() currentUser: User,
   ) {
     return this.checklists.updateOwnItem(itemId, currentUser.id, dto.status);
+  }
+
+  /** Everyone's onboarding or offboarding checklist, for HR. */
+  @Get('checklists')
+  @RequirePermissions('checklists:read')
+  list(@Query() { type }: ChecklistTypeParamDto) {
+    return this.checklists.list(type);
   }
 
   @Get('checklist-templates')
