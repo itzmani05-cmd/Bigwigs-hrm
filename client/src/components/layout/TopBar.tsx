@@ -8,6 +8,7 @@ import { initialsOf, profileName } from '../../lib/profileName'
 import { useTheme } from '../../lib/theme'
 import NotificationBell from '../notifications/NotificationBell'
 import Breadcrumbs from './Breadcrumbs'
+import GlobalSearch from './GlobalSearch'
 import StickyNotesPopover from './StickyNotesPopover'
 
 const iconButton =
@@ -64,6 +65,10 @@ const TopBar = ({ onMenuClick }: { onMenuClick?: () => void }) => {
           <Menu size={20} strokeWidth={1.75} />
         </button>
         <Breadcrumbs />
+      </div>
+
+      <div className="flex min-w-0 flex-1 justify-center">
+        <GlobalSearch />
       </div>
 
       <div className="flex items-center gap-2 md:gap-3">
