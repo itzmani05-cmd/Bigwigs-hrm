@@ -11,7 +11,7 @@ import Breadcrumbs from './Breadcrumbs'
 import StickyNotesPopover from './StickyNotesPopover'
 
 const iconButton =
-  'flex h-9 w-9 items-center justify-center rounded-full text-on-surface-variant transition-all hover:bg-primary/10 hover:text-primary active:scale-95'
+  'flex h-9 w-9 items-center justify-center rounded-full text-on-surface-variant transition-all hover:bg-primary/10 hover:text-primary active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40'
 
 /**
  * One fixed set of actions on every page. Roles and Audit Flags live in the
@@ -24,6 +24,7 @@ const TopBar = ({ onMenuClick }: { onMenuClick?: () => void }) => {
   const name = profileName(profile)
   const [menuOpen, setMenuOpen] = useState(false)
   const menuRef = useRef<HTMLDivElement>(null)
+  const triggerRef = useRef<HTMLButtonElement>(null)
 
   useEffect(() => {
     if (!menuOpen) return
@@ -31,7 +32,10 @@ const TopBar = ({ onMenuClick }: { onMenuClick?: () => void }) => {
       if (!menuRef.current?.contains(event.target as Node)) setMenuOpen(false)
     }
     const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') setMenuOpen(false)
+      if (event.key === 'Escape') {
+        setMenuOpen(false)
+        triggerRef.current?.focus()
+      }
     }
     document.addEventListener('mousedown', onPointerDown)
     document.addEventListener('keydown', onKeyDown)
@@ -80,13 +84,14 @@ const TopBar = ({ onMenuClick }: { onMenuClick?: () => void }) => {
         <span aria-hidden="true" className="mx-1 hidden h-6 w-px bg-border-base sm:block" />
         <div ref={menuRef} className="relative">
           <button
+            ref={triggerRef}
             type="button"
             onClick={() => setMenuOpen((open) => !open)}
             aria-haspopup="menu"
             aria-expanded={menuOpen}
             aria-label={`${name} — account menu`}
             title={name}
-            className="flex items-center gap-2 rounded-full p-0.5 pr-2 transition-colors hover:bg-primary/10"
+            className="flex items-center gap-2 rounded-full p-0.5 pr-2 transition-colors hover:bg-primary/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40"
           >
             <span className="relative flex h-9 w-9 shrink-0 items-center justify-center overflow-hidden rounded-full bg-primary text-xs font-bold text-on-primary ring-2 ring-primary/20">
               {initialsOf(name)}
@@ -104,15 +109,18 @@ const TopBar = ({ onMenuClick }: { onMenuClick?: () => void }) => {
           {menuOpen && (
             <div
               role="menu"
-              className="absolute right-0 top-full z-20 mt-2 w-48 overflow-hidden rounded-surface border border-border-base bg-surface-container-lowest py-1 shadow-lg"
+              className="absolute right-0 top-full z-20 mt-2 w-56 overflow-hidden rounded-surface border border-border-base bg-surface-container-lowest py-1 shadow-lg"
             >
-              <p className="truncate border-b border-border-base px-3 py-2 text-xs text-on-surface-variant">{name}</p>
+              <div className="border-b border-border-base px-3 py-2">
+                <p className="text-[11px] uppercase tracking-wide text-on-surface-variant">Signed in as</p>
+                <p className="truncate text-sm font-medium text-on-surface">{name}</p>
+              </div>
               {profile?.employeeId && (
                 <Link
                   to="/settings"
                   role="menuitem"
                   onClick={() => setMenuOpen(false)}
-                  className="flex items-center gap-2 px-3 py-2 text-sm text-on-surface hover:bg-surface-container"
+                  className="flex items-center gap-2 px-3 py-2 text-sm text-on-surface hover:bg-surface-container focus-visible:bg-surface-container focus-visible:outline-none"
                 >
                   <UserCircle2 size={16} strokeWidth={1.75} />
                   Profile
@@ -122,7 +130,7 @@ const TopBar = ({ onMenuClick }: { onMenuClick?: () => void }) => {
                 type="button"
                 role="menuitem"
                 onClick={handleLogout}
-                className="flex w-full items-center gap-2 px-3 py-2 text-left text-sm text-on-surface hover:bg-surface-container"
+                className="flex w-full items-center gap-2 border-t border-border-base px-3 py-2 text-left text-sm text-danger-text hover:bg-surface-container"
               >
                 <LogOut size={16} strokeWidth={1.75} />
                 Logout
