@@ -178,7 +178,7 @@ const AuthShowcase = () => {
       onMouseEnter={() => setPaused(true)}
       onMouseLeave={() => setPaused(false)}
     >
-      <div className="relative h-[380px] w-full">
+      <div className="relative h-[min(62vh,580px)] w-full">
         {SLIDES.map(({ key, Mock }, i) => {
           const src = imageFor(key)
           return (
