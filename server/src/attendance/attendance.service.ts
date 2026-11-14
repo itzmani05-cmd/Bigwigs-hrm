@@ -89,6 +89,23 @@ const shiftFilter = (shiftId?: string) =>
     ? { OR: [{ shiftId }, { shiftId: null, employee: { shiftId } }] }
     : {};
 
+export interface AttendanceSummaryRow {
+  employeeId: string;
+  employeeCode: string;
+  name: string;
+  department: string | null;
+  present: number;
+  late: number;
+  earlyCheckout: number;
+  absent: number;
+  workMinutes: number;
+  breakMinutes: number;
+  lateMinutes: number;
+  permissionLeave: number;
+  halfDayPermission: number;
+  lopLeave: number;
+}
+
 @Injectable()
 export class AttendanceService {
   constructor(
@@ -101,7 +118,11 @@ export class AttendanceService {
    * Which attendance day an instant belongs to for this employee and the shift
    * they were assigned on that day (not the one they have now).
    */
-  private async resolveDay(employeeId: string, instant: Date, timeZone: string) {
+  private async resolveDay(
+    employeeId: string,
+    instant: Date,
+    timeZone: string,
+  ) {
     const todayKey = toDateKey(instant, timeZone);
     const [yesterday, today] = await Promise.all([
       this.shifts.shiftOn(employeeId, addDaysToDateKey(todayKey, -1)),
@@ -136,10 +157,30 @@ export class AttendanceService {
                 : undefined,
               OR: search
                 ? [
-                    { firstName: { contains: search, mode: 'insensitive' as const } },
-                    { lastName: { contains: search, mode: 'insensitive' as const } },
-                    { displayName: { contains: search, mode: 'insensitive' as const } },
-                    { employeeCode: { contains: search, mode: 'insensitive' as const } },
+                    {
+                      firstName: {
+                        contains: search,
+                        mode: 'insensitive' as const,
+                      },
+                    },
+                    {
+                      lastName: {
+                        contains: search,
+                        mode: 'insensitive' as const,
+                      },
+                    },
+                    {
+                      displayName: {
+                        contains: search,
+                        mode: 'insensitive' as const,
+                      },
+                    },
+                    {
+                      employeeCode: {
+                        contains: search,
+                        mode: 'insensitive' as const,
+                      },
+                    },
                   ]
                 : undefined,
             }
@@ -179,7 +220,9 @@ export class AttendanceService {
 
     const records = await this.prisma.attendance.findMany({
       where: {
-        employeeId: isElevated ? query.employeeId : (ownEmployeeId ?? undefined),
+        employeeId: isElevated
+          ? query.employeeId
+          : (ownEmployeeId ?? undefined),
         attendanceDate: { gte: new Date(from), lte: new Date(to) },
         ...shiftFilter(query.shiftId),
         employee: query.departmentId
@@ -204,7 +247,7 @@ export class AttendanceService {
       },
     });
 
-    const byEmployee = new Map<string, any>();
+    const byEmployee = new Map<string, AttendanceSummaryRow>();
     const totals = {
       present: 0,
       late: 0,
@@ -234,6 +277,9 @@ export class AttendanceService {
           workMinutes: 0,
           breakMinutes: 0,
           lateMinutes: 0,
+          permissionLeave: 0,
+          halfDayPermission: 0,
+          lopLeave: 0,
         };
         byEmployee.set(emp.id, row);
       }
@@ -376,7 +422,9 @@ export class AttendanceService {
         day(g.attendanceDate).late = g._count._all;
       else day(g.attendanceDate).absent = g._count._all;
     }
-    return { days: [...days.values()].sort((a, b) => a.date.localeCompare(b.date)) };
+    return {
+      days: [...days.values()].sort((a, b) => a.date.localeCompare(b.date)),
+    };
   }
 
   private reportRange(period: ReportPeriod, anchorKey: string) {

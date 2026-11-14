@@ -80,7 +80,7 @@ export class ChecklistsService {
       orderBy: { startedAt: 'desc' },
     });
     return rows.map((row) => {
-      const { employee, items: _items, ...checklist } = row;
+      const { employee, ...checklist } = row;
       const { progress, items } = this.present(row);
       return {
         id: checklist.id,

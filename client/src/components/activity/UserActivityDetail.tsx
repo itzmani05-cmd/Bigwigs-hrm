@@ -8,7 +8,7 @@ import { Card, CardHeader } from '../ui/Card'
 import { ListSkeleton } from '../ui/Skeleton'
 import { EmptyState, ErrorState } from '../ui/States'
 
-export const PresenceBadge = ({ status, lastActiveAt }: { status: PresenceStatus; lastActiveAt: string | null }) => (
+const PresenceBadge = ({ status, lastActiveAt }: { status: PresenceStatus; lastActiveAt: string | null }) => (
   <span className="inline-flex items-center gap-1.5 text-xs font-semibold">
     <span className={`h-2 w-2 rounded-full ${status === 'ONLINE' ? 'bg-success' : 'bg-outline'}`} aria-hidden="true" />
     <span className={status === 'ONLINE' ? 'text-success-text' : 'text-on-surface-variant'}>

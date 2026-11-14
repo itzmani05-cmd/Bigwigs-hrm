@@ -37,11 +37,11 @@ describe('ShiftRequestsService', () => {
     shift: { findUnique: jest.fn() },
   } as any;
   const rbac = {
-    getUserPermissionKeys: jest.fn(async () => permissions),
+    getUserPermissionKeys: jest.fn(() => Promise.resolve(permissions)),
   } as any;
   const assignments = {
-    uniformShift: jest.fn(async (employeeId: string) =>
-      employeeId === 'ann' ? morning : night,
+    uniformShift: jest.fn((employeeId: string) =>
+      Promise.resolve(employeeId === 'ann' ? morning : night),
     ),
     runTogether: jest.fn(async (work: (tx: unknown) => Promise<unknown>) =>
       work({}),
@@ -52,7 +52,7 @@ describe('ShiftRequestsService', () => {
   } as any;
   const notifications = {
     notify,
-    usersWithPermission: jest.fn(async () => ['hr-user']),
+    usersWithPermission: jest.fn(() => Promise.resolve(['hr-user'])),
   } as any;
 
   let service: ShiftRequestsService;
@@ -120,8 +120,8 @@ describe('ShiftRequestsService', () => {
         effectiveTo: '2026-11-23',
       } as any),
     ).rejects.toThrow('nothing to swap');
-    assignments.uniformShift.mockImplementation(async (id: string) =>
-      id === 'ann' ? morning : night,
+    assignments.uniformShift.mockImplementation((id: string) =>
+      Promise.resolve(id === 'ann' ? morning : night),
     );
   });
 

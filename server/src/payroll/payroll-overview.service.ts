@@ -1,10 +1,6 @@
 import { Injectable } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service';
-import {
-  currentFinancialYear,
-  monthLabel,
-  payrollPeriod,
-} from './engine/period';
+import { monthLabel, payrollPeriod } from './engine/period';
 import { salaryOnDate } from './payroll-employees.service';
 import {
   PayrollRunsService,
@@ -33,7 +29,6 @@ export class PayrollOverviewService {
     const m = month ?? now.getUTCMonth() + 1;
     const y = year ?? now.getUTCFullYear();
     const period = payrollPeriod(m, y);
-    const financialYear = currentFinancialYear(toDate(period.end));
     const onPayroll = salaryOnDate(toDate(period.end));
     const chartMonths = previousMonths(m, y, CHART_MONTHS);
 

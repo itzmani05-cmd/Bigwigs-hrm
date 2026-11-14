@@ -3,7 +3,7 @@ import type { PaginatedResult } from '../types/api'
 
 export type PresenceStatus = 'ONLINE' | 'OFFLINE'
 
-export interface Presence {
+interface Presence {
   userId: string
   status: PresenceStatus
   lastActiveAt: string | null
@@ -20,8 +20,6 @@ export interface ActivitySession {
   currentPath: string | null
   status: string
 }
-
-export const fetchPresence = (userId: string) => api.get<Presence>(`/presence/${userId}`).then((res) => res.data)
 
 /** `userId` omitted = the signed-in user. */
 export const fetchUserActivity = (userId?: string) =>

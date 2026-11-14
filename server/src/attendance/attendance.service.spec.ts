@@ -148,7 +148,9 @@ describe('AttendanceService', () => {
       await service.checkIn('user-1');
 
       const data = attendanceCreate.mock.calls[0][0].data;
-      expect(data.attendanceDate.toISOString()).toBe('2026-03-05T00:00:00.000Z');
+      expect(data.attendanceDate.toISOString()).toBe(
+        '2026-03-05T00:00:00.000Z',
+      );
       expect(data.status).toBe('PRESENT');
       jest.useRealTimers();
     });
@@ -168,9 +170,9 @@ describe('AttendanceService', () => {
       await service.checkOut('user-1');
 
       const where = attendanceFindUnique.mock.calls[0][0].where;
-      expect(
-        where.employeeId_attendanceDate.attendanceDate.toISOString(),
-      ).toBe('2026-03-05T00:00:00.000Z');
+      expect(where.employeeId_attendanceDate.attendanceDate.toISOString()).toBe(
+        '2026-03-05T00:00:00.000Z',
+      );
       expect(attendanceUpdate.mock.calls[0][0].data.status).toBe('PRESENT');
       jest.useRealTimers();
     });
@@ -389,7 +391,7 @@ describe('AttendanceService', () => {
       attendanceFindMany.mockResolvedValue([]);
       attendanceCount.mockResolvedValue(0);
 
-      await service.list({ shiftId: 'shift-a' } as any, 'user-1');
+      await service.list({ shiftId: 'shift-a' }, 'user-1');
 
       const where = attendanceFindMany.mock.calls[0][0].where;
       expect(where.OR).toEqual([
@@ -443,8 +445,8 @@ describe('AttendanceService', () => {
     it('checks out of last night against that night, even though today is a morning shift', async () => {
       // Sunday night shift, switched back to mornings from Monday.
       jest.useFakeTimers().setSystemTime(new Date('2026-11-16T06:10:00Z'));
-      shifts.shiftOn.mockImplementation(async (_id: string, day: string) =>
-        day === '2026-11-15' ? night : morning,
+      shifts.shiftOn.mockImplementation((_id: string, day: string) =>
+        Promise.resolve(day === '2026-11-15' ? night : morning),
       );
       attendanceFindUnique.mockResolvedValue({
         id: 'att-1',
@@ -472,8 +474,8 @@ describe('AttendanceService', () => {
 
     it('starts a normal morning day once the night shift has finished', async () => {
       jest.useFakeTimers().setSystemTime(new Date('2026-11-16T09:30:00Z'));
-      shifts.shiftOn.mockImplementation(async (_id: string, day: string) =>
-        day === '2026-11-15' ? night : morning,
+      shifts.shiftOn.mockImplementation((_id: string, day: string) =>
+        Promise.resolve(day === '2026-11-15' ? night : morning),
       );
       attendanceFindUnique.mockResolvedValue(null);
       attendanceCreate.mockResolvedValue({ id: 'att-2' });

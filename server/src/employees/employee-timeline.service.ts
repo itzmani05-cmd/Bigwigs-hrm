@@ -191,8 +191,15 @@ export class EmployeeTimelineService {
 
     const actors = await this.actorNames([
       ...audit.map((row) => row.actorId),
-      ...corrections.map((row) => row.correctedBy),
-      ...documents.flatMap((row) => [row.uploadedBy, row.verifiedBy]),
+      ...corrections.map(
+        (row: { correctedBy: string | null }) => row.correctedBy,
+      ),
+      ...documents.flatMap(
+        (row: { uploadedBy: string; verifiedBy: string | null }) => [
+          row.uploadedBy,
+          row.verifiedBy,
+        ],
+      ),
     ]);
     const actor = (userId: string | null | undefined) =>
       userId ? (actors.get(userId) ?? null) : null;
@@ -267,7 +274,9 @@ export class EmployeeTimelineService {
           events.push({
             ...base,
             kind: 'ROLE',
-            title: assigned ? `Role assigned: ${name}` : `Role removed: ${name}`,
+            title: assigned
+              ? `Role assigned: ${name}`
+              : `Role removed: ${name}`,
             tone: assigned ? 'positive' : 'warning',
           });
           break;
@@ -421,7 +430,8 @@ export class EmployeeTimelineService {
       }),
     ]);
     for (const user of users) names.set(user.id, user.email);
-    for (const employee of employees) names.set(employee.userId, nameOf(employee));
+    for (const employee of employees)
+      names.set(employee.userId, nameOf(employee));
     return names;
   }
 }

@@ -1,5 +1,5 @@
 import { RefreshCw, Search, X } from 'lucide-react'
-import type { InputHTMLAttributes, ReactNode, SelectHTMLAttributes } from 'react'
+import type { InputHTMLAttributes, ReactNode } from 'react'
 import { inputInlineClass } from './formStyles'
 
 /**
@@ -20,7 +20,7 @@ interface FilterSearchProps extends Omit<InputHTMLAttributes<HTMLInputElement>, 
 }
 
 /** Search field with a leading icon. Full width on small screens, a fixed width on large ones. */
-export const FilterSearch = ({ value, onChange, placeholder = 'Search...', className = 'lg:w-80', compact = false, ...rest }: FilterSearchProps) => (
+const FilterSearch = ({ value, onChange, placeholder = 'Search...', className = 'lg:w-80', compact = false, ...rest }: FilterSearchProps) => (
   <div className={`relative w-full ${className}`}>
     <Search size={compact ? 15 : 18} className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-on-surface-variant" />
     <input
@@ -36,57 +36,7 @@ export const FilterSearch = ({ value, onChange, placeholder = 'Search...', class
 )
 export const SearchInput = FilterSearch
 
-interface FilterDropdownProps extends Omit<SelectHTMLAttributes<HTMLSelectElement>, 'onChange' | 'value'> {
-  value: string
-  onChange: (value: string) => void
-  /** Accessible name; also used for the "All …" option unless `allLabel` is given. */
-  label: string
-  allLabel?: string
-  options: ReadonlyArray<{ value: string; label: string }>
-  loading?: boolean
-}
-
-/** A select with an "All …" first option and a loading state. Pages with custom options can keep a plain <select className={filterFieldClass}>. */
-export const FilterDropdown = ({ value, onChange, label, allLabel, options, loading = false, disabled, ...rest }: FilterDropdownProps) => (
-  <select
-    {...rest}
-    aria-label={label}
-    value={value}
-    disabled={disabled || loading}
-    onChange={(event) => onChange(event.target.value)}
-    className={`${CONTROL} w-full min-w-0 sm:w-auto sm:min-w-44 sm:max-w-60`}
-  >
-    <option value="">{loading ? 'Loading…' : (allLabel ?? `All ${label}`)}</option>
-    {options.map((option) => (
-      <option key={option.value} value={option.value}>
-        {option.label}
-      </option>
-    ))}
-  </select>
-)
-
-interface FilterDatePickerProps {
-  value: string
-  onChange: (value: string) => void
-  label: string
-  type?: 'date' | 'month'
-  min?: string
-  max?: string
-}
-
-export const FilterDatePicker = ({ value, onChange, label, type = 'date', min, max }: FilterDatePickerProps) => (
-  <input
-    type={type}
-    aria-label={label}
-    value={value}
-    min={min}
-    max={max}
-    onChange={(event) => onChange(event.target.value)}
-    className={`${CONTROL} w-full min-w-0 px-3 sm:w-auto sm:min-w-40`}
-  />
-)
-
-export const FilterResetButton = ({ onClick, disabled, compact = false }: { onClick: () => void; disabled: boolean; compact?: boolean }) => (
+const FilterResetButton = ({ onClick, disabled, compact = false }: { onClick: () => void; disabled: boolean; compact?: boolean }) => (
   <button
     type="button"
     onClick={onClick}

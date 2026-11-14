@@ -8,25 +8,6 @@ export const updateMyOnboardingItem = async (itemId: string, status: ChecklistIt
   (await api.patch<Checklist>(`/checklists/mine/items/${itemId}`, { status })).data
 
 export type TemplateType = 'ONBOARDING' | 'OFFBOARDING'
-export type AssigneeRole = 'HR' | 'IT' | 'MANAGER' | 'EMPLOYEE' | 'FINANCE'
-
-export interface TemplateItem {
-  title: string
-  description: string | null
-  kind: 'MANUAL' | 'AUTO'
-  autoCheckKey: string | null
-  assigneeRole: AssigneeRole | null
-  dueOffsetDays: number | null
-  isRequired: boolean
-}
-
-export interface ChecklistTemplate {
-  id: string
-  type: TemplateType
-  name: string
-  items: TemplateItem[]
-}
-
 
 export interface ChecklistSummary {
   id: string

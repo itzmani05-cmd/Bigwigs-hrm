@@ -530,11 +530,7 @@ suite('Payroll integrity (e2e)', () => {
         'search=%27%3B%20DROP%20TABLE%20employees%3B--',
         'search=' + 'a'.repeat(5000),
       ]) {
-        for (const path of [
-          'employees',
-          'runs',
-          'components',
-        ]) {
+        for (const path of ['employees', 'runs', 'components']) {
           await admin
             .get(`/api/v1/payroll/${path}?${qs}`)
             .expect(noServerError);

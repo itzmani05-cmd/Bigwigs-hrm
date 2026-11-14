@@ -63,7 +63,9 @@ describe('TeamsService', () => {
 
     await service.list('user-1');
 
-    expect(prisma.team.findMany.mock.calls[0][0].where).toEqual({ id: { in: [] } });
+    expect(prisma.team.findMany.mock.calls[0][0].where).toEqual({
+      id: { in: [] },
+    });
   });
 
   it('shows only current members on a team', async () => {

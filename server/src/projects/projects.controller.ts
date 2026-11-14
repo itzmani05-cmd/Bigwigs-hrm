@@ -66,7 +66,12 @@ export class ProjectsController {
     @Body() dto: SaveProjectSheetDto,
     @CurrentUser() currentUser: User,
   ) {
-    return this.sheetService.save(id, currentUser.id, dto.baseVersion, dto.data);
+    return this.sheetService.save(
+      id,
+      currentUser.id,
+      dto.baseVersion,
+      dto.data,
+    );
   }
 
   @Get(':id')

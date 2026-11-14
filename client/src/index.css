@@ -352,15 +352,6 @@ select:focus-visible {
   }
 }
 
-.hide-scrollbar::-webkit-scrollbar {
-  display: none;
-}
-
-.hide-scrollbar {
-  -ms-overflow-style: none;
-  scrollbar-width: none;
-}
-
 /* Slim scrollbar: thumb is invisible until the area is hovered/focused, then follows the theme. */
 .slim-scrollbar {
   scrollbar-width: thin;

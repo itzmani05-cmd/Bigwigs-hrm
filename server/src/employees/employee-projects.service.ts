@@ -53,7 +53,10 @@ export class EmployeeProjectsService {
       }),
     ]);
 
-    const taskStats = new Map<string, { assigned: number; completed: number }>();
+    const taskStats = new Map<
+      string,
+      { assigned: number; completed: number }
+    >();
     for (const task of tasks) {
       const projectId = task.group.board.projectId;
       const stats = taskStats.get(projectId) ?? { assigned: 0, completed: 0 };

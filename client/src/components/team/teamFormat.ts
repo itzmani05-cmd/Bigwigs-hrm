@@ -7,7 +7,7 @@ export const formatShortDate = (isoDate: string) => format(parseKey(isoDate), 'd
 
 export const formatWeekday = (isoDate: string) => format(parseKey(isoDate), 'EEE')
 
-export const daysFromToday = (isoDate: string) => {
+const daysFromToday = (isoDate: string) => {
   const today = new Date()
   today.setHours(0, 0, 0, 0)
   return Math.round((parseKey(isoDate).getTime() - today.getTime()) / 86_400_000)

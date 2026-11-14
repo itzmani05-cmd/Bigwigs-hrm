@@ -47,14 +47,49 @@ export function diffEmployee(
 ): FieldChange[] {
   const pairs: Array<[string, string, string | null, string | null]> = [
     ['name', 'Name', personName(before), personName(after)],
-    ['department', 'Department', before.department?.name ?? null, after.department?.name ?? null],
-    ['designation', 'Designation', before.designation?.name ?? null, after.designation?.name ?? null],
+    [
+      'department',
+      'Department',
+      before.department?.name ?? null,
+      after.department?.name ?? null,
+    ],
+    [
+      'designation',
+      'Designation',
+      before.designation?.name ?? null,
+      after.designation?.name ?? null,
+    ],
     ['shift', 'Shift', before.shift?.name ?? null, after.shift?.name ?? null],
-    ['employmentType', 'Employment type', before.employmentType ?? null, after.employmentType ?? null],
-    ['reportingManager', 'Reporting manager', personName(before.reportingManager), personName(after.reportingManager)],
-    ['workLocation', 'Work location', before.workLocation ?? null, after.workLocation ?? null],
-    ['joiningDate', 'Joining date', dateKey(before.joiningDate), dateKey(after.joiningDate)],
-    ['exitDate', 'Exit date', dateKey(before.exitDate), dateKey(after.exitDate)],
+    [
+      'employmentType',
+      'Employment type',
+      before.employmentType ?? null,
+      after.employmentType ?? null,
+    ],
+    [
+      'reportingManager',
+      'Reporting manager',
+      personName(before.reportingManager),
+      personName(after.reportingManager),
+    ],
+    [
+      'workLocation',
+      'Work location',
+      before.workLocation ?? null,
+      after.workLocation ?? null,
+    ],
+    [
+      'joiningDate',
+      'Joining date',
+      dateKey(before.joiningDate),
+      dateKey(after.joiningDate),
+    ],
+    [
+      'exitDate',
+      'Exit date',
+      dateKey(before.exitDate),
+      dateKey(after.exitDate),
+    ],
   ];
   return pairs
     .filter(([, , from, to]) => from !== to)

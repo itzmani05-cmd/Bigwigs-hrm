@@ -6,41 +6,10 @@ import { api } from './api'
 export const formatInr = (value: number) =>
   `₹${value.toLocaleString('en-IN', { maximumFractionDigits: 2 })}`
 
-export const avatarPalette = [
-  'bg-primary/10 text-primary',
-  'bg-secondary/10 text-secondary',
-  'bg-success/10 text-success-text',
-  'bg-warning/10 text-warning-text',
-  'bg-danger/10 text-danger-text',
-  'bg-info/10 text-info-text',
-]
-
-export const initials = (name: string) =>
-  name
-    .split(' ')
-    .map((part) => part.charAt(0))
-    .join('')
-    .slice(0, 2)
-    .toUpperCase()
-
 export const MONTHS = [
   'January', 'February', 'March', 'April', 'May', 'June',
   'July', 'August', 'September', 'October', 'November', 'December',
 ]
-
-/** "2026-2027" for the financial year (Apr–Mar) a date falls in. */
-export const financialYearOf = (date = new Date()) => {
-  const start = date.getMonth() >= 3 ? date.getFullYear() : date.getFullYear() - 1
-  return `${start}-${start + 1}`
-}
-
-export const recentFinancialYears = (count = 4) => {
-  const start = Number(financialYearOf().slice(0, 4))
-  return Array.from({ length: count }, (_, i) => `${start + 1 - i}-${start + 2 - i}`)
-}
-
-/** "2026-2027" -> "FY 2026-27" */
-export const fyLabel = (fy: string) => `FY ${fy.slice(0, 4)}-${fy.slice(7, 9)}`
 
 export const humanize = (value: string) =>
   value.charAt(0) + value.slice(1).toLowerCase().replace(/_/g, ' ')
@@ -57,7 +26,7 @@ interface IdName {
   name: string
 }
 
-export interface EmployeeBrief {
+interface EmployeeBrief {
   id: string
   employeeCode: string
   name: string

@@ -15,9 +15,9 @@ const read = () => {
 
 let enabled = read()
 
-export const isSoundEnabled = () => enabled
+const isSoundEnabled = () => enabled
 
-export const setSoundEnabled = (value: boolean) => {
+const setSoundEnabled = (value: boolean) => {
   enabled = value
   try {
     localStorage.setItem(STORAGE_KEY, value ? 'on' : 'off')
