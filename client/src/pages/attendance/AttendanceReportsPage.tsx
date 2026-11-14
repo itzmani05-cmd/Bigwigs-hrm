@@ -3,19 +3,17 @@ import { addDays, addMonths, addWeeks, format, parseISO } from 'date-fns'
 import { ChevronLeft, ChevronRight, Download } from 'lucide-react'
 import { useState } from 'react'
 import { buttonClass } from '../../components/ui/Button'
-import FilterBar, { filterFieldClass } from '../../components/ui/FilterBar'
-import PersonCell from '../../components/ui/PersonCell'
+import FilterBar from '../../components/ui/FilterBar'
 import { tableBusyClass, tableClass, tableFrameClass, tbodyClass, tdClass, thClass, theadClass, trClass } from '../../components/ui/tableStyles'
 import { EmptyState, ErrorState } from '../../components/ui/States'
 import { TableSkeleton } from '../../components/ui/Skeleton'
 import DayWiseAttendance from '../../components/attendance/DayWiseAttendance'
 import Tabs from '../../components/ui/Tabs'
 import { useAuth } from '../../context/AuthContext'
-import { api, getApiErrorMessage } from '../../lib/api'
+import { getApiErrorMessage } from '../../lib/api'
 import { todayKeyInCompanyZone } from '../../lib/attendanceQueries'
 import { downloadReportCsv, fetchAttendanceReport, type ReportPeriod } from '../../lib/attendanceReport'
 import { formatMinutes } from '../../lib/duration'
-import type { Department } from '../../types/api'
 
 const PERIOD_TABS: Array<{ id: ReportPeriod; label: string }> = [
   { id: 'daily', label: 'Daily' },
@@ -27,25 +25,20 @@ const stepDate = (date: Date, period: ReportPeriod, direction: -1 | 1) =>
   period === 'daily' ? addDays(date, direction) : period === 'weekly' ? addWeeks(date, direction) : addMonths(date, direction)
 
 const AttendanceReportsPage = () => {
-  const { hasPermission } = useAuth()
-  const canFilter = hasPermission('attendance:read-all')
+  // /attendance is always the signed-in person's own attendance; the whole-company view lives on /attendance/team.
+  const { profile } = useAuth()
+  const employeeId = profile?.employeeId ?? undefined
   const [period, setPeriod] = useState<ReportPeriod>('daily')
   const [anchor, setAnchor] = useState(() => parseISO(todayKeyInCompanyZone()))
-  const [departmentId, setDepartmentId] = useState('')
   const todayKey = todayKeyInCompanyZone()
   const dateKey = format(anchor, 'yyyy-MM-dd')
 
-  const { data: departments } = useQuery({
-    queryKey: ['departments'],
-    queryFn: async () => (await api.get<Department[]>('/departments')).data,
-    enabled: canFilter,
-  })
-
   const { data, isLoading, error, isPlaceholderData } = useQuery({
-    queryKey: ['attendance', 'report', period, dateKey, departmentId],
+    queryKey: ['attendance', 'report', 'own', employeeId, period, dateKey],
+    enabled: Boolean(employeeId),
     // Keep the figures on screen while the next period or department loads.
     placeholderData: keepPreviousData,
-    queryFn: () => fetchAttendanceReport({ period, date: dateKey, departmentId: departmentId || undefined }),
+    queryFn: () => fetchAttendanceReport({ period, date: dateKey, employeeId }),
   })
 
   const label = data
@@ -103,21 +96,6 @@ const AttendanceReportsPage = () => {
             <ChevronRight size={16} />
           </button>
         </div>
-        {canFilter && (
-          <select
-            value={departmentId}
-            onChange={(e) => setDepartmentId(e.target.value)}
-            className={`${filterFieldClass} min-w-[9.5rem] flex-1 sm:flex-none`}
-            aria-label="Department"
-          >
-            <option value="">All departments</option>
-            {(departments ?? []).map((department) => (
-              <option key={department.id} value={department.id}>
-                {department.name}
-              </option>
-            ))}
-          </select>
-        )}
       </FilterBar>
 
       {isLoading ? (
@@ -132,14 +110,10 @@ const AttendanceReportsPage = () => {
             <div className={tableFrameClass}>
               {/* Below desktop width: one card per person instead of a cut-off table. */}
               <ul className={`divide-y divide-border-base lg:hidden ${isPlaceholderData ? tableBusyClass : ''}`}>
-                {data.rows.map((row, index) => (
+                {data.rows.map((row) => (
                   <li key={row.employeeId} className="px-4 py-3">
                     <div className="flex items-center justify-between gap-3">
-                      {canFilter ? (
-                        <PersonCell name={row.name} seed={index} secondary={[row.employeeCode, row.department].filter(Boolean).join(' · ')} />
-                      ) : (
-                        <span className="text-sm font-medium text-on-surface">Total hours</span>
-                      )}
+                      <span className="text-sm font-medium text-on-surface">Total hours</span>
                       <span className="shrink-0 text-sm font-semibold tabular-nums text-on-surface">{formatMinutes(row.workMinutes)}</span>
                     </div>
                     <p className="mt-1.5 pl-11 text-xs tabular-nums text-on-surface-variant">
@@ -155,8 +129,6 @@ const AttendanceReportsPage = () => {
                 <table className={tableClass}>
                   <thead className={theadClass}>
                     <tr>
-                      {canFilter && <th className={thClass}>Employee</th>}
-                      {canFilter && <th className={thClass}>Department</th>}
                       <th className={`${thClass} text-right`}>Present</th>
                       <th className={`${thClass} text-right`}>Late</th>
                       <th className={`${thClass} text-right`}>Early out</th>
@@ -168,14 +140,8 @@ const AttendanceReportsPage = () => {
                     </tr>
                   </thead>
                   <tbody className={tbodyClass}>
-                    {data.rows.map((row, index) => (
+                    {data.rows.map((row) => (
                       <tr key={row.employeeId} className={trClass}>
-                        {canFilter && (
-                          <td className={tdClass}>
-                            <PersonCell name={row.name} seed={index} secondary={row.employeeCode} />
-                          </td>
-                        )}
-                        {canFilter && <td className={`${tdClass} text-on-surface-variant`}>{row.department ?? '—'}</td>}
                         <td className={`${tdClass} text-right tabular-nums`}>{count(row.present)}</td>
                         <td className={`${tdClass} text-right tabular-nums`}>{count(row.late)}</td>
                         <td className={`${tdClass} text-right tabular-nums`}>{count(row.earlyCheckout)}</td>

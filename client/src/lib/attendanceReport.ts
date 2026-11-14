@@ -46,6 +46,7 @@ export const fetchAttendanceReport = async (params: {
   date: string
   departmentId?: string
   shiftId?: string
+  employeeId?: string
 }) => (await api.get<AttendanceReport>('/attendance/report', { params })).data
 
 const csvCell = (value: string | number) => `"${String(value).replace(/"/g, '""')}"`
