@@ -6,6 +6,8 @@ import TodayAttendanceCard from '../../components/attendance/TodayAttendanceCard
 import TodaySessionsCard from '../../components/attendance/TodaySessionsCard'
 import { useAuth } from '../../context/AuthContext'
 import { Card } from '../../components/ui/Card'
+import { Link } from 'react-router-dom'
+import { buttonClass } from '../../components/ui/Button'
 import PageHeader from '../../components/ui/PageHeader'
 import { TableSkeleton } from '../../components/ui/Skeleton'
 
@@ -26,7 +28,15 @@ const AttendancePage = () => {
 
   return (
     <div className="flex flex-col gap-6">
-      <PageHeader title="Attendance" subtitle="Check in and out, log work sessions and review your history and report." />
+      <PageHeader
+        title="Attendance"
+        subtitle="Check in and out, log work sessions and review your history and report."
+        actions={
+          <Link to="/attendance/shifts" className={buttonClass('secondary', 'sm')}>
+            Shift planner
+          </Link>
+        }
+      />
 
       <AttendanceStatsRow />
 

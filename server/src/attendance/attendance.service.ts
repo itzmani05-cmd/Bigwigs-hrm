@@ -14,7 +14,8 @@ import { PrismaService } from '../prisma/prisma.service';
 import {
   combineDateAndTimeInZone,
   getCompanyTimeZone,
-  resolveShiftDateKey,
+  addDaysToDateKey,
+  resolveAttendanceDay,
   shiftEndInstant,
   toDateKey,
 } from '../common/timezone.util';
@@ -22,7 +23,9 @@ import {
   ATTENDANCE_READ_ALL_PERMISSION,
   AttendanceAccessService,
 } from './attendance-access.service';
+import { ShiftAssignmentsService } from '../shift-assignments/shift-assignments.service';
 import type { CorrectAttendanceDto } from './dto/correct-attendance.dto';
+import type { DailySummaryQueryDto } from './dto/daily-summary.dto';
 import type { MarkAttendanceDto } from './dto/mark-attendance.dto';
 import type { QueryAttendanceDto } from './dto/query-attendance.dto';
 import {
@@ -76,12 +79,36 @@ const ATTENDANCE_INCLUDE = {
   correctedByUser: { select: { id: true, email: true } },
 } as const;
 
+/**
+ * Filters attendance by the shift it was recorded under. Rows saved before
+ * the shift was snapshotted (shiftId null) fall back to the employee's
+ * current shift.
+ */
+const shiftFilter = (shiftId?: string) =>
+  shiftId
+    ? { OR: [{ shiftId }, { shiftId: null, employee: { shiftId } }] }
+    : {};
+
 @Injectable()
 export class AttendanceService {
   constructor(
     private readonly prisma: PrismaService,
     private readonly access: AttendanceAccessService,
+    private readonly shifts: ShiftAssignmentsService,
   ) {}
+
+  /**
+   * Which attendance day an instant belongs to for this employee and the shift
+   * they were assigned on that day (not the one they have now).
+   */
+  private async resolveDay(employeeId: string, instant: Date, timeZone: string) {
+    const todayKey = toDateKey(instant, timeZone);
+    const [yesterday, today] = await Promise.all([
+      this.shifts.shiftOn(employeeId, addDaysToDateKey(todayKey, -1)),
+      this.shifts.shiftOn(employeeId, todayKey),
+    ]);
+    return resolveAttendanceDay(instant, { yesterday, today }, timeZone);
+  }
 
   async list(query: QueryAttendanceDto, userId: string) {
     const { employeeId: ownEmployeeId, isElevated } =
@@ -99,11 +126,11 @@ export class AttendanceService {
       employeeId: isElevated ? query.employeeId : (ownEmployeeId ?? undefined),
       status: query.status,
       attendanceDate: this.dateRangeFilter(query.fromDate, query.toDate),
+      ...shiftFilter(query.shiftId),
       employee:
-        query.departmentId || query.shiftId || query.teamId || search
+        query.departmentId || query.teamId || search
           ? {
               departmentId: query.departmentId,
-              shiftId: query.shiftId,
               teamMemberships: query.teamId
                 ? { some: { teamId: query.teamId, isActive: true } }
                 : undefined,
@@ -154,10 +181,10 @@ export class AttendanceService {
       where: {
         employeeId: isElevated ? query.employeeId : (ownEmployeeId ?? undefined),
         attendanceDate: { gte: new Date(from), lte: new Date(to) },
-        employee:
-          query.departmentId || query.shiftId
-            ? { departmentId: query.departmentId, shiftId: query.shiftId }
-            : undefined,
+        ...shiftFilter(query.shiftId),
+        employee: query.departmentId
+          ? { departmentId: query.departmentId }
+          : undefined,
       },
       select: {
         status: true,
@@ -287,6 +314,71 @@ export class AttendanceService {
     };
   }
 
+  /**
+   * Per-day counts (checked in / late / absent) for a date range, aggregated
+   * in the database so it stays exact however many employees there are.
+   * Non-elevated callers only ever see their own days.
+   */
+  async dailySummary(query: DailySummaryQueryDto, userId: string) {
+    const { employeeId: ownEmployeeId, isElevated } =
+      await this.access.assertOwnOrElevated(
+        userId,
+        ATTENDANCE_READ_ALL_PERMISSION,
+        query.employeeId,
+      );
+
+    const where = {
+      employeeId: isElevated ? query.employeeId : (ownEmployeeId ?? undefined),
+      attendanceDate: {
+        gte: new Date(query.fromDate),
+        lte: new Date(query.toDate),
+      },
+      ...shiftFilter(query.shiftId),
+      employee: query.departmentId
+        ? { departmentId: query.departmentId }
+        : undefined,
+    };
+
+    const [checkedIn, byStatus] = await Promise.all([
+      this.prisma.attendance.groupBy({
+        by: ['attendanceDate'],
+        where: { ...where, checkInAt: { not: null } },
+        orderBy: { attendanceDate: 'asc' },
+        _count: { _all: true },
+      }),
+      this.prisma.attendance.groupBy({
+        by: ['attendanceDate', 'status'],
+        where: {
+          ...where,
+          status: { in: [AttendanceStatus.LATE, AttendanceStatus.ABSENT] },
+        },
+        orderBy: { attendanceDate: 'asc' },
+        _count: { _all: true },
+      }),
+    ]);
+
+    const days = new Map<
+      string,
+      { date: string; checkedIn: number; late: number; absent: number }
+    >();
+    const day = (date: Date) => {
+      const key = date.toISOString().slice(0, 10);
+      let row = days.get(key);
+      if (!row) {
+        row = { date: key, checkedIn: 0, late: 0, absent: 0 };
+        days.set(key, row);
+      }
+      return row;
+    };
+    for (const g of checkedIn) day(g.attendanceDate).checkedIn = g._count._all;
+    for (const g of byStatus) {
+      if (g.status === AttendanceStatus.LATE)
+        day(g.attendanceDate).late = g._count._all;
+      else day(g.attendanceDate).absent = g._count._all;
+    }
+    return { days: [...days.values()].sort((a, b) => a.date.localeCompare(b.date)) };
+  }
+
   private reportRange(period: ReportPeriod, anchorKey: string) {
     const anchor = new Date(`${anchorKey}T00:00:00.000Z`);
     const key = (d: Date) => d.toISOString().slice(0, 10);
@@ -336,14 +428,10 @@ export class AttendanceService {
 
   async checkIn(userId: string) {
     const employeeId = await this.access.requireEmployeeId(userId);
-    const employee = await this.prisma.employee.findUnique({
-      where: { id: employeeId },
-      include: { shift: true },
-    });
 
     const timeZone = getCompanyTimeZone();
     const now = new Date();
-    const dateKey = resolveShiftDateKey(now, employee?.shift, timeZone);
+    const { dateKey, shift } = await this.resolveDay(employeeId, now, timeZone);
     const attendanceDate = new Date(`${dateKey}T00:00:00.000Z`);
 
     const existing = await this.prisma.attendance.findUnique({
@@ -355,13 +443,13 @@ export class AttendanceService {
 
     let status: AttendanceStatus = AttendanceStatus.PRESENT;
     let lateMinutes = 0;
-    if (employee?.shift) {
+    if (shift) {
       const shiftStart = combineDateAndTimeInZone(
         dateKey,
-        employee.shift.startTime,
+        shift.startTime,
         timeZone,
       );
-      const graceMs = employee.shift.lateGraceMinutes * 60_000;
+      const graceMs = shift.lateGraceMinutes * 60_000;
       if (now.getTime() > shiftStart.getTime() + graceMs) {
         status = AttendanceStatus.LATE;
         lateMinutes = Math.round(
@@ -372,6 +460,7 @@ export class AttendanceService {
 
     const data = {
       employeeId,
+      shiftId: shift?.id ?? null,
       attendanceDate,
       checkInAt: now,
       status,
@@ -405,14 +494,10 @@ export class AttendanceService {
 
   async checkOut(userId: string) {
     const employeeId = await this.access.requireEmployeeId(userId);
-    const employee = await this.prisma.employee.findUnique({
-      where: { id: employeeId },
-      include: { shift: true },
-    });
 
     const timeZone = getCompanyTimeZone();
     const now = new Date();
-    const dateKey = resolveShiftDateKey(now, employee?.shift, timeZone);
+    const { dateKey } = await this.resolveDay(employeeId, now, timeZone);
     const attendanceDate = new Date(`${dateKey}T00:00:00.000Z`);
 
     const existing = await this.prisma.attendance.findUnique({
@@ -424,6 +509,11 @@ export class AttendanceService {
     if (existing.checkOutAt) {
       throw new ConflictException('You have already checked out today');
     }
+
+    // Judge the check-out against the shift this day was recorded under.
+    const dayShift = existing.shiftId
+      ? await this.prisma.shift.findUnique({ where: { id: existing.shiftId } })
+      : await this.shifts.shiftOn(employeeId, dateKey);
 
     return this.prisma.$transaction(async (tx) => {
       // Close out any work session still running so totals stay consistent —
@@ -452,8 +542,8 @@ export class AttendanceService {
       );
 
       let status = existing.status;
-      if (status !== 'LATE' && employee?.shift) {
-        const shiftEnd = shiftEndInstant(dateKey, employee.shift, timeZone);
+      if (status !== 'LATE' && dayShift) {
+        const shiftEnd = shiftEndInstant(dateKey, dayShift, timeZone);
         status =
           now.getTime() < shiftEnd.getTime() ? 'EARLY_CHECKOUT' : 'PRESENT';
       }
@@ -474,7 +564,6 @@ export class AttendanceService {
   async markForEmployee(dto: MarkAttendanceDto, actorUserId: string) {
     const employee = await this.prisma.employee.findUnique({
       where: { id: dto.employeeId },
-      include: { shift: true },
     });
     if (!employee) {
       throw new NotFoundException('Employee not found');
@@ -485,7 +574,11 @@ export class AttendanceService {
     this.assertValidTimes(checkInAt, checkOutAt);
 
     const timeZone = getCompanyTimeZone();
-    const dateKey = resolveShiftDateKey(checkInAt, employee.shift, timeZone);
+    const { dateKey, shift } = await this.resolveDay(
+      employee.id,
+      checkInAt,
+      timeZone,
+    );
     const attendanceDate = new Date(`${dateKey}T00:00:00.000Z`);
 
     const existing = await this.prisma.attendance.findUnique({
@@ -503,7 +596,7 @@ export class AttendanceService {
     }
 
     const { status, lateMinutes } = this.deriveStatus(
-      employee.shift,
+      shift,
       dateKey,
       checkInAt,
       checkOutAt,
@@ -511,6 +604,7 @@ export class AttendanceService {
 
     const data = {
       employeeId: employee.id,
+      shiftId: shift?.id ?? null,
       attendanceDate,
       checkInAt,
       checkOutAt,
@@ -555,11 +649,19 @@ export class AttendanceService {
   ) {
     const attendance = await this.prisma.attendance.findUnique({
       where: { id: attendanceId },
-      include: { employee: { include: { shift: true } } },
+      include: { employee: { include: { shift: true } }, shift: true },
     });
     if (!attendance) {
       throw new NotFoundException('Attendance record not found');
     }
+    // Judge the correction against the shift the day was recorded under, not
+    // whatever shift the employee has since moved to.
+    const dayShift =
+      attendance.shift ??
+      (await this.shifts.shiftOn(
+        attendance.employeeId,
+        attendance.attendanceDate.toISOString().slice(0, 10),
+      ));
 
     const checkInAt = dto.checkInAt
       ? new Date(dto.checkInAt)
@@ -593,7 +695,7 @@ export class AttendanceService {
     let lateMinutes: number | undefined;
     if (timesChanged && checkInAt) {
       const derived = this.deriveStatus(
-        attendance.employee.shift,
+        dayShift,
         attendance.attendanceDate.toISOString().slice(0, 10),
         checkInAt,
         checkOutAt,

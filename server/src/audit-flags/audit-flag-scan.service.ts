@@ -140,6 +140,11 @@ export class AuditFlagScanService
         checkOutAt: true,
         correctedAt: true,
         correctionReason: true,
+        // The shift the day was recorded under; the employee's current shift
+        // is only a fallback for rows saved before shifts were recorded.
+        shift: {
+          select: { startTime: true, endTime: true, isOvernight: true },
+        },
         employee: {
           select: {
             userId: true,
@@ -193,13 +198,14 @@ export class AuditFlagScanService
       {
         attendances: attendances.map((row) => ({
           ...row,
-          shiftEndsAt: row.employee.shift
-            ? shiftEndInstant(
-                dateToKey(row.attendanceDate),
-                row.employee.shift,
-                timeZone,
-              )
-            : null,
+          shiftEndsAt:
+            (row.shift ?? row.employee.shift)
+              ? shiftEndInstant(
+                  dateToKey(row.attendanceDate),
+                  (row.shift ?? row.employee.shift)!,
+                  timeZone,
+                )
+              : null,
         })),
         markedAttendanceIds,
         checkInCounts,

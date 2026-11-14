@@ -1,5 +1,10 @@
+import { useState } from 'react'
+import { useQuery } from '@tanstack/react-query'
 import { Area, AreaChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts'
 import { useAuth } from '../../context/AuthContext'
+import { api } from '../../lib/api'
+import type { Shift } from '../../types/api'
+import { filterFieldClass } from '../ui/FilterBar'
 import { useWeekAttendance } from '../../lib/weekAttendance'
 import { useCountUp, useInView } from '../../hooks/useCountUp'
 import { Card, CardHeader } from '../ui/Card'
@@ -45,7 +50,15 @@ const AnimatedAttendanceStats = () => {
   const allowed = hasPermission('attendance:read-all') && hasPermission('employees:read')
   const [ref, inView] = useInView<HTMLDivElement>()
 
-  const { days: series, isLoading, error } = useWeekAttendance(allowed)
+  const [shiftId, setShiftId] = useState('')
+  const { data: shifts } = useQuery({
+    queryKey: ['shifts'],
+    queryFn: async () => (await api.get<Shift[]>('/shifts')).data,
+    enabled: allowed,
+    staleTime: 5 * 60 * 1000,
+  })
+
+  const { days: series, isLoading, error } = useWeekAttendance(allowed, shiftId)
   const todayBucket = series[6]
   const weekTotal = series.reduce((n, s) => n + s.checkedIn, 0)
   const peak = Math.max(0, ...series.map((s) => s.checkedIn))
@@ -55,7 +68,25 @@ const AnimatedAttendanceStats = () => {
 
   return (
     <Card>
-      <CardHeader title="Attendance Pulse" subtitle="Check-ins over the last 7 days." />
+      <CardHeader
+        title="Attendance Pulse"
+        subtitle="Check-ins over the last 7 days."
+        action={
+          <select
+            value={shiftId}
+            onChange={(event) => setShiftId(event.target.value)}
+            aria-label="Shift"
+            className={`${filterFieldClass} w-auto min-w-[9.5rem]`}
+          >
+            <option value="">All shifts</option>
+            {shifts?.map((shift) => (
+              <option key={shift.id} value={shift.id}>
+                {shift.name}
+              </option>
+            ))}
+          </select>
+        }
+      />
       {error ? (
         <ErrorState message="Could not load attendance trend." />
       ) : (

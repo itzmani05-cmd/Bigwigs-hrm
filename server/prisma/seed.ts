@@ -709,6 +709,7 @@ const rolePermissionMap: Record<
       'departments:read',
       'designations:read',
       'shifts:read',
+      'shifts:update',
       'teams:read',
       'leave-types:read',
       'leave-types:create',

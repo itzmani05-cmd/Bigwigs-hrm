@@ -9,6 +9,7 @@ import { BillingRoute, AssetsRoute, ChatRoute, ExitRoute, ExitTasksRoute, MyAsse
 // Each page is its own chunk, downloaded the first time it's opened. AppShell
 // shows a skeleton while a page chunk loads (see its Suspense boundary).
 const AttendancePage = lazyPage(() => import('./pages/attendance/AttendancePage'))
+const ShiftPlannerPage = lazyPage(() => import('./pages/attendance/ShiftPlannerPage'))
 const TeamAttendancePage = lazyPage(() => import('./pages/attendance/TeamAttendancePage'))
 const AuditFlagsPage = lazyPage(() => import('./pages/auditFlags/AuditFlagsPage'))
 const AssetManagementPage = lazyPage(() => import('./pages/assets/AssetManagementPage'))
@@ -76,6 +77,7 @@ const App = () => {
           <Route path="/attendance" element={<AttendancePage />} />
           <Route path="/attendance/reports" element={<Navigate to="/attendance" replace />} />
           <Route path="/attendance/team" element={<TeamAttendancePage />} />
+          <Route path="/attendance/shifts" element={<ShiftPlannerPage />} />
           <Route path="/employees" element={<PeoplePage />} />
           <Route path="/employees/new" element={<NewEmployeePage />} />
           <Route path="/employees/:employeeId" element={<EmployeeDetailPage />} />

@@ -1,11 +1,13 @@
 import { ForbiddenException, Injectable } from '@nestjs/common';
 import type { Prisma } from '../../generated/prisma/client';
 import {
+  addDaysToDateKey,
   getCompanyTimeZone,
-  resolveShiftDateKey,
+  resolveAttendanceDay,
   toDateKey,
 } from '../common/timezone.util';
 import { PrismaService } from '../prisma/prisma.service';
+import { ShiftAssignmentsService } from '../shift-assignments/shift-assignments.service';
 import {
   addDays,
   daysBetween,
@@ -81,7 +83,10 @@ interface Relation {
 
 @Injectable()
 export class MyTeamService {
-  constructor(private readonly prisma: PrismaService) {}
+  constructor(
+    private readonly prisma: PrismaService,
+    private readonly shifts: ShiftAssignmentsService,
+  ) {}
 
   async overview(userId: string) {
     const me = await this.requireEmployeeId(userId);
@@ -211,6 +216,18 @@ export class MyTeamService {
       attendedDays: 0,
     }));
 
+    const nowKey = toDateKey(now, timeZone);
+    const [yesterdayShifts, todayShifts] = await Promise.all([
+      this.shifts.shiftsOn(
+        employees.map((e) => e.id),
+        addDaysToDateKey(nowKey, -1),
+      ),
+      this.shifts.shiftsOn(
+        employees.map((e) => e.id),
+        nowKey,
+      ),
+    ]);
+
     const members = employees.map((employee) => {
       const days =
         attendanceByMember.get(employee.id) ?? new Map<string, AttendanceRow>();
@@ -228,7 +245,14 @@ export class MyTeamService {
 
       // An overnight worker's "today" is the day their shift started, so at
       // 01:00 they are still on yesterday's shift, not "not checked in".
-      const memberToday = resolveShiftDateKey(now, employee.shift, timeZone);
+      const { dateKey: memberToday } = resolveAttendanceDay(
+        now,
+        {
+          yesterday: yesterdayShifts.get(employee.id),
+          today: todayShifts.get(employee.id),
+        },
+        timeZone,
+      );
       const todayRow = days.get(memberToday);
       const status: MemberStatus = todayRow?.checkInAt
         ? todayRow.status === 'LATE'

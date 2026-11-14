@@ -22,6 +22,7 @@ import { AttendanceService } from './attendance.service';
 import { CorrectAttendanceDto } from './dto/correct-attendance.dto';
 import { MarkAttendanceDto } from './dto/mark-attendance.dto';
 import { AttendanceReportQueryDto } from './dto/attendance-report.dto';
+import { DailySummaryQueryDto } from './dto/daily-summary.dto';
 import { QueryAttendanceDto } from './dto/query-attendance.dto';
 
 @ApiTags('attendance')
@@ -46,6 +47,15 @@ export class AttendanceController {
     @CurrentUser() currentUser: User,
   ) {
     return this.attendanceService.report(query, currentUser.id);
+  }
+
+  @Get('daily-summary')
+  @RequirePermissions('attendance:read')
+  dailySummary(
+    @Query() query: DailySummaryQueryDto,
+    @CurrentUser() currentUser: User,
+  ) {
+    return this.attendanceService.dailySummary(query, currentUser.id);
   }
 
   @Post('check-in')

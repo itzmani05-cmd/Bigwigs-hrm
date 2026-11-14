@@ -94,6 +94,9 @@ interface ShiftTimes {
 /** How long before an overnight shift starts an arrival still counts for that day's shift. */
 const OVERNIGHT_EARLY_ARRIVAL_MS = 3 * 60 * 60_000;
 
+/** Grace after an overnight shift ends, when the next day is a different shift. */
+const SHIFT_CHANGE_LATE_CHECKOUT_MS = 2 * 60 * 60_000;
+
 /**
  * The attendance day an instant belongs to. For a normal shift that is the
  * calendar date. For an overnight shift (e.g. 22:00-06:00) everything after
@@ -116,6 +119,46 @@ export function resolveShiftDateKey(
   return instant.getTime() < startToday.getTime() - OVERNIGHT_EARLY_ARRIVAL_MS
     ? addDaysToDateKey(calendarKey, -1)
     : calendarKey;
+}
+
+/**
+ * The attendance day an instant belongs to, given the shifts the employee was
+ * assigned on yesterday and today. An employee who worked an overnight shift
+ * yesterday is still on it until 3 hours before it would start again, even if
+ * today's assignment is a different shift.
+ */
+export function resolveAttendanceDay<S extends ShiftTimes>(
+  instant: Date,
+  shifts: { yesterday: S | null | undefined; today: S | null | undefined },
+  timeZone: string,
+): { dateKey: string; shift: S | null } {
+  const todayKey = toDateKey(instant, timeZone);
+  const yesterday = shifts.yesterday;
+  if (yesterday?.isOvernight) {
+    const startToday = combineDateAndTimeInZone(
+      todayKey,
+      yesterday.startTime,
+      timeZone,
+    );
+    const today = shifts.today;
+    const changedShift =
+      !!today &&
+      (today.startTime.getTime() !== yesterday.startTime.getTime() ||
+        today.endTime.getTime() !== yesterday.endTime.getTime());
+    // When today is a different shift, last night's only runs a little past its
+    // end, so a morning arrival is not mistaken for a very late checkout.
+    const lastCall = changedShift
+      ? shiftEndInstant(
+          addDaysToDateKey(todayKey, -1),
+          yesterday,
+          timeZone,
+        ).getTime() + SHIFT_CHANGE_LATE_CHECKOUT_MS
+      : startToday.getTime() - OVERNIGHT_EARLY_ARRIVAL_MS;
+    if (instant.getTime() < lastCall) {
+      return { dateKey: addDaysToDateKey(todayKey, -1), shift: yesterday };
+    }
+  }
+  return { dateKey: todayKey, shift: shifts.today ?? null };
 }
 
 /** The instant the shift that started on `dateKey` ends (next day if overnight). */

@@ -14,6 +14,7 @@ const TITLES: Array<[string, string]> = [
   ['/forgot-password', 'Forgot password'],
   ['/reset-password', 'Reset password'],
   ['/dashboard', 'Dashboard'],
+  ['/attendance/shifts', 'Shift planner'],
   ['/attendance/team', 'Team attendance'],
   ['/attendance', 'Attendance'],
   ['/employees/new', 'New employee'],

@@ -310,9 +310,9 @@ model User {
   dismissedAuditFlags AuditFlag[]      @relation("AuditFlagDismissedBy")
   auditFlagEvents     AuditFlagEvent[]
 
-  stickyNotes   StickyNote[]
+  stickyNotes     StickyNote[]
   policyDocuments PolicyDocument[] @relation("PolicyDocumentUploadedBy")
-  notifications Notification[]
+  notifications   Notification[]
 
   createdClients Client[] @relation("ClientCreatedBy")
   updatedClients Client[] @relation("ClientUpdatedBy")
@@ -466,9 +466,126 @@ model Shift {
   createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz
   updatedAt DateTime @updatedAt @map("updated_at") @db.Timestamptz
 
-  employees Employee[]
+  employees      Employee[]
+  attendance     Attendance[]
+  assignments    EmployeeShiftAssignment[]
+  rotationWeeks  ShiftRotationWeek[]
+  changeRequests ShiftChangeRequest[]
 
   @@map("shifts")
+}
+
+/// Which shift an employee works from one date to another. The rows form the
+/// shift history: a temporary swap is just a short range inside the normal one.
+/// Ranges for one employee never overlap (enforced in ShiftAssignmentsService).
+model EmployeeShiftAssignment {
+  id String @id @default(uuid()) @db.Uuid
+
+  employeeId String @map("employee_id") @db.Uuid
+  shiftId    String @map("shift_id") @db.Uuid
+
+  effectiveFrom DateTime  @map("effective_from") @db.Date
+  /// Null means open-ended (until changed).
+  effectiveTo   DateTime? @map("effective_to") @db.Date
+
+  reason    String?
+  createdBy String?  @map("created_by") @db.Uuid
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz
+
+  /// Set once the "your shift changes tomorrow" reminder has gone out.
+  reminderSentAt DateTime? @map("reminder_sent_at") @db.Timestamptz
+
+  employee Employee @relation(fields: [employeeId], references: [id], onDelete: Cascade)
+  shift    Shift    @relation(fields: [shiftId], references: [id], onDelete: Restrict)
+
+  @@index([employeeId, effectiveFrom])
+  @@index([shiftId])
+  @@map("employee_shift_assignments")
+}
+
+/// A repeating pattern of weekly shifts (e.g. Morning, Morning, Night) that can
+/// be applied to a group of employees from a start date.
+model ShiftRotation {
+  id String @id @default(uuid()) @db.Uuid
+
+  name        String  @unique @db.VarChar(100)
+  description String?
+  isActive    Boolean @default(true) @map("is_active")
+
+  createdBy String?  @map("created_by") @db.Uuid
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt DateTime @updatedAt @map("updated_at") @db.Timestamptz
+
+  weeks ShiftRotationWeek[]
+
+  @@map("shift_rotations")
+}
+
+model ShiftRotationWeek {
+  id String @id @default(uuid()) @db.Uuid
+
+  rotationId String @map("rotation_id") @db.Uuid
+  /// 0-based position in the cycle.
+  weekIndex  Int    @map("week_index")
+  shiftId    String @map("shift_id") @db.Uuid
+
+  rotation ShiftRotation @relation(fields: [rotationId], references: [id], onDelete: Cascade)
+  shift    Shift         @relation(fields: [shiftId], references: [id], onDelete: Restrict)
+
+  @@unique([rotationId, weekIndex])
+  @@index([shiftId])
+  @@map("shift_rotation_weeks")
+}
+
+enum ShiftChangeType {
+  CHANGE
+  SWAP
+}
+
+enum ShiftChangeStatus {
+  PENDING_PARTNER
+  PENDING_APPROVAL
+  APPROVED
+  REJECTED
+  CANCELLED
+}
+
+/// An employee asking to move to another shift for a period (CHANGE) or to
+/// trade shifts with a colleague for a period (SWAP). Nothing changes until it
+/// is approved; approval writes the matching shift assignments.
+model ShiftChangeRequest {
+  id String @id @default(uuid()) @db.Uuid
+
+  type   ShiftChangeType
+  status ShiftChangeStatus
+
+  requesterId String  @map("requester_id") @db.Uuid
+  /// SWAP only: the colleague who takes the requester's shift.
+  partnerId   String? @map("partner_id") @db.Uuid
+  /// CHANGE only: the shift being asked for.
+  shiftId     String? @map("shift_id") @db.Uuid
+
+  effectiveFrom DateTime  @map("effective_from") @db.Date
+  effectiveTo   DateTime? @map("effective_to") @db.Date
+
+  reason String?
+
+  partnerRespondedAt DateTime? @map("partner_responded_at") @db.Timestamptz
+  decidedBy          String?   @map("decided_by") @db.Uuid
+  decidedAt          DateTime? @map("decided_at") @db.Timestamptz
+  decisionNote       String?   @map("decision_note")
+
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt DateTime @updatedAt @map("updated_at") @db.Timestamptz
+
+  requester Employee  @relation("ShiftRequester", fields: [requesterId], references: [id], onDelete: Cascade)
+  partner   Employee? @relation("ShiftSwapPartner", fields: [partnerId], references: [id], onDelete: Cascade)
+  shift     Shift?    @relation(fields: [shiftId], references: [id], onDelete: Restrict)
+
+  @@index([requesterId, status])
+  @@index([partnerId, status])
+  @@index([status, createdAt])
+  @@map("shift_change_requests")
 }
 
 model Employee {
@@ -509,6 +626,9 @@ model Employee {
   bankChangeRequests        BankDetailChangeRequest[]
   documents                 EmployeeDocument[]
   attendances               Attendance[]
+  shiftAssignments          EmployeeShiftAssignment[]
+  shiftRequestsMade         ShiftChangeRequest[]       @relation("ShiftRequester")
+  shiftRequestsReceived     ShiftChangeRequest[]       @relation("ShiftSwapPartner")
   workSessions              WorkSession[]
   breaks                    Break[]
   leaveBalances             LeaveBalance[]
@@ -688,6 +808,10 @@ model Attendance {
 
   employeeId String @map("employee_id") @db.Uuid
 
+  // The shift the employee was on when this day was recorded, so shift-wise
+  // history doesn't move when the employee is later reassigned.
+  shiftId String? @map("shift_id") @db.Uuid
+
   attendanceDate DateTime @map("attendance_date") @db.Date
 
   checkInAt  DateTime? @map("check_in_at") @db.Timestamptz
@@ -711,6 +835,7 @@ model Attendance {
   updatedAt DateTime @updatedAt @map("updated_at") @db.Timestamptz
 
   employee          Employee      @relation(fields: [employeeId], references: [id])
+  shift             Shift?        @relation(fields: [shiftId], references: [id], onDelete: Restrict)
   correctedByUser   User?         @relation("AttendanceCorrectedBy", fields: [correctedBy], references: [id])
   workSessions      WorkSession[]
   breaks            Break[]
@@ -721,6 +846,7 @@ model Attendance {
   @@index([employeeId])
   @@index([attendanceDate])
   @@index([status])
+  @@index([shiftId, attendanceDate])
   @@map("attendance")
 }
 

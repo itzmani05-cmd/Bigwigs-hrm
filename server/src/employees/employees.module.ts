@@ -1,5 +1,6 @@
 import { Module } from '@nestjs/common';
 import { ChecklistsModule } from '../checklists/checklists.module';
+import { ShiftAssignmentsModule } from '../shift-assignments/shift-assignments.module';
 import { DocumentsController } from './documents.controller';
 import { DocumentsService } from './documents.service';
 import { EmployeeAccessService } from './employee-access.service';
@@ -19,7 +20,7 @@ import { PersonalInfoController } from './personal-info.controller';
 import { PersonalInfoService } from './personal-info.service';
 
 @Module({
-  imports: [ChecklistsModule],
+  imports: [ChecklistsModule, ShiftAssignmentsModule],
   controllers: [
     EmployeesController,
     PersonalInfoController,

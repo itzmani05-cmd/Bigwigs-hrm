@@ -55,13 +55,14 @@ describe('MyTeamService', () => {
     leaveRequest: { findMany: jest.fn() },
     holiday: { findMany: jest.fn() },
   };
+  const shifts = { shiftsOn: jest.fn().mockResolvedValue(new Map()) };
   let service: MyTeamService;
 
   beforeEach(() => {
     jest.clearAllMocks();
     jest.useFakeTimers().setSystemTime(ist('2026-10-07', '12:00'));
     process.env.COMPANY_TIMEZONE = 'Asia/Kolkata';
-    service = new MyTeamService(prisma as any);
+    service = new MyTeamService(prisma as any, shifts as any);
     prisma.employee.findUnique.mockResolvedValue({ id: 'me' });
   });
 

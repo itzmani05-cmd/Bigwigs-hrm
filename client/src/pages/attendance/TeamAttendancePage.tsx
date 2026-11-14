@@ -163,15 +163,24 @@ const TeamAttendancePageContent = () => {
   const checkedInIds = new Set(
     (dayRecords.data?.items ?? []).filter((record) => record.checkInAt).map((record) => record.employeeId),
   )
+  // Who is on the chosen shift that day (not who is on it now).
+  const shiftRoster = useQuery({
+    queryKey: ['shift-roster', shiftId, dayKey],
+    queryFn: async () =>
+      (await api.get<{ employeeIds: string[] }>(`/shifts/${shiftId}/roster`, { params: { date: dayKey } })).data
+        .employeeIds,
+    enabled: view === 'day' && Boolean(shiftId),
+  })
+  const rosterIds = new Set(shiftRoster.data ?? [])
   const [notCheckedInShown, setNotCheckedInShown] = useState(NOT_CHECKED_IN_STEP)
   const notCheckedIn =
-    view === 'day' && !status && dayRecords.data
+    view === 'day' && !status && dayRecords.data && (!shiftId || shiftRoster.data)
       ? (employees ?? []).filter(
           (employee) =>
             employee.employmentStatus === 'ACTIVE' &&
             !checkedInIds.has(employee.id) &&
             (!departmentId || employee.departmentId === departmentId) &&
-            (!shiftId || employee.shiftId === shiftId) &&
+            (!shiftId || rosterIds.has(employee.id)) &&
             (!employeeId || employee.id === employeeId) &&
             (!debouncedSearch ||
               employeeName(employee).toLowerCase().includes(debouncedSearch.toLowerCase()) ||

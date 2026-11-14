@@ -6,8 +6,10 @@ import {
   NotFoundException,
 } from '@nestjs/common';
 import * as bcrypt from 'bcryptjs';
+import { getCompanyTimeZone, toDateKey } from '../common/timezone.util';
 import { PrismaService } from '../prisma/prisma.service';
 import { RbacService } from '../rbac/rbac.service';
+import { ShiftAssignmentsService } from '../shift-assignments/shift-assignments.service';
 import type { CreateEmployeeDto } from './dto/create-employee.dto';
 import type { QueryEmployeesDto } from './dto/query-employees.dto';
 import type { UpdateEmployeeDto } from './dto/update-employee.dto';
@@ -53,6 +55,7 @@ export class EmployeesService {
   constructor(
     private readonly prisma: PrismaService,
     private readonly rbacService: RbacService,
+    private readonly shiftAssignments: ShiftAssignmentsService,
   ) {}
 
   /** Roles the caller may grant when creating an employee, for the Add Employee form. */
@@ -213,6 +216,18 @@ export class EmployeesService {
         include: EMPLOYEE_INCLUDE,
       });
 
+      if (dto.shiftId) {
+        await tx.employeeShiftAssignment.create({
+          data: {
+            employeeId: employee.id,
+            shiftId: dto.shiftId,
+            effectiveFrom: new Date(dto.joiningDate),
+            reason: 'Initial assignment',
+            createdBy,
+          },
+        });
+      }
+
       // Give the new joiner this year's default leave for every active leave type.
       const leaveTypes = await tx.leaveType.findMany({
         where: { isActive: true, defaultDaysPerYear: { gt: 0 } },
@@ -235,16 +250,30 @@ export class EmployeesService {
   }
 
   async update(id: string, dto: UpdateEmployeeDto, updatedBy: string) {
-    await this.get(id);
+    const current = await this.get(id);
     if (dto.reportingManagerId && dto.reportingManagerId === id) {
       throw new BadRequestException(
         'An employee cannot be their own reporting manager',
       );
     }
+
+    // Shifts are scheduled through assignments (with dates and history), so a
+    // plain shift edit here means "from today, until changed".
+    const { shiftId, ...fields } = dto;
+    if (shiftId === null) {
+      await this.shiftAssignments.clear(id);
+    } else if (shiftId && shiftId !== current.shiftId) {
+      await this.shiftAssignments.assign(
+        id,
+        { shiftId, effectiveFrom: toDateKey(new Date(), getCompanyTimeZone()) },
+        updatedBy,
+      );
+    }
+
     return this.prisma.employee.update({
       where: { id },
       data: {
-        ...dto,
+        ...fields,
         // null clears the exit date; undefined leaves it unchanged.
         exitDate:
           dto.exitDate === null

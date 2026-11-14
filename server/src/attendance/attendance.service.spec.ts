@@ -7,6 +7,9 @@ describe('AttendanceService', () => {
   const attendanceFindUnique = jest.fn();
   const attendanceCreate = jest.fn();
   const attendanceUpdate = jest.fn();
+  const attendanceFindMany = jest.fn();
+  const attendanceCount = jest.fn();
+  const attendanceGroupBy = jest.fn();
   const workSessionFindMany = jest.fn();
   const workSessionUpdate = jest.fn();
   const transaction = jest.fn((arg: unknown) =>
@@ -21,6 +24,9 @@ describe('AttendanceService', () => {
       findUnique: attendanceFindUnique,
       create: attendanceCreate,
       update: attendanceUpdate,
+      findMany: attendanceFindMany,
+      count: attendanceCount,
+      groupBy: attendanceGroupBy,
     },
     workSession: { findMany: workSessionFindMany, update: workSessionUpdate },
     $transaction: transaction,
@@ -28,6 +34,19 @@ describe('AttendanceService', () => {
 
   const access = {
     requireEmployeeId: jest.fn().mockResolvedValue('emp-1'),
+    assertOwnOrElevated: jest
+      .fn()
+      .mockResolvedValue({ employeeId: 'emp-1', isElevated: true }),
+  } as any;
+
+  // Stands in for the shift-assignment lookup: the shift an employee has is
+  // whatever the test put on the mocked employee row.
+  const shifts = {
+    shiftOn: jest.fn(
+      async () =>
+        ((await employeeFindUnique()) as { shift?: unknown } | undefined)
+          ?.shift ?? null,
+    ),
   } as any;
 
   let service: AttendanceService;
@@ -37,7 +56,7 @@ describe('AttendanceService', () => {
     jest.clearAllMocks();
     access.requireEmployeeId.mockResolvedValue('emp-1');
     process.env.COMPANY_TIMEZONE = 'UTC';
-    service = new AttendanceService(prisma, access);
+    service = new AttendanceService(prisma, access, shifts);
   });
 
   afterAll(() => {
@@ -344,6 +363,128 @@ describe('AttendanceService', () => {
       const data = attendanceUpdate.mock.calls[0][0].data;
       expect(data.totalWorkMinutes).toBe(540);
       expect(data.status).toBe('PRESENT');
+    });
+  });
+  describe('shift snapshot', () => {
+    it('stores the employee shift on the attendance row at check-in', async () => {
+      employeeFindUnique.mockResolvedValue({
+        id: 'emp-1',
+        shift: {
+          id: 'shift-a',
+          startTime: new Date('1970-01-01T09:00:00Z'),
+          endTime: new Date('1970-01-01T18:00:00Z'),
+          isOvernight: false,
+          lateGraceMinutes: 0,
+        },
+      });
+      attendanceFindUnique.mockResolvedValue(null);
+      attendanceCreate.mockResolvedValue({ id: 'att-1' });
+
+      await service.checkIn('user-1');
+
+      expect(attendanceCreate.mock.calls[0][0].data.shiftId).toBe('shift-a');
+    });
+
+    it('filters the list by the recorded shift, falling back to the current one for old rows', async () => {
+      attendanceFindMany.mockResolvedValue([]);
+      attendanceCount.mockResolvedValue(0);
+
+      await service.list({ shiftId: 'shift-a' } as any, 'user-1');
+
+      const where = attendanceFindMany.mock.calls[0][0].where;
+      expect(where.OR).toEqual([
+        { shiftId: 'shift-a' },
+        { shiftId: null, employee: { shiftId: 'shift-a' } },
+      ]);
+    });
+  });
+
+  describe('dailySummary', () => {
+    it('merges per-day check-in, late and absent counts', async () => {
+      const d1 = new Date('2026-11-10T00:00:00.000Z');
+      const d2 = new Date('2026-11-11T00:00:00.000Z');
+      attendanceGroupBy
+        .mockResolvedValueOnce([
+          { attendanceDate: d1, _count: { _all: 600 } },
+          { attendanceDate: d2, _count: { _all: 590 } },
+        ])
+        .mockResolvedValueOnce([
+          { attendanceDate: d1, status: 'LATE', _count: { _all: 12 } },
+          { attendanceDate: d2, status: 'ABSENT', _count: { _all: 3 } },
+        ]);
+
+      const result = await service.dailySummary(
+        { fromDate: '2026-11-10', toDate: '2026-11-11', shiftId: 's1' },
+        'user-1',
+      );
+
+      expect(result.days).toEqual([
+        { date: '2026-11-10', checkedIn: 600, late: 12, absent: 0 },
+        { date: '2026-11-11', checkedIn: 590, late: 0, absent: 3 },
+      ]);
+    });
+  });
+  describe('returning to a different shift after a night shift', () => {
+    const night = {
+      id: 'night',
+      startTime: new Date('1970-01-01T22:00:00Z'),
+      endTime: new Date('1970-01-01T06:00:00Z'),
+      isOvernight: true,
+      lateGraceMinutes: 0,
+    };
+    const morning = {
+      id: 'morning',
+      startTime: new Date('1970-01-01T09:00:00Z'),
+      endTime: new Date('1970-01-01T18:00:00Z'),
+      isOvernight: false,
+      lateGraceMinutes: 0,
+    };
+
+    it('checks out of last night against that night, even though today is a morning shift', async () => {
+      // Sunday night shift, switched back to mornings from Monday.
+      jest.useFakeTimers().setSystemTime(new Date('2026-11-16T06:10:00Z'));
+      shifts.shiftOn.mockImplementation(async (_id: string, day: string) =>
+        day === '2026-11-15' ? night : morning,
+      );
+      attendanceFindUnique.mockResolvedValue({
+        id: 'att-1',
+        employeeId: 'emp-1',
+        shiftId: 'night',
+        status: 'PRESENT',
+        checkInAt: new Date('2026-11-15T21:55:00Z'),
+        checkOutAt: null,
+      });
+      prisma.shift = { findUnique: jest.fn().mockResolvedValue(night) };
+      workSessionFindMany.mockResolvedValue([]);
+      attendanceUpdate.mockResolvedValue({ id: 'att-1' });
+
+      await service.checkOut('user-1');
+
+      expect(attendanceFindUnique.mock.calls[0][0].where).toEqual({
+        employeeId_attendanceDate: {
+          employeeId: 'emp-1',
+          attendanceDate: new Date('2026-11-15T00:00:00.000Z'),
+        },
+      });
+      expect(attendanceUpdate.mock.calls[0][0].data.status).toBe('PRESENT');
+      jest.useRealTimers();
+    });
+
+    it('starts a normal morning day once the night shift has finished', async () => {
+      jest.useFakeTimers().setSystemTime(new Date('2026-11-16T09:30:00Z'));
+      shifts.shiftOn.mockImplementation(async (_id: string, day: string) =>
+        day === '2026-11-15' ? night : morning,
+      );
+      attendanceFindUnique.mockResolvedValue(null);
+      attendanceCreate.mockResolvedValue({ id: 'att-2' });
+
+      await service.checkIn('user-1');
+
+      const data = attendanceCreate.mock.calls[0][0].data;
+      expect(data.attendanceDate).toEqual(new Date('2026-11-16T00:00:00.000Z'));
+      expect(data.shiftId).toBe('morning');
+      expect(data.status).toBe('LATE');
+      jest.useRealTimers();
     });
   });
 });

@@ -24,6 +24,7 @@ import { EmployeesModule } from './employees/employees.module';
 import { LeaveModule } from './leave/leave.module';
 import { MyTeamModule } from './my-team/my-team.module';
 import { OrganizationModule } from './organization/organization.module';
+import { ShiftAssignmentsModule } from './shift-assignments/shift-assignments.module';
 import { PayrollModule } from './payroll/payroll.module';
 import { PayrollReportsModule } from './payroll-reports/payroll-reports.module';
 import { PoliciesModule } from './policies/policies.module';
@@ -59,6 +60,7 @@ import { WorkSessionsModule } from './work-sessions/work-sessions.module';
     EmployeesModule,
     BankDetailsModule,
     OrganizationModule,
+    ShiftAssignmentsModule,
     LeaveModule,
     CalendarModule,
     ProjectsModule,

@@ -51,7 +51,7 @@ describe('EmployeesService.create role assignment', () => {
   let service: EmployeesService;
   beforeEach(() => {
     jest.clearAllMocks();
-    service = new EmployeesService(prisma as any, rbac as any);
+    service = new EmployeesService(prisma as any, rbac as any, {} as any);
   });
 
   const asHr = () =>
@@ -132,7 +132,7 @@ describe('EmployeesService.update', () => {
   let service: EmployeesService;
   beforeEach(() => {
     jest.clearAllMocks();
-    service = new EmployeesService(prisma as any, {} as any);
+    service = new EmployeesService(prisma as any, {} as any, {} as any);
   });
 
   it('refuses to make an employee their own reporting manager', async () => {

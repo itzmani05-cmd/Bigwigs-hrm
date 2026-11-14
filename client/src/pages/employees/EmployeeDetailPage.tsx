@@ -27,6 +27,7 @@ const LeaveBalancesSection = lazyPage(() => import('../../components/employee/Le
 const DocumentsSection = lazyPage(() => import('../../components/employee/DocumentsSection'))
 const OnboardingChecklistSection = lazyPage(() => import('../../components/employee/OnboardingChecklistSection'))
 const EmployeeAttendanceSection = lazyPage(() => import('../../components/employee/EmployeeAttendanceSection'))
+const ShiftScheduleSection = lazyPage(() => import('../../components/employee/ShiftScheduleSection'))
 const EditEmployeeModal = lazyPage(() => import('../../components/employee/EditEmployeeModal'))
 
 const employeeName = (employee: { displayName: string | null; firstName: string; lastName: string | null }) =>
@@ -95,7 +96,7 @@ const Fact = ({ icon: Icon, label, value, sub }: { icon: LucideIcon; label: stri
   </div>
 )
 
-const TABS = ['Overview', 'Profile', 'Attendance', 'Team', 'Projects', 'Leave', 'Documents', 'Onboarding'] as const
+const TABS = ['Overview', 'Profile', 'Attendance', 'Shifts', 'Team', 'Projects', 'Leave', 'Documents', 'Onboarding'] as const
 type Tab = (typeof TABS)[number]
 
 const EmployeeDetailContent = ({ employeeId }: { employeeId: string }) => {
@@ -148,6 +149,7 @@ const EmployeeDetailContent = ({ employeeId }: { employeeId: string }) => {
         hasPermission('employee-emergency-contacts:read') ||
         hasPermission('employee-bank-details:read')) &&
       (item !== 'Attendance' || hasPermission('attendance:read-all') || employeeId === profile?.employeeId) &&
+      (item !== 'Shifts' || hasPermission('shifts:read')) &&
       (item !== 'Leave' || hasPermission('leave-balances:read')) &&
       (item !== 'Documents' || hasPermission('employee-documents:read')) &&
       (item !== 'Onboarding' || hasPermission('checklists:read')),
@@ -270,6 +272,7 @@ const EmployeeDetailContent = ({ employeeId }: { employeeId: string }) => {
           )}
           <Suspense fallback={<CardSkeleton lines={6} label="Loading tab" />}>
             {tab === 'Attendance' && <EmployeeAttendanceSection employeeId={employeeId} />}
+            {tab === 'Shifts' && <ShiftScheduleSection employeeId={employeeId} />}
             {tab === 'Team' && <TeamSection employeeId={employeeId} />}
             {tab === 'Projects' && <ProjectsSection employeeId={employeeId} />}
             {tab === 'Leave' && <LeaveBalancesSection employeeId={employeeId} />}

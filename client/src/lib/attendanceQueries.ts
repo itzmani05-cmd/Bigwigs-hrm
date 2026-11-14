@@ -130,6 +130,31 @@ export async function fetchAttendanceHistory(query: AttendanceHistoryQuery): Pro
   return data
 }
 
+export interface DailyAttendanceSummary {
+  date: string
+  checkedIn: number
+  late: number
+  absent: number
+}
+
+/** Exact per-day check-in / late / absent counts, aggregated on the server. */
+export async function fetchDailyAttendanceSummary(query: {
+  fromDate: string
+  toDate: string
+  shiftId?: string
+  departmentId?: string
+}): Promise<DailyAttendanceSummary[]> {
+  const { data } = await api.get<{ days: DailyAttendanceSummary[] }>('/attendance/daily-summary', {
+    params: {
+      fromDate: query.fromDate,
+      toDate: query.toDate,
+      shiftId: query.shiftId || undefined,
+      departmentId: query.departmentId || undefined,
+    },
+  })
+  return data.days
+}
+
 export interface TeamAttendanceQuery {
   range: MonthRange
   page: number
