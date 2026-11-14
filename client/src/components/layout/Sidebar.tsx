@@ -9,8 +9,6 @@ import {
   FolderKanban,
   LayoutDashboard,
   MessagesSquare,
-  PanelLeftClose,
-  PanelLeftOpen,
   ScrollText,
   PackageCheck,
   Receipt,
@@ -23,7 +21,7 @@ import {
   type LucideIcon,
 } from 'lucide-react'
 import { useQuery } from '@tanstack/react-query'
-import { useState, type ReactNode } from 'react'
+import type { ReactNode } from 'react'
 import { NavLink, useLocation } from 'react-router-dom'
 import logo from '../../assets/logo.webp'
 import { useAuth } from '../../context/AuthContext'
@@ -80,15 +78,8 @@ interface NavItem {
   badge?: number
 }
 
-const COLLAPSED_KEY = 'bigwigs-sidebar-collapsed'
-
-const readCollapsed = () => {
-  try {
-    return localStorage.getItem(COLLAPSED_KEY) === '1'
-  } catch {
-    return false
-  }
-}
+/** On desktop the sidebar is always the narrow icon rail; the full labels only show in the mobile drawer. */
+const collapsed = true
 
 const topLevelClass = (active: boolean, collapsed = false) =>
   `group/nav relative flex h-10 items-center gap-3 rounded-control px-3 text-sm transition-all duration-150 ease-in-out ${
@@ -114,15 +105,6 @@ const SectionLabel = ({ children, collapsed }: { children: ReactNode; collapsed:
 const Sidebar = ({ mobileOpen = false, onClose }: { mobileOpen?: boolean; onClose?: () => void }) => {
   const { hasPermission, profile } = useAuth()
   const chatUnread = useChatUnread()
-  const [collapsed, setCollapsed] = useState(readCollapsed)
-  const setCollapsedSaved = (value: boolean) => {
-    setCollapsed(value)
-    try {
-      localStorage.setItem(COLLAPSED_KEY, value ? '1' : '0')
-    } catch {
-      // the choice just will not survive a reload
-    }
-  }
   const location = useLocation()
   const payrollActive = location.pathname.startsWith('/payroll')
 
@@ -258,7 +240,7 @@ const Sidebar = ({ mobileOpen = false, onClose }: { mobileOpen?: boolean; onClos
       )}
       <aside
         className={`fixed inset-y-0 left-0 z-40 flex w-64 max-w-[calc(var(--app-vw)*80)] min-h-0 -translate-x-full flex-col border-r border-sidebar-border bg-sidebar transition-[transform,width] duration-200 ease-in-out md:static md:z-auto md:translate-x-0 md:flex ${
-          collapsed ? 'md:w-sidebar-collapsed' : 'md:w-sidebar-expanded'
+          'md:w-sidebar-collapsed'
         } ${mobileOpen ? 'translate-x-0' : ''}`}
       >
         <div
@@ -279,15 +261,6 @@ const Sidebar = ({ mobileOpen = false, onClose }: { mobileOpen?: boolean; onClos
           {collapsed && (
             <img src="/logo.png" alt="" aria-hidden="true" width={36} height={36} className="hidden h-9 w-9 object-contain md:block" />
           )}
-          <button
-            type="button"
-            onClick={() => setCollapsedSaved(!collapsed)}
-            aria-label={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}
-            title={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}
-            className={`hidden h-8 w-8 shrink-0 items-center justify-center rounded-control text-sidebar-text transition-colors hover:bg-sidebar-hover hover:text-sidebar-text-strong md:flex ${collapsed ? '' : 'ml-auto'}`}
-          >
-            {collapsed ? <PanelLeftOpen size={18} strokeWidth={1.75} /> : <PanelLeftClose size={18} strokeWidth={1.75} />}
-          </button>
           <button
             type="button"
             onClick={onClose}

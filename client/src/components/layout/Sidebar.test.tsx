@@ -1,4 +1,4 @@
-import { fireEvent, screen, within } from '@testing-library/react'
+import { screen, within } from '@testing-library/react'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { renderWithProviders } from '../../test/utils'
 import Sidebar from './Sidebar'
@@ -179,29 +179,15 @@ describe('Sidebar', () => {
     })
   })
 
-  describe('collapse toggle', () => {
-    beforeEach(() => localStorage.removeItem('bigwigs-sidebar-collapsed'))
-
-    it('shrinks to an icon rail and back, remembering the choice', () => {
+  describe('icon rail', () => {
+    it('is always the narrow rail on desktop, with no expand/collapse button', () => {
       const { container } = render()
       const aside = container.querySelector('aside') as HTMLElement
-      expect(aside.className).toContain('md:w-sidebar-expanded')
-
-      fireEvent.click(screen.getByRole('button', { name: 'Collapse sidebar' }))
       expect(aside.className).toContain('md:w-sidebar-collapsed')
-      expect(localStorage.getItem('bigwigs-sidebar-collapsed')).toBe('1')
+      expect(aside.className).not.toContain('md:w-sidebar-expanded')
+      expect(screen.queryByRole('button', { name: /expand sidebar|collapse sidebar/i })).not.toBeInTheDocument()
       // Items keep an accessible name even though their labels are hidden.
       expect(screen.getByRole('link', { name: 'Dashboard' })).toHaveAttribute('title', 'Dashboard')
-
-      fireEvent.click(screen.getByRole('button', { name: 'Expand sidebar' }))
-      expect(aside.className).toContain('md:w-sidebar-expanded')
-      expect(localStorage.getItem('bigwigs-sidebar-collapsed')).toBe('0')
-    })
-
-    it('starts collapsed when that was the last choice', () => {
-      localStorage.setItem('bigwigs-sidebar-collapsed', '1')
-      const { container } = render()
-      expect(container.querySelector('aside')?.className).toContain('md:w-sidebar-collapsed')
     })
   })
 
