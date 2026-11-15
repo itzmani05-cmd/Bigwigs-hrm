@@ -33,23 +33,3 @@ export interface PayrollAnalytics {
 
 export const fetchPayrollAnalytics = (month: number, year: number) =>
   api.get<PayrollAnalytics>('/payroll/analytics', { params: { month, year } }).then((r) => r.data)
-
-// --- Headcount --------------------------------------------------------------
-
-export interface HeadcountAnalytics {
-  summary: {
-    headcount: number
-    joinersThisMonth: number
-    leaversThisMonth: number
-    exitsThisYear: number
-    attritionRateThisMonth: number
-    attritionRateYear: number
-  }
-  trend: Array<{ label: string; joiners: number; leavers: number; headcount: number; attritionRate: number }>
-  byDepartment: Array<{ name: string; value: number }>
-  byType: Array<{ name: string; value: number }>
-  byStatus: Array<{ name: string; value: number }>
-}
-
-export const fetchHeadcountAnalytics = (months = 12) =>
-  api.get<HeadcountAnalytics>('/analytics/headcount', { params: { months } }).then((r) => r.data)
