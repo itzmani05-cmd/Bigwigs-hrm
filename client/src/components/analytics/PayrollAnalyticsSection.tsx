@@ -1,6 +1,5 @@
 import { keepPreviousData, useQuery } from '@tanstack/react-query'
 import { Banknote, Landmark, MinusCircle, Users } from 'lucide-react'
-import { Link } from 'react-router-dom'
 import {
   Area,
   AreaChart,
