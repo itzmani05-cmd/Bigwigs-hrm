@@ -1062,7 +1062,7 @@ describe('PayrollCalculationService', () => {
       ).toEqual({
         in: ['emp-1', 'emp-2'],
       });
-      expect(prisma.leaveRequest.findMany).toHaveBeenCalledTimes(1);
+      expect(prisma.leaveRequest.findMany).toHaveBeenCalledTimes(2);
       expect(prisma.payrollOvertime.findMany).toHaveBeenCalledTimes(1);
     });
   });

@@ -232,6 +232,7 @@ export class AttendanceService {
       },
       select: {
         status: true,
+        attendanceDate: true,
         lateMinutes: true,
         totalWorkMinutes: true,
         totalBreakMinutes: true,
@@ -331,6 +332,27 @@ export class AttendanceService {
       if (!row) continue;
       const days = leaveDaysInRange(leave, from, to);
       if (days === 0) continue;
+      // A day that was marked absent but is now covered by approved leave
+      // (e.g. HR approved it after the date) is leave, not an absence.
+      const leaveStart = leave.startDate.toISOString().slice(0, 10);
+      const leaveEnd = leave.endDate.toISOString().slice(0, 10);
+      if (!leave.isHalfDay) {
+        for (const record of records) {
+          if (
+            record.employee.id !== leave.employeeId ||
+            record.status !== AttendanceStatus.ABSENT
+          )
+            continue;
+          const key = record.attendanceDate.toISOString().slice(0, 10);
+          if (key < leaveStart || key > leaveEnd) continue;
+          if (
+            (key === leaveStart && leave.startHalfDay) ||
+            (key === leaveEnd && leave.endHalfDay)
+          )
+            continue;
+          row.absent = Math.max(row.absent - 1, 0);
+        }
+      }
       const isPermission = /permission/i.test(
         `${leave.leaveType.name} ${leave.leaveType.code}`,
       );

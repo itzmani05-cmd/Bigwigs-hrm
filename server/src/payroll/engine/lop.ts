@@ -49,6 +49,8 @@ export interface DayLedger {
   lopDays: number;
   paidDays: number;
   lopEntries: LopEntryDraft[];
+  /** Absent days not charged yet because a leave request covering them is still undecided. */
+  heldLeaveDates: string[];
 }
 
 export interface LedgerInput {
@@ -61,6 +63,8 @@ export interface LedgerInput {
   holidays: Set<string>;
   attendance: AttendanceDay[];
   leaves: ApprovedLeave[];
+  /** Leave requests nobody has decided yet: absences they cover are held, not charged. */
+  pendingLeaves?: Array<{ start: string; end: string }>;
 }
 
 /**
@@ -99,7 +103,10 @@ export function buildDayLedger(input: LedgerInput): DayLedger {
     lopDays: 0,
     paidDays: basisDays,
     lopEntries: [],
+    heldLeaveDates: [],
   };
+  const pendingOn = (key: string) =>
+    (input.pendingLeaves ?? []).some((l) => l.start <= key && key <= l.end);
 
   for (const key of days) {
     const employed = key >= joiningDate && (!exitDate || key <= exitDate);
@@ -146,7 +153,12 @@ export function buildDayLedger(input: LedgerInput): DayLedger {
       continue;
     }
 
-    if (attendance?.status === 'ABSENT') {
+    if (attendance?.status === 'ABSENT' && pendingOn(key)) {
+      // A leave request covers this day and is still undecided: don't cut pay
+      // until HR decides. Approved, it becomes paid/unpaid leave; rejected,
+      // the next calculation charges it as an absence.
+      ledger.heldLeaveDates.push(key);
+    } else if (attendance?.status === 'ABSENT') {
       ledger.absentDays += 1;
       ledger.lopEntries.push({
         date: key,

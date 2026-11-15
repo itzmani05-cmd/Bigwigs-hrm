@@ -113,3 +113,27 @@ describe('buildDayLedger', () => {
     expect(ledger.paidDays).toBe(0);
   });
 });
+
+describe('buildDayLedger: undecided leave', () => {
+  it('holds an absence covered by a pending leave request instead of charging it', () => {
+    const ledger = buildDayLedger(
+      base({
+        attendance: [{ id: 'a1', date: '2026-09-21', status: 'ABSENT' }],
+        pendingLeaves: [{ start: '2026-09-21', end: '2026-09-21' }],
+      }),
+    );
+    expect(ledger.lopDays).toBe(0);
+    expect(ledger.absentDays).toBe(0);
+    expect(ledger.heldLeaveDates).toEqual(['2026-09-21']);
+  });
+
+  it('charges the same absence once nothing covers it', () => {
+    const ledger = buildDayLedger(
+      base({
+        attendance: [{ id: 'a1', date: '2026-09-21', status: 'ABSENT' }],
+      }),
+    );
+    expect(ledger.lopDays).toBe(1);
+    expect(ledger.heldLeaveDates).toEqual([]);
+  });
+});

@@ -1,6 +1,7 @@
 import {
   ConflictException,
   Injectable,
+  Logger,
   NotFoundException,
 } from '@nestjs/common';
 import { randomUUID } from 'crypto';
@@ -217,6 +218,7 @@ export class PayrollCalculationService {
       holidays,
       attendance,
       leaves,
+      pendingLeaves,
       overtime,
       priorItems,
       existingItems,
@@ -269,6 +271,15 @@ export class PayrollCalculationService {
           leaveType: { select: { isPaid: true } },
         },
       }),
+      this.prisma.leaveRequest.findMany({
+        where: {
+          employeeId: { in: ids },
+          status: 'PENDING',
+          startDate: { lte: periodEnd },
+          endDate: { gte: toDate(period.start) },
+        },
+        select: { employeeId: true, startDate: true, endDate: true },
+      }),
       this.prisma.payrollOvertime.findMany({
         where: {
           employeeId: { in: ids },
@@ -301,6 +312,7 @@ export class PayrollCalculationService {
     };
     const attendanceBy = byEmployee(attendance);
     const leavesBy = byEmployee(leaves);
+    const pendingLeavesBy = byEmployee(pendingLeaves);
     const overtimeBy = byEmployee(overtime);
     const priorBy = byEmployee(priorItems);
     const adjustmentsBy = new Map<string, CarriedAdjustment[]>(
@@ -396,6 +408,12 @@ export class PayrollCalculationService {
               endHalfDay: l.endHalfDay,
               isPaid: l.leaveType.isPaid,
             })),
+            pendingLeaves: (pendingLeavesBy.get(employee.id) ?? []).map(
+              (l) => ({
+                start: dateToKey(l.startDate),
+                end: dateToKey(l.endDate),
+              }),
+            ),
           },
           salary: {
             monthlyGross: num(salary.monthlyGross),
@@ -438,6 +456,20 @@ export class PayrollCalculationService {
           reason: error.message,
         });
       }
+    }
+
+    const held = results.filter(
+      (r) => r.result.ledger.heldLeaveDates.length > 0,
+    );
+    if (held.length > 0) {
+      new Logger(PayrollCalculationService.name).warn(
+        `Payroll run ${runId}: absences not charged because a leave request is still undecided — ${held
+          .map(
+            (r) =>
+              `${r.employeeId} (${r.result.ledger.heldLeaveDates.join(', ')})`,
+          )
+          .join('; ')}. Decide those requests and recalculate.`,
+      );
     }
 
     const ruleVersion = [

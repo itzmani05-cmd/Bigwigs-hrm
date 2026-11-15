@@ -4,6 +4,7 @@ import {
   NotFoundException,
 } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service';
+import { isLeaveOverdue } from './leave-escalation.service';
 import { LeaveStatus } from '../../generated/prisma/client';
 import {
   dateToKey,
@@ -197,8 +198,14 @@ export class LeaveRequestsService {
     return this.list(employee.id);
   }
 
-  pendingApprovals() {
-    return this.list(undefined, LeaveStatus.PENDING);
+  /** Pending requests, each flagged `isOverdue` once its first day has arrived undecided. */
+  async pendingApprovals() {
+    const requests = await this.list(undefined, LeaveStatus.PENDING);
+    const now = new Date();
+    return requests.map((request) => ({
+      ...request,
+      isOverdue: isLeaveOverdue(request.startDate, now),
+    }));
   }
 
   async get(id: string) {
