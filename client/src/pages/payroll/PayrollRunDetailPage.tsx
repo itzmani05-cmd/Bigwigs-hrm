@@ -1,12 +1,29 @@
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { Banknote, Calculator, CheckCircle2, Landmark, Lock, RotateCcw, Send, Trash2, Users, XCircle } from 'lucide-react'
+import {
+  Banknote,
+  CalendarDays,
+  Calculator,
+  CheckCircle2,
+  Download,
+  Landmark,
+  Lock,
+  RotateCcw,
+  Scale,
+  Send,
+  ShieldCheck,
+  Trash2,
+  Users,
+  Wallet,
+  XCircle,
+  type LucideIcon,
+} from 'lucide-react'
 import { useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import { toast } from 'sonner'
 import RequirePermission from '../../components/layout/RequirePermission'
 import PayrollFilterBar, { payrollSelectClass } from '../../components/payroll/PayrollFilterBar'
 import PayrollItemDrawer from '../../components/payroll/PayrollItemDrawer'
-import PayrollPageHeader from '../../components/payroll/PayrollPageHeader'
+import PayrollBreadcrumb from '../../components/payroll/PayrollBreadcrumb'
 import { dangerButtonClass, EmployeeCell, primaryButtonClass, secondaryButtonClass } from '../../components/payroll/ui'
 import { PAGE_SIZE, pageRange, useDebounced } from '../../components/payroll/payrollHelpers'
 import Badge from '../../components/ui/Badge'
@@ -25,6 +42,7 @@ import { formatDate, formatDateTime } from '../../lib/format'
 import {
   calculateRun,
   deleteRun,
+  exportRun,
   fetchRun,
   fetchRunItems,
   formatInr,
@@ -37,35 +55,72 @@ import {
   type RunDetail,
 } from '../../lib/payrollApi'
 
+const MetaItem = ({ icon: Icon, label, value }: { icon: LucideIcon; label: string; value: string }) => (
+  <div className="flex min-w-0 items-center gap-3">
+    <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-control bg-primary/10 text-primary">
+      <Icon size={16} aria-hidden="true" />
+    </span>
+    <div className="min-w-0">
+      <dt className="text-[11px] font-semibold uppercase tracking-wide text-on-surface-variant">{label}</dt>
+      <dd className="truncate text-sm font-semibold text-on-surface" title={value}>
+        {value}
+      </dd>
+    </div>
+  </div>
+)
+
+const Progress =({ value, total, tone }: { value: number; total: number; tone: string }) => (
+  <div className="mt-3 h-2 overflow-hidden rounded-full bg-surface-container-high">
+    <div className={`h-full rounded-full ${tone}`} style={{ width: `${total ? (value / total) * 100 : 0}%` }} />
+  </div>
+)
+
 const Timeline = ({ run }: { run: RunDetail }) => {
-  const currentIndex = run.timeline.steps.indexOf(run.timeline.current)
+  const steps = run.timeline.steps
+  const currentIndex = steps.indexOf(run.timeline.current)
   const done = run.timeline.current === 'COMPLETED'
+  const stateOf = (index: number) => (done || index < currentIndex ? 'done' : index === currentIndex ? 'current' : 'upcoming')
+  const lineTone = (state: string) => (state === 'upcoming' ? 'bg-border-base' : 'bg-success')
   return (
-    <ol className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
-      {run.timeline.steps.map((step, index) => {
-        const state = done || index < currentIndex ? 'done' : index === currentIndex ? 'current' : 'upcoming'
+    <ol className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:flex lg:gap-0">
+      {steps.map((step, index) => {
+        const state = stateOf(index)
         return (
-          <li
-            key={step}
-            className={`rounded-surface border px-3 py-2.5 ${
-              state === 'current'
-                ? 'border-primary/40 bg-primary/5'
-                : state === 'done'
-                  ? 'border-success/30 bg-success/5'
-                  : 'border-border-base'
-            }`}
-          >
-            <p className="flex items-center gap-1.5 text-sm font-semibold text-on-surface">
-              {state === 'done' && <CheckCircle2 size={14} className="text-success-text" />}
-              {TIMELINE_LABEL[step]?.label ?? step}
-            </p>
-            <p className="text-xs text-on-surface-variant">{TIMELINE_LABEL[step]?.description}</p>
+          <li key={step} className="flex items-start gap-3 lg:flex-1 lg:flex-col lg:items-center lg:gap-3 lg:text-center" aria-current={state === 'current' ? 'step' : undefined}>
+            <div className="hidden w-full items-center lg:flex">
+              <span className={`h-0.5 flex-1 ${index === 0 ? 'bg-transparent' : lineTone(state)}`} />
+              <StepDot state={state} index={index} />
+              <span className={`h-0.5 flex-1 ${index === steps.length - 1 ? 'bg-transparent' : lineTone(state === 'done' ? 'done' : 'upcoming')}`} />
+            </div>
+            <div className="lg:hidden">
+              <StepDot state={state} index={index} />
+            </div>
+            <div className="min-w-0 lg:px-2">
+              <p className={`text-sm font-semibold ${state === 'upcoming' ? 'text-on-surface-variant' : 'text-on-surface'}`}>
+                {TIMELINE_LABEL[step]?.label ?? step}
+              </p>
+              <p className="text-xs leading-snug text-on-surface-variant">{TIMELINE_LABEL[step]?.description}</p>
+            </div>
           </li>
         )
       })}
     </ol>
   )
 }
+
+const StepDot = ({ state, index }: { state: 'done' | 'current' | 'upcoming'; index: number }) => (
+  <span
+    className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-xs font-bold ${
+      state === 'done'
+        ? 'bg-success text-on-primary'
+        : state === 'current'
+          ? 'bg-primary text-on-primary ring-4 ring-primary/20'
+          : 'border border-border-base bg-surface-container-lowest text-on-surface-variant'
+    }`}
+  >
+    {state === 'done' ? <CheckCircle2 size={16} /> : index + 1}
+  </span>
+)
 
 const PayrollRunDetailContent = ({ runId }: { runId: string }) => {
   const { hasPermission } = useAuth()
@@ -147,6 +202,11 @@ const PayrollRunDetailContent = ({ runId }: { runId: string }) => {
     onError: (err) => toastApiError(err, 'Could not delete the payroll run.'),
   })
 
+  const exportMutation = useMutation({
+    mutationFn: () => exportRun(runId, `payroll-${run?.label.replace(/\s+/g, '-').toLowerCase() ?? runId}.csv`),
+    onError: (err) => toastApiError(err, 'Could not export the payroll run.'),
+  })
+
   const busy =
     calculateMutation.isPending || actionMutation.isPending || payMutation.isPending || publishMutation.isPending || deleteMutation.isPending
 
@@ -162,6 +222,12 @@ const PayrollRunDetailContent = ({ runId }: { runId: string }) => {
 
   const actions = (
     <>
+      {run.employees > 0 && run.status !== 'DRAFT' && (
+        <button type="button" disabled={exportMutation.isPending} onClick={() => exportMutation.mutate()} className={secondaryButtonClass}>
+          <Download size={16} />
+          {exportMutation.isPending ? 'Exporting…' : 'Export'}
+        </button>
+      )}
       {canProcess && (run.status === 'DRAFT' || run.status === 'CALCULATED') && (
         <button type="button" disabled={busy} onClick={() => calculateMutation.mutate()} className={run.status === 'DRAFT' ? primaryButtonClass : secondaryButtonClass}>
           <Calculator size={16} />
@@ -270,19 +336,26 @@ const PayrollRunDetailContent = ({ runId }: { runId: string }) => {
 
   return (
     <div className="space-y-6">
-      <PayrollPageHeader
-        trail={['Payroll Runs', run.label]}
-        title={`${run.label} Payroll`}
-        subtitle={`${formatDate(run.periodStart)} – ${formatDate(run.periodEnd)} · LOP basis: ${LOP_METHOD_LABEL[run.lopCalculationMethod]}${run.payDate ? ` · Pay date ${formatDate(run.payDate)}` : ''}`}
-        actions={actions}
-      />
-      <div className="flex items-center gap-2">
-        <Badge status={run.status} />
-        {run.statutoryRuleVersion && <span className="text-xs text-on-surface-variant">Rules: {run.statutoryRuleVersion}</span>}
-      </div>
-
-      <Card>
-        <Timeline run={run} />
+      <Card className="p-0">
+        <div className="flex flex-col gap-4 p-5 sm:flex-row sm:items-start sm:justify-between">
+          <div className="min-w-0">
+            <PayrollBreadcrumb trail={['Payroll Runs', run.label]} />
+            <div className="flex flex-wrap items-center gap-3">
+              <h1 className="text-page-title text-on-surface">{`${run.label} Payroll`}</h1>
+              <Badge status={run.status} />
+            </div>
+          </div>
+          <div className="flex shrink-0 flex-wrap items-center gap-2">{actions}</div>
+        </div>
+        <dl className="grid grid-cols-1 gap-4 border-t border-border-base bg-surface-container-low/50 px-5 py-4 sm:grid-cols-2 lg:grid-cols-4">
+          <MetaItem icon={CalendarDays} label="Period" value={`${formatDate(run.periodStart)} – ${formatDate(run.periodEnd)}`} />
+          <MetaItem icon={Scale} label="LOP basis" value={LOP_METHOD_LABEL[run.lopCalculationMethod]} />
+          <MetaItem icon={Wallet} label="Pay date" value={run.payDate ? formatDate(run.payDate) : '—'} />
+          <MetaItem icon={ShieldCheck} label="Statutory rules" value={run.statutoryRuleVersion ? run.statutoryRuleVersion.split(/\s+/).join(' · ') : '—'} />
+        </dl>
+        <div className="border-t border-border-base px-5 py-5">
+          <Timeline run={run} />
+        </div>
       </Card>
 
       {missing.length > 0 && (
@@ -316,19 +389,43 @@ const PayrollRunDetailContent = ({ runId }: { runId: string }) => {
 
       {run.status === 'FINALIZED' && (
         <div className="grid grid-cols-1 gap-gutter sm:grid-cols-2">
-          <Card>
-            <p className="text-body-semibold text-on-surface">Payments</p>
-            <p className="mt-1 text-sm text-on-surface-variant">
-              {run.payments.paid} paid · {run.payments.pending} pending · {run.payments.failed} failed
-              {run.payments.pendingAmount > 0 && ` · ${formatInr(run.payments.pendingAmount)} outstanding`}
-            </p>
-          </Card>
-          <Card>
-            <p className="text-body-semibold text-on-surface">Payslips</p>
-            <p className="mt-1 text-sm text-on-surface-variant">
-              {run.payslips.published} published · {run.payslips.generated} waiting to publish
-            </p>
-          </Card>
+          {(() => {
+            const pay = run.payments
+            const payTotal = pay.paid + pay.pending + pay.failed
+            const slip = run.payslips
+            const slipTotal = slip.published + slip.generated
+            return (
+              <>
+                <Card>
+                  <div className="flex items-center justify-between">
+                    <p className="flex items-center gap-2 text-body-semibold text-on-surface">
+                      <Banknote size={16} className="text-on-surface-variant" /> Payments
+                    </p>
+                    <span className="text-sm font-semibold tabular-nums text-on-surface">
+                      {pay.paid}/{payTotal} paid
+                    </span>
+                  </div>
+                  <Progress value={pay.paid} total={payTotal} tone="bg-success" />
+                  <p className="mt-2 text-xs text-on-surface-variant">
+                    {pay.pending} pending · <span className={pay.failed ? 'text-danger-text' : ''}>{pay.failed} failed</span>
+                    {pay.pendingAmount > 0 && ` · ${formatInr(pay.pendingAmount)} outstanding`}
+                  </p>
+                </Card>
+                <Card>
+                  <div className="flex items-center justify-between">
+                    <p className="flex items-center gap-2 text-body-semibold text-on-surface">
+                      <Send size={16} className="text-on-surface-variant" /> Payslips
+                    </p>
+                    <span className="text-sm font-semibold tabular-nums text-on-surface">
+                      {slip.published}/{slipTotal} published
+                    </span>
+                  </div>
+                  <Progress value={slip.published} total={slipTotal} tone="bg-primary" />
+                  <p className="mt-2 text-xs text-on-surface-variant">{slip.generated} waiting to publish</p>
+                </Card>
+              </>
+            )
+          })()}
         </div>
       )}
 
@@ -368,7 +465,7 @@ const PayrollRunDetailContent = ({ runId }: { runId: string }) => {
       ) : (
         <div className={tableFrameClass}>
           {itemsQuery.isLoading ? (
-            <TableSkeleton columns={7} />
+            <TableSkeleton columns={9} />
           ) : items.length === 0 ? (
             <EmptyState
               message={
@@ -390,7 +487,12 @@ const PayrollRunDetailContent = ({ runId }: { runId: string }) => {
                     className="cursor-pointer px-4 py-3 transition-colors hover:bg-surface-container-low"
                   >
                     <div className="flex items-start justify-between gap-3">
-                      <EmployeeCell name={item.employee.name} sub={item.employee.employeeCode} index={index} />
+                      <div className="min-w-0">
+                        <EmployeeCell name={item.employee.name} sub={item.employee.employeeCode} index={index} />
+                        <p className="mt-1 pl-11 text-xs text-on-surface-variant">
+                          {[item.employee.department?.name, item.shift?.name].filter(Boolean).join(' · ') || '—'}
+                        </p>
+                      </div>
                       <div className="flex shrink-0 flex-col items-end gap-1">
                         <Badge status={item.status} />
                         {run.status === 'FINALIZED' && item.payment && <Badge status={item.payment.status} />}
@@ -426,6 +528,8 @@ const PayrollRunDetailContent = ({ runId }: { runId: string }) => {
                   <thead className={theadClass}>
                     <tr>
                       <th className={thClass}>Employee</th>
+                      <th className={thClass}>Department</th>
+                      <th className={thClass}>Shift</th>
                       <th className={`${thClass} text-right`}>Paid Days</th>
                       <th className={`${thClass} text-right`}>Gross</th>
                       <th className={`${thClass} text-right`}>Deductions</th>
@@ -440,6 +544,8 @@ const PayrollRunDetailContent = ({ runId }: { runId: string }) => {
                         <td className={tdClass}>
                           <EmployeeCell name={item.employee.name} sub={item.employee.employeeCode} index={index} />
                         </td>
+                        <td className={`${tdClass} whitespace-nowrap text-on-surface-variant`}>{item.employee.department?.name ?? '—'}</td>
+                        <td className={`${tdClass} whitespace-nowrap text-on-surface-variant`}>{item.shift?.name ?? '—'}</td>
                         <td className={`${tdClass} whitespace-nowrap text-right tabular-nums text-on-surface-variant`}>
                           {item.paidDays}
                           {item.lopDays > 0 && <span className="ml-1 text-xs text-danger-text">({item.lopDays} LOP)</span>}
@@ -468,16 +574,20 @@ const PayrollRunDetailContent = ({ runId }: { runId: string }) => {
       {run.history.length > 0 && (
         <Card>
           <h2 className="text-section-heading text-on-surface">History</h2>
-          <ul className="mt-3 space-y-2 text-sm">
+          <ol className="mt-4 text-sm">
             {run.history.map((entry, i) => (
-              <li key={i} className="flex flex-wrap justify-between gap-2">
-                <span className="text-on-surface">{humanize(entry.action.replace(/^PAYROLL_(RUN_)?/, ''))}</span>
-                <span className="text-on-surface-variant">
-                  {entry.by ?? 'System'} · {formatDateTime(entry.at)}
-                </span>
+              <li key={i} className="relative flex gap-3 pb-4 last:pb-0">
+                {i < run.history.length - 1 && <span className="absolute left-[5px] top-3 h-full w-px bg-border-base" aria-hidden="true" />}
+                <span className="relative mt-1.5 h-[11px] w-[11px] shrink-0 rounded-full border-2 border-primary bg-surface-container-lowest" />
+                <div className="flex min-w-0 flex-1 flex-wrap items-baseline justify-between gap-x-3 gap-y-0.5">
+                  <span className="font-medium text-on-surface">{humanize(entry.action.replace(/^PAYROLL_(RUN_)?/, ''))}</span>
+                  <span className="text-xs text-on-surface-variant">
+                    {entry.by ?? 'System'} · {formatDateTime(entry.at)}
+                  </span>
+                </div>
               </li>
             ))}
-          </ul>
+          </ol>
         </Card>
       )}
 

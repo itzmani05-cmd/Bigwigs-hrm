@@ -23,13 +23,6 @@ const CATEGORY_META: Record<ReportType['category'], { label: string; icon: typeo
   FINANCE: { label: 'Finance', icon: Landmark, iconClass: 'bg-warning/10 text-warning-text' },
 }
 
-const TABS: Array<{ id: 'ALL' | ReportType['category']; label: string }> = [
-  { id: 'ALL', label: 'All Reports' },
-  { id: 'PAYROLL', label: 'Payroll Reports' },
-  { id: 'STATUTORY', label: 'Statutory Reports' },
-  { id: 'FINANCE', label: 'Finance Reports' },
-]
-
 const currentFinancialYear = () => {
   const now = new Date()
   const startYear = now.getMonth() >= 3 ? now.getFullYear() : now.getFullYear() - 1
@@ -46,7 +39,6 @@ const downloadBlob = (blob: Blob, filename: string) => {
 }
 
 const PayrollReportsPageContent = () => {
-  const [tab, setTab] = useState<(typeof TABS)[number]['id']>('ALL')
   const [search, setSearch] = useState('')
   const [generatingId, setGeneratingId] = useState<string | null>(null)
 
@@ -59,14 +51,10 @@ const PayrollReportsPageContent = () => {
 
   const filtered = useMemo(
     () =>
-      reports.filter((report) => {
-        const matchesTab = tab === 'ALL' || report.category === tab
-        const matchesSearch = search
-          ? `${report.name} ${report.description}`.toLowerCase().includes(search.toLowerCase())
-          : true
-        return matchesTab && matchesSearch
-      }),
-    [reports, tab, search],
+      reports.filter((report) =>
+        search ? `${report.name} ${report.description}`.toLowerCase().includes(search.toLowerCase()) : true,
+      ),
+    [reports, search],
   )
 
   const handleGenerate = async (report: ReportType) => {
@@ -99,21 +87,6 @@ const PayrollReportsPageContent = () => {
         title="Payroll Reports"
         subtitle="Generate and download payroll reports for payroll processing, compliance and analysis."
       />
-
-      <div className="flex flex-wrap gap-1 rounded-surface border border-border-base bg-surface-container-lowest p-1">
-        {TABS.map((item) => (
-          <button
-            key={item.id}
-            type="button"
-            onClick={() => setTab(item.id)}
-            className={`rounded-control px-3.5 py-2 text-caption font-semibold transition ${
-              tab === item.id ? 'bg-primary text-on-primary' : 'text-on-surface-variant hover:text-on-surface'
-            }`}
-          >
-            {item.label}
-          </button>
-        ))}
-      </div>
 
       <PayrollFilterBar searchValue={search} onSearchChange={setSearch} searchPlaceholder="Search reports..." />
 

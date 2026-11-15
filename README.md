@@ -52,7 +52,12 @@ The repository is a monorepo with two applications:
 - Check-in / check-out with **work sessions** and automatic total-hours calculation
 - Team attendance view, manual corrections and **attendance audit flags**
 - Shift-aware late and early-leave detection, including **overnight shifts** (for example 22:00 to 06:00): a night shift's attendance belongs to the day it started, and the shift end is the next morning
-- Any number of shifts, one assigned per employee (no rotating rosters yet)
+- Any number of shifts, one assigned per employee
+- **Shift planner** — plan shift assignments and rotations, let employees request a shift change from **My Shifts**, and approve or reject requests from the **Approvals** tab. An employee's upcoming shift schedule also shows on their profile
+
+### Onboarding and offboarding
+- **Onboarding checklists** for new joiners, with templates, auto-checked items and a personal **My Onboarding** page
+- **Exit management** — resignation and offboarding workflow, task batches, asset and work **handover**, final **settlement** calculation, and generated exit letters
 
 ### Leave
 - Configurable leave types and yearly allowances
@@ -72,13 +77,15 @@ The repository is a monorepo with two applications:
 ### Operations
 - **Asset management** — register, assign, return, maintain and retire company assets; employee asset requests
 - **Invoice and billing** — clients, invoices (with PDF generation), payments and reports
+- **Company policies** library and a built-in **spreadsheet** workspace (Univer)
 - **Holidays and events** calendar with event attendees
 - **Company chat** with live updates (server-sent events)
 - Sticky notes, activity and presence tracking, and a full **audit log**
 
 ### Platform
 - JWT authentication in an httpOnly cookie, with server-side session revocation
-- Password reset by email (SMTP)
+- Password reset by email (SMTP), in-app notifications, and Sentry error reporting
+- Encrypted employee bank details
 - Role-based access control at both the API and the UI level
 - Light and dark themes, responsive layout down to phone width
 
@@ -88,7 +95,7 @@ The repository is a monorepo with two applications:
 
 | Layer | Technology |
 |---|---|
-| Frontend | React 19, TypeScript, Vite, Tailwind CSS 4, TanStack Query, React Router 7, React Hook Form + Zod, dnd-kit, Recharts |
+| Frontend | React 19, TypeScript, Vite, Tailwind CSS 4, TanStack Query, React Router 7, React Hook Form + Zod, Recharts, Univer (spreadsheets) |
 | Backend | NestJS 11, Prisma 7, PostgreSQL, Passport JWT, class-validator, Swagger / OpenAPI |
 | Storage | Supabase Storage (private bucket, signed URLs) |
 | Email | Nodemailer over SMTP |
@@ -333,6 +340,12 @@ All endpoints live under `/api/v1`. See [`data/docs/using-swagger.md`](data/docs
 On Render, set `NODE_ENV=production` and point `CLIENT_URL` at the Vercel URL. The client and API are on different sites, so the auth cookie is only sent cross-site (`SameSite=None; Secure`) in production mode — without it, logins will not stick.
 
 Profile photos are loaded as plain `<img>` tags from the API, so the photo endpoint sends `Cross-Origin-Resource-Policy: cross-origin` (the rest of the API keeps helmet's stricter default). If photos upload but only initials show after deploying, check that the server includes this change.
+
+---
+
+## Continuous integration
+
+A GitHub Actions workflow ([`.github/workflows/ci.yml`](.github/workflows/ci.yml)) lints, tests and builds the client and server on pull requests and pushes to `main`.
 
 ---
 

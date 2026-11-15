@@ -5,6 +5,7 @@ import {
   NotFoundException,
 } from '@nestjs/common';
 import { Prisma } from '../../generated/prisma/client';
+import { toCsv, type CsvColumn } from '../payroll-reports/util/csv.util';
 import type {
   PayrollPaymentMethod,
   PayrollRun,
@@ -235,6 +236,129 @@ export class PayrollRunsService {
       total,
       page: query.page ?? 1,
       limit: query.limit ?? 50,
+    };
+  }
+
+  /** Every employee in the run, with all pay components, as one CSV. */
+  async exportCsv(id: string) {
+    const run = await this.findOrThrow(id);
+    const items = await this.prisma.payrollItem.findMany({
+      where: { payrollRunId: id },
+      include: ITEM_DETAIL_INCLUDE,
+      orderBy: { employee: { employeeCode: 'asc' } },
+    });
+    const shifts = new Map(
+      (
+        await this.prisma.employee.findMany({
+          where: { id: { in: items.map((i) => i.employeeId) } },
+          select: { id: true, shift: { select: { name: true } } },
+        })
+      ).map((e) => [e.id, e.shift?.name ?? '']),
+    );
+    const rows = items.map((item) => ({
+      detail: toPayrollItemDetail(item),
+      shift: shifts.get(item.employeeId) ?? '',
+    }));
+    type Row = (typeof rows)[number];
+
+    // One column per component, in first-seen order, so every employee lines up.
+    const componentColumns = (
+      key: 'earnings' | 'deductions' | 'employerContributions',
+      suffix: string,
+    ): CsvColumn<Row>[] => {
+      const names = new Map<string, string>();
+      for (const row of rows)
+        for (const line of row.detail[key]) names.set(line.code, line.name);
+      return [...names].map(([code, name]) => ({
+        header: `${name} (${suffix})`,
+        value: (row) =>
+          row.detail[key].find((l) => l.code === code)?.amount ?? 0,
+      }));
+    };
+
+    const columns: CsvColumn<Row>[] = [
+      {
+        header: 'Payroll Month',
+        value: () => monthLabel(run.payrollMonth, run.payrollYear),
+      },
+      { header: 'Run Status', value: () => run.status },
+      { header: 'Employee ID', value: (r) => r.detail.employee.employeeCode },
+      { header: 'Employee Name', value: (r) => r.detail.employee.name },
+      { header: 'Email', value: (r) => r.detail.employee.email },
+      {
+        header: 'Department',
+        value: (r) => r.detail.employee.department?.name,
+      },
+      {
+        header: 'Designation',
+        value: (r) => r.detail.employee.designation?.name,
+      },
+      { header: 'Shift', value: (r) => r.shift },
+      {
+        header: 'Employment Type',
+        value: (r) => r.detail.employee.employmentType,
+      },
+      { header: 'Item Status', value: (r) => r.detail.status },
+      {
+        header: 'Calendar Days',
+        value: (r) => r.detail.attendance.calendarDays,
+      },
+      { header: 'Working Days', value: (r) => r.detail.attendance.workingDays },
+      { header: 'Present Days', value: (r) => r.detail.attendance.presentDays },
+      { header: 'Absent Days', value: (r) => r.detail.attendance.absentDays },
+      {
+        header: 'Paid Leave Days',
+        value: (r) => r.detail.attendance.paidLeaveDays,
+      },
+      {
+        header: 'Unpaid Leave Days',
+        value: (r) => r.detail.attendance.unpaidLeaveDays,
+      },
+      { header: 'Paid Days', value: (r) => r.detail.attendance.paidDays },
+      { header: 'LOP Days', value: (r) => r.detail.lop.days },
+      { header: 'LOP Amount', value: (r) => r.detail.lop.amount },
+      { header: 'Monthly Gross', value: (r) => r.detail.monthlyGross },
+      ...componentColumns('earnings', 'Earning'),
+      { header: 'Total Earnings', value: (r) => r.detail.totals.totalEarnings },
+      ...componentColumns('deductions', 'Deduction'),
+      { header: 'TDS', value: (r) => r.detail.tds?.amount ?? 0 },
+      {
+        header: 'Total Deductions',
+        value: (r) => r.detail.totals.totalDeductions,
+      },
+      { header: 'Net Salary', value: (r) => r.detail.totals.netSalary },
+      ...componentColumns('employerContributions', 'Employer'),
+      {
+        header: 'Total Employer Contributions',
+        value: (r) => r.detail.totals.totalEmployerContributions,
+      },
+      { header: 'Employer Cost', value: (r) => r.detail.totals.employerCost },
+      {
+        header: 'Adjustments',
+        value: (r) =>
+          r.detail.adjustments
+            .map((a) => `${a.name}: ${a.isEarning ? '' : '-'}${a.amount}`)
+            .join('; '),
+      },
+      { header: 'Payment Status', value: (r) => r.detail.payments[0]?.status },
+      { header: 'Payment Method', value: (r) => r.detail.payments[0]?.method },
+      {
+        header: 'Transaction Ref',
+        value: (r) => r.detail.payments[0]?.transactionRef,
+      },
+      {
+        header: 'Paid At',
+        value: (r) => r.detail.payments[0]?.paidAt?.toISOString(),
+      },
+      {
+        header: 'Payslip Number',
+        value: (r) => r.detail.payslip?.payslipNumber,
+      },
+      { header: 'Payslip Status', value: (r) => r.detail.payslip?.status },
+    ];
+    return {
+      csv: toCsv(rows, columns),
+      fileName: `payroll-${run.payrollYear}-${String(run.payrollMonth).padStart(2, '0')}.csv`,
     };
   }
 

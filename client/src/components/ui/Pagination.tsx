@@ -1,3 +1,5 @@
+import { useRef } from 'react'
+
 interface PaginationProps {
   page: number
   totalPages: number
@@ -22,8 +24,25 @@ const pageEntries = (current: number, total: number): (number | 'ellipsis')[] =>
   return result
 }
 
-const Pagination = ({ page, totalPages, onPageChange, compact = false }: PaginationProps) => {
+/** Smoothly brings the start of the table this pagination belongs to back into view. */
+const scrollToTable = (from: HTMLElement | null) => {
+  let el = from?.parentElement ?? null
+  while (el && !el.querySelector('table, ul, ol')) el = el.parentElement
+  const target = el ?? from
+  if (!target) return
+  const previous = target.style.scrollMarginTop
+  target.style.scrollMarginTop = '88px' // clear any sticky header
+  target.scrollIntoView({ behavior: 'smooth', block: 'start' })
+  target.style.scrollMarginTop = previous
+}
+
+const Pagination = ({ page, totalPages, onPageChange: change, compact = false }: PaginationProps) => {
+  const rootRef = useRef<HTMLDivElement>(null)
   if (totalPages <= 1) return null
+  const onPageChange = (next: number) => {
+    change(next)
+    scrollToTable(rootRef.current)
+  }
   const navClass = compact
     ? 'flex h-8 w-8 items-center justify-center rounded-control border border-border-base text-on-surface-variant transition hover:bg-surface-container-low disabled:cursor-not-allowed disabled:opacity-40'
     : 'rounded-control border border-border-base px-2.5 py-1.5 text-on-surface-variant transition hover:bg-surface-container-low disabled:cursor-not-allowed disabled:opacity-40'
@@ -36,7 +55,7 @@ const Pagination = ({ page, totalPages, onPageChange, compact = false }: Paginat
           current ? 'border-primary bg-primary/10 text-primary' : 'border-border-base text-on-surface-variant hover:bg-surface-container-low'
         }`
   return (
-    <div className="flex items-center gap-1">
+    <div ref={rootRef} className="flex items-center gap-1">
       <button
         type="button"
         onClick={() => onPageChange(Math.max(1, page - 1))}

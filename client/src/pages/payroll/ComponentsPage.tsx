@@ -1,5 +1,6 @@
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { CheckCircle2, Pencil, Plus, Trash2, XCircle } from 'lucide-react'
+import RowMenu from '../../components/ui/RowMenu'
 import { useState } from 'react'
 import { toast } from 'sonner'
 import RequirePermission from '../../components/layout/RequirePermission'
@@ -75,9 +76,13 @@ const ComponentModal = ({ component, onClose }: { component: SalaryComponent | n
   })
 
   return (
-    <Modal title={component ? 'Edit Component' : 'Add Component'} onClose={onClose}>
-      <div className="space-y-3">
-        <div className="grid grid-cols-2 gap-3">
+    <Modal
+      title={component ? 'Edit Component' : 'Add Component'}
+      subtitle="Define how this component is taxed and whether it counts toward statutory deductions."
+      onClose={onClose}
+    >
+      <div className="space-y-4">
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
           <Field label="Name">
             <input value={name} onChange={(e) => setName(e.target.value)} className={inputClass} placeholder="House Rent Allowance" />
           </Field>
@@ -102,23 +107,34 @@ const ComponentModal = ({ component, onClose }: { component: SalaryComponent | n
         </Field>
         <div>
           <p className="mb-2 text-xs font-semibold text-on-surface-variant">Applies to</p>
-          <div className="grid grid-cols-2 gap-2">
+          <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
             {FLAGS.map((flag) => (
-              <label key={flag.key} className="flex items-center gap-2 text-sm text-on-surface">
+              <label
+                key={flag.key}
+                className={`flex cursor-pointer items-center gap-2 rounded-control border px-3 py-2 text-sm transition-colors ${
+                  flags[flag.key]
+                    ? 'border-primary bg-primary/10 text-on-surface'
+                    : 'border-border-base text-on-surface-variant hover:bg-surface-container-low'
+                }`}
+              >
                 <input
                   type="checkbox"
+                  className="h-4 w-4 accent-primary"
                   checked={flags[flag.key]}
                   onChange={(e) => setFlags((f) => ({ ...f, [flag.key]: e.target.checked }))}
                 />
                 {flag.label}
               </label>
             ))}
-            <label className="flex items-center gap-2 text-sm text-on-surface">
-              <input type="checkbox" checked={isActive} onChange={(e) => setIsActive(e.target.checked)} />
-              Active
-            </label>
           </div>
         </div>
+        <label className="flex cursor-pointer items-center justify-between gap-3 rounded-control border border-border-base px-3 py-2.5 text-sm text-on-surface">
+          <span>
+            Active
+            <span className="block text-xs text-on-surface-variant">Available when building salary structures</span>
+          </span>
+          <input type="checkbox" className="h-4 w-4 accent-primary" checked={isActive} onChange={(e) => setIsActive(e.target.checked)} />
+        </label>
         <Field label="Description">
           <textarea value={description} onChange={(e) => setDescription(e.target.value)} rows={2} className={inputClass} />
         </Field>
@@ -230,7 +246,7 @@ const ComponentsPageContent = () => {
                     <th className="px-5 py-3 text-center">PT</th>
                     <th className="px-5 py-3 text-center">TDS</th>
                     <th className="px-5 py-3">Active</th>
-                    {canManage && <th className="px-5 py-3" />}
+                    {canManage && <th className="px-5 py-3 text-right">Actions</th>}
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-border-base">
@@ -258,25 +274,16 @@ const ComponentsPageContent = () => {
                       </td>
                       {canManage && (
                         <td className="px-5 py-3">
-                          <div className="flex justify-end gap-1">
-                            <button
-                              type="button"
-                              onClick={() => setEditing(component)}
-                              className="rounded-control p-1.5 text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface"
-                              aria-label={`Edit ${component.name}`}
-                            >
-                              <Pencil size={15} />
-                            </button>
-                            {!component.isStatutory && (
-                              <button
-                                type="button"
-                                onClick={() => remove(component)}
-                                className="rounded-control p-1.5 text-on-surface-variant hover:bg-danger/10 hover:text-danger-text"
-                                aria-label={`Delete ${component.name}`}
-                              >
-                                <Trash2 size={15} />
-                              </button>
-                            )}
+                          <div className="flex justify-end">
+                            <RowMenu
+                              label={`Actions for ${component.name}`}
+                              items={[
+                                { label: 'Edit', icon: Pencil, onSelect: () => setEditing(component), ariaLabel: `Edit ${component.name}` },
+                                ...(component.isStatutory
+                                  ? []
+                                  : [{ label: 'Delete', icon: Trash2, danger: true, onSelect: () => remove(component), ariaLabel: `Delete ${component.name}` }]),
+                              ]}
+                            />
                           </div>
                         </td>
                       )}

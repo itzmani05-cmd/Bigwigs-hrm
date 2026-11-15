@@ -10,6 +10,7 @@ import { PAGE_SIZE, pageRange, parseAmount, useDebounced } from '../../component
 import Badge from '../../components/ui/Badge'
 import { Card } from '../../components/ui/Card'
 import { Modal } from '../../components/ui/Modal'
+import RowMenu from '../../components/ui/RowMenu'
 import { TableSkeleton } from '../../components/ui/Skeleton'
 import { EmptyState, ErrorState } from '../../components/ui/States'
 import TableFooter from '../../components/ui/TableFooter'
@@ -197,81 +198,108 @@ const StructureModal = ({ structure, onClose }: { structure: StructureDetail | n
               Add earnings such as Basic (percentage of gross), HRA (percentage of basic) and a balance component.
             </p>
           ) : (
-            <div className="space-y-2">
+            <div className="space-y-3">
               {rows.map((row, index) => (
-                <div key={index} className="grid grid-cols-12 items-start gap-2">
-                  <select
-                    value={row.componentId}
-                    onChange={(e) => updateRow(index, { componentId: e.target.value })}
-                    className={`${payrollSelectClass} col-span-4`}
-                  >
-                    <option value="">Component…</option>
-                    {available.map((c) => (
-                      <option key={c.id} value={c.id} disabled={rows.some((r, i) => i !== index && r.componentId === c.id)}>
-                        {c.name} ({humanize(c.type)})
-                      </option>
-                    ))}
-                  </select>
-                  <select
-                    value={row.calculation}
-                    onChange={(e) => updateRow(index, { calculation: e.target.value as CalculationType })}
-                    className={`${payrollSelectClass} col-span-3`}
-                  >
-                    {CALCULATION_TYPES.map((c) => (
-                      <option key={c} value={c}>
-                        {humanize(c)}
-                      </option>
-                    ))}
-                  </select>
-                  {row.calculation === 'PERCENTAGE_OF_COMPONENT' ? (
-                    <select
-                      value={row.baseComponentId}
-                      onChange={(e) => updateRow(index, { baseComponentId: e.target.value })}
-                      className={`${payrollSelectClass} col-span-2`}
+                <div
+                  key={index}
+                  className="rounded-surface border border-border-base bg-surface-container-lowest p-3 shadow-sm"
+                >
+                  <div className="mb-2 flex items-center justify-between">
+                    <span className="text-xs font-semibold uppercase tracking-wide text-on-surface-variant">
+                      Component {index + 1}
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() => setRows((r) => r.filter((_, i) => i !== index))}
+                      className="rounded-control p-1.5 text-on-surface-variant hover:bg-danger/10 hover:text-danger-text"
+                      aria-label="Remove row"
                     >
-                      <option value="">Base…</option>
-                      {rows
-                        .filter((r, i) => i !== index && r.componentId)
-                        .map((r) => (
-                          <option key={r.componentId} value={r.componentId}>
-                            {nameOf(r.componentId)}
+                      <X size={16} />
+                    </button>
+                  </div>
+                  <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                    <Field label="Component">
+                      <select
+                        value={row.componentId}
+                        onChange={(e) => updateRow(index, { componentId: e.target.value })}
+                        className={payrollSelectClass}
+                      >
+                        <option value="">Select component…</option>
+                        {available.map((c) => (
+                          <option key={c.id} value={c.id} disabled={rows.some((r, i) => i !== index && r.componentId === c.id)}>
+                            {c.name} ({humanize(c.type)})
                           </option>
                         ))}
-                    </select>
-                  ) : (
-                    <span className="col-span-2" />
+                      </select>
+                    </Field>
+                    <Field label="Calculation">
+                      <select
+                        value={row.calculation}
+                        onChange={(e) => updateRow(index, { calculation: e.target.value as CalculationType })}
+                        className={payrollSelectClass}
+                      >
+                        {CALCULATION_TYPES.map((c) => (
+                          <option key={c} value={c}>
+                            {humanize(c)}
+                          </option>
+                        ))}
+                      </select>
+                    </Field>
+                    {row.calculation === 'PERCENTAGE_OF_COMPONENT' && (
+                      <Field label="Base component">
+                        <select
+                          value={row.baseComponentId}
+                          onChange={(e) => updateRow(index, { baseComponentId: e.target.value })}
+                          className={payrollSelectClass}
+                        >
+                          <option value="">Select base…</option>
+                          {rows
+                            .filter((r, i) => i !== index && r.componentId)
+                            .map((r) => (
+                              <option key={r.componentId} value={r.componentId}>
+                                {nameOf(r.componentId)}
+                              </option>
+                            ))}
+                        </select>
+                      </Field>
+                    )}
+                    {row.calculation === 'BALANCE' ? (
+                      <Field label="Amount">
+                        <p className="rounded-control bg-surface-container-low px-3 py-2 text-sm text-on-surface-variant">
+                          Rest of gross
+                        </p>
+                      </Field>
+                    ) : (
+                      <Field label={usesPercentage(row.calculation) ? 'Percentage' : row.calculation === 'MANUAL' ? 'Default amount' : 'Amount'}>
+                        <div className="relative">
+                          <input
+                            value={row.value}
+                            onChange={(e) => updateRow(index, { value: e.target.value })}
+                            placeholder={usesPercentage(row.calculation) ? 'e.g. 40' : 'e.g. 5000'}
+                            className={`${inputClass} ${rowErrors[index] === 'Enter a value' || rowErrors[index] === 'Max 100%' ? 'border-danger' : ''} pr-8`}
+                            inputMode="decimal"
+                          />
+                          <span className="pointer-events-none absolute inset-y-0 right-3 flex items-center text-sm text-on-surface-variant">
+                            {usesPercentage(row.calculation) ? '%' : '₹'}
+                          </span>
+                        </div>
+                      </Field>
+                    )}
+                  </div>
+                  {rowErrors[index] && row.componentId && (
+                    <p className="mt-2 text-xs text-danger-text">{rowErrors[index]}</p>
                   )}
-                  {row.calculation === 'BALANCE' ? (
-                    <span className="col-span-2 py-2 text-xs text-on-surface-variant">Rest of gross</span>
-                  ) : (
-                    <input
-                      value={row.value}
-                      onChange={(e) => updateRow(index, { value: e.target.value })}
-                      placeholder={usesPercentage(row.calculation) ? '%' : row.calculation === 'MANUAL' ? 'Default ₹' : '₹'}
-                      className={`${inputClass} col-span-2`}
-                      inputMode="decimal"
-                    />
-                  )}
-                  <button
-                    type="button"
-                    onClick={() => setRows((r) => r.filter((_, i) => i !== index))}
-                    className="col-span-1 rounded-control p-2 text-on-surface-variant hover:bg-danger/10 hover:text-danger-text"
-                    aria-label="Remove row"
-                  >
-                    <X size={16} />
-                  </button>
-                  {rowErrors[index] && <p className="col-span-12 -mt-1 text-xs text-danger-text">{rowErrors[index]}</p>}
                 </div>
               ))}
             </div>
           )}
-          <p className="mt-2 text-xs text-on-surface-variant">
+          <p className="mt-3 rounded-control bg-surface-container-low px-3 py-2 text-xs text-on-surface-variant">
             PF, ESI, professional tax and TDS are calculated from statutory rules — don&apos;t add them here.
           </p>
         </div>
 
-        <label className="flex items-center gap-2 text-sm text-on-surface">
-          <input type="checkbox" checked={isActive} onChange={(e) => setIsActive(e.target.checked)} />
+        <label className="flex cursor-pointer items-center gap-2 rounded-control border border-border-base px-3 py-2.5 text-sm text-on-surface">
+          <input type="checkbox" checked={isActive} onChange={(e) => setIsActive(e.target.checked)} className="h-4 w-4 accent-primary" />
           Active (available for new assignments)
         </label>
 
@@ -392,7 +420,7 @@ const SalaryStructuresPageContent = () => {
                     <th className="px-5 py-3">Effective Period</th>
                     <th className="px-5 py-3">Status</th>
                     <th className="px-5 py-3">Employees</th>
-                    {canManage && <th className="px-5 py-3" />}
+                    {canManage && <th className="px-5 py-3 text-right">Actions</th>}
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-border-base">
@@ -412,31 +440,28 @@ const SalaryStructuresPageContent = () => {
                       <td className="px-5 py-3 text-on-surface-variant">{structure.employees}</td>
                       {canManage && (
                         <td className="px-5 py-3">
-                          <div className="flex justify-end gap-1">
-                            <button
-                              type="button"
-                              onClick={() => setEditing(structure.id)}
-                              className="rounded-control p-1.5 text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface"
-                              aria-label={`Edit ${structure.name}`}
-                            >
-                              <Pencil size={15} />
-                            </button>
-                            <button
-                              type="button"
-                              onClick={async () => {
-                                const ok = await confirm({
-                                  title: `Delete ${structure.name}?`,
-                                  message: 'A structure that employees have been assigned to cannot be deleted — mark it inactive instead.',
-                                  confirmLabel: 'Delete',
-                                  tone: 'danger',
-                                })
-                                if (ok) removeMutation.mutate(structure.id)
-                              }}
-                              className="rounded-control p-1.5 text-on-surface-variant hover:bg-danger/10 hover:text-danger-text"
-                              aria-label={`Delete ${structure.name}`}
-                            >
-                              <Trash2 size={15} />
-                            </button>
+                          <div className="flex justify-end">
+                            <RowMenu
+                              label={`Actions for ${structure.name}`}
+                              items={[
+                                { label: 'Edit', icon: Pencil, onSelect: () => setEditing(structure.id), ariaLabel: `Edit ${structure.name}` },
+                                {
+                                  label: 'Delete',
+                                  icon: Trash2,
+                                  danger: true,
+                                  ariaLabel: `Delete ${structure.name}`,
+                                  onSelect: async () => {
+                                    const ok = await confirm({
+                                      title: `Delete ${structure.name}?`,
+                                      message: 'A structure that employees have been assigned to cannot be deleted — mark it inactive instead.',
+                                      confirmLabel: 'Delete',
+                                      tone: 'danger',
+                                    })
+                                    if (ok) removeMutation.mutate(structure.id)
+                                  },
+                                },
+                              ]}
+                            />
                           </div>
                         </td>
                       )}

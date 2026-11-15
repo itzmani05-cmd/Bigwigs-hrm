@@ -9,9 +9,11 @@ import {
   Patch,
   Post,
   Query,
+  Res,
   UseGuards,
 } from '@nestjs/common';
 import { ApiTags } from '@nestjs/swagger';
+import type { Response } from 'express';
 import { Type } from 'class-transformer';
 import { IsInt, IsOptional, Max, Min } from 'class-validator';
 import { CurrentUser } from '../auth/current-user.decorator';
@@ -81,6 +83,15 @@ export class PayrollRunsController {
   @RequirePermissions(PAYROLL_READ)
   get(@Param('id', ParseUUIDPipe) id: string) {
     return this.runs.get(id);
+  }
+
+  @Get('runs/:id/export')
+  @RequirePermissions(PAYROLL_READ)
+  async export(@Param('id', ParseUUIDPipe) id: string, @Res() res: Response) {
+    const { csv, fileName } = await this.runs.exportCsv(id);
+    res.setHeader('Content-Type', 'text/csv; charset=utf-8');
+    res.setHeader('Content-Disposition', `attachment; filename="${fileName}"`);
+    res.send(`﻿${csv}`); // BOM so Excel reads UTF-8 correctly
   }
 
   @Get('runs/:id/items')

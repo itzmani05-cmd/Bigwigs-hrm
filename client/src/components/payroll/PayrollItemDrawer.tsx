@@ -253,14 +253,32 @@ const PayrollItemDrawer = ({
               <AmountRow label="Present / Absent" value={`${data.attendance.presentDays} / ${data.attendance.absentDays}`} />
               <AmountRow label="Paid / Unpaid leave" value={`${data.attendance.paidLeaveDays} / ${data.attendance.unpaidLeaveDays}`} />
               {data.lop.days > 0 && (
-                <div className="mt-2 border-t border-dashed border-border-base pt-2">
-                  <AmountRow label={`Loss of pay (${data.lop.days} days)`} value={`− ${formatInr(data.lop.amount)}`} />
-                  {data.lop.entries.map((entry) => (
-                    <p key={`${entry.date}-${entry.source}`} className="text-xs text-on-surface-variant">
-                      {formatDate(entry.date)} · {entry.reason ?? humanize(entry.source)} · {entry.days} day
-                    </p>
-                  ))}
-                </div>
+                <details className="group mt-3 overflow-hidden rounded-surface border border-danger/30 bg-danger/5">
+                  <summary className="flex cursor-pointer list-none items-center justify-between gap-3 px-4 py-3">
+                    <span>
+                      <span className="block text-sm font-semibold text-on-surface">Loss of pay</span>
+                      <span className="block text-xs text-on-surface-variant">
+                        {data.lop.days} {data.lop.days === 1 ? 'day' : 'days'} ·{' '}
+                        <span className="group-open:hidden">Show dates</span>
+                        <span className="hidden group-open:inline">Hide dates</span>
+                      </span>
+                    </span>
+                    <span className="text-base font-bold text-danger-text">− {formatInr(data.lop.amount)}</span>
+                  </summary>
+                  <ul className="max-h-56 divide-y divide-danger/15 overflow-y-auto border-t border-danger/20 bg-surface-container-lowest">
+                    {data.lop.entries.map((entry) => (
+                      <li key={`${entry.date}-${entry.source}`} className="flex items-center justify-between gap-3 px-4 py-2 text-xs">
+                        <span className="font-medium text-on-surface">{formatDate(entry.date)}</span>
+                        <span className="flex items-center gap-2 text-on-surface-variant">
+                          <span className="rounded-full bg-surface-container-high px-2 py-0.5">
+                            {entry.reason ?? humanize(entry.source)}
+                          </span>
+                          <span className="w-10 text-right">{entry.days} day</span>
+                        </span>
+                      </li>
+                    ))}
+                  </ul>
+                </details>
               )}
             </Section>
 

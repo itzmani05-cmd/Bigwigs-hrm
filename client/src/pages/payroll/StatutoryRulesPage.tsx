@@ -1,5 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { Pencil, Plus, Trash2 } from 'lucide-react'
+import RowMenu from '../../components/ui/RowMenu'
 import { useState } from 'react'
 import { toast } from 'sonner'
 import RequirePermission from '../../components/layout/RequirePermission'
@@ -330,7 +331,7 @@ const StatutoryRulesPageContent = () => {
                     <th className="px-5 py-3">Effective From</th>
                     <th className="px-5 py-3">Effective To</th>
                     <th className="px-5 py-3">Status</th>
-                    {canManage && <th className="px-5 py-3" />}
+                    {canManage && <th className="px-5 py-3 text-right">Actions</th>}
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-border-base">
@@ -348,23 +349,14 @@ const StatutoryRulesPageContent = () => {
                       <td className="px-5 py-3"><Badge status={rule.status} /></td>
                       {canManage && (
                         <td className="px-5 py-3">
-                          <div className="flex justify-end gap-1">
-                            <button
-                              type="button"
-                              onClick={() => setEditing(rule)}
-                              className="rounded-control p-1.5 text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface"
-                              aria-label={`Edit ${rule.name}`}
-                            >
-                              <Pencil size={15} />
-                            </button>
-                            <button
-                              type="button"
-                              onClick={() => remove(rule)}
-                              className="rounded-control p-1.5 text-on-surface-variant hover:bg-danger/10 hover:text-danger-text"
-                              aria-label={`Delete ${rule.name}`}
-                            >
-                              <Trash2 size={15} />
-                            </button>
+                          <div className="flex justify-end">
+                            <RowMenu
+                              label={`Actions for ${rule.name}`}
+                              items={[
+                                { label: 'Edit', icon: Pencil, onSelect: () => setEditing(rule), ariaLabel: `Edit ${rule.name}` },
+                                { label: 'Delete', icon: Trash2, danger: true, onSelect: () => remove(rule), ariaLabel: `Delete ${rule.name}` },
+                              ]}
+                            />
                           </div>
                         </td>
                       )}

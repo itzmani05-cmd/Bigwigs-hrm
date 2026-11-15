@@ -7,6 +7,8 @@ interface RowMenuItem {
   icon?: LucideIcon
   onSelect: () => void
   disabled?: boolean
+  /** Render in the danger colour (e.g. Delete). */
+  danger?: boolean
   /** Accessible name, when the visible label alone is not specific enough. */
   ariaLabel?: string
 }
@@ -79,7 +81,7 @@ const RowMenu = ({ items, label = 'Row actions' }: { items: RowMenuItem[]; label
                   setOpen(false)
                   item.onSelect()
                 }}
-                className="flex w-full items-center gap-2 px-3 py-2 text-left text-sm text-on-surface hover:bg-surface-container-low disabled:cursor-not-allowed disabled:opacity-50"
+                className={`flex w-full items-center gap-2 px-3 py-2 text-left text-sm ${item.danger ? 'text-danger-text hover:bg-danger/10' : 'text-on-surface hover:bg-surface-container-low'} disabled:cursor-not-allowed disabled:opacity-50`}
               >
                 {item.icon && <item.icon size={14} aria-hidden="true" />}
                 {item.label}

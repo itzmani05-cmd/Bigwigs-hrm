@@ -396,6 +396,7 @@ export interface RunDetail extends RunSummary {
 export interface RunItemRow {
   id: string
   employee: EmployeeBrief
+  shift: { id: string; name: string; code: string } | null
   status: string
   monthlyGross: number
   paidDays: number
@@ -538,6 +539,15 @@ export const fetchRuns = (params: { search?: string; status?: string; year?: num
 export const fetchRun = (id: string) => api.get<RunDetail>(`/payroll/runs/${id}`).then((r) => r.data)
 export const fetchRunItems = (id: string, params: { search?: string; status?: string; page?: number; limit?: number }) =>
   api.get<Paginated<RunItemRow>>(`/payroll/runs/${id}/items`, { params }).then((r) => r.data)
+export const exportRun = async (id: string, fileName: string) => {
+  const { data } = await api.get<Blob>(`/payroll/runs/${id}/export`, { responseType: 'blob' })
+  const url = URL.createObjectURL(data)
+  const link = document.createElement('a')
+  link.href = url
+  link.download = fileName
+  link.click()
+  URL.revokeObjectURL(url)
+}
 export const fetchRunItem = (id: string, itemId: string) =>
   api.get<RunItemDetail>(`/payroll/runs/${id}/items/${itemId}`).then((r) => r.data)
 export const createRun = (input: {
