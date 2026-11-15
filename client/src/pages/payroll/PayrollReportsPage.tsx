@@ -2,7 +2,7 @@ import { useQuery } from '@tanstack/react-query'
 import { FileStack, Landmark, ShieldCheck } from 'lucide-react'
 import { useMemo, useState } from 'react'
 import RequirePermission from '../../components/layout/RequirePermission'
-import PayrollFilterBar from '../../components/payroll/PayrollFilterBar'
+import PayrollFilterBar, { payrollSelectClass } from '../../components/payroll/PayrollFilterBar'
 import PayrollPageHeader from '../../components/payroll/PayrollPageHeader'
 import { Card } from '../../components/ui/Card'
 import { EmptyState, ErrorState } from '../../components/ui/States'
@@ -23,9 +23,11 @@ const CATEGORY_META: Record<ReportType['category'], { label: string; icon: typeo
   FINANCE: { label: 'Finance', icon: Landmark, iconClass: 'bg-warning/10 text-warning-text' },
 }
 
-const currentFinancialYear = () => {
-  const now = new Date()
-  const startYear = now.getMonth() >= 3 ? now.getFullYear() : now.getFullYear() - 1
+const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December']
+
+/** Indian financial year (April–March) that a calendar month falls in, e.g. "2026-2027". */
+const financialYearOf = (month: number, year: number) => {
+  const startYear = month >= 4 ? year : year - 1
   return `${startYear}-${startYear + 1}`
 }
 
@@ -40,6 +42,10 @@ const downloadBlob = (blob: Blob, filename: string) => {
 
 const PayrollReportsPageContent = () => {
   const [search, setSearch] = useState('')
+  const now = new Date()
+  const [month, setMonth] = useState(now.getMonth() + 1)
+  const [year, setYear] = useState(now.getFullYear())
+  const years = Array.from({ length: 6 }, (_, i) => now.getFullYear() - i)
   const [generatingId, setGeneratingId] = useState<string | null>(null)
 
   const typesQuery = useQuery({
@@ -62,17 +68,17 @@ const PayrollReportsPageContent = () => {
     try {
       const params: Record<string, string | number> = {}
       if (report.id === 'tds') {
-        params.financialYear = currentFinancialYear()
+        params.financialYear = financialYearOf(month, year)
       } else {
-        const now = new Date()
-        params.payrollMonth = now.getMonth() + 1
-        params.payrollYear = now.getFullYear()
+        params.payrollMonth = month
+        params.payrollYear = year
       }
       const response = await api.get(`/payroll/reports/${report.id}`, {
         params,
         responseType: 'blob',
       })
-      downloadBlob(response.data as Blob, `${report.id}.csv`)
+      const period = report.id === 'tds' ? financialYearOf(month, year) : `${year}-${String(month).padStart(2, '0')}`
+      downloadBlob(response.data as Blob, `${report.id}-${period}.csv`)
     } catch (error) {
       toastApiError(error, `Could not generate ${report.name}.`)
     } finally {
@@ -88,7 +94,26 @@ const PayrollReportsPageContent = () => {
         subtitle="Generate and download payroll reports for payroll processing, compliance and analysis."
       />
 
-      <PayrollFilterBar searchValue={search} onSearchChange={setSearch} searchPlaceholder="Search reports..." />
+      <PayrollFilterBar searchValue={search} onSearchChange={setSearch} searchPlaceholder="Search reports...">
+        <select value={month} onChange={(e) => setMonth(Number(e.target.value))} aria-label="Payroll month" className={payrollSelectClass}>
+          {MONTHS.map((name, i) => (
+            <option key={name} value={i + 1}>
+              {name}
+            </option>
+          ))}
+        </select>
+        <select value={year} onChange={(e) => setYear(Number(e.target.value))} aria-label="Payroll year" className={payrollSelectClass}>
+          {years.map((y) => (
+            <option key={y} value={y}>
+              {y}
+            </option>
+          ))}
+        </select>
+      </PayrollFilterBar>
+      <p className="-mt-3 text-xs text-on-surface-variant">
+        Reports are generated for <span className="font-semibold text-on-surface">{MONTHS[month - 1]} {year}</span>. The TDS report covers financial year{' '}
+        {financialYearOf(month, year)}.
+      </p>
 
       <Card className="p-0">
         {typesQuery.isLoading ? (

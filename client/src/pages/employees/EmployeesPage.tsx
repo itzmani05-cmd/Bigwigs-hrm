@@ -1,6 +1,7 @@
+import AnalyticsPanel from '../../components/analytics/AnalyticsPanel'
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { MoreHorizontal, UserPlus } from 'lucide-react'
-import { useEffect, useRef, useState } from 'react'
+import { lazy, useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { toast } from 'sonner'
 import PendingBankChanges from '../../components/employee/PendingBankChanges'
@@ -20,6 +21,8 @@ import { employeePhotoSrc } from '../../lib/employeePhoto'
 import FilterBar, { filterFieldClass, type FilterChip } from '../../components/ui/FilterBar'
 import { buttonClass } from '../../components/ui/Button'
 import PageHeader from '../../components/ui/PageHeader'
+
+const HeadcountAnalyticsSection = lazy(() => import('../../components/analytics/HeadcountAnalyticsSection'))
 
 const roleNames = (employee: Employee) =>
   (employee.user.userRoles ?? []).map((grant) => grant.role.name).join(', ')
@@ -220,6 +223,10 @@ const EmployeesPageContent = () => {
       />
 
       <PendingBankChanges />
+
+      <AnalyticsPanel title="Headcount analytics" hint="Joiners, leavers, attrition and the workforce mix">
+        <HeadcountAnalyticsSection />
+      </AnalyticsPanel>
 
       <FilterBar
         search={{ value: search, onChange: updateSearch, placeholder: 'Search by name, code or email...' }}

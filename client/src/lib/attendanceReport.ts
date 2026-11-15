@@ -7,6 +7,7 @@ export interface AttendanceReportRow {
   employeeCode: string
   name: string
   department: string | null
+  shift: string | null
   present: number
   late: number
   earlyCheckout: number
@@ -53,12 +54,13 @@ const csvCell = (value: string | number) => `"${String(value).replace(/"/g, '""'
 
 /** Downloads the report rows as a CSV file. */
 export const downloadReportCsv = (report: AttendanceReport) => {
-  const header = ['Code', 'Employee', 'Department', 'Present', 'Late', 'Early checkout', 'Absent', 'Permission leave', 'Half day permission', 'LOP leave', 'Hours worked', 'Late minutes']
+  const header = ['Code', 'Employee', 'Department', 'Shift', 'Present', 'Late', 'Early checkout', 'Absent', 'Permission leave', 'Half day permission', 'LOP leave', 'Hours worked', 'Late minutes']
   const lines = report.rows.map((row) =>
     [
       row.employeeCode,
       row.name,
       row.department ?? '',
+      row.shift ?? '',
       row.present,
       row.late,
       row.earlyCheckout,

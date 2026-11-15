@@ -32,6 +32,7 @@ import {
   QueryPayrollRunsDto,
   UpdatePayrollRunDto,
 } from './dto/payroll-run.dto';
+import { PayrollAnalyticsService } from './payroll-analytics.service';
 import { PayrollOverviewService } from './payroll-overview.service';
 import { PayrollRunsService } from './payroll-runs.service';
 import {
@@ -64,6 +65,7 @@ export class PayrollRunsController {
   constructor(
     private readonly runs: PayrollRunsService,
     private readonly overview: PayrollOverviewService,
+    private readonly analytics: PayrollAnalyticsService,
     private readonly notificationEvents: NotificationEventsService,
   ) {}
 
@@ -71,6 +73,16 @@ export class PayrollRunsController {
   @RequirePermissions(PAYROLL_READ)
   getOverview(@Query() query: OverviewQueryDto) {
     return this.overview.get(query.month, query.year);
+  }
+
+  @Get('analytics')
+  @RequirePermissions(PAYROLL_READ)
+  getAnalytics(@Query() query: OverviewQueryDto) {
+    const now = new Date();
+    return this.analytics.get(
+      query.month ?? now.getUTCMonth() + 1,
+      query.year ?? now.getUTCFullYear(),
+    );
   }
 
   @Get('runs')

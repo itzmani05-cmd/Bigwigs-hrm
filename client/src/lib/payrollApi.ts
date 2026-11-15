@@ -36,6 +36,7 @@ interface EmployeeBrief {
   employmentStatus: string
   department: IdName | null
   designation: IdName | null
+  shift: { id: string; name: string; code: string } | null
 }
 
 // --- Components ---------------------------------------------------------------
@@ -396,7 +397,6 @@ export interface RunDetail extends RunSummary {
 export interface RunItemRow {
   id: string
   employee: EmployeeBrief
-  shift: { id: string; name: string; code: string } | null
   status: string
   monthlyGross: number
   paidDays: number

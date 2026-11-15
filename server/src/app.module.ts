@@ -7,6 +7,7 @@ import { ActivityModule } from './activity/activity.module';
 import { AppController } from './app.controller';
 import { AllExceptionsFilter } from './common/all-exceptions.filter';
 import { AppService } from './app.service';
+import { AnalyticsModule } from './analytics/analytics.module';
 import { AssetsModule } from './assets/assets.module';
 import { AttendanceModule } from './attendance/attendance.module';
 import { AuditModule } from './audit/audit.module';
@@ -70,6 +71,7 @@ import { WorkSessionsModule } from './work-sessions/work-sessions.module';
     WorkSessionsModule,
     ActivityModule,
     PayrollModule,
+    AnalyticsModule,
     PayrollReportsModule,
     BillingModule,
     AssetsModule,

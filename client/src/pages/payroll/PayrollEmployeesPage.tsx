@@ -383,12 +383,13 @@ const PayrollEmployeesPageContent = () => {
   const exportCsv = () =>
     downloadCsv(
       'payroll-employees.csv',
-      ['Employee Code', 'Name', 'Email', 'Department', 'Designation', 'Status', 'Structure', 'Monthly Gross', 'Effective From'],
+      ['Employee Code', 'Name', 'Email', 'Department', 'Shift', 'Designation', 'Status', 'Structure', 'Monthly Gross', 'Effective From'],
       items.map((e) => [
         e.employeeCode,
         e.name,
         e.email,
         e.department?.name ?? '',
+        e.shift?.name ?? '',
         e.designation?.name ?? '',
         e.employmentStatus,
         e.salary?.salaryStructure.name ?? '',

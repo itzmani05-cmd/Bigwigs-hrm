@@ -1,6 +1,6 @@
 import { keepPreviousData, useQuery } from '@tanstack/react-query'
 import { Banknote, CalendarClock, Clock, Plus, Send, Users } from 'lucide-react'
-import { lazy, useState } from 'react'
+import { lazy, Suspense, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import RequirePermission from '../../components/layout/RequirePermission'
 import CreateRunModal from '../../components/payroll/CreateRunModal'
@@ -19,6 +19,7 @@ import { fetchOverview, formatInr, TIMELINE_LABEL } from '../../lib/payrollApi'
 import PageHeader from '../../components/ui/PageHeader'
 
 const PayrollSummaryChart = lazy(() => import('../../components/payroll/PayrollSummaryChart'))
+const PayrollAnalyticsSection = lazy(() => import('../../components/analytics/PayrollAnalyticsSection'))
 
 const REMINDER_STYLE: Record<string, { tone: string; icon: typeof Clock; to: string }> = {
   RUN_NOT_CREATED: { tone: 'bg-danger/10 text-danger-text', icon: Clock, to: '/payroll/runs' },
@@ -170,6 +171,13 @@ const PayrollOverviewContent = () => {
           </div>
         </Card>
       </div>
+
+      <section aria-label="Payroll analytics" className="space-y-4">
+        <h2 className="text-section-heading text-on-surface">Analytics · {data?.label}</h2>
+        <Suspense fallback={<ChartSkeleton className="h-72" />}>
+          <PayrollAnalyticsSection month={period.month} year={period.year} />
+        </Suspense>
+      </section>
 
       <div className="grid grid-cols-1 gap-gutter lg:grid-cols-12">
         <Card className="p-0 lg:col-span-8">

@@ -1,4 +1,5 @@
 import { Module } from '@nestjs/common';
+import { PayrollAnalyticsService } from './payroll-analytics.service';
 import { PayrollCalculationService } from './payroll-calculation.service';
 import { PayrollEmployeesController } from './payroll-employees.controller';
 import { PayrollEmployeesService } from './payroll-employees.service';
@@ -29,6 +30,7 @@ import { StatutoryRulesService } from './statutory-rules.service';
     PayrollCalculationService,
     PayrollRunsService,
     PayrollOverviewService,
+    PayrollAnalyticsService,
   ],
 })
 export class PayrollModule {}

@@ -490,7 +490,7 @@ const PayrollRunDetailContent = ({ runId }: { runId: string }) => {
                       <div className="min-w-0">
                         <EmployeeCell name={item.employee.name} sub={item.employee.employeeCode} index={index} />
                         <p className="mt-1 pl-11 text-xs text-on-surface-variant">
-                          {[item.employee.department?.name, item.shift?.name].filter(Boolean).join(' · ') || '—'}
+                          {[item.employee.department?.name, item.employee.shift?.name].filter(Boolean).join(' · ') || '—'}
                         </p>
                       </div>
                       <div className="flex shrink-0 flex-col items-end gap-1">
@@ -545,7 +545,7 @@ const PayrollRunDetailContent = ({ runId }: { runId: string }) => {
                           <EmployeeCell name={item.employee.name} sub={item.employee.employeeCode} index={index} />
                         </td>
                         <td className={`${tdClass} whitespace-nowrap text-on-surface-variant`}>{item.employee.department?.name ?? '—'}</td>
-                        <td className={`${tdClass} whitespace-nowrap text-on-surface-variant`}>{item.shift?.name ?? '—'}</td>
+                        <td className={`${tdClass} whitespace-nowrap text-on-surface-variant`}>{item.employee.shift?.name ?? '—'}</td>
                         <td className={`${tdClass} whitespace-nowrap text-right tabular-nums text-on-surface-variant`}>
                           {item.paidDays}
                           {item.lopDays > 0 && <span className="ml-1 text-xs text-danger-text">({item.lopDays} LOP)</span>}

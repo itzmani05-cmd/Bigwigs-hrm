@@ -29,6 +29,7 @@ export const EMPLOYEE_BRIEF_SELECT = {
   user: { select: { email: true } },
   department: { select: { id: true, name: true } },
   designation: { select: { id: true, name: true } },
+  shift: { select: { id: true, name: true, code: true } },
 } as const satisfies Prisma.EmployeeSelect;
 
 type EmployeeBrief = Prisma.EmployeeGetPayload<{
@@ -53,6 +54,7 @@ export const toEmployeeBrief = (employee: EmployeeBrief) => ({
   employmentStatus: employee.employmentStatus,
   department: employee.department,
   designation: employee.designation,
+  shift: employee.shift,
 });
 
 export const employeeSearchWhere = (

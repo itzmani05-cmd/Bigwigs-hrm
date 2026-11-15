@@ -132,6 +132,7 @@ exports[`PayrollRunsService output shapes item() — a plain item without tax co
     "id": "emp-1",
     "name": "Priya Raman",
     "profilePhotoUrl": null,
+    "shift": undefined,
     "state": "Karnataka",
   },
   "employerContributions": [
@@ -254,6 +255,7 @@ exports[`PayrollRunsService output shapes item() — the full payroll item detai
     "id": "emp-1",
     "name": "Priya Raman",
     "profilePhotoUrl": null,
+    "shift": undefined,
     "state": "Karnataka",
   },
   "employerContributions": [
@@ -368,6 +370,7 @@ exports[`PayrollRunsService output shapes items() — the paged employee rows 1`
         "id": "emp-1",
         "name": "Priya Raman",
         "profilePhotoUrl": null,
+        "shift": undefined,
       },
       "grossEarnings": 51500,
       "id": "item-1",

@@ -67,12 +67,7 @@ export const ITEM_DETAIL_INCLUDE = {
 } as const satisfies Prisma.PayrollItemInclude;
 
 export const ITEM_ROW_INCLUDE = {
-  employee: {
-    select: {
-      ...EMPLOYEE_BRIEF_SELECT,
-      shift: { select: { id: true, name: true, code: true } },
-    },
-  },
+  employee: { select: EMPLOYEE_BRIEF_SELECT },
   payments: {
     orderBy: { createdAt: 'desc' },
     take: 1,
@@ -94,7 +89,6 @@ type PayrollItemRowSource = Prisma.PayrollItemGetPayload<{
 export const toPayrollItemRow = (item: PayrollItemRowSource) => ({
   id: item.id,
   employee: toEmployeeBrief(item.employee),
-  shift: item.employee.shift,
   status: item.status,
   monthlyGross: num(item.monthlyGross),
   paidDays: num(item.paidDays),

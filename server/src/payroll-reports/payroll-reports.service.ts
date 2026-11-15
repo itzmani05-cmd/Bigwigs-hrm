@@ -34,6 +34,17 @@ export class PayrollReportsService {
     private readonly rbacService: RbacService,
   ) {}
 
+  /** Current shift name for each employee code, used to add a Shift column to every export. */
+  async shiftNamesByEmployeeCode(codes: string[]): Promise<Map<string, string>> {
+    const unique = [...new Set(codes.filter(Boolean))];
+    if (!unique.length) return new Map();
+    const employees = await this.prisma.employee.findMany({
+      where: { employeeCode: { in: unique } },
+      select: { employeeCode: true, shift: { select: { name: true } } },
+    });
+    return new Map(employees.map((e) => [e.employeeCode, e.shift?.name ?? '']));
+  }
+
   // ---------------------------------------------------------------------
   // Metadata / dashboard
   // ---------------------------------------------------------------------

@@ -94,6 +94,7 @@ export interface AttendanceSummaryRow {
   employeeCode: string;
   name: string;
   department: string | null;
+  shift: string | null;
   present: number;
   late: number;
   earlyCheckout: number;
@@ -242,6 +243,7 @@ export class AttendanceService {
             lastName: true,
             displayName: true,
             department: { select: { name: true } },
+            shift: { select: { name: true } },
           },
         },
       },
@@ -270,6 +272,7 @@ export class AttendanceService {
             emp.displayName ||
             [emp.firstName, emp.lastName].filter(Boolean).join(' '),
           department: emp.department?.name ?? null,
+          shift: emp.shift?.name ?? null,
           present: 0,
           late: 0,
           earlyCheckout: 0,

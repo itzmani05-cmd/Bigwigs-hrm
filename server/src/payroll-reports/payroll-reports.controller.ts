@@ -308,6 +308,27 @@ export class PayrollReportsController {
    * audit log entry — including on
    * failure — without ever writing the report's row data into the log.
    */
+  /** Adds a Shift column (after Employee Name) to any report whose rows are per employee. */
+  private async withShiftColumn<R>(
+    rows: R[],
+    columns: CsvColumn<R>[],
+  ): Promise<[R[], CsvColumn<R>[]]> {
+    const codeOf = (row: R) => (row as { employeeCode?: unknown }).employeeCode;
+    const codes = rows
+      .map(codeOf)
+      .filter((code): code is string => typeof code === 'string');
+    if (!codes.length) return [rows, columns];
+    const shifts = await this.reportsService.shiftNamesByEmployeeCode(codes);
+    const shiftColumn: CsvColumn<R> = {
+      header: 'Shift',
+      value: (row) => shifts.get(String(codeOf(row))) ?? '',
+    };
+    const at = columns.findIndex((c) => c.header === 'Employee Name');
+    const next = [...columns];
+    next.splice(at >= 0 ? at + 1 : next.length, 0, shiftColumn);
+    return [rows, next];
+  }
+
   private async run<T extends { items: unknown[] }>(
     reportId: string,
     query: QueryPayrollReportDto,
@@ -337,7 +358,9 @@ export class PayrollReportsController {
         return;
       }
 
-      const csv = toCsv(result.items, csvColumns);
+      const csv = toCsv(
+        ...(await this.withShiftColumn(result.items, csvColumns)),
+      );
       res.setHeader('Content-Type', 'text/csv; charset=utf-8');
       res.setHeader(
         'Content-Disposition',
