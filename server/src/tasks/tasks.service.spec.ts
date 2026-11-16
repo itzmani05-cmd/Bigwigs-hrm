@@ -8,7 +8,14 @@ describe('TasksService position reindexing', () => {
   const taskFindFirst = jest.fn();
   const taskCreate = jest.fn();
   const boardGroupFindUnique = jest.fn();
-  const transaction = jest.fn((ops: Promise<unknown>[]) => Promise.all(ops));
+  // Writes now run in an interactive transaction (advisory lock per column);
+  // the stand-in client shares the same task mocks.
+  const tx = { $executeRaw: jest.fn(), task: {} as any };
+  const transaction = jest.fn();
+  const runTransaction = (arg: unknown) =>
+    typeof arg === 'function'
+      ? (arg as (client: typeof tx) => Promise<unknown>)(tx)
+      : Promise.all(arg as Promise<unknown>[]);
 
   const prisma = {
     task: {
@@ -28,7 +35,13 @@ describe('TasksService position reindexing', () => {
     assertMember: jest
       .fn()
       .mockResolvedValue({ employeeId: 'emp-1', isElevated: false }),
+    // Write paths go through assertWriter (viewers are read-only); same default here.
+    assertWriter: jest
+      .fn()
+      .mockResolvedValue({ employeeId: 'emp-1', isElevated: false }),
   } as any;
+
+  tx.task = prisma.task;
 
   let service: TasksService;
 
@@ -39,9 +52,11 @@ describe('TasksService position reindexing', () => {
       employeeId: 'emp-1',
       isElevated: false,
     });
-    transaction.mockImplementation((ops: Promise<unknown>[]) =>
-      Promise.all(ops),
-    );
+    access.assertWriter.mockResolvedValue({
+      employeeId: 'emp-1',
+      isElevated: false,
+    });
+    transaction.mockImplementation(runTransaction);
     taskUpdate.mockResolvedValue({});
     // TasksService.get(), called at the end of move/reorder, re-fetches the
     // task with TASK_DETAIL_INCLUDE (group -> board), which shapeTaskDetail()

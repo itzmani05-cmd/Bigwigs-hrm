@@ -42,7 +42,7 @@ export class TaskCommentsService {
 
   async create(taskId: string, dto: CreateTaskCommentDto, userId: string) {
     const projectId = await this.access.projectIdForTask(taskId);
-    const { employeeId } = await this.access.assertMember(projectId, userId);
+    const { employeeId } = await this.access.assertWriter(projectId, userId);
     const authorId =
       employeeId ?? (await this.access.requireEmployeeId(userId));
 

@@ -1,37 +1,27 @@
 import 'dotenv/config';
-import { INestApplication, ValidationPipe } from '@nestjs/common';
-import { Test, TestingModule } from '@nestjs/testing';
-import cookieParser from 'cookie-parser';
+import { INestApplication } from '@nestjs/common';
 import request from 'supertest';
 import { App } from 'supertest/types';
-import { AppModule } from './../src/app.module';
+import { Harness, bootstrap, suite } from './helpers/payroll-harness';
 
 /**
- * Smoke test for the booted app. It needs the same env as the server (a
- * reachable DATABASE_URL, JWT_SECRET, ...) and only makes unauthenticated,
- * read-only requests, so it never writes data.
+ * Smoke test for the booted app. It only makes unauthenticated requests, but it
+ * still runs on the shared harness: a throwaway local database clone and the
+ * mailer forced off, so it can never reach the database or SMTP account in .env.
+ * Skipped unless PAYROLL_E2E_DATABASE_URL points at a local template database.
  */
-describe('App (e2e)', () => {
+suite('App (e2e)', () => {
+  let h: Harness;
   let app: INestApplication<App>;
 
   beforeAll(async () => {
-    const moduleFixture: TestingModule = await Test.createTestingModule({
-      imports: [AppModule],
-    }).compile();
-
-    app = moduleFixture.createNestApplication();
-    // Mirror main.ts so routes and validation behave like production.
-    app.use(cookieParser());
-    app.setGlobalPrefix('api/v1');
-    app.useGlobalPipes(
-      new ValidationPipe({ whitelist: true, transform: true }),
-    );
-    await app.init();
-  });
+    h = await bootstrap();
+    app = h.app as INestApplication<App>;
+  }, 120_000);
 
   afterAll(async () => {
-    await app.close();
-  });
+    await h?.close();
+  }, 60_000);
 
   it('serves the health route under the API prefix', () => {
     return request(app.getHttpServer())

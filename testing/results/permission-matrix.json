@@ -1,0 +1,3370 @@
+{
+ "generatedBy": "server/test/permission-matrix.e2e-spec.ts",
+ "routes": 372,
+ "principals": [
+  "Super Admin",
+  "Admin",
+  "HR",
+  "Project Manager",
+  "Team Leader",
+  "Employee",
+  "(no role)"
+ ],
+ "checks": {
+  "allowedChecks": 1152,
+  "deniedChecks": 1263,
+  "openChecks": 189
+ },
+ "failures": [],
+ "legend": "status code per principal; \"*\" = refused with \"Missing permission(s)\"",
+ "matrix": {
+  "GET /notifications": {
+   "Super Admin": "200",
+   "Admin": "200",
+   "HR": "200",
+   "Project Manager": "200",
+   "Team Leader": "200",
+   "Employee": "200",
+   "(no role)": "200"
+  },
+  "GET /notifications/unread-count": {
+   "Super Admin": "200",
+   "Admin": "200",
+   "HR": "200",
+   "Project Manager": "200",
+   "Team Leader": "200",
+   "Employee": "200",
+   "(no role)": "200"
+  },
+  "POST /notifications/read-all": {
+   "Super Admin": "200",
+   "Admin": "200",
+   "HR": "200",
+   "Project Manager": "200",
+   "Team Leader": "200",
+   "Employee": "200",
+   "(no role)": "200"
+  },
+  "POST /notifications/:id/read": {
+   "Super Admin": "404",
+   "Admin": "404",
+   "HR": "404",
+   "Project Manager": "404",
+   "Team Leader": "404",
+   "Employee": "404",
+   "(no role)": "404"
+  },
+  "GET /audit-logs": {
+   "Super Admin": "200",
+   "Admin": "200",
+   "HR": "403*",
+   "Project Manager": "403*",
+   "Team Leader": "403*",
+   "Employee": "403*",
+   "(no role)": "403*"
+  },
+  "GET /audit-logs/:id": {
+   "Super Admin": "404",
+   "Admin": "404",
+   "HR": "403*",
+   "Project Manager": "403*",
+   "Team Leader": "403*",
+   "Employee": "403*",
+   "(no role)": "403*"
+  },
+  "GET /roles": {
+   "Super Admin": "200",
+   "Admin": "403*",
+   "HR": "403*",
+   "Project Manager": "403*",
+   "Team Leader": "403*",
+   "Employee": "403*",
+   "(no role)": "403*"
+  },
+  "GET /roles/:id": {
+   "Super Admin": "404",
+   "Admin": "403*",
+   "HR": "403*",
+   "Project Manager": "403*",
+   "Team Leader": "403*",
+   "Employee": "403*",
+   "(no role)": "403*"
+  },
+  "POST /roles": {
+   "Super Admin": "400",
+   "Admin": "403*",
+   "HR": "403*",
+   "Project Manager": "403*",
+   "Team Leader": "403*",
+   "Employee": "403*",
+   "(no role)": "403*"
+  },
+  "PATCH /roles/:id": {
+   "Super Admin": "404",
+   "Admin": "403*",
+   "HR": "403*",
+   "Project Manager": "403*",
+   "Team Leader": "403*",
+   "Employee": "403*",
+   "(no role)": "403*"
+  },
+  "DELETE /roles/:id": {
+   "Super Admin": "404",
+   "Admin": "403*",
+   "HR": "403*",
+   "Project Manager": "403*",
+   "Team Leader": "403*",
+   "Employee": "403*",
+   "(no role)": "403*"
+  },
+  "GET /permissions": {
+   "Super Admin": "200",
+   "Admin": "403*",
+   "HR": "403*",
+   "Project Manager": "403*",
+   "Team Leader": "403*",
+   "Employee": "403*",
+   "(no role)": "403*"
+  },
+  "GET /users/:userId/roles": {
+   "Super Admin": "200",
+   "Admin": "200",
+   "HR": "403*",
+   "Project Manager": "403*",
+   "Team Leader": "403*",
+   "Employee": "403*",
+   "(no role)": "403*"
+  },
+  "POST /users/:userId/roles": {
+   "Super Admin": "400",
+   "Admin": "400",
+   "HR": "403*",
+   "Project Manager": "403*",
+   "Team Leader": "403*",
+   "Employee": "403*",
+   "(no role)": "403*"
+  },
+  "DELETE /users/:userId/roles/:roleId": {
+   "Super Admin": "404",
+   "Admin": "404",
+   "HR": "403*",
+   "Project Manager": "403*",
+   "Team Leader": "403*",
+   "Employee": "403*",
+   "(no role)": "403*"
+  },
+  "GET /employees": {
+   "Super Admin": "200",
+   "Admin": "200",
+   "HR": "200",
+   "Project Manager": "200",
+   "Team Leader": "200",
+   "Employee": "403*",
+   "(no role)": "403*"
+  },
+  "GET /employees/assignable-roles": {
+   "Super Admin": "200",
+   "Admin": "200",
+   "HR": "200",
+   "Project Manager": "403*",
+   "Team Leader": "403*",
+   "Employee": "403*",
+   "(no role)": "403*"
+  },
+  "GET /employees/:employeeId": {
+   "Super Admin": "404",
+   "Admin": "404",
+   "HR": "404",
+   "Project Manager": "404",
+   "Team Leader": "404",
+   "Employee": "403*",
+   "(no role)": "403*"
+  },
+  "POST /employees": {
+   "Super Admin": "400",
+   "Admin": "400",
+   "HR": "400",
+   "Project Manager": "403*",
+   "Team Leader": "403*",
+   "Employee": "403*",
+   "(no role)": "403*"
+  },
+  "PATCH /employees/:employeeId": {
+   "Super Admin": "404",
+   "Admin": "404",
+   "HR": "404",
+   "Project Manager": "403*",
+   "Team Leader": "403*",
+   "Employee": "403*",
+   "(no role)": "403*"
+  },
+  "PATCH /employees/:employeeId/activate": {
+   "Super Admin": "404",
+   "Admin": "404",
+   "HR": "404",
+   "Project Manager": "403*",
+   "Team Leader": "403*",
+   "Employee": "403*",
+   "(no role)": "403*"
+  },
+  "PATCH /employees/:employeeId/deactivate": {
+   "Super Admin": "404",
+   "Admin": "404",
+   "HR": "404",
+   "Project Manager": "403*",
+   "Team Leader": "403*",
+   "Employee": "403*",
+   "(no role)": "403*"
+  },
+  "GET /employees/:employeeId/personal-info": {
+   "Super Admin": "404",
+   "Admin": "404",
+   "HR": "404",
+   "Project Manager": "403*",
+   "Team Leader": "403*",
+   "Employee": "403",
+   "(no role)": "403*"
+  },
+  "PUT /employees/:employeeId/personal-info": {
+   "Super Admin": "404",
+   "Admin": "404",
+   "HR": "404",
+   "Project Manager": "403*",
+   "Team Leader": "403*",
+   "Employee": "403",
+   "(no role)": "403*"
+  },
+  "GET /employees/:employeeId/emergency-contacts": {
+   "Super Admin": "404",
+   "Admin": "404",
+   "HR": "404",
+   "Project Manager": "403*",
+   "Team Leader": "403*",
+   "Employee": "403",
+   "(no role)": "403*"
+  },
+  "POST /employees/:employeeId/emergency-contacts": {
+   "Super Admin": "400",
+   "Admin": "400",
+   "HR": "400",
+   "Project Manager": "403*",
+   "Team Leader": "403*",
+   "Employee": "400",
+   "(no role)": "403*"
+  },
+  "PATCH /employees/:employeeId/emergency-contacts/:contactId": {
+   "Super Admin": "403",
+   "Admin": "403",
+   "HR": "403",
+   "Project Manager": "403*",
+   "Team Leader": "403*",
+   "Employee": "403",
+   "(no role)": "403*"
+  },
+  "DELETE /employees/:employeeId/emergency-contacts/:contactId": {
+   "Super Admin": "403",
+   "Admin": "403",
+   "HR": "403",
+   "Project Manager": "403*",
+   "Team Leader": "403*",
+   "Employee": "403",
+   "(no role)": "403*"
+  },
+  "GET /employees/:employeeId/documents": {
+   "Super Admin": "404",
+   "Admin": "404",
+   "HR": "404",
+   "Project Manager": "403*",
+   "Team Leader": "403*",
+   "Employee": "403",
+   "(no role)": "403*"
+  },
+  "POST /employees/:employeeId/documents": {
+   "Super Admin": "400",
+   "Admin": "400",
+   "HR": "400",
+   "Project Manager": "403*",
+   "Team Leader": "403*",
+   "Employee": "400",
+   "(no role)": "403*"
+  },
+  "GET /employees/:employeeId/documents/:documentId/url": {
+   "Super Admin": "404",
+   "Admin": "404",
+   "HR": "404",
+   "Project Manager": "403*",
+   "Team Leader": "403*",
+   "Employee": "403",
+   "(no role)": "403*"
+  },
+  "PATCH /employees/:employeeId/documents/:documentId/verify": {
+   "Super Admin": "404",
+   "Admin": "404",
+   "HR": "404",
+   "Project Manager": "403*",
+   "Team Leader": "403*",
+   "Employee": "403*",
+   "(no role)": "403*"
+  },
+  "DELETE /employees/:employeeId/documents/:documentId": {
+   "Super Admin": "404",
+   "Admin": "404",
+   "HR": "404",
+   "Project Manager": "403*",
+   "Team Leader": "403*",
+   "Employee": "403",
+   "(no role)": "403*"
+  },
+  "GET /employees/:employeeId/photo": {
+   "Super Admin": "404",
+   "Admin": "404",
+   "HR": "404",
+   "Project Manager": "404",
+   "Team Leader": "404",
+   "Employee": "404",
+   "(no role)": "404"
+  },
+  "POST /employees/:employeeId/photo": {
+   "Super Admin": "400",
+   "Admin": "400",
+   "HR": "400",
+   "Project Manager": "400",
+   "Team Leader": "400",
+   "Employee": "400",
+   "(no role)": "400"
+  },
+  "DELETE /employees/:employeeId/photo": {
+   "Super Admin": "404",
+   "Admin": "404",
+   "HR": "404",
+   "Project Manager": "404",
+   "Team Leader": "404",
+   "Employee": "404",
+   "(no role)": "404"
+  },
+  "GET /employees/:employeeId/team": {
+   "Super Admin": "404",
+   "Admin": "404",
+   "HR": "404",
+   "Project Manager": "404",
+   "Team Leader": "404",
+   "Employee": "403",
+   "(no role)": "403"
+  },
+  "GET /employees/:employeeId/projects": {
+   "Super Admin": "404",
+   "Admin": "404",
+   "HR": "404",
+   "Project Manager": "404",
+   "Team Leader": "404",
+   "Employee": "403",
+   "(no role)": "403"
+  },
+  "GET /employees/:employeeId/timeline": {
+   "Super Admin": "404",
+   "Admin": "404",
+   "HR": "404",
+   "Project Manager": "404",
+   "Team Leader": "404",
+   "Employee": "403",
+   "(no role)": "403"
+  },
+  "GET /checklists/mine": {
+   "Super Admin": "200",
+   "Admin": "200",
+   "HR": "200",
+   "Project Manager": "200",
+   "Team Leader": "200",
+   "Employee": "200",
+   "(no role)": "200"
+  },
+  "PATCH /checklists/mine/items/:itemId": {
+   "Super Admin": "400",
+   "Admin": "400",
+   "HR": "400",
+   "Project Manager": "400",
+   "Team Leader": "400",
+   "Employee": "400",
+   "(no role)": "400"
+  },
+  "GET /checklists": {
+   "Super Admin": "400",
+   "Admin": "400",
+   "HR": "400",
+   "Project Manager": "403*",
+   "Team Leader": "403*",
+   "Employee": "403*",
+   "(no role)": "403*"
+  },
+  "GET /checklist-templates": {
+   "Super Admin": "200",
+   "Admin": "200",
+   "HR": "200",
+   "Project Manager": "403*",
+   "Team Leader": "403*",
+   "Employee": "403*",
+   "(no role)": "403*"
+  },
+  "PUT /checklist-templates/:id/items": {
+   "Super Admin": "400",
+   "Admin": "400",
+   "HR": "400",
+   "Project Manager": "403*",
+   "Team Leader": "403*",
+   "Employee": "403*",
+   "(no role)": "403*"
+  },
+  "GET /employees/:employeeId/checklists/:type": {
+   "Super Admin": "400",
+   "Admin": "400",
+   "HR": "400",
+   "Project Manager": "403*",
+   "Team Leader": "403*",
+   "Employee": "403*",
+   "(no role)": "403*"
+  },
+  "POST /employees/:employeeId/checklists/:type/start": {
+   "Super Admin": "400",
+   "Admin": "400",
+   "HR": "400",
+   "Project Manager": "403*",
+   "Team Leader": "403*",
+   "Employee": "403*",
+   "(no role)": "403*"
+  },
+  "PATCH /checklist-items/:itemId": {
+   "Super Admin": "400",
+   "Admin": "400",
+   "HR": "400",
+   "Project Manager": "403*",
+   "Team Leader": "403*",
+   "Employee": "403*",
+   "(no role)": "403*"
+  },
+  "GET /shifts/:shiftId/roster": {
+   "Super Admin": "200",
+   "Admin": "200",
+   "HR": "200",
+   "Project Manager": "403*",
+   "Team Leader": "403*",
+   "Employee": "403*",
+   "(no role)": "403*"
+  },
+  "GET /employees/:employeeId/shift-assignments": {
+   "Super Admin": "404",
+   "Admin": "404",
+   "HR": "404",
+   "Project Manager": "403*",
+   "Team Leader": "403*",
+   "Employee": "403*",
+   "(no role)": "403*"
+  },
+  "POST /employees/:employeeId/shift-assignments": {
+   "Super Admin": "400",
+   "Admin": "400",
+   "HR": "400",
+   "Project Manager": "403*",
+   "Team Leader": "403*",
+   "Employee": "403*",
+   "(no role)": "403*"
+  },
+  "DELETE /shift-assignments/:id": {
+   "Super Admin": "404",
+   "Admin": "404",
+   "HR": "404",
+   "Project Manager": "403*",
+   "Team Leader": "403*",
+   "Employee": "403*",
+   "(no role)": "403*"
+  },
+  "POST /shift-assignments/bulk": {
+   "Super Admin": "400",
+   "Admin": "400",
+   "HR": "400",
+   "Project Manager": "403*",
+   "Team Leader": "403*",
+   "Employee": "403*",
+   "(no role)": "403*"
+  },
+  "GET /shift-rotations": {
+   "Super Admin": "200",
+   "Admin": "200",
+   "HR": "200",
+   "Project Manager": "403*",
+   "Team Leader": "403*",
+   "Employee": "403*",
+   "(no role)": "403*"
+  },
+  "POST /shift-rotations": {
+   "Super Admin": "400",
+   "Admin": "400",
+   "HR": "400",
+   "Project Manager": "403*",
+   "Team Leader": "403*",
+   "Employee": "403*",
+   "(no role)": "403*"
+  },
+  "PATCH /shift-rotations/:id": {
+   "Super Admin": "404",
+   "Admin": "404",
+   "HR": "404",
+   "Project Manager": "403*",
+   "Team Leader": "403*",
+   "Employee": "403*",
+   "(no role)": "403*"
+  },
+  "DELETE /shift-rotations/:id": {
+   "Super Admin": "404",
+   "Admin": "404",
+   "HR": "404",
+   "Project Manager": "403*",
+   "Team Leader": "403*",
+   "Employee": "403*",
+   "(no role)": "403*"
+  },
+  "POST /shift-rotations/:id/apply": {
+   "Super Admin": "400",
+   "Admin": "400",
+   "HR": "400",
+   "Project Manager": "403*",
+   "Team Leader": "403*",
+   "Employee": "403*",
+   "(no role)": "403*"
+  },
+  "GET /shift-assignments/mine": {
+   "Super Admin": "200",
+   "Admin": "200",
+   "HR": "200",
+   "Project Manager": "200",
+   "Team Leader": "200",
+   "Employee": "200",
+   "(no role)": "200"
+  },
+  "GET /shift-requests/shifts": {
+   "Super Admin": "200",
+   "Admin": "200",
+   "HR": "200",
+   "Project Manager": "200",
+   "Team Leader": "200",
+   "Employee": "200",
+   "(no role)": "200"
+  },
+  "GET /shift-requests/colleagues": {
+   "Super Admin": "200",
+   "Admin": "200",
+   "HR": "200",
+   "Project Manager": "200",
+   "Team Leader": "200",
+   "Employee": "200",
+   "(no role)": "200"
+  },
+  "GET /shift-requests/mine": {
+   "Super Admin": "200",
+   "Admin": "200",
+   "HR": "200",
+   "Project Manager": "200",
+   "Team Leader": "200",
+   "Employee": "200",
+   "(no role)": "403"
+  },
+  "GET /shift-requests/approvals": {
+   "Super Admin": "200",
+   "Admin": "200",
+   "HR": "200",
+   "Project Manager": "200",
+   "Team Leader": "200",
+   "Employee": "200",
+   "(no role)": "200"
+  },
+  "POST /shift-requests": {
+   "Super Admin": "400",
+   "Admin": "400",
+   "HR": "400",
+   "Project Manager": "400",
+   "Team Leader": "400",
+   "Employee": "400",
+   "(no role)": "400"
+  },
+  "POST /shift-requests/:id/partner": {
+   "Super Admin": "400",
+   "Admin": "400",
+   "HR": "400",
+   "Project Manager": "400",
+   "Team Leader": "400",
+   "Employee": "400",
+   "(no role)": "400"
+  },
+  "POST /shift-requests/:id/decision": {
+   "Super Admin": "400",
+   "Admin": "400",
+   "HR": "400",
+   "Project Manager": "400",
+   "Team Leader": "400",
+   "Employee": "400",
+   "(no role)": "400"
+  },
+  "POST /shift-requests/:id/cancel": {
+   "Super Admin": "404",
+   "Admin": "404",
+   "HR": "404",
+   "Project Manager": "404",
+   "Team Leader": "404",
+   "Employee": "404",
+   "(no role)": "403"
+  },
+  "GET /employees/:employeeId/bank-details": {
+   "Super Admin": "404",
+   "Admin": "404",
+   "HR": "404",
+   "Project Manager": "403*",
+   "Team Leader": "403*",
+   "Employee": "403",
+   "(no role)": "403*"
+  },
+  "POST /employees/:employeeId/bank-details/change-requests": {
+   "Super Admin": "400",
+   "Admin": "400",
+   "HR": "400",
+   "Project Manager": "403*",
+   "Team Leader": "403*",
+   "Employee": "400",
+   "(no role)": "403*"
+  },
+  "DELETE /employees/:employeeId/bank-details/change-requests/:requestId": {
+   "Super Admin": "403",
+   "Admin": "403",
+   "HR": "403",
+   "Project Manager": "403*",
+   "Team Leader": "403*",
+   "Employee": "403",
+   "(no role)": "403*"
+  },
+  "GET /bank-detail-requests": {
+   "Super Admin": "200",
+   "Admin": "200",
+   "HR": "200",
+   "Project Manager": "403*",
+   "Team Leader": "403*",
+   "Employee": "403*",
+   "(no role)": "403*"
+  },
+  "GET /bank-detail-requests/:id/reveal": {
+   "Super Admin": "404",
+   "Admin": "404",
+   "HR": "404",
+   "Project Manager": "403*",
+   "Team Leader": "403*",
+   "Employee": "403*",
+   "(no role)": "403*"
+  },
+  "POST /bank-detail-requests/:id/approve": {
+   "Super Admin": "404",
+   "Admin": "404",
+   "HR": "404",
+   "Project Manager": "403*",
+   "Team Leader": "403*",
+   "Employee": "403*",
+   "(no role)": "403*"
+  },
+  "POST /bank-detail-requests/:id/reject": {
+   "Super Admin": "404",
+   "Admin": "404",
+   "HR": "404",
+   "Project Manager": "403*",
+   "Team Leader": "403*",
+   "Employee": "403*",
+   "(no role)": "403*"
+  },
+  "GET /departments": {
+   "Super Admin": "200",
+   "Admin": "200",
+   "HR": "200",
+   "Project Manager": "403*",
+   "Team Leader": "403*",
+   "Employee": "403*",
+   "(no role)": "403*"
+  },
+  "GET /departments/:id": {
+   "Super Admin": "404",
+   "Admin": "404",
+   "HR": "404",
+   "Project Manager": "403*",
+   "Team Leader": "403*",
+   "Employee": "403*",
+   "(no role)": "403*"
+  },
+  "POST /departments": {
+   "Super Admin": "400",
+   "Admin": "400",
+   "HR": "403*",
+   "Project Manager": "403*",
+   "Team Leader": "403*",
+   "Employee": "403*",
+   "(no role)": "403*"
+  },
+  "PATCH /departments/:id": {
+   "Super Admin": "404",
+   "Admin": "404",
+   "HR": "403*",
+   "Project Manager": "403*",
+   "Team Leader": "403*",
+   "Employee": "403*",
+   "(no role)": "403*"
+  },
+  "DELETE /departments/:id": {
+   "Super Admin": "404",
+   "Admin": "404",
+   "HR": "403*",
+   "Project Manager": "403*",
+   "Team Leader": "403*",
+   "Employee": "403*",
+   "(no role)": "403*"
+  },
+  "GET /designations": {
+   "Super Admin": "200",
+   "Admin": "200",
+   "HR": "200",
+   "Project Manager": "403*",
+   "Team Leader": "403*",
+   "Employee": "403*",
+   "(no role)": "403*"
+  },
+  "GET /designations/:id": {
+   "Super Admin": "404",
+   "Admin": "404",
+   "HR": "404",
+   "Project Manager": "403*",
+   "Team Leader": "403*",
+   "Employee": "403*",
+   "(no role)": "403*"
+  },
+  "POST /designations": {
+   "Super Admin": "400",
+   "Admin": "400",
+   "HR": "403*",
+   "Project Manager": "403*",
+   "Team Leader": "403*",
+   "Employee": "403*",
+   "(no role)": "403*"
+  },
+  "PATCH /designations/:id": {
+   "Super Admin": "404",
+   "Admin": "404",
+   "HR": "403*",
+   "Project Manager": "403*",
+   "Team Leader": "403*",
+   "Employee": "403*",
+   "(no role)": "403*"
+  },
+  "DELETE /designations/:id": {
+   "Super Admin": "404",
+   "Admin": "404",
+   "HR": "403*",
+   "Project Manager": "403*",
+   "Team Leader": "403*",
+   "Employee": "403*",
+   "(no role)": "403*"
+  },
+  "GET /teams": {
+   "Super Admin": "200",
+   "Admin": "200",
+   "HR": "200",
+   "Project Manager": "200",
+   "Team Leader": "200",
+   "Employee": "403*",
+   "(no role)": "403*"
+  },
+  "GET /teams/:id": {
+   "Super Admin": "404",
+   "Admin": "404",
+   "HR": "404",
+   "Project Manager": "404",
+   "Team Leader": "404",
+   "Employee": "403*",
+   "(no role)": "403*"
+  },
+  "POST /teams": {
+   "Super Admin": "400",
+   "Admin": "400",
+   "HR": "403*",
+   "Project Manager": "403*",
+   "Team Leader": "403*",
+   "Employee": "403*",
+   "(no role)": "403*"
+  },
+  "PATCH /teams/:id": {
+   "Super Admin": "404",
+   "Admin": "404",
+   "HR": "403*",
+   "Project Manager": "404",
+   "Team Leader": "403*",
+   "Employee": "403*",
+   "(no role)": "403*"
+  },
+  "GET /teams/:teamId/members": {
+   "Super Admin": "404",
+   "Admin": "404",
+   "HR": "404",
+   "Project Manager": "404",
+   "Team Leader": "404",
+   "Employee": "403*",
+   "(no role)": "403*"
+  },
+  "POST /teams/:teamId/members": {
+   "Super Admin": "400",
+   "Admin": "400",
+   "HR": "403*",
+   "Project Manager": "400",
+   "Team Leader": "400",
+   "Employee": "403*",
+   "(no role)": "403*"
+  },
+  "DELETE /teams/:teamId/members/:employeeId": {
+   "Super Admin": "404",
+   "Admin": "404",
+   "HR": "403*",
+   "Project Manager": "404",
+   "Team Leader": "404",
+   "Employee": "403*",
+   "(no role)": "403*"
+  },
+  "GET /shifts": {
+   "Super Admin": "200",
+   "Admin": "200",
+   "HR": "200",
+   "Project Manager": "403*",
+   "Team Leader": "403*",
+   "Employee": "403*",
+   "(no role)": "403*"
+  },
+  "GET /shifts/:id": {
+   "Super Admin": "404",
+   "Admin": "404",
+   "HR": "404",
+   "Project Manager": "403*",
+   "Team Leader": "403*",
+   "Employee": "403*",
+   "(no role)": "403*"
+  },
+  "POST /shifts": {
+   "Super Admin": "400",
+   "Admin": "400",
+   "HR": "403*",
+   "Project Manager": "403*",
+   "Team Leader": "403*",
+   "Employee": "403*",
+   "(no role)": "403*"
+  },
+  "PATCH /shifts/:id": {
+   "Super Admin": "404",
+   "Admin": "404",
+   "HR": "404",
+   "Project Manager": "403*",
+   "Team Leader": "403*",
+   "Employee": "403*",
+   "(no role)": "403*"
+  },
+  "DELETE /shifts/:id": {
+   "Super Admin": "404",
+   "Admin": "404",
+   "HR": "403*",
+   "Project Manager": "403*",
+   "Team Leader": "403*",
+   "Employee": "403*",
+   "(no role)": "403*"
+  },
+  "GET /leave-types": {
+   "Super Admin": "200",
+   "Admin": "200",
+   "HR": "200",
+   "Project Manager": "403*",
+   "Team Leader": "403*",
+   "Employee": "200",
+   "(no role)": "403*"
+  },
+  "GET /leave-types/:id": {
+   "Super Admin": "404",
+   "Admin": "404",
+   "HR": "404",
+   "Project Manager": "403*",
+   "Team Leader": "403*",
+   "Employee": "404",
+   "(no role)": "403*"
+  },
+  "POST /leave-types": {
+   "Super Admin": "400",
+   "Admin": "400",
+   "HR": "400",
+   "Project Manager": "403*",
+   "Team Leader": "403*",
+   "Employee": "403*",
+   "(no role)": "403*"
+  },
+  "PATCH /leave-types/:id": {
+   "Super Admin": "404",
+   "Admin": "404",
+   "HR": "404",
+   "Project Manager": "403*",
+   "Team Leader": "403*",
+   "Employee": "403*",
+   "(no role)": "403*"
+  },
+  "DELETE /leave-types/:id": {
+   "Super Admin": "404",
+   "Admin": "404",
+   "HR": "404",
+   "Project Manager": "403*",
+   "Team Leader": "403*",
+   "Employee": "403*",
+   "(no role)": "403*"
+  },
+  "GET /employees/:employeeId/leave-balances": {
+   "Super Admin": "200",
+   "Admin": "200",
+   "HR": "200",
+   "Project Manager": "200",
+   "Team Leader": "403*",
+   "Employee": "200",
+   "(no role)": "403*"
+  },
+  "POST /employees/:employeeId/leave-balances": {
+   "Super Admin": "400",
+   "Admin": "400",
+   "HR": "400",
+   "Project Manager": "403*",
+   "Team Leader": "403*",
+   "Employee": "403*",
+   "(no role)": "403*"
+  },
+  "PATCH /employees/:employeeId/leave-balances/:balanceId": {
+   "Super Admin": "404",
+   "Admin": "404",
+   "HR": "404",
+   "Project Manager": "403*",
+   "Team Leader": "403*",
+   "Employee": "403*",
+   "(no role)": "403*"
+  },
+  "POST /leave-requests": {
+   "Super Admin": "400",
+   "Admin": "400",
+   "HR": "400",
+   "Project Manager": "403*",
+   "Team Leader": "403*",
+   "Employee": "400",
+   "(no role)": "403*"
+  },
+  "GET /leave-requests": {
+   "Super Admin": "200",
+   "Admin": "200",
+   "HR": "200",
+   "Project Manager": "200",
+   "Team Leader": "200",
+   "Employee": "403*",
+   "(no role)": "403*"
+  },
+  "GET /leave-requests/me": {
+   "Super Admin": "200",
+   "Admin": "200",
+   "HR": "200",
+   "Project Manager": "403*",
+   "Team Leader": "403*",
+   "Employee": "200",
+   "(no role)": "403*"
+  },
+  "GET /leave-requests/pending-approvals": {
+   "Super Admin": "200",
+   "Admin": "200",
+   "HR": "200",
+   "Project Manager": "200",
+   "Team Leader": "200",
+   "Employee": "403*",
+   "(no role)": "403*"
+  },
+  "GET /leave-requests/:id": {
+   "Super Admin": "404",
+   "Admin": "404",
+   "HR": "404",
+   "Project Manager": "404",
+   "Team Leader": "404",
+   "Employee": "403*",
+   "(no role)": "403*"
+  },
+  "PATCH /leave-requests/:id/cancel": {
+   "Super Admin": "404",
+   "Admin": "404",
+   "HR": "404",
+   "Project Manager": "403*",
+   "Team Leader": "403*",
+   "Employee": "404",
+   "(no role)": "403*"
+  },
+  "POST /leave-requests/:id/approve": {
+   "Super Admin": "404",
+   "Admin": "404",
+   "HR": "404",
+   "Project Manager": "404",
+   "Team Leader": "404",
+   "Employee": "403*",
+   "(no role)": "403*"
+  },
+  "POST /leave-requests/:id/reject": {
+   "Super Admin": "404",
+   "Admin": "404",
+   "HR": "404",
+   "Project Manager": "404",
+   "Team Leader": "404",
+   "Employee": "403*",
+   "(no role)": "403*"
+  },
+  "POST /leave-requests/:id/send-back": {
+   "Super Admin": "404",
+   "Admin": "404",
+   "HR": "404",
+   "Project Manager": "404",
+   "Team Leader": "404",
+   "Employee": "403*",
+   "(no role)": "403*"
+  },
+  "GET /holidays": {
+   "Super Admin": "200",
+   "Admin": "200",
+   "HR": "200",
+   "Project Manager": "200",
+   "Team Leader": "200",
+   "Employee": "200",
+   "(no role)": "403*"
+  },
+  "POST /holidays": {
+   "Super Admin": "400",
+   "Admin": "400",
+   "HR": "400",
+   "Project Manager": "403*",
+   "Team Leader": "403*",
+   "Employee": "403*",
+   "(no role)": "403*"
+  },
+  "PATCH /holidays/:id": {
+   "Super Admin": "404",
+   "Admin": "404",
+   "HR": "404",
+   "Project Manager": "403*",
+   "Team Leader": "403*",
+   "Employee": "403*",
+   "(no role)": "403*"
+  },
+  "DELETE /holidays/:id": {
+   "Super Admin": "404",
+   "Admin": "404",
+   "HR": "404",
+   "Project Manager": "403*",
+   "Team Leader": "403*",
+   "Employee": "403*",
+   "(no role)": "403*"
+  },
+  "GET /events": {
+   "Super Admin": "200",
+   "Admin": "200",
+   "HR": "403*",
+   "Project Manager": "200",
+   "Team Leader": "403*",
+   "Employee": "200",
+   "(no role)": "403*"
+  },
+  "GET /events/:id": {
+   "Super Admin": "404",
+   "Admin": "404",
+   "HR": "403*",
+   "Project Manager": "404",
+   "Team Leader": "403*",
+   "Employee": "404",
+   "(no role)": "403*"
+  },
+  "POST /events": {
+   "Super Admin": "400",
+   "Admin": "400",
+   "HR": "403*",
+   "Project Manager": "403*",
+   "Team Leader": "403*",
+   "Employee": "403*",
+   "(no role)": "403*"
+  },
+  "PATCH /events/:id": {
+   "Super Admin": "404",
+   "Admin": "404",
+   "HR": "403*",
+   "Project Manager": "403*",
+   "Team Leader": "403*",
+   "Employee": "403*",
+   "(no role)": "403*"
+  },
+  "DELETE /events/:id": {
+   "Super Admin": "404",
+   "Admin": "404",
+   "HR": "403*",
+   "Project Manager": "403*",
+   "Team Leader": "403*",
+   "Employee": "403*",
+   "(no role)": "403*"
+  },
+  "GET /events/:eventId/attendees": {
+   "Super Admin": "404",
+   "Admin": "404",
+   "HR": "403*",
+   "Project Manager": "404",
+   "Team Leader": "403*",
+   "Employee": "404",
+   "(no role)": "403*"
+  },
+  "POST /events/:eventId/attendees": {
+   "Super Admin": "400",
+   "Admin": "400",
+   "HR": "403*",
+   "Project Manager": "403*",
+   "Team Leader": "403*",
+   "Employee": "403*",
+   "(no role)": "403*"
+  },
+  "DELETE /events/:eventId/attendees/:employeeId": {
+   "Super Admin": "404",
+   "Admin": "404",
+   "HR": "403*",
+   "Project Manager": "403*",
+   "Team Leader": "403*",
+   "Employee": "403*",
+   "(no role)": "403*"
+  },
+  "GET /calendar": {
+   "Super Admin": "200",
+   "Admin": "200",
+   "HR": "200",
+   "Project Manager": "200",
+   "Team Leader": "200",
+   "Employee": "200",
+   "(no role)": "403*"
+  },
+  "GET /calendar/birthdays": {
+   "Super Admin": "200",
+   "Admin": "200",
+   "HR": "200",
+   "Project Manager": "200",
+   "Team Leader": "200",
+   "Employee": "200",
+   "(no role)": "403*"
+  },
+  "GET /employees/:employeeId/calendar": {
+   "Super Admin": "200",
+   "Admin": "200",
+   "HR": "200",
+   "Project Manager": "403",
+   "Team Leader": "403",
+   "Employee": "403",
+   "(no role)": "403*"
+  },
+  "GET /my-team": {
+   "Super Admin": "200",
+   "Admin": "200",
+   "HR": "200",
+   "Project Manager": "200",
+   "Team Leader": "200",
+   "Employee": "403*",
+   "(no role)": "403*"
+  },
+  "GET /my-team/projects": {
+   "Super Admin": "200",
+   "Admin": "200",
+   "HR": "403*",
+   "Project Manager": "200",
+   "Team Leader": "200",
+   "Employee": "200",
+   "(no role)": "403*"
+  },
+  "GET /projects": {
+   "Super Admin": "200",
+   "Admin": "200",
+   "HR": "403*",
+   "Project Manager": "200",
+   "Team Leader": "200",
+   "Employee": "200",
+   "(no role)": "403*"
+  },
+  "GET /projects/:id/summary": {
+   "Super Admin": "404",
+   "Admin": "404",
+   "HR": "403*",
+   "Project Manager": "403",
+   "Team Leader": "403",
+   "Employee": "403",
+   "(no role)": "403*"
+  },
+  "GET /projects/:id/sheet": {
+   "Super Admin": "404",
+   "Admin": "404",
+   "HR": "403*",
+   "Project Manager": "403",
+   "Team Leader": "403",
+   "Employee": "403",
+   "(no role)": "403*"
+  },
+  "PUT /projects/:id/sheet": {
+   "Super Admin": "400",
+   "Admin": "400",
+   "HR": "403*",
+   "Project Manager": "400",
+   "Team Leader": "400",
+   "Employee": "400",
+   "(no role)": "403*"
+  },
+  "GET /projects/:id": {
+   "Super Admin": "404",
+   "Admin": "404",
+   "HR": "403*",
+   "Project Manager": "403",
+   "Team Leader": "403",
+   "Employee": "403",
+   "(no role)": "403*"
+  },
+  "POST /projects": {
+   "Super Admin": "400",
+   "Admin": "400",
+   "HR": "403*",
+   "Project Manager": "400",
+   "Team Leader": "403*",
+   "Employee": "403*",
+   "(no role)": "403*"
+  },
+  "PATCH /projects/:id": {
+   "Super Admin": "404",
+   "Admin": "404",
+   "HR": "403*",
+   "Project Manager": "403",
+   "Team Leader": "403*",
+   "Employee": "403*",
+   "(no role)": "403*"
+  },
+  "DELETE /projects/:id": {
+   "Super Admin": "404",
+   "Admin": "404",
+   "HR": "403*",
+   "Project Manager": "403",
+   "Team Leader": "403*",
+   "Employee": "403*",
+   "(no role)": "403*"
+  },
+  "GET /projects/:projectId/members": {
+   "Super Admin": "404",
+   "Admin": "404",
+   "HR": "403*",
+   "Project Manager": "403",
+   "Team Leader": "403",
+   "Employee": "403",
+   "(no role)": "403*"
+  },
+  "POST /projects/:projectId/members": {
+   "Super Admin": "400",
+   "Admin": "400",
+   "HR": "403*",
+   "Project Manager": "400",
+   "Team Leader": "403*",
+   "Employee": "403*",
+   "(no role)": "403*"
+  },
+  "PATCH /projects/:projectId/members/:memberId": {
+   "Super Admin": "400",
+   "Admin": "400",
+   "HR": "403*",
+   "Project Manager": "400",
+   "Team Leader": "403*",
+   "Employee": "403*",
+   "(no role)": "403*"
+  },
+  "DELETE /projects/:projectId/members/:memberId": {
+   "Super Admin": "404",
+   "Admin": "404",
+   "HR": "403*",
+   "Project Manager": "403",
+   "Team Leader": "403*",
+   "Employee": "403*",
+   "(no role)": "403*"
+  },
+  "GET /projects/:projectId/task-board": {
+   "Super Admin": "404",
+   "Admin": "404",
+   "HR": "403*",
+   "Project Manager": "403",
+   "Team Leader": "403",
+   "Employee": "403",
+   "(no role)": "403*"
+  },
+  "GET /boards/:boardId/groups": {
+   "Super Admin": "404",
+   "Admin": "404",
+   "HR": "403*",
+   "Project Manager": "404",
+   "Team Leader": "404",
+   "Employee": "404",
+   "(no role)": "403*"
+  },
+  "POST /boards/:boardId/groups": {
+   "Super Admin": "400",
+   "Admin": "400",
+   "HR": "403*",
+   "Project Manager": "400",
+   "Team Leader": "403*",
+   "Employee": "403*",
+   "(no role)": "403*"
+  },
+  "PATCH /boards/:boardId/groups/reorder": {
+   "Super Admin": "400",
+   "Admin": "400",
+   "HR": "403*",
+   "Project Manager": "400",
+   "Team Leader": "403*",
+   "Employee": "403*",
+   "(no role)": "403*"
+  },
+  "PATCH /groups/:groupId": {
+   "Super Admin": "404",
+   "Admin": "404",
+   "HR": "403*",
+   "Project Manager": "404",
+   "Team Leader": "403*",
+   "Employee": "403*",
+   "(no role)": "403*"
+  },
+  "DELETE /groups/:groupId": {
+   "Super Admin": "404",
+   "Admin": "404",
+   "HR": "403*",
+   "Project Manager": "404",
+   "Team Leader": "403*",
+   "Employee": "403*",
+   "(no role)": "403*"
+  },
+  "GET /boards/:boardId/tasks": {
+   "Super Admin": "404",
+   "Admin": "404",
+   "HR": "403*",
+   "Project Manager": "404",
+   "Team Leader": "404",
+   "Employee": "404",
+   "(no role)": "403*"
+  },
+  "POST /boards/:boardId/tasks": {
+   "Super Admin": "400",
+   "Admin": "400",
+   "HR": "403*",
+   "Project Manager": "400",
+   "Team Leader": "400",
+   "Employee": "403*",
+   "(no role)": "403*"
+  },
+  "GET /tasks/:taskId": {
+   "Super Admin": "404",
+   "Admin": "404",
+   "HR": "403*",
+   "Project Manager": "404",
+   "Team Leader": "404",
+   "Employee": "404",
+   "(no role)": "403*"
+  },
+  "PATCH /tasks/:taskId": {
+   "Super Admin": "404",
+   "Admin": "404",
+   "HR": "403*",
+   "Project Manager": "404",
+   "Team Leader": "404",
+   "Employee": "404",
+   "(no role)": "403*"
+  },
+  "DELETE /tasks/:taskId": {
+   "Super Admin": "404",
+   "Admin": "404",
+   "HR": "403*",
+   "Project Manager": "404",
+   "Team Leader": "403*",
+   "Employee": "403*",
+   "(no role)": "403*"
+  },
+  "PATCH /tasks/:taskId/move": {
+   "Super Admin": "400",
+   "Admin": "400",
+   "HR": "403*",
+   "Project Manager": "400",
+   "Team Leader": "400",
+   "Employee": "400",
+   "(no role)": "403*"
+  },
+  "PATCH /tasks/:taskId/reorder": {
+   "Super Admin": "400",
+   "Admin": "400",
+   "HR": "403*",
+   "Project Manager": "400",
+   "Team Leader": "400",
+   "Employee": "400",
+   "(no role)": "403*"
+  },
+  "GET /tasks/:taskId/assignees": {
+   "Super Admin": "404",
+   "Admin": "404",
+   "HR": "403*",
+   "Project Manager": "404",
+   "Team Leader": "404",
+   "Employee": "404",
+   "(no role)": "403*"
+  },
+  "POST /tasks/:taskId/assignees": {
+   "Super Admin": "400",
+   "Admin": "400",
+   "HR": "403*",
+   "Project Manager": "400",
+   "Team Leader": "400",
+   "Employee": "403*",
+   "(no role)": "403*"
+  },
+  "DELETE /tasks/:taskId/assignees/:userId": {
+   "Super Admin": "404",
+   "Admin": "404",
+   "HR": "403*",
+   "Project Manager": "404",
+   "Team Leader": "404",
+   "Employee": "403*",
+   "(no role)": "403*"
+  },
+  "GET /tasks/:taskId/comments": {
+   "Super Admin": "404",
+   "Admin": "404",
+   "HR": "403*",
+   "Project Manager": "404",
+   "Team Leader": "404",
+   "Employee": "404",
+   "(no role)": "403*"
+  },
+  "POST /tasks/:taskId/comments": {
+   "Super Admin": "400",
+   "Admin": "400",
+   "HR": "403*",
+   "Project Manager": "400",
+   "Team Leader": "400",
+   "Employee": "400",
+   "(no role)": "403*"
+  },
+  "PATCH /comments/:commentId": {
+   "Super Admin": "400",
+   "Admin": "400",
+   "HR": "403*",
+   "Project Manager": "400",
+   "Team Leader": "400",
+   "Employee": "400",
+   "(no role)": "403*"
+  },
+  "DELETE /comments/:commentId": {
+   "Super Admin": "404",
+   "Admin": "404",
+   "HR": "403*",
+   "Project Manager": "404",
+   "Team Leader": "404",
+   "Employee": "404",
+   "(no role)": "403*"
+  },
+  "GET /tasks/:taskId/attachments": {
+   "Super Admin": "404",
+   "Admin": "404",
+   "HR": "403*",
+   "Project Manager": "404",
+   "Team Leader": "404",
+   "Employee": "404",
+   "(no role)": "403*"
+  },
+  "POST /tasks/:taskId/attachments": {
+   "Super Admin": "201",
+   "Admin": "201",
+   "HR": "403*",
+   "Project Manager": "201",
+   "Team Leader": "201",
+   "Employee": "201",
+   "(no role)": "403*"
+  },
+  "GET /attachments/:attachmentId/download": {
+   "Super Admin": "404",
+   "Admin": "404",
+   "HR": "403*",
+   "Project Manager": "404",
+   "Team Leader": "404",
+   "Employee": "404",
+   "(no role)": "403*"
+  },
+  "DELETE /attachments/:attachmentId": {
+   "Super Admin": "404",
+   "Admin": "404",
+   "HR": "403*",
+   "Project Manager": "404",
+   "Team Leader": "403*",
+   "Employee": "403*",
+   "(no role)": "403*"
+  },
+  "GET /attendance": {
+   "Super Admin": "200",
+   "Admin": "200",
+   "HR": "200",
+   "Project Manager": "200",
+   "Team Leader": "200",
+   "Employee": "200",
+   "(no role)": "403*"
+  },
+  "GET /attendance/report": {
+   "Super Admin": "400",
+   "Admin": "400",
+   "HR": "400",
+   "Project Manager": "400",
+   "Team Leader": "400",
+   "Employee": "400",
+   "(no role)": "403*"
+  },
+  "GET /attendance/daily-summary": {
+   "Super Admin": "400",
+   "Admin": "400",
+   "HR": "400",
+   "Project Manager": "400",
+   "Team Leader": "400",
+   "Employee": "400",
+   "(no role)": "403*"
+  },
+  "POST /attendance/check-in": {
+   "Super Admin": "200",
+   "Admin": "200",
+   "HR": "200",
+   "Project Manager": "200",
+   "Team Leader": "200",
+   "Employee": "200",
+   "(no role)": "403*"
+  },
+  "POST /attendance/check-out": {
+   "Super Admin": "200",
+   "Admin": "200",
+   "HR": "200",
+   "Project Manager": "200",
+   "Team Leader": "200",
+   "Employee": "200",
+   "(no role)": "403*"
+  },
+  "POST /attendance/manual": {
+   "Super Admin": "400",
+   "Admin": "400",
+   "HR": "400",
+   "Project Manager": "403*",
+   "Team Leader": "403*",
+   "Employee": "403*",
+   "(no role)": "403*"
+  },
+  "GET /attendance/:attendanceId": {
+   "Super Admin": "404",
+   "Admin": "404",
+   "HR": "404",
+   "Project Manager": "404",
+   "Team Leader": "404",
+   "Employee": "404",
+   "(no role)": "403*"
+  },
+  "PATCH /attendance/:attendanceId": {
+   "Super Admin": "400",
+   "Admin": "400",
+   "HR": "400",
+   "Project Manager": "403*",
+   "Team Leader": "403*",
+   "Employee": "403*",
+   "(no role)": "403*"
+  },
+  "POST /attendance/:attendanceId/correct": {
+   "Super Admin": "400",
+   "Admin": "400",
+   "HR": "400",
+   "Project Manager": "403*",
+   "Team Leader": "403*",
+   "Employee": "403*",
+   "(no role)": "403*"
+  },
+  "GET /employees/:employeeId/attendance": {
+   "Super Admin": "200",
+   "Admin": "200",
+   "HR": "200",
+   "Project Manager": "403",
+   "Team Leader": "403",
+   "Employee": "403",
+   "(no role)": "403*"
+  },
+  "GET /attendance/:attendanceId/sessions": {
+   "Super Admin": "404",
+   "Admin": "404",
+   "HR": "404",
+   "Project Manager": "404",
+   "Team Leader": "404",
+   "Employee": "404",
+   "(no role)": "403*"
+  },
+  "POST /attendance/:attendanceId/sessions": {
+   "Super Admin": "404",
+   "Admin": "404",
+   "HR": "404",
+   "Project Manager": "404",
+   "Team Leader": "404",
+   "Employee": "404",
+   "(no role)": "403*"
+  },
+  "GET /work-sessions/:sessionId": {
+   "Super Admin": "404",
+   "Admin": "404",
+   "HR": "404",
+   "Project Manager": "404",
+   "Team Leader": "404",
+   "Employee": "404",
+   "(no role)": "403*"
+  },
+  "PATCH /work-sessions/:sessionId": {
+   "Super Admin": "404",
+   "Admin": "404",
+   "HR": "404",
+   "Project Manager": "404",
+   "Team Leader": "404",
+   "Employee": "404",
+   "(no role)": "403*"
+  },
+  "POST /work-sessions/:sessionId/end": {
+   "Super Admin": "404",
+   "Admin": "404",
+   "HR": "404",
+   "Project Manager": "404",
+   "Team Leader": "404",
+   "Employee": "404",
+   "(no role)": "403*"
+  },
+  "POST /activity/heartbeat": {
+   "Super Admin": "400",
+   "Admin": "400",
+   "HR": "400",
+   "Project Manager": "400",
+   "Team Leader": "400",
+   "Employee": "400",
+   "(no role)": "400"
+  },
+  "GET /activity/me": {
+   "Super Admin": "200",
+   "Admin": "200",
+   "HR": "200",
+   "Project Manager": "200",
+   "Team Leader": "200",
+   "Employee": "200",
+   "(no role)": "403*"
+  },
+  "GET /activity/users/:userId": {
+   "Super Admin": "200",
+   "Admin": "200",
+   "HR": "200",
+   "Project Manager": "403",
+   "Team Leader": "403",
+   "Employee": "403",
+   "(no role)": "403*"
+  },
+  "GET /activity/users/:userId/sessions": {
+   "Super Admin": "200",
+   "Admin": "200",
+   "HR": "200",
+   "Project Manager": "403",
+   "Team Leader": "403",
+   "Employee": "403",
+   "(no role)": "403*"
+  },
+  "GET /presence": {
+   "Super Admin": "200",
+   "Admin": "200",
+   "HR": "200",
+   "Project Manager": "403*",
+   "Team Leader": "403*",
+   "Employee": "403*",
+   "(no role)": "403*"
+  },
+  "GET /presence/:userId": {
+   "Super Admin": "200",
+   "Admin": "200",
+   "HR": "200",
+   "Project Manager": "403",
+   "Team Leader": "403",
+   "Employee": "403",
+   "(no role)": "403*"
+  },
+  "GET /payroll/components": {
+   "Super Admin": "200",
+   "Admin": "403*",
+   "HR": "200",
+   "Project Manager": "403*",
+   "Team Leader": "403*",
+   "Employee": "403*",
+   "(no role)": "403*"
+  },
+  "POST /payroll/components": {
+   "Super Admin": "400",
+   "Admin": "403*",
+   "HR": "400",
+   "Project Manager": "403*",
+   "Team Leader": "403*",
+   "Employee": "403*",
+   "(no role)": "403*"
+  },
+  "PATCH /payroll/components/:id": {
+   "Super Admin": "404",
+   "Admin": "403*",
+   "HR": "404",
+   "Project Manager": "403*",
+   "Team Leader": "403*",
+   "Employee": "403*",
+   "(no role)": "403*"
+  },
+  "DELETE /payroll/components/:id": {
+   "Super Admin": "404",
+   "Admin": "403*",
+   "HR": "404",
+   "Project Manager": "403*",
+   "Team Leader": "403*",
+   "Employee": "403*",
+   "(no role)": "403*"
+  },
+  "GET /payroll/salary-structures": {
+   "Super Admin": "200",
+   "Admin": "403*",
+   "HR": "200",
+   "Project Manager": "403*",
+   "Team Leader": "403*",
+   "Employee": "403*",
+   "(no role)": "403*"
+  },
+  "GET /payroll/salary-structures/:id": {
+   "Super Admin": "404",
+   "Admin": "403*",
+   "HR": "404",
+   "Project Manager": "403*",
+   "Team Leader": "403*",
+   "Employee": "403*",
+   "(no role)": "403*"
+  },
+  "GET /payroll/salary-structures/:id/preview": {
+   "Super Admin": "400",
+   "Admin": "403*",
+   "HR": "400",
+   "Project Manager": "403*",
+   "Team Leader": "403*",
+   "Employee": "403*",
+   "(no role)": "403*"
+  },
+  "POST /payroll/salary-structures": {
+   "Super Admin": "400",
+   "Admin": "403*",
+   "HR": "400",
+   "Project Manager": "403*",
+   "Team Leader": "403*",
+   "Employee": "403*",
+   "(no role)": "403*"
+  },
+  "PATCH /payroll/salary-structures/:id": {
+   "Super Admin": "404",
+   "Admin": "403*",
+   "HR": "404",
+   "Project Manager": "403*",
+   "Team Leader": "403*",
+   "Employee": "403*",
+   "(no role)": "403*"
+  },
+  "DELETE /payroll/salary-structures/:id": {
+   "Super Admin": "404",
+   "Admin": "403*",
+   "HR": "404",
+   "Project Manager": "403*",
+   "Team Leader": "403*",
+   "Employee": "403*",
+   "(no role)": "403*"
+  },
+  "GET /payroll/statutory-rules": {
+   "Super Admin": "200",
+   "Admin": "403*",
+   "HR": "200",
+   "Project Manager": "403*",
+   "Team Leader": "403*",
+   "Employee": "403*",
+   "(no role)": "403*"
+  },
+  "POST /payroll/statutory-rules": {
+   "Super Admin": "400",
+   "Admin": "403*",
+   "HR": "400",
+   "Project Manager": "403*",
+   "Team Leader": "403*",
+   "Employee": "403*",
+   "(no role)": "403*"
+  },
+  "PATCH /payroll/statutory-rules/:id": {
+   "Super Admin": "404",
+   "Admin": "403*",
+   "HR": "404",
+   "Project Manager": "403*",
+   "Team Leader": "403*",
+   "Employee": "403*",
+   "(no role)": "403*"
+  },
+  "DELETE /payroll/statutory-rules/:id": {
+   "Super Admin": "404",
+   "Admin": "403*",
+   "HR": "404",
+   "Project Manager": "403*",
+   "Team Leader": "403*",
+   "Employee": "403*",
+   "(no role)": "403*"
+  },
+  "POST /payroll/professional-tax-rules": {
+   "Super Admin": "400",
+   "Admin": "403*",
+   "HR": "400",
+   "Project Manager": "403*",
+   "Team Leader": "403*",
+   "Employee": "403*",
+   "(no role)": "403*"
+  },
+  "PATCH /payroll/professional-tax-rules/:id": {
+   "Super Admin": "404",
+   "Admin": "403*",
+   "HR": "404",
+   "Project Manager": "403*",
+   "Team Leader": "403*",
+   "Employee": "403*",
+   "(no role)": "403*"
+  },
+  "DELETE /payroll/professional-tax-rules/:id": {
+   "Super Admin": "404",
+   "Admin": "403*",
+   "HR": "404",
+   "Project Manager": "403*",
+   "Team Leader": "403*",
+   "Employee": "403*",
+   "(no role)": "403*"
+  },
+  "GET /payroll/employees": {
+   "Super Admin": "200",
+   "Admin": "403*",
+   "HR": "200",
+   "Project Manager": "403*",
+   "Team Leader": "403*",
+   "Employee": "403*",
+   "(no role)": "403*"
+  },
+  "GET /payroll/employees/:employeeId": {
+   "Super Admin": "404",
+   "Admin": "403*",
+   "HR": "404",
+   "Project Manager": "403*",
+   "Team Leader": "403*",
+   "Employee": "403*",
+   "(no role)": "403*"
+  },
+  "POST /payroll/employees/:employeeId/salary": {
+   "Super Admin": "400",
+   "Admin": "403*",
+   "HR": "400",
+   "Project Manager": "403*",
+   "Team Leader": "403*",
+   "Employee": "403*",
+   "(no role)": "403*"
+  },
+  "POST /payroll/employees/:employeeId/salary/end": {
+   "Super Admin": "400",
+   "Admin": "403*",
+   "HR": "400",
+   "Project Manager": "403*",
+   "Team Leader": "403*",
+   "Employee": "403*",
+   "(no role)": "403*"
+  },
+  "DELETE /payroll/employees/:employeeId/salary/:salaryId": {
+   "Super Admin": "404",
+   "Admin": "403*",
+   "HR": "404",
+   "Project Manager": "403*",
+   "Team Leader": "403*",
+   "Employee": "403*",
+   "(no role)": "403*"
+  },
+  "GET /payroll/overview": {
+   "Super Admin": "200",
+   "Admin": "403*",
+   "HR": "200",
+   "Project Manager": "403*",
+   "Team Leader": "403*",
+   "Employee": "403*",
+   "(no role)": "403*"
+  },
+  "GET /payroll/analytics": {
+   "Super Admin": "200",
+   "Admin": "403*",
+   "HR": "200",
+   "Project Manager": "403*",
+   "Team Leader": "403*",
+   "Employee": "403*",
+   "(no role)": "403*"
+  },
+  "GET /payroll/runs": {
+   "Super Admin": "200",
+   "Admin": "403*",
+   "HR": "200",
+   "Project Manager": "403*",
+   "Team Leader": "403*",
+   "Employee": "403*",
+   "(no role)": "403*"
+  },
+  "GET /payroll/runs/:id": {
+   "Super Admin": "404",
+   "Admin": "403*",
+   "HR": "404",
+   "Project Manager": "403*",
+   "Team Leader": "403*",
+   "Employee": "403*",
+   "(no role)": "403*"
+  },
+  "GET /payroll/runs/:id/export": {
+   "Super Admin": "404",
+   "Admin": "403*",
+   "HR": "404",
+   "Project Manager": "403*",
+   "Team Leader": "403*",
+   "Employee": "403*",
+   "(no role)": "403*"
+  },
+  "GET /payroll/runs/:id/items": {
+   "Super Admin": "404",
+   "Admin": "403*",
+   "HR": "404",
+   "Project Manager": "403*",
+   "Team Leader": "403*",
+   "Employee": "403*",
+   "(no role)": "403*"
+  },
+  "GET /payroll/runs/:id/items/:itemId": {
+   "Super Admin": "404",
+   "Admin": "403*",
+   "HR": "404",
+   "Project Manager": "403*",
+   "Team Leader": "403*",
+   "Employee": "403*",
+   "(no role)": "403*"
+  },
+  "POST /payroll/runs": {
+   "Super Admin": "400",
+   "Admin": "403*",
+   "HR": "400",
+   "Project Manager": "403*",
+   "Team Leader": "403*",
+   "Employee": "403*",
+   "(no role)": "403*"
+  },
+  "PATCH /payroll/runs/:id": {
+   "Super Admin": "404",
+   "Admin": "403*",
+   "HR": "404",
+   "Project Manager": "403*",
+   "Team Leader": "403*",
+   "Employee": "403*",
+   "(no role)": "403*"
+  },
+  "DELETE /payroll/runs/:id": {
+   "Super Admin": "404",
+   "Admin": "403*",
+   "HR": "404",
+   "Project Manager": "403*",
+   "Team Leader": "403*",
+   "Employee": "403*",
+   "(no role)": "403*"
+  },
+  "POST /payroll/runs/:id/calculate": {
+   "Super Admin": "404",
+   "Admin": "403*",
+   "HR": "404",
+   "Project Manager": "403*",
+   "Team Leader": "403*",
+   "Employee": "403*",
+   "(no role)": "403*"
+  },
+  "POST /payroll/runs/:id/cancel": {
+   "Super Admin": "404",
+   "Admin": "403*",
+   "HR": "404",
+   "Project Manager": "403*",
+   "Team Leader": "403*",
+   "Employee": "403*",
+   "(no role)": "403*"
+  },
+  "POST /payroll/runs/:id/approve": {
+   "Super Admin": "404",
+   "Admin": "403*",
+   "HR": "404",
+   "Project Manager": "403*",
+   "Team Leader": "403*",
+   "Employee": "403*",
+   "(no role)": "403*"
+  },
+  "POST /payroll/runs/:id/reopen": {
+   "Super Admin": "404",
+   "Admin": "403*",
+   "HR": "404",
+   "Project Manager": "403*",
+   "Team Leader": "403*",
+   "Employee": "403*",
+   "(no role)": "403*"
+  },
+  "POST /payroll/runs/:id/finalize": {
+   "Super Admin": "404",
+   "Admin": "403*",
+   "HR": "404",
+   "Project Manager": "403*",
+   "Team Leader": "403*",
+   "Employee": "403*",
+   "(no role)": "403*"
+  },
+  "POST /payroll/runs/:id/items/:itemId/hold": {
+   "Super Admin": "404",
+   "Admin": "403*",
+   "HR": "404",
+   "Project Manager": "403*",
+   "Team Leader": "403*",
+   "Employee": "403*",
+   "(no role)": "403*"
+  },
+  "POST /payroll/runs/:id/items/:itemId/release": {
+   "Super Admin": "404",
+   "Admin": "403*",
+   "HR": "404",
+   "Project Manager": "403*",
+   "Team Leader": "403*",
+   "Employee": "403*",
+   "(no role)": "403*"
+  },
+  "POST /payroll/runs/:id/items/:itemId/adjustments": {
+   "Super Admin": "400",
+   "Admin": "403*",
+   "HR": "400",
+   "Project Manager": "403*",
+   "Team Leader": "403*",
+   "Employee": "403*",
+   "(no role)": "403*"
+  },
+  "DELETE /payroll/runs/:id/items/:itemId/adjustments/:adjustmentId": {
+   "Super Admin": "404",
+   "Admin": "403*",
+   "HR": "404",
+   "Project Manager": "403*",
+   "Team Leader": "403*",
+   "Employee": "403*",
+   "(no role)": "403*"
+  },
+  "POST /payroll/runs/:id/payments/mark-paid": {
+   "Super Admin": "404",
+   "Admin": "403*",
+   "HR": "404",
+   "Project Manager": "403*",
+   "Team Leader": "403*",
+   "Employee": "403*",
+   "(no role)": "403*"
+  },
+  "POST /payroll/runs/:id/payments/:paymentId/fail": {
+   "Super Admin": "400",
+   "Admin": "403*",
+   "HR": "400",
+   "Project Manager": "403*",
+   "Team Leader": "403*",
+   "Employee": "403*",
+   "(no role)": "403*"
+  },
+  "POST /payroll/runs/:id/payslips/publish": {
+   "Super Admin": "404",
+   "Admin": "403*",
+   "HR": "404",
+   "Project Manager": "403*",
+   "Team Leader": "403*",
+   "Employee": "403*",
+   "(no role)": "403*"
+  },
+  "GET /analytics/headcount": {
+   "Super Admin": "200",
+   "Admin": "200",
+   "HR": "200",
+   "Project Manager": "200",
+   "Team Leader": "200",
+   "Employee": "403*",
+   "(no role)": "403*"
+  },
+  "GET /payroll/reports/types": {
+   "Super Admin": "200",
+   "Admin": "403*",
+   "HR": "200",
+   "Project Manager": "403*",
+   "Team Leader": "403*",
+   "Employee": "200",
+   "(no role)": "403*"
+  },
+  "GET /payroll/reports/summary": {
+   "Super Admin": "200",
+   "Admin": "403*",
+   "HR": "200",
+   "Project Manager": "403*",
+   "Team Leader": "403*",
+   "Employee": "403*",
+   "(no role)": "403*"
+  },
+  "GET /payroll/reports/payroll-register": {
+   "Super Admin": "200",
+   "Admin": "403*",
+   "HR": "200",
+   "Project Manager": "403*",
+   "Team Leader": "403*",
+   "Employee": "403*",
+   "(no role)": "403*"
+  },
+  "GET /payroll/reports/payslips": {
+   "Super Admin": "200",
+   "Admin": "403*",
+   "HR": "200",
+   "Project Manager": "403*",
+   "Team Leader": "403*",
+   "Employee": "200",
+   "(no role)": "403*"
+  },
+  "GET /payroll/reports/payslips/:payrollItemId/pdf": {
+   "Super Admin": "404",
+   "Admin": "403*",
+   "HR": "404",
+   "Project Manager": "403*",
+   "Team Leader": "403*",
+   "Employee": "404",
+   "(no role)": "403*"
+  },
+  "GET /payroll/reports/employee-salary-summary": {
+   "Super Admin": "200",
+   "Admin": "403*",
+   "HR": "200",
+   "Project Manager": "403*",
+   "Team Leader": "403*",
+   "Employee": "200",
+   "(no role)": "403*"
+  },
+  "GET /payroll/reports/department-payroll": {
+   "Super Admin": "400",
+   "Admin": "403*",
+   "HR": "400",
+   "Project Manager": "403*",
+   "Team Leader": "403*",
+   "Employee": "403*",
+   "(no role)": "403*"
+  },
+  "GET /payroll/reports/bank-transfer": {
+   "Super Admin": "200",
+   "Admin": "403*",
+   "HR": "200",
+   "Project Manager": "403*",
+   "Team Leader": "403*",
+   "Employee": "403*",
+   "(no role)": "403*"
+  },
+  "GET /payroll/reports/pf": {
+   "Super Admin": "200",
+   "Admin": "403*",
+   "HR": "200",
+   "Project Manager": "403*",
+   "Team Leader": "403*",
+   "Employee": "200",
+   "(no role)": "403*"
+  },
+  "GET /payroll/reports/esi": {
+   "Super Admin": "200",
+   "Admin": "403*",
+   "HR": "200",
+   "Project Manager": "403*",
+   "Team Leader": "403*",
+   "Employee": "200",
+   "(no role)": "403*"
+  },
+  "GET /payroll/reports/professional-tax": {
+   "Super Admin": "200",
+   "Admin": "403*",
+   "HR": "200",
+   "Project Manager": "403*",
+   "Team Leader": "403*",
+   "Employee": "200",
+   "(no role)": "403*"
+  },
+  "GET /payroll/reports/tds": {
+   "Super Admin": "200",
+   "Admin": "403*",
+   "HR": "200",
+   "Project Manager": "403*",
+   "Team Leader": "403*",
+   "Employee": "200",
+   "(no role)": "403*"
+  },
+  "GET /payroll/reports/ctc": {
+   "Super Admin": "200",
+   "Admin": "403*",
+   "HR": "200",
+   "Project Manager": "403*",
+   "Team Leader": "403*",
+   "Employee": "200",
+   "(no role)": "403*"
+  },
+  "GET /payroll/reports/employee-loans": {
+   "Super Admin": "200",
+   "Admin": "403*",
+   "HR": "200",
+   "Project Manager": "403*",
+   "Team Leader": "403*",
+   "Employee": "200",
+   "(no role)": "403*"
+  },
+  "GET /payroll/reports/leave-lop": {
+   "Super Admin": "200",
+   "Admin": "403*",
+   "HR": "200",
+   "Project Manager": "403*",
+   "Team Leader": "403*",
+   "Employee": "200",
+   "(no role)": "403*"
+  },
+  "GET /clients": {
+   "Super Admin": "200",
+   "Admin": "200",
+   "HR": "403*",
+   "Project Manager": "403*",
+   "Team Leader": "403*",
+   "Employee": "403*",
+   "(no role)": "403*"
+  },
+  "GET /clients/filters": {
+   "Super Admin": "200",
+   "Admin": "200",
+   "HR": "403*",
+   "Project Manager": "403*",
+   "Team Leader": "403*",
+   "Employee": "403*",
+   "(no role)": "403*"
+  },
+  "GET /clients/:id": {
+   "Super Admin": "404",
+   "Admin": "404",
+   "HR": "403*",
+   "Project Manager": "403*",
+   "Team Leader": "403*",
+   "Employee": "403*",
+   "(no role)": "403*"
+  },
+  "POST /clients": {
+   "Super Admin": "400",
+   "Admin": "400",
+   "HR": "403*",
+   "Project Manager": "403*",
+   "Team Leader": "403*",
+   "Employee": "403*",
+   "(no role)": "403*"
+  },
+  "PATCH /clients/:id": {
+   "Super Admin": "404",
+   "Admin": "404",
+   "HR": "403*",
+   "Project Manager": "403*",
+   "Team Leader": "403*",
+   "Employee": "403*",
+   "(no role)": "403*"
+  },
+  "DELETE /clients/:id": {
+   "Super Admin": "404",
+   "Admin": "404",
+   "HR": "403*",
+   "Project Manager": "403*",
+   "Team Leader": "403*",
+   "Employee": "403*",
+   "(no role)": "403*"
+  },
+  "GET /client-industries": {
+   "Super Admin": "200",
+   "Admin": "200",
+   "HR": "403*",
+   "Project Manager": "403*",
+   "Team Leader": "403*",
+   "Employee": "403*",
+   "(no role)": "403*"
+  },
+  "POST /client-industries": {
+   "Super Admin": "400",
+   "Admin": "400",
+   "HR": "403*",
+   "Project Manager": "403*",
+   "Team Leader": "403*",
+   "Employee": "403*",
+   "(no role)": "403*"
+  },
+  "PATCH /client-industries/:id": {
+   "Super Admin": "404",
+   "Admin": "404",
+   "HR": "403*",
+   "Project Manager": "403*",
+   "Team Leader": "403*",
+   "Employee": "403*",
+   "(no role)": "403*"
+  },
+  "DELETE /client-industries/:id": {
+   "Super Admin": "404",
+   "Admin": "404",
+   "HR": "403*",
+   "Project Manager": "403*",
+   "Team Leader": "403*",
+   "Employee": "403*",
+   "(no role)": "403*"
+  },
+  "GET /invoices": {
+   "Super Admin": "200",
+   "Admin": "200",
+   "HR": "403*",
+   "Project Manager": "403*",
+   "Team Leader": "403*",
+   "Employee": "403*",
+   "(no role)": "403*"
+  },
+  "GET /invoices/export": {
+   "Super Admin": "200",
+   "Admin": "200",
+   "HR": "403*",
+   "Project Manager": "403*",
+   "Team Leader": "403*",
+   "Employee": "403*",
+   "(no role)": "403*"
+  },
+  "GET /invoices/:idOrNo": {
+   "Super Admin": "404",
+   "Admin": "404",
+   "HR": "403*",
+   "Project Manager": "403*",
+   "Team Leader": "403*",
+   "Employee": "403*",
+   "(no role)": "403*"
+  },
+  "GET /invoices/:idOrNo/activity": {
+   "Super Admin": "404",
+   "Admin": "404",
+   "HR": "403*",
+   "Project Manager": "403*",
+   "Team Leader": "403*",
+   "Employee": "403*",
+   "(no role)": "403*"
+  },
+  "GET /invoices/:idOrNo/pdf": {
+   "Super Admin": "404",
+   "Admin": "404",
+   "HR": "403*",
+   "Project Manager": "403*",
+   "Team Leader": "403*",
+   "Employee": "403*",
+   "(no role)": "403*"
+  },
+  "POST /invoices": {
+   "Super Admin": "400",
+   "Admin": "400",
+   "HR": "403*",
+   "Project Manager": "403*",
+   "Team Leader": "403*",
+   "Employee": "403*",
+   "(no role)": "403*"
+  },
+  "PATCH /invoices/:idOrNo": {
+   "Super Admin": "404",
+   "Admin": "404",
+   "HR": "403*",
+   "Project Manager": "403*",
+   "Team Leader": "403*",
+   "Employee": "403*",
+   "(no role)": "403*"
+  },
+  "POST /invoices/:idOrNo/send": {
+   "Super Admin": "404",
+   "Admin": "404",
+   "HR": "403*",
+   "Project Manager": "403*",
+   "Team Leader": "403*",
+   "Employee": "403*",
+   "(no role)": "403*"
+  },
+  "POST /invoices/:idOrNo/cancel": {
+   "Super Admin": "404",
+   "Admin": "404",
+   "HR": "403*",
+   "Project Manager": "403*",
+   "Team Leader": "403*",
+   "Employee": "403*",
+   "(no role)": "403*"
+  },
+  "DELETE /invoices/:idOrNo": {
+   "Super Admin": "404",
+   "Admin": "404",
+   "HR": "403*",
+   "Project Manager": "403*",
+   "Team Leader": "403*",
+   "Employee": "403*",
+   "(no role)": "403*"
+  },
+  "GET /payments": {
+   "Super Admin": "200",
+   "Admin": "200",
+   "HR": "403*",
+   "Project Manager": "403*",
+   "Team Leader": "403*",
+   "Employee": "403*",
+   "(no role)": "403*"
+  },
+  "GET /payments/export": {
+   "Super Admin": "200",
+   "Admin": "200",
+   "HR": "403*",
+   "Project Manager": "403*",
+   "Team Leader": "403*",
+   "Employee": "403*",
+   "(no role)": "403*"
+  },
+  "GET /payments/open-invoices/:clientId": {
+   "Super Admin": "200",
+   "Admin": "200",
+   "HR": "403*",
+   "Project Manager": "403*",
+   "Team Leader": "403*",
+   "Employee": "403*",
+   "(no role)": "403*"
+  },
+  "GET /payments/:idOrNo": {
+   "Super Admin": "404",
+   "Admin": "404",
+   "HR": "403*",
+   "Project Manager": "403*",
+   "Team Leader": "403*",
+   "Employee": "403*",
+   "(no role)": "403*"
+  },
+  "POST /payments": {
+   "Super Admin": "400",
+   "Admin": "400",
+   "HR": "403*",
+   "Project Manager": "403*",
+   "Team Leader": "403*",
+   "Employee": "403*",
+   "(no role)": "403*"
+  },
+  "PATCH /payments/:idOrNo": {
+   "Super Admin": "404",
+   "Admin": "404",
+   "HR": "403*",
+   "Project Manager": "403*",
+   "Team Leader": "403*",
+   "Employee": "403*",
+   "(no role)": "403*"
+  },
+  "DELETE /payments/:idOrNo": {
+   "Super Admin": "404",
+   "Admin": "404",
+   "HR": "403*",
+   "Project Manager": "403*",
+   "Team Leader": "403*",
+   "Employee": "403*",
+   "(no role)": "403*"
+  },
+  "GET /billing/reports/overview": {
+   "Super Admin": "200",
+   "Admin": "200",
+   "HR": "403*",
+   "Project Manager": "403*",
+   "Team Leader": "403*",
+   "Employee": "403*",
+   "(no role)": "403*"
+  },
+  "GET /billing/reports/summary": {
+   "Super Admin": "200",
+   "Admin": "200",
+   "HR": "403*",
+   "Project Manager": "403*",
+   "Team Leader": "403*",
+   "Employee": "403*",
+   "(no role)": "403*"
+  },
+  "GET /billing/reports/revenue-trend": {
+   "Super Admin": "200",
+   "Admin": "200",
+   "HR": "403*",
+   "Project Manager": "403*",
+   "Team Leader": "403*",
+   "Employee": "403*",
+   "(no role)": "403*"
+  },
+  "GET /billing/reports/status-breakdown": {
+   "Super Admin": "200",
+   "Admin": "200",
+   "HR": "403*",
+   "Project Manager": "403*",
+   "Team Leader": "403*",
+   "Employee": "403*",
+   "(no role)": "403*"
+  },
+  "GET /billing/reports/revenue-by-client": {
+   "Super Admin": "200",
+   "Admin": "200",
+   "HR": "403*",
+   "Project Manager": "403*",
+   "Team Leader": "403*",
+   "Employee": "403*",
+   "(no role)": "403*"
+  },
+  "GET /billing/reports/revenue-by-project": {
+   "Super Admin": "200",
+   "Admin": "200",
+   "HR": "403*",
+   "Project Manager": "403*",
+   "Team Leader": "403*",
+   "Employee": "403*",
+   "(no role)": "403*"
+  },
+  "GET /billing/reports/aging": {
+   "Super Admin": "200",
+   "Admin": "200",
+   "HR": "403*",
+   "Project Manager": "403*",
+   "Team Leader": "403*",
+   "Employee": "403*",
+   "(no role)": "403*"
+  },
+  "GET /billing/reports/upcoming-dues": {
+   "Super Admin": "200",
+   "Admin": "200",
+   "HR": "403*",
+   "Project Manager": "403*",
+   "Team Leader": "403*",
+   "Employee": "403*",
+   "(no role)": "403*"
+  },
+  "GET /billing/reports/export": {
+   "Super Admin": "400",
+   "Admin": "400",
+   "HR": "403*",
+   "Project Manager": "403*",
+   "Team Leader": "403*",
+   "Employee": "403*",
+   "(no role)": "403*"
+  },
+  "GET /assets": {
+   "Super Admin": "200",
+   "Admin": "200",
+   "HR": "200",
+   "Project Manager": "403*",
+   "Team Leader": "403*",
+   "Employee": "403*",
+   "(no role)": "403*"
+  },
+  "GET /assets/filters": {
+   "Super Admin": "200",
+   "Admin": "200",
+   "HR": "200",
+   "Project Manager": "403*",
+   "Team Leader": "403*",
+   "Employee": "403*",
+   "(no role)": "403*"
+  },
+  "GET /assets/assignable-employees": {
+   "Super Admin": "200",
+   "Admin": "200",
+   "HR": "200",
+   "Project Manager": "403*",
+   "Team Leader": "403*",
+   "Employee": "403*",
+   "(no role)": "403*"
+  },
+  "GET /assets/documents/:documentId/download": {
+   "Super Admin": "404",
+   "Admin": "404",
+   "HR": "404",
+   "Project Manager": "403*",
+   "Team Leader": "403*",
+   "Employee": "403*",
+   "(no role)": "403*"
+  },
+  "DELETE /assets/documents/:documentId": {
+   "Super Admin": "404",
+   "Admin": "404",
+   "HR": "404",
+   "Project Manager": "403*",
+   "Team Leader": "403*",
+   "Employee": "403*",
+   "(no role)": "403*"
+  },
+  "GET /assets/:id": {
+   "Super Admin": "404",
+   "Admin": "404",
+   "HR": "404",
+   "Project Manager": "403*",
+   "Team Leader": "403*",
+   "Employee": "403*",
+   "(no role)": "403*"
+  },
+  "POST /assets": {
+   "Super Admin": "400",
+   "Admin": "400",
+   "HR": "400",
+   "Project Manager": "403*",
+   "Team Leader": "403*",
+   "Employee": "403*",
+   "(no role)": "403*"
+  },
+  "PATCH /assets/:id": {
+   "Super Admin": "404",
+   "Admin": "404",
+   "HR": "404",
+   "Project Manager": "403*",
+   "Team Leader": "403*",
+   "Employee": "403*",
+   "(no role)": "403*"
+  },
+  "DELETE /assets/:id": {
+   "Super Admin": "404",
+   "Admin": "404",
+   "HR": "404",
+   "Project Manager": "403*",
+   "Team Leader": "403*",
+   "Employee": "403*",
+   "(no role)": "403*"
+  },
+  "POST /assets/:id/assign": {
+   "Super Admin": "400",
+   "Admin": "400",
+   "HR": "400",
+   "Project Manager": "403*",
+   "Team Leader": "403*",
+   "Employee": "403*",
+   "(no role)": "403*"
+  },
+  "POST /assets/:id/return": {
+   "Super Admin": "404",
+   "Admin": "404",
+   "HR": "404",
+   "Project Manager": "403*",
+   "Team Leader": "403*",
+   "Employee": "403*",
+   "(no role)": "403*"
+  },
+  "POST /assets/:id/maintenance": {
+   "Super Admin": "400",
+   "Admin": "400",
+   "HR": "400",
+   "Project Manager": "403*",
+   "Team Leader": "403*",
+   "Employee": "403*",
+   "(no role)": "403*"
+  },
+  "POST /assets/:id/maintenance/resolve": {
+   "Super Admin": "404",
+   "Admin": "404",
+   "HR": "404",
+   "Project Manager": "403*",
+   "Team Leader": "403*",
+   "Employee": "403*",
+   "(no role)": "403*"
+  },
+  "POST /assets/:id/retire": {
+   "Super Admin": "404",
+   "Admin": "404",
+   "HR": "404",
+   "Project Manager": "403*",
+   "Team Leader": "403*",
+   "Employee": "403*",
+   "(no role)": "403*"
+  },
+  "POST /assets/:id/restore": {
+   "Super Admin": "404",
+   "Admin": "404",
+   "HR": "404",
+   "Project Manager": "403*",
+   "Team Leader": "403*",
+   "Employee": "403*",
+   "(no role)": "403*"
+  },
+  "POST /assets/:id/documents": {
+   "Super Admin": "201",
+   "Admin": "201",
+   "HR": "201",
+   "Project Manager": "403*",
+   "Team Leader": "403*",
+   "Employee": "403*",
+   "(no role)": "403*"
+  },
+  "GET /asset-categories": {
+   "Super Admin": "200",
+   "Admin": "200",
+   "HR": "200",
+   "Project Manager": "403*",
+   "Team Leader": "403*",
+   "Employee": "403*",
+   "(no role)": "403*"
+  },
+  "POST /asset-categories": {
+   "Super Admin": "400",
+   "Admin": "400",
+   "HR": "400",
+   "Project Manager": "403*",
+   "Team Leader": "403*",
+   "Employee": "403*",
+   "(no role)": "403*"
+  },
+  "PATCH /asset-categories/:id": {
+   "Super Admin": "404",
+   "Admin": "404",
+   "HR": "404",
+   "Project Manager": "403*",
+   "Team Leader": "403*",
+   "Employee": "403*",
+   "(no role)": "403*"
+  },
+  "DELETE /asset-categories/:id": {
+   "Super Admin": "404",
+   "Admin": "404",
+   "HR": "404",
+   "Project Manager": "403*",
+   "Team Leader": "403*",
+   "Employee": "403*",
+   "(no role)": "403*"
+  },
+  "GET /asset-locations": {
+   "Super Admin": "200",
+   "Admin": "200",
+   "HR": "200",
+   "Project Manager": "403*",
+   "Team Leader": "403*",
+   "Employee": "403*",
+   "(no role)": "403*"
+  },
+  "POST /asset-locations": {
+   "Super Admin": "400",
+   "Admin": "400",
+   "HR": "400",
+   "Project Manager": "403*",
+   "Team Leader": "403*",
+   "Employee": "403*",
+   "(no role)": "403*"
+  },
+  "PATCH /asset-locations/:id": {
+   "Super Admin": "404",
+   "Admin": "404",
+   "HR": "404",
+   "Project Manager": "403*",
+   "Team Leader": "403*",
+   "Employee": "403*",
+   "(no role)": "403*"
+  },
+  "DELETE /asset-locations/:id": {
+   "Super Admin": "404",
+   "Admin": "404",
+   "HR": "404",
+   "Project Manager": "403*",
+   "Team Leader": "403*",
+   "Employee": "403*",
+   "(no role)": "403*"
+  },
+  "GET /asset-vendors": {
+   "Super Admin": "200",
+   "Admin": "200",
+   "HR": "200",
+   "Project Manager": "403*",
+   "Team Leader": "403*",
+   "Employee": "403*",
+   "(no role)": "403*"
+  },
+  "POST /asset-vendors": {
+   "Super Admin": "400",
+   "Admin": "400",
+   "HR": "400",
+   "Project Manager": "403*",
+   "Team Leader": "403*",
+   "Employee": "403*",
+   "(no role)": "403*"
+  },
+  "PATCH /asset-vendors/:id": {
+   "Super Admin": "404",
+   "Admin": "404",
+   "HR": "404",
+   "Project Manager": "403*",
+   "Team Leader": "403*",
+   "Employee": "403*",
+   "(no role)": "403*"
+  },
+  "DELETE /asset-vendors/:id": {
+   "Super Admin": "404",
+   "Admin": "404",
+   "HR": "404",
+   "Project Manager": "403*",
+   "Team Leader": "403*",
+   "Employee": "403*",
+   "(no role)": "403*"
+  },
+  "GET /asset-requests": {
+   "Super Admin": "200",
+   "Admin": "200",
+   "HR": "200",
+   "Project Manager": "403*",
+   "Team Leader": "403*",
+   "Employee": "403*",
+   "(no role)": "403*"
+  },
+  "POST /asset-requests/:id/approve": {
+   "Super Admin": "404",
+   "Admin": "404",
+   "HR": "404",
+   "Project Manager": "403*",
+   "Team Leader": "403*",
+   "Employee": "403*",
+   "(no role)": "403*"
+  },
+  "POST /asset-requests/:id/reject": {
+   "Super Admin": "404",
+   "Admin": "404",
+   "HR": "404",
+   "Project Manager": "403*",
+   "Team Leader": "403*",
+   "Employee": "403*",
+   "(no role)": "403*"
+  },
+  "GET /my-assets": {
+   "Super Admin": "200",
+   "Admin": "200",
+   "HR": "200",
+   "Project Manager": "200",
+   "Team Leader": "200",
+   "Employee": "200",
+   "(no role)": "403*"
+  },
+  "POST /my-assets/requests": {
+   "Super Admin": "400",
+   "Admin": "400",
+   "HR": "400",
+   "Project Manager": "400",
+   "Team Leader": "400",
+   "Employee": "400",
+   "(no role)": "403*"
+  },
+  "POST /my-assets/requests/:id/cancel": {
+   "Super Admin": "409",
+   "Admin": "409",
+   "HR": "409",
+   "Project Manager": "409",
+   "Team Leader": "409",
+   "Employee": "409",
+   "(no role)": "403*"
+  },
+  "GET /chat/channels": {
+   "Super Admin": "200",
+   "Admin": "200",
+   "HR": "200",
+   "Project Manager": "200",
+   "Team Leader": "200",
+   "Employee": "200",
+   "(no role)": "403*"
+  },
+  "GET /chat/unread": {
+   "Super Admin": "200",
+   "Admin": "200",
+   "HR": "200",
+   "Project Manager": "200",
+   "Team Leader": "200",
+   "Employee": "200",
+   "(no role)": "403*"
+  },
+  "GET /chat/channels/company": {
+   "Super Admin": "200",
+   "Admin": "200",
+   "HR": "200",
+   "Project Manager": "200",
+   "Team Leader": "200",
+   "Employee": "200",
+   "(no role)": "403*"
+  },
+  "GET /chat/projects/:projectId/channel": {
+   "Super Admin": "404",
+   "Admin": "404",
+   "HR": "403",
+   "Project Manager": "403",
+   "Team Leader": "403",
+   "Employee": "403",
+   "(no role)": "403*"
+  },
+  "GET /chat/channels/:channelId": {
+   "Super Admin": "404",
+   "Admin": "404",
+   "HR": "404",
+   "Project Manager": "404",
+   "Team Leader": "404",
+   "Employee": "404",
+   "(no role)": "403*"
+  },
+  "GET /chat/channels/:channelId/messages": {
+   "Super Admin": "404",
+   "Admin": "404",
+   "HR": "404",
+   "Project Manager": "404",
+   "Team Leader": "404",
+   "Employee": "404",
+   "(no role)": "403*"
+  },
+  "POST /chat/channels/:channelId/messages": {
+   "Super Admin": "400",
+   "Admin": "400",
+   "HR": "400",
+   "Project Manager": "400",
+   "Team Leader": "400",
+   "Employee": "400",
+   "(no role)": "403*"
+  },
+  "POST /chat/channels/:channelId/read": {
+   "Super Admin": "404",
+   "Admin": "404",
+   "HR": "404",
+   "Project Manager": "404",
+   "Team Leader": "404",
+   "Employee": "404",
+   "(no role)": "403*"
+  },
+  "PATCH /chat/messages/:messageId": {
+   "Super Admin": "400",
+   "Admin": "400",
+   "HR": "400",
+   "Project Manager": "400",
+   "Team Leader": "400",
+   "Employee": "400",
+   "(no role)": "403*"
+  },
+  "DELETE /chat/messages/:messageId": {
+   "Super Admin": "404",
+   "Admin": "404",
+   "HR": "404",
+   "Project Manager": "404",
+   "Team Leader": "404",
+   "Employee": "404",
+   "(no role)": "403*"
+  },
+  "GET /exits": {
+   "Super Admin": "200",
+   "Admin": "200",
+   "HR": "200",
+   "Project Manager": "403*",
+   "Team Leader": "403*",
+   "Employee": "403*",
+   "(no role)": "403*"
+  },
+  "GET /exits/mine": {
+   "Super Admin": "200",
+   "Admin": "200",
+   "HR": "200",
+   "Project Manager": "200",
+   "Team Leader": "200",
+   "Employee": "200",
+   "(no role)": "403*"
+  },
+  "GET /exits/tasks": {
+   "Super Admin": "200",
+   "Admin": "200",
+   "HR": "200",
+   "Project Manager": "200",
+   "Team Leader": "200",
+   "Employee": "200",
+   "(no role)": "403*"
+  },
+  "PATCH /exits/tasks/:itemId": {
+   "Super Admin": "400",
+   "Admin": "400",
+   "HR": "400",
+   "Project Manager": "400",
+   "Team Leader": "400",
+   "Employee": "400",
+   "(no role)": "403*"
+  },
+  "GET /exits/team": {
+   "Super Admin": "200",
+   "Admin": "200",
+   "HR": "200",
+   "Project Manager": "200",
+   "Team Leader": "200",
+   "Employee": "200",
+   "(no role)": "403*"
+  },
+  "GET /exits/:id": {
+   "Super Admin": "404",
+   "Admin": "404",
+   "HR": "404",
+   "Project Manager": "404",
+   "Team Leader": "404",
+   "Employee": "404",
+   "(no role)": "403*"
+  },
+  "POST /exits": {
+   "Super Admin": "400",
+   "Admin": "400",
+   "HR": "400",
+   "Project Manager": "400",
+   "Team Leader": "400",
+   "Employee": "400",
+   "(no role)": "403*"
+  },
+  "POST /exits/:id/manager-approve": {
+   "Super Admin": "404",
+   "Admin": "404",
+   "HR": "404",
+   "Project Manager": "404",
+   "Team Leader": "404",
+   "Employee": "404",
+   "(no role)": "403*"
+  },
+  "POST /exits/:id/approve": {
+   "Super Admin": "404",
+   "Admin": "404",
+   "HR": "404",
+   "Project Manager": "403*",
+   "Team Leader": "403*",
+   "Employee": "403*",
+   "(no role)": "403*"
+  },
+  "POST /exits/:id/reject": {
+   "Super Admin": "400",
+   "Admin": "400",
+   "HR": "400",
+   "Project Manager": "400",
+   "Team Leader": "400",
+   "Employee": "400",
+   "(no role)": "403*"
+  },
+  "POST /exits/:id/withdraw": {
+   "Super Admin": "404",
+   "Admin": "404",
+   "HR": "404",
+   "Project Manager": "404",
+   "Team Leader": "404",
+   "Employee": "404",
+   "(no role)": "403*"
+  },
+  "GET /exits/:id/handover": {
+   "Super Admin": "404",
+   "Admin": "404",
+   "HR": "404",
+   "Project Manager": "403*",
+   "Team Leader": "403*",
+   "Employee": "403*",
+   "(no role)": "403*"
+  },
+  "POST /exits/:id/handover": {
+   "Super Admin": "400",
+   "Admin": "400",
+   "HR": "400",
+   "Project Manager": "403*",
+   "Team Leader": "403*",
+   "Employee": "403*",
+   "(no role)": "403*"
+  },
+  "POST /exits/:id/revoke-access": {
+   "Super Admin": "404",
+   "Admin": "404",
+   "HR": "404",
+   "Project Manager": "403*",
+   "Team Leader": "403*",
+   "Employee": "403*",
+   "(no role)": "403*"
+  },
+  "POST /exits/:id/close": {
+   "Super Admin": "404",
+   "Admin": "404",
+   "HR": "404",
+   "Project Manager": "403*",
+   "Team Leader": "403*",
+   "Employee": "403*",
+   "(no role)": "403*"
+  },
+  "GET /exits/:id/settlement": {
+   "Super Admin": "404",
+   "Admin": "404",
+   "HR": "404",
+   "Project Manager": "403*",
+   "Team Leader": "403*",
+   "Employee": "403*",
+   "(no role)": "403*"
+  },
+  "POST /exits/:id/settlement": {
+   "Super Admin": "404",
+   "Admin": "404",
+   "HR": "404",
+   "Project Manager": "403*",
+   "Team Leader": "403*",
+   "Employee": "403*",
+   "(no role)": "403*"
+  },
+  "POST /exits/:id/settlement/recalculate": {
+   "Super Admin": "404",
+   "Admin": "404",
+   "HR": "404",
+   "Project Manager": "403*",
+   "Team Leader": "403*",
+   "Employee": "403*",
+   "(no role)": "403*"
+  },
+  "POST /exits/:id/settlement/lines": {
+   "Super Admin": "400",
+   "Admin": "400",
+   "HR": "400",
+   "Project Manager": "403*",
+   "Team Leader": "403*",
+   "Employee": "403*",
+   "(no role)": "403*"
+  },
+  "PATCH /exits/settlement-lines/:lineId": {
+   "Super Admin": "404",
+   "Admin": "404",
+   "HR": "404",
+   "Project Manager": "403*",
+   "Team Leader": "403*",
+   "Employee": "403*",
+   "(no role)": "403*"
+  },
+  "DELETE /exits/settlement-lines/:lineId": {
+   "Super Admin": "404",
+   "Admin": "404",
+   "HR": "404",
+   "Project Manager": "403*",
+   "Team Leader": "403*",
+   "Employee": "403*",
+   "(no role)": "403*"
+  },
+  "POST /exits/:id/settlement/approve": {
+   "Super Admin": "404",
+   "Admin": "404",
+   "HR": "404",
+   "Project Manager": "403*",
+   "Team Leader": "403*",
+   "Employee": "403*",
+   "(no role)": "403*"
+  },
+  "POST /exits/:id/settlement/pay": {
+   "Super Admin": "400",
+   "Admin": "400",
+   "HR": "400",
+   "Project Manager": "403*",
+   "Team Leader": "403*",
+   "Employee": "403*",
+   "(no role)": "403*"
+  },
+  "GET /exits/:id/letters": {
+   "Super Admin": "404",
+   "Admin": "404",
+   "HR": "404",
+   "Project Manager": "403*",
+   "Team Leader": "403*",
+   "Employee": "403*",
+   "(no role)": "403*"
+  },
+  "POST /exits/:id/letters/:type": {
+   "Super Admin": "400",
+   "Admin": "400",
+   "HR": "400",
+   "Project Manager": "403*",
+   "Team Leader": "403*",
+   "Employee": "403*",
+   "(no role)": "403*"
+  },
+  "GET /exits/:id/letters/:type/pdf": {
+   "Super Admin": "400",
+   "Admin": "400",
+   "HR": "400",
+   "Project Manager": "403*",
+   "Team Leader": "403*",
+   "Employee": "403*",
+   "(no role)": "403*"
+  },
+  "GET /audit-flags": {
+   "Super Admin": "200",
+   "Admin": "200",
+   "HR": "200",
+   "Project Manager": "403*",
+   "Team Leader": "403*",
+   "Employee": "403*",
+   "(no role)": "403*"
+  },
+  "GET /audit-flags/summary": {
+   "Super Admin": "200",
+   "Admin": "200",
+   "HR": "200",
+   "Project Manager": "403*",
+   "Team Leader": "403*",
+   "Employee": "403*",
+   "(no role)": "403*"
+  },
+  "GET /audit-flags/filters": {
+   "Super Admin": "200",
+   "Admin": "200",
+   "HR": "200",
+   "Project Manager": "403*",
+   "Team Leader": "403*",
+   "Employee": "403*",
+   "(no role)": "403*"
+  },
+  "POST /audit-flags/scan": {
+   "Super Admin": "200",
+   "Admin": "200",
+   "HR": "200",
+   "Project Manager": "403*",
+   "Team Leader": "403*",
+   "Employee": "403*",
+   "(no role)": "403*"
+  },
+  "GET /audit-flags/:id": {
+   "Super Admin": "404",
+   "Admin": "404",
+   "HR": "404",
+   "Project Manager": "403*",
+   "Team Leader": "403*",
+   "Employee": "403*",
+   "(no role)": "403*"
+  },
+  "PATCH /audit-flags/:id/status": {
+   "Super Admin": "400",
+   "Admin": "400",
+   "HR": "400",
+   "Project Manager": "403*",
+   "Team Leader": "403*",
+   "Employee": "403*",
+   "(no role)": "403*"
+  },
+  "POST /audit-flags/:id/resolve": {
+   "Super Admin": "400",
+   "Admin": "400",
+   "HR": "400",
+   "Project Manager": "403*",
+   "Team Leader": "403*",
+   "Employee": "403*",
+   "(no role)": "403*"
+  },
+  "POST /audit-flags/:id/dismiss": {
+   "Super Admin": "400",
+   "Admin": "400",
+   "HR": "400",
+   "Project Manager": "403*",
+   "Team Leader": "403*",
+   "Employee": "403*",
+   "(no role)": "403*"
+  },
+  "POST /audit-flags/:id/assign": {
+   "Super Admin": "400",
+   "Admin": "400",
+   "HR": "400",
+   "Project Manager": "403*",
+   "Team Leader": "403*",
+   "Employee": "403*",
+   "(no role)": "403*"
+  },
+  "GET /sticky-notes": {
+   "Super Admin": "200",
+   "Admin": "200",
+   "HR": "200",
+   "Project Manager": "200",
+   "Team Leader": "200",
+   "Employee": "200",
+   "(no role)": "200"
+  },
+  "POST /sticky-notes": {
+   "Super Admin": "400",
+   "Admin": "400",
+   "HR": "400",
+   "Project Manager": "400",
+   "Team Leader": "400",
+   "Employee": "400",
+   "(no role)": "400"
+  },
+  "POST /sticky-notes/import": {
+   "Super Admin": "400",
+   "Admin": "400",
+   "HR": "400",
+   "Project Manager": "400",
+   "Team Leader": "400",
+   "Employee": "400",
+   "(no role)": "400"
+  },
+  "PATCH /sticky-notes/:id": {
+   "Super Admin": "404",
+   "Admin": "404",
+   "HR": "404",
+   "Project Manager": "404",
+   "Team Leader": "404",
+   "Employee": "404",
+   "(no role)": "404"
+  },
+  "DELETE /sticky-notes/:id": {
+   "Super Admin": "404",
+   "Admin": "404",
+   "HR": "404",
+   "Project Manager": "404",
+   "Team Leader": "404",
+   "Employee": "404",
+   "(no role)": "404"
+  },
+  "GET /policies": {
+   "Super Admin": "200",
+   "Admin": "200",
+   "HR": "200",
+   "Project Manager": "200",
+   "Team Leader": "200",
+   "Employee": "200",
+   "(no role)": "403*"
+  },
+  "GET /policies/categories": {
+   "Super Admin": "200",
+   "Admin": "200",
+   "HR": "200",
+   "Project Manager": "200",
+   "Team Leader": "200",
+   "Employee": "200",
+   "(no role)": "403*"
+  },
+  "GET /policies/:id/url": {
+   "Super Admin": "404",
+   "Admin": "404",
+   "HR": "404",
+   "Project Manager": "404",
+   "Team Leader": "404",
+   "Employee": "404",
+   "(no role)": "403*"
+  },
+  "POST /policies": {
+   "Super Admin": "400",
+   "Admin": "400",
+   "HR": "400",
+   "Project Manager": "403*",
+   "Team Leader": "403*",
+   "Employee": "403*",
+   "(no role)": "403*"
+  },
+  "PATCH /policies/:id": {
+   "Super Admin": "404",
+   "Admin": "404",
+   "HR": "404",
+   "Project Manager": "403*",
+   "Team Leader": "403*",
+   "Employee": "403*",
+   "(no role)": "403*"
+  },
+  "DELETE /policies/:id": {
+   "Super Admin": "404",
+   "Admin": "404",
+   "HR": "404",
+   "Project Manager": "403*",
+   "Team Leader": "403*",
+   "Employee": "403*",
+   "(no role)": "403*"
+  }
+ }
+}

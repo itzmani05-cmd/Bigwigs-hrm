@@ -310,6 +310,7 @@ export class ProjectsService {
   async create(dto: CreateProjectDto, userId: string) {
     await this.assertCodeFree(dto.projectCode);
     await this.assertClientExists(dto.clientId);
+    this.assertDates(dto.startDate, dto.endDate);
 
     const fullAccess = await this.access.hasFullAccess(userId);
     const employee = await this.prisma.employee.findUnique({
@@ -365,6 +366,16 @@ export class ProjectsService {
       await this.assertCodeFree(dto.projectCode, id);
     }
     await this.assertClientExists(dto.clientId);
+    if (dto.startDate || dto.endDate) {
+      const current = await this.prisma.project.findUnique({
+        where: { id },
+        select: { startDate: true, endDate: true },
+      });
+      this.assertDates(
+        dto.startDate ?? current?.startDate?.toISOString(),
+        dto.endDate ?? current?.endDate?.toISOString(),
+      );
+    }
 
     return this.prisma.project.update({
       where: { id },
@@ -407,6 +418,12 @@ export class ProjectsService {
     });
     if (existing) {
       throw new ConflictException('A project with this code already exists');
+    }
+  }
+
+  private assertDates(start?: string | null, end?: string | null) {
+    if (start && end && new Date(end).getTime() < new Date(start).getTime()) {
+      throw new BadRequestException('The end date cannot be before the start date');
     }
   }
 }

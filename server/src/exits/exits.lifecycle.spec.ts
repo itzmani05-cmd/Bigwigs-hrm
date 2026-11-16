@@ -40,8 +40,17 @@ const exitRow = (over: Record<string, unknown> = {}) => ({
 });
 
 describe('ExitsService lifecycle', () => {
+  // submit() now checks and inserts under a per-employee advisory lock inside a
+  // transaction; the stand-in client forwards those two calls to the same mocks.
   const tx = {
-    employeeExit: { updateMany: jest.fn() },
+    $executeRaw: jest.fn(),
+    employeeExit: {
+      updateMany: jest.fn(),
+      findFirst: (...args: unknown[]) =>
+        (prisma.employeeExit.findFirst as any)(...args),
+      create: (...args: unknown[]) =>
+        (prisma.employeeExit.create as any)(...args),
+    },
     employee: { update: jest.fn() },
     user: { update: jest.fn() },
     authSession: { updateMany: jest.fn() },

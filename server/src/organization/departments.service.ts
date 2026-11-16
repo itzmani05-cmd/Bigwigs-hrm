@@ -41,6 +41,18 @@ export class DepartmentsService {
 
   async remove(id: string) {
     await this.get(id);
+    // The foreign keys are ON DELETE SET NULL, so the database would happily
+    // erase the department from every employee, team and leave workflow.
+    const [employees, teams, workflows] = await Promise.all([
+      this.prisma.employee.count({ where: { departmentId: id } }),
+      this.prisma.team.count({ where: { departmentId: id } }),
+      this.prisma.leaveWorkflow.count({ where: { departmentId: id } }),
+    ]);
+    if (employees + teams + workflows > 0) {
+      throw new ConflictException(
+        'This department is still in use. Deactivate it instead of deleting it.',
+      );
+    }
     try {
       await this.prisma.department.delete({ where: { id } });
     } catch (error) {

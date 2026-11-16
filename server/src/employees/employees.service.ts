@@ -256,6 +256,9 @@ export class EmployeesService {
         'An employee cannot be their own reporting manager',
       );
     }
+    if (dto.reportingManagerId) {
+      await this.assertNoReportingLoop(id, dto.reportingManagerId);
+    }
 
     // Shifts are scheduled through assignments (with dates and history), so a
     // plain shift edit here means "from today, until changed".
@@ -302,5 +305,29 @@ export class EmployeesService {
     ]);
 
     return this.get(id);
+  }
+
+  /**
+   * Walks up from the proposed manager; if the chain reaches the employee
+   * being edited, the new line would make people (indirectly) their own boss,
+   * which breaks approval chains and org charts.
+   */
+  private async assertNoReportingLoop(id: string, managerId: string) {
+    const seen = new Set<string>([id]);
+    let cursor: string | null = managerId;
+    while (cursor) {
+      if (seen.has(cursor)) {
+        throw new BadRequestException(
+          'This reporting line would make the employee report to themselves through the chain',
+        );
+      }
+      seen.add(cursor);
+      const next: { reportingManagerId: string | null } | null =
+        await this.prisma.employee.findUnique({
+          where: { id: cursor },
+          select: { reportingManagerId: true },
+        });
+      cursor = next?.reportingManagerId ?? null;
+    }
   }
 }

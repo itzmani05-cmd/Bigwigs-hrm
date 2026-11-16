@@ -1,6 +1,7 @@
 import {
   Controller,
   Get,
+  NotFoundException,
   Param,
   Query,
   UseGuards,
@@ -27,7 +28,9 @@ export class AuditLogsController {
 
   @Get(':id')
   @RequirePermissions('audit-logs:read')
-  get(@Param('id', ParseUUIDPipe) id: string) {
-    return this.auditService.get(id);
+  async get(@Param('id', ParseUUIDPipe) id: string) {
+    const entry = await this.auditService.get(id);
+    if (!entry) throw new NotFoundException('Audit log entry not found');
+    return entry;
   }
 }

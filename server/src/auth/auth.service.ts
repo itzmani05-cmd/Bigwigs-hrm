@@ -171,7 +171,10 @@ export class AuthService {
 
   signAccessToken(user: User): string {
     const payload: JwtPayload = { sub: user.id, email: user.email };
-    return this.jwtService.sign(payload);
+    // The session row is keyed by a hash of the token, and a JWT is otherwise
+    // identical for the same user within one second (same claims, same `iat`).
+    // A unique id keeps two sign-ins in the same second from colliding.
+    return this.jwtService.sign(payload, { jwtid: crypto.randomUUID() });
   }
 
   toSafeUser(user: User): SafeUser {

@@ -41,6 +41,15 @@ export class DesignationsService {
 
   async remove(id: string) {
     await this.get(id);
+    // ON DELETE SET NULL would silently strip the designation from everyone who holds it.
+    const holders = await this.prisma.employee.count({
+      where: { designationId: id },
+    });
+    if (holders > 0) {
+      throw new ConflictException(
+        'This designation is still in use. Deactivate it instead of deleting it.',
+      );
+    }
     try {
       await this.prisma.designation.delete({ where: { id } });
     } catch (error) {

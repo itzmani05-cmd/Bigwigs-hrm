@@ -21,6 +21,10 @@ describe('TaskAssigneesService', () => {
     assertMember: jest
       .fn()
       .mockResolvedValue({ employeeId: 'emp-1', isElevated: false }),
+    // Write paths go through assertWriter (viewers are read-only); same default here.
+    assertWriter: jest
+      .fn()
+      .mockResolvedValue({ employeeId: 'emp-1', isElevated: false }),
   } as any;
 
   let service: TaskAssigneesService;
@@ -29,6 +33,10 @@ describe('TaskAssigneesService', () => {
     jest.clearAllMocks();
     access.projectIdForTask.mockResolvedValue('p1');
     access.assertMember.mockResolvedValue({
+      employeeId: 'emp-1',
+      isElevated: false,
+    });
+    access.assertWriter.mockResolvedValue({
       employeeId: 'emp-1',
       isElevated: false,
     });

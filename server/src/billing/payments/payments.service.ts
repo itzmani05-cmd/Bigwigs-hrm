@@ -298,6 +298,10 @@ export class PaymentsService {
   async update(idOrNo: string, dto: UpdatePaymentDto) {
     const result = await this.prisma.$transaction(async (tx) => {
       const { id } = await this.findIdentity(tx, idOrNo);
+      // Serialise changes to one payment: without this, simultaneous updates all
+      // read the old status, pass the transition check and each write an audit
+      // entry for the same change.
+      await tx.$queryRaw`SELECT id FROM payments WHERE id = ${id}::uuid FOR UPDATE`;
       const payment = await tx.payment.findUniqueOrThrow({
         where: { id },
         include: { allocations: true },

@@ -46,10 +46,18 @@ export class TaskAttachmentsService {
   }
 
   async create(taskId: string, file: Express.Multer.File, userId: string) {
-    const projectId = await this.access.projectIdForTask(taskId);
-    const { employeeId } = await this.access.assertMember(projectId, userId);
-    const uploadedBy =
-      employeeId ?? (await this.access.requireEmployeeId(userId));
+    // The upload is already on disk when we get here. If the caller turns out
+    // not to be allowed (unknown task, not a member, viewer), the file must go
+    // too - otherwise any signed-in user could fill the disk with refused uploads.
+    let uploadedBy: string;
+    try {
+      const projectId = await this.access.projectIdForTask(taskId);
+      const { employeeId } = await this.access.assertWriter(projectId, userId);
+      uploadedBy = employeeId ?? (await this.access.requireEmployeeId(userId));
+    } catch (error) {
+      unlink(file.path, () => undefined);
+      throw error;
+    }
 
     const attachment = await this.prisma.taskAttachment.create({
       data: {

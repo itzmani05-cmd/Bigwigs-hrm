@@ -194,14 +194,6 @@ export class ExitsService {
       throw new BadRequestException('This employee is no longer active');
     }
 
-    const open = await this.prisma.employeeExit.findFirst({
-      where: { employeeId, status: { in: OPEN_STATUSES } },
-      select: { id: true },
-    });
-    if (open) {
-      throw new ConflictException('An exit is already in progress');
-    }
-
     const today = utcDay(new Date());
     const noticeDays = noticeDefault();
     const requestedLastDay = dto.requestedLastDay
@@ -213,16 +205,28 @@ export class ExitsService {
       );
     }
 
-    const row = await this.prisma.employeeExit.create({
-      data: {
-        employeeId,
-        type: dto.type ?? 'RESIGNATION',
-        reason: dto.reason,
-        submittedBy: userId,
-        noticeDays,
-        requestedLastDay,
-      },
-      include: EXIT_INCLUDE,
+    // "One open exit per employee" is check-then-insert; do both under a
+    // per-employee lock so simultaneous submissions cannot all pass the check.
+    const row = await this.prisma.$transaction(async (tx) => {
+      await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${`exit:${employeeId}`}))`;
+      const open = await tx.employeeExit.findFirst({
+        where: { employeeId, status: { in: OPEN_STATUSES } },
+        select: { id: true },
+      });
+      if (open) {
+        throw new ConflictException('An exit is already in progress');
+      }
+      return tx.employeeExit.create({
+        data: {
+          employeeId,
+          type: dto.type ?? 'RESIGNATION',
+          reason: dto.reason,
+          submittedBy: userId,
+          noticeDays,
+          requestedLastDay,
+        },
+        include: EXIT_INCLUDE,
+      });
     });
 
     await this.audit.log({

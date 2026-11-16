@@ -60,8 +60,10 @@ export class WorkforceAnalyticsService {
       };
     });
 
+    // Someone serving their notice (exit date still ahead) is still on the team.
     const current = employees.filter(
-      (e) => e.employmentStatus !== 'TERMINATED' && !e.exitDate,
+      (e) =>
+        e.employmentStatus !== 'TERMINATED' && (!e.exitDate || e.exitDate > now),
     );
     const count = (pick: (e: (typeof employees)[number]) => string) => {
       const map = new Map<string, number>();

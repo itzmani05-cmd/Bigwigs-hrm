@@ -1,6 +1,16 @@
 import { Injectable, Logger } from '@nestjs/common';
 import { createTransport, type Transporter } from 'nodemailer';
 
+export interface NotificationEmailOptions {
+  /** Subject prefix, e.g. "Action required". */
+  category?: string;
+  /** One sentence that says why the person is getting this. */
+  intro?: string;
+  /** Button label. */
+  cta?: string;
+  note?: string;
+}
+
 /**
  * Sends transactional email over SMTP. When SMTP_HOST isn't set (local dev),
  * nothing is sent and the message's link is logged instead so the flow stays
@@ -41,21 +51,22 @@ export class MailService {
     }
 
     const appName = process.env.COMPANY_NAME || 'BigWigs';
+    const { text, html } = renderEmail(appName, {
+      heading: 'Reset your password',
+      paragraphs: [
+        `We received a request to reset the password for your ${appName} account.`,
+        'Use the button below to choose a new password. For your security, this link expires in 30 minutes and can be used only once.',
+      ],
+      cta: { label: 'Reset password', url: resetUrl },
+      note: "If you didn't request a password reset, you can safely ignore this email. Your password will not change.",
+    });
     try {
       await transporter.sendMail({
         from: process.env.MAIL_FROM || process.env.SMTP_USER,
         to,
         subject: `Reset your ${appName} password`,
-        text: [
-          'We received a request to reset your password.',
-          '',
-          `Open this link to choose a new one: ${resetUrl}`,
-          '',
-          "If you didn't ask for this, you can ignore this email.",
-        ].join('\n'),
-        html: `<p>We received a request to reset your password.</p>
-<p><a href="${resetUrl}">Choose a new password</a></p>
-<p>If you didn't ask for this, you can ignore this email.</p>`,
+        text,
+        html,
       });
     } catch (error) {
       // Don't reveal delivery problems to the requester (it would leak which
@@ -75,18 +86,21 @@ export class MailService {
     }
 
     const appName = process.env.COMPANY_NAME || 'BigWigs';
+    const { text, html } = renderEmail(appName, {
+      heading: 'Your password was changed',
+      paragraphs: [
+        `The password for your ${appName} account was just changed, and you have been signed out of all devices.`,
+        'If you made this change, no further action is needed.',
+      ],
+      note: "If this wasn't you, reset your password immediately and contact your administrator so they can secure your account.",
+    });
     try {
       await transporter.sendMail({
         from: process.env.MAIL_FROM || process.env.SMTP_USER,
         to,
-        subject: `Your ${appName} password was changed`,
-        text: [
-          'Your password was just changed and you were signed out of all devices.',
-          '',
-          "If this wasn't you, reset your password right away and tell your administrator.",
-        ].join('\n'),
-        html: `<p>Your password was just changed and you were signed out of all devices.</p>
-<p>If this wasn't you, reset your password right away and tell your administrator.</p>`,
+        subject: `Security alert: your ${appName} password was changed`,
+        text,
+        html,
       });
     } catch (error) {
       this.logger.error(
@@ -101,6 +115,7 @@ export class MailService {
     subject: string,
     body: string,
     url: string,
+    options: NotificationEmailOptions = {},
   ): Promise<void> {
     const transporter = this.getTransporter();
     if (!transporter) {
@@ -109,16 +124,21 @@ export class MailService {
     }
 
     const appName = process.env.COMPANY_NAME || 'BigWigs';
+    const { text, html } = renderEmail(appName, {
+      heading: subject,
+      paragraphs: [options.intro, body].filter((p): p is string => !!p),
+      cta: { label: options.cta ?? `Open ${appName}`, url },
+      note: options.note,
+    });
     try {
       await transporter.sendMail({
         from: process.env.MAIL_FROM || process.env.SMTP_USER,
         to,
-        subject: `${subject} · ${appName}`,
-        text: body
-          ? `${body}\n\nOpen in ${appName}: ${url}`
-          : `Open in ${appName}: ${url}`,
-        html: `${body ? `<p>${escapeHtml(body)}</p>` : ''}
-<p><a href="${escapeHtml(url)}">Open in ${escapeHtml(appName)}</a></p>`,
+        subject: options.category
+          ? `${options.category}: ${subject} · ${appName}`
+          : `${subject} · ${appName}`,
+        text,
+        html,
       });
     } catch (error) {
       this.logger.error(
@@ -126,6 +146,65 @@ export class MailService {
       );
     }
   }
+}
+
+interface EmailContent {
+  heading: string;
+  paragraphs: string[];
+  cta?: { label: string; url: string };
+  note?: string;
+}
+
+/** One branded layout for every message: header band, card, button, footer. */
+function renderEmail(
+  appName: string,
+  { heading, paragraphs, cta, note }: EmailContent,
+): { text: string; html: string } {
+  const text = [
+    heading,
+    '',
+    'Hello,',
+    '',
+    ...paragraphs.flatMap((p) => [p, '']),
+    ...(cta ? [`${cta.label}: ${cta.url}`, ''] : []),
+    ...(note ? [note, ''] : []),
+    'Regards,',
+    `${appName} HR Team`,
+    '',
+    `This is an automated message from ${appName}. Please do not reply to this email.`,
+  ].join('\n');
+
+  const font =
+    "font-family:-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;";
+  const button = cta
+    ? `<p style="margin:22px 0;"><a href="${escapeHtml(cta.url)}" style="display:inline-block;background:#1e3a8a;color:#ffffff;text-decoration:none;font-weight:600;padding:12px 24px;border-radius:6px;">${escapeHtml(cta.label)}</a></p>
+<p style="margin:0 0 14px;font-size:13px;color:#52606d;">Button not working? Copy and paste this link into your browser:<br><a href="${escapeHtml(cta.url)}" style="color:#1e3a8a;word-break:break-all;">${escapeHtml(cta.url)}</a></p>`
+    : '';
+  const noteHtml = note
+    ? `<p style="margin:0 0 14px;padding:12px 14px;background:#f4f6f8;border-radius:6px;font-size:13px;color:#52606d;">${escapeHtml(note)}</p>`
+    : '';
+  const html = `<!doctype html>
+<html lang="en">
+<body style="margin:0;padding:0;background:#f4f6f8;">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#f4f6f8;padding:24px 12px;">
+<tr><td align="center">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:560px;background:#ffffff;border-radius:8px;overflow:hidden;border:1px solid #e3e7ec;">
+<tr><td style="background:#1e3a8a;padding:18px 28px;${font}font-size:18px;font-weight:600;color:#ffffff;">${escapeHtml(appName)}</td></tr>
+<tr><td style="padding:28px;${font}color:#1f2933;font-size:15px;line-height:1.6;">
+<h1 style="margin:0 0 16px;font-size:20px;line-height:1.3;color:#111827;">${escapeHtml(heading)}</h1>
+<p style="margin:0 0 14px;">Hello,</p>
+${paragraphs.map((p) => `<p style="margin:0 0 14px;">${escapeHtml(p)}</p>`).join('\n')}
+${button}
+${noteHtml}
+<p style="margin:22px 0 0;">Regards,<br>${escapeHtml(appName)} HR Team</p>
+</td></tr>
+<tr><td style="padding:16px 28px;background:#f9fafb;border-top:1px solid #e3e7ec;${font}font-size:12px;color:#7b8794;">This is an automated message from ${escapeHtml(appName)}. Please do not reply to this email.</td></tr>
+</table>
+</td></tr>
+</table>
+</body>
+</html>`;
+  return { text, html };
 }
 
 /** Names, comments and reasons come from users, so never put them in HTML raw. */

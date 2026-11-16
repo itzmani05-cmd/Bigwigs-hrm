@@ -285,35 +285,50 @@ export class AssetRequestsService {
         'Category',
       );
     } else {
-      const holding = await this.prisma.assetAssignment.findFirst({
-        where: { assetId: dto.assetId!, employeeId, isActive: true },
-        select: { id: true },
+      // Check-then-insert must be one atomic step per asset: row-lock the asset
+      // so simultaneous identical requests cannot all see "no duplicate".
+      const request = await this.prisma.$transaction(async (tx) => {
+        await tx.$queryRaw`SELECT id FROM assets WHERE id = ${dto.assetId!}::uuid FOR UPDATE`;
+        const holding = await tx.assetAssignment.findFirst({
+          where: { assetId: dto.assetId!, employeeId, isActive: true },
+          select: { id: true },
+        });
+        if (!holding) {
+          throw new BadRequestException('This asset is not assigned to you');
+        }
+        const duplicate = await tx.assetRequest.findFirst({
+          where: {
+            assetId: dto.assetId,
+            requestType: dto.requestType,
+            status: 'PENDING',
+          },
+          select: { id: true },
+        });
+        if (duplicate) {
+          throw new ConflictException(
+            'You already have a pending request of this kind for this asset',
+          );
+        }
+        return tx.assetRequest.create({
+          data: {
+            employeeId,
+            requestType: dto.requestType,
+            assetId: dto.assetId,
+            reason: dto.reason,
+            urgency: dto.urgency,
+            requestedAt: new Date(),
+          },
+          include: REQUEST_INCLUDE,
+        });
       });
-      if (!holding) {
-        throw new BadRequestException('This asset is not assigned to you');
-      }
-      const duplicate = await this.prisma.assetRequest.findFirst({
-        where: {
-          assetId: dto.assetId,
-          requestType: dto.requestType,
-          status: 'PENDING',
-        },
-        select: { id: true },
-      });
-      if (duplicate) {
-        throw new ConflictException(
-          'You already have a pending request of this kind for this asset',
-        );
-      }
+      return toRequestResponse(request);
     }
 
     const request = await this.prisma.assetRequest.create({
       data: {
         employeeId,
         requestType: dto.requestType,
-        assetId: dto.requestType === 'NEW_ASSET' ? undefined : dto.assetId,
-        categoryId:
-          dto.requestType === 'NEW_ASSET' ? dto.categoryId : undefined,
+        categoryId: dto.categoryId,
         reason: dto.reason,
         urgency: dto.urgency,
         requestedAt: new Date(),

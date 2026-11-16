@@ -1,0 +1,6066 @@
+[
+ {
+  "module": "activity",
+  "file": "activity/activity.controller.ts",
+  "method": "POST",
+  "route": "/api/v1/activity/heartbeat",
+  "handler": "heartbeat",
+  "auth": "@UseGuards(JwtAuthGuard, PermissionsGuard) @HttpCode(HttpStatus.OK)",
+  "e2e": false,
+  "ctrlSpec": false,
+  "moduleSpecs": 1,
+  "measured": {
+   "requests": 1,
+   "beyond401": false,
+   "success2xx": false
+  }
+ },
+ {
+  "module": "activity",
+  "file": "activity/activity.controller.ts",
+  "method": "GET",
+  "route": "/api/v1/activity/me",
+  "handler": "me",
+  "auth": "@UseGuards(JwtAuthGuard, PermissionsGuard) @RequirePermissions('activity:read')",
+  "e2e": false,
+  "ctrlSpec": false,
+  "moduleSpecs": 1,
+  "measured": {
+   "requests": 1,
+   "beyond401": false,
+   "success2xx": false
+  }
+ },
+ {
+  "module": "activity",
+  "file": "activity/activity.controller.ts",
+  "method": "GET",
+  "route": "/api/v1/activity/users/:userId",
+  "handler": "userActivity",
+  "auth": "@UseGuards(JwtAuthGuard, PermissionsGuard) @RequirePermissions('activity:read')",
+  "e2e": false,
+  "ctrlSpec": false,
+  "moduleSpecs": 1,
+  "measured": {
+   "requests": 1,
+   "beyond401": false,
+   "success2xx": false
+  }
+ },
+ {
+  "module": "activity",
+  "file": "activity/activity.controller.ts",
+  "method": "GET",
+  "route": "/api/v1/activity/users/:userId/sessions",
+  "handler": "sessions",
+  "auth": "@UseGuards(JwtAuthGuard, PermissionsGuard) @RequirePermissions('activity:read')",
+  "e2e": false,
+  "ctrlSpec": false,
+  "moduleSpecs": 1,
+  "measured": {
+   "requests": 1,
+   "beyond401": false,
+   "success2xx": false
+  }
+ },
+ {
+  "module": "activity",
+  "file": "activity/presence.controller.ts",
+  "method": "GET",
+  "route": "/api/v1/presence",
+  "handler": "list",
+  "auth": "@UseGuards(JwtAuthGuard, PermissionsGuard) @RequirePermissions('activity:read-all')",
+  "e2e": false,
+  "ctrlSpec": false,
+  "moduleSpecs": 1,
+  "measured": {
+   "requests": 1,
+   "beyond401": false,
+   "success2xx": false
+  }
+ },
+ {
+  "module": "activity",
+  "file": "activity/presence.controller.ts",
+  "method": "GET",
+  "route": "/api/v1/presence/:userId",
+  "handler": "get",
+  "auth": "@UseGuards(JwtAuthGuard, PermissionsGuard) @RequirePermissions('activity:read')",
+  "e2e": false,
+  "ctrlSpec": false,
+  "moduleSpecs": 1,
+  "measured": {
+   "requests": 1,
+   "beyond401": false,
+   "success2xx": false
+  }
+ },
+ {
+  "module": "analytics",
+  "file": "analytics/workforce-analytics.controller.ts",
+  "method": "GET",
+  "route": "/api/v1/analytics/headcount",
+  "handler": "headcount",
+  "auth": "@UseGuards(JwtAuthGuard, PermissionsGuard) @RequirePermissions('employees:read')",
+  "e2e": true,
+  "ctrlSpec": false,
+  "moduleSpecs": 0,
+  "measured": {
+   "requests": 2,
+   "beyond401": true,
+   "success2xx": false
+  }
+ },
+ {
+  "module": "app.controller.ts",
+  "file": "app.controller.ts",
+  "method": "GET",
+  "route": "/api/v1/",
+  "handler": "getHello",
+  "auth": "",
+  "e2e": true,
+  "ctrlSpec": true,
+  "moduleSpecs": 0,
+  "measured": {
+   "requests": 1,
+   "beyond401": true,
+   "success2xx": true
+  }
+ },
+ {
+  "module": "assets",
+  "file": "assets/asset-requests.controller.ts",
+  "method": "GET",
+  "route": "/api/v1/asset-requests",
+  "handler": "list",
+  "auth": "@UseGuards(JwtAuthGuard, PermissionsGuard) @RequirePermissions('asset-requests:review')",
+  "e2e": false,
+  "ctrlSpec": false,
+  "moduleSpecs": 0,
+  "measured": {
+   "requests": 1,
+   "beyond401": false,
+   "success2xx": false
+  }
+ },
+ {
+  "module": "assets",
+  "file": "assets/asset-requests.controller.ts",
+  "method": "POST",
+  "route": "/api/v1/asset-requests/:id/approve",
+  "handler": "approve",
+  "auth": "@UseGuards(JwtAuthGuard, PermissionsGuard) @RequirePermissions('asset-requests:review')",
+  "e2e": false,
+  "ctrlSpec": false,
+  "moduleSpecs": 0,
+  "measured": {
+   "requests": 1,
+   "beyond401": false,
+   "success2xx": false
+  }
+ },
+ {
+  "module": "assets",
+  "file": "assets/asset-requests.controller.ts",
+  "method": "POST",
+  "route": "/api/v1/asset-requests/:id/reject",
+  "handler": "reject",
+  "auth": "@UseGuards(JwtAuthGuard, PermissionsGuard) @RequirePermissions('asset-requests:review')",
+  "e2e": false,
+  "ctrlSpec": false,
+  "moduleSpecs": 0,
+  "measured": {
+   "requests": 1,
+   "beyond401": false,
+   "success2xx": false
+  }
+ },
+ {
+  "module": "assets",
+  "file": "assets/asset-requests.controller.ts",
+  "method": "GET",
+  "route": "/api/v1/my-assets",
+  "handler": "overview",
+  "auth": "@UseGuards(JwtAuthGuard, PermissionsGuard) @RequirePermissions('my-assets:read')",
+  "e2e": false,
+  "ctrlSpec": false,
+  "moduleSpecs": 0,
+  "measured": {
+   "requests": 1,
+   "beyond401": false,
+   "success2xx": false
+  }
+ },
+ {
+  "module": "assets",
+  "file": "assets/asset-requests.controller.ts",
+  "method": "POST",
+  "route": "/api/v1/my-assets/requests",
+  "handler": "createRequest",
+  "auth": "@UseGuards(JwtAuthGuard, PermissionsGuard) @RequirePermissions('my-assets:request')",
+  "e2e": false,
+  "ctrlSpec": false,
+  "moduleSpecs": 0,
+  "measured": {
+   "requests": 1,
+   "beyond401": false,
+   "success2xx": false
+  }
+ },
+ {
+  "module": "assets",
+  "file": "assets/asset-requests.controller.ts",
+  "method": "POST",
+  "route": "/api/v1/my-assets/requests/:id/cancel",
+  "handler": "cancelRequest",
+  "auth": "@UseGuards(JwtAuthGuard, PermissionsGuard) @RequirePermissions('my-assets:request')",
+  "e2e": false,
+  "ctrlSpec": false,
+  "moduleSpecs": 0,
+  "measured": {
+   "requests": 1,
+   "beyond401": false,
+   "success2xx": false
+  }
+ },
+ {
+  "module": "assets",
+  "file": "assets/asset-setup.controller.ts",
+  "method": "GET",
+  "route": "/api/v1/asset-categories",
+  "handler": "listCategories",
+  "auth": "@UseGuards(JwtAuthGuard, PermissionsGuard) @RequirePermissions('assets:read')",
+  "e2e": false,
+  "ctrlSpec": false,
+  "moduleSpecs": 0,
+  "measured": {
+   "requests": 1,
+   "beyond401": false,
+   "success2xx": false
+  }
+ },
+ {
+  "module": "assets",
+  "file": "assets/asset-setup.controller.ts",
+  "method": "POST",
+  "route": "/api/v1/asset-categories",
+  "handler": "createCategory",
+  "auth": "@UseGuards(JwtAuthGuard, PermissionsGuard) @RequirePermissions('asset-setup:manage')",
+  "e2e": false,
+  "ctrlSpec": false,
+  "moduleSpecs": 0,
+  "measured": {
+   "requests": 1,
+   "beyond401": false,
+   "success2xx": false
+  }
+ },
+ {
+  "module": "assets",
+  "file": "assets/asset-setup.controller.ts",
+  "method": "PATCH",
+  "route": "/api/v1/asset-categories/:id",
+  "handler": "updateCategory",
+  "auth": "@UseGuards(JwtAuthGuard, PermissionsGuard) @RequirePermissions('asset-setup:manage')",
+  "e2e": false,
+  "ctrlSpec": false,
+  "moduleSpecs": 0,
+  "measured": {
+   "requests": 1,
+   "beyond401": false,
+   "success2xx": false
+  }
+ },
+ {
+  "module": "assets",
+  "file": "assets/asset-setup.controller.ts",
+  "method": "DELETE",
+  "route": "/api/v1/asset-categories/:id",
+  "handler": "removeCategory",
+  "auth": "@UseGuards(JwtAuthGuard, PermissionsGuard) @RequirePermissions('asset-setup:manage')",
+  "e2e": false,
+  "ctrlSpec": false,
+  "moduleSpecs": 0,
+  "measured": {
+   "requests": 1,
+   "beyond401": false,
+   "success2xx": false
+  }
+ },
+ {
+  "module": "assets",
+  "file": "assets/asset-setup.controller.ts",
+  "method": "GET",
+  "route": "/api/v1/asset-locations",
+  "handler": "listLocations",
+  "auth": "@UseGuards(JwtAuthGuard, PermissionsGuard) @RequirePermissions('assets:read')",
+  "e2e": false,
+  "ctrlSpec": false,
+  "moduleSpecs": 0,
+  "measured": {
+   "requests": 1,
+   "beyond401": false,
+   "success2xx": false
+  }
+ },
+ {
+  "module": "assets",
+  "file": "assets/asset-setup.controller.ts",
+  "method": "POST",
+  "route": "/api/v1/asset-locations",
+  "handler": "createLocation",
+  "auth": "@UseGuards(JwtAuthGuard, PermissionsGuard) @RequirePermissions('asset-setup:manage')",
+  "e2e": false,
+  "ctrlSpec": false,
+  "moduleSpecs": 0,
+  "measured": {
+   "requests": 1,
+   "beyond401": false,
+   "success2xx": false
+  }
+ },
+ {
+  "module": "assets",
+  "file": "assets/asset-setup.controller.ts",
+  "method": "PATCH",
+  "route": "/api/v1/asset-locations/:id",
+  "handler": "updateLocation",
+  "auth": "@UseGuards(JwtAuthGuard, PermissionsGuard) @RequirePermissions('asset-setup:manage')",
+  "e2e": false,
+  "ctrlSpec": false,
+  "moduleSpecs": 0,
+  "measured": {
+   "requests": 1,
+   "beyond401": false,
+   "success2xx": false
+  }
+ },
+ {
+  "module": "assets",
+  "file": "assets/asset-setup.controller.ts",
+  "method": "DELETE",
+  "route": "/api/v1/asset-locations/:id",
+  "handler": "removeLocation",
+  "auth": "@UseGuards(JwtAuthGuard, PermissionsGuard) @RequirePermissions('asset-setup:manage')",
+  "e2e": false,
+  "ctrlSpec": false,
+  "moduleSpecs": 0,
+  "measured": {
+   "requests": 1,
+   "beyond401": false,
+   "success2xx": false
+  }
+ },
+ {
+  "module": "assets",
+  "file": "assets/asset-setup.controller.ts",
+  "method": "GET",
+  "route": "/api/v1/asset-vendors",
+  "handler": "listVendors",
+  "auth": "@UseGuards(JwtAuthGuard, PermissionsGuard) @RequirePermissions('assets:read')",
+  "e2e": false,
+  "ctrlSpec": false,
+  "moduleSpecs": 0,
+  "measured": {
+   "requests": 1,
+   "beyond401": false,
+   "success2xx": false
+  }
+ },
+ {
+  "module": "assets",
+  "file": "assets/asset-setup.controller.ts",
+  "method": "POST",
+  "route": "/api/v1/asset-vendors",
+  "handler": "createVendor",
+  "auth": "@UseGuards(JwtAuthGuard, PermissionsGuard) @RequirePermissions('asset-setup:manage')",
+  "e2e": false,
+  "ctrlSpec": false,
+  "moduleSpecs": 0,
+  "measured": {
+   "requests": 1,
+   "beyond401": false,
+   "success2xx": false
+  }
+ },
+ {
+  "module": "assets",
+  "file": "assets/asset-setup.controller.ts",
+  "method": "PATCH",
+  "route": "/api/v1/asset-vendors/:id",
+  "handler": "updateVendor",
+  "auth": "@UseGuards(JwtAuthGuard, PermissionsGuard) @RequirePermissions('asset-setup:manage')",
+  "e2e": false,
+  "ctrlSpec": false,
+  "moduleSpecs": 0,
+  "measured": {
+   "requests": 1,
+   "beyond401": false,
+   "success2xx": false
+  }
+ },
+ {
+  "module": "assets",
+  "file": "assets/asset-setup.controller.ts",
+  "method": "DELETE",
+  "route": "/api/v1/asset-vendors/:id",
+  "handler": "removeVendor",
+  "auth": "@UseGuards(JwtAuthGuard, PermissionsGuard) @RequirePermissions('asset-setup:manage')",
+  "e2e": false,
+  "ctrlSpec": false,
+  "moduleSpecs": 0,
+  "measured": {
+   "requests": 1,
+   "beyond401": false,
+   "success2xx": false
+  }
+ },
+ {
+  "module": "assets",
+  "file": "assets/assets.controller.ts",
+  "method": "GET",
+  "route": "/api/v1/assets",
+  "handler": "list",
+  "auth": "@UseGuards(JwtAuthGuard, PermissionsGuard) @RequirePermissions('assets:read')",
+  "e2e": false,
+  "ctrlSpec": false,
+  "moduleSpecs": 0,
+  "measured": {
+   "requests": 1,
+   "beyond401": false,
+   "success2xx": false
+  }
+ },
+ {
+  "module": "assets",
+  "file": "assets/assets.controller.ts",
+  "method": "GET",
+  "route": "/api/v1/assets/filters",
+  "handler": "filters",
+  "auth": "@UseGuards(JwtAuthGuard, PermissionsGuard) @RequirePermissions('assets:read')",
+  "e2e": false,
+  "ctrlSpec": false,
+  "moduleSpecs": 0,
+  "measured": {
+   "requests": 1,
+   "beyond401": false,
+   "success2xx": false
+  }
+ },
+ {
+  "module": "assets",
+  "file": "assets/assets.controller.ts",
+  "method": "GET",
+  "route": "/api/v1/assets/assignable-employees",
+  "handler": "assignableEmployees",
+  "auth": "@UseGuards(JwtAuthGuard, PermissionsGuard) @RequirePermissions('assets:assign')",
+  "e2e": false,
+  "ctrlSpec": false,
+  "moduleSpecs": 0,
+  "measured": {
+   "requests": 1,
+   "beyond401": false,
+   "success2xx": false
+  }
+ },
+ {
+  "module": "assets",
+  "file": "assets/assets.controller.ts",
+  "method": "GET",
+  "route": "/api/v1/assets/documents/:documentId/download",
+  "handler": "downloadDocument",
+  "auth": "@UseGuards(JwtAuthGuard, PermissionsGuard) @RequirePermissions('assets:read')",
+  "e2e": false,
+  "ctrlSpec": false,
+  "moduleSpecs": 0,
+  "measured": {
+   "requests": 1,
+   "beyond401": false,
+   "success2xx": false
+  }
+ },
+ {
+  "module": "assets",
+  "file": "assets/assets.controller.ts",
+  "method": "DELETE",
+  "route": "/api/v1/assets/documents/:documentId",
+  "handler": "removeDocument",
+  "auth": "@UseGuards(JwtAuthGuard, PermissionsGuard) @RequirePermissions('assets:update')",
+  "e2e": false,
+  "ctrlSpec": false,
+  "moduleSpecs": 0,
+  "measured": {
+   "requests": 1,
+   "beyond401": false,
+   "success2xx": false
+  }
+ },
+ {
+  "module": "assets",
+  "file": "assets/assets.controller.ts",
+  "method": "GET",
+  "route": "/api/v1/assets/:id",
+  "handler": "get",
+  "auth": "@UseGuards(JwtAuthGuard, PermissionsGuard) @RequirePermissions('assets:read')",
+  "e2e": false,
+  "ctrlSpec": false,
+  "moduleSpecs": 0,
+  "measured": {
+   "requests": 1,
+   "beyond401": false,
+   "success2xx": false
+  }
+ },
+ {
+  "module": "assets",
+  "file": "assets/assets.controller.ts",
+  "method": "POST",
+  "route": "/api/v1/assets",
+  "handler": "create",
+  "auth": "@UseGuards(JwtAuthGuard, PermissionsGuard) @RequirePermissions('assets:create')",
+  "e2e": false,
+  "ctrlSpec": false,
+  "moduleSpecs": 0,
+  "measured": {
+   "requests": 1,
+   "beyond401": false,
+   "success2xx": false
+  }
+ },
+ {
+  "module": "assets",
+  "file": "assets/assets.controller.ts",
+  "method": "PATCH",
+  "route": "/api/v1/assets/:id",
+  "handler": "update",
+  "auth": "@UseGuards(JwtAuthGuard, PermissionsGuard) @RequirePermissions('assets:update')",
+  "e2e": false,
+  "ctrlSpec": false,
+  "moduleSpecs": 0,
+  "measured": {
+   "requests": 1,
+   "beyond401": false,
+   "success2xx": false
+  }
+ },
+ {
+  "module": "assets",
+  "file": "assets/assets.controller.ts",
+  "method": "DELETE",
+  "route": "/api/v1/assets/:id",
+  "handler": "remove",
+  "auth": "@UseGuards(JwtAuthGuard, PermissionsGuard) @RequirePermissions('assets:delete')",
+  "e2e": false,
+  "ctrlSpec": false,
+  "moduleSpecs": 0,
+  "measured": {
+   "requests": 1,
+   "beyond401": false,
+   "success2xx": false
+  }
+ },
+ {
+  "module": "assets",
+  "file": "assets/assets.controller.ts",
+  "method": "POST",
+  "route": "/api/v1/assets/:id/assign",
+  "handler": "assign",
+  "auth": "@UseGuards(JwtAuthGuard, PermissionsGuard) @RequirePermissions('assets:assign')",
+  "e2e": false,
+  "ctrlSpec": false,
+  "moduleSpecs": 0,
+  "measured": {
+   "requests": 1,
+   "beyond401": false,
+   "success2xx": false
+  }
+ },
+ {
+  "module": "assets",
+  "file": "assets/assets.controller.ts",
+  "method": "POST",
+  "route": "/api/v1/assets/:id/return",
+  "handler": "markReturned",
+  "auth": "@UseGuards(JwtAuthGuard, PermissionsGuard) @RequirePermissions('assets:assign')",
+  "e2e": false,
+  "ctrlSpec": false,
+  "moduleSpecs": 0,
+  "measured": {
+   "requests": 1,
+   "beyond401": false,
+   "success2xx": false
+  }
+ },
+ {
+  "module": "assets",
+  "file": "assets/assets.controller.ts",
+  "method": "POST",
+  "route": "/api/v1/assets/:id/maintenance",
+  "handler": "startMaintenance",
+  "auth": "@UseGuards(JwtAuthGuard, PermissionsGuard) @RequirePermissions('assets:maintain')",
+  "e2e": false,
+  "ctrlSpec": false,
+  "moduleSpecs": 0,
+  "measured": {
+   "requests": 1,
+   "beyond401": false,
+   "success2xx": false
+  }
+ },
+ {
+  "module": "assets",
+  "file": "assets/assets.controller.ts",
+  "method": "POST",
+  "route": "/api/v1/assets/:id/maintenance/resolve",
+  "handler": "resolveMaintenance",
+  "auth": "@UseGuards(JwtAuthGuard, PermissionsGuard) @RequirePermissions('assets:maintain')",
+  "e2e": false,
+  "ctrlSpec": false,
+  "moduleSpecs": 0,
+  "measured": {
+   "requests": 1,
+   "beyond401": false,
+   "success2xx": false
+  }
+ },
+ {
+  "module": "assets",
+  "file": "assets/assets.controller.ts",
+  "method": "POST",
+  "route": "/api/v1/assets/:id/retire",
+  "handler": "retire",
+  "auth": "@UseGuards(JwtAuthGuard, PermissionsGuard) @RequirePermissions('assets:retire')",
+  "e2e": false,
+  "ctrlSpec": false,
+  "moduleSpecs": 0,
+  "measured": {
+   "requests": 1,
+   "beyond401": false,
+   "success2xx": false
+  }
+ },
+ {
+  "module": "assets",
+  "file": "assets/assets.controller.ts",
+  "method": "POST",
+  "route": "/api/v1/assets/:id/restore",
+  "handler": "restore",
+  "auth": "@UseGuards(JwtAuthGuard, PermissionsGuard) @RequirePermissions('assets:retire')",
+  "e2e": false,
+  "ctrlSpec": false,
+  "moduleSpecs": 0,
+  "measured": {
+   "requests": 1,
+   "beyond401": false,
+   "success2xx": false
+  }
+ },
+ {
+  "module": "assets",
+  "file": "assets/assets.controller.ts",
+  "method": "POST",
+  "route": "/api/v1/assets/:id/documents",
+  "handler": "uploadDocument",
+  "auth": "@UseGuards(JwtAuthGuard, PermissionsGuard) @RequirePermissions('assets:update') @UseFilters(MulterExceptionFilter) @UseInterceptors(FileInterceptor('file', attachmentMulterOptions))",
+  "e2e": false,
+  "ctrlSpec": false,
+  "moduleSpecs": 0,
+  "measured": {
+   "requests": 1,
+   "beyond401": false,
+   "success2xx": false
+  }
+ },
+ {
+  "module": "attendance",
+  "file": "attendance/attendance.controller.ts",
+  "method": "GET",
+  "route": "/api/v1/attendance",
+  "handler": "list",
+  "auth": "@UseGuards(JwtAuthGuard, PermissionsGuard) @RequirePermissions('attendance:read')",
+  "e2e": false,
+  "ctrlSpec": false,
+  "moduleSpecs": 2,
+  "measured": {
+   "requests": 1,
+   "beyond401": false,
+   "success2xx": false
+  }
+ },
+ {
+  "module": "attendance",
+  "file": "attendance/attendance.controller.ts",
+  "method": "GET",
+  "route": "/api/v1/attendance/report",
+  "handler": "report",
+  "auth": "@UseGuards(JwtAuthGuard, PermissionsGuard) @RequirePermissions('attendance:read')",
+  "e2e": false,
+  "ctrlSpec": false,
+  "moduleSpecs": 2,
+  "measured": {
+   "requests": 1,
+   "beyond401": false,
+   "success2xx": false
+  }
+ },
+ {
+  "module": "attendance",
+  "file": "attendance/attendance.controller.ts",
+  "method": "GET",
+  "route": "/api/v1/attendance/daily-summary",
+  "handler": "dailySummary",
+  "auth": "@UseGuards(JwtAuthGuard, PermissionsGuard) @RequirePermissions('attendance:read')",
+  "e2e": false,
+  "ctrlSpec": false,
+  "moduleSpecs": 2,
+  "measured": {
+   "requests": 1,
+   "beyond401": false,
+   "success2xx": false
+  }
+ },
+ {
+  "module": "attendance",
+  "file": "attendance/attendance.controller.ts",
+  "method": "POST",
+  "route": "/api/v1/attendance/check-in",
+  "handler": "checkIn",
+  "auth": "@UseGuards(JwtAuthGuard, PermissionsGuard) @HttpCode(HttpStatus.OK) @RequirePermissions('attendance:check-in')",
+  "e2e": false,
+  "ctrlSpec": false,
+  "moduleSpecs": 2,
+  "measured": {
+   "requests": 1,
+   "beyond401": false,
+   "success2xx": false
+  }
+ },
+ {
+  "module": "attendance",
+  "file": "attendance/attendance.controller.ts",
+  "method": "POST",
+  "route": "/api/v1/attendance/check-out",
+  "handler": "checkOut",
+  "auth": "@UseGuards(JwtAuthGuard, PermissionsGuard) @HttpCode(HttpStatus.OK) @RequirePermissions('attendance:check-out')",
+  "e2e": false,
+  "ctrlSpec": false,
+  "moduleSpecs": 2,
+  "measured": {
+   "requests": 1,
+   "beyond401": false,
+   "success2xx": false
+  }
+ },
+ {
+  "module": "attendance",
+  "file": "attendance/attendance.controller.ts",
+  "method": "POST",
+  "route": "/api/v1/attendance/manual",
+  "handler": "markForEmployee",
+  "auth": "@UseGuards(JwtAuthGuard, PermissionsGuard) @RequirePermissions('attendance:correct')",
+  "e2e": false,
+  "ctrlSpec": false,
+  "moduleSpecs": 2,
+  "measured": {
+   "requests": 1,
+   "beyond401": false,
+   "success2xx": false
+  }
+ },
+ {
+  "module": "attendance",
+  "file": "attendance/attendance.controller.ts",
+  "method": "GET",
+  "route": "/api/v1/attendance/:attendanceId",
+  "handler": "get",
+  "auth": "@UseGuards(JwtAuthGuard, PermissionsGuard) @RequirePermissions('attendance:read')",
+  "e2e": false,
+  "ctrlSpec": false,
+  "moduleSpecs": 2,
+  "measured": {
+   "requests": 1,
+   "beyond401": false,
+   "success2xx": false
+  }
+ },
+ {
+  "module": "attendance",
+  "file": "attendance/attendance.controller.ts",
+  "method": "PATCH",
+  "route": "/api/v1/attendance/:attendanceId",
+  "handler": "update",
+  "auth": "@UseGuards(JwtAuthGuard, PermissionsGuard) @RequirePermissions('attendance:correct')",
+  "e2e": false,
+  "ctrlSpec": false,
+  "moduleSpecs": 2,
+  "measured": {
+   "requests": 1,
+   "beyond401": false,
+   "success2xx": false
+  }
+ },
+ {
+  "module": "attendance",
+  "file": "attendance/attendance.controller.ts",
+  "method": "POST",
+  "route": "/api/v1/attendance/:attendanceId/correct",
+  "handler": "correctAttendance",
+  "auth": "@UseGuards(JwtAuthGuard, PermissionsGuard) @RequirePermissions('attendance:correct')",
+  "e2e": false,
+  "ctrlSpec": false,
+  "moduleSpecs": 2,
+  "measured": {
+   "requests": 1,
+   "beyond401": false,
+   "success2xx": false
+  }
+ },
+ {
+  "module": "attendance",
+  "file": "attendance/employee-attendance.controller.ts",
+  "method": "GET",
+  "route": "/api/v1/employees/:employeeId/attendance",
+  "handler": "list",
+  "auth": "@UseGuards(JwtAuthGuard, PermissionsGuard) @RequirePermissions('attendance:read')",
+  "e2e": false,
+  "ctrlSpec": false,
+  "moduleSpecs": 2,
+  "measured": {
+   "requests": 1,
+   "beyond401": false,
+   "success2xx": false
+  }
+ },
+ {
+  "module": "audit",
+  "file": "audit/audit-logs.controller.ts",
+  "method": "GET",
+  "route": "/api/v1/audit-logs",
+  "handler": "list",
+  "auth": "@UseGuards(JwtAuthGuard, PermissionsGuard) @RequirePermissions('audit-logs:read')",
+  "e2e": true,
+  "ctrlSpec": false,
+  "moduleSpecs": 0,
+  "measured": {
+   "requests": 2,
+   "beyond401": true,
+   "success2xx": false
+  }
+ },
+ {
+  "module": "audit",
+  "file": "audit/audit-logs.controller.ts",
+  "method": "GET",
+  "route": "/api/v1/audit-logs/:id",
+  "handler": "get",
+  "auth": "@UseGuards(JwtAuthGuard, PermissionsGuard) @RequirePermissions('audit-logs:read')",
+  "e2e": false,
+  "ctrlSpec": false,
+  "moduleSpecs": 0,
+  "measured": {
+   "requests": 1,
+   "beyond401": false,
+   "success2xx": false
+  }
+ },
+ {
+  "module": "audit-flags",
+  "file": "audit-flags/audit-flags.controller.ts",
+  "method": "GET",
+  "route": "/api/v1/audit-flags",
+  "handler": "list",
+  "auth": "@UseGuards(JwtAuthGuard, PermissionsGuard) @RequirePermissions('audit-flags:read')",
+  "e2e": true,
+  "ctrlSpec": false,
+  "moduleSpecs": 2,
+  "measured": {
+   "requests": 2,
+   "beyond401": true,
+   "success2xx": false
+  }
+ },
+ {
+  "module": "audit-flags",
+  "file": "audit-flags/audit-flags.controller.ts",
+  "method": "GET",
+  "route": "/api/v1/audit-flags/summary",
+  "handler": "summary",
+  "auth": "@UseGuards(JwtAuthGuard, PermissionsGuard) @RequirePermissions('audit-flags:read')",
+  "e2e": false,
+  "ctrlSpec": false,
+  "moduleSpecs": 2,
+  "measured": {
+   "requests": 1,
+   "beyond401": false,
+   "success2xx": false
+  }
+ },
+ {
+  "module": "audit-flags",
+  "file": "audit-flags/audit-flags.controller.ts",
+  "method": "GET",
+  "route": "/api/v1/audit-flags/filters",
+  "handler": "filters",
+  "auth": "@UseGuards(JwtAuthGuard, PermissionsGuard) @RequirePermissions('audit-flags:read')",
+  "e2e": false,
+  "ctrlSpec": false,
+  "moduleSpecs": 2,
+  "measured": {
+   "requests": 1,
+   "beyond401": false,
+   "success2xx": false
+  }
+ },
+ {
+  "module": "audit-flags",
+  "file": "audit-flags/audit-flags.controller.ts",
+  "method": "POST",
+  "route": "/api/v1/audit-flags/scan",
+  "handler": "scan",
+  "auth": "@UseGuards(JwtAuthGuard, PermissionsGuard) @HttpCode(HttpStatus.OK) @RequirePermissions('audit-flags:manage')",
+  "e2e": false,
+  "ctrlSpec": false,
+  "moduleSpecs": 2,
+  "measured": {
+   "requests": 1,
+   "beyond401": false,
+   "success2xx": false
+  }
+ },
+ {
+  "module": "audit-flags",
+  "file": "audit-flags/audit-flags.controller.ts",
+  "method": "GET",
+  "route": "/api/v1/audit-flags/:id",
+  "handler": "get",
+  "auth": "@UseGuards(JwtAuthGuard, PermissionsGuard) @RequirePermissions('audit-flags:read')",
+  "e2e": false,
+  "ctrlSpec": false,
+  "moduleSpecs": 2,
+  "measured": {
+   "requests": 1,
+   "beyond401": false,
+   "success2xx": false
+  }
+ },
+ {
+  "module": "audit-flags",
+  "file": "audit-flags/audit-flags.controller.ts",
+  "method": "PATCH",
+  "route": "/api/v1/audit-flags/:id/status",
+  "handler": "setStatus",
+  "auth": "@UseGuards(JwtAuthGuard, PermissionsGuard) @RequirePermissions('audit-flags:manage')",
+  "e2e": false,
+  "ctrlSpec": false,
+  "moduleSpecs": 2,
+  "measured": {
+   "requests": 1,
+   "beyond401": false,
+   "success2xx": false
+  }
+ },
+ {
+  "module": "audit-flags",
+  "file": "audit-flags/audit-flags.controller.ts",
+  "method": "POST",
+  "route": "/api/v1/audit-flags/:id/resolve",
+  "handler": "resolve",
+  "auth": "@UseGuards(JwtAuthGuard, PermissionsGuard) @HttpCode(HttpStatus.OK) @RequirePermissions('audit-flags:manage')",
+  "e2e": false,
+  "ctrlSpec": false,
+  "moduleSpecs": 2,
+  "measured": {
+   "requests": 1,
+   "beyond401": false,
+   "success2xx": false
+  }
+ },
+ {
+  "module": "audit-flags",
+  "file": "audit-flags/audit-flags.controller.ts",
+  "method": "POST",
+  "route": "/api/v1/audit-flags/:id/dismiss",
+  "handler": "dismiss",
+  "auth": "@UseGuards(JwtAuthGuard, PermissionsGuard) @HttpCode(HttpStatus.OK) @RequirePermissions('audit-flags:manage')",
+  "e2e": false,
+  "ctrlSpec": false,
+  "moduleSpecs": 2,
+  "measured": {
+   "requests": 1,
+   "beyond401": false,
+   "success2xx": false
+  }
+ },
+ {
+  "module": "audit-flags",
+  "file": "audit-flags/audit-flags.controller.ts",
+  "method": "POST",
+  "route": "/api/v1/audit-flags/:id/assign",
+  "handler": "assign",
+  "auth": "@UseGuards(JwtAuthGuard, PermissionsGuard) @HttpCode(HttpStatus.OK) @RequirePermissions('audit-flags:manage')",
+  "e2e": false,
+  "ctrlSpec": false,
+  "moduleSpecs": 2,
+  "measured": {
+   "requests": 1,
+   "beyond401": false,
+   "success2xx": false
+  }
+ },
+ {
+  "module": "auth",
+  "file": "auth/auth.controller.ts",
+  "method": "POST",
+  "route": "/api/v1/auth/register",
+  "handler": "register",
+  "auth": "@Throttle(AUTH_THROTTLE) @HttpCode(HttpStatus.CREATED)",
+  "e2e": true,
+  "ctrlSpec": true,
+  "moduleSpecs": 6,
+  "measured": {
+   "requests": 5,
+   "beyond401": true,
+   "success2xx": true
+  }
+ },
+ {
+  "module": "auth",
+  "file": "auth/auth.controller.ts",
+  "method": "POST",
+  "route": "/api/v1/auth/login",
+  "handler": "login",
+  "auth": "@Throttle(AUTH_THROTTLE) @HttpCode(HttpStatus.OK)",
+  "e2e": true,
+  "ctrlSpec": true,
+  "moduleSpecs": 6,
+  "measured": {
+   "requests": 54,
+   "beyond401": true,
+   "success2xx": true
+  }
+ },
+ {
+  "module": "auth",
+  "file": "auth/auth.controller.ts",
+  "method": "POST",
+  "route": "/api/v1/auth/logout",
+  "handler": "logout",
+  "auth": "@UseGuards(JwtAuthGuard) @HttpCode(HttpStatus.OK)",
+  "e2e": true,
+  "ctrlSpec": true,
+  "moduleSpecs": 6,
+  "measured": {
+   "requests": 2,
+   "beyond401": true,
+   "success2xx": true
+  }
+ },
+ {
+  "module": "auth",
+  "file": "auth/auth.controller.ts",
+  "method": "GET",
+  "route": "/api/v1/auth/me",
+  "handler": "me",
+  "auth": "@UseGuards(JwtAuthGuard)",
+  "e2e": true,
+  "ctrlSpec": true,
+  "moduleSpecs": 6,
+  "measured": {
+   "requests": 14,
+   "beyond401": true,
+   "success2xx": true
+  }
+ },
+ {
+  "module": "auth",
+  "file": "auth/auth.controller.ts",
+  "method": "POST",
+  "route": "/api/v1/auth/forgot-password",
+  "handler": "forgotPassword",
+  "auth": "@Throttle(AUTH_THROTTLE) @HttpCode(HttpStatus.OK)",
+  "e2e": true,
+  "ctrlSpec": true,
+  "moduleSpecs": 6,
+  "measured": {
+   "requests": 2,
+   "beyond401": true,
+   "success2xx": true
+  }
+ },
+ {
+  "module": "auth",
+  "file": "auth/auth.controller.ts",
+  "method": "POST",
+  "route": "/api/v1/auth/reset-password",
+  "handler": "resetPassword",
+  "auth": "@Throttle(AUTH_THROTTLE) @HttpCode(HttpStatus.OK)",
+  "e2e": true,
+  "ctrlSpec": true,
+  "moduleSpecs": 6,
+  "measured": {
+   "requests": 2,
+   "beyond401": true,
+   "success2xx": false
+  }
+ },
+ {
+  "module": "bank-details",
+  "file": "bank-details/bank-detail-requests.controller.ts",
+  "method": "GET",
+  "route": "/api/v1/bank-detail-requests",
+  "handler": "list",
+  "auth": "@UseGuards(JwtAuthGuard, PermissionsGuard) @RequirePermissions('employee-bank-details:approve')",
+  "e2e": false,
+  "ctrlSpec": false,
+  "moduleSpecs": 1,
+  "measured": {
+   "requests": 1,
+   "beyond401": false,
+   "success2xx": false
+  }
+ },
+ {
+  "module": "bank-details",
+  "file": "bank-details/bank-detail-requests.controller.ts",
+  "method": "GET",
+  "route": "/api/v1/bank-detail-requests/:id/reveal",
+  "handler": "reveal",
+  "auth": "@UseGuards(JwtAuthGuard, PermissionsGuard) @RequirePermissions('employee-bank-details:approve')",
+  "e2e": false,
+  "ctrlSpec": false,
+  "moduleSpecs": 1,
+  "measured": {
+   "requests": 1,
+   "beyond401": false,
+   "success2xx": false
+  }
+ },
+ {
+  "module": "bank-details",
+  "file": "bank-details/bank-detail-requests.controller.ts",
+  "method": "POST",
+  "route": "/api/v1/bank-detail-requests/:id/approve",
+  "handler": "approve",
+  "auth": "@UseGuards(JwtAuthGuard, PermissionsGuard) @RequirePermissions('employee-bank-details:approve') @HttpCode(HttpStatus.OK)",
+  "e2e": false,
+  "ctrlSpec": false,
+  "moduleSpecs": 1,
+  "measured": {
+   "requests": 1,
+   "beyond401": false,
+   "success2xx": false
+  }
+ },
+ {
+  "module": "bank-details",
+  "file": "bank-details/bank-detail-requests.controller.ts",
+  "method": "POST",
+  "route": "/api/v1/bank-detail-requests/:id/reject",
+  "handler": "reject",
+  "auth": "@UseGuards(JwtAuthGuard, PermissionsGuard) @RequirePermissions('employee-bank-details:approve') @HttpCode(HttpStatus.OK)",
+  "e2e": false,
+  "ctrlSpec": false,
+  "moduleSpecs": 1,
+  "measured": {
+   "requests": 1,
+   "beyond401": false,
+   "success2xx": false
+  }
+ },
+ {
+  "module": "bank-details",
+  "file": "bank-details/bank-details.controller.ts",
+  "method": "GET",
+  "route": "/api/v1/employees/:employeeId/bank-details",
+  "handler": "get",
+  "auth": "@UseGuards(JwtAuthGuard, PermissionsGuard) @RequirePermissions('employee-bank-details:read')",
+  "e2e": true,
+  "ctrlSpec": false,
+  "moduleSpecs": 1,
+  "measured": {
+   "requests": 2,
+   "beyond401": true,
+   "success2xx": false
+  }
+ },
+ {
+  "module": "bank-details",
+  "file": "bank-details/bank-details.controller.ts",
+  "method": "POST",
+  "route": "/api/v1/employees/:employeeId/bank-details/change-requests",
+  "handler": "requestChange",
+  "auth": "@UseGuards(JwtAuthGuard, PermissionsGuard) @RequirePermissions('employee-bank-details:update')",
+  "e2e": false,
+  "ctrlSpec": false,
+  "moduleSpecs": 1,
+  "measured": {
+   "requests": 1,
+   "beyond401": false,
+   "success2xx": false
+  }
+ },
+ {
+  "module": "bank-details",
+  "file": "bank-details/bank-details.controller.ts",
+  "method": "DELETE",
+  "route": "/api/v1/employees/:employeeId/bank-details/change-requests/:requestId",
+  "handler": "cancel",
+  "auth": "@UseGuards(JwtAuthGuard, PermissionsGuard) @HttpCode(HttpStatus.OK) @RequirePermissions('employee-bank-details:update')",
+  "e2e": false,
+  "ctrlSpec": false,
+  "moduleSpecs": 1,
+  "measured": {
+   "requests": 1,
+   "beyond401": false,
+   "success2xx": false
+  }
+ },
+ {
+  "module": "billing",
+  "file": "billing/clients/client-industries.controller.ts",
+  "method": "GET",
+  "route": "/api/v1/client-industries",
+  "handler": "list",
+  "auth": "@UseGuards(JwtAuthGuard, PermissionsGuard) @RequirePermissions('clients:read')",
+  "e2e": false,
+  "ctrlSpec": false,
+  "moduleSpecs": 4,
+  "measured": {
+   "requests": 1,
+   "beyond401": false,
+   "success2xx": false
+  }
+ },
+ {
+  "module": "billing",
+  "file": "billing/clients/client-industries.controller.ts",
+  "method": "POST",
+  "route": "/api/v1/client-industries",
+  "handler": "create",
+  "auth": "@UseGuards(JwtAuthGuard, PermissionsGuard) @RequirePermissions('client-industries:manage')",
+  "e2e": false,
+  "ctrlSpec": false,
+  "moduleSpecs": 4,
+  "measured": {
+   "requests": 1,
+   "beyond401": false,
+   "success2xx": false
+  }
+ },
+ {
+  "module": "billing",
+  "file": "billing/clients/client-industries.controller.ts",
+  "method": "PATCH",
+  "route": "/api/v1/client-industries/:id",
+  "handler": "update",
+  "auth": "@UseGuards(JwtAuthGuard, PermissionsGuard) @RequirePermissions('client-industries:manage')",
+  "e2e": false,
+  "ctrlSpec": false,
+  "moduleSpecs": 4,
+  "measured": {
+   "requests": 1,
+   "beyond401": false,
+   "success2xx": false
+  }
+ },
+ {
+  "module": "billing",
+  "file": "billing/clients/client-industries.controller.ts",
+  "method": "DELETE",
+  "route": "/api/v1/client-industries/:id",
+  "handler": "remove",
+  "auth": "@UseGuards(JwtAuthGuard, PermissionsGuard) @RequirePermissions('client-industries:manage')",
+  "e2e": false,
+  "ctrlSpec": false,
+  "moduleSpecs": 4,
+  "measured": {
+   "requests": 1,
+   "beyond401": false,
+   "success2xx": false
+  }
+ },
+ {
+  "module": "billing",
+  "file": "billing/clients/clients.controller.ts",
+  "method": "GET",
+  "route": "/api/v1/clients",
+  "handler": "list",
+  "auth": "@UseGuards(JwtAuthGuard, PermissionsGuard) @RequirePermissions('clients:read')",
+  "e2e": false,
+  "ctrlSpec": false,
+  "moduleSpecs": 4,
+  "measured": {
+   "requests": 1,
+   "beyond401": false,
+   "success2xx": false
+  }
+ },
+ {
+  "module": "billing",
+  "file": "billing/clients/clients.controller.ts",
+  "method": "GET",
+  "route": "/api/v1/clients/filters",
+  "handler": "filters",
+  "auth": "@UseGuards(JwtAuthGuard, PermissionsGuard) @RequirePermissions('clients:read')",
+  "e2e": false,
+  "ctrlSpec": false,
+  "moduleSpecs": 4,
+  "measured": {
+   "requests": 1,
+   "beyond401": false,
+   "success2xx": false
+  }
+ },
+ {
+  "module": "billing",
+  "file": "billing/clients/clients.controller.ts",
+  "method": "GET",
+  "route": "/api/v1/clients/:id",
+  "handler": "get",
+  "auth": "@UseGuards(JwtAuthGuard, PermissionsGuard) @RequirePermissions('clients:read')",
+  "e2e": false,
+  "ctrlSpec": false,
+  "moduleSpecs": 4,
+  "measured": {
+   "requests": 1,
+   "beyond401": false,
+   "success2xx": false
+  }
+ },
+ {
+  "module": "billing",
+  "file": "billing/clients/clients.controller.ts",
+  "method": "POST",
+  "route": "/api/v1/clients",
+  "handler": "create",
+  "auth": "@UseGuards(JwtAuthGuard, PermissionsGuard) @RequirePermissions('clients:create')",
+  "e2e": false,
+  "ctrlSpec": false,
+  "moduleSpecs": 4,
+  "measured": {
+   "requests": 1,
+   "beyond401": false,
+   "success2xx": false
+  }
+ },
+ {
+  "module": "billing",
+  "file": "billing/clients/clients.controller.ts",
+  "method": "PATCH",
+  "route": "/api/v1/clients/:id",
+  "handler": "update",
+  "auth": "@UseGuards(JwtAuthGuard, PermissionsGuard) @RequirePermissions('clients:update')",
+  "e2e": false,
+  "ctrlSpec": false,
+  "moduleSpecs": 4,
+  "measured": {
+   "requests": 1,
+   "beyond401": false,
+   "success2xx": false
+  }
+ },
+ {
+  "module": "billing",
+  "file": "billing/clients/clients.controller.ts",
+  "method": "DELETE",
+  "route": "/api/v1/clients/:id",
+  "handler": "remove",
+  "auth": "@UseGuards(JwtAuthGuard, PermissionsGuard) @RequirePermissions('clients:delete')",
+  "e2e": false,
+  "ctrlSpec": false,
+  "moduleSpecs": 4,
+  "measured": {
+   "requests": 1,
+   "beyond401": false,
+   "success2xx": false
+  }
+ },
+ {
+  "module": "billing",
+  "file": "billing/invoices/invoices.controller.ts",
+  "method": "GET",
+  "route": "/api/v1/invoices",
+  "handler": "list",
+  "auth": "@UseGuards(JwtAuthGuard, PermissionsGuard) @RequirePermissions('invoices:read')",
+  "e2e": false,
+  "ctrlSpec": false,
+  "moduleSpecs": 4,
+  "measured": {
+   "requests": 1,
+   "beyond401": false,
+   "success2xx": false
+  }
+ },
+ {
+  "module": "billing",
+  "file": "billing/invoices/invoices.controller.ts",
+  "method": "GET",
+  "route": "/api/v1/invoices/export",
+  "handler": "export",
+  "auth": "@UseGuards(JwtAuthGuard, PermissionsGuard) @RequirePermissions('invoices:read')",
+  "e2e": false,
+  "ctrlSpec": false,
+  "moduleSpecs": 4,
+  "measured": {
+   "requests": 1,
+   "beyond401": false,
+   "success2xx": false
+  }
+ },
+ {
+  "module": "billing",
+  "file": "billing/invoices/invoices.controller.ts",
+  "method": "GET",
+  "route": "/api/v1/invoices/:idOrNo",
+  "handler": "get",
+  "auth": "@UseGuards(JwtAuthGuard, PermissionsGuard) @RequirePermissions('invoices:read')",
+  "e2e": false,
+  "ctrlSpec": false,
+  "moduleSpecs": 4,
+  "measured": {
+   "requests": 1,
+   "beyond401": false,
+   "success2xx": false
+  }
+ },
+ {
+  "module": "billing",
+  "file": "billing/invoices/invoices.controller.ts",
+  "method": "GET",
+  "route": "/api/v1/invoices/:idOrNo/activity",
+  "handler": "activity",
+  "auth": "@UseGuards(JwtAuthGuard, PermissionsGuard) @RequirePermissions('invoices:read')",
+  "e2e": false,
+  "ctrlSpec": false,
+  "moduleSpecs": 4,
+  "measured": {
+   "requests": 1,
+   "beyond401": false,
+   "success2xx": false
+  }
+ },
+ {
+  "module": "billing",
+  "file": "billing/invoices/invoices.controller.ts",
+  "method": "GET",
+  "route": "/api/v1/invoices/:idOrNo/pdf",
+  "handler": "pdf",
+  "auth": "@UseGuards(JwtAuthGuard, PermissionsGuard) @RequirePermissions('invoices:read')",
+  "e2e": false,
+  "ctrlSpec": false,
+  "moduleSpecs": 4,
+  "measured": {
+   "requests": 1,
+   "beyond401": false,
+   "success2xx": false
+  }
+ },
+ {
+  "module": "billing",
+  "file": "billing/invoices/invoices.controller.ts",
+  "method": "POST",
+  "route": "/api/v1/invoices",
+  "handler": "create",
+  "auth": "@UseGuards(JwtAuthGuard, PermissionsGuard) @RequirePermissions('invoices:create')",
+  "e2e": false,
+  "ctrlSpec": false,
+  "moduleSpecs": 4,
+  "measured": {
+   "requests": 1,
+   "beyond401": false,
+   "success2xx": false
+  }
+ },
+ {
+  "module": "billing",
+  "file": "billing/invoices/invoices.controller.ts",
+  "method": "PATCH",
+  "route": "/api/v1/invoices/:idOrNo",
+  "handler": "update",
+  "auth": "@UseGuards(JwtAuthGuard, PermissionsGuard) @RequirePermissions('invoices:update')",
+  "e2e": false,
+  "ctrlSpec": false,
+  "moduleSpecs": 4,
+  "measured": {
+   "requests": 1,
+   "beyond401": false,
+   "success2xx": false
+  }
+ },
+ {
+  "module": "billing",
+  "file": "billing/invoices/invoices.controller.ts",
+  "method": "POST",
+  "route": "/api/v1/invoices/:idOrNo/send",
+  "handler": "send",
+  "auth": "@UseGuards(JwtAuthGuard, PermissionsGuard) @RequirePermissions('invoices:send')",
+  "e2e": false,
+  "ctrlSpec": false,
+  "moduleSpecs": 4,
+  "measured": {
+   "requests": 1,
+   "beyond401": false,
+   "success2xx": false
+  }
+ },
+ {
+  "module": "billing",
+  "file": "billing/invoices/invoices.controller.ts",
+  "method": "POST",
+  "route": "/api/v1/invoices/:idOrNo/cancel",
+  "handler": "cancel",
+  "auth": "@UseGuards(JwtAuthGuard, PermissionsGuard) @RequirePermissions('invoices:cancel')",
+  "e2e": false,
+  "ctrlSpec": false,
+  "moduleSpecs": 4,
+  "measured": {
+   "requests": 1,
+   "beyond401": false,
+   "success2xx": false
+  }
+ },
+ {
+  "module": "billing",
+  "file": "billing/invoices/invoices.controller.ts",
+  "method": "DELETE",
+  "route": "/api/v1/invoices/:idOrNo",
+  "handler": "remove",
+  "auth": "@UseGuards(JwtAuthGuard, PermissionsGuard) @RequirePermissions('invoices:delete')",
+  "e2e": false,
+  "ctrlSpec": false,
+  "moduleSpecs": 4,
+  "measured": {
+   "requests": 1,
+   "beyond401": false,
+   "success2xx": false
+  }
+ },
+ {
+  "module": "billing",
+  "file": "billing/payments/payments.controller.ts",
+  "method": "GET",
+  "route": "/api/v1/payments",
+  "handler": "list",
+  "auth": "@UseGuards(JwtAuthGuard, PermissionsGuard) @RequirePermissions('payments:read')",
+  "e2e": false,
+  "ctrlSpec": false,
+  "moduleSpecs": 4,
+  "measured": {
+   "requests": 1,
+   "beyond401": false,
+   "success2xx": false
+  }
+ },
+ {
+  "module": "billing",
+  "file": "billing/payments/payments.controller.ts",
+  "method": "GET",
+  "route": "/api/v1/payments/export",
+  "handler": "export",
+  "auth": "@UseGuards(JwtAuthGuard, PermissionsGuard) @RequirePermissions('payments:read')",
+  "e2e": false,
+  "ctrlSpec": false,
+  "moduleSpecs": 4,
+  "measured": {
+   "requests": 1,
+   "beyond401": false,
+   "success2xx": false
+  }
+ },
+ {
+  "module": "billing",
+  "file": "billing/payments/payments.controller.ts",
+  "method": "GET",
+  "route": "/api/v1/payments/open-invoices/:clientId",
+  "handler": "openInvoices",
+  "auth": "@UseGuards(JwtAuthGuard, PermissionsGuard) @RequirePermissions('payments:create')",
+  "e2e": false,
+  "ctrlSpec": false,
+  "moduleSpecs": 4,
+  "measured": {
+   "requests": 1,
+   "beyond401": false,
+   "success2xx": false
+  }
+ },
+ {
+  "module": "billing",
+  "file": "billing/payments/payments.controller.ts",
+  "method": "GET",
+  "route": "/api/v1/payments/:idOrNo",
+  "handler": "get",
+  "auth": "@UseGuards(JwtAuthGuard, PermissionsGuard) @RequirePermissions('payments:read')",
+  "e2e": false,
+  "ctrlSpec": false,
+  "moduleSpecs": 4,
+  "measured": {
+   "requests": 1,
+   "beyond401": false,
+   "success2xx": false
+  }
+ },
+ {
+  "module": "billing",
+  "file": "billing/payments/payments.controller.ts",
+  "method": "POST",
+  "route": "/api/v1/payments",
+  "handler": "create",
+  "auth": "@UseGuards(JwtAuthGuard, PermissionsGuard) @RequirePermissions('payments:create')",
+  "e2e": false,
+  "ctrlSpec": false,
+  "moduleSpecs": 4,
+  "measured": {
+   "requests": 1,
+   "beyond401": false,
+   "success2xx": false
+  }
+ },
+ {
+  "module": "billing",
+  "file": "billing/payments/payments.controller.ts",
+  "method": "PATCH",
+  "route": "/api/v1/payments/:idOrNo",
+  "handler": "update",
+  "auth": "@UseGuards(JwtAuthGuard, PermissionsGuard) @RequirePermissions('payments:update')",
+  "e2e": false,
+  "ctrlSpec": false,
+  "moduleSpecs": 4,
+  "measured": {
+   "requests": 1,
+   "beyond401": false,
+   "success2xx": false
+  }
+ },
+ {
+  "module": "billing",
+  "file": "billing/payments/payments.controller.ts",
+  "method": "DELETE",
+  "route": "/api/v1/payments/:idOrNo",
+  "handler": "remove",
+  "auth": "@UseGuards(JwtAuthGuard, PermissionsGuard) @RequirePermissions('payments:delete')",
+  "e2e": false,
+  "ctrlSpec": false,
+  "moduleSpecs": 4,
+  "measured": {
+   "requests": 1,
+   "beyond401": false,
+   "success2xx": false
+  }
+ },
+ {
+  "module": "billing",
+  "file": "billing/reports/billing-reports.controller.ts",
+  "method": "GET",
+  "route": "/api/v1/billing/reports/overview",
+  "handler": "overview",
+  "auth": "@UseGuards(JwtAuthGuard, PermissionsGuard) @RequirePermissions('billing-reports:read')",
+  "e2e": false,
+  "ctrlSpec": false,
+  "moduleSpecs": 4,
+  "measured": {
+   "requests": 1,
+   "beyond401": false,
+   "success2xx": false
+  }
+ },
+ {
+  "module": "billing",
+  "file": "billing/reports/billing-reports.controller.ts",
+  "method": "GET",
+  "route": "/api/v1/billing/reports/summary",
+  "handler": "summary",
+  "auth": "@UseGuards(JwtAuthGuard, PermissionsGuard) @RequirePermissions('billing-reports:read')",
+  "e2e": false,
+  "ctrlSpec": false,
+  "moduleSpecs": 4,
+  "measured": {
+   "requests": 1,
+   "beyond401": false,
+   "success2xx": false
+  }
+ },
+ {
+  "module": "billing",
+  "file": "billing/reports/billing-reports.controller.ts",
+  "method": "GET",
+  "route": "/api/v1/billing/reports/revenue-trend",
+  "handler": "trend",
+  "auth": "@UseGuards(JwtAuthGuard, PermissionsGuard) @RequirePermissions('billing-reports:read')",
+  "e2e": false,
+  "ctrlSpec": false,
+  "moduleSpecs": 4,
+  "measured": {
+   "requests": 1,
+   "beyond401": false,
+   "success2xx": false
+  }
+ },
+ {
+  "module": "billing",
+  "file": "billing/reports/billing-reports.controller.ts",
+  "method": "GET",
+  "route": "/api/v1/billing/reports/status-breakdown",
+  "handler": "statusBreakdown",
+  "auth": "@UseGuards(JwtAuthGuard, PermissionsGuard) @RequirePermissions('billing-reports:read')",
+  "e2e": false,
+  "ctrlSpec": false,
+  "moduleSpecs": 4,
+  "measured": {
+   "requests": 1,
+   "beyond401": false,
+   "success2xx": false
+  }
+ },
+ {
+  "module": "billing",
+  "file": "billing/reports/billing-reports.controller.ts",
+  "method": "GET",
+  "route": "/api/v1/billing/reports/revenue-by-client",
+  "handler": "byClient",
+  "auth": "@UseGuards(JwtAuthGuard, PermissionsGuard) @RequirePermissions('billing-reports:read')",
+  "e2e": false,
+  "ctrlSpec": false,
+  "moduleSpecs": 4,
+  "measured": {
+   "requests": 1,
+   "beyond401": false,
+   "success2xx": false
+  }
+ },
+ {
+  "module": "billing",
+  "file": "billing/reports/billing-reports.controller.ts",
+  "method": "GET",
+  "route": "/api/v1/billing/reports/revenue-by-project",
+  "handler": "byProject",
+  "auth": "@UseGuards(JwtAuthGuard, PermissionsGuard) @RequirePermissions('billing-reports:read')",
+  "e2e": false,
+  "ctrlSpec": false,
+  "moduleSpecs": 4,
+  "measured": {
+   "requests": 1,
+   "beyond401": false,
+   "success2xx": false
+  }
+ },
+ {
+  "module": "billing",
+  "file": "billing/reports/billing-reports.controller.ts",
+  "method": "GET",
+  "route": "/api/v1/billing/reports/aging",
+  "handler": "aging",
+  "auth": "@UseGuards(JwtAuthGuard, PermissionsGuard) @RequirePermissions('billing-reports:read')",
+  "e2e": false,
+  "ctrlSpec": false,
+  "moduleSpecs": 4,
+  "measured": {
+   "requests": 1,
+   "beyond401": false,
+   "success2xx": false
+  }
+ },
+ {
+  "module": "billing",
+  "file": "billing/reports/billing-reports.controller.ts",
+  "method": "GET",
+  "route": "/api/v1/billing/reports/upcoming-dues",
+  "handler": "upcomingDues",
+  "auth": "@UseGuards(JwtAuthGuard, PermissionsGuard) @RequirePermissions('billing-reports:read')",
+  "e2e": false,
+  "ctrlSpec": false,
+  "moduleSpecs": 4,
+  "measured": {
+   "requests": 1,
+   "beyond401": false,
+   "success2xx": false
+  }
+ },
+ {
+  "module": "billing",
+  "file": "billing/reports/billing-reports.controller.ts",
+  "method": "GET",
+  "route": "/api/v1/billing/reports/export",
+  "handler": "export",
+  "auth": "@UseGuards(JwtAuthGuard, PermissionsGuard) @RequirePermissions('billing-reports:read')",
+  "e2e": false,
+  "ctrlSpec": false,
+  "moduleSpecs": 4,
+  "measured": {
+   "requests": 1,
+   "beyond401": false,
+   "success2xx": false
+  }
+ },
+ {
+  "module": "boards",
+  "file": "boards/board-groups.controller.ts",
+  "method": "GET",
+  "route": "/api/v1/boards/:boardId/groups",
+  "handler": "list",
+  "auth": "@UseGuards(JwtAuthGuard, PermissionsGuard) @RequirePermissions('board-groups:read')",
+  "e2e": false,
+  "ctrlSpec": false,
+  "moduleSpecs": 1,
+  "measured": {
+   "requests": 1,
+   "beyond401": false,
+   "success2xx": false
+  }
+ },
+ {
+  "module": "boards",
+  "file": "boards/board-groups.controller.ts",
+  "method": "POST",
+  "route": "/api/v1/boards/:boardId/groups",
+  "handler": "create",
+  "auth": "@UseGuards(JwtAuthGuard, PermissionsGuard) @RequirePermissions('board-groups:manage')",
+  "e2e": false,
+  "ctrlSpec": false,
+  "moduleSpecs": 1,
+  "measured": {
+   "requests": 1,
+   "beyond401": false,
+   "success2xx": false
+  }
+ },
+ {
+  "module": "boards",
+  "file": "boards/board-groups.controller.ts",
+  "method": "PATCH",
+  "route": "/api/v1/boards/:boardId/groups/reorder",
+  "handler": "reorder",
+  "auth": "@UseGuards(JwtAuthGuard, PermissionsGuard) @RequirePermissions('board-groups:manage')",
+  "e2e": false,
+  "ctrlSpec": false,
+  "moduleSpecs": 1,
+  "measured": {
+   "requests": 1,
+   "beyond401": false,
+   "success2xx": false
+  }
+ },
+ {
+  "module": "boards",
+  "file": "boards/board-groups.controller.ts",
+  "method": "PATCH",
+  "route": "/api/v1/groups/:groupId",
+  "handler": "update",
+  "auth": "@UseGuards(JwtAuthGuard, PermissionsGuard) @RequirePermissions('board-groups:manage')",
+  "e2e": false,
+  "ctrlSpec": false,
+  "moduleSpecs": 1,
+  "measured": {
+   "requests": 1,
+   "beyond401": false,
+   "success2xx": false
+  }
+ },
+ {
+  "module": "boards",
+  "file": "boards/board-groups.controller.ts",
+  "method": "DELETE",
+  "route": "/api/v1/groups/:groupId",
+  "handler": "remove",
+  "auth": "@UseGuards(JwtAuthGuard, PermissionsGuard) @RequirePermissions('board-groups:manage')",
+  "e2e": false,
+  "ctrlSpec": false,
+  "moduleSpecs": 1,
+  "measured": {
+   "requests": 1,
+   "beyond401": false,
+   "success2xx": false
+  }
+ },
+ {
+  "module": "boards",
+  "file": "boards/boards.controller.ts",
+  "method": "GET",
+  "route": "/api/v1/projects/:projectId/task-board",
+  "handler": "taskBoard",
+  "auth": "@UseGuards(JwtAuthGuard, PermissionsGuard) @RequirePermissions('tasks:read')",
+  "e2e": false,
+  "ctrlSpec": false,
+  "moduleSpecs": 1,
+  "measured": {
+   "requests": 1,
+   "beyond401": false,
+   "success2xx": false
+  }
+ },
+ {
+  "module": "calendar",
+  "file": "calendar/calendar.controller.ts",
+  "method": "GET",
+  "route": "/api/v1/calendar",
+  "handler": "getCombined",
+  "auth": "@UseGuards(JwtAuthGuard, PermissionsGuard) @RequirePermissions('calendar:read')",
+  "e2e": false,
+  "ctrlSpec": false,
+  "moduleSpecs": 1,
+  "measured": {
+   "requests": 1,
+   "beyond401": false,
+   "success2xx": false
+  }
+ },
+ {
+  "module": "calendar",
+  "file": "calendar/calendar.controller.ts",
+  "method": "GET",
+  "route": "/api/v1/calendar/birthdays",
+  "handler": "getBirthdays",
+  "auth": "@UseGuards(JwtAuthGuard, PermissionsGuard) @RequirePermissions('calendar:read')",
+  "e2e": false,
+  "ctrlSpec": false,
+  "moduleSpecs": 1,
+  "measured": {
+   "requests": 1,
+   "beyond401": false,
+   "success2xx": false
+  }
+ },
+ {
+  "module": "calendar",
+  "file": "calendar/calendar.controller.ts",
+  "method": "GET",
+  "route": "/api/v1/employees/:employeeId/calendar",
+  "handler": "getForEmployee",
+  "auth": "@UseGuards(JwtAuthGuard, PermissionsGuard) @RequirePermissions('calendar:read')",
+  "e2e": false,
+  "ctrlSpec": false,
+  "moduleSpecs": 1,
+  "measured": {
+   "requests": 1,
+   "beyond401": false,
+   "success2xx": false
+  }
+ },
+ {
+  "module": "calendar",
+  "file": "calendar/events.controller.ts",
+  "method": "GET",
+  "route": "/api/v1/events",
+  "handler": "list",
+  "auth": "@UseGuards(JwtAuthGuard, PermissionsGuard) @RequirePermissions('events:read')",
+  "e2e": false,
+  "ctrlSpec": false,
+  "moduleSpecs": 1,
+  "measured": {
+   "requests": 1,
+   "beyond401": false,
+   "success2xx": false
+  }
+ },
+ {
+  "module": "calendar",
+  "file": "calendar/events.controller.ts",
+  "method": "GET",
+  "route": "/api/v1/events/:id",
+  "handler": "get",
+  "auth": "@UseGuards(JwtAuthGuard, PermissionsGuard) @RequirePermissions('events:read')",
+  "e2e": false,
+  "ctrlSpec": false,
+  "moduleSpecs": 1,
+  "measured": {
+   "requests": 1,
+   "beyond401": false,
+   "success2xx": false
+  }
+ },
+ {
+  "module": "calendar",
+  "file": "calendar/events.controller.ts",
+  "method": "POST",
+  "route": "/api/v1/events",
+  "handler": "create",
+  "auth": "@UseGuards(JwtAuthGuard, PermissionsGuard) @RequirePermissions('events:create')",
+  "e2e": false,
+  "ctrlSpec": false,
+  "moduleSpecs": 1,
+  "measured": {
+   "requests": 1,
+   "beyond401": false,
+   "success2xx": false
+  }
+ },
+ {
+  "module": "calendar",
+  "file": "calendar/events.controller.ts",
+  "method": "PATCH",
+  "route": "/api/v1/events/:id",
+  "handler": "update",
+  "auth": "@UseGuards(JwtAuthGuard, PermissionsGuard) @RequirePermissions('events:update')",
+  "e2e": false,
+  "ctrlSpec": false,
+  "moduleSpecs": 1,
+  "measured": {
+   "requests": 1,
+   "beyond401": false,
+   "success2xx": false
+  }
+ },
+ {
+  "module": "calendar",
+  "file": "calendar/events.controller.ts",
+  "method": "DELETE",
+  "route": "/api/v1/events/:id",
+  "handler": "remove",
+  "auth": "@UseGuards(JwtAuthGuard, PermissionsGuard) @RequirePermissions('events:delete')",
+  "e2e": false,
+  "ctrlSpec": false,
+  "moduleSpecs": 1,
+  "measured": {
+   "requests": 1,
+   "beyond401": false,
+   "success2xx": false
+  }
+ },
+ {
+  "module": "calendar",
+  "file": "calendar/events.controller.ts",
+  "method": "GET",
+  "route": "/api/v1/events/:eventId/attendees",
+  "handler": "listAttendees",
+  "auth": "@UseGuards(JwtAuthGuard, PermissionsGuard) @RequirePermissions('events:read')",
+  "e2e": false,
+  "ctrlSpec": false,
+  "moduleSpecs": 1,
+  "measured": {
+   "requests": 1,
+   "beyond401": false,
+   "success2xx": false
+  }
+ },
+ {
+  "module": "calendar",
+  "file": "calendar/events.controller.ts",
+  "method": "POST",
+  "route": "/api/v1/events/:eventId/attendees",
+  "handler": "addAttendee",
+  "auth": "@UseGuards(JwtAuthGuard, PermissionsGuard) @RequirePermissions('events:manage-attendees')",
+  "e2e": false,
+  "ctrlSpec": false,
+  "moduleSpecs": 1,
+  "measured": {
+   "requests": 1,
+   "beyond401": false,
+   "success2xx": false
+  }
+ },
+ {
+  "module": "calendar",
+  "file": "calendar/events.controller.ts",
+  "method": "DELETE",
+  "route": "/api/v1/events/:eventId/attendees/:employeeId",
+  "handler": "removeAttendee",
+  "auth": "@UseGuards(JwtAuthGuard, PermissionsGuard) @RequirePermissions('events:manage-attendees')",
+  "e2e": false,
+  "ctrlSpec": false,
+  "moduleSpecs": 1,
+  "measured": {
+   "requests": 1,
+   "beyond401": false,
+   "success2xx": false
+  }
+ },
+ {
+  "module": "calendar",
+  "file": "calendar/holidays.controller.ts",
+  "method": "GET",
+  "route": "/api/v1/holidays",
+  "handler": "list",
+  "auth": "@UseGuards(JwtAuthGuard, PermissionsGuard) @RequirePermissions('holidays:read')",
+  "e2e": false,
+  "ctrlSpec": false,
+  "moduleSpecs": 1,
+  "measured": {
+   "requests": 1,
+   "beyond401": false,
+   "success2xx": false
+  }
+ },
+ {
+  "module": "calendar",
+  "file": "calendar/holidays.controller.ts",
+  "method": "POST",
+  "route": "/api/v1/holidays",
+  "handler": "create",
+  "auth": "@UseGuards(JwtAuthGuard, PermissionsGuard) @RequirePermissions('holidays:create')",
+  "e2e": false,
+  "ctrlSpec": false,
+  "moduleSpecs": 1,
+  "measured": {
+   "requests": 1,
+   "beyond401": false,
+   "success2xx": false
+  }
+ },
+ {
+  "module": "calendar",
+  "file": "calendar/holidays.controller.ts",
+  "method": "PATCH",
+  "route": "/api/v1/holidays/:id",
+  "handler": "update",
+  "auth": "@UseGuards(JwtAuthGuard, PermissionsGuard) @RequirePermissions('holidays:update')",
+  "e2e": false,
+  "ctrlSpec": false,
+  "moduleSpecs": 1,
+  "measured": {
+   "requests": 1,
+   "beyond401": false,
+   "success2xx": false
+  }
+ },
+ {
+  "module": "calendar",
+  "file": "calendar/holidays.controller.ts",
+  "method": "DELETE",
+  "route": "/api/v1/holidays/:id",
+  "handler": "remove",
+  "auth": "@UseGuards(JwtAuthGuard, PermissionsGuard) @RequirePermissions('holidays:delete')",
+  "e2e": false,
+  "ctrlSpec": false,
+  "moduleSpecs": 1,
+  "measured": {
+   "requests": 1,
+   "beyond401": false,
+   "success2xx": false
+  }
+ },
+ {
+  "module": "chat",
+  "file": "chat/chat.controller.ts",
+  "method": "GET",
+  "route": "/api/v1/chat/channels",
+  "handler": "listChannels",
+  "auth": "@UseGuards(JwtAuthGuard, PermissionsGuard) @RequirePermissions('chat:read')",
+  "e2e": false,
+  "ctrlSpec": false,
+  "moduleSpecs": 3,
+  "measured": {
+   "requests": 1,
+   "beyond401": false,
+   "success2xx": false
+  }
+ },
+ {
+  "module": "chat",
+  "file": "chat/chat.controller.ts",
+  "method": "GET",
+  "route": "/api/v1/chat/unread",
+  "handler": "unread",
+  "auth": "@UseGuards(JwtAuthGuard, PermissionsGuard) @RequirePermissions('chat:read')",
+  "e2e": false,
+  "ctrlSpec": false,
+  "moduleSpecs": 3,
+  "measured": {
+   "requests": 1,
+   "beyond401": false,
+   "success2xx": false
+  }
+ },
+ {
+  "module": "chat",
+  "file": "chat/chat.controller.ts",
+  "method": "GET",
+  "route": "/api/v1/chat/channels/company",
+  "handler": "companyChannel",
+  "auth": "@UseGuards(JwtAuthGuard, PermissionsGuard) @RequirePermissions('chat:read')",
+  "e2e": false,
+  "ctrlSpec": false,
+  "moduleSpecs": 3,
+  "measured": {
+   "requests": 1,
+   "beyond401": false,
+   "success2xx": false
+  }
+ },
+ {
+  "module": "chat",
+  "file": "chat/chat.controller.ts",
+  "method": "GET",
+  "route": "/api/v1/chat/projects/:projectId/channel",
+  "handler": "projectChannel",
+  "auth": "@UseGuards(JwtAuthGuard, PermissionsGuard) @RequirePermissions('chat:read')",
+  "e2e": false,
+  "ctrlSpec": false,
+  "moduleSpecs": 3,
+  "measured": {
+   "requests": 1,
+   "beyond401": false,
+   "success2xx": false
+  }
+ },
+ {
+  "module": "chat",
+  "file": "chat/chat.controller.ts",
+  "method": "GET",
+  "route": "/api/v1/chat/channels/:channelId",
+  "handler": "channel",
+  "auth": "@UseGuards(JwtAuthGuard, PermissionsGuard) @RequirePermissions('chat:read')",
+  "e2e": false,
+  "ctrlSpec": false,
+  "moduleSpecs": 3,
+  "measured": {
+   "requests": 1,
+   "beyond401": false,
+   "success2xx": false
+  }
+ },
+ {
+  "module": "chat",
+  "file": "chat/chat.controller.ts",
+  "method": "GET",
+  "route": "/api/v1/chat/channels/:channelId/messages",
+  "handler": "listMessages",
+  "auth": "@UseGuards(JwtAuthGuard, PermissionsGuard) @RequirePermissions('chat:read')",
+  "e2e": false,
+  "ctrlSpec": false,
+  "moduleSpecs": 3,
+  "measured": {
+   "requests": 1,
+   "beyond401": false,
+   "success2xx": false
+  }
+ },
+ {
+  "module": "chat",
+  "file": "chat/chat.controller.ts",
+  "method": "POST",
+  "route": "/api/v1/chat/channels/:channelId/messages",
+  "handler": "send",
+  "auth": "@UseGuards(JwtAuthGuard, PermissionsGuard) @RequirePermissions('chat:read', 'chat:post')",
+  "e2e": false,
+  "ctrlSpec": false,
+  "moduleSpecs": 3,
+  "measured": {
+   "requests": 1,
+   "beyond401": false,
+   "success2xx": false
+  }
+ },
+ {
+  "module": "chat",
+  "file": "chat/chat.controller.ts",
+  "method": "POST",
+  "route": "/api/v1/chat/channels/:channelId/read",
+  "handler": "markRead",
+  "auth": "@UseGuards(JwtAuthGuard, PermissionsGuard) @RequirePermissions('chat:read')",
+  "e2e": false,
+  "ctrlSpec": false,
+  "moduleSpecs": 3,
+  "measured": {
+   "requests": 1,
+   "beyond401": false,
+   "success2xx": false
+  }
+ },
+ {
+  "module": "chat",
+  "file": "chat/chat.controller.ts",
+  "method": "PATCH",
+  "route": "/api/v1/chat/messages/:messageId",
+  "handler": "update",
+  "auth": "@UseGuards(JwtAuthGuard, PermissionsGuard) @RequirePermissions('chat:read', 'chat:post')",
+  "e2e": false,
+  "ctrlSpec": false,
+  "moduleSpecs": 3,
+  "measured": {
+   "requests": 1,
+   "beyond401": false,
+   "success2xx": false
+  }
+ },
+ {
+  "module": "chat",
+  "file": "chat/chat.controller.ts",
+  "method": "DELETE",
+  "route": "/api/v1/chat/messages/:messageId",
+  "handler": "remove",
+  "auth": "@UseGuards(JwtAuthGuard, PermissionsGuard) @RequirePermissions('chat:read')",
+  "e2e": false,
+  "ctrlSpec": false,
+  "moduleSpecs": 3,
+  "measured": {
+   "requests": 1,
+   "beyond401": false,
+   "success2xx": false
+  }
+ },
+ {
+  "module": "checklists",
+  "file": "checklists/checklists.controller.ts",
+  "method": "GET",
+  "route": "/api/v1/checklists/mine",
+  "handler": "mine",
+  "auth": "@UseGuards(JwtAuthGuard, PermissionsGuard)",
+  "e2e": false,
+  "ctrlSpec": true,
+  "moduleSpecs": 5,
+  "measured": {
+   "requests": 1,
+   "beyond401": false,
+   "success2xx": false
+  }
+ },
+ {
+  "module": "checklists",
+  "file": "checklists/checklists.controller.ts",
+  "method": "PATCH",
+  "route": "/api/v1/checklists/mine/items/:itemId",
+  "handler": "updateOwnItem",
+  "auth": "@UseGuards(JwtAuthGuard, PermissionsGuard)",
+  "e2e": false,
+  "ctrlSpec": true,
+  "moduleSpecs": 5,
+  "measured": {
+   "requests": 1,
+   "beyond401": false,
+   "success2xx": false
+  }
+ },
+ {
+  "module": "checklists",
+  "file": "checklists/checklists.controller.ts",
+  "method": "GET",
+  "route": "/api/v1/checklists",
+  "handler": "list",
+  "auth": "@UseGuards(JwtAuthGuard, PermissionsGuard) @RequirePermissions('checklists:read')",
+  "e2e": false,
+  "ctrlSpec": true,
+  "moduleSpecs": 5,
+  "measured": {
+   "requests": 1,
+   "beyond401": false,
+   "success2xx": false
+  }
+ },
+ {
+  "module": "checklists",
+  "file": "checklists/checklists.controller.ts",
+  "method": "GET",
+  "route": "/api/v1/checklist-templates",
+  "handler": "listTemplates",
+  "auth": "@UseGuards(JwtAuthGuard, PermissionsGuard) @RequirePermissions('checklists:manage')",
+  "e2e": false,
+  "ctrlSpec": true,
+  "moduleSpecs": 5,
+  "measured": {
+   "requests": 1,
+   "beyond401": false,
+   "success2xx": false
+  }
+ },
+ {
+  "module": "checklists",
+  "file": "checklists/checklists.controller.ts",
+  "method": "PUT",
+  "route": "/api/v1/checklist-templates/:id/items",
+  "handler": "replaceTemplateItems",
+  "auth": "@UseGuards(JwtAuthGuard, PermissionsGuard) @RequirePermissions('checklists:manage')",
+  "e2e": false,
+  "ctrlSpec": true,
+  "moduleSpecs": 5,
+  "measured": {
+   "requests": 1,
+   "beyond401": false,
+   "success2xx": false
+  }
+ },
+ {
+  "module": "checklists",
+  "file": "checklists/checklists.controller.ts",
+  "method": "GET",
+  "route": "/api/v1/employees/:employeeId/checklists/:type",
+  "handler": "get",
+  "auth": "@UseGuards(JwtAuthGuard, PermissionsGuard) @RequirePermissions('checklists:read')",
+  "e2e": false,
+  "ctrlSpec": true,
+  "moduleSpecs": 5,
+  "measured": {
+   "requests": 1,
+   "beyond401": false,
+   "success2xx": false
+  }
+ },
+ {
+  "module": "checklists",
+  "file": "checklists/checklists.controller.ts",
+  "method": "POST",
+  "route": "/api/v1/employees/:employeeId/checklists/:type/start",
+  "handler": "start",
+  "auth": "@UseGuards(JwtAuthGuard, PermissionsGuard) @RequirePermissions('checklists:manage')",
+  "e2e": false,
+  "ctrlSpec": true,
+  "moduleSpecs": 5,
+  "measured": {
+   "requests": 1,
+   "beyond401": false,
+   "success2xx": false
+  }
+ },
+ {
+  "module": "checklists",
+  "file": "checklists/checklists.controller.ts",
+  "method": "PATCH",
+  "route": "/api/v1/checklist-items/:itemId",
+  "handler": "updateItem",
+  "auth": "@UseGuards(JwtAuthGuard, PermissionsGuard) @RequirePermissions('checklists:update')",
+  "e2e": false,
+  "ctrlSpec": true,
+  "moduleSpecs": 5,
+  "measured": {
+   "requests": 1,
+   "beyond401": false,
+   "success2xx": false
+  }
+ },
+ {
+  "module": "employees",
+  "file": "employees/documents.controller.ts",
+  "method": "GET",
+  "route": "/api/v1/employees/:employeeId/documents",
+  "handler": "list",
+  "auth": "@UseGuards(JwtAuthGuard, PermissionsGuard) @RequirePermissions('employee-documents:read')",
+  "e2e": false,
+  "ctrlSpec": false,
+  "moduleSpecs": 7,
+  "measured": {
+   "requests": 1,
+   "beyond401": false,
+   "success2xx": false
+  }
+ },
+ {
+  "module": "employees",
+  "file": "employees/documents.controller.ts",
+  "method": "POST",
+  "route": "/api/v1/employees/:employeeId/documents",
+  "handler": "create",
+  "auth": "@UseGuards(JwtAuthGuard, PermissionsGuard) @RequirePermissions('employee-documents:create') @ApiConsumes('multipart/form-data') @UseFilters(MulterExceptionFilter) @UseInterceptors(FileInterceptor('file', documentMulterOptions))",
+  "e2e": false,
+  "ctrlSpec": false,
+  "moduleSpecs": 7,
+  "measured": {
+   "requests": 1,
+   "beyond401": false,
+   "success2xx": false
+  }
+ },
+ {
+  "module": "employees",
+  "file": "employees/documents.controller.ts",
+  "method": "GET",
+  "route": "/api/v1/employees/:employeeId/documents/:documentId/url",
+  "handler": "getFileUrl",
+  "auth": "@UseGuards(JwtAuthGuard, PermissionsGuard) @RequirePermissions('employee-documents:read')",
+  "e2e": false,
+  "ctrlSpec": false,
+  "moduleSpecs": 7,
+  "measured": {
+   "requests": 1,
+   "beyond401": false,
+   "success2xx": false
+  }
+ },
+ {
+  "module": "employees",
+  "file": "employees/documents.controller.ts",
+  "method": "PATCH",
+  "route": "/api/v1/employees/:employeeId/documents/:documentId/verify",
+  "handler": "verify",
+  "auth": "@UseGuards(JwtAuthGuard, PermissionsGuard) @RequirePermissions('employee-documents:verify')",
+  "e2e": false,
+  "ctrlSpec": false,
+  "moduleSpecs": 7,
+  "measured": {
+   "requests": 1,
+   "beyond401": false,
+   "success2xx": false
+  }
+ },
+ {
+  "module": "employees",
+  "file": "employees/documents.controller.ts",
+  "method": "DELETE",
+  "route": "/api/v1/employees/:employeeId/documents/:documentId",
+  "handler": "remove",
+  "auth": "@UseGuards(JwtAuthGuard, PermissionsGuard)",
+  "e2e": false,
+  "ctrlSpec": false,
+  "moduleSpecs": 7,
+  "measured": {
+   "requests": 1,
+   "beyond401": false,
+   "success2xx": false
+  }
+ },
+ {
+  "module": "employees",
+  "file": "employees/emergency-contacts.controller.ts",
+  "method": "GET",
+  "route": "/api/v1/employees/:employeeId/emergency-contacts",
+  "handler": "list",
+  "auth": "@UseGuards(JwtAuthGuard, PermissionsGuard) @RequirePermissions('employee-emergency-contacts:read')",
+  "e2e": false,
+  "ctrlSpec": false,
+  "moduleSpecs": 7,
+  "measured": {
+   "requests": 1,
+   "beyond401": false,
+   "success2xx": false
+  }
+ },
+ {
+  "module": "employees",
+  "file": "employees/emergency-contacts.controller.ts",
+  "method": "POST",
+  "route": "/api/v1/employees/:employeeId/emergency-contacts",
+  "handler": "create",
+  "auth": "@UseGuards(JwtAuthGuard, PermissionsGuard) @RequirePermissions('employee-emergency-contacts:create')",
+  "e2e": false,
+  "ctrlSpec": false,
+  "moduleSpecs": 7,
+  "measured": {
+   "requests": 1,
+   "beyond401": false,
+   "success2xx": false
+  }
+ },
+ {
+  "module": "employees",
+  "file": "employees/emergency-contacts.controller.ts",
+  "method": "PATCH",
+  "route": "/api/v1/employees/:employeeId/emergency-contacts/:contactId",
+  "handler": "update",
+  "auth": "@UseGuards(JwtAuthGuard, PermissionsGuard) @RequirePermissions('employee-emergency-contacts:update')",
+  "e2e": false,
+  "ctrlSpec": false,
+  "moduleSpecs": 7,
+  "measured": {
+   "requests": 1,
+   "beyond401": false,
+   "success2xx": false
+  }
+ },
+ {
+  "module": "employees",
+  "file": "employees/emergency-contacts.controller.ts",
+  "method": "DELETE",
+  "route": "/api/v1/employees/:employeeId/emergency-contacts/:contactId",
+  "handler": "remove",
+  "auth": "@UseGuards(JwtAuthGuard, PermissionsGuard) @RequirePermissions('employee-emergency-contacts:delete')",
+  "e2e": false,
+  "ctrlSpec": false,
+  "moduleSpecs": 7,
+  "measured": {
+   "requests": 1,
+   "beyond401": false,
+   "success2xx": false
+  }
+ },
+ {
+  "module": "employees",
+  "file": "employees/employee-photo.controller.ts",
+  "method": "GET",
+  "route": "/api/v1/employees/:employeeId/photo",
+  "handler": "get",
+  "auth": "@UseGuards(JwtAuthGuard)",
+  "e2e": false,
+  "ctrlSpec": false,
+  "moduleSpecs": 7,
+  "measured": {
+   "requests": 1,
+   "beyond401": false,
+   "success2xx": false
+  }
+ },
+ {
+  "module": "employees",
+  "file": "employees/employee-photo.controller.ts",
+  "method": "POST",
+  "route": "/api/v1/employees/:employeeId/photo",
+  "handler": "upload",
+  "auth": "@UseGuards(JwtAuthGuard) @ApiConsumes('multipart/form-data') @UseFilters(MulterExceptionFilter) @UseInterceptors(FileInterceptor('file', photoMulterOptions))",
+  "e2e": false,
+  "ctrlSpec": false,
+  "moduleSpecs": 7,
+  "measured": {
+   "requests": 1,
+   "beyond401": false,
+   "success2xx": false
+  }
+ },
+ {
+  "module": "employees",
+  "file": "employees/employee-photo.controller.ts",
+  "method": "DELETE",
+  "route": "/api/v1/employees/:employeeId/photo",
+  "handler": "remove",
+  "auth": "@UseGuards(JwtAuthGuard)",
+  "e2e": false,
+  "ctrlSpec": false,
+  "moduleSpecs": 7,
+  "measured": {
+   "requests": 1,
+   "beyond401": false,
+   "success2xx": false
+  }
+ },
+ {
+  "module": "employees",
+  "file": "employees/employee-projects.controller.ts",
+  "method": "GET",
+  "route": "/api/v1/employees/:employeeId/projects",
+  "handler": "get",
+  "auth": "@UseGuards(JwtAuthGuard)",
+  "e2e": true,
+  "ctrlSpec": false,
+  "moduleSpecs": 7,
+  "measured": {
+   "requests": 2,
+   "beyond401": true,
+   "success2xx": false
+  }
+ },
+ {
+  "module": "employees",
+  "file": "employees/employee-team.controller.ts",
+  "method": "GET",
+  "route": "/api/v1/employees/:employeeId/team",
+  "handler": "get",
+  "auth": "@UseGuards(JwtAuthGuard)",
+  "e2e": true,
+  "ctrlSpec": false,
+  "moduleSpecs": 7,
+  "measured": {
+   "requests": 2,
+   "beyond401": true,
+   "success2xx": false
+  }
+ },
+ {
+  "module": "employees",
+  "file": "employees/employee-timeline.controller.ts",
+  "method": "GET",
+  "route": "/api/v1/employees/:employeeId/timeline",
+  "handler": "get",
+  "auth": "@UseGuards(JwtAuthGuard)",
+  "e2e": true,
+  "ctrlSpec": false,
+  "moduleSpecs": 7,
+  "measured": {
+   "requests": 2,
+   "beyond401": true,
+   "success2xx": false
+  }
+ },
+ {
+  "module": "employees",
+  "file": "employees/employees.controller.ts",
+  "method": "GET",
+  "route": "/api/v1/employees",
+  "handler": "list",
+  "auth": "@UseGuards(JwtAuthGuard, PermissionsGuard) @RequirePermissions('employees:read')",
+  "e2e": true,
+  "ctrlSpec": false,
+  "moduleSpecs": 7,
+  "measured": {
+   "requests": 2,
+   "beyond401": false,
+   "success2xx": false
+  }
+ },
+ {
+  "module": "employees",
+  "file": "employees/employees.controller.ts",
+  "method": "GET",
+  "route": "/api/v1/employees/assignable-roles",
+  "handler": "listAssignableRoles",
+  "auth": "@UseGuards(JwtAuthGuard, PermissionsGuard) @RequirePermissions('employees:create')",
+  "e2e": false,
+  "ctrlSpec": false,
+  "moduleSpecs": 7,
+  "measured": {
+   "requests": 1,
+   "beyond401": false,
+   "success2xx": false
+  }
+ },
+ {
+  "module": "employees",
+  "file": "employees/employees.controller.ts",
+  "method": "GET",
+  "route": "/api/v1/employees/:employeeId",
+  "handler": "get",
+  "auth": "@UseGuards(JwtAuthGuard, PermissionsGuard) @RequirePermissions('employees:read')",
+  "e2e": true,
+  "ctrlSpec": false,
+  "moduleSpecs": 7,
+  "measured": {
+   "requests": 1,
+   "beyond401": false,
+   "success2xx": false
+  }
+ },
+ {
+  "module": "employees",
+  "file": "employees/employees.controller.ts",
+  "method": "POST",
+  "route": "/api/v1/employees",
+  "handler": "create",
+  "auth": "@UseGuards(JwtAuthGuard, PermissionsGuard) @RequirePermissions('employees:create')",
+  "e2e": true,
+  "ctrlSpec": false,
+  "moduleSpecs": 7,
+  "measured": {
+   "requests": 1,
+   "beyond401": false,
+   "success2xx": false
+  }
+ },
+ {
+  "module": "employees",
+  "file": "employees/employees.controller.ts",
+  "method": "PATCH",
+  "route": "/api/v1/employees/:employeeId",
+  "handler": "update",
+  "auth": "@UseGuards(JwtAuthGuard, PermissionsGuard) @RequirePermissions('employees:update')",
+  "e2e": true,
+  "ctrlSpec": false,
+  "moduleSpecs": 7,
+  "measured": {
+   "requests": 2,
+   "beyond401": true,
+   "success2xx": false
+  }
+ },
+ {
+  "module": "employees",
+  "file": "employees/employees.controller.ts",
+  "method": "PATCH",
+  "route": "/api/v1/employees/:employeeId/activate",
+  "handler": "activate",
+  "auth": "@UseGuards(JwtAuthGuard, PermissionsGuard) @RequirePermissions('employees:activate')",
+  "e2e": false,
+  "ctrlSpec": false,
+  "moduleSpecs": 7,
+  "measured": {
+   "requests": 1,
+   "beyond401": false,
+   "success2xx": false
+  }
+ },
+ {
+  "module": "employees",
+  "file": "employees/employees.controller.ts",
+  "method": "PATCH",
+  "route": "/api/v1/employees/:employeeId/deactivate",
+  "handler": "deactivate",
+  "auth": "@UseGuards(JwtAuthGuard, PermissionsGuard) @RequirePermissions('employees:deactivate')",
+  "e2e": false,
+  "ctrlSpec": false,
+  "moduleSpecs": 7,
+  "measured": {
+   "requests": 1,
+   "beyond401": false,
+   "success2xx": false
+  }
+ },
+ {
+  "module": "employees",
+  "file": "employees/personal-info.controller.ts",
+  "method": "GET",
+  "route": "/api/v1/employees/:employeeId/personal-info",
+  "handler": "get",
+  "auth": "@UseGuards(JwtAuthGuard, PermissionsGuard) @RequirePermissions('employee-personal-info:read')",
+  "e2e": false,
+  "ctrlSpec": false,
+  "moduleSpecs": 7,
+  "measured": {
+   "requests": 1,
+   "beyond401": false,
+   "success2xx": false
+  }
+ },
+ {
+  "module": "employees",
+  "file": "employees/personal-info.controller.ts",
+  "method": "PUT",
+  "route": "/api/v1/employees/:employeeId/personal-info",
+  "handler": "upsert",
+  "auth": "@UseGuards(JwtAuthGuard, PermissionsGuard) @RequirePermissions('employee-personal-info:update')",
+  "e2e": false,
+  "ctrlSpec": false,
+  "moduleSpecs": 7,
+  "measured": {
+   "requests": 1,
+   "beyond401": false,
+   "success2xx": false
+  }
+ },
+ {
+  "module": "exits",
+  "file": "exits/exits.controller.ts",
+  "method": "GET",
+  "route": "/api/v1/exits",
+  "handler": "list",
+  "auth": "@UseGuards(JwtAuthGuard, PermissionsGuard) @RequirePermissions('exit:manage')",
+  "e2e": false,
+  "ctrlSpec": true,
+  "moduleSpecs": 10,
+  "measured": {
+   "requests": 1,
+   "beyond401": false,
+   "success2xx": false
+  }
+ },
+ {
+  "module": "exits",
+  "file": "exits/exits.controller.ts",
+  "method": "GET",
+  "route": "/api/v1/exits/mine",
+  "handler": "mine",
+  "auth": "@UseGuards(JwtAuthGuard, PermissionsGuard) @RequirePermissions('exit:submit')",
+  "e2e": false,
+  "ctrlSpec": true,
+  "moduleSpecs": 10,
+  "measured": {
+   "requests": 1,
+   "beyond401": false,
+   "success2xx": false
+  }
+ },
+ {
+  "module": "exits",
+  "file": "exits/exits.controller.ts",
+  "method": "GET",
+  "route": "/api/v1/exits/tasks",
+  "handler": "tasks",
+  "auth": "@UseGuards(JwtAuthGuard, PermissionsGuard) @RequirePermissions('exit:submit')",
+  "e2e": false,
+  "ctrlSpec": true,
+  "moduleSpecs": 10,
+  "measured": {
+   "requests": 1,
+   "beyond401": false,
+   "success2xx": false
+  }
+ },
+ {
+  "module": "exits",
+  "file": "exits/exits.controller.ts",
+  "method": "PATCH",
+  "route": "/api/v1/exits/tasks/:itemId",
+  "handler": "setTaskStatus",
+  "auth": "@UseGuards(JwtAuthGuard, PermissionsGuard) @RequirePermissions('exit:submit')",
+  "e2e": false,
+  "ctrlSpec": true,
+  "moduleSpecs": 10,
+  "measured": {
+   "requests": 1,
+   "beyond401": false,
+   "success2xx": false
+  }
+ },
+ {
+  "module": "exits",
+  "file": "exits/exits.controller.ts",
+  "method": "GET",
+  "route": "/api/v1/exits/team",
+  "handler": "team",
+  "auth": "@UseGuards(JwtAuthGuard, PermissionsGuard) @RequirePermissions('exit:submit')",
+  "e2e": false,
+  "ctrlSpec": true,
+  "moduleSpecs": 10,
+  "measured": {
+   "requests": 1,
+   "beyond401": false,
+   "success2xx": false
+  }
+ },
+ {
+  "module": "exits",
+  "file": "exits/exits.controller.ts",
+  "method": "GET",
+  "route": "/api/v1/exits/:id",
+  "handler": "get",
+  "auth": "@UseGuards(JwtAuthGuard, PermissionsGuard) @RequirePermissions('exit:submit')",
+  "e2e": false,
+  "ctrlSpec": true,
+  "moduleSpecs": 10,
+  "measured": {
+   "requests": 1,
+   "beyond401": false,
+   "success2xx": false
+  }
+ },
+ {
+  "module": "exits",
+  "file": "exits/exits.controller.ts",
+  "method": "POST",
+  "route": "/api/v1/exits",
+  "handler": "submit",
+  "auth": "@UseGuards(JwtAuthGuard, PermissionsGuard) @RequirePermissions('exit:submit')",
+  "e2e": false,
+  "ctrlSpec": true,
+  "moduleSpecs": 10,
+  "measured": {
+   "requests": 1,
+   "beyond401": false,
+   "success2xx": false
+  }
+ },
+ {
+  "module": "exits",
+  "file": "exits/exits.controller.ts",
+  "method": "POST",
+  "route": "/api/v1/exits/:id/manager-approve",
+  "handler": "managerApprove",
+  "auth": "@UseGuards(JwtAuthGuard, PermissionsGuard) @RequirePermissions('exit:submit')",
+  "e2e": false,
+  "ctrlSpec": true,
+  "moduleSpecs": 10,
+  "measured": {
+   "requests": 1,
+   "beyond401": false,
+   "success2xx": false
+  }
+ },
+ {
+  "module": "exits",
+  "file": "exits/exits.controller.ts",
+  "method": "POST",
+  "route": "/api/v1/exits/:id/approve",
+  "handler": "approve",
+  "auth": "@UseGuards(JwtAuthGuard, PermissionsGuard) @RequirePermissions('exit:manage')",
+  "e2e": false,
+  "ctrlSpec": true,
+  "moduleSpecs": 10,
+  "measured": {
+   "requests": 1,
+   "beyond401": false,
+   "success2xx": false
+  }
+ },
+ {
+  "module": "exits",
+  "file": "exits/exits.controller.ts",
+  "method": "POST",
+  "route": "/api/v1/exits/:id/reject",
+  "handler": "reject",
+  "auth": "@UseGuards(JwtAuthGuard, PermissionsGuard) @RequirePermissions('exit:submit')",
+  "e2e": false,
+  "ctrlSpec": true,
+  "moduleSpecs": 10,
+  "measured": {
+   "requests": 1,
+   "beyond401": false,
+   "success2xx": false
+  }
+ },
+ {
+  "module": "exits",
+  "file": "exits/exits.controller.ts",
+  "method": "POST",
+  "route": "/api/v1/exits/:id/withdraw",
+  "handler": "withdraw",
+  "auth": "@UseGuards(JwtAuthGuard, PermissionsGuard) @RequirePermissions('exit:submit')",
+  "e2e": false,
+  "ctrlSpec": true,
+  "moduleSpecs": 10,
+  "measured": {
+   "requests": 1,
+   "beyond401": false,
+   "success2xx": false
+  }
+ },
+ {
+  "module": "exits",
+  "file": "exits/exits.controller.ts",
+  "method": "GET",
+  "route": "/api/v1/exits/:id/handover",
+  "handler": "handoverPreview",
+  "auth": "@UseGuards(JwtAuthGuard, PermissionsGuard) @RequirePermissions('exit:manage')",
+  "e2e": false,
+  "ctrlSpec": true,
+  "moduleSpecs": 10,
+  "measured": {
+   "requests": 1,
+   "beyond401": false,
+   "success2xx": false
+  }
+ },
+ {
+  "module": "exits",
+  "file": "exits/exits.controller.ts",
+  "method": "POST",
+  "route": "/api/v1/exits/:id/handover",
+  "handler": "handoverTo",
+  "auth": "@UseGuards(JwtAuthGuard, PermissionsGuard) @RequirePermissions('exit:manage')",
+  "e2e": false,
+  "ctrlSpec": true,
+  "moduleSpecs": 10,
+  "measured": {
+   "requests": 1,
+   "beyond401": false,
+   "success2xx": false
+  }
+ },
+ {
+  "module": "exits",
+  "file": "exits/exits.controller.ts",
+  "method": "POST",
+  "route": "/api/v1/exits/:id/revoke-access",
+  "handler": "revokeAccess",
+  "auth": "@UseGuards(JwtAuthGuard, PermissionsGuard) @RequirePermissions('exit:manage')",
+  "e2e": false,
+  "ctrlSpec": true,
+  "moduleSpecs": 10,
+  "measured": {
+   "requests": 1,
+   "beyond401": false,
+   "success2xx": false
+  }
+ },
+ {
+  "module": "exits",
+  "file": "exits/exits.controller.ts",
+  "method": "POST",
+  "route": "/api/v1/exits/:id/close",
+  "handler": "close",
+  "auth": "@UseGuards(JwtAuthGuard, PermissionsGuard) @RequirePermissions('exit:manage')",
+  "e2e": false,
+  "ctrlSpec": true,
+  "moduleSpecs": 10,
+  "measured": {
+   "requests": 1,
+   "beyond401": false,
+   "success2xx": false
+  }
+ },
+ {
+  "module": "exits",
+  "file": "exits/letters/exit-letters.controller.ts",
+  "method": "GET",
+  "route": "/api/v1/exits/:id/letters",
+  "handler": "list",
+  "auth": "@UseGuards(JwtAuthGuard, PermissionsGuard) @RequirePermissions('exit:manage')",
+  "e2e": false,
+  "ctrlSpec": false,
+  "moduleSpecs": 10,
+  "measured": {
+   "requests": 1,
+   "beyond401": false,
+   "success2xx": false
+  }
+ },
+ {
+  "module": "exits",
+  "file": "exits/letters/exit-letters.controller.ts",
+  "method": "POST",
+  "route": "/api/v1/exits/:id/letters/:type",
+  "handler": "issue",
+  "auth": "@UseGuards(JwtAuthGuard, PermissionsGuard) @RequirePermissions('exit:manage')",
+  "e2e": false,
+  "ctrlSpec": false,
+  "moduleSpecs": 10,
+  "measured": {
+   "requests": 1,
+   "beyond401": false,
+   "success2xx": false
+  }
+ },
+ {
+  "module": "exits",
+  "file": "exits/letters/exit-letters.controller.ts",
+  "method": "GET",
+  "route": "/api/v1/exits/:id/letters/:type/pdf",
+  "handler": "pdf",
+  "auth": "@UseGuards(JwtAuthGuard, PermissionsGuard) @RequirePermissions('exit:manage')",
+  "e2e": false,
+  "ctrlSpec": false,
+  "moduleSpecs": 10,
+  "measured": {
+   "requests": 1,
+   "beyond401": false,
+   "success2xx": false
+  }
+ },
+ {
+  "module": "exits",
+  "file": "exits/settlement.controller.ts",
+  "method": "GET",
+  "route": "/api/v1/exits/:id/settlement",
+  "handler": "get",
+  "auth": "@UseGuards(JwtAuthGuard, PermissionsGuard) @RequirePermissions('exit:manage')",
+  "e2e": false,
+  "ctrlSpec": false,
+  "moduleSpecs": 10,
+  "measured": {
+   "requests": 1,
+   "beyond401": false,
+   "success2xx": false
+  }
+ },
+ {
+  "module": "exits",
+  "file": "exits/settlement.controller.ts",
+  "method": "POST",
+  "route": "/api/v1/exits/:id/settlement",
+  "handler": "generate",
+  "auth": "@UseGuards(JwtAuthGuard, PermissionsGuard) @RequirePermissions('exit:manage')",
+  "e2e": false,
+  "ctrlSpec": false,
+  "moduleSpecs": 10,
+  "measured": {
+   "requests": 1,
+   "beyond401": false,
+   "success2xx": false
+  }
+ },
+ {
+  "module": "exits",
+  "file": "exits/settlement.controller.ts",
+  "method": "POST",
+  "route": "/api/v1/exits/:id/settlement/recalculate",
+  "handler": "recalculate",
+  "auth": "@UseGuards(JwtAuthGuard, PermissionsGuard) @RequirePermissions('exit:manage')",
+  "e2e": false,
+  "ctrlSpec": false,
+  "moduleSpecs": 10,
+  "measured": {
+   "requests": 1,
+   "beyond401": false,
+   "success2xx": false
+  }
+ },
+ {
+  "module": "exits",
+  "file": "exits/settlement.controller.ts",
+  "method": "POST",
+  "route": "/api/v1/exits/:id/settlement/lines",
+  "handler": "addLine",
+  "auth": "@UseGuards(JwtAuthGuard, PermissionsGuard) @RequirePermissions('exit:manage')",
+  "e2e": false,
+  "ctrlSpec": false,
+  "moduleSpecs": 10,
+  "measured": {
+   "requests": 1,
+   "beyond401": false,
+   "success2xx": false
+  }
+ },
+ {
+  "module": "exits",
+  "file": "exits/settlement.controller.ts",
+  "method": "PATCH",
+  "route": "/api/v1/exits/settlement-lines/:lineId",
+  "handler": "updateLine",
+  "auth": "@UseGuards(JwtAuthGuard, PermissionsGuard) @RequirePermissions('exit:manage')",
+  "e2e": false,
+  "ctrlSpec": false,
+  "moduleSpecs": 10,
+  "measured": {
+   "requests": 1,
+   "beyond401": false,
+   "success2xx": false
+  }
+ },
+ {
+  "module": "exits",
+  "file": "exits/settlement.controller.ts",
+  "method": "DELETE",
+  "route": "/api/v1/exits/settlement-lines/:lineId",
+  "handler": "removeLine",
+  "auth": "@UseGuards(JwtAuthGuard, PermissionsGuard) @RequirePermissions('exit:manage')",
+  "e2e": false,
+  "ctrlSpec": false,
+  "moduleSpecs": 10,
+  "measured": {
+   "requests": 1,
+   "beyond401": false,
+   "success2xx": false
+  }
+ },
+ {
+  "module": "exits",
+  "file": "exits/settlement.controller.ts",
+  "method": "POST",
+  "route": "/api/v1/exits/:id/settlement/approve",
+  "handler": "approve",
+  "auth": "@UseGuards(JwtAuthGuard, PermissionsGuard) @RequirePermissions('exit:manage')",
+  "e2e": false,
+  "ctrlSpec": false,
+  "moduleSpecs": 10,
+  "measured": {
+   "requests": 1,
+   "beyond401": false,
+   "success2xx": false
+  }
+ },
+ {
+  "module": "exits",
+  "file": "exits/settlement.controller.ts",
+  "method": "POST",
+  "route": "/api/v1/exits/:id/settlement/pay",
+  "handler": "markPaid",
+  "auth": "@UseGuards(JwtAuthGuard, PermissionsGuard) @RequirePermissions('exit:manage')",
+  "e2e": false,
+  "ctrlSpec": false,
+  "moduleSpecs": 10,
+  "measured": {
+   "requests": 1,
+   "beyond401": false,
+   "success2xx": false
+  }
+ },
+ {
+  "module": "leave",
+  "file": "leave/leave-balances.controller.ts",
+  "method": "GET",
+  "route": "/api/v1/employees/:employeeId/leave-balances",
+  "handler": "list",
+  "auth": "@UseGuards(JwtAuthGuard, PermissionsGuard) @RequirePermissions('leave-balances:read')",
+  "e2e": false,
+  "ctrlSpec": false,
+  "moduleSpecs": 3,
+  "measured": {
+   "requests": 1,
+   "beyond401": false,
+   "success2xx": false
+  }
+ },
+ {
+  "module": "leave",
+  "file": "leave/leave-balances.controller.ts",
+  "method": "POST",
+  "route": "/api/v1/employees/:employeeId/leave-balances",
+  "handler": "create",
+  "auth": "@UseGuards(JwtAuthGuard, PermissionsGuard) @RequirePermissions('leave-balances:create')",
+  "e2e": false,
+  "ctrlSpec": false,
+  "moduleSpecs": 3,
+  "measured": {
+   "requests": 1,
+   "beyond401": false,
+   "success2xx": false
+  }
+ },
+ {
+  "module": "leave",
+  "file": "leave/leave-balances.controller.ts",
+  "method": "PATCH",
+  "route": "/api/v1/employees/:employeeId/leave-balances/:balanceId",
+  "handler": "update",
+  "auth": "@UseGuards(JwtAuthGuard, PermissionsGuard) @RequirePermissions('leave-balances:update')",
+  "e2e": false,
+  "ctrlSpec": false,
+  "moduleSpecs": 3,
+  "measured": {
+   "requests": 1,
+   "beyond401": false,
+   "success2xx": false
+  }
+ },
+ {
+  "module": "leave",
+  "file": "leave/leave-requests.controller.ts",
+  "method": "POST",
+  "route": "/api/v1/leave-requests",
+  "handler": "apply",
+  "auth": "@UseGuards(JwtAuthGuard, PermissionsGuard) @RequirePermissions('leave-requests:apply')",
+  "e2e": true,
+  "ctrlSpec": true,
+  "moduleSpecs": 3,
+  "measured": {
+   "requests": 42,
+   "beyond401": true,
+   "success2xx": true
+  }
+ },
+ {
+  "module": "leave",
+  "file": "leave/leave-requests.controller.ts",
+  "method": "GET",
+  "route": "/api/v1/leave-requests",
+  "handler": "list",
+  "auth": "@UseGuards(JwtAuthGuard, PermissionsGuard) @RequirePermissions('leave-requests:read')",
+  "e2e": true,
+  "ctrlSpec": true,
+  "moduleSpecs": 3,
+  "measured": {
+   "requests": 1,
+   "beyond401": false,
+   "success2xx": false
+  }
+ },
+ {
+  "module": "leave",
+  "file": "leave/leave-requests.controller.ts",
+  "method": "GET",
+  "route": "/api/v1/leave-requests/me",
+  "handler": "listMine",
+  "auth": "@UseGuards(JwtAuthGuard, PermissionsGuard) @RequirePermissions('leave-requests:apply')",
+  "e2e": true,
+  "ctrlSpec": true,
+  "moduleSpecs": 3,
+  "measured": {
+   "requests": 2,
+   "beyond401": false,
+   "success2xx": false
+  }
+ },
+ {
+  "module": "leave",
+  "file": "leave/leave-requests.controller.ts",
+  "method": "GET",
+  "route": "/api/v1/leave-requests/pending-approvals",
+  "handler": "pendingApprovals",
+  "auth": "@UseGuards(JwtAuthGuard, PermissionsGuard) @RequirePermissions('leave-requests:approve')",
+  "e2e": true,
+  "ctrlSpec": true,
+  "moduleSpecs": 3,
+  "measured": {
+   "requests": 4,
+   "beyond401": true,
+   "success2xx": true
+  }
+ },
+ {
+  "module": "leave",
+  "file": "leave/leave-requests.controller.ts",
+  "method": "GET",
+  "route": "/api/v1/leave-requests/:id",
+  "handler": "get",
+  "auth": "@UseGuards(JwtAuthGuard, PermissionsGuard) @RequirePermissions('leave-requests:read')",
+  "e2e": true,
+  "ctrlSpec": true,
+  "moduleSpecs": 3,
+  "measured": {
+   "requests": 2,
+   "beyond401": true,
+   "success2xx": false
+  }
+ },
+ {
+  "module": "leave",
+  "file": "leave/leave-requests.controller.ts",
+  "method": "PATCH",
+  "route": "/api/v1/leave-requests/:id/cancel",
+  "handler": "cancel",
+  "auth": "@UseGuards(JwtAuthGuard, PermissionsGuard) @RequirePermissions('leave-requests:cancel')",
+  "e2e": true,
+  "ctrlSpec": true,
+  "moduleSpecs": 3,
+  "measured": {
+   "requests": 8,
+   "beyond401": true,
+   "success2xx": true
+  }
+ },
+ {
+  "module": "leave",
+  "file": "leave/leave-requests.controller.ts",
+  "method": "POST",
+  "route": "/api/v1/leave-requests/:id/approve",
+  "handler": "approve",
+  "auth": "@UseGuards(JwtAuthGuard, PermissionsGuard) @RequirePermissions('leave-requests:approve')",
+  "e2e": true,
+  "ctrlSpec": true,
+  "moduleSpecs": 3,
+  "measured": {
+   "requests": 15,
+   "beyond401": true,
+   "success2xx": true
+  }
+ },
+ {
+  "module": "leave",
+  "file": "leave/leave-requests.controller.ts",
+  "method": "POST",
+  "route": "/api/v1/leave-requests/:id/reject",
+  "handler": "reject",
+  "auth": "@UseGuards(JwtAuthGuard, PermissionsGuard) @RequirePermissions('leave-requests:approve')",
+  "e2e": true,
+  "ctrlSpec": true,
+  "moduleSpecs": 3,
+  "measured": {
+   "requests": 8,
+   "beyond401": true,
+   "success2xx": true
+  }
+ },
+ {
+  "module": "leave",
+  "file": "leave/leave-requests.controller.ts",
+  "method": "POST",
+  "route": "/api/v1/leave-requests/:id/send-back",
+  "handler": "sendBack",
+  "auth": "@UseGuards(JwtAuthGuard, PermissionsGuard) @RequirePermissions('leave-requests:approve')",
+  "e2e": true,
+  "ctrlSpec": true,
+  "moduleSpecs": 3,
+  "measured": {
+   "requests": 2,
+   "beyond401": true,
+   "success2xx": true
+  }
+ },
+ {
+  "module": "leave",
+  "file": "leave/leave-types.controller.ts",
+  "method": "GET",
+  "route": "/api/v1/leave-types",
+  "handler": "list",
+  "auth": "@UseGuards(JwtAuthGuard, PermissionsGuard) @RequirePermissions('leave-types:read')",
+  "e2e": false,
+  "ctrlSpec": false,
+  "moduleSpecs": 3,
+  "measured": {
+   "requests": 1,
+   "beyond401": false,
+   "success2xx": false
+  }
+ },
+ {
+  "module": "leave",
+  "file": "leave/leave-types.controller.ts",
+  "method": "GET",
+  "route": "/api/v1/leave-types/:id",
+  "handler": "get",
+  "auth": "@UseGuards(JwtAuthGuard, PermissionsGuard) @RequirePermissions('leave-types:read')",
+  "e2e": false,
+  "ctrlSpec": false,
+  "moduleSpecs": 3,
+  "measured": {
+   "requests": 1,
+   "beyond401": false,
+   "success2xx": false
+  }
+ },
+ {
+  "module": "leave",
+  "file": "leave/leave-types.controller.ts",
+  "method": "POST",
+  "route": "/api/v1/leave-types",
+  "handler": "create",
+  "auth": "@UseGuards(JwtAuthGuard, PermissionsGuard) @RequirePermissions('leave-types:create')",
+  "e2e": false,
+  "ctrlSpec": false,
+  "moduleSpecs": 3,
+  "measured": {
+   "requests": 1,
+   "beyond401": false,
+   "success2xx": false
+  }
+ },
+ {
+  "module": "leave",
+  "file": "leave/leave-types.controller.ts",
+  "method": "PATCH",
+  "route": "/api/v1/leave-types/:id",
+  "handler": "update",
+  "auth": "@UseGuards(JwtAuthGuard, PermissionsGuard) @RequirePermissions('leave-types:update')",
+  "e2e": false,
+  "ctrlSpec": false,
+  "moduleSpecs": 3,
+  "measured": {
+   "requests": 1,
+   "beyond401": false,
+   "success2xx": false
+  }
+ },
+ {
+  "module": "leave",
+  "file": "leave/leave-types.controller.ts",
+  "method": "DELETE",
+  "route": "/api/v1/leave-types/:id",
+  "handler": "remove",
+  "auth": "@UseGuards(JwtAuthGuard, PermissionsGuard) @RequirePermissions('leave-types:delete')",
+  "e2e": false,
+  "ctrlSpec": false,
+  "moduleSpecs": 3,
+  "measured": {
+   "requests": 1,
+   "beyond401": false,
+   "success2xx": false
+  }
+ },
+ {
+  "module": "my-team",
+  "file": "my-team/my-team.controller.ts",
+  "method": "GET",
+  "route": "/api/v1/my-team",
+  "handler": "overview",
+  "auth": "@UseGuards(JwtAuthGuard, PermissionsGuard) @RequirePermissions('teams:read')",
+  "e2e": false,
+  "ctrlSpec": false,
+  "moduleSpecs": 1,
+  "measured": {
+   "requests": 1,
+   "beyond401": false,
+   "success2xx": false
+  }
+ },
+ {
+  "module": "my-team",
+  "file": "my-team/my-team.controller.ts",
+  "method": "GET",
+  "route": "/api/v1/my-team/projects",
+  "handler": "projects",
+  "auth": "@UseGuards(JwtAuthGuard, PermissionsGuard) @RequirePermissions('projects:read')",
+  "e2e": false,
+  "ctrlSpec": false,
+  "moduleSpecs": 1,
+  "measured": {
+   "requests": 1,
+   "beyond401": false,
+   "success2xx": false
+  }
+ },
+ {
+  "module": "notifications",
+  "file": "notifications/notifications.controller.ts",
+  "method": "GET",
+  "route": "/api/v1/notifications",
+  "handler": "list",
+  "auth": "@UseGuards(JwtAuthGuard)",
+  "e2e": false,
+  "ctrlSpec": false,
+  "moduleSpecs": 3,
+  "measured": {
+   "requests": 1,
+   "beyond401": false,
+   "success2xx": false
+  }
+ },
+ {
+  "module": "notifications",
+  "file": "notifications/notifications.controller.ts",
+  "method": "GET",
+  "route": "/api/v1/notifications/unread-count",
+  "handler": "unreadCount",
+  "auth": "@UseGuards(JwtAuthGuard)",
+  "e2e": false,
+  "ctrlSpec": false,
+  "moduleSpecs": 3,
+  "measured": {
+   "requests": 1,
+   "beyond401": false,
+   "success2xx": false
+  }
+ },
+ {
+  "module": "notifications",
+  "file": "notifications/notifications.controller.ts",
+  "method": "POST",
+  "route": "/api/v1/notifications/read-all",
+  "handler": "markAllRead",
+  "auth": "@UseGuards(JwtAuthGuard) @HttpCode(HttpStatus.OK)",
+  "e2e": false,
+  "ctrlSpec": false,
+  "moduleSpecs": 3,
+  "measured": {
+   "requests": 1,
+   "beyond401": false,
+   "success2xx": false
+  }
+ },
+ {
+  "module": "notifications",
+  "file": "notifications/notifications.controller.ts",
+  "method": "POST",
+  "route": "/api/v1/notifications/:id/read",
+  "handler": "markRead",
+  "auth": "@UseGuards(JwtAuthGuard) @HttpCode(HttpStatus.OK)",
+  "e2e": false,
+  "ctrlSpec": false,
+  "moduleSpecs": 3,
+  "measured": {
+   "requests": 1,
+   "beyond401": false,
+   "success2xx": false
+  }
+ },
+ {
+  "module": "organization",
+  "file": "organization/departments.controller.ts",
+  "method": "GET",
+  "route": "/api/v1/departments",
+  "handler": "list",
+  "auth": "@UseGuards(JwtAuthGuard, PermissionsGuard) @RequirePermissions('departments:read')",
+  "e2e": false,
+  "ctrlSpec": false,
+  "moduleSpecs": 1,
+  "measured": {
+   "requests": 1,
+   "beyond401": false,
+   "success2xx": false
+  }
+ },
+ {
+  "module": "organization",
+  "file": "organization/departments.controller.ts",
+  "method": "GET",
+  "route": "/api/v1/departments/:id",
+  "handler": "get",
+  "auth": "@UseGuards(JwtAuthGuard, PermissionsGuard) @RequirePermissions('departments:read')",
+  "e2e": false,
+  "ctrlSpec": false,
+  "moduleSpecs": 1,
+  "measured": {
+   "requests": 1,
+   "beyond401": false,
+   "success2xx": false
+  }
+ },
+ {
+  "module": "organization",
+  "file": "organization/departments.controller.ts",
+  "method": "POST",
+  "route": "/api/v1/departments",
+  "handler": "create",
+  "auth": "@UseGuards(JwtAuthGuard, PermissionsGuard) @RequirePermissions('departments:create')",
+  "e2e": false,
+  "ctrlSpec": false,
+  "moduleSpecs": 1,
+  "measured": {
+   "requests": 1,
+   "beyond401": false,
+   "success2xx": false
+  }
+ },
+ {
+  "module": "organization",
+  "file": "organization/departments.controller.ts",
+  "method": "PATCH",
+  "route": "/api/v1/departments/:id",
+  "handler": "update",
+  "auth": "@UseGuards(JwtAuthGuard, PermissionsGuard) @RequirePermissions('departments:update')",
+  "e2e": false,
+  "ctrlSpec": false,
+  "moduleSpecs": 1,
+  "measured": {
+   "requests": 1,
+   "beyond401": false,
+   "success2xx": false
+  }
+ },
+ {
+  "module": "organization",
+  "file": "organization/departments.controller.ts",
+  "method": "DELETE",
+  "route": "/api/v1/departments/:id",
+  "handler": "remove",
+  "auth": "@UseGuards(JwtAuthGuard, PermissionsGuard) @RequirePermissions('departments:delete')",
+  "e2e": false,
+  "ctrlSpec": false,
+  "moduleSpecs": 1,
+  "measured": {
+   "requests": 1,
+   "beyond401": false,
+   "success2xx": false
+  }
+ },
+ {
+  "module": "organization",
+  "file": "organization/designations.controller.ts",
+  "method": "GET",
+  "route": "/api/v1/designations",
+  "handler": "list",
+  "auth": "@UseGuards(JwtAuthGuard, PermissionsGuard) @RequirePermissions('designations:read')",
+  "e2e": false,
+  "ctrlSpec": false,
+  "moduleSpecs": 1,
+  "measured": {
+   "requests": 1,
+   "beyond401": false,
+   "success2xx": false
+  }
+ },
+ {
+  "module": "organization",
+  "file": "organization/designations.controller.ts",
+  "method": "GET",
+  "route": "/api/v1/designations/:id",
+  "handler": "get",
+  "auth": "@UseGuards(JwtAuthGuard, PermissionsGuard) @RequirePermissions('designations:read')",
+  "e2e": false,
+  "ctrlSpec": false,
+  "moduleSpecs": 1,
+  "measured": {
+   "requests": 1,
+   "beyond401": false,
+   "success2xx": false
+  }
+ },
+ {
+  "module": "organization",
+  "file": "organization/designations.controller.ts",
+  "method": "POST",
+  "route": "/api/v1/designations",
+  "handler": "create",
+  "auth": "@UseGuards(JwtAuthGuard, PermissionsGuard) @RequirePermissions('designations:create')",
+  "e2e": false,
+  "ctrlSpec": false,
+  "moduleSpecs": 1,
+  "measured": {
+   "requests": 1,
+   "beyond401": false,
+   "success2xx": false
+  }
+ },
+ {
+  "module": "organization",
+  "file": "organization/designations.controller.ts",
+  "method": "PATCH",
+  "route": "/api/v1/designations/:id",
+  "handler": "update",
+  "auth": "@UseGuards(JwtAuthGuard, PermissionsGuard) @RequirePermissions('designations:update')",
+  "e2e": false,
+  "ctrlSpec": false,
+  "moduleSpecs": 1,
+  "measured": {
+   "requests": 1,
+   "beyond401": false,
+   "success2xx": false
+  }
+ },
+ {
+  "module": "organization",
+  "file": "organization/designations.controller.ts",
+  "method": "DELETE",
+  "route": "/api/v1/designations/:id",
+  "handler": "remove",
+  "auth": "@UseGuards(JwtAuthGuard, PermissionsGuard) @RequirePermissions('designations:delete')",
+  "e2e": false,
+  "ctrlSpec": false,
+  "moduleSpecs": 1,
+  "measured": {
+   "requests": 1,
+   "beyond401": false,
+   "success2xx": false
+  }
+ },
+ {
+  "module": "organization",
+  "file": "organization/shifts.controller.ts",
+  "method": "GET",
+  "route": "/api/v1/shifts",
+  "handler": "list",
+  "auth": "@UseGuards(JwtAuthGuard, PermissionsGuard) @RequirePermissions('shifts:read')",
+  "e2e": false,
+  "ctrlSpec": false,
+  "moduleSpecs": 1,
+  "measured": {
+   "requests": 1,
+   "beyond401": false,
+   "success2xx": false
+  }
+ },
+ {
+  "module": "organization",
+  "file": "organization/shifts.controller.ts",
+  "method": "GET",
+  "route": "/api/v1/shifts/:id",
+  "handler": "get",
+  "auth": "@UseGuards(JwtAuthGuard, PermissionsGuard) @RequirePermissions('shifts:read')",
+  "e2e": false,
+  "ctrlSpec": false,
+  "moduleSpecs": 1,
+  "measured": {
+   "requests": 1,
+   "beyond401": false,
+   "success2xx": false
+  }
+ },
+ {
+  "module": "organization",
+  "file": "organization/shifts.controller.ts",
+  "method": "POST",
+  "route": "/api/v1/shifts",
+  "handler": "create",
+  "auth": "@UseGuards(JwtAuthGuard, PermissionsGuard) @RequirePermissions('shifts:create')",
+  "e2e": false,
+  "ctrlSpec": false,
+  "moduleSpecs": 1,
+  "measured": {
+   "requests": 1,
+   "beyond401": false,
+   "success2xx": false
+  }
+ },
+ {
+  "module": "organization",
+  "file": "organization/shifts.controller.ts",
+  "method": "PATCH",
+  "route": "/api/v1/shifts/:id",
+  "handler": "update",
+  "auth": "@UseGuards(JwtAuthGuard, PermissionsGuard) @RequirePermissions('shifts:update')",
+  "e2e": false,
+  "ctrlSpec": false,
+  "moduleSpecs": 1,
+  "measured": {
+   "requests": 1,
+   "beyond401": false,
+   "success2xx": false
+  }
+ },
+ {
+  "module": "organization",
+  "file": "organization/shifts.controller.ts",
+  "method": "DELETE",
+  "route": "/api/v1/shifts/:id",
+  "handler": "remove",
+  "auth": "@UseGuards(JwtAuthGuard, PermissionsGuard) @RequirePermissions('shifts:delete')",
+  "e2e": false,
+  "ctrlSpec": false,
+  "moduleSpecs": 1,
+  "measured": {
+   "requests": 1,
+   "beyond401": false,
+   "success2xx": false
+  }
+ },
+ {
+  "module": "organization",
+  "file": "organization/teams.controller.ts",
+  "method": "GET",
+  "route": "/api/v1/teams",
+  "handler": "list",
+  "auth": "@UseGuards(JwtAuthGuard, PermissionsGuard) @RequirePermissions('teams:read')",
+  "e2e": false,
+  "ctrlSpec": false,
+  "moduleSpecs": 1,
+  "measured": {
+   "requests": 1,
+   "beyond401": false,
+   "success2xx": false
+  }
+ },
+ {
+  "module": "organization",
+  "file": "organization/teams.controller.ts",
+  "method": "GET",
+  "route": "/api/v1/teams/:id",
+  "handler": "get",
+  "auth": "@UseGuards(JwtAuthGuard, PermissionsGuard) @RequirePermissions('teams:read')",
+  "e2e": false,
+  "ctrlSpec": false,
+  "moduleSpecs": 1,
+  "measured": {
+   "requests": 1,
+   "beyond401": false,
+   "success2xx": false
+  }
+ },
+ {
+  "module": "organization",
+  "file": "organization/teams.controller.ts",
+  "method": "POST",
+  "route": "/api/v1/teams",
+  "handler": "create",
+  "auth": "@UseGuards(JwtAuthGuard, PermissionsGuard) @RequirePermissions('teams:create')",
+  "e2e": false,
+  "ctrlSpec": false,
+  "moduleSpecs": 1,
+  "measured": {
+   "requests": 1,
+   "beyond401": false,
+   "success2xx": false
+  }
+ },
+ {
+  "module": "organization",
+  "file": "organization/teams.controller.ts",
+  "method": "PATCH",
+  "route": "/api/v1/teams/:id",
+  "handler": "update",
+  "auth": "@UseGuards(JwtAuthGuard, PermissionsGuard) @RequirePermissions('teams:update')",
+  "e2e": false,
+  "ctrlSpec": false,
+  "moduleSpecs": 1,
+  "measured": {
+   "requests": 1,
+   "beyond401": false,
+   "success2xx": false
+  }
+ },
+ {
+  "module": "organization",
+  "file": "organization/teams.controller.ts",
+  "method": "GET",
+  "route": "/api/v1/teams/:teamId/members",
+  "handler": "listMembers",
+  "auth": "@UseGuards(JwtAuthGuard, PermissionsGuard) @RequirePermissions('teams:read')",
+  "e2e": false,
+  "ctrlSpec": false,
+  "moduleSpecs": 1,
+  "measured": {
+   "requests": 1,
+   "beyond401": false,
+   "success2xx": false
+  }
+ },
+ {
+  "module": "organization",
+  "file": "organization/teams.controller.ts",
+  "method": "POST",
+  "route": "/api/v1/teams/:teamId/members",
+  "handler": "addMember",
+  "auth": "@UseGuards(JwtAuthGuard, PermissionsGuard) @RequirePermissions('teams:manage-members')",
+  "e2e": false,
+  "ctrlSpec": false,
+  "moduleSpecs": 1,
+  "measured": {
+   "requests": 1,
+   "beyond401": false,
+   "success2xx": false
+  }
+ },
+ {
+  "module": "organization",
+  "file": "organization/teams.controller.ts",
+  "method": "DELETE",
+  "route": "/api/v1/teams/:teamId/members/:employeeId",
+  "handler": "removeMember",
+  "auth": "@UseGuards(JwtAuthGuard, PermissionsGuard) @RequirePermissions('teams:manage-members')",
+  "e2e": false,
+  "ctrlSpec": false,
+  "moduleSpecs": 1,
+  "measured": {
+   "requests": 1,
+   "beyond401": false,
+   "success2xx": false
+  }
+ },
+ {
+  "module": "payroll",
+  "file": "payroll/payroll-employees.controller.ts",
+  "method": "GET",
+  "route": "/api/v1/payroll/employees",
+  "handler": "list",
+  "auth": "@UseGuards(JwtAuthGuard, PermissionsGuard) @RequirePermissions(PAYROLL_READ)",
+  "e2e": true,
+  "ctrlSpec": false,
+  "moduleSpecs": 7,
+  "measured": {
+   "requests": 12,
+   "beyond401": true,
+   "success2xx": true
+  }
+ },
+ {
+  "module": "payroll",
+  "file": "payroll/payroll-employees.controller.ts",
+  "method": "GET",
+  "route": "/api/v1/payroll/employees/:employeeId",
+  "handler": "get",
+  "auth": "@UseGuards(JwtAuthGuard, PermissionsGuard) @RequirePermissions(PAYROLL_READ)",
+  "e2e": true,
+  "ctrlSpec": false,
+  "moduleSpecs": 7,
+  "measured": {
+   "requests": 3,
+   "beyond401": true,
+   "success2xx": true
+  }
+ },
+ {
+  "module": "payroll",
+  "file": "payroll/payroll-employees.controller.ts",
+  "method": "POST",
+  "route": "/api/v1/payroll/employees/:employeeId/salary",
+  "handler": "assign",
+  "auth": "@UseGuards(JwtAuthGuard, PermissionsGuard) @RequirePermissions(PAYROLL_MANAGE)",
+  "e2e": true,
+  "ctrlSpec": false,
+  "moduleSpecs": 7,
+  "measured": {
+   "requests": 25,
+   "beyond401": true,
+   "success2xx": true
+  }
+ },
+ {
+  "module": "payroll",
+  "file": "payroll/payroll-employees.controller.ts",
+  "method": "POST",
+  "route": "/api/v1/payroll/employees/:employeeId/salary/end",
+  "handler": "endSalary",
+  "auth": "@UseGuards(JwtAuthGuard, PermissionsGuard) @RequirePermissions(PAYROLL_MANAGE)",
+  "e2e": true,
+  "ctrlSpec": false,
+  "moduleSpecs": 7,
+  "measured": {
+   "requests": 3,
+   "beyond401": true,
+   "success2xx": true
+  }
+ },
+ {
+  "module": "payroll",
+  "file": "payroll/payroll-employees.controller.ts",
+  "method": "DELETE",
+  "route": "/api/v1/payroll/employees/:employeeId/salary/:salaryId",
+  "handler": "removeSalary",
+  "auth": "@UseGuards(JwtAuthGuard, PermissionsGuard) @RequirePermissions(PAYROLL_MANAGE)",
+  "e2e": true,
+  "ctrlSpec": false,
+  "moduleSpecs": 7,
+  "measured": {
+   "requests": 2,
+   "beyond401": true,
+   "success2xx": false
+  }
+ },
+ {
+  "module": "payroll",
+  "file": "payroll/payroll-runs.controller.ts",
+  "method": "GET",
+  "route": "/api/v1/payroll/overview",
+  "handler": "getOverview",
+  "auth": "@UseGuards(JwtAuthGuard, PermissionsGuard) @RequirePermissions(PAYROLL_READ)",
+  "e2e": true,
+  "ctrlSpec": false,
+  "moduleSpecs": 7,
+  "measured": {
+   "requests": 5,
+   "beyond401": true,
+   "success2xx": true
+  }
+ },
+ {
+  "module": "payroll",
+  "file": "payroll/payroll-runs.controller.ts",
+  "method": "GET",
+  "route": "/api/v1/payroll/analytics",
+  "handler": "getAnalytics",
+  "auth": "@UseGuards(JwtAuthGuard, PermissionsGuard) @RequirePermissions(PAYROLL_READ)",
+  "e2e": false,
+  "ctrlSpec": false,
+  "moduleSpecs": 7,
+  "measured": {
+   "requests": 1,
+   "beyond401": false,
+   "success2xx": false
+  }
+ },
+ {
+  "module": "payroll",
+  "file": "payroll/payroll-runs.controller.ts",
+  "method": "GET",
+  "route": "/api/v1/payroll/runs",
+  "handler": "list",
+  "auth": "@UseGuards(JwtAuthGuard, PermissionsGuard) @RequirePermissions(PAYROLL_READ)",
+  "e2e": true,
+  "ctrlSpec": false,
+  "moduleSpecs": 7,
+  "measured": {
+   "requests": 14,
+   "beyond401": true,
+   "success2xx": true
+  }
+ },
+ {
+  "module": "payroll",
+  "file": "payroll/payroll-runs.controller.ts",
+  "method": "GET",
+  "route": "/api/v1/payroll/runs/:id",
+  "handler": "get",
+  "auth": "@UseGuards(JwtAuthGuard, PermissionsGuard) @RequirePermissions(PAYROLL_READ)",
+  "e2e": true,
+  "ctrlSpec": false,
+  "moduleSpecs": 7,
+  "measured": {
+   "requests": 6,
+   "beyond401": true,
+   "success2xx": true
+  }
+ },
+ {
+  "module": "payroll",
+  "file": "payroll/payroll-runs.controller.ts",
+  "method": "GET",
+  "route": "/api/v1/payroll/runs/:id/export",
+  "handler": "export",
+  "auth": "@UseGuards(JwtAuthGuard, PermissionsGuard) @RequirePermissions(PAYROLL_READ)",
+  "e2e": false,
+  "ctrlSpec": false,
+  "moduleSpecs": 7,
+  "measured": {
+   "requests": 1,
+   "beyond401": false,
+   "success2xx": false
+  }
+ },
+ {
+  "module": "payroll",
+  "file": "payroll/payroll-runs.controller.ts",
+  "method": "GET",
+  "route": "/api/v1/payroll/runs/:id/items",
+  "handler": "items",
+  "auth": "@UseGuards(JwtAuthGuard, PermissionsGuard) @RequirePermissions(PAYROLL_READ)",
+  "e2e": true,
+  "ctrlSpec": false,
+  "moduleSpecs": 7,
+  "measured": {
+   "requests": 2,
+   "beyond401": true,
+   "success2xx": true
+  }
+ },
+ {
+  "module": "payroll",
+  "file": "payroll/payroll-runs.controller.ts",
+  "method": "GET",
+  "route": "/api/v1/payroll/runs/:id/items/:itemId",
+  "handler": "item",
+  "auth": "@UseGuards(JwtAuthGuard, PermissionsGuard) @RequirePermissions(PAYROLL_READ)",
+  "e2e": true,
+  "ctrlSpec": false,
+  "moduleSpecs": 7,
+  "measured": {
+   "requests": 6,
+   "beyond401": true,
+   "success2xx": true
+  }
+ },
+ {
+  "module": "payroll",
+  "file": "payroll/payroll-runs.controller.ts",
+  "method": "POST",
+  "route": "/api/v1/payroll/runs",
+  "handler": "create",
+  "auth": "@UseGuards(JwtAuthGuard, PermissionsGuard) @RequirePermissions(PAYROLL_PROCESS)",
+  "e2e": true,
+  "ctrlSpec": false,
+  "moduleSpecs": 7,
+  "measured": {
+   "requests": 23,
+   "beyond401": true,
+   "success2xx": true
+  }
+ },
+ {
+  "module": "payroll",
+  "file": "payroll/payroll-runs.controller.ts",
+  "method": "PATCH",
+  "route": "/api/v1/payroll/runs/:id",
+  "handler": "update",
+  "auth": "@UseGuards(JwtAuthGuard, PermissionsGuard) @RequirePermissions(PAYROLL_PROCESS)",
+  "e2e": true,
+  "ctrlSpec": false,
+  "moduleSpecs": 7,
+  "measured": {
+   "requests": 3,
+   "beyond401": true,
+   "success2xx": true
+  }
+ },
+ {
+  "module": "payroll",
+  "file": "payroll/payroll-runs.controller.ts",
+  "method": "DELETE",
+  "route": "/api/v1/payroll/runs/:id",
+  "handler": "remove",
+  "auth": "@UseGuards(JwtAuthGuard, PermissionsGuard) @HttpCode(204) @RequirePermissions(PAYROLL_PROCESS)",
+  "e2e": true,
+  "ctrlSpec": false,
+  "moduleSpecs": 7,
+  "measured": {
+   "requests": 5,
+   "beyond401": true,
+   "success2xx": true
+  }
+ },
+ {
+  "module": "payroll",
+  "file": "payroll/payroll-runs.controller.ts",
+  "method": "POST",
+  "route": "/api/v1/payroll/runs/:id/calculate",
+  "handler": "calculate",
+  "auth": "@UseGuards(JwtAuthGuard, PermissionsGuard) @RequirePermissions(PAYROLL_PROCESS)",
+  "e2e": true,
+  "ctrlSpec": false,
+  "moduleSpecs": 7,
+  "measured": {
+   "requests": 16,
+   "beyond401": true,
+   "success2xx": true
+  }
+ },
+ {
+  "module": "payroll",
+  "file": "payroll/payroll-runs.controller.ts",
+  "method": "POST",
+  "route": "/api/v1/payroll/runs/:id/cancel",
+  "handler": "cancel",
+  "auth": "@UseGuards(JwtAuthGuard, PermissionsGuard) @RequirePermissions(PAYROLL_PROCESS)",
+  "e2e": true,
+  "ctrlSpec": false,
+  "moduleSpecs": 7,
+  "measured": {
+   "requests": 4,
+   "beyond401": true,
+   "success2xx": true
+  }
+ },
+ {
+  "module": "payroll",
+  "file": "payroll/payroll-runs.controller.ts",
+  "method": "POST",
+  "route": "/api/v1/payroll/runs/:id/approve",
+  "handler": "approve",
+  "auth": "@UseGuards(JwtAuthGuard, PermissionsGuard) @RequirePermissions(PAYROLL_APPROVE)",
+  "e2e": true,
+  "ctrlSpec": false,
+  "moduleSpecs": 7,
+  "measured": {
+   "requests": 11,
+   "beyond401": true,
+   "success2xx": true
+  }
+ },
+ {
+  "module": "payroll",
+  "file": "payroll/payroll-runs.controller.ts",
+  "method": "POST",
+  "route": "/api/v1/payroll/runs/:id/reopen",
+  "handler": "reopen",
+  "auth": "@UseGuards(JwtAuthGuard, PermissionsGuard) @RequirePermissions(PAYROLL_APPROVE)",
+  "e2e": true,
+  "ctrlSpec": false,
+  "moduleSpecs": 7,
+  "measured": {
+   "requests": 3,
+   "beyond401": true,
+   "success2xx": true
+  }
+ },
+ {
+  "module": "payroll",
+  "file": "payroll/payroll-runs.controller.ts",
+  "method": "POST",
+  "route": "/api/v1/payroll/runs/:id/finalize",
+  "handler": "finalize",
+  "auth": "@UseGuards(JwtAuthGuard, PermissionsGuard) @RequirePermissions(PAYROLL_APPROVE)",
+  "e2e": true,
+  "ctrlSpec": false,
+  "moduleSpecs": 7,
+  "measured": {
+   "requests": 10,
+   "beyond401": true,
+   "success2xx": true
+  }
+ },
+ {
+  "module": "payroll",
+  "file": "payroll/payroll-runs.controller.ts",
+  "method": "POST",
+  "route": "/api/v1/payroll/runs/:id/items/:itemId/hold",
+  "handler": "hold",
+  "auth": "@UseGuards(JwtAuthGuard, PermissionsGuard) @RequirePermissions(PAYROLL_PROCESS)",
+  "e2e": true,
+  "ctrlSpec": false,
+  "moduleSpecs": 7,
+  "measured": {
+   "requests": 4,
+   "beyond401": true,
+   "success2xx": true
+  }
+ },
+ {
+  "module": "payroll",
+  "file": "payroll/payroll-runs.controller.ts",
+  "method": "POST",
+  "route": "/api/v1/payroll/runs/:id/items/:itemId/release",
+  "handler": "release",
+  "auth": "@UseGuards(JwtAuthGuard, PermissionsGuard) @RequirePermissions(PAYROLL_PROCESS)",
+  "e2e": true,
+  "ctrlSpec": false,
+  "moduleSpecs": 7,
+  "measured": {
+   "requests": 4,
+   "beyond401": true,
+   "success2xx": true
+  }
+ },
+ {
+  "module": "payroll",
+  "file": "payroll/payroll-runs.controller.ts",
+  "method": "POST",
+  "route": "/api/v1/payroll/runs/:id/items/:itemId/adjustments",
+  "handler": "addAdjustment",
+  "auth": "@UseGuards(JwtAuthGuard, PermissionsGuard) @RequirePermissions(PAYROLL_PROCESS)",
+  "e2e": true,
+  "ctrlSpec": false,
+  "moduleSpecs": 7,
+  "measured": {
+   "requests": 15,
+   "beyond401": true,
+   "success2xx": true
+  }
+ },
+ {
+  "module": "payroll",
+  "file": "payroll/payroll-runs.controller.ts",
+  "method": "DELETE",
+  "route": "/api/v1/payroll/runs/:id/items/:itemId/adjustments/:adjustmentId",
+  "handler": "removeAdjustment",
+  "auth": "@UseGuards(JwtAuthGuard, PermissionsGuard) @RequirePermissions(PAYROLL_PROCESS)",
+  "e2e": true,
+  "ctrlSpec": false,
+  "moduleSpecs": 7,
+  "measured": {
+   "requests": 2,
+   "beyond401": true,
+   "success2xx": true
+  }
+ },
+ {
+  "module": "payroll",
+  "file": "payroll/payroll-runs.controller.ts",
+  "method": "POST",
+  "route": "/api/v1/payroll/runs/:id/payments/mark-paid",
+  "handler": "markPaid",
+  "auth": "@UseGuards(JwtAuthGuard, PermissionsGuard) @RequirePermissions(PAYROLL_APPROVE)",
+  "e2e": true,
+  "ctrlSpec": false,
+  "moduleSpecs": 7,
+  "measured": {
+   "requests": 7,
+   "beyond401": true,
+   "success2xx": true
+  }
+ },
+ {
+  "module": "payroll",
+  "file": "payroll/payroll-runs.controller.ts",
+  "method": "POST",
+  "route": "/api/v1/payroll/runs/:id/payments/:paymentId/fail",
+  "handler": "failPayment",
+  "auth": "@UseGuards(JwtAuthGuard, PermissionsGuard) @RequirePermissions(PAYROLL_APPROVE)",
+  "e2e": true,
+  "ctrlSpec": false,
+  "moduleSpecs": 7,
+  "measured": {
+   "requests": 5,
+   "beyond401": true,
+   "success2xx": true
+  }
+ },
+ {
+  "module": "payroll",
+  "file": "payroll/payroll-runs.controller.ts",
+  "method": "POST",
+  "route": "/api/v1/payroll/runs/:id/payslips/publish",
+  "handler": "publishPayslips",
+  "auth": "@UseGuards(JwtAuthGuard, PermissionsGuard) @RequirePermissions(PAYROLL_APPROVE)",
+  "e2e": true,
+  "ctrlSpec": false,
+  "moduleSpecs": 7,
+  "measured": {
+   "requests": 7,
+   "beyond401": true,
+   "success2xx": true
+  }
+ },
+ {
+  "module": "payroll",
+  "file": "payroll/payroll-setup.controller.ts",
+  "method": "GET",
+  "route": "/api/v1/payroll/components",
+  "handler": "listComponents",
+  "auth": "@UseGuards(JwtAuthGuard, PermissionsGuard) @RequirePermissions(PAYROLL_READ)",
+  "e2e": true,
+  "ctrlSpec": false,
+  "moduleSpecs": 7,
+  "measured": {
+   "requests": 18,
+   "beyond401": true,
+   "success2xx": true
+  }
+ },
+ {
+  "module": "payroll",
+  "file": "payroll/payroll-setup.controller.ts",
+  "method": "POST",
+  "route": "/api/v1/payroll/components",
+  "handler": "createComponent",
+  "auth": "@UseGuards(JwtAuthGuard, PermissionsGuard) @RequirePermissions(PAYROLL_MANAGE)",
+  "e2e": true,
+  "ctrlSpec": false,
+  "moduleSpecs": 7,
+  "measured": {
+   "requests": 7,
+   "beyond401": true,
+   "success2xx": true
+  }
+ },
+ {
+  "module": "payroll",
+  "file": "payroll/payroll-setup.controller.ts",
+  "method": "PATCH",
+  "route": "/api/v1/payroll/components/:id",
+  "handler": "updateComponent",
+  "auth": "@UseGuards(JwtAuthGuard, PermissionsGuard) @RequirePermissions(PAYROLL_MANAGE)",
+  "e2e": true,
+  "ctrlSpec": false,
+  "moduleSpecs": 7,
+  "measured": {
+   "requests": 3,
+   "beyond401": true,
+   "success2xx": true
+  }
+ },
+ {
+  "module": "payroll",
+  "file": "payroll/payroll-setup.controller.ts",
+  "method": "DELETE",
+  "route": "/api/v1/payroll/components/:id",
+  "handler": "removeComponent",
+  "auth": "@UseGuards(JwtAuthGuard, PermissionsGuard) @HttpCode(204) @RequirePermissions(PAYROLL_MANAGE)",
+  "e2e": true,
+  "ctrlSpec": false,
+  "moduleSpecs": 7,
+  "measured": {
+   "requests": 3,
+   "beyond401": true,
+   "success2xx": true
+  }
+ },
+ {
+  "module": "payroll",
+  "file": "payroll/payroll-setup.controller.ts",
+  "method": "GET",
+  "route": "/api/v1/payroll/salary-structures",
+  "handler": "listStructures",
+  "auth": "@UseGuards(JwtAuthGuard, PermissionsGuard) @RequirePermissions(PAYROLL_READ)",
+  "e2e": true,
+  "ctrlSpec": false,
+  "moduleSpecs": 7,
+  "measured": {
+   "requests": 6,
+   "beyond401": true,
+   "success2xx": true
+  }
+ },
+ {
+  "module": "payroll",
+  "file": "payroll/payroll-setup.controller.ts",
+  "method": "GET",
+  "route": "/api/v1/payroll/salary-structures/:id",
+  "handler": "getStructure",
+  "auth": "@UseGuards(JwtAuthGuard, PermissionsGuard) @RequirePermissions(PAYROLL_READ)",
+  "e2e": true,
+  "ctrlSpec": false,
+  "moduleSpecs": 7,
+  "measured": {
+   "requests": 1,
+   "beyond401": false,
+   "success2xx": false
+  }
+ },
+ {
+  "module": "payroll",
+  "file": "payroll/payroll-setup.controller.ts",
+  "method": "GET",
+  "route": "/api/v1/payroll/salary-structures/:id/preview",
+  "handler": "previewStructure",
+  "auth": "@UseGuards(JwtAuthGuard, PermissionsGuard) @RequirePermissions(PAYROLL_READ)",
+  "e2e": true,
+  "ctrlSpec": false,
+  "moduleSpecs": 7,
+  "measured": {
+   "requests": 3,
+   "beyond401": true,
+   "success2xx": true
+  }
+ },
+ {
+  "module": "payroll",
+  "file": "payroll/payroll-setup.controller.ts",
+  "method": "POST",
+  "route": "/api/v1/payroll/salary-structures",
+  "handler": "createStructure",
+  "auth": "@UseGuards(JwtAuthGuard, PermissionsGuard) @RequirePermissions(PAYROLL_MANAGE)",
+  "e2e": true,
+  "ctrlSpec": false,
+  "moduleSpecs": 7,
+  "measured": {
+   "requests": 5,
+   "beyond401": true,
+   "success2xx": true
+  }
+ },
+ {
+  "module": "payroll",
+  "file": "payroll/payroll-setup.controller.ts",
+  "method": "PATCH",
+  "route": "/api/v1/payroll/salary-structures/:id",
+  "handler": "updateStructure",
+  "auth": "@UseGuards(JwtAuthGuard, PermissionsGuard) @RequirePermissions(PAYROLL_MANAGE)",
+  "e2e": true,
+  "ctrlSpec": false,
+  "moduleSpecs": 7,
+  "measured": {
+   "requests": 2,
+   "beyond401": true,
+   "success2xx": true
+  }
+ },
+ {
+  "module": "payroll",
+  "file": "payroll/payroll-setup.controller.ts",
+  "method": "DELETE",
+  "route": "/api/v1/payroll/salary-structures/:id",
+  "handler": "removeStructure",
+  "auth": "@UseGuards(JwtAuthGuard, PermissionsGuard) @HttpCode(204) @RequirePermissions(PAYROLL_MANAGE)",
+  "e2e": true,
+  "ctrlSpec": false,
+  "moduleSpecs": 7,
+  "measured": {
+   "requests": 2,
+   "beyond401": true,
+   "success2xx": true
+  }
+ },
+ {
+  "module": "payroll",
+  "file": "payroll/payroll-setup.controller.ts",
+  "method": "GET",
+  "route": "/api/v1/payroll/statutory-rules",
+  "handler": "listRules",
+  "auth": "@UseGuards(JwtAuthGuard, PermissionsGuard) @RequirePermissions(PAYROLL_READ)",
+  "e2e": true,
+  "ctrlSpec": false,
+  "moduleSpecs": 7,
+  "measured": {
+   "requests": 5,
+   "beyond401": true,
+   "success2xx": true
+  }
+ },
+ {
+  "module": "payroll",
+  "file": "payroll/payroll-setup.controller.ts",
+  "method": "POST",
+  "route": "/api/v1/payroll/statutory-rules",
+  "handler": "createRule",
+  "auth": "@UseGuards(JwtAuthGuard, PermissionsGuard) @RequirePermissions(PAYROLL_MANAGE)",
+  "e2e": true,
+  "ctrlSpec": false,
+  "moduleSpecs": 7,
+  "measured": {
+   "requests": 3,
+   "beyond401": true,
+   "success2xx": false
+  }
+ },
+ {
+  "module": "payroll",
+  "file": "payroll/payroll-setup.controller.ts",
+  "method": "PATCH",
+  "route": "/api/v1/payroll/statutory-rules/:id",
+  "handler": "updateRule",
+  "auth": "@UseGuards(JwtAuthGuard, PermissionsGuard) @RequirePermissions(PAYROLL_MANAGE)",
+  "e2e": true,
+  "ctrlSpec": false,
+  "moduleSpecs": 7,
+  "measured": {
+   "requests": 3,
+   "beyond401": true,
+   "success2xx": true
+  }
+ },
+ {
+  "module": "payroll",
+  "file": "payroll/payroll-setup.controller.ts",
+  "method": "DELETE",
+  "route": "/api/v1/payroll/statutory-rules/:id",
+  "handler": "removeRule",
+  "auth": "@UseGuards(JwtAuthGuard, PermissionsGuard) @HttpCode(204) @RequirePermissions(PAYROLL_MANAGE)",
+  "e2e": true,
+  "ctrlSpec": false,
+  "moduleSpecs": 7,
+  "measured": {
+   "requests": 1,
+   "beyond401": false,
+   "success2xx": false
+  }
+ },
+ {
+  "module": "payroll",
+  "file": "payroll/payroll-setup.controller.ts",
+  "method": "POST",
+  "route": "/api/v1/payroll/professional-tax-rules",
+  "handler": "createProfessionalTaxRule",
+  "auth": "@UseGuards(JwtAuthGuard, PermissionsGuard) @RequirePermissions(PAYROLL_MANAGE)",
+  "e2e": true,
+  "ctrlSpec": false,
+  "moduleSpecs": 7,
+  "measured": {
+   "requests": 6,
+   "beyond401": true,
+   "success2xx": true
+  }
+ },
+ {
+  "module": "payroll",
+  "file": "payroll/payroll-setup.controller.ts",
+  "method": "PATCH",
+  "route": "/api/v1/payroll/professional-tax-rules/:id",
+  "handler": "updateProfessionalTaxRule",
+  "auth": "@UseGuards(JwtAuthGuard, PermissionsGuard) @RequirePermissions(PAYROLL_MANAGE)",
+  "e2e": true,
+  "ctrlSpec": false,
+  "moduleSpecs": 7,
+  "measured": {
+   "requests": 2,
+   "beyond401": true,
+   "success2xx": true
+  }
+ },
+ {
+  "module": "payroll",
+  "file": "payroll/payroll-setup.controller.ts",
+  "method": "DELETE",
+  "route": "/api/v1/payroll/professional-tax-rules/:id",
+  "handler": "removeProfessionalTaxRule",
+  "auth": "@UseGuards(JwtAuthGuard, PermissionsGuard) @HttpCode(204) @RequirePermissions(PAYROLL_MANAGE)",
+  "e2e": true,
+  "ctrlSpec": false,
+  "moduleSpecs": 7,
+  "measured": {
+   "requests": 1,
+   "beyond401": false,
+   "success2xx": false
+  }
+ },
+ {
+  "module": "payroll-reports",
+  "file": "payroll-reports/payroll-reports.controller.ts",
+  "method": "GET",
+  "route": "/api/v1/payroll/reports/types",
+  "handler": "getTypes",
+  "auth": "@UseGuards(JwtAuthGuard, PermissionsGuard) @RequirePermissions(PAYROLL_REPORTS_READ_PERMISSION)",
+  "e2e": true,
+  "ctrlSpec": true,
+  "moduleSpecs": 19,
+  "measured": {
+   "requests": 2,
+   "beyond401": true,
+   "success2xx": true
+  }
+ },
+ {
+  "module": "payroll-reports",
+  "file": "payroll-reports/payroll-reports.controller.ts",
+  "method": "GET",
+  "route": "/api/v1/payroll/reports/summary",
+  "handler": "getSummary",
+  "auth": "@UseGuards(JwtAuthGuard, PermissionsGuard) @RequirePermissions(PAYROLL_REPORTS_READ_ALL_PERMISSION)",
+  "e2e": true,
+  "ctrlSpec": true,
+  "moduleSpecs": 19,
+  "measured": {
+   "requests": 4,
+   "beyond401": true,
+   "success2xx": true
+  }
+ },
+ {
+  "module": "payroll-reports",
+  "file": "payroll-reports/payroll-reports.controller.ts",
+  "method": "GET",
+  "route": "/api/v1/payroll/reports/payroll-register",
+  "handler": "payrollRegister",
+  "auth": "@UseGuards(JwtAuthGuard, PermissionsGuard) @RequirePermissions(PAYROLL_REPORTS_READ_ALL_PERMISSION)",
+  "e2e": true,
+  "ctrlSpec": true,
+  "moduleSpecs": 19,
+  "measured": {
+   "requests": 8,
+   "beyond401": true,
+   "success2xx": true
+  }
+ },
+ {
+  "module": "payroll-reports",
+  "file": "payroll-reports/payroll-reports.controller.ts",
+  "method": "GET",
+  "route": "/api/v1/payroll/reports/payslips",
+  "handler": "payslips",
+  "auth": "@UseGuards(JwtAuthGuard, PermissionsGuard) @RequirePermissions(PAYROLL_REPORTS_READ_PERMISSION)",
+  "e2e": true,
+  "ctrlSpec": true,
+  "moduleSpecs": 19,
+  "measured": {
+   "requests": 12,
+   "beyond401": true,
+   "success2xx": true
+  }
+ },
+ {
+  "module": "payroll-reports",
+  "file": "payroll-reports/payroll-reports.controller.ts",
+  "method": "GET",
+  "route": "/api/v1/payroll/reports/payslips/:payrollItemId/pdf",
+  "handler": "payslipPdfFile",
+  "auth": "@UseGuards(JwtAuthGuard, PermissionsGuard) @RequirePermissions(PAYROLL_REPORTS_READ_PERMISSION)",
+  "e2e": false,
+  "ctrlSpec": true,
+  "moduleSpecs": 19,
+  "measured": {
+   "requests": 26,
+   "beyond401": true,
+   "success2xx": true
+  }
+ },
+ {
+  "module": "payroll-reports",
+  "file": "payroll-reports/payroll-reports.controller.ts",
+  "method": "GET",
+  "route": "/api/v1/payroll/reports/employee-salary-summary",
+  "handler": "employeeSalarySummary",
+  "auth": "@UseGuards(JwtAuthGuard, PermissionsGuard) @RequirePermissions(PAYROLL_REPORTS_READ_PERMISSION)",
+  "e2e": false,
+  "ctrlSpec": true,
+  "moduleSpecs": 19,
+  "measured": {
+   "requests": 2,
+   "beyond401": true,
+   "success2xx": true
+  }
+ },
+ {
+  "module": "payroll-reports",
+  "file": "payroll-reports/payroll-reports.controller.ts",
+  "method": "GET",
+  "route": "/api/v1/payroll/reports/department-payroll",
+  "handler": "departmentPayroll",
+  "auth": "@UseGuards(JwtAuthGuard, PermissionsGuard) @RequirePermissions(PAYROLL_REPORTS_READ_ALL_PERMISSION)",
+  "e2e": true,
+  "ctrlSpec": true,
+  "moduleSpecs": 19,
+  "measured": {
+   "requests": 3,
+   "beyond401": true,
+   "success2xx": true
+  }
+ },
+ {
+  "module": "payroll-reports",
+  "file": "payroll-reports/payroll-reports.controller.ts",
+  "method": "GET",
+  "route": "/api/v1/payroll/reports/bank-transfer",
+  "handler": "bankTransfer",
+  "auth": "@UseGuards(JwtAuthGuard, PermissionsGuard) @RequirePermissions(PAYROLL_REPORTS_READ_ALL_PERMISSION)",
+  "e2e": true,
+  "ctrlSpec": true,
+  "moduleSpecs": 19,
+  "measured": {
+   "requests": 4,
+   "beyond401": true,
+   "success2xx": true
+  }
+ },
+ {
+  "module": "payroll-reports",
+  "file": "payroll-reports/payroll-reports.controller.ts",
+  "method": "GET",
+  "route": "/api/v1/payroll/reports/pf",
+  "handler": "pf",
+  "auth": "@UseGuards(JwtAuthGuard, PermissionsGuard) @RequirePermissions(PAYROLL_REPORTS_READ_PERMISSION)",
+  "e2e": true,
+  "ctrlSpec": true,
+  "moduleSpecs": 19,
+  "measured": {
+   "requests": 7,
+   "beyond401": true,
+   "success2xx": true
+  }
+ },
+ {
+  "module": "payroll-reports",
+  "file": "payroll-reports/payroll-reports.controller.ts",
+  "method": "GET",
+  "route": "/api/v1/payroll/reports/esi",
+  "handler": "esi",
+  "auth": "@UseGuards(JwtAuthGuard, PermissionsGuard) @RequirePermissions(PAYROLL_REPORTS_READ_PERMISSION)",
+  "e2e": false,
+  "ctrlSpec": true,
+  "moduleSpecs": 19,
+  "measured": {
+   "requests": 3,
+   "beyond401": true,
+   "success2xx": true
+  }
+ },
+ {
+  "module": "payroll-reports",
+  "file": "payroll-reports/payroll-reports.controller.ts",
+  "method": "GET",
+  "route": "/api/v1/payroll/reports/professional-tax",
+  "handler": "professionalTax",
+  "auth": "@UseGuards(JwtAuthGuard, PermissionsGuard) @RequirePermissions(PAYROLL_REPORTS_READ_PERMISSION)",
+  "e2e": false,
+  "ctrlSpec": true,
+  "moduleSpecs": 19,
+  "measured": {
+   "requests": 3,
+   "beyond401": true,
+   "success2xx": true
+  }
+ },
+ {
+  "module": "payroll-reports",
+  "file": "payroll-reports/payroll-reports.controller.ts",
+  "method": "GET",
+  "route": "/api/v1/payroll/reports/tds",
+  "handler": "tds",
+  "auth": "@UseGuards(JwtAuthGuard, PermissionsGuard) @RequirePermissions(PAYROLL_REPORTS_READ_PERMISSION)",
+  "e2e": false,
+  "ctrlSpec": true,
+  "moduleSpecs": 19,
+  "measured": {
+   "requests": 2,
+   "beyond401": true,
+   "success2xx": true
+  }
+ },
+ {
+  "module": "payroll-reports",
+  "file": "payroll-reports/payroll-reports.controller.ts",
+  "method": "GET",
+  "route": "/api/v1/payroll/reports/ctc",
+  "handler": "ctc",
+  "auth": "@UseGuards(JwtAuthGuard, PermissionsGuard) @RequirePermissions(PAYROLL_REPORTS_READ_PERMISSION)",
+  "e2e": false,
+  "ctrlSpec": true,
+  "moduleSpecs": 19,
+  "measured": {
+   "requests": 2,
+   "beyond401": true,
+   "success2xx": true
+  }
+ },
+ {
+  "module": "payroll-reports",
+  "file": "payroll-reports/payroll-reports.controller.ts",
+  "method": "GET",
+  "route": "/api/v1/payroll/reports/employee-loans",
+  "handler": "employeeLoans",
+  "auth": "@UseGuards(JwtAuthGuard, PermissionsGuard) @RequirePermissions(PAYROLL_REPORTS_READ_PERMISSION)",
+  "e2e": false,
+  "ctrlSpec": true,
+  "moduleSpecs": 19,
+  "measured": {
+   "requests": 2,
+   "beyond401": true,
+   "success2xx": true
+  }
+ },
+ {
+  "module": "payroll-reports",
+  "file": "payroll-reports/payroll-reports.controller.ts",
+  "method": "GET",
+  "route": "/api/v1/payroll/reports/leave-lop",
+  "handler": "leaveLop",
+  "auth": "@UseGuards(JwtAuthGuard, PermissionsGuard) @RequirePermissions(PAYROLL_REPORTS_READ_PERMISSION)",
+  "e2e": false,
+  "ctrlSpec": true,
+  "moduleSpecs": 19,
+  "measured": {
+   "requests": 2,
+   "beyond401": true,
+   "success2xx": true
+  }
+ },
+ {
+  "module": "policies",
+  "file": "policies/policies.controller.ts",
+  "method": "GET",
+  "route": "/api/v1/policies",
+  "handler": "list",
+  "auth": "@UseGuards(JwtAuthGuard, PermissionsGuard) @RequirePermissions('policies:read')",
+  "e2e": true,
+  "ctrlSpec": false,
+  "moduleSpecs": 1,
+  "measured": {
+   "requests": 13,
+   "beyond401": true,
+   "success2xx": true
+  }
+ },
+ {
+  "module": "policies",
+  "file": "policies/policies.controller.ts",
+  "method": "GET",
+  "route": "/api/v1/policies/categories",
+  "handler": "categories",
+  "auth": "@UseGuards(JwtAuthGuard, PermissionsGuard) @RequirePermissions('policies:read')",
+  "e2e": true,
+  "ctrlSpec": false,
+  "moduleSpecs": 1,
+  "measured": {
+   "requests": 3,
+   "beyond401": true,
+   "success2xx": true
+  }
+ },
+ {
+  "module": "policies",
+  "file": "policies/policies.controller.ts",
+  "method": "GET",
+  "route": "/api/v1/policies/:id/url",
+  "handler": "url",
+  "auth": "@UseGuards(JwtAuthGuard, PermissionsGuard) @RequirePermissions('policies:read')",
+  "e2e": true,
+  "ctrlSpec": false,
+  "moduleSpecs": 1,
+  "measured": {
+   "requests": 9,
+   "beyond401": true,
+   "success2xx": true
+  }
+ },
+ {
+  "module": "policies",
+  "file": "policies/policies.controller.ts",
+  "method": "POST",
+  "route": "/api/v1/policies",
+  "handler": "create",
+  "auth": "@UseGuards(JwtAuthGuard, PermissionsGuard) @RequirePermissions('policies:manage') @ApiConsumes('multipart/form-data') @UseFilters(PolicyUploadExceptionFilter) @UseInterceptors(FileInterceptor('file', policyMulterOptions))",
+  "e2e": true,
+  "ctrlSpec": false,
+  "moduleSpecs": 1,
+  "measured": {
+   "requests": 19,
+   "beyond401": true,
+   "success2xx": true
+  }
+ },
+ {
+  "module": "policies",
+  "file": "policies/policies.controller.ts",
+  "method": "PATCH",
+  "route": "/api/v1/policies/:id",
+  "handler": "update",
+  "auth": "@UseGuards(JwtAuthGuard, PermissionsGuard) @RequirePermissions('policies:manage') @ApiConsumes('multipart/form-data') @UseFilters(PolicyUploadExceptionFilter) @UseInterceptors(FileInterceptor('file', policyMulterOptions))",
+  "e2e": true,
+  "ctrlSpec": false,
+  "moduleSpecs": 1,
+  "measured": {
+   "requests": 9,
+   "beyond401": true,
+   "success2xx": true
+  }
+ },
+ {
+  "module": "policies",
+  "file": "policies/policies.controller.ts",
+  "method": "DELETE",
+  "route": "/api/v1/policies/:id",
+  "handler": "remove",
+  "auth": "@UseGuards(JwtAuthGuard, PermissionsGuard) @RequirePermissions('policies:manage')",
+  "e2e": true,
+  "ctrlSpec": false,
+  "moduleSpecs": 1,
+  "measured": {
+   "requests": 5,
+   "beyond401": true,
+   "success2xx": true
+  }
+ },
+ {
+  "module": "projects",
+  "file": "projects/project-members.controller.ts",
+  "method": "GET",
+  "route": "/api/v1/projects/:projectId/members",
+  "handler": "list",
+  "auth": "@UseGuards(JwtAuthGuard, PermissionsGuard) @RequirePermissions('project-members:read')",
+  "e2e": false,
+  "ctrlSpec": false,
+  "moduleSpecs": 2,
+  "measured": {
+   "requests": 1,
+   "beyond401": false,
+   "success2xx": false
+  }
+ },
+ {
+  "module": "projects",
+  "file": "projects/project-members.controller.ts",
+  "method": "POST",
+  "route": "/api/v1/projects/:projectId/members",
+  "handler": "add",
+  "auth": "@UseGuards(JwtAuthGuard, PermissionsGuard) @RequirePermissions('project-members:manage')",
+  "e2e": false,
+  "ctrlSpec": false,
+  "moduleSpecs": 2,
+  "measured": {
+   "requests": 1,
+   "beyond401": false,
+   "success2xx": false
+  }
+ },
+ {
+  "module": "projects",
+  "file": "projects/project-members.controller.ts",
+  "method": "PATCH",
+  "route": "/api/v1/projects/:projectId/members/:memberId",
+  "handler": "updateRole",
+  "auth": "@UseGuards(JwtAuthGuard, PermissionsGuard) @RequirePermissions('project-members:manage')",
+  "e2e": false,
+  "ctrlSpec": false,
+  "moduleSpecs": 2,
+  "measured": {
+   "requests": 1,
+   "beyond401": false,
+   "success2xx": false
+  }
+ },
+ {
+  "module": "projects",
+  "file": "projects/project-members.controller.ts",
+  "method": "DELETE",
+  "route": "/api/v1/projects/:projectId/members/:memberId",
+  "handler": "remove",
+  "auth": "@UseGuards(JwtAuthGuard, PermissionsGuard) @RequirePermissions('project-members:manage')",
+  "e2e": false,
+  "ctrlSpec": false,
+  "moduleSpecs": 2,
+  "measured": {
+   "requests": 1,
+   "beyond401": false,
+   "success2xx": false
+  }
+ },
+ {
+  "module": "projects",
+  "file": "projects/projects.controller.ts",
+  "method": "GET",
+  "route": "/api/v1/projects",
+  "handler": "list",
+  "auth": "@UseGuards(JwtAuthGuard, PermissionsGuard) @RequirePermissions('projects:read')",
+  "e2e": false,
+  "ctrlSpec": false,
+  "moduleSpecs": 2,
+  "measured": {
+   "requests": 1,
+   "beyond401": false,
+   "success2xx": false
+  }
+ },
+ {
+  "module": "projects",
+  "file": "projects/projects.controller.ts",
+  "method": "GET",
+  "route": "/api/v1/projects/:id/summary",
+  "handler": "summary",
+  "auth": "@UseGuards(JwtAuthGuard, PermissionsGuard) @RequirePermissions('projects:read')",
+  "e2e": false,
+  "ctrlSpec": false,
+  "moduleSpecs": 2,
+  "measured": {
+   "requests": 1,
+   "beyond401": false,
+   "success2xx": false
+  }
+ },
+ {
+  "module": "projects",
+  "file": "projects/projects.controller.ts",
+  "method": "GET",
+  "route": "/api/v1/projects/:id/sheet",
+  "handler": "getSheet",
+  "auth": "@UseGuards(JwtAuthGuard, PermissionsGuard) @RequirePermissions('projects:read')",
+  "e2e": false,
+  "ctrlSpec": false,
+  "moduleSpecs": 2,
+  "measured": {
+   "requests": 1,
+   "beyond401": false,
+   "success2xx": false
+  }
+ },
+ {
+  "module": "projects",
+  "file": "projects/projects.controller.ts",
+  "method": "PUT",
+  "route": "/api/v1/projects/:id/sheet",
+  "handler": "saveSheet",
+  "auth": "@UseGuards(JwtAuthGuard, PermissionsGuard) @RequirePermissions('projects:read')",
+  "e2e": false,
+  "ctrlSpec": false,
+  "moduleSpecs": 2,
+  "measured": {
+   "requests": 1,
+   "beyond401": false,
+   "success2xx": false
+  }
+ },
+ {
+  "module": "projects",
+  "file": "projects/projects.controller.ts",
+  "method": "GET",
+  "route": "/api/v1/projects/:id",
+  "handler": "get",
+  "auth": "@UseGuards(JwtAuthGuard, PermissionsGuard) @RequirePermissions('projects:read')",
+  "e2e": false,
+  "ctrlSpec": false,
+  "moduleSpecs": 2,
+  "measured": {
+   "requests": 1,
+   "beyond401": false,
+   "success2xx": false
+  }
+ },
+ {
+  "module": "projects",
+  "file": "projects/projects.controller.ts",
+  "method": "POST",
+  "route": "/api/v1/projects",
+  "handler": "create",
+  "auth": "@UseGuards(JwtAuthGuard, PermissionsGuard) @RequirePermissions('projects:create')",
+  "e2e": false,
+  "ctrlSpec": false,
+  "moduleSpecs": 2,
+  "measured": {
+   "requests": 1,
+   "beyond401": false,
+   "success2xx": false
+  }
+ },
+ {
+  "module": "projects",
+  "file": "projects/projects.controller.ts",
+  "method": "PATCH",
+  "route": "/api/v1/projects/:id",
+  "handler": "update",
+  "auth": "@UseGuards(JwtAuthGuard, PermissionsGuard) @RequirePermissions('projects:update')",
+  "e2e": false,
+  "ctrlSpec": false,
+  "moduleSpecs": 2,
+  "measured": {
+   "requests": 1,
+   "beyond401": false,
+   "success2xx": false
+  }
+ },
+ {
+  "module": "projects",
+  "file": "projects/projects.controller.ts",
+  "method": "DELETE",
+  "route": "/api/v1/projects/:id",
+  "handler": "remove",
+  "auth": "@UseGuards(JwtAuthGuard, PermissionsGuard) @RequirePermissions('projects:delete')",
+  "e2e": false,
+  "ctrlSpec": false,
+  "moduleSpecs": 2,
+  "measured": {
+   "requests": 1,
+   "beyond401": false,
+   "success2xx": false
+  }
+ },
+ {
+  "module": "rbac",
+  "file": "rbac/permissions.controller.ts",
+  "method": "GET",
+  "route": "/api/v1/permissions",
+  "handler": "list",
+  "auth": "@UseGuards(JwtAuthGuard, PermissionsGuard) @RequirePermissions('permissions:read')",
+  "e2e": false,
+  "ctrlSpec": false,
+  "moduleSpecs": 0,
+  "measured": {
+   "requests": 1,
+   "beyond401": false,
+   "success2xx": false
+  }
+ },
+ {
+  "module": "rbac",
+  "file": "rbac/roles.controller.ts",
+  "method": "GET",
+  "route": "/api/v1/roles",
+  "handler": "list",
+  "auth": "@UseGuards(JwtAuthGuard, PermissionsGuard) @RequirePermissions('roles:read')",
+  "e2e": false,
+  "ctrlSpec": false,
+  "moduleSpecs": 0,
+  "measured": {
+   "requests": 3,
+   "beyond401": true,
+   "success2xx": false
+  }
+ },
+ {
+  "module": "rbac",
+  "file": "rbac/roles.controller.ts",
+  "method": "GET",
+  "route": "/api/v1/roles/:id",
+  "handler": "get",
+  "auth": "@UseGuards(JwtAuthGuard, PermissionsGuard) @RequirePermissions('roles:read')",
+  "e2e": false,
+  "ctrlSpec": false,
+  "moduleSpecs": 0,
+  "measured": {
+   "requests": 1,
+   "beyond401": false,
+   "success2xx": false
+  }
+ },
+ {
+  "module": "rbac",
+  "file": "rbac/roles.controller.ts",
+  "method": "POST",
+  "route": "/api/v1/roles",
+  "handler": "create",
+  "auth": "@UseGuards(JwtAuthGuard, PermissionsGuard) @RequirePermissions('roles:create')",
+  "e2e": false,
+  "ctrlSpec": false,
+  "moduleSpecs": 0,
+  "measured": {
+   "requests": 2,
+   "beyond401": true,
+   "success2xx": false
+  }
+ },
+ {
+  "module": "rbac",
+  "file": "rbac/roles.controller.ts",
+  "method": "PATCH",
+  "route": "/api/v1/roles/:id",
+  "handler": "update",
+  "auth": "@UseGuards(JwtAuthGuard, PermissionsGuard) @RequirePermissions('roles:update')",
+  "e2e": false,
+  "ctrlSpec": false,
+  "moduleSpecs": 0,
+  "measured": {
+   "requests": 2,
+   "beyond401": true,
+   "success2xx": false
+  }
+ },
+ {
+  "module": "rbac",
+  "file": "rbac/roles.controller.ts",
+  "method": "DELETE",
+  "route": "/api/v1/roles/:id",
+  "handler": "remove",
+  "auth": "@UseGuards(JwtAuthGuard, PermissionsGuard) @RequirePermissions('roles:delete')",
+  "e2e": false,
+  "ctrlSpec": false,
+  "moduleSpecs": 0,
+  "measured": {
+   "requests": 1,
+   "beyond401": false,
+   "success2xx": false
+  }
+ },
+ {
+  "module": "rbac",
+  "file": "rbac/user-roles.controller.ts",
+  "method": "GET",
+  "route": "/api/v1/users/:userId/roles",
+  "handler": "list",
+  "auth": "@UseGuards(JwtAuthGuard, PermissionsGuard) @RequirePermissions('user-roles:assign')",
+  "e2e": true,
+  "ctrlSpec": false,
+  "moduleSpecs": 0,
+  "measured": {
+   "requests": 1,
+   "beyond401": false,
+   "success2xx": false
+  }
+ },
+ {
+  "module": "rbac",
+  "file": "rbac/user-roles.controller.ts",
+  "method": "POST",
+  "route": "/api/v1/users/:userId/roles",
+  "handler": "assign",
+  "auth": "@UseGuards(JwtAuthGuard, PermissionsGuard) @RequirePermissions('user-roles:assign')",
+  "e2e": true,
+  "ctrlSpec": false,
+  "moduleSpecs": 0,
+  "measured": {
+   "requests": 2,
+   "beyond401": true,
+   "success2xx": false
+  }
+ },
+ {
+  "module": "rbac",
+  "file": "rbac/user-roles.controller.ts",
+  "method": "DELETE",
+  "route": "/api/v1/users/:userId/roles/:roleId",
+  "handler": "remove",
+  "auth": "@UseGuards(JwtAuthGuard, PermissionsGuard) @RequirePermissions('user-roles:remove')",
+  "e2e": false,
+  "ctrlSpec": false,
+  "moduleSpecs": 0,
+  "measured": {
+   "requests": 1,
+   "beyond401": false,
+   "success2xx": false
+  }
+ },
+ {
+  "module": "shift-assignments",
+  "file": "shift-assignments/shift-assignments.controller.ts",
+  "method": "GET",
+  "route": "/api/v1/shifts/:shiftId/roster",
+  "handler": "roster",
+  "auth": "@UseGuards(JwtAuthGuard, PermissionsGuard) @RequirePermissions('shifts:read')",
+  "e2e": false,
+  "ctrlSpec": false,
+  "moduleSpecs": 2,
+  "measured": {
+   "requests": 1,
+   "beyond401": false,
+   "success2xx": false
+  }
+ },
+ {
+  "module": "shift-assignments",
+  "file": "shift-assignments/shift-assignments.controller.ts",
+  "method": "GET",
+  "route": "/api/v1/employees/:employeeId/shift-assignments",
+  "handler": "history",
+  "auth": "@UseGuards(JwtAuthGuard, PermissionsGuard) @RequirePermissions('shifts:read')",
+  "e2e": false,
+  "ctrlSpec": false,
+  "moduleSpecs": 2,
+  "measured": {
+   "requests": 1,
+   "beyond401": false,
+   "success2xx": false
+  }
+ },
+ {
+  "module": "shift-assignments",
+  "file": "shift-assignments/shift-assignments.controller.ts",
+  "method": "POST",
+  "route": "/api/v1/employees/:employeeId/shift-assignments",
+  "handler": "assign",
+  "auth": "@UseGuards(JwtAuthGuard, PermissionsGuard) @RequirePermissions('shifts:update')",
+  "e2e": false,
+  "ctrlSpec": false,
+  "moduleSpecs": 2,
+  "measured": {
+   "requests": 1,
+   "beyond401": false,
+   "success2xx": false
+  }
+ },
+ {
+  "module": "shift-assignments",
+  "file": "shift-assignments/shift-assignments.controller.ts",
+  "method": "DELETE",
+  "route": "/api/v1/shift-assignments/:id",
+  "handler": "cancel",
+  "auth": "@UseGuards(JwtAuthGuard, PermissionsGuard) @RequirePermissions('shifts:update')",
+  "e2e": false,
+  "ctrlSpec": false,
+  "moduleSpecs": 2,
+  "measured": {
+   "requests": 1,
+   "beyond401": false,
+   "success2xx": false
+  }
+ },
+ {
+  "module": "shift-assignments",
+  "file": "shift-assignments/shift-planner.controller.ts",
+  "method": "POST",
+  "route": "/api/v1/shift-assignments/bulk",
+  "handler": "bulkAssign",
+  "auth": "@UseGuards(JwtAuthGuard, PermissionsGuard) @HttpCode(HttpStatus.OK) @RequirePermissions('shifts:update')",
+  "e2e": false,
+  "ctrlSpec": false,
+  "moduleSpecs": 2,
+  "measured": {
+   "requests": 1,
+   "beyond401": false,
+   "success2xx": false
+  }
+ },
+ {
+  "module": "shift-assignments",
+  "file": "shift-assignments/shift-planner.controller.ts",
+  "method": "GET",
+  "route": "/api/v1/shift-rotations",
+  "handler": "listRotations",
+  "auth": "@UseGuards(JwtAuthGuard, PermissionsGuard) @RequirePermissions('shifts:read')",
+  "e2e": false,
+  "ctrlSpec": false,
+  "moduleSpecs": 2,
+  "measured": {
+   "requests": 1,
+   "beyond401": false,
+   "success2xx": false
+  }
+ },
+ {
+  "module": "shift-assignments",
+  "file": "shift-assignments/shift-planner.controller.ts",
+  "method": "POST",
+  "route": "/api/v1/shift-rotations",
+  "handler": "createRotation",
+  "auth": "@UseGuards(JwtAuthGuard, PermissionsGuard) @RequirePermissions('shifts:update')",
+  "e2e": false,
+  "ctrlSpec": false,
+  "moduleSpecs": 2,
+  "measured": {
+   "requests": 1,
+   "beyond401": false,
+   "success2xx": false
+  }
+ },
+ {
+  "module": "shift-assignments",
+  "file": "shift-assignments/shift-planner.controller.ts",
+  "method": "PATCH",
+  "route": "/api/v1/shift-rotations/:id",
+  "handler": "updateRotation",
+  "auth": "@UseGuards(JwtAuthGuard, PermissionsGuard) @RequirePermissions('shifts:update')",
+  "e2e": false,
+  "ctrlSpec": false,
+  "moduleSpecs": 2,
+  "measured": {
+   "requests": 1,
+   "beyond401": false,
+   "success2xx": false
+  }
+ },
+ {
+  "module": "shift-assignments",
+  "file": "shift-assignments/shift-planner.controller.ts",
+  "method": "DELETE",
+  "route": "/api/v1/shift-rotations/:id",
+  "handler": "removeRotation",
+  "auth": "@UseGuards(JwtAuthGuard, PermissionsGuard) @RequirePermissions('shifts:update')",
+  "e2e": false,
+  "ctrlSpec": false,
+  "moduleSpecs": 2,
+  "measured": {
+   "requests": 1,
+   "beyond401": false,
+   "success2xx": false
+  }
+ },
+ {
+  "module": "shift-assignments",
+  "file": "shift-assignments/shift-planner.controller.ts",
+  "method": "POST",
+  "route": "/api/v1/shift-rotations/:id/apply",
+  "handler": "applyRotation",
+  "auth": "@UseGuards(JwtAuthGuard, PermissionsGuard) @HttpCode(HttpStatus.OK) @RequirePermissions('shifts:update')",
+  "e2e": false,
+  "ctrlSpec": false,
+  "moduleSpecs": 2,
+  "measured": {
+   "requests": 1,
+   "beyond401": false,
+   "success2xx": false
+  }
+ },
+ {
+  "module": "shift-assignments",
+  "file": "shift-assignments/shift-planner.controller.ts",
+  "method": "GET",
+  "route": "/api/v1/shift-assignments/mine",
+  "handler": "mySchedule",
+  "auth": "@UseGuards(JwtAuthGuard, PermissionsGuard)",
+  "e2e": false,
+  "ctrlSpec": false,
+  "moduleSpecs": 2,
+  "measured": {
+   "requests": 1,
+   "beyond401": false,
+   "success2xx": false
+  }
+ },
+ {
+  "module": "shift-assignments",
+  "file": "shift-assignments/shift-planner.controller.ts",
+  "method": "GET",
+  "route": "/api/v1/shift-requests/shifts",
+  "handler": "shifts",
+  "auth": "@UseGuards(JwtAuthGuard, PermissionsGuard)",
+  "e2e": false,
+  "ctrlSpec": false,
+  "moduleSpecs": 2,
+  "measured": {
+   "requests": 1,
+   "beyond401": false,
+   "success2xx": false
+  }
+ },
+ {
+  "module": "shift-assignments",
+  "file": "shift-assignments/shift-planner.controller.ts",
+  "method": "GET",
+  "route": "/api/v1/shift-requests/colleagues",
+  "handler": "colleagues",
+  "auth": "@UseGuards(JwtAuthGuard, PermissionsGuard)",
+  "e2e": false,
+  "ctrlSpec": false,
+  "moduleSpecs": 2,
+  "measured": {
+   "requests": 1,
+   "beyond401": false,
+   "success2xx": false
+  }
+ },
+ {
+  "module": "shift-assignments",
+  "file": "shift-assignments/shift-planner.controller.ts",
+  "method": "GET",
+  "route": "/api/v1/shift-requests/mine",
+  "handler": "myRequests",
+  "auth": "@UseGuards(JwtAuthGuard, PermissionsGuard)",
+  "e2e": false,
+  "ctrlSpec": false,
+  "moduleSpecs": 2,
+  "measured": {
+   "requests": 1,
+   "beyond401": false,
+   "success2xx": false
+  }
+ },
+ {
+  "module": "shift-assignments",
+  "file": "shift-assignments/shift-planner.controller.ts",
+  "method": "GET",
+  "route": "/api/v1/shift-requests/approvals",
+  "handler": "approvals",
+  "auth": "@UseGuards(JwtAuthGuard, PermissionsGuard)",
+  "e2e": false,
+  "ctrlSpec": false,
+  "moduleSpecs": 2,
+  "measured": {
+   "requests": 1,
+   "beyond401": false,
+   "success2xx": false
+  }
+ },
+ {
+  "module": "shift-assignments",
+  "file": "shift-assignments/shift-planner.controller.ts",
+  "method": "POST",
+  "route": "/api/v1/shift-requests",
+  "handler": "createRequest",
+  "auth": "@UseGuards(JwtAuthGuard, PermissionsGuard)",
+  "e2e": false,
+  "ctrlSpec": false,
+  "moduleSpecs": 2,
+  "measured": {
+   "requests": 1,
+   "beyond401": false,
+   "success2xx": false
+  }
+ },
+ {
+  "module": "shift-assignments",
+  "file": "shift-assignments/shift-planner.controller.ts",
+  "method": "POST",
+  "route": "/api/v1/shift-requests/:id/partner",
+  "handler": "respondToSwap",
+  "auth": "@UseGuards(JwtAuthGuard, PermissionsGuard) @HttpCode(HttpStatus.OK)",
+  "e2e": false,
+  "ctrlSpec": false,
+  "moduleSpecs": 2,
+  "measured": {
+   "requests": 1,
+   "beyond401": false,
+   "success2xx": false
+  }
+ },
+ {
+  "module": "shift-assignments",
+  "file": "shift-assignments/shift-planner.controller.ts",
+  "method": "POST",
+  "route": "/api/v1/shift-requests/:id/decision",
+  "handler": "decide",
+  "auth": "@UseGuards(JwtAuthGuard, PermissionsGuard) @HttpCode(HttpStatus.OK)",
+  "e2e": false,
+  "ctrlSpec": false,
+  "moduleSpecs": 2,
+  "measured": {
+   "requests": 1,
+   "beyond401": false,
+   "success2xx": false
+  }
+ },
+ {
+  "module": "shift-assignments",
+  "file": "shift-assignments/shift-planner.controller.ts",
+  "method": "POST",
+  "route": "/api/v1/shift-requests/:id/cancel",
+  "handler": "cancelRequest",
+  "auth": "@UseGuards(JwtAuthGuard, PermissionsGuard) @HttpCode(HttpStatus.OK)",
+  "e2e": false,
+  "ctrlSpec": false,
+  "moduleSpecs": 2,
+  "measured": {
+   "requests": 1,
+   "beyond401": false,
+   "success2xx": false
+  }
+ },
+ {
+  "module": "sticky-notes",
+  "file": "sticky-notes/sticky-notes.controller.ts",
+  "method": "GET",
+  "route": "/api/v1/sticky-notes",
+  "handler": "list",
+  "auth": "@UseGuards(JwtAuthGuard)",
+  "e2e": false,
+  "ctrlSpec": false,
+  "moduleSpecs": 1,
+  "measured": {
+   "requests": 1,
+   "beyond401": false,
+   "success2xx": false
+  }
+ },
+ {
+  "module": "sticky-notes",
+  "file": "sticky-notes/sticky-notes.controller.ts",
+  "method": "POST",
+  "route": "/api/v1/sticky-notes",
+  "handler": "create",
+  "auth": "@UseGuards(JwtAuthGuard)",
+  "e2e": false,
+  "ctrlSpec": false,
+  "moduleSpecs": 1,
+  "measured": {
+   "requests": 1,
+   "beyond401": false,
+   "success2xx": false
+  }
+ },
+ {
+  "module": "sticky-notes",
+  "file": "sticky-notes/sticky-notes.controller.ts",
+  "method": "POST",
+  "route": "/api/v1/sticky-notes/import",
+  "handler": "import",
+  "auth": "@UseGuards(JwtAuthGuard) @HttpCode(HttpStatus.OK)",
+  "e2e": false,
+  "ctrlSpec": false,
+  "moduleSpecs": 1,
+  "measured": {
+   "requests": 1,
+   "beyond401": false,
+   "success2xx": false
+  }
+ },
+ {
+  "module": "sticky-notes",
+  "file": "sticky-notes/sticky-notes.controller.ts",
+  "method": "PATCH",
+  "route": "/api/v1/sticky-notes/:id",
+  "handler": "update",
+  "auth": "@UseGuards(JwtAuthGuard)",
+  "e2e": false,
+  "ctrlSpec": false,
+  "moduleSpecs": 1,
+  "measured": {
+   "requests": 1,
+   "beyond401": false,
+   "success2xx": false
+  }
+ },
+ {
+  "module": "sticky-notes",
+  "file": "sticky-notes/sticky-notes.controller.ts",
+  "method": "DELETE",
+  "route": "/api/v1/sticky-notes/:id",
+  "handler": "remove",
+  "auth": "@UseGuards(JwtAuthGuard)",
+  "e2e": false,
+  "ctrlSpec": false,
+  "moduleSpecs": 1,
+  "measured": {
+   "requests": 1,
+   "beyond401": false,
+   "success2xx": false
+  }
+ },
+ {
+  "module": "tasks",
+  "file": "tasks/task-assignees.controller.ts",
+  "method": "GET",
+  "route": "/api/v1/tasks/:taskId/assignees",
+  "handler": "list",
+  "auth": "@UseGuards(JwtAuthGuard, PermissionsGuard) @RequirePermissions('task-assignees:read')",
+  "e2e": false,
+  "ctrlSpec": false,
+  "moduleSpecs": 2,
+  "measured": {
+   "requests": 1,
+   "beyond401": false,
+   "success2xx": false
+  }
+ },
+ {
+  "module": "tasks",
+  "file": "tasks/task-assignees.controller.ts",
+  "method": "POST",
+  "route": "/api/v1/tasks/:taskId/assignees",
+  "handler": "add",
+  "auth": "@UseGuards(JwtAuthGuard, PermissionsGuard) @RequirePermissions('task-assignees:manage')",
+  "e2e": false,
+  "ctrlSpec": false,
+  "moduleSpecs": 2,
+  "measured": {
+   "requests": 1,
+   "beyond401": false,
+   "success2xx": false
+  }
+ },
+ {
+  "module": "tasks",
+  "file": "tasks/task-assignees.controller.ts",
+  "method": "DELETE",
+  "route": "/api/v1/tasks/:taskId/assignees/:userId",
+  "handler": "remove",
+  "auth": "@UseGuards(JwtAuthGuard, PermissionsGuard) @RequirePermissions('task-assignees:manage')",
+  "e2e": false,
+  "ctrlSpec": false,
+  "moduleSpecs": 2,
+  "measured": {
+   "requests": 1,
+   "beyond401": false,
+   "success2xx": false
+  }
+ },
+ {
+  "module": "tasks",
+  "file": "tasks/task-attachments.controller.ts",
+  "method": "GET",
+  "route": "/api/v1/tasks/:taskId/attachments",
+  "handler": "list",
+  "auth": "@UseGuards(JwtAuthGuard, PermissionsGuard) @RequirePermissions('task-attachments:read')",
+  "e2e": false,
+  "ctrlSpec": false,
+  "moduleSpecs": 2,
+  "measured": {
+   "requests": 1,
+   "beyond401": false,
+   "success2xx": false
+  }
+ },
+ {
+  "module": "tasks",
+  "file": "tasks/task-attachments.controller.ts",
+  "method": "POST",
+  "route": "/api/v1/tasks/:taskId/attachments",
+  "handler": "create",
+  "auth": "@UseGuards(JwtAuthGuard, PermissionsGuard) @RequirePermissions('task-attachments:create') @UseFilters(MulterExceptionFilter) @UseInterceptors(FileInterceptor('file', attachmentMulterOptions))",
+  "e2e": false,
+  "ctrlSpec": false,
+  "moduleSpecs": 2,
+  "measured": {
+   "requests": 1,
+   "beyond401": false,
+   "success2xx": false
+  }
+ },
+ {
+  "module": "tasks",
+  "file": "tasks/task-attachments.controller.ts",
+  "method": "GET",
+  "route": "/api/v1/attachments/:attachmentId/download",
+  "handler": "download",
+  "auth": "@UseGuards(JwtAuthGuard, PermissionsGuard) @RequirePermissions('task-attachments:read')",
+  "e2e": false,
+  "ctrlSpec": false,
+  "moduleSpecs": 2,
+  "measured": {
+   "requests": 1,
+   "beyond401": false,
+   "success2xx": false
+  }
+ },
+ {
+  "module": "tasks",
+  "file": "tasks/task-attachments.controller.ts",
+  "method": "DELETE",
+  "route": "/api/v1/attachments/:attachmentId",
+  "handler": "remove",
+  "auth": "@UseGuards(JwtAuthGuard, PermissionsGuard) @RequirePermissions('task-attachments:delete')",
+  "e2e": false,
+  "ctrlSpec": false,
+  "moduleSpecs": 2,
+  "measured": {
+   "requests": 1,
+   "beyond401": false,
+   "success2xx": false
+  }
+ },
+ {
+  "module": "tasks",
+  "file": "tasks/task-comments.controller.ts",
+  "method": "GET",
+  "route": "/api/v1/tasks/:taskId/comments",
+  "handler": "list",
+  "auth": "@UseGuards(JwtAuthGuard, PermissionsGuard) @RequirePermissions('task-comments:read')",
+  "e2e": false,
+  "ctrlSpec": false,
+  "moduleSpecs": 2,
+  "measured": {
+   "requests": 1,
+   "beyond401": false,
+   "success2xx": false
+  }
+ },
+ {
+  "module": "tasks",
+  "file": "tasks/task-comments.controller.ts",
+  "method": "POST",
+  "route": "/api/v1/tasks/:taskId/comments",
+  "handler": "create",
+  "auth": "@UseGuards(JwtAuthGuard, PermissionsGuard) @RequirePermissions('task-comments:create')",
+  "e2e": false,
+  "ctrlSpec": false,
+  "moduleSpecs": 2,
+  "measured": {
+   "requests": 1,
+   "beyond401": false,
+   "success2xx": false
+  }
+ },
+ {
+  "module": "tasks",
+  "file": "tasks/task-comments.controller.ts",
+  "method": "PATCH",
+  "route": "/api/v1/comments/:commentId",
+  "handler": "update",
+  "auth": "@UseGuards(JwtAuthGuard, PermissionsGuard) @RequirePermissions('task-comments:create')",
+  "e2e": false,
+  "ctrlSpec": false,
+  "moduleSpecs": 2,
+  "measured": {
+   "requests": 1,
+   "beyond401": false,
+   "success2xx": false
+  }
+ },
+ {
+  "module": "tasks",
+  "file": "tasks/task-comments.controller.ts",
+  "method": "DELETE",
+  "route": "/api/v1/comments/:commentId",
+  "handler": "remove",
+  "auth": "@UseGuards(JwtAuthGuard, PermissionsGuard) @RequirePermissions('task-comments:create')",
+  "e2e": false,
+  "ctrlSpec": false,
+  "moduleSpecs": 2,
+  "measured": {
+   "requests": 1,
+   "beyond401": false,
+   "success2xx": false
+  }
+ },
+ {
+  "module": "tasks",
+  "file": "tasks/tasks.controller.ts",
+  "method": "GET",
+  "route": "/api/v1/boards/:boardId/tasks",
+  "handler": "list",
+  "auth": "@UseGuards(JwtAuthGuard, PermissionsGuard) @RequirePermissions('tasks:read')",
+  "e2e": false,
+  "ctrlSpec": false,
+  "moduleSpecs": 2,
+  "measured": {
+   "requests": 1,
+   "beyond401": false,
+   "success2xx": false
+  }
+ },
+ {
+  "module": "tasks",
+  "file": "tasks/tasks.controller.ts",
+  "method": "POST",
+  "route": "/api/v1/boards/:boardId/tasks",
+  "handler": "create",
+  "auth": "@UseGuards(JwtAuthGuard, PermissionsGuard) @RequirePermissions('tasks:create')",
+  "e2e": false,
+  "ctrlSpec": false,
+  "moduleSpecs": 2,
+  "measured": {
+   "requests": 1,
+   "beyond401": false,
+   "success2xx": false
+  }
+ },
+ {
+  "module": "tasks",
+  "file": "tasks/tasks.controller.ts",
+  "method": "GET",
+  "route": "/api/v1/tasks/:taskId",
+  "handler": "get",
+  "auth": "@UseGuards(JwtAuthGuard, PermissionsGuard) @RequirePermissions('tasks:read')",
+  "e2e": false,
+  "ctrlSpec": false,
+  "moduleSpecs": 2,
+  "measured": {
+   "requests": 1,
+   "beyond401": false,
+   "success2xx": false
+  }
+ },
+ {
+  "module": "tasks",
+  "file": "tasks/tasks.controller.ts",
+  "method": "PATCH",
+  "route": "/api/v1/tasks/:taskId",
+  "handler": "update",
+  "auth": "@UseGuards(JwtAuthGuard, PermissionsGuard) @RequirePermissions('tasks:update')",
+  "e2e": false,
+  "ctrlSpec": false,
+  "moduleSpecs": 2,
+  "measured": {
+   "requests": 1,
+   "beyond401": false,
+   "success2xx": false
+  }
+ },
+ {
+  "module": "tasks",
+  "file": "tasks/tasks.controller.ts",
+  "method": "DELETE",
+  "route": "/api/v1/tasks/:taskId",
+  "handler": "remove",
+  "auth": "@UseGuards(JwtAuthGuard, PermissionsGuard) @RequirePermissions('tasks:delete')",
+  "e2e": false,
+  "ctrlSpec": false,
+  "moduleSpecs": 2,
+  "measured": {
+   "requests": 1,
+   "beyond401": false,
+   "success2xx": false
+  }
+ },
+ {
+  "module": "tasks",
+  "file": "tasks/tasks.controller.ts",
+  "method": "PATCH",
+  "route": "/api/v1/tasks/:taskId/move",
+  "handler": "move",
+  "auth": "@UseGuards(JwtAuthGuard, PermissionsGuard) @RequirePermissions('tasks:update')",
+  "e2e": false,
+  "ctrlSpec": false,
+  "moduleSpecs": 2,
+  "measured": {
+   "requests": 1,
+   "beyond401": false,
+   "success2xx": false
+  }
+ },
+ {
+  "module": "tasks",
+  "file": "tasks/tasks.controller.ts",
+  "method": "PATCH",
+  "route": "/api/v1/tasks/:taskId/reorder",
+  "handler": "reorder",
+  "auth": "@UseGuards(JwtAuthGuard, PermissionsGuard) @RequirePermissions('tasks:update')",
+  "e2e": false,
+  "ctrlSpec": false,
+  "moduleSpecs": 2,
+  "measured": {
+   "requests": 1,
+   "beyond401": false,
+   "success2xx": false
+  }
+ },
+ {
+  "module": "work-sessions",
+  "file": "work-sessions/attendance-sessions.controller.ts",
+  "method": "GET",
+  "route": "/api/v1/attendance/:attendanceId/sessions",
+  "handler": "list",
+  "auth": "@UseGuards(JwtAuthGuard, PermissionsGuard) @RequirePermissions('work-sessions:read')",
+  "e2e": false,
+  "ctrlSpec": false,
+  "moduleSpecs": 1,
+  "measured": {
+   "requests": 1,
+   "beyond401": false,
+   "success2xx": false
+  }
+ },
+ {
+  "module": "work-sessions",
+  "file": "work-sessions/attendance-sessions.controller.ts",
+  "method": "POST",
+  "route": "/api/v1/attendance/:attendanceId/sessions",
+  "handler": "start",
+  "auth": "@UseGuards(JwtAuthGuard, PermissionsGuard) @RequirePermissions('work-sessions:manage')",
+  "e2e": false,
+  "ctrlSpec": false,
+  "moduleSpecs": 1,
+  "measured": {
+   "requests": 1,
+   "beyond401": false,
+   "success2xx": false
+  }
+ },
+ {
+  "module": "work-sessions",
+  "file": "work-sessions/work-sessions.controller.ts",
+  "method": "GET",
+  "route": "/api/v1/work-sessions/:sessionId",
+  "handler": "get",
+  "auth": "@UseGuards(JwtAuthGuard, PermissionsGuard) @RequirePermissions('work-sessions:read')",
+  "e2e": false,
+  "ctrlSpec": false,
+  "moduleSpecs": 1,
+  "measured": {
+   "requests": 1,
+   "beyond401": false,
+   "success2xx": false
+  }
+ },
+ {
+  "module": "work-sessions",
+  "file": "work-sessions/work-sessions.controller.ts",
+  "method": "PATCH",
+  "route": "/api/v1/work-sessions/:sessionId",
+  "handler": "update",
+  "auth": "@UseGuards(JwtAuthGuard, PermissionsGuard) @RequirePermissions('work-sessions:manage')",
+  "e2e": false,
+  "ctrlSpec": false,
+  "moduleSpecs": 1,
+  "measured": {
+   "requests": 1,
+   "beyond401": false,
+   "success2xx": false
+  }
+ },
+ {
+  "module": "work-sessions",
+  "file": "work-sessions/work-sessions.controller.ts",
+  "method": "POST",
+  "route": "/api/v1/work-sessions/:sessionId/end",
+  "handler": "end",
+  "auth": "@UseGuards(JwtAuthGuard, PermissionsGuard) @HttpCode(HttpStatus.OK) @RequirePermissions('work-sessions:manage')",
+  "e2e": false,
+  "ctrlSpec": false,
+  "moduleSpecs": 1,
+  "measured": {
+   "requests": 1,
+   "beyond401": false,
+   "success2xx": false
+  }
+ }
+]

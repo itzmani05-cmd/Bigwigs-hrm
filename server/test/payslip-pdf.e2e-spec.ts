@@ -347,7 +347,13 @@ suite('PDF payslip (e2e)', () => {
     it("refuses another employee's payslip, in the same words as for one that doesn't exist", async () => {
       const other = await download(bob, ids.aliceAug).expect(404);
       const missing = await download(bob, NIL).expect(404);
-      expect(other.body.toString()).toBe(missing.body.toString());
+      // The error envelope echoes the request path and a timestamp, which differ
+      // by design; what must be identical is what the caller is told.
+      const told = (res: { body: Buffer }) => {
+        const { statusCode, error, message } = JSON.parse(res.body.toString());
+        return { statusCode, error, message };
+      };
+      expect(told(other)).toEqual(told(missing));
       expect(other.headers['content-type']).not.toContain('application/pdf');
     });
 

@@ -541,16 +541,26 @@ export class AttendanceService {
     };
 
     try {
-      return await (existing
-        ? this.prisma.attendance.update({
-            where: { id: existing.id },
-            data,
-            include: ATTENDANCE_INCLUDE,
-          })
-        : this.prisma.attendance.create({
-            data,
-            include: ATTENDANCE_INCLUDE,
-          }));
+      if (existing) {
+        // The day already has a row without a check-in (e.g. marked absent).
+        // Claim it only while it is still unclaimed, so simultaneous requests
+        // cannot each overwrite the other's check-in time.
+        const claimed = await this.prisma.attendance.updateMany({
+          where: { id: existing.id, checkInAt: null },
+          data,
+        });
+        if (claimed.count === 0) {
+          throw new ConflictException('You have already checked in today');
+        }
+        return await this.prisma.attendance.findUniqueOrThrow({
+          where: { id: existing.id },
+          include: ATTENDANCE_INCLUDE,
+        });
+      }
+      return await this.prisma.attendance.create({
+        data,
+        include: ATTENDANCE_INCLUDE,
+      });
     } catch (error) {
       if (
         error instanceof Prisma.PrismaClientKnownRequestError &&

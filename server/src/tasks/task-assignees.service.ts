@@ -39,7 +39,7 @@ export class TaskAssigneesService {
 
   async add(taskId: string, dto: AddTaskAssigneeDto, userId: string) {
     const projectId = await this.access.projectIdForTask(taskId);
-    await this.access.assertMember(projectId, userId);
+    await this.access.assertWriter(projectId, userId);
 
     const membership = await this.prisma.projectMember.findFirst({
       where: { projectId, employeeId: dto.employeeId, isActive: true },
@@ -67,7 +67,7 @@ export class TaskAssigneesService {
 
   async remove(taskId: string, employeeId: string, userId: string) {
     const projectId = await this.access.projectIdForTask(taskId);
-    await this.access.assertMember(projectId, userId);
+    await this.access.assertWriter(projectId, userId);
 
     const existing = await this.prisma.taskAssignee.findUnique({
       where: { taskId_employeeId: { taskId, employeeId } },

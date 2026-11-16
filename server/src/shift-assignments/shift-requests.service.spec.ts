@@ -22,6 +22,8 @@ describe('ShiftRequestsService', () => {
   const requestCreate = jest.fn();
   const requestFindUnique = jest.fn();
   const requestUpdate = jest.fn();
+  // Decisions are claimed atomically with updateMany (see BUG-012).
+  const requestUpdateMany = jest.fn(() => Promise.resolve({ count: 1 }));
   const employeeFindUnique = jest.fn();
   const notify = jest.fn();
   const assignWithin = jest.fn();
@@ -32,6 +34,7 @@ describe('ShiftRequestsService', () => {
       create: requestCreate,
       findUnique: requestFindUnique,
       update: requestUpdate,
+      updateMany: requestUpdateMany,
     },
     employee: { findUnique: employeeFindUnique },
     shift: { findUnique: jest.fn() },
@@ -137,7 +140,9 @@ describe('ShiftRequestsService', () => {
       assignWithin.mock.calls.map((c) => [c[1], c[2].shiftId]),
     );
     expect(byEmployee).toEqual({ ann: 'night', bob: 'morning' });
-    expect(requestUpdate.mock.calls[0][0].data.status).toBe('APPROVED');
+    expect(
+      (requestUpdateMany.mock.calls[0] as any)[0].data.status,
+    ).toBe('APPROVED');
   });
 
   it('does not let the people involved approve their own swap', async () => {
@@ -196,8 +201,34 @@ describe('ShiftRequestsService', () => {
 
     await service.respondAsPartner('bob-user', 'req-1', true);
 
-    expect(requestUpdate.mock.calls[0][0].data.status).toBe('PENDING_APPROVAL');
+    expect(
+      (requestUpdateMany.mock.calls[0] as any)[0].data.status,
+    ).toBe('PENDING_APPROVAL');
     const told = notify.mock.calls.flatMap((c) => c[0]);
     expect(told).toEqual(expect.arrayContaining(['ann-user', 'hr-user']));
+  });
+
+  it('refuses a decision when someone else already decided (claim lost)', async () => {
+    permissions.add('attendance:correct');
+    requestFindUnique.mockResolvedValue(swapRow('PENDING_APPROVAL'));
+    requestUpdateMany.mockResolvedValueOnce({ count: 0 });
+
+    await expect(
+      service.decide('hr-user', 'req-1', true, undefined),
+    ).rejects.toThrow('no longer waiting');
+    expect(assignWithin).not.toHaveBeenCalled();
+  });
+
+  it('puts the request back to pending when the approved change cannot be applied', async () => {
+    permissions.add('attendance:correct');
+    requestFindUnique.mockResolvedValue(swapRow('PENDING_APPROVAL'));
+    assignWithin.mockRejectedValueOnce(new Error('overlap'));
+
+    await expect(
+      service.decide('hr-user', 'req-1', true, undefined),
+    ).rejects.toThrow('overlap');
+    expect(requestUpdate.mock.calls.at(-1)![0].data.status).toBe(
+      'PENDING_APPROVAL',
+    );
   });
 });

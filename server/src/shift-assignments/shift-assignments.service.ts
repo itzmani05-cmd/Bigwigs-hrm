@@ -63,6 +63,47 @@ const SERIALIZABLE = {
   isolationLevel: Prisma.TransactionIsolationLevel.Serializable,
 };
 
+/**
+ * Postgres aborts one of two conflicting SERIALIZABLE transactions. Prisma
+ * reports that as P2034 mid-transaction, but as a raw driver-adapter error
+ * ("TransactionWriteConflict") when it surfaces at COMMIT.
+ */
+const isWriteConflict = (error: unknown) =>
+  (error instanceof Prisma.PrismaClientKnownRequestError &&
+    error.code === 'P2034') ||
+  (error instanceof Error &&
+    (error.name === 'DriverAdapterError' ||
+      error.constructor?.name === 'DriverAdapterError') &&
+    /TransactionWriteConflict|serializ/i.test(error.message));
+
+/**
+ * Runs a SERIALIZABLE transaction, retrying when Postgres aborts it because a
+ * concurrent one touched the same rows (that is the database doing its job,
+ * not a failure). If it still cannot get through, answer 409 so the caller can
+ * retry, instead of leaking a 500.
+ */
+async function serializable<T>(
+  prisma: PrismaService,
+  work: (tx: Prisma.TransactionClient) => Promise<T>,
+): Promise<T> {
+  const attempts = 6;
+  for (let attempt = 1; ; attempt += 1) {
+    try {
+      return await prisma.$transaction(work, SERIALIZABLE);
+    } catch (error) {
+      if (!isWriteConflict(error)) throw error;
+      if (attempt >= attempts) {
+        throw new ConflictException(
+          'The schedule was changed at the same time by someone else. Please try again.',
+        );
+      }
+      await new Promise((resolve) =>
+        setTimeout(resolve, 20 * attempt + Math.random() * 40),
+      );
+    }
+  }
+}
+
 @Injectable()
 export class ShiftAssignmentsService
   implements OnApplicationBootstrap, OnModuleDestroy
@@ -274,9 +315,8 @@ export class ShiftAssignmentsService
     actorId: string | null,
     options: { allowPast?: boolean; notify?: boolean } = {},
   ) {
-    const created = await this.prisma.$transaction(
-      (tx) => this.assignWithin(tx, employeeId, dto, actorId, options),
-      SERIALIZABLE,
+    const created = await serializable(this.prisma, (tx) =>
+      this.assignWithin(tx, employeeId, dto, actorId, options),
     );
     await this.syncCurrent(employeeId);
     if (options.notify !== false) {
@@ -352,7 +392,7 @@ export class ShiftAssignmentsService
 
   /** Runs several assignment changes as one all-or-nothing transaction. */
   runTogether<T>(work: (tx: Prisma.TransactionClient) => Promise<T>) {
-    return this.prisma.$transaction(work, SERIALIZABLE);
+    return serializable(this.prisma, work);
   }
 
   /** Assigns one shift to many employees; each succeeds or fails on its own. */
@@ -406,7 +446,7 @@ export class ShiftAssignmentsService
     const results: BulkResult[] = [];
     for (const employeeId of [...new Set(options.employeeIds)]) {
       try {
-        await this.prisma.$transaction(async (tx) => {
+        await serializable(this.prisma, async (tx) => {
           for (const segment of segments) {
             await this.assignWithin(
               tx,
@@ -420,7 +460,7 @@ export class ShiftAssignmentsService
               actorId,
             );
           }
-        }, SERIALIZABLE);
+        });
         await this.syncCurrent(employeeId);
         await this.notifyEmployee(employeeId, {
           title: 'Your shift schedule changed',
@@ -546,7 +586,7 @@ export class ShiftAssignmentsService
       );
     }
 
-    await this.prisma.$transaction(async (tx) => {
+    await serializable(this.prisma, async (tx) => {
       await tx.employeeShiftAssignment.delete({ where: { id } });
       const rows = (
         await tx.employeeShiftAssignment.findMany({
@@ -572,7 +612,7 @@ export class ShiftAssignmentsService
         where: { id: previous.id },
         data: { effectiveTo: newTo ? dbDate(newTo) : null },
       });
-    }, SERIALIZABLE);
+    });
 
     await this.syncCurrent(row.employeeId);
     return row;
@@ -607,8 +647,15 @@ export class ShiftAssignmentsService
   /** Keeps `employee.shiftId` equal to today's shift, for lists and filters. */
   async syncCurrent(employeeId: string) {
     const shift = await this.shiftOn(employeeId, this.today());
+    // `NOT: { shiftId: x }` never matches a NULL column in SQL, so an employee
+    // with no cached shift would never be given one. Spell "differs" out.
     await this.prisma.employee.updateMany({
-      where: { id: employeeId, NOT: { shiftId: shift?.id ?? null } },
+      where: {
+        id: employeeId,
+        OR: shift
+          ? [{ shiftId: null }, { shiftId: { not: shift.id } }]
+          : [{ shiftId: { not: null } }],
+      },
       data: { shiftId: shift?.id ?? null },
     });
   }
@@ -633,7 +680,10 @@ export class ShiftAssignmentsService
     let changed = 0;
     for (const [shiftId, ids] of byShift) {
       const result = await this.prisma.employee.updateMany({
-        where: { id: { in: ids }, NOT: { shiftId } },
+        where: {
+          id: { in: ids },
+          OR: [{ shiftId: null }, { shiftId: { not: shiftId } }],
+        },
         data: { shiftId },
       });
       changed += result.count;

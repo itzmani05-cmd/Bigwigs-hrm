@@ -245,8 +245,8 @@ export class ShiftRequestsService {
       throw new ConflictException('This request is no longer waiting on you');
     }
 
-    const updated = await this.prisma.shiftChangeRequest.update({
-      where: { id },
+    const claimed = await this.prisma.shiftChangeRequest.updateMany({
+      where: { id, status: ShiftChangeStatus.PENDING_PARTNER },
       data: {
         status: accept
           ? ShiftChangeStatus.PENDING_APPROVAL
@@ -254,8 +254,11 @@ export class ShiftRequestsService {
         partnerRespondedAt: new Date(),
         decisionNote: accept ? undefined : 'Declined by the colleague',
       },
-      include: INCLUDE,
     });
+    if (claimed.count === 0) {
+      throw new ConflictException('This request is no longer waiting on you');
+    }
+    const updated = await this.get(id);
 
     if (accept) {
       await this.notify([updated.requester.userId], updated, {
@@ -292,12 +295,11 @@ export class ShiftRequestsService {
     const from = dateKey(row.effectiveFrom);
     const to = row.effectiveTo ? dateKey(row.effectiveTo) : null;
 
-    if (approve) {
-      await this.apply(row, from, to, userId);
-    }
-
-    const updated = await this.prisma.shiftChangeRequest.update({
-      where: { id },
+    // Claim the decision first, atomically: of several simultaneous decisions
+    // on one request exactly one gets through, so the schedule can never be
+    // changed by an "approval" that another approver turned into a rejection.
+    const claimed = await this.prisma.shiftChangeRequest.updateMany({
+      where: { id, status: ShiftChangeStatus.PENDING_APPROVAL },
       data: {
         status: approve
           ? ShiftChangeStatus.APPROVED
@@ -306,8 +308,33 @@ export class ShiftRequestsService {
         decidedAt: new Date(),
         decisionNote: note?.trim() || null,
       },
-      include: INCLUDE,
     });
+    if (claimed.count === 0) {
+      throw new ConflictException(
+        'This request is no longer waiting for approval',
+      );
+    }
+
+    if (approve) {
+      try {
+        await this.apply(row, from, to, userId);
+      } catch (error) {
+        // The schedule could not take the change: put the request back so it
+        // can be retried or rejected, rather than leaving it "approved".
+        await this.prisma.shiftChangeRequest.update({
+          where: { id },
+          data: {
+            status: ShiftChangeStatus.PENDING_APPROVAL,
+            decidedBy: null,
+            decidedAt: null,
+            decisionNote: null,
+          },
+        });
+        throw error;
+      }
+    }
+
+    const updated = await this.get(id);
 
     const recipients = [updated.requester.userId, updated.partner?.userId];
     await this.notify(recipients, updated, {
@@ -333,11 +360,22 @@ export class ShiftRequestsService {
     ) {
       throw new ConflictException('This request has already been decided');
     }
-    const updated = await this.prisma.shiftChangeRequest.update({
-      where: { id },
+    const claimed = await this.prisma.shiftChangeRequest.updateMany({
+      where: {
+        id,
+        status: {
+          in: [
+            ShiftChangeStatus.PENDING_PARTNER,
+            ShiftChangeStatus.PENDING_APPROVAL,
+          ],
+        },
+      },
       data: { status: ShiftChangeStatus.CANCELLED },
-      include: INCLUDE,
     });
+    if (claimed.count === 0) {
+      throw new ConflictException('This request has already been decided');
+    }
+    const updated = await this.get(id);
     return this.view(updated, userId, new Set());
   }
 

@@ -5,7 +5,10 @@ import {
   OnModuleDestroy,
 } from '@nestjs/common';
 import { filter, interval, map, merge, Observable, Subject } from 'rxjs';
-import { MailService } from '../auth/mail.service';
+import {
+  MailService,
+  type NotificationEmailOptions,
+} from '../auth/mail.service';
 import { PrismaService } from '../prisma/prisma.service';
 
 export interface NotificationInput {
@@ -217,6 +220,7 @@ export class NotificationsService implements OnModuleDestroy {
       .trim()
       .replace(/\/$/, '');
     const url = input.link ? `${clientUrl}${input.link}` : clientUrl;
+    const options = EMAIL_OPTIONS[input.type];
     await Promise.all(
       users.map((user) =>
         this.mail.sendNotificationEmail(
@@ -224,8 +228,45 @@ export class NotificationsService implements OnModuleDestroy {
           input.title,
           input.body ?? '',
           url,
+          ...(options ? [options] : []),
         ),
       ),
     );
   }
 }
+
+/** Subject prefix, lead-in sentence and button label for each emailed event. */
+export const EMAIL_OPTIONS: Record<string, NotificationEmailOptions> = {
+  LEAVE_REQUESTED: {
+    category: 'Action required',
+    intro: 'A leave request is waiting for your review.',
+    cta: 'Review leave request',
+  },
+  LEAVE_DECIDED: {
+    category: 'Leave update',
+    intro: 'There is an update on your leave request.',
+    cta: 'View my leave',
+  },
+  PAYSLIP_PUBLISHED: {
+    category: 'Payroll',
+    intro:
+      'Your payslip has been published. You can view and download it securely from your account.',
+    cta: 'View payslip',
+  },
+  DOCUMENT_EXPIRING: {
+    category: 'Reminder',
+    intro: 'One of the documents on your record needs your attention.',
+    cta: 'Update document',
+  },
+  BANK_DETAILS_DECIDED: {
+    category: 'Bank details update',
+    intro: 'Your request to change your bank details has been reviewed.',
+    cta: 'View bank details',
+    note: 'If you did not request this change, please contact HR immediately.',
+  },
+  EXIT_DECIDED: {
+    category: 'Resignation update',
+    intro: 'There is an update on your resignation.',
+    cta: 'View resignation',
+  },
+};

@@ -70,6 +70,29 @@ export class ProjectAccessService {
     return { employeeId, isElevated: false };
   }
 
+  /**
+   * Anyone who may change project content (tasks, comments, assignees,
+   * attachments): OWNER, MANAGER or MEMBER. VIEWERs "follow along, read-only".
+   */
+  async assertWriter(projectId: string, userId: string): Promise<AccessResult> {
+    const fullAccess = await this.hasFullAccess(userId);
+    if (fullAccess) {
+      await this.assertProjectExists(projectId);
+      return { employeeId: null, isElevated: true };
+    }
+    const employeeId = await this.requireEmployeeId(userId);
+    const membership = await this.getMembership(projectId, employeeId);
+    if (!membership || !membership.isActive) {
+      throw new ForbiddenException('You are not a member of this project');
+    }
+    if (membership.role === 'VIEWER') {
+      throw new ForbiddenException(
+        'Viewers have read-only access to this project',
+      );
+    }
+    return { employeeId, isElevated: false };
+  }
+
   /** Only OWNER/MANAGER-level members (or the read-all bypass) may proceed. */
   async assertManager(
     projectId: string,

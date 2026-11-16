@@ -1,5 +1,6 @@
 import {
   ConflictException,
+  ForbiddenException,
   Injectable,
   NotFoundException,
 } from '@nestjs/common';
@@ -14,6 +15,8 @@ import type { UpdateRoleDto } from './dto/update-role.dto';
  * TTL cache turns most of those into in-memory hits instead of network hops.
  */
 const PERMISSION_CACHE_TTL_MS = 60_000;
+
+const SUPER_ADMIN_ROLE = 'Super Admin';
 
 @Injectable()
 export class RbacService {
@@ -53,7 +56,11 @@ export class RbacService {
       where: {
         rolePermissions: {
           some: {
-            role: { userRoles: { some: { userId, revokedAt: null } } },
+            // A deactivated role grants nothing.
+            role: {
+              isActive: true,
+              userRoles: { some: { userId, revokedAt: null } },
+            },
           },
         },
       },
@@ -124,25 +131,29 @@ export class RbacService {
     await this.getRole(id);
 
     try {
-      if (dto.permissionIds) {
-        await this.prisma.rolePermission.deleteMany({ where: { roleId: id } });
-      }
-
-      return await this.prisma.role.update({
-        where: { id },
-        data: {
-          name: dto.name,
-          description: dto.description,
-          isActive: dto.isActive,
-          rolePermissions: dto.permissionIds
-            ? {
-                create: dto.permissionIds.map((permissionId) => ({
-                  permissionId,
-                })),
-              }
-            : undefined,
-        },
-        include: { rolePermissions: { include: { permission: true } } },
+      // Swapping the permission list and updating the role is one all-or-nothing
+      // step: a bad permission id or a duplicate name must never leave the role
+      // with an empty permission list.
+      return await this.prisma.$transaction(async (tx) => {
+        if (dto.permissionIds) {
+          await tx.rolePermission.deleteMany({ where: { roleId: id } });
+        }
+        return tx.role.update({
+          where: { id },
+          data: {
+            name: dto.name,
+            description: dto.description,
+            isActive: dto.isActive,
+            rolePermissions: dto.permissionIds
+              ? {
+                  create: dto.permissionIds.map((permissionId) => ({
+                    permissionId,
+                  })),
+                }
+              : undefined,
+          },
+          include: { rolePermissions: { include: { permission: true } } },
+        });
       });
     } finally {
       // Invalidate after the writes: clearing first lets a concurrent request
@@ -186,6 +197,8 @@ export class RbacService {
       throw new ConflictException('User already has this role');
     }
 
+    await this.assertNoEscalation(userId, role, assignedBy);
+
     try {
       if (existing) {
         return await this.prisma.userRole.update({
@@ -217,6 +230,34 @@ export class RbacService {
       });
     } finally {
       this.invalidatePermissionCache(userId);
+    }
+  }
+
+  /**
+   * Nobody may use role assignment to give themselves power they do not have,
+   * and the Super Admin role can only be handed out by someone who already
+   * holds every permission it carries.
+   */
+  private async assertNoEscalation(
+    targetUserId: string,
+    role: { id: string; name: string },
+    actorId: string,
+  ) {
+    const [actorKeys, roleKeys] = await Promise.all([
+      this.getUserPermissionKeys(actorId),
+      this.prisma.permission.findMany({
+        where: { rolePermissions: { some: { roleId: role.id } } },
+        select: { module: true, action: true },
+      }),
+    ]);
+    const beyondActor = roleKeys.some(
+      (p) => !actorKeys.has(`${p.module}:${p.action}`),
+    );
+    if (!beyondActor) return;
+    if (targetUserId === actorId || role.name === SUPER_ADMIN_ROLE) {
+      throw new ForbiddenException(
+        'You cannot grant a role that carries permissions you do not hold yourself',
+      );
     }
   }
 }

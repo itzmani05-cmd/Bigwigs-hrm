@@ -127,7 +127,8 @@ export class LeaveRequestsService {
       Boolean(dto.endHalfDay),
     );
 
-    const year = startDate.getFullYear();
+    // Dates are UTC calendar days, so the year must be read in UTC too.
+    const year = startDate.getUTCFullYear();
     const balance = await this.prisma.leaveBalance.findUnique({
       where: {
         employeeId_leaveTypeId_year: {
@@ -144,7 +145,46 @@ export class LeaveRequestsService {
     }
 
     return this.prisma.$transaction(async (tx) => {
-      const leaveRequest = await tx.leaveRequest.create({
+      // Hold the days first. The database evaluates the guard against the
+      // row's current value (and keeps the row locked until commit), so two
+      // requests sent at once can never spend the same days.
+      const held = await tx.leaveBalance.updateMany({
+        where: { id: balance.id, remainingDays: { gte: durationDays } },
+        data: {
+          pendingDays: { increment: durationDays },
+          remainingDays: { decrement: durationDays },
+        },
+      });
+      if (held.count === 0) {
+        throw new BadRequestException(
+          'Not enough leave balance for this request',
+        );
+      }
+
+      const clashing = await tx.leaveRequest.findMany({
+        where: {
+          employeeId: employee.id,
+          status: { in: ['PENDING', 'APPROVED'] },
+          startDate: { lte: endDate },
+          endDate: { gte: startDate },
+        },
+        select: { startDate: true, isHalfDay: true, halfDayType: true },
+      });
+      // A morning and an afternoon half-day on the same date do not clash.
+      const oppositeHalfOfSameDay = (other: (typeof clashing)[number]) =>
+        Boolean(dto.isHalfDay) &&
+        other.isHalfDay &&
+        Boolean(dto.halfDayType) &&
+        Boolean(other.halfDayType) &&
+        dto.halfDayType !== other.halfDayType &&
+        dateToKey(other.startDate) === dateToKey(startDate);
+      if (clashing.some((other) => !oppositeHalfOfSameDay(other))) {
+        throw new BadRequestException(
+          'You already have a pending or approved leave request that overlaps these dates',
+        );
+      }
+
+      return tx.leaveRequest.create({
         data: {
           employeeId: employee.id,
           leaveTypeId: dto.leaveTypeId,
@@ -161,16 +201,6 @@ export class LeaveRequestsService {
         },
         include: REQUEST_INCLUDE,
       });
-
-      await tx.leaveBalance.update({
-        where: { id: balance.id },
-        data: {
-          pendingDays: Number(balance.pendingDays) + durationDays,
-          remainingDays: Number(balance.remainingDays) - durationDays,
-        },
-      });
-
-      return leaveRequest;
     });
   }
 
@@ -242,122 +272,107 @@ export class LeaveRequestsService {
     const duration = Number(leaveRequest.durationDays);
 
     return this.prisma.$transaction(async (tx) => {
+      // Only the caller that moves the request out of the status it read may
+      // touch the balance; a concurrent decision makes this one fail cleanly.
+      const claimed = await tx.leaveRequest.updateMany({
+        where: { id, status: leaveRequest.status },
+        data: { status: 'CANCELLED' },
+      });
+      if (claimed.count === 0) {
+        throw new BadRequestException(
+          'Only pending or approved requests can be cancelled',
+        );
+      }
       await tx.leaveBalance.update({
         where: { id: balance.id },
         data:
           leaveRequest.status === 'PENDING'
             ? {
-                pendingDays: Number(balance.pendingDays) - duration,
-                remainingDays: Number(balance.remainingDays) + duration,
+                pendingDays: { decrement: duration },
+                remainingDays: { increment: duration },
               }
             : {
-                usedDays: Number(balance.usedDays) - duration,
-                remainingDays: Number(balance.remainingDays) + duration,
+                usedDays: { decrement: duration },
+                remainingDays: { increment: duration },
+              },
+      });
+      return this.reload(tx, id);
+    });
+  }
+
+  approve(id: string, approverUserId: string, dto: DecideLeaveDto) {
+    return this.decide(id, approverUserId, dto, 'APPROVED');
+  }
+
+  reject(id: string, approverUserId: string, dto: DecideLeaveDto) {
+    return this.decide(id, approverUserId, dto, 'REJECTED');
+  }
+
+  /** Sending back asks the employee to re-apply, so the days it held are released. */
+  sendBack(id: string, approverUserId: string, dto: DecideLeaveDto) {
+    return this.decide(id, approverUserId, dto, 'SENT_BACK');
+  }
+
+  private async decide(
+    id: string,
+    approverUserId: string,
+    dto: DecideLeaveDto,
+    outcome: 'APPROVED' | 'REJECTED' | 'SENT_BACK',
+  ) {
+    const approver = await this.getEmployeeForUser(approverUserId);
+    const leaveRequest = await this.assertPending(id);
+    const balance = await this.getBalanceOrThrow(
+      leaveRequest.employeeId,
+      leaveRequest.leaveTypeId,
+      leaveRequest.startDate,
+    );
+    const duration = Number(leaveRequest.durationDays);
+
+    return this.prisma.$transaction(async (tx) => {
+      // Claim the request first: of two simultaneous decisions only one wins,
+      // so the balance moves exactly once.
+      const claimed = await tx.leaveRequest.updateMany({
+        where: { id, status: 'PENDING' },
+        data: { status: outcome },
+      });
+      if (claimed.count === 0) {
+        throw new BadRequestException(
+          'Only pending leave requests can be actioned',
+        );
+      }
+
+      await tx.leaveBalance.update({
+        where: { id: balance.id },
+        data:
+          outcome === 'APPROVED'
+            ? {
+                pendingDays: { decrement: duration },
+                usedDays: { increment: duration },
+              }
+            : {
+                pendingDays: { decrement: duration },
+                remainingDays: { increment: duration },
               },
       });
 
-      return tx.leaveRequest.update({
-        where: { id },
-        data: { status: 'CANCELLED' },
-        include: REQUEST_INCLUDE,
-      });
-    });
-  }
-
-  async approve(id: string, approverUserId: string, dto: DecideLeaveDto) {
-    const approver = await this.getEmployeeForUser(approverUserId);
-    const leaveRequest = await this.assertPending(id);
-    const balance = await this.getBalanceOrThrow(
-      leaveRequest.employeeId,
-      leaveRequest.leaveTypeId,
-      leaveRequest.startDate,
-    );
-    const duration = Number(leaveRequest.durationDays);
-
-    return this.prisma.$transaction(async (tx) => {
-      await tx.leaveBalance.update({
-        where: { id: balance.id },
-        data: {
-          pendingDays: Number(balance.pendingDays) - duration,
-          usedDays: Number(balance.usedDays) + duration,
-        },
-      });
-
       await tx.leaveApproval.create({
         data: {
           leaveRequestId: id,
           approverId: approver.id,
           approvalLevel: 1,
-          status: 'APPROVED',
+          status: outcome,
           actionedAt: new Date(),
           comments: dto.comments,
         },
       });
 
-      return tx.leaveRequest.update({
-        where: { id },
-        data: { status: 'APPROVED' },
-        include: REQUEST_INCLUDE,
-      });
+      return this.reload(tx, id);
     });
   }
 
-  async reject(id: string, approverUserId: string, dto: DecideLeaveDto) {
-    const approver = await this.getEmployeeForUser(approverUserId);
-    const leaveRequest = await this.assertPending(id);
-    const balance = await this.getBalanceOrThrow(
-      leaveRequest.employeeId,
-      leaveRequest.leaveTypeId,
-      leaveRequest.startDate,
-    );
-    const duration = Number(leaveRequest.durationDays);
-
-    return this.prisma.$transaction(async (tx) => {
-      await tx.leaveBalance.update({
-        where: { id: balance.id },
-        data: {
-          pendingDays: Number(balance.pendingDays) - duration,
-          remainingDays: Number(balance.remainingDays) + duration,
-        },
-      });
-
-      await tx.leaveApproval.create({
-        data: {
-          leaveRequestId: id,
-          approverId: approver.id,
-          approvalLevel: 1,
-          status: 'REJECTED',
-          actionedAt: new Date(),
-          comments: dto.comments,
-        },
-      });
-
-      return tx.leaveRequest.update({
-        where: { id },
-        data: { status: 'REJECTED' },
-        include: REQUEST_INCLUDE,
-      });
-    });
-  }
-
-  async sendBack(id: string, approverUserId: string, dto: DecideLeaveDto) {
-    const approver = await this.getEmployeeForUser(approverUserId);
-    await this.assertPending(id);
-
-    await this.prisma.leaveApproval.create({
-      data: {
-        leaveRequestId: id,
-        approverId: approver.id,
-        approvalLevel: 1,
-        status: 'SENT_BACK',
-        actionedAt: new Date(),
-        comments: dto.comments,
-      },
-    });
-
-    return this.prisma.leaveRequest.update({
+  private reload(tx: Pick<PrismaService, 'leaveRequest'>, id: string) {
+    return tx.leaveRequest.findUniqueOrThrow({
       where: { id },
-      data: { status: 'SENT_BACK' },
       include: REQUEST_INCLUDE,
     });
   }
@@ -382,7 +397,7 @@ export class LeaveRequestsService {
         employeeId_leaveTypeId_year: {
           employeeId,
           leaveTypeId,
-          year: referenceDate.getFullYear(),
+          year: referenceDate.getUTCFullYear(),
         },
       },
     });

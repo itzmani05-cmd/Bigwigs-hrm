@@ -2,6 +2,7 @@ import { INestApplication, ValidationPipe } from '@nestjs/common';
 import { Test } from '@nestjs/testing';
 import * as bcrypt from 'bcryptjs';
 import cookieParser from 'cookie-parser';
+import * as fs from 'fs';
 import { Client } from 'pg';
 import request from 'supertest';
 
@@ -49,6 +50,8 @@ export interface Harness {
     },
   ) => Promise<{ user: any; employee: any }>;
   signIn: (email: string) => Promise<Agent>;
+  /** Forgets all rate-limit hits (the app's login limit is 5/min per IP, global 100/min). */
+  resetThrottle: () => void;
   anonymous: () => ReturnType<typeof request>;
   /** Files "uploaded" so far when started with `fakeStorage`, by `bucket/path`. */
   files: Map<string, Buffer>;
@@ -58,6 +61,14 @@ export interface Harness {
 export interface BootstrapOptions {
   /** Replace Supabase Storage with an in-memory fake (uploads need no cloud setup). */
   fakeStorage?: boolean;
+  /**
+   * Clear the rate limiter before every `signIn`, so a spec with many users
+   * is not refused by the 5-logins-per-minute limit. Specs that test the
+   * limiter itself must not set this.
+   */
+  resetThrottleOnSignIn?: boolean;
+  /** Allow these browser origins (credentialed CORS), for specs that drive a real browser. */
+  corsOrigins?: string[];
 }
 
 const withAdminConnection = async <T>(fn: (client: Client) => Promise<T>) => {
@@ -90,6 +101,10 @@ export const bootstrap = async (
   const clone = await cloneTemplate();
   process.env.DATABASE_URL = clone.url;
   process.env.DIRECT_URL = clone.url;
+  // .env carries live SMTP credentials and specs load it via dotenv. A test run
+  // must never send real mail, so force the mailer into its "not configured" mode.
+  process.env.SMTP_HOST = '';
+  process.env.SMTP_USER = '';
   const { AppModule } = await import('../../src/app.module.js');
   const { PrismaService } = await import('../../src/prisma/prisma.service.js');
   const files = new Map<string, Buffer>();
@@ -115,6 +130,32 @@ export const bootstrap = async (
   const moduleRef = await builder.compile();
   const app = moduleRef.createNestApplication();
   app.use(cookieParser());
+  // Opt-in route recorder for measuring which endpoints the e2e suites really
+  // exercise: E2E_ROUTE_LOG=<file> appends "METHOD /route/:pattern STATUS" lines.
+  const routeLog = process.env.E2E_ROUTE_LOG;
+  if (routeLog) {
+    app.use(
+      (
+        req: { method: string; route?: { path: string } },
+        res: { statusCode: number; on: (e: string, f: () => void) => void },
+        next: () => void,
+      ) => {
+        res.on('finish', () => {
+          if (req.route?.path) {
+            fs.appendFileSync(
+              routeLog,
+              `${req.method} ${req.route.path} ${res.statusCode}
+`,
+            );
+          }
+        });
+        next();
+      },
+    );
+  }
+  if (options.corsOrigins) {
+    app.enableCors({ origin: options.corsOrigins, credentials: true });
+  }
   app.setGlobalPrefix('api/v1');
   app.useGlobalPipes(new ValidationPipe({ whitelist: true, transform: true }));
   await app.init();
@@ -153,7 +194,17 @@ export const bootstrap = async (
     return { user, employee };
   };
 
+  const resetThrottle = () => {
+    const { ThrottlerStorage } = require('@nestjs/throttler');
+    const storage: any = app.get(ThrottlerStorage);
+    for (const ids of storage.timeoutIds?.values?.() ?? [])
+      ids.forEach(clearTimeout);
+    storage.timeoutIds?.clear?.();
+    storage.storage?.clear?.();
+  };
+
   const signIn: Harness['signIn'] = async (email) => {
+    if (options.resetThrottleOnSignIn) resetThrottle();
     const agent = request.agent(app.getHttpServer());
     await agent
       .post('/api/v1/auth/login')
@@ -167,6 +218,7 @@ export const bootstrap = async (
     prisma,
     makeUser,
     signIn,
+    resetThrottle,
     anonymous: () => request(app.getHttpServer()),
     files,
     close: async () => {
