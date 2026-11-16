@@ -1,7 +1,7 @@
 import { CalendarDays, Clock3, FolderKanban, Wallet } from 'lucide-react'
 import { gsap } from 'gsap'
 import { motion, useReducedMotion, type Variants } from 'framer-motion'
-import { useEffect, useRef, type CSSProperties, type ReactNode } from 'react'
+import { Fragment, useEffect, useRef, type CSSProperties, type ReactNode } from 'react'
 import { Link } from 'react-router-dom'
 import logo from '../../assets/logo.webp'
 
@@ -30,16 +30,19 @@ const GRAIN_WHITE =
 const EASE = [0.16, 1, 0.3, 1] as const
 const stack: Variants = { hidden: {}, show: { transition: { staggerChildren: 0.09, delayChildren: 0.35 } } }
 const rise: Variants = { hidden: { opacity: 0, y: 20 }, show: { opacity: 1, y: 0, transition: { duration: 0.65, ease: EASE } } }
-const lineMask: Variants = {
-  hidden: { y: '115%', rotate: 3 },
-  show: (index: number) => ({ y: 0, rotate: 0, transition: { duration: 0.9, ease: EASE, delay: 0.3 + index * 0.14 } }),
+/** Headline words: each rises out of its line mask while a blur and fade resolve, staggered word by word. */
+const wordIn: Variants = {
+  hidden: { y: '105%', opacity: 0, filter: 'blur(10px)' },
+  show: (index: number) => ({ y: 0, opacity: 1, filter: 'blur(0px)', transition: { duration: 0.85, ease: EASE, delay: 0.3 + index * 0.1 } }),
 }
 const cardIn: Variants = {
   hidden: { opacity: 0, y: 24 },
   show: (index: number) => ({ opacity: 1, y: 0, transition: { duration: 0.75, ease: EASE, delay: 1.1 + index * 0.12 } }),
 }
 
-const HEADLINE_LINES = ['Your Workplace','Everything Connected with', 'Bigwigs WorkOS']
+const HEADLINE_LINES = ['Your Workplace', 'Everything Connected with', 'Bigwigs WorkOS']
+// Running word index per line so the stagger carries on across lines.
+const LINE_STARTS = HEADLINE_LINES.map((_, i) => HEADLINE_LINES.slice(0, i).reduce((n, l) => n + l.split(' ').length, 0))
 
 /** The hand-drawn orange accent. Same path and colour wherever it is used; it draws itself in. */
 const Swoosh = ({ className, delay, reduce }: { className: string; delay: number; reduce: boolean | null }) => (
@@ -116,7 +119,7 @@ const AuthLayout = ({ title, subtitle, children, footer, titleAccessory }: AuthL
   return (
     <div
       className="relative flex h-full flex-col overflow-y-auto overflow-x-hidden"
-      style={{ background: 'linear-gradient(135deg, color-mix(in srgb, var(--color-primary) 5%, var(--color-surface-container-lowest)), color-mix(in srgb, var(--color-primary) 11%, var(--color-surface-container-lowest)))' }}
+      style={{ background: 'linear-gradient(135deg, color-mix(in srgb, var(--color-primary) 11%, var(--color-surface-container-lowest)), color-mix(in srgb, var(--color-primary) 22%, var(--color-surface-container-lowest)))' }}
     >
       {/* Moving wave backdrop */}
       <div aria-hidden="true" className="pointer-events-none fixed inset-0 overflow-hidden">
@@ -171,27 +174,31 @@ const AuthLayout = ({ title, subtitle, children, footer, titleAccessory }: AuthL
         <aside className="mt-8 flex min-w-0 flex-col justify-between [container-type:inline-size] lg:mt-0" aria-hidden="true">
           <div className="px-1 pt-4 text-center lg:px-14 lg:pt-10 lg:text-left xl:px-20">
             <h2 className="font-heading text-[32px] font-extrabold leading-[1.12] tracking-tight text-on-surface sm:text-[40px] lg:[font-size:min(76px,calc((100cqw-10rem)/14.2))]">
-              {HEADLINE_LINES.map((line, index) => (
-                <span key={line} className="block overflow-hidden pb-[0.14em]">
-                  <motion.span
-                    custom={index}
-                    variants={lineMask}
-                    initial={reduce ? false : 'hidden'}
-                    animate="show"
-                    className={`block origin-left lg:whitespace-nowrap ${index === HEADLINE_LINES.length - 1 ? 'text-primary' : ''}`}
-                  >
-                    {line.endsWith('WorkOS') ? (
-                      <>
-                        {line.slice(0, -2)}
-                        <span className="relative inline-block">
-                          OS
-                          <Swoosh reduce={reduce} delay={1.3} className="-left-[5%] top-[86%] h-auto w-[110%]" />
-                        </span>
-                      </>
-                    ) : (
-                      line
-                    )}
-                  </motion.span>
+              {HEADLINE_LINES.map((line, lineIndex) => (
+                <span key={line} className={`block overflow-hidden pb-[0.14em] lg:whitespace-nowrap ${lineIndex === HEADLINE_LINES.length - 1 ? 'text-primary' : ''}`}>
+                  {line.split(' ').map((word, wordIndex) => (
+                    <Fragment key={`${word}-${wordIndex}`}>
+                      <motion.span
+                        custom={LINE_STARTS[lineIndex] + wordIndex}
+                        variants={wordIn}
+                        initial={reduce ? false : 'hidden'}
+                        animate="show"
+                        className="inline-block origin-bottom-left"
+                      >
+                        {word === 'WorkOS' ? (
+                          <>
+                            Work
+                            <span className="relative inline-block">
+                              OS
+                              <Swoosh reduce={reduce} delay={1.7} className="-left-[5%] top-[86%] h-auto w-[110%]" />
+                            </span>
+                          </>
+                        ) : (
+                          word
+                        )}
+                      </motion.span>{' '}
+                    </Fragment>
+                  ))}
                 </span>
               ))}
             </h2>
@@ -213,7 +220,7 @@ const AuthLayout = ({ title, subtitle, children, footer, titleAccessory }: AuthL
             >
               What&apos;s possible with WorkOS
             </motion.p>
-            <motion.div initial={reduce ? false : 'hidden'} animate="show" className="grid grid-cols-2 border-y border-l border-border-base/70 bg-surface-container-lowest/60 backdrop-blur-md lg:grid-cols-4">
+            <motion.div initial={reduce ? false : 'hidden'} animate="show" className="grid grid-cols-2 overflow-hidden rounded-l-2xl border-y border-l border-border-base/70 bg-surface-container-lowest/60 backdrop-blur-md lg:grid-cols-4">
               {FEATURES.map((feature, index) => (
                 <FeatureCard key={feature.name} feature={feature} index={index} />
               ))}
