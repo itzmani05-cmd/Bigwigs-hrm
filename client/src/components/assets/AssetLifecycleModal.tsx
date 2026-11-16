@@ -152,7 +152,7 @@ const AssetLifecycleModal = ({ mode, asset, filters, onClose, onDone }: AssetLif
                 )}
               </ul>
             </div>
-            <div className="grid grid-cols-2 gap-3">
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
               <div>
                 <label className={labelClass}>Assigned Date</label>
                 <input type="date" value={date} onChange={(e) => setDate(e.target.value)} className={inputClass} />

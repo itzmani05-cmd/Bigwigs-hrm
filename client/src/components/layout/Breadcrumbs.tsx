@@ -55,10 +55,10 @@ const Breadcrumbs = () => {
           const last = index === crumbs.length - 1
           return (
             <Fragment key={crumb.to}>
-              <li aria-hidden="true" className={`shrink-0 text-outline ${index === 0 ? 'hidden sm:block' : ''} ${!last && index < crumbs.length - 2 ? 'hidden sm:block' : ''}`}>
+              <li aria-hidden="true" className="hidden shrink-0 text-outline sm:block">
                 <ChevronRight size={14} />
               </li>
-              <li className={`min-w-0 ${last || index === crumbs.length - 2 ? '' : 'hidden sm:block'}`}>
+              <li className={`min-w-0 ${last ? '' : 'hidden sm:block'}`}>
                 {last ? (
                   <span aria-current="page" className="block truncate font-semibold text-on-surface">
                     {crumb.label}

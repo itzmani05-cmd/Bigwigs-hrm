@@ -145,7 +145,7 @@ const RuleModal = ({ rule, onClose }: { rule: StatutoryRuleRow | null; onClose: 
 
         {isPt ? (
           <>
-            <div className="grid grid-cols-2 gap-3">
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
               <Field label="State code" hint="Matched against the employee's state">
                 <input value={stateCode} onChange={(e) => setStateCode(e.target.value.toUpperCase())} className={inputClass} placeholder="TN" />
               </Field>
@@ -153,7 +153,7 @@ const RuleModal = ({ rule, onClose }: { rule: StatutoryRuleRow | null; onClose: 
                 <input value={authorityName} onChange={(e) => setAuthorityName(e.target.value)} className={inputClass} placeholder="Tamil Nadu" />
               </Field>
             </div>
-            <div className="grid grid-cols-3 gap-3">
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
               <Field label="Min. monthly gross">
                 <input value={minimumSalary} onChange={(e) => setMinimumSalary(e.target.value)} className={inputClass} inputMode="decimal" />
               </Field>
@@ -174,7 +174,7 @@ const RuleModal = ({ rule, onClose }: { rule: StatutoryRuleRow | null; onClose: 
           </>
         ) : (
           <>
-            <div className="grid grid-cols-2 gap-3">
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
               <Field label="Name">
                 <input value={name} onChange={(e) => setName(e.target.value)} className={inputClass} placeholder="Employees' Provident Fund" />
               </Field>
@@ -183,7 +183,7 @@ const RuleModal = ({ rule, onClose }: { rule: StatutoryRuleRow | null; onClose: 
               </Field>
             </div>
             {type !== 'TDS' && (
-              <div className="grid grid-cols-3 gap-3">
+              <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
                 <Field label="Employee rate %">
                   <input value={employeeRate} onChange={(e) => setEmployeeRate(e.target.value)} className={inputClass} inputMode="decimal" />
                 </Field>
@@ -203,7 +203,7 @@ const RuleModal = ({ rule, onClose }: { rule: StatutoryRuleRow | null; onClose: 
           </>
         )}
 
-        <div className="grid grid-cols-2 gap-3">
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
           <Field label="Effective from">
             <input type="date" value={effectiveFrom} onChange={(e) => setEffectiveFrom(e.target.value)} className={inputClass} />
           </Field>

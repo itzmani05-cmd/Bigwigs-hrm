@@ -101,7 +101,7 @@ const AddAssetModal = ({ filters, asset, onClose, onSaved }: AddAssetModalProps)
           <label className={labelClass}>Asset Name</label>
           <input value={name} onChange={(e) => setName(e.target.value)} placeholder='e.g. MacBook Pro 16"' className={inputClass} />
         </div>
-        <div className="grid grid-cols-2 gap-3">
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
           <div>
             <label className={labelClass}>Category</label>
             <select value={effectiveCategoryId} onChange={(e) => setCategoryId(e.target.value)} className={`${selectClass} w-full`}>
@@ -124,7 +124,7 @@ const AddAssetModal = ({ filters, asset, onClose, onSaved }: AddAssetModalProps)
             </select>
           </div>
         </div>
-        <div className="grid grid-cols-2 gap-3">
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
           <div>
             <label className={labelClass}>Brand</label>
             <input value={brand} onChange={(e) => setBrand(e.target.value)} className={inputClass} />
@@ -147,7 +147,7 @@ const AddAssetModal = ({ filters, asset, onClose, onSaved }: AddAssetModalProps)
             className={inputClass}
           />
         </div>
-        <div className="grid grid-cols-2 gap-3">
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
           <div>
             <label className={labelClass}>Purchase Date</label>
             <input type="date" value={purchaseDate} onChange={(e) => setPurchaseDate(e.target.value)} className={inputClass} />

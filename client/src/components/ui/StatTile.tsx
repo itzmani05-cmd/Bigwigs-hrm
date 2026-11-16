@@ -69,12 +69,12 @@ interface StatTileProps {
  */
 const StatTile = ({ value, label, sublabel, trend, icon: Icon, tone = 'primary', alert = false, loading = false, to, size = 'md', spark }: StatTileProps) => {
   const TrendIcon = trend ? TREND_ICONS[trend.direction] : null
-  const className = `flex min-w-0 items-start justify-between gap-3 rounded-surface border border-border-base bg-surface-container-lowest p-5 shadow-sm ${
+  const className = `relative flex min-w-0 items-start justify-between gap-2 rounded-surface border border-border-base bg-surface-container-lowest p-4 shadow-sm sm:gap-3 sm:p-5 ${
     to ? 'transition duration-150 hover:border-tertiary hover:shadow-md motion-safe:hover:-translate-y-0.5' : ''
   }`
   const text = (
-    <div className="min-w-0">
-      <p className="truncate text-sm text-on-surface-variant">{label}</p>
+    <div className="min-w-0 flex-1">
+      <p className={`line-clamp-2 text-sm text-on-surface-variant sm:line-clamp-none sm:truncate ${Icon ? 'pr-9 sm:pr-0' : ''}`}>{label}</p>
       {loading ? (
         <span className="mt-1 flex h-[30px] items-center">
           <Skeleton className="h-6 w-16" />
@@ -82,7 +82,7 @@ const StatTile = ({ value, label, sublabel, trend, icon: Icon, tone = 'primary',
         </span>
       ) : (
         <p
-          className={`mt-1.5 truncate font-bold leading-tight tracking-tight tabular-nums ${size === 'sm' ? 'text-lg' : 'text-[1.75rem]'} ${alert ? 'text-danger-text' : 'text-on-surface'}`}
+          className={`mt-1.5 truncate font-bold leading-tight tracking-tight tabular-nums ${size === 'sm' ? 'text-lg' : 'text-2xl sm:text-[1.75rem]'} ${alert ? 'text-danger-text' : 'text-on-surface'}`}
         >
           {typeof value === 'number' ? <CountUp value={value} /> : value}
         </p>
@@ -91,14 +91,14 @@ const StatTile = ({ value, label, sublabel, trend, icon: Icon, tone = 'primary',
         <Skeleton className="mt-1.5 h-3 w-28" />
       ) : (
         (trend || sublabel) && (
-          <p className="mt-1 flex items-center gap-1 truncate text-xs text-on-surface-variant">
+          <p className="mt-1 flex flex-wrap items-center gap-x-1 text-xs text-on-surface-variant sm:flex-nowrap sm:truncate">
             {trend && TrendIcon && (
               <span className={`inline-flex items-center gap-0.5 font-semibold ${TREND_TEXT[trend.tone ?? trend.direction]}`}>
                 <TrendIcon size={11} />
                 {trend.value}
               </span>
             )}
-            {sublabel && <span className="truncate">{sublabel}</span>}
+            {sublabel && <span className="sm:truncate">{sublabel}</span>}
           </p>
         )
       )}
@@ -114,7 +114,7 @@ const StatTile = ({ value, label, sublabel, trend, icon: Icon, tone = 'primary',
       {text}
       {Icon && (
         <span
-          className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-surface ${TONE_CHIP[alert ? 'danger' : tone]}`}
+          className={`absolute right-3 top-3 flex h-8 w-8 shrink-0 items-center justify-center rounded-surface sm:static sm:h-10 sm:w-10 ${TONE_CHIP[alert ? 'danger' : tone]}`}
           aria-hidden="true"
         >
           <Icon size={20} strokeWidth={1.75} />

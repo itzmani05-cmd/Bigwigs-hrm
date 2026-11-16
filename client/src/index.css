@@ -285,6 +285,29 @@ html {
   zoom: 0.85;
 }
 
+/*
+ * The 85% page zoom keeps the dense desktop layout. On phones it would shrink
+ * body text to ~12px, so below the md breakpoint the page renders at 100% and
+ * the viewport helper units go back to plain vw/vh.
+ */
+@media (max-width: 767px) {
+  html {
+    zoom: 1;
+  }
+
+  :root {
+    --app-vh: 1vh;
+    --app-vw: 1vw;
+  }
+
+  /* 16px controls stop iOS Safari zooming the page when a field is focused. */
+  input:not([type='checkbox']):not([type='radio']):not([type='range']),
+  select,
+  textarea {
+    font-size: 16px;
+  }
+}
+
 body {
   margin: 0;
   font-family: var(--font-sans);
@@ -592,4 +615,77 @@ tbody tr:hover {
   background-repeat: no-repeat;
   background-position: right 0.75rem center;
   background-size: 1rem;
+}
+
+/* Auth pages: floating product cards, drifting light, staggered form entrance, module ticker. */
+@keyframes auth-float {
+  0%, 100% { transform: translateY(0) rotate(var(--r, 0deg)); }
+  50% { transform: translateY(calc(var(--amp, 10px) * -1)) rotate(calc(var(--r, 0deg) + var(--sway, 1deg))); }
+}
+@keyframes auth-drift {
+  0%, 100% { transform: translate3d(0, 0, 0) scale(1); }
+  50% { transform: translate3d(var(--dx, 40px), var(--dy, 30px), 0) scale(1.08); }
+}
+@keyframes auth-rise {
+  from { opacity: 0; transform: translateY(14px); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes auth-ticker {
+  from { transform: translateX(0); }
+  to { transform: translateX(-50%); }
+}
+@keyframes auth-ring {
+  from { stroke-dashoffset: 100; }
+  to { stroke-dashoffset: var(--to, 13); }
+}
+@keyframes auth-tick {
+  0%, 100% { transform: scale(1); box-shadow: 0 0 0 0 color-mix(in srgb, var(--color-success) 45%, transparent); }
+  50% { transform: scale(1.06); box-shadow: 0 0 0 8px transparent; }
+}
+.auth-float { animation: auth-float var(--dur, 7s) ease-in-out var(--delay, 0s) infinite; }
+.auth-drift { animation: auth-drift var(--dur, 18s) ease-in-out var(--delay, 0s) infinite; }
+.auth-rise { animation: auth-rise 600ms cubic-bezier(0.16, 1, 0.3, 1) both; animation-delay: calc(var(--i, 0) * 90ms + 120ms); }
+.auth-ticker { animation: auth-ticker 38s linear infinite; }
+.auth-ring { stroke-dasharray: 100; animation: auth-ring 1.6s cubic-bezier(0.16, 1, 0.3, 1) 0.5s both; }
+.auth-tick { animation: auth-tick 2.4s ease-in-out infinite; }
+.auth-parallax { transition: transform 600ms cubic-bezier(0.22, 1, 0.36, 1); will-change: transform; }
+
+@media (prefers-reduced-motion: reduce) {
+  .auth-float, .auth-drift, .auth-rise, .auth-ticker, .auth-ring, .auth-tick { animation: none; }
+  .auth-parallax { transition: none; }
+}
+
+/* Auth decor: entrances and living details on the floating cards. */
+@keyframes auth-fly-l { from { opacity: 0; transform: translate3d(-90px, 30px, 0) scale(0.9) rotate(-8deg); } to { opacity: 1; transform: none; } }
+@keyframes auth-fly-r { from { opacity: 0; transform: translate3d(90px, 30px, 0) scale(0.9) rotate(8deg); } to { opacity: 1; transform: none; } }
+@keyframes auth-swing { 0%, 100% { transform: rotate(var(--a, 6deg)); } 50% { transform: rotate(calc(var(--a, 6deg) * -1)); } }
+@keyframes auth-sway-note { 0%, 100% { transform: rotate(-2.5deg); } 50% { transform: rotate(2.5deg); } }
+@keyframes auth-stamp {
+  0%, 52% { opacity: 0; transform: scale(2.4) rotate(-24deg); }
+  58% { opacity: 1; transform: scale(0.92) rotate(-12deg); }
+  62%, 90% { opacity: 1; transform: scale(1) rotate(-12deg); }
+  97%, 100% { opacity: 0; transform: scale(1) rotate(-12deg); }
+}
+@keyframes auth-toast {
+  0%, 8% { opacity: 0; transform: translateY(16px) scale(0.95); }
+  14%, 40% { opacity: 1; transform: none; }
+  48%, 100% { opacity: 0; transform: translateY(-10px) scale(0.97); }
+}
+@keyframes auth-confetti {
+  0% { opacity: 0; transform: translate(0, 0) rotate(0deg); }
+  10% { opacity: 1; }
+  100% { opacity: 0; transform: translate(var(--cx), var(--cy)) rotate(var(--cr)); }
+}
+@keyframes auth-press { 0%, 100% { transform: scale(1); } 50% { transform: scale(0.9); } }
+.auth-fly-l { animation: auth-fly-l 900ms cubic-bezier(0.16, 1, 0.3, 1) both; animation-delay: var(--enter, 0ms); }
+.auth-fly-r { animation: auth-fly-r 900ms cubic-bezier(0.16, 1, 0.3, 1) both; animation-delay: var(--enter, 0ms); }
+.auth-swing { transform-origin: 50% 0; animation: auth-swing 5.5s ease-in-out infinite; }
+.auth-note { transform-origin: 50% 0; animation: auth-sway-note 6s ease-in-out infinite; }
+.auth-stamp { animation: auth-stamp 9s ease-out infinite; }
+.auth-toast { animation: auth-toast 9s ease-in-out infinite; }
+.auth-confetti { animation: auth-confetti 3.6s ease-out infinite; }
+.auth-press { animation: auth-press 300ms ease-in-out; }
+@media (prefers-reduced-motion: reduce) {
+  .auth-fly-l, .auth-fly-r, .auth-swing, .auth-note, .auth-stamp, .auth-toast, .auth-confetti, .auth-press { animation: none; }
+  .auth-stamp { opacity: 1; transform: rotate(-12deg); }
 }

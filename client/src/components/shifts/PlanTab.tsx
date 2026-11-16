@@ -96,7 +96,7 @@ const BulkAssignCard = () => {
               ))}
             </select>
           </Field>
-          <div className="grid grid-cols-2 gap-3">
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
             <Field label="From">
               <input type="date" value={from} min={today} onChange={(e) => setFrom(e.target.value)} className={inputClass} required />
             </Field>
@@ -226,7 +226,7 @@ const ApplyRotation = ({ rotation, onClose }: { rotation: Rotation; onClose: () 
     <form onSubmit={submit} className="mt-3 grid gap-4 rounded-surface border border-border-base bg-surface-container-low p-4 lg:grid-cols-2">
       <EmployeePicker value={ids} onChange={setIds} />
       <div className="grid content-start gap-3">
-        <div className="grid grid-cols-2 gap-3">
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
           <Field label="First day">
             <input type="date" value={start} min={today} onChange={(e) => setStart(e.target.value)} className={inputClass} required />
           </Field>

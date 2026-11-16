@@ -12,7 +12,7 @@ import GlobalSearch from './GlobalSearch'
 import StickyNotesPopover from './StickyNotesPopover'
 
 const iconButton =
-  'flex h-9 w-9 items-center justify-center rounded-full text-on-surface-variant transition-all hover:bg-primary/10 hover:text-primary active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40'
+  'flex h-10 w-10 items-center justify-center rounded-full text-on-surface-variant transition-all sm:h-9 sm:w-9 hover:bg-primary/10 hover:text-primary active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40'
 
 /**
  * One fixed set of actions on every page. Roles and Audit Flags live in the
@@ -53,12 +53,12 @@ const TopBar = ({ onMenuClick }: { onMenuClick?: () => void }) => {
   }
 
   return (
-    <header className="sticky top-0 z-10 flex h-16 shrink-0 items-center justify-between gap-4 border-b border-border-base bg-header/85 px-4 shadow-[0_1px_8px_rgb(15_23_42/0.04)] backdrop-blur-md supports-[backdrop-filter]:bg-header/75 md:px-margin-page">
-      <div className="flex items-center gap-3 md:gap-6">
+    <header className="sticky top-0 z-10 flex h-16 shrink-0 items-center justify-between gap-2 border-b border-border-base bg-header/85 px-3 sm:gap-4 sm:px-4 shadow-[0_1px_8px_rgb(15_23_42/0.04)] backdrop-blur-md supports-[backdrop-filter]:bg-header/75 md:px-margin-page">
+      <div className="flex min-w-0 flex-1 items-center gap-2 sm:gap-3 md:flex-none md:gap-6">
         <button
           type="button"
           onClick={onMenuClick}
-          className="flex h-9 w-9 shrink-0 items-center justify-center rounded-control text-on-surface-variant transition-all hover:bg-surface-container active:scale-95 md:hidden"
+          className="flex h-10 w-10 shrink-0 items-center justify-center rounded-control text-on-surface-variant transition-all hover:bg-surface-container active:scale-95 md:hidden"
           aria-label="Open navigation"
           title="Open navigation"
         >
@@ -67,11 +67,11 @@ const TopBar = ({ onMenuClick }: { onMenuClick?: () => void }) => {
         <Breadcrumbs />
       </div>
 
-      <div className="flex min-w-0 flex-1 justify-center">
+      <div className="flex shrink-0 justify-end md:min-w-0 md:flex-1 md:justify-center">
         <GlobalSearch />
       </div>
 
-      <div className="flex items-center gap-2 md:gap-3">
+      <div className="flex shrink-0 items-center gap-0.5 sm:gap-2 md:gap-3">
         <button
           type="button"
           onClick={toggle}
@@ -93,7 +93,7 @@ const TopBar = ({ onMenuClick }: { onMenuClick?: () => void }) => {
             aria-expanded={menuOpen}
             aria-label={`${name} — account menu`}
             title={name}
-            className="flex items-center gap-2 rounded-full p-0.5 pr-2 transition-colors hover:bg-primary/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40"
+            className="flex items-center gap-1 rounded-full p-0.5 pr-1 transition-colors sm:gap-2 sm:pr-2 hover:bg-primary/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40"
           >
             <span className="relative flex h-9 w-9 shrink-0 items-center justify-center overflow-hidden rounded-full bg-primary text-xs font-bold text-on-primary ring-2 ring-border-base">
               {initialsOf(name)}
@@ -111,7 +111,7 @@ const TopBar = ({ onMenuClick }: { onMenuClick?: () => void }) => {
           {menuOpen && (
             <div
               role="menu"
-              className="absolute right-0 top-full z-20 mt-2 w-56 overflow-hidden rounded-surface border border-border-base bg-surface-container-lowest py-1 shadow-lg"
+              className="absolute right-0 top-full z-20 mt-2 w-56 max-w-[calc(100vw-1.5rem)] overflow-hidden rounded-surface border border-border-base bg-surface-container-lowest py-1 shadow-lg"
             >
               <div className="border-b border-border-base px-3 py-2">
                 <p className="text-[11px] uppercase tracking-wide text-on-surface-variant">Signed in as</p>

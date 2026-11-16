@@ -1,81 +1,78 @@
-import type { ReactNode } from 'react'
+import type { CSSProperties, ReactNode } from 'react'
 import { Link } from 'react-router-dom'
 import logo from '../../assets/logo.webp'
-import AuthShowcase from './AuthShowcase'
+import AuthDecor from './AuthDecor'
 
 interface AuthLayoutProps {
   title: string
   subtitle: ReactNode
   children: ReactNode
   footer?: ReactNode
+  /** Decorative glyph shown after the title; hidden from the accessible name. */
+  titleAccessory?: string
 }
 
-const AuthLayout = ({ title, subtitle, children, footer }: AuthLayoutProps) => {
+/**
+ * Centered, card-less auth layout: soft backdrop, the logo top-left, the form
+ * in the middle and product cards peeking in from the screen edges.
+ */
+const TICKER = ['Attendance', 'Leave', 'Payroll', 'Projects', 'Chat', 'Assets', 'Invoicing', 'Onboarding', 'Policies', 'Shifts']
+
+const AuthLayout = ({ title, subtitle, children, footer, titleAccessory }: AuthLayoutProps) => {
   return (
-    <div className="relative flex min-h-full items-center justify-center overflow-hidden bg-surface-container-low">
-      {/* Layered backdrop: brand mesh gradient with flowing waves along the bottom */}
-      <div className="pointer-events-none absolute inset-0 bg-linear-to-b from-primary-fixed via-surface-container-lowest to-secondary-fixed/60" />
-      <div
-        className="pointer-events-none absolute inset-0"
-        style={{
-          backgroundImage: [
-            'radial-gradient(ellipse 50% 55% at 0% 0%, color-mix(in srgb, var(--color-primary) 18%, transparent), transparent 70%)',
-            'radial-gradient(ellipse 45% 50% at 100% 100%, color-mix(in srgb, var(--color-secondary) 20%, transparent), transparent 70%)',
-            'radial-gradient(ellipse 35% 40% at 100% 0%, color-mix(in srgb, var(--color-primary) 10%, transparent), transparent 70%)',
-          ].join(','),
-        }}
-      />
-      <svg
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-x-0 bottom-0 h-[45%] w-full"
-        viewBox="0 0 1440 400"
-        preserveAspectRatio="none"
-      >
-        <path
-          className="auth-wave"
-          d="M0 220 C240 140 480 140 720 210 C960 280 1200 280 1440 190 L1440 440 L0 440 Z"
-          fill="var(--color-primary)"
-          fillOpacity="0.07"
+    <div className="relative flex min-h-full flex-col overflow-hidden bg-surface-container-low">
+      {/* Slowly drifting light, so the backdrop is never fully still */}
+      <div className="pointer-events-none absolute inset-0 overflow-hidden">
+        <div className="auth-drift absolute -left-24 top-[-10%] h-[28rem] w-[28rem] rounded-full bg-primary/10 blur-3xl" style={{ '--dx': '60px', '--dy': '40px', '--dur': '20s' } as CSSProperties} />
+        <div className="auth-drift absolute -right-24 bottom-[-12%] h-[30rem] w-[30rem] rounded-full bg-tertiary/15 blur-3xl" style={{ '--dx': '-50px', '--dy': '-30px', '--dur': '24s', '--delay': '-6s' } as CSSProperties} />
+        <div className="auth-drift absolute left-[38%] top-[55%] h-80 w-80 rounded-full bg-on-surface/5 blur-3xl" style={{ '--dx': '30px', '--dy': '-40px', '--dur': '28s', '--delay': '-12s' } as CSSProperties} />
+        {/* Fine dot grid that fades out toward the edges */}
+        <div
+          className="absolute inset-0 opacity-60"
+          style={{
+            backgroundImage: 'radial-gradient(color-mix(in srgb, var(--color-on-surface) 14%, transparent) 1px, transparent 1px)',
+            backgroundSize: '22px 22px',
+            maskImage: 'radial-gradient(ellipse 55% 50% at 50% 50%, black, transparent 75%)',
+            WebkitMaskImage: 'radial-gradient(ellipse 55% 50% at 50% 50%, black, transparent 75%)',
+          }}
         />
-        <path
-          className="auth-wave auth-wave-2"
-          d="M0 270 C260 200 520 210 760 270 C1000 330 1240 320 1440 250 L1440 440 L0 440 Z"
-          fill="var(--color-secondary)"
-          fillOpacity="0.09"
-        />
-        <path
-          className="auth-wave auth-wave-3"
-          d="M0 330 C300 280 560 290 800 330 C1040 370 1260 360 1440 320 L1440 440 L0 440 Z"
-          fill="var(--color-primary)"
-          fillOpacity="0.08"
-        />
-      </svg>
-      {/* Soft light pool behind the content so the form and screenshots stay crisp */}
-      <div className="pointer-events-none absolute left-1/2 top-1/2 h-[70%] w-[80%] -translate-x-1/2 -translate-y-1/2 rounded-full bg-white/50 blur-3xl" />
-      <div className="auth-enter relative grid w-full p-0 lg:h-[110vh] lg:grid-cols-[1.1fr_1fr] lg:p-4">
-        <main className="flex flex-col justify-center gap-6 lg:order-2 px-6 pb-3 pt-3 sm:px-12 lg:px-16">
-          <img src={logo} alt="BIGWIGS WORKOS Logo" width={274} height={128} decoding="async" className="app-logo mx-auto h-16 w-auto object-contain" />
-
-          <div className="mx-auto w-full max-w-md">
-            <h1 className="text-center font-heading text-[28px] font-bold leading-tight tracking-tight text-on-surface">{title}</h1>
-            <p className="mx-auto mt-2 max-w-sm text-center text-base text-on-surface-variant">{subtitle}</p>
-            <div className="mt-4 w-full">{children}</div>
-            {footer && <div className="mt-4 text-center text-base text-on-surface-variant">{footer}</div>}
-          </div>
-
-          <nav aria-label="Legal" className="flex items-center justify-center gap-3 text-xs text-on-surface-variant">
-            <Link to="/privacy" className="rounded px-1 transition-colors hover:text-primary hover:underline">Privacy Policy</Link>
-            <span aria-hidden="true" className="h-3 w-px bg-border-base" />
-            <Link to="/terms" className="rounded px-1 transition-colors hover:text-primary hover:underline">Terms of Service</Link>
-          </nav>
-        </main>
-
-        <aside className="relative hidden flex-col items-center justify-center px-6 py-4 lg:order-1 lg:flex">
-          <div className="relative w-full">
-            <AuthShowcase />
-          </div>
-        </aside>
       </div>
+      <AuthDecor />
+
+      <header className="relative px-5 pt-5 sm:px-8 sm:pt-7">
+        <img src={logo} alt="BIGWIGS WORKOS Logo" width={274} height={128} decoding="async" className="app-logo h-16 w-auto object-contain sm:h-20 lg:h-24" />
+      </header>
+
+      <main className="relative flex flex-1 flex-col items-center justify-center px-5 py-8 sm:px-8">
+        <div className="w-full max-w-sm">
+          <h1 style={{ '--i': 0 } as CSSProperties} className="auth-rise text-center font-heading text-[28px] font-bold leading-tight tracking-tight text-on-surface">
+            {title}
+            {titleAccessory && <span aria-hidden="true"> {titleAccessory}</span>}
+          </h1>
+          <p style={{ '--i': 1 } as CSSProperties} className="auth-rise mx-auto mt-2 max-w-sm text-center text-sm text-on-surface-variant sm:text-base">{subtitle}</p>
+          <div style={{ '--i': 2 } as CSSProperties} className="auth-rise mt-6 w-full">{children}</div>
+          {footer && <div style={{ '--i': 3 } as CSSProperties} className="auth-rise mt-5 text-center text-sm text-on-surface-variant sm:text-base">{footer}</div>}
+        </div>
+      </main>
+
+      <footer className="relative flex flex-col items-center gap-3 px-5 pb-6 text-center sm:pb-8">
+        <p className="text-sm text-on-surface-variant">One workspace for the whole company</p>
+        <div
+          className="w-full max-w-2xl overflow-hidden"
+          style={{ maskImage: 'linear-gradient(to right, transparent, black 20%, black 80%, transparent)', WebkitMaskImage: 'linear-gradient(to right, transparent, black 20%, black 80%, transparent)' }}
+        >
+          <div className="auth-ticker flex w-max gap-10 font-heading text-lg font-bold tracking-tight text-on-surface-variant/50">
+            {[...TICKER, ...TICKER].map((word, index) => (
+              <span key={`${word}-${index}`}>{word}</span>
+            ))}
+          </div>
+        </div>
+        <nav aria-label="Legal" className="flex items-center justify-center gap-3 text-xs text-on-surface-variant">
+          <Link to="/privacy" className="rounded px-1 transition-colors hover:text-primary hover:underline">Privacy Policy</Link>
+          <span aria-hidden="true" className="h-3 w-px bg-border-base" />
+          <Link to="/terms" className="rounded px-1 transition-colors hover:text-primary hover:underline">Terms of Service</Link>
+        </nav>
+      </footer>
     </div>
   )
 }

@@ -31,15 +31,15 @@ export const Modal = ({
   }, [onClose])
 
   return createPortal(
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-2 sm:p-4">
       <div className={`anim-fade absolute inset-0 ${dimBackdrop ? 'bg-scrim/50' : ''}`} onClick={onClose} aria-hidden="true" />
       <div
         className={`anim-pop relative flex max-h-[calc(var(--app-vh)*90)] w-full ${widthClassName} flex-col overflow-hidden rounded-surface border border-border-base bg-surface shadow-xl`}
         role="dialog"
         aria-modal="true"
       >
-        <div className="flex items-start justify-between gap-2 border-b border-border-base px-5 py-3">
-          <div>
+        <div className="flex items-start justify-between gap-2 border-b border-border-base px-4 py-3 sm:px-5">
+          <div className="min-w-0 break-words">
             <h2 className="text-base font-bold text-on-surface">{title}</h2>
             {subtitle && <p className="mt-0.5 text-sm text-on-surface-variant">{subtitle}</p>}
           </div>
@@ -55,7 +55,7 @@ export const Modal = ({
             </button>
           </div>
         </div>
-        <div className="overflow-y-auto px-5 py-4">{children}</div>
+        <div className="min-h-0 overflow-y-auto px-4 py-4 sm:px-5">{children}</div>
       </div>
     </div>,
     document.body,

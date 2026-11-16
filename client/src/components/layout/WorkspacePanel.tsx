@@ -240,7 +240,8 @@ const WorkspacePanel = () => {
   const queryClient = useQueryClient()
   const confirm = useConfirm()
 
-  const [collapsed, setCollapsed] = useState(false)
+  // Tablets are too narrow for a 260px panel beside the content: start it collapsed there.
+  const [collapsed, setCollapsed] = useState(() => typeof window.matchMedia === 'function' && window.matchMedia('(max-width: 1023px)').matches)
   const [search, setSearch] = useState('')
   const [sort, setSort] = useState<WorkspaceSort>(loadWorkspaceSort)
   const [sortMenuOpen, setSortMenuOpen] = useState(false)

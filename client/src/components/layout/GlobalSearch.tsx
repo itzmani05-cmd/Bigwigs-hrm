@@ -1,4 +1,4 @@
-import { Search } from 'lucide-react'
+import { Search, X } from 'lucide-react'
 import { useEffect, useMemo, useRef, useState, type KeyboardEvent as ReactKeyboardEvent } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useAuth } from '../../context/AuthContext'
@@ -21,6 +21,8 @@ const GlobalSearch = () => {
   const [query, setQuery] = useState('')
   const [open, setOpen] = useState(false)
   const [active, setActive] = useState(0)
+  // Below md the box is hidden; a search icon opens it as a full-width bar over the header.
+  const [mobileOpen, setMobileOpen] = useState(false)
   const inputRef = useRef<HTMLInputElement>(null)
   const boxRef = useRef<HTMLDivElement>(null)
 
@@ -66,6 +68,7 @@ const GlobalSearch = () => {
     const onKeyDown = (event: KeyboardEvent) => {
       if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'k') {
         event.preventDefault()
+        setMobileOpen(true)
         inputRef.current?.focus()
         setOpen(true)
       }
@@ -85,6 +88,7 @@ const GlobalSearch = () => {
 
   const go = (to: string) => {
     setOpen(false)
+    setMobileOpen(false)
     setQuery('')
     inputRef.current?.blur()
     navigate(to)
@@ -102,12 +106,36 @@ const GlobalSearch = () => {
       go(results[active].to)
     } else if (event.key === 'Escape') {
       setOpen(false)
+      setMobileOpen(false)
       inputRef.current?.blur()
     }
   }
 
   return (
-    <div ref={boxRef} className="relative hidden w-full max-w-sm md:block">
+    <>
+    <button
+      type="button"
+      onClick={() => {
+        setMobileOpen(true)
+        setOpen(true)
+        // The input only becomes visible after this render.
+        requestAnimationFrame(() => inputRef.current?.focus())
+      }}
+      aria-label="Open search"
+      title="Search pages"
+      className="ml-auto flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-on-surface-variant transition-colors hover:bg-primary/10 hover:text-primary md:hidden"
+    >
+      <Search size={18} strokeWidth={1.75} />
+    </button>
+    <div
+      ref={boxRef}
+      className={
+        mobileOpen
+          ? 'fixed inset-x-0 top-0 z-50 flex h-16 items-center gap-2 border-b border-border-base bg-header px-3 md:relative md:inset-auto md:z-auto md:block md:h-auto md:w-full md:max-w-sm md:border-0 md:bg-transparent md:p-0'
+          : 'relative hidden w-full max-w-sm md:block'
+      }
+    >
+      <div className="relative min-w-0 flex-1 md:block">
       <Search size={16} strokeWidth={1.75} className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-on-surface-variant" aria-hidden="true" />
       <input
         ref={inputRef}
@@ -124,16 +152,31 @@ const GlobalSearch = () => {
         role="combobox"
         aria-expanded={open}
         aria-controls="global-search-results"
-        className="h-9 w-full rounded-control border border-border-base bg-surface-container-low pl-9 pr-14 text-sm text-on-surface placeholder:text-on-surface-variant/70 transition-colors hover:border-outline focus:border-primary focus:bg-surface-container-lowest focus:outline-none focus:ring-2 focus:ring-primary/20"
+        className="h-10 w-full rounded-control border border-border-base bg-surface-container-low pl-9 pr-3 md:pr-14 md:h-9 text-sm text-on-surface placeholder:text-on-surface-variant/70 transition-colors hover:border-outline focus:border-primary focus:bg-surface-container-lowest focus:outline-none focus:ring-2 focus:ring-primary/20"
       />
-      <kbd className="pointer-events-none absolute right-2 top-1/2 -translate-y-1/2 rounded border border-border-base bg-surface-container-lowest px-1.5 py-0.5 text-[10px] font-medium text-on-surface-variant">
+      <kbd className="pointer-events-none absolute right-2 top-1/2 hidden -translate-y-1/2 rounded border border-border-base bg-surface-container-lowest px-1.5 py-0.5 text-[10px] font-medium text-on-surface-variant md:block">
         Ctrl K
       </kbd>
+      </div>
+      {mobileOpen && (
+        <button
+          type="button"
+          onClick={() => {
+            setMobileOpen(false)
+            setOpen(false)
+            setQuery('')
+          }}
+          aria-label="Close search"
+          className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-on-surface-variant hover:bg-surface-container md:hidden"
+        >
+          <X size={18} />
+        </button>
+      )}
       {open && (
         <ul
           id="global-search-results"
           role="listbox"
-          className="absolute left-0 right-0 top-full z-20 mt-2 max-h-80 overflow-y-auto rounded-surface border border-border-base bg-surface-container-lowest py-1 shadow-lg"
+          className="absolute left-3 right-3 top-full z-20 mt-2 max-h-[60vh] md:left-0 md:right-0 md:max-h-80 overflow-y-auto rounded-surface border border-border-base bg-surface-container-lowest py-1 shadow-lg"
         >
           {results.length === 0 ? (
             <li className="px-3 py-3 text-sm text-on-surface-variant">No pages match &ldquo;{query}&rdquo;.</li>
@@ -157,6 +200,7 @@ const GlobalSearch = () => {
         </ul>
       )}
     </div>
+    </>
   )
 }
 
