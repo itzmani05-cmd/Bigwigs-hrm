@@ -28,5 +28,7 @@ export const useChatUnread = () => {
     else if (channel.projectId) byProject.set(channel.projectId, channel.unreadCount)
   }
 
-  return { company, byProject }
+  const hasUnread = channels.some((channel) => channel.unreadCount > 0)
+
+  return { company, byProject, hasUnread }
 }

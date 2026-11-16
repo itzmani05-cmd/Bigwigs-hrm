@@ -13,7 +13,7 @@ import {
   ScrollText,
   PackageCheck,
   Receipt,
-  UserRoundX,
+  ArrowLeftRight,
   ListChecks,
   UsersRound,
   Users,
@@ -26,7 +26,6 @@ import type { ReactNode } from 'react'
 import { NavLink, useLocation } from 'react-router-dom'
 import logo from '../../assets/logo.webp'
 import { useAuth } from '../../context/AuthContext'
-import UnreadBadge from '../chat/UnreadBadge'
 import { useChatUnread } from '../chat/useChatUnread'
 import { billingTabs, canManageAssets, canUseBilling, canUseCompanySetup, canUseMyAssets } from '../../lib/access'
 import { fetchMyOnboarding, MY_ONBOARDING_KEY } from '../../lib/checklistApi'
@@ -76,7 +75,7 @@ interface NavItem {
   icon: LucideIcon
   section: SectionId
   show?: boolean
-  badge?: number
+  dot?: boolean
 }
 
 /** On desktop the sidebar is always the narrow icon rail; the full labels only show in the mobile drawer. */
@@ -194,7 +193,7 @@ const Sidebar = ({ mobileOpen = false, onClose }: { mobileOpen?: boolean; onClos
       to: '/offboarding',
       section: 'people',
       label: 'Offboarding',
-      icon: UserRoundX,
+      icon: ArrowLeftRight,
       show: hasPermission('exit:manage'),
     },
     {
@@ -218,7 +217,7 @@ const Sidebar = ({ mobileOpen = false, onClose }: { mobileOpen?: boolean; onClos
     { to: '/calendar', label: 'Holidays & Events', icon: CalendarDays, section: 'company' },
     { to: '/policies', label: 'Policies', icon: ScrollText, section: 'company', show: hasPermission('policies:read') },
     // Company-wide chat; each project's chat lives on its project page.
-    { to: '/chat', label: 'Chat', icon: MessagesSquare, section: 'work', show: hasPermission('chat:read'), badge: chatUnread.company },
+    { to: '/chat', label: 'Chat', icon: MessagesSquare, section: 'work', show: hasPermission('chat:read'), dot: chatUnread.hasUnread },
   ]
 
   // Administration tools, shown below the modules.
@@ -297,10 +296,11 @@ const Sidebar = ({ mobileOpen = false, onClose }: { mobileOpen?: boolean; onClos
                         <>
                           <item.icon size={18} strokeWidth={isActive ? 2.25 : 1.75} className="shrink-0" />
                           <span className={`truncate ${collapsed ? 'md:hidden' : ''}`}>{item.label}</span>
-                          {item.badge ? (
-                            <UnreadBadge
-                              count={item.badge}
-                              className={collapsed ? 'ml-auto md:absolute md:right-0.5 md:top-0.5 md:ml-0 md:scale-75' : 'ml-auto'}
+                          {item.dot ? (
+                            <span
+                              role="status"
+                              aria-label="New unread chat messages"
+                              className="absolute right-2 top-2 h-2.5 w-2.5 rounded-full bg-warning ring-2 ring-sidebar"
                             />
                           ) : null}
                         </>

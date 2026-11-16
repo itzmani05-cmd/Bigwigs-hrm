@@ -16,7 +16,7 @@ vi.mock('../../context/AuthContext', () => ({
     logout: auth.logout,
   }),
 }))
-vi.mock('../chat/useChatUnread', () => ({ useChatUnread: () => ({ company: 3, byProject: new Map() }) }))
+vi.mock('../chat/useChatUnread', () => ({ useChatUnread: () => ({ company: 3, byProject: new Map(), hasUnread: true }) }))
 vi.mock('../../lib/checklistApi', () => ({
   MY_ONBOARDING_KEY: ['checklist', 'mine'],
   fetchMyOnboarding: vi.fn().mockResolvedValue(null),
@@ -79,7 +79,7 @@ describe('Sidebar', () => {
       render()
       expect(links('Main')).toEqual(['Dashboard'])
       expect(links('My work')).toEqual(['Attendance', 'Leave', 'Payroll', 'My Assets'])
-      expect(links('Work')).toEqual(['Projects', 'Chat3'])
+      expect(links('Work')).toEqual(['Projects', 'Chat'])
       expect(links('Company')).toEqual(['Policies'])
     })
 
@@ -97,9 +97,11 @@ describe('Sidebar', () => {
       }
     })
 
-    it('shows the unread chat count next to Chat', () => {
+    it('shows an unread dot on the Chat icon', () => {
       render()
-      expect(group('Work').getByRole('link', { name: /Chat/ })).toHaveTextContent('3')
+      expect(
+        within(group('Work').getByRole('link', { name: /Chat/ })).getByLabelText('New unread chat messages'),
+      ).toBeInTheDocument()
     })
   })
 

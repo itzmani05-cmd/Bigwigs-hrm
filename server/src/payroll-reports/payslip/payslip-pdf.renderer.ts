@@ -5,11 +5,15 @@ import type { PayslipModel, PayslipRow } from './payslip-model';
 const inr = (value: number) =>
   `Rs. ${value.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
 
-const INK = '#111827';
-const MUTED = '#6b7280';
-const RULE = '#d1d5db';
-const BAND = '#eef2f7';
-const ACCENT = '#1e3a5f';
+// BigWigs palette: navy and blue for structure, orange for the one highlight, beige for quiet panels.
+const INK = '#263449';
+const MUTED = '#64748b';
+const RULE = '#e2e5e9';
+const BAND = '#e8e3d9'; // warm beige
+const STRIPE = '#f6f7f9'; // alternate row shading
+const ACCENT = '#172b4d'; // dark navy
+const BLUE = '#244a73';
+const ORANGE = '#f29a4a';
 
 /**
  * Draws a payslip on A4. It flows onto a second page only when there are an
@@ -50,29 +54,36 @@ export const renderPayslipPdf = (
       .stroke();
 
   // --- header ---------------------------------------------------------------
-  doc.font('Helvetica-Bold').fontSize(16).fillColor(ACCENT);
-  doc.text(model.company.name, left, 40, { width: width * 0.58 });
-  doc.font('Helvetica').fontSize(8.5).fillColor(MUTED);
+  // A navy band across the top with an orange stripe under it. The text is
+  // laid over it, so it is drawn first.
+  const bandHeight = 92;
+  doc.rect(0, 0, doc.page.width, bandHeight).fill(ACCENT);
+  doc.rect(0, bandHeight, doc.page.width, 4).fill(ORANGE);
+
+  doc.font('Helvetica-Bold').fontSize(17).fillColor('#ffffff');
+  doc.text(model.company.name, left, 24, { width: width * 0.58 });
+  doc.font('Helvetica').fontSize(8.5).fillColor('#b9c4d6');
   for (const line of model.company.addressLines) {
     doc.text(line, { width: width * 0.58 });
   }
   if (model.company.email) doc.text(model.company.email);
   if (model.company.phone) doc.text(model.company.phone);
-  const leftBottom = doc.y;
 
-  doc.font('Helvetica-Bold').fontSize(17).fillColor(INK);
-  doc.text('PAYSLIP', left, 40, { width, align: 'right' });
-  doc.font('Helvetica').fontSize(10).fillColor(INK);
+  doc.font('Helvetica-Bold').fontSize(19).fillColor('#ffffff');
+  doc.text('PAYSLIP', left, 24, { width, align: 'right' });
+  doc.font('Helvetica-Bold').fontSize(10).fillColor(ORANGE);
   doc.text(model.title.replace('Payslip for ', ''), { width, align: 'right' });
-  doc.fontSize(8.5).fillColor(MUTED);
+  doc.font('Helvetica').fontSize(8.5).fillColor('#b9c4d6');
   doc.text(`No. ${model.payslipNumber}`, { width, align: 'right' });
+  let y = bandHeight + 4 + 16;
   if (!model.published) {
-    doc.font('Helvetica-Bold').fillColor('#b91c1c');
-    doc.text('NOT YET PUBLISHED TO EMPLOYEE', { width, align: 'right' });
+    doc.font('Helvetica-Bold').fontSize(8.5).fillColor('#b91c1c');
+    doc.text('NOT YET PUBLISHED TO EMPLOYEE', left, y, {
+      width,
+      align: 'right',
+    });
+    y = doc.y + 8;
   }
-  let y = Math.max(leftBottom, doc.y) + 12;
-  rule(y, ACCENT);
-  y += 12;
 
   // --- employee and pay details ----------------------------------------------
   const details = (
@@ -92,6 +103,30 @@ export const renderPayslipPdf = (
     return rowY;
   };
   const half = (width - 20) / 2;
+  const panelTop = y - 8;
+  const panelHeight =
+    Math.max(
+      [
+        model.employee.name,
+        model.employee.code,
+        model.employee.designation,
+        model.employee.department,
+        model.employee.joiningDate,
+      ].filter(Boolean).length,
+      [
+        true,
+        true,
+        true,
+        !!model.days.lop,
+        !!model.employee.pan,
+        !!model.employee.bank,
+      ].filter(Boolean).length,
+    ) *
+      17 +
+    8;
+  doc.roundedRect(left, panelTop, width, panelHeight, 6).fill('#f5f3ee');
+  doc.rect(left, panelTop, 3, panelHeight).fill(ORANGE);
+  y += 2;
   const leftEnd = details(
     [
       ['Employee', model.employee.name],
@@ -100,8 +135,8 @@ export const renderPayslipPdf = (
       ['Department', model.employee.department],
       ['Date of joining', model.employee.joiningDate],
     ],
-    left,
-    half,
+    left + 14,
+    half - 8,
   );
   const rightEnd = details(
     [
@@ -113,17 +148,17 @@ export const renderPayslipPdf = (
       ['Bank', model.employee.bank],
     ],
     left + half + 20,
-    half,
+    half - 8,
   );
-  y = Math.max(leftEnd, rightEnd) + 8;
+  y = Math.max(leftEnd, rightEnd, panelTop + panelHeight) + 14;
 
   // --- earnings | deductions --------------------------------------------------
   const colWidth = (width - 16) / 2;
   const rightColX = left + colWidth + 16;
   const header = () => {
-    doc.rect(left, y, colWidth, 20).fill(BAND);
-    doc.rect(rightColX, y, colWidth, 20).fill(BAND);
-    doc.font('Helvetica-Bold').fontSize(9).fillColor(INK);
+    doc.rect(left, y, colWidth, 20).fill(BLUE);
+    doc.rect(rightColX, y, colWidth, 20).fill(BLUE);
+    doc.font('Helvetica-Bold').fontSize(9).fillColor('#ffffff');
     doc.text('EARNINGS', left + 6, y + 6, { width: colWidth - 90 });
     doc.text('AMOUNT', left, y + 6, { width: colWidth - 6, align: 'right' });
     doc.text('DEDUCTIONS', rightColX + 6, y + 6, { width: colWidth - 90 });
@@ -150,9 +185,24 @@ export const renderPayslipPdf = (
       y = doc.page.margins.top;
       header();
     }
-    const heightA = cell(model.earnings[i], left, y);
-    const heightB = cell(model.deductions[i], rightColX, y);
-    y += Math.max(heightA, heightB, 11) + 6;
+    const rowHeight = Math.max(
+      model.earnings[i]
+        ? doc.heightOfString(model.earnings[i].label, { width: colWidth - 96 })
+        : 0,
+      model.deductions[i]
+        ? doc.heightOfString(model.deductions[i].label, {
+            width: colWidth - 96,
+          })
+        : 0,
+      11,
+    );
+    if (i % 2 === 0) {
+      doc.rect(left, y - 4, colWidth, rowHeight + 10).fill(STRIPE);
+      doc.rect(rightColX, y - 4, colWidth, rowHeight + 10).fill(STRIPE);
+    }
+    cell(model.earnings[i], left, y);
+    cell(model.deductions[i], rightColX, y);
+    y += rowHeight + 6;
   }
   if (model.earnings.length === 0 && model.deductions.length === 0) {
     doc
@@ -163,8 +213,10 @@ export const renderPayslipPdf = (
   }
 
   // totals
-  rule(y - 2);
-  y += 4;
+  rule(y - 2, BLUE);
+  doc.rect(left, y, colWidth, 22).fill(BAND);
+  doc.rect(rightColX, y, colWidth, 22).fill(BAND);
+  y += 6;
   doc.font('Helvetica-Bold').fontSize(9.5).fillColor(INK);
   doc.text('Total earnings', left + 6, y, { width: colWidth - 96 });
   doc.text(inr(model.totalEarnings), left, y, {
@@ -176,19 +228,20 @@ export const renderPayslipPdf = (
     width: colWidth - 6,
     align: 'right',
   });
-  y += 24;
+  y += 28;
 
   // --- net pay -----------------------------------------------------------------
   if (y > bottom() - 100) {
     doc.addPage();
     y = doc.page.margins.top;
   }
-  doc.rect(left, y, width, 52).fill(ACCENT);
-  doc.font('Helvetica').fontSize(9).fillColor('#cbd5e1');
-  doc.text('NET PAY', left + 12, y + 9);
+  doc.roundedRect(left, y, width, 52, 6).fill(ACCENT);
+  doc.rect(left, y, 5, 52).fill(ORANGE);
+  doc.font('Helvetica-Bold').fontSize(9).fillColor(ORANGE);
+  doc.text('NET PAY', left + 18, y + 9);
   doc.font('Helvetica-Bold').fontSize(17).fillColor('#ffffff');
-  doc.text(inr(model.netPay), left + 12, y + 21);
-  doc.font('Helvetica').fontSize(8.5).fillColor('#e2e8f0');
+  doc.text(inr(model.netPay), left + 18, y + 21);
+  doc.font('Helvetica-Oblique').fontSize(8.5).fillColor('#e2e8f0');
   doc.text(model.netPayInWords, left + width * 0.45, y + 12, {
     width: width * 0.55 - 12,
     align: 'right',
@@ -201,7 +254,7 @@ export const renderPayslipPdf = (
       doc.addPage();
       y = doc.page.margins.top;
     }
-    doc.font('Helvetica-Bold').fontSize(9).fillColor(INK);
+    doc.font('Helvetica-Bold').fontSize(9).fillColor(BLUE);
     doc.text(`Year to date  (${model.ytd.label})`, left, y);
     y += 14;
     const cells: Array<[string, number]> = [
@@ -247,6 +300,7 @@ export const renderPayslipPdf = (
   }
 
   // --- footer ---------------------------------------------------------------------
+  rule(doc.page.height - doc.page.margins.bottom - 30);
   doc.font('Helvetica').fontSize(7.5).fillColor(MUTED);
   doc.text(
     'This is a computer-generated payslip and does not require a signature.',
