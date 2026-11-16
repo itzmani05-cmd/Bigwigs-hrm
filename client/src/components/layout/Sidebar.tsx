@@ -24,7 +24,7 @@ import {
 import { useQuery } from '@tanstack/react-query'
 import type { ReactNode } from 'react'
 import { NavLink, useLocation } from 'react-router-dom'
-import logo from '../../assets/logo.webp'
+import logo from '../../assets/logoOnDark.webp'
 import { useAuth } from '../../context/AuthContext'
 import { useChatUnread } from '../chat/useChatUnread'
 import { billingTabs, canManageAssets, canUseBilling, canUseCompanySetup, canUseMyAssets } from '../../lib/access'
@@ -245,7 +245,7 @@ const Sidebar = ({ mobileOpen = false, onClose }: { mobileOpen?: boolean; onClos
         } ${mobileOpen ? 'translate-x-0' : ''}`}
       >
         <div
-          className={`mx-3 mb-1 flex h-20 shrink-0 items-center justify-between gap-2 border-b border-sidebar-border px-0 ${
+          className={`mx-3 mb-1 flex h-24 shrink-0 items-center justify-between gap-2 border-b border-sidebar-border px-0 ${
             collapsed ? 'md:h-auto md:flex-col md:justify-center md:gap-2 md:py-4' : ''
           }`}
         >
@@ -256,11 +256,13 @@ const Sidebar = ({ mobileOpen = false, onClose }: { mobileOpen?: boolean; onClos
             width={262}
             height={88}
             decoding="async"
-            className={`app-logo ml-1 h-14 w-auto object-contain ${collapsed ? 'md:hidden' : ''}`}
+            className={`ml-1 h-[68px] w-auto object-contain ${collapsed ? 'md:hidden' : ''}`}
           />
           {/* Icon rail: just the B mark. */}
           {collapsed && (
-            <img src="/logo.png" alt="" aria-hidden="true" width={36} height={36} className="hidden h-9 w-9 object-contain md:block" />
+            <span aria-hidden="true" className="hidden h-11 w-[32px] shrink-0 overflow-hidden md:block">
+              <img src={logo} alt="" width={131} height={44} className="h-11 w-auto max-w-none" />
+            </span>
           )}
           <button
             type="button"

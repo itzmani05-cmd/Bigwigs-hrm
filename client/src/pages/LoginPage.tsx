@@ -90,12 +90,12 @@ const LoginPage = () => {
           }}
         />
         <div className="-mt-1 flex justify-end">
-          <Link to="/forgot-password" className="text-sm font-medium text-primary transition-colors hover:text-primary-container hover:underline">
+          <Link to="/forgot-password" className="text-sm font-medium text-on-surface transition-colors hover:text-primary hover:underline">
             Forgot Password?
           </Link>
         </div>
         {capsLock && (
-          <p role="status" className="flex items-center gap-1.5 text-sm text-warning-text">
+          <p role="status" className="flex items-center gap-1.5 text-base text-warning-text">
             <TriangleAlert size={14} aria-hidden="true" />
             Caps Lock is on
           </p>

@@ -49,30 +49,59 @@ export const useNotificationSound = () => {
 
 let context: AudioContext | null = null
 
+const getContext = () => {
+  if (typeof window === 'undefined' || !window.AudioContext) return null
+  context ??= new window.AudioContext()
+  return context
+}
+
+/**
+ * Browsers keep audio suspended until the person interacts with the page, and a
+ * context first created when a notification arrives (no gesture) can stay
+ * silent. Create and resume it on the first click/key press instead.
+ */
+if (typeof window !== 'undefined') {
+  const unlock = () => {
+    try {
+      void getContext()?.resume().catch(() => undefined)
+    } catch {
+      // audio is a nicety
+    }
+    if (context?.state === 'running') {
+      window.removeEventListener('pointerdown', unlock)
+      window.removeEventListener('keydown', unlock)
+    }
+  }
+  window.addEventListener('pointerdown', unlock)
+  window.addEventListener('keydown', unlock)
+}
+
+const chime = (ctx: AudioContext) => {
+  const start = ctx.currentTime + 0.02
+  ;[880, 1174.66].forEach((frequency, index) => {
+    const oscillator = ctx.createOscillator()
+    const gain = ctx.createGain()
+    const at = start + index * 0.16
+    oscillator.type = 'triangle'
+    oscillator.frequency.value = frequency
+    gain.gain.setValueAtTime(0.0001, at)
+    gain.gain.exponentialRampToValueAtTime(0.6, at + 0.02)
+    gain.gain.exponentialRampToValueAtTime(0.0001, at + 0.4)
+    oscillator.connect(gain).connect(ctx.destination)
+    oscillator.start(at)
+    oscillator.stop(at + 0.42)
+  })
+}
+
 /** A short two-note chime made in the browser, so there is no audio file to ship. */
 export const playNotificationSound = () => {
-  if (!enabled || typeof window === 'undefined') return
+  if (!enabled) return
   try {
-    const AudioCtor = window.AudioContext
-    if (!AudioCtor) return
-    context ??= new AudioCtor()
-    const ctx = context
-    // Browsers keep audio suspended until the person has interacted with the page.
-    if (ctx.state === 'suspended') void ctx.resume().catch(() => undefined)
-    const start = ctx.currentTime
-    ;[880, 1174.66].forEach((frequency, index) => {
-      const oscillator = ctx.createOscillator()
-      const gain = ctx.createGain()
-      const at = start + index * 0.13
-      oscillator.type = 'sine'
-      oscillator.frequency.value = frequency
-      gain.gain.setValueAtTime(0.0001, at)
-      gain.gain.exponentialRampToValueAtTime(0.15, at + 0.02)
-      gain.gain.exponentialRampToValueAtTime(0.0001, at + 0.25)
-      oscillator.connect(gain).connect(ctx.destination)
-      oscillator.start(at)
-      oscillator.stop(at + 0.26)
-    })
+    const ctx = getContext()
+    if (!ctx) return
+    // Schedule only once the clock is running, otherwise currentTime is frozen and the notes are lost.
+    if (ctx.state === 'running') chime(ctx)
+    else void ctx.resume().then(() => chime(ctx)).catch(() => undefined)
   } catch {
     // audio is a nicety; never break notifications over it
   }

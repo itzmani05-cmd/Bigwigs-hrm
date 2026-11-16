@@ -13,7 +13,7 @@ const AuthButton = ({ loading = false, loadingText, children, disabled, classNam
     type="submit"
     disabled={disabled || loading}
     aria-busy={loading}
-    className={`flex w-full items-center justify-center gap-2 rounded-full border border-transparent bg-primary px-4 py-3 text-base font-semibold text-on-primary shadow-md shadow-primary/25 transition hover:-translate-y-0.5 hover:bg-primary-container hover:shadow-lg active:translate-y-0 focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2 disabled:cursor-wait disabled:opacity-80 ${className ?? ''}`}
+    className={`flex w-full items-center justify-center gap-2 group rounded-full border border-transparent bg-on-surface px-4 py-3.5 text-base font-semibold text-surface-container-lowest shadow-md shadow-black/20 transition hover:-translate-y-0.5 hover:brightness-125 hover:shadow-xl active:translate-y-0 focus:outline-none focus:ring-2 focus:ring-on-surface focus:ring-offset-2 disabled:cursor-wait disabled:opacity-80 ${className ?? ''}`}
     {...props}
   >
     {loading ? (
