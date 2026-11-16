@@ -41,6 +41,22 @@ export class MailService {
     return this.transporter;
   }
 
+  /**
+   * Review mode: when MAIL_REDIRECT_TO is set, every email goes to that one
+   * address instead of the real recipient (content and format are unchanged;
+   * the intended recipient is kept in an X-Original-To header). Leave it
+   * unset in production.
+   */
+  private recipient(to: string): {
+    to: string;
+    headers?: Record<string, string>;
+  } {
+    const redirect = process.env.MAIL_REDIRECT_TO?.trim();
+    return redirect
+      ? { to: redirect, headers: { 'X-Original-To': to } }
+      : { to };
+  }
+
   async sendPasswordResetEmail(to: string, resetUrl: string): Promise<void> {
     const transporter = this.getTransporter();
     if (!transporter) {
@@ -63,7 +79,7 @@ export class MailService {
     try {
       await transporter.sendMail({
         from: process.env.MAIL_FROM || process.env.SMTP_USER,
-        to,
+        ...this.recipient(to),
         subject: `Reset your ${appName} password`,
         text,
         html,
@@ -97,7 +113,7 @@ export class MailService {
     try {
       await transporter.sendMail({
         from: process.env.MAIL_FROM || process.env.SMTP_USER,
-        to,
+        ...this.recipient(to),
         subject: `Security alert: your ${appName} password was changed`,
         text,
         html,
@@ -133,7 +149,7 @@ export class MailService {
     try {
       await transporter.sendMail({
         from: process.env.MAIL_FROM || process.env.SMTP_USER,
-        to,
+        ...this.recipient(to),
         subject: options.category
           ? `${options.category}: ${subject} · ${appName}`
           : `${subject} · ${appName}`,

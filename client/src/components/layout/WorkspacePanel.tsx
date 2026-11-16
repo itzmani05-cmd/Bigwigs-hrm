@@ -315,7 +315,7 @@ const WorkspacePanel = () => {
 
   if (collapsed) {
     return (
-      <div className="hidden w-6 shrink-0 flex-col items-center border-r border-border-base bg-surface pt-4 md:flex">
+      <div className="hidden w-6 shrink-0 flex-col items-center border-r border-border-base bg-surface-container pt-4 md:flex">
         <button
           type="button"
           onClick={() => setCollapsed(false)}
@@ -331,7 +331,7 @@ const WorkspacePanel = () => {
 
   return (
     <>
-      <aside className="hidden w-workspace-panel shrink-0 flex-col border-r border-border-base bg-surface py-4 md:flex">
+      <aside className="hidden w-workspace-panel shrink-0 flex-col border-r border-border-base bg-surface-container py-4 md:flex">
         <div className="mb-2 flex items-center justify-between px-4">
           <h2 className="text-label-caps uppercase text-on-surface-variant">Workspace</h2>
           <div className="flex items-center gap-1">

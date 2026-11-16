@@ -95,7 +95,7 @@ const TopBar = ({ onMenuClick }: { onMenuClick?: () => void }) => {
             title={name}
             className="flex items-center gap-2 rounded-full p-0.5 pr-2 transition-colors hover:bg-primary/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40"
           >
-            <span className="relative flex h-9 w-9 shrink-0 items-center justify-center overflow-hidden rounded-full bg-primary text-xs font-bold text-on-primary ring-2 ring-primary/20">
+            <span className="relative flex h-9 w-9 shrink-0 items-center justify-center overflow-hidden rounded-full bg-primary text-xs font-bold text-on-primary ring-2 ring-border-base">
               {initialsOf(name)}
               <AvatarPhoto src={employeePhotoSrc(profile?.employeeId, profile?.profilePhotoUrl)} />
             </span>

@@ -5,7 +5,7 @@
 /** Rounded outer frame that holds the table and its footer. */
 export const tableFrameClass = 'overflow-hidden rounded-surface border border-border-base bg-surface-container-lowest'
 export const tableClass = 'w-full text-left text-sm'
-export const theadClass = 'border-b border-border-base bg-surface-container-low text-label-caps uppercase text-on-surface-variant'
+export const theadClass = 'border-b border-border-base bg-tertiary-fixed text-label-caps uppercase text-on-surface-variant'
 export const thClass = 'px-4 py-2.5'
 export const tbodyClass = 'divide-y divide-border-base'
 export const trClass = 'transition-colors hover:bg-surface-container-low'

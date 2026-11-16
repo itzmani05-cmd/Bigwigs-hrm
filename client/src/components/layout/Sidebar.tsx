@@ -87,7 +87,7 @@ const topLevelClass = (active: boolean, collapsed = false) =>
     collapsed ? 'md:mx-auto md:h-11 md:w-11 md:justify-center md:px-0' : ''
   } ${
     active
-      ? 'bg-sidebar-text-strong font-semibold text-sidebar shadow-sm'
+      ? 'bg-sidebar-accent/20 font-semibold text-sidebar-text-strong'
       : 'font-medium text-sidebar-text hover:bg-sidebar-hover hover:text-sidebar-text-strong'
   }`
 

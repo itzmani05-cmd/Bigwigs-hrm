@@ -19,15 +19,15 @@ const Tabs = <T extends string>({ tabs, value, onChange, className = '' }: TabsP
           onClick={() => onChange(tab.id)}
           className={`-mb-px whitespace-nowrap rounded-t-control border-b-[3px] px-4 py-2.5 text-sm font-semibold transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/30 ${
             active
-              ? 'border-primary text-primary'
-              : 'border-transparent text-on-surface-variant hover:bg-surface-container hover:text-on-surface'
+              ? 'border-tertiary text-primary'
+              : 'border-transparent text-on-surface-variant hover:bg-tertiary-fixed hover:text-on-surface'
           }`}
         >
           {tab.label}
           {tab.count !== undefined && (
             <span
               className={`ml-2 rounded-full px-2 py-0.5 text-xs font-semibold tabular-nums ${
-                active ? 'bg-primary/10 text-primary' : 'bg-surface-container text-on-surface-variant'
+                active ? 'bg-tertiary/20 text-primary' : 'bg-surface-container text-on-surface-variant'
               }`}
             >
               {tab.count}

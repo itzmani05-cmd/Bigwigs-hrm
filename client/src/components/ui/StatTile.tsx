@@ -21,7 +21,7 @@ const TONE_CHIP: Record<StatTone, string> = {
   success: 'bg-success/10 text-success-text',
   warning: 'bg-warning/10 text-warning-text',
   danger: 'bg-danger/10 text-danger-text',
-  neutral: 'bg-on-surface-variant/10 text-on-surface-variant',
+  neutral: 'bg-tertiary-fixed text-on-surface-variant',
 }
 
 const TONE_COLOR: Record<StatTone, string> = {
@@ -70,7 +70,7 @@ interface StatTileProps {
 const StatTile = ({ value, label, sublabel, trend, icon: Icon, tone = 'primary', alert = false, loading = false, to, size = 'md', spark }: StatTileProps) => {
   const TrendIcon = trend ? TREND_ICONS[trend.direction] : null
   const className = `flex min-w-0 items-start justify-between gap-3 rounded-surface border border-border-base bg-surface-container-lowest p-5 shadow-sm ${
-    to ? 'transition duration-150 hover:border-primary/40 hover:shadow-md motion-safe:hover:-translate-y-0.5' : ''
+    to ? 'transition duration-150 hover:border-tertiary hover:shadow-md motion-safe:hover:-translate-y-0.5' : ''
   }`
   const text = (
     <div className="min-w-0">

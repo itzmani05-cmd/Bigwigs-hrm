@@ -5,9 +5,9 @@ const VARIANT: Record<ButtonVariant, string> = {
   primary:
     'bg-primary text-on-primary hover:bg-primary-container active:bg-primary',
   secondary:
-    'border border-border-base bg-surface-container-lowest text-on-surface shadow-sm hover:bg-surface-container-low',
+    'border border-border-base bg-surface-container-lowest text-on-surface shadow-sm hover:border-tertiary hover:bg-tertiary-fixed',
   danger: 'bg-danger-text text-on-primary hover:opacity-90',
-  ghost: 'text-on-surface-variant hover:bg-surface-container hover:text-on-surface',
+  ghost: 'text-on-surface-variant hover:bg-tertiary-fixed hover:text-on-surface',
 }
 
 const SIZE: Record<ButtonSize, string> = {
