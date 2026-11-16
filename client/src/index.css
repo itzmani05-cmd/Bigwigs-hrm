@@ -710,3 +710,12 @@ tbody tr:hover {
 @keyframes auth-shimmer { from { background-position: 0% 50%; } to { background-position: 200% 50%; } }
 .auth-shimmer { animation: auth-shimmer 6s linear infinite; }
 @media (prefers-reduced-motion: reduce) { .auth-shimmer { animation: none; } }
+
+/* Auth top-left art: each layer drifts on its own very slow loop. */
+@keyframes auth-art-a { 0%, 100% { transform: translate(0, 0); } 50% { transform: translate(14px, 10px); } }
+@keyframes auth-art-b { 0%, 100% { transform: translate(0, 0); } 50% { transform: translate(-12px, 14px); } }
+@keyframes auth-art-c { 0%, 100% { transform: translate(0, 0); } 50% { transform: translate(10px, -12px); } }
+.auth-art-a { animation: auth-art-a 42s ease-in-out infinite; }
+.auth-art-b { animation: auth-art-b 52s ease-in-out infinite; }
+.auth-art-c { animation: auth-art-c 60s ease-in-out infinite; }
+@media (prefers-reduced-motion: reduce) { .auth-art { animation: none; } }
