@@ -20,7 +20,6 @@ export default defineConfig({
             { name: 'query', test: /node_modules[/\\]@tanstack[/\\]/ },
             { name: 'sentry', test: /node_modules[/\\]@sentry[/\\]/ },
             { name: 'forms', test: /node_modules[/\\](react-hook-form|@hookform|zod)[/\\]/ },
-            { name: 'dnd', test: /node_modules[/\\]@dnd-kit[/\\]/ },
             { name: 'charts', test: /node_modules[/\\](recharts|d3-[^/\\]+|victory-vendor|es-toolkit)[/\\]/ },
           ],
         },

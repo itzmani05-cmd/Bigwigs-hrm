@@ -22,8 +22,6 @@ export const financialYearOf = (month: number, year: number) => {
   return `${startYear}-${startYear + 1}`;
 };
 
-export const currentFinancialYear = (today = new Date()) =>
-  financialYearOf(today.getUTCMonth() + 1, today.getUTCFullYear());
 
 /** 0 for April … 11 for March. */
 export const monthIndexInFinancialYear = (month: number) => (month + 8) % 12;

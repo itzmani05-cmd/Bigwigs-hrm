@@ -97,36 +97,6 @@ const OVERNIGHT_EARLY_ARRIVAL_MS = 3 * 60 * 60_000;
 /** Grace after an overnight shift ends, when the next day is a different shift. */
 const SHIFT_CHANGE_LATE_CHECKOUT_MS = 2 * 60 * 60_000;
 
-/**
- * The attendance day an instant belongs to. For a normal shift that is the
- * calendar date. For an overnight shift (e.g. 22:00-06:00) everything after
- * midnight - including a late check-out at 06:10 - still belongs to the day
- * the shift started. Anything earlier than 3 hours before the shift start
- * counts as the previous day's shift.
- */
-export function resolveShiftDateKey(
-  instant: Date,
-  shift: ShiftTimes | null | undefined,
-  timeZone: string,
-): string {
-  const calendarKey = toDateKey(instant, timeZone);
-  if (!shift?.isOvernight) return calendarKey;
-  const startToday = combineDateAndTimeInZone(
-    calendarKey,
-    shift.startTime,
-    timeZone,
-  );
-  return instant.getTime() < startToday.getTime() - OVERNIGHT_EARLY_ARRIVAL_MS
-    ? addDaysToDateKey(calendarKey, -1)
-    : calendarKey;
-}
-
-/**
- * The attendance day an instant belongs to, given the shifts the employee was
- * assigned on yesterday and today. An employee who worked an overnight shift
- * yesterday is still on it until 3 hours before it would start again, even if
- * today's assignment is a different shift.
- */
 export function resolveAttendanceDay<S extends ShiftTimes>(
   instant: Date,
   shifts: { yesterday: S | null | undefined; today: S | null | undefined },
