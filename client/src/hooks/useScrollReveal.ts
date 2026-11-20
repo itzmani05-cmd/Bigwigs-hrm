@@ -1,8 +1,4 @@
-import { gsap } from 'gsap'
-import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import { useEffect, type RefObject } from 'react'
-
-let registered = false
 
 /**
  * Scroll-in effect: an element that starts below the fold fades and rises into
@@ -10,41 +6,53 @@ let registered = false
  * load are left alone (the page transition handles those), as is anything
  * outside the app's scrolling <main> (modals, drawers, menus), and anyone who
  * prefers reduced motion.
+ *
+ * Built on IntersectionObserver + the Web Animations API so no animation
+ * library has to ship in the main bundle (Card uses this on nearly every page).
  */
 export const useScrollReveal = (ref: RefObject<HTMLElement | null>) => {
   useEffect(() => {
     const el = ref.current
-    // No matchMedia (tests/jsdom) means no real scrolling either: skip, and never load the plugin there.
-    if (!el || typeof window.matchMedia !== 'function' || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
-    if (!registered) {
-      gsap.registerPlugin(ScrollTrigger)
-      registered = true
-    }
+    // No matchMedia / IntersectionObserver / Web Animations (tests/jsdom) means no real scrolling either: skip.
+    if (
+      !el ||
+      typeof window.matchMedia !== 'function' ||
+      typeof IntersectionObserver === 'undefined' ||
+      typeof el.animate !== 'function' ||
+      window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    )
+      return
     const scroller = el.closest('main')
     if (!scroller) return
     // Compare against the scroller, not the window: <main> is what scrolls.
     if (el.getBoundingClientRect().top < scroller.getBoundingClientRect().bottom) return
 
-    const tween = gsap.from(el, {
-      opacity: 0,
-      y: 28,
-      duration: 0.6,
-      ease: 'power3.out',
-      paused: true,
-    })
-    const trigger = ScrollTrigger.create({
-      trigger: el,
-      scroller,
-      start: 'top bottom-=48',
-      once: true,
-      onEnter: () => {
-        tween.play()
+    // Held paused at its first frame (hidden, shifted down) until scrolled into view.
+    const animation = el.animate(
+      [
+        { opacity: 0, transform: 'translateY(28px)' },
+        { opacity: 1, transform: 'none' },
+      ],
+      { duration: 600, easing: 'cubic-bezier(0.215, 0.61, 0.355, 1)', fill: 'both' },
+    )
+    animation.pause()
+    animation.onfinish = () => animation.cancel()
+
+    // Fires once the element's top is 48px inside the bottom edge of <main>.
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((entry) => entry.isIntersecting)) {
+          animation.play()
+          observer.disconnect()
+        }
       },
-    })
+      { root: scroller, rootMargin: '0px 0px -48px 0px' },
+    )
+    observer.observe(el)
+
     return () => {
-      trigger.kill()
-      tween.kill()
-      gsap.set(el, { clearProps: 'opacity,transform' })
+      observer.disconnect()
+      animation.cancel()
     }
   }, [ref])
 }

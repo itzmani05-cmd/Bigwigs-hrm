@@ -570,6 +570,10 @@ tbody tr:hover {
 .anim-slide-left { animation: anim-slide-left 220ms cubic-bezier(0.16, 1, 0.3, 1) both; }
 .page-enter { animation: page-enter 220ms ease-out both; }
 
+/* Route change in AppShell: plain CSS so framer-motion stays out of the main bundle. */
+@keyframes route-enter { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+.route-enter { animation: route-enter 280ms cubic-bezier(0.16, 1, 0.3, 1) both; }
+
 /* Staggered entrance: children rise in 60ms apart (set --i per child for custom order). */
 @keyframes stagger-in { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
 .stagger > * { animation: stagger-in 420ms cubic-bezier(0.16, 1, 0.3, 1) both; animation-delay: calc(var(--i, 0) * 60ms); }
@@ -584,7 +588,7 @@ tbody tr:hover {
 .spark-ping { transform-box: fill-box; transform-origin: center; animation: spark-ping 1800ms ease-out infinite; animation-delay: 1400ms; }
 
 @media (prefers-reduced-motion: reduce) {
-  .anim-fade, .anim-pop, .anim-slide-left, .page-enter, .stagger > *,
+  .anim-fade, .anim-pop, .anim-slide-left, .page-enter, .route-enter, .stagger > *,
   .spark-line, .spark-area, .spark-dot, .spark-ping { animation: none; }
 }
 
