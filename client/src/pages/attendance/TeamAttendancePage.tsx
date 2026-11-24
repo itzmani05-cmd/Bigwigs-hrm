@@ -1,7 +1,7 @@
 import { keepPreviousData, useQuery } from '@tanstack/react-query'
 import { addDays, addMonths, addWeeks, endOfWeek, format, parseISO, startOfWeek } from 'date-fns'
-import { ChevronLeft, ChevronRight, Clock, Download, Eye, LogOut, Pencil, Plus, UserCheck, UserX } from 'lucide-react'
-import { useState } from 'react'
+import { CalendarDays, ChevronLeft, ChevronRight, Download, Eye, Pencil, Plus, Search } from 'lucide-react'
+import { useRef, useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import ManualAttendanceModal from '../../components/attendance/ManualAttendanceModal'
 import RequirePermission from '../../components/layout/RequirePermission'
@@ -11,24 +11,26 @@ import { buttonClass } from '../../components/ui/Button'
 import PersonCell from '../../components/ui/PersonCell'
 import { EmptyState, ErrorState } from '../../components/ui/States'
 import { TableSkeleton } from '../../components/ui/Skeleton'
-import StatTile from '../../components/ui/StatTile'
+import StatStrip, { type StatItem } from '../../components/ui/StatStrip'
 import { tableBusyClass, tableClass, tableFrameClass, tbodyClass, tdClass, thClass, theadClass, trClass } from '../../components/ui/tableStyles'
 import TableFooter from '../../components/ui/TableFooter'
 import { useAuth } from '../../context/AuthContext'
 import { toast } from 'sonner'
 import { api, getApiErrorMessage, toastApiError } from '../../lib/api'
 import { downloadReportCsv, fetchAttendanceReport, type AttendanceReportRow } from '../../lib/attendanceReport'
-import { fetchTeamAttendance, monthRange, todayKeyInCompanyZone } from '../../lib/attendanceQueries'
+import { fetchTeamAttendance, monthRange, timeInCompanyZone, todayKeyInCompanyZone } from '../../lib/attendanceQueries'
 import { formatMinutes } from '../../lib/duration'
 import type { Attendance, Department, Employee, PaginatedResult, Shift } from '../../types/api'
 import { formatDate, formatTime } from '../../lib/format'
 import { employeePhotoSrc } from '../../lib/employeePhoto'
-import FilterBar, { filterFieldClass, type FilterChip } from '../../components/ui/FilterBar'
 import PageHeader from '../../components/ui/PageHeader'
 import { useDebounced } from '../../components/payroll/payrollHelpers'
+import { GrowBar } from '../../components/anim/GrowBar'
+import { staggerDelay } from '../../lib/motion'
+import SegmentedControl from '../../components/anim/SegmentedControl'
 
 const PAGE_SIZE = 15
-/** The "not checked in" list can hold hundreds of people; show it in batches. */
+/** The"not checked in" list can hold hundreds of people; show it in batches. */
 const NOT_CHECKED_IN_STEP = 50
 
 const STATUS_OPTIONS = [
@@ -47,7 +49,68 @@ const WEEK_STATUS_COUNT: Record<string, keyof AttendanceReportRow> = {
   ABSENT: 'absent',
 }
 
-const selectClass = `${filterFieldClass} min-w-[9.5rem] flex-1 sm:flex-none`
+const selectClass =
+  'h-10 min-w-[9rem] flex-1 cursor-pointer rounded-full border border-border-base bg-surface-container-lowest px-4 text-sm font-medium text-on-surface-variant transition hover:border-outline hover:text-on-surface focus:border-primary focus:outline-none focus:ring-[3px] focus:ring-primary/15 sm:flex-none'
+
+// ---- Day timeline: a 06:00 to 22:00 track with the shift window outlined and the worked time filled in.
+const TRACK_START = 6 * 60
+const TRACK_SPAN = 16 * 60
+const trackPct = (minutes: number) => Math.min(100, Math.max(0, ((minutes - TRACK_START) / TRACK_SPAN) * 100))
+const minutesOfDay = (iso: string) => {
+  const [hours, minutes] = timeInCompanyZone(iso).split(':').map(Number)
+  return hours * 60 + minutes
+}
+/** Shift times arrive as"09:00:00" or as a time-of-day stored on 1970-01-01 ("1970-01-01T09:00:00.000Z"). */
+const clockMinutes = (time: string) => {
+  const match = /(\d{2}):(\d{2})/.exec(time)
+  return match ? Number(match[1]) * 60 + Number(match[2]) : 0
+}
+
+const DayBar = ({ record, shift, live, index }: { record: Attendance; shift: Shift | undefined; live: boolean; index: number }) => {
+  const start = record.checkInAt ? minutesOfDay(record.checkInAt) : null
+  const running = live && Boolean(record.checkInAt) && !record.checkOutAt
+  const end = record.checkOutAt ? minutesOfDay(record.checkOutAt) : running ? minutesOfDay(new Date().toISOString()) : start
+  return (
+    <div className="relative h-2.5 rounded-full bg-page" aria-hidden="true">
+      {shift && (
+        <span
+          className="absolute inset-y-0 rounded-full border border-border-base"
+          style={{ left: `${trackPct(clockMinutes(shift.startTime))}%`, width: `${trackPct(clockMinutes(shift.endTime)) - trackPct(clockMinutes(shift.startTime))}%` }}
+        />
+      )}
+      {start !== null && end !== null && (
+        <>
+          {/* Blocks grow left to right, a row at a time (0.03s apart, none past ten rows). */}
+          <GrowBar
+            className="absolute inset-y-0 rounded-full"
+            delay={staggerDelay(index, 10, 0.03)}
+            style={{
+              left: `${trackPct(start)}%`,
+              width: `${Math.max(trackPct(end) - trackPct(start), 1.5)}%`,
+              backgroundColor: record.status === 'LATE' ? 'var(--warning-dot)' : 'var(--chart-2)',
+            }}
+          />
+          {/* Still checked in today: a soft "now" marker at the end of the block. */}
+          {running && <span className="live-pulse absolute top-1/2 h-2 w-2 -translate-x-1/2 -translate-y-1/2 rounded-full bg-accent" style={{ left: `${trackPct(end)}%` }} />}
+        </>
+      )}
+    </div>
+  )
+}
+
+const STATUS_VIEW: Record<string, { label: string; className: string; dot: string }> = {
+  PRESENT: { label: 'On time', className: 'bg-success/10 text-success-text', dot: 'var(--success-dot)' },
+  LATE: { label: 'Late', className: 'bg-warning/15 text-warning-text', dot: 'var(--warning-dot)' },
+  ABSENT: { label: 'Absent', className: 'bg-danger/10 text-danger-text', dot: 'var(--danger-dot)' },
+  EARLY_CHECKOUT: { label: 'Early checkout', className: 'bg-on-surface-variant/10 text-on-surface-variant', dot: 'var(--neutral-dot)' },
+}
+const ATTENTION_RANK: Record<string, number> = { ABSENT: 0, LATE: 1, EARLY_CHECKOUT: 2 }
+
+const shortName = (employee: { firstName: string; lastName: string | null; displayName?: string | null }) => {
+  const first = (employee.displayName || employee.firstName).split(' ')[0]
+  const last = employee.lastName?.[0] ?? ''
+  return last ? `${first} ${last}.` : first
+}
 
 const employeeName = (employee: { firstName: string; lastName: string | null; displayName?: string | null }) =>
   employee.displayName || [employee.firstName, employee.lastName].filter(Boolean).join(' ')
@@ -72,13 +135,13 @@ const TeamAttendancePageContent = () => {
   })
   const [departmentId, setDepartmentId] = useState('')
   const [shiftId, setShiftId] = useState('')
-  // Free-text employee search (name or code). employeeId is only set by the week list's "View" button.
+  // Free-text employee search (name or code). employeeId is only set by the week list's"View" button.
   const [search, setSearch] = useState('')
   const debouncedSearch = useDebounced(search.trim())
   const [employeeId, setEmployeeId] = useState('')
-  // null = closed, 'new' = mark a missing day, Attendance = correct / check out that record
+  // null = closed,'new' = mark a missing day, Attendance = correct / check out that record
   const [manualTarget, setManualTarget] = useState<Attendance | 'new' | null>(null)
-  // Employee picked from the "not checked in" list, pre-filled into the Mark form.
+  // Employee picked from the"not checked in" list, pre-filled into the Mark form.
   const [markEmployeeId, setMarkEmployeeId] = useState<string | undefined>(undefined)
   const { hasPermission } = useAuth()
   const canCorrect = hasPermission('attendance:correct')
@@ -123,7 +186,7 @@ const TeamAttendancePageContent = () => {
   })
 
   // Week and Month views list one row per employee (days present / absent, hours worked).
-  // Picking an employee's "View" switches to their day-by-day records below.
+  // Picking an employee's"View" switches to their day-by-day records below.
   const weekSummaryMode = view !== 'day' && !employeeId
   const weekReport = useQuery({
     queryKey: ['attendance', 'period-report', view, range.fromDate, departmentId, shiftId],
@@ -160,9 +223,8 @@ const TeamAttendancePageContent = () => {
     queryFn: () => fetchTeamAttendance({ range: { fromDate: dayKey, toDate: dayKey }, page: 1, limit: 500 }),
     enabled: view === 'day',
   })
-  const checkedInIds = new Set(
-    (dayRecords.data?.items ?? []).filter((record) => record.checkInAt).map((record) => record.employeeId),
-  )
+  // Anyone with a record that day (present, late or marked absent) is already accounted for.
+  const recordedIds = new Set((dayRecords.data?.items ?? []).map((record) => record.employeeId))
   // Who is on the chosen shift that day (not who is on it now).
   const shiftRoster = useQuery({
     queryKey: ['shift-roster', shiftId, dayKey],
@@ -173,12 +235,13 @@ const TeamAttendancePageContent = () => {
   })
   const rosterIds = new Set(shiftRoster.data ?? [])
   const [notCheckedInShown, setNotCheckedInShown] = useState(NOT_CHECKED_IN_STEP)
-  const notCheckedIn =
-    view === 'day' && !status && dayRecords.data && (!shiftId || shiftRoster.data)
+  const rosterReady = !shiftId || Boolean(shiftRoster.data)
+  const notCheckedInAll =
+    view === 'day' && dayRecords.data && rosterReady
       ? (employees ?? []).filter(
           (employee) =>
             employee.employmentStatus === 'ACTIVE' &&
-            !checkedInIds.has(employee.id) &&
+            !recordedIds.has(employee.id) &&
             (!departmentId || employee.departmentId === departmentId) &&
             (!shiftId || rosterIds.has(employee.id)) &&
             (!employeeId || employee.id === employeeId) &&
@@ -187,6 +250,8 @@ const TeamAttendancePageContent = () => {
               employee.employeeCode.toLowerCase().includes(debouncedSearch.toLowerCase())),
         )
       : []
+  // The list under the table is hidden while a status filter is on.
+  const notCheckedIn = status ? [] : notCheckedInAll
 
   const totalPages = data ? Math.max(1, Math.ceil(data.total / PAGE_SIZE)) : 1
   const rangeStart = data && data.total > 0 ? (page - 1) * PAGE_SIZE + 1 : 0
@@ -237,124 +302,198 @@ const TeamAttendancePageContent = () => {
 
   const hasFilters = Boolean(status || departmentId || shiftId || employeeId || search.trim())
   const departmentName = (id: string | null | undefined) => departments?.find((item) => item.id === id)?.name
-  const filterChips: FilterChip[] = []
   const chipEmployee = employees?.find((item) => item.id === employeeId)
-  if (chipEmployee) filterChips.push({ label: `Employee: ${employeeName(chipEmployee)}`, onRemove: () => { setEmployeeId(''); setPage(1) } })
-  if (departmentId && departmentName(departmentId)) filterChips.push({ label: `Department: ${departmentName(departmentId)}`, onRemove: () => { setDepartmentId(''); setPage(1) } })
-  const shiftLabel = shifts?.find((item) => item.id === shiftId)?.name
-  if (shiftId && shiftLabel) filterChips.push({ label: `Shift: ${shiftLabel}`, onRemove: () => { setShiftId(''); setPage(1) } })
-  if (status) filterChips.push({ label: `Status: ${STATUS_OPTIONS.find((o) => o.value === status)?.label ?? status}`, onRemove: () => { setStatus(''); setPage(1) } })
+  const shiftById = (id: string | null | undefined) => shifts?.find((item) => item.id === id)
+
+  const datePicker = useRef<HTMLInputElement>(null)
+  const openDatePicker = () => {
+    try {
+      datePicker.current?.showPicker()
+    } catch {
+      datePicker.current?.focus()
+    }
+  }
 
   const controls = (
-      <div className="flex flex-wrap items-center gap-2">
-        <button type="button" onClick={downloadReport} className={buttonClass('secondary')}>
-          <Download size={16} />
-          Download report
+    <div className="flex flex-wrap items-center gap-2">
+      <SegmentedControl
+        ariaLabel="Period"
+        value={view}
+        onChange={changeView}
+        options={[
+          { id: 'day', label: 'Day' },
+          { id: 'week', label: 'Week' },
+          { id: 'month', label: 'Month' },
+        ]}
+      />
+      <div className="flex items-center rounded-full border border-border-base bg-surface-container-lowest">
+        <button
+          type="button"
+          onClick={() => step(-1)}
+          aria-label={`Previous ${view}`}
+          className="flex h-10 w-10 items-center justify-center rounded-full text-on-surface-variant transition-colors hover:bg-page"
+        >
+          <ChevronLeft size={16} />
         </button>
-        <div className="flex rounded-control border border-border-base bg-surface-container-lowest p-0.5">
-          {(['day', 'week', 'month'] as const).map((mode) => (
-            <button
-              key={mode}
-              type="button"
-              onClick={() => changeView(mode)}
-              className={`rounded-control px-3 py-1.5 text-sm font-semibold transition ${
-                view === mode ? 'bg-primary text-on-primary' : 'text-on-surface-variant hover:text-on-surface'
-              }`}
-            >
-              {mode === 'day' ? 'Day' : mode === 'week' ? 'Week' : 'Month'}
+        {view === 'day' ? (
+          <span className="relative">
+            <button type="button" onClick={openDatePicker} aria-label="Attendance date" className="flex h-10 items-center gap-2 px-1 text-sm font-semibold text-on-surface">
+              <CalendarDays size={15} className="text-on-surface-variant" aria-hidden="true" />
+              {format(anchor, 'EEE, d MMM yyyy')}
+              {isToday && <span className="rounded-full bg-primary/10 px-2 py-0.5 text-[11px] font-semibold text-primary">Today</span>}
             </button>
-          ))}
-        </div>
-        <div className="flex items-center rounded-control border border-border-base bg-surface-container-lowest">
-          <button
-            type="button"
-            onClick={() => step(-1)}
-            aria-label={`Previous ${view}`}
-            className="flex h-9 w-9 items-center justify-center text-on-surface-variant transition-colors hover:bg-surface-container-low"
-          >
-            <ChevronLeft size={16} />
-          </button>
-          {view === 'day' ? (
             <input
+              ref={datePicker}
               type="date"
               value={dayKey}
               max={todayKey}
+              tabIndex={-1}
+              aria-hidden="true"
               onChange={(event) => {
                 if (!event.target.value) return
                 setAnchor(parseISO(event.target.value))
                 setPage(1)
               }}
-              aria-label="Attendance date"
-              className="bg-transparent px-1 text-sm font-semibold text-on-surface focus:outline-none"
+              className="pointer-events-none absolute inset-0 h-full w-full opacity-0"
             />
-          ) : view === 'week' ? (
-            <span className="px-2 text-sm font-semibold text-on-surface">
-              {format(parseISO(range.fromDate), 'd MMM')} – {format(parseISO(range.toDate), 'd MMM')}
-            </span>
-          ) : (
-            <span className="px-2 text-sm font-semibold text-on-surface">{format(anchor, 'MMM yyyy')}</span>
-          )}
-          <button
-            type="button"
-            onClick={() => step(1)}
-            disabled={!canGoForward}
-            aria-label={`Next ${view}`}
-            className="flex h-9 w-9 items-center justify-center text-on-surface-variant transition-colors hover:bg-surface-container-low disabled:cursor-not-allowed disabled:opacity-40"
-          >
-            <ChevronRight size={16} />
-          </button>
-        </div>
+          </span>
+        ) : view === 'week' ? (
+          <span className="px-2 text-sm font-semibold text-on-surface">
+            {format(parseISO(range.fromDate), 'd MMM')} – {format(parseISO(range.toDate), 'd MMM')}
+          </span>
+        ) : (
+          <span className="px-2 text-sm font-semibold text-on-surface">{format(anchor, 'MMM yyyy')}</span>
+        )}
+        <button
+          type="button"
+          onClick={() => step(1)}
+          disabled={!canGoForward}
+          aria-label={`Next ${view}`}
+          className="flex h-10 w-10 items-center justify-center rounded-full text-on-surface-variant transition-colors hover:bg-page disabled:cursor-not-allowed disabled:opacity-40"
+        >
+          <ChevronRight size={16} />
+        </button>
       </div>
+      <button
+        type="button"
+        onClick={downloadReport}
+        className="flex h-10 items-center gap-2 rounded-full border border-border-base bg-surface-container-lowest px-4 text-sm font-semibold text-on-surface transition hover:bg-page"
+      >
+        <Download size={15} />
+        Export
+      </button>
+    </div>
   )
 
-  return (
-    <div className="space-y-4">
-      <PageHeader
-        title="Team Attendance"
-        subtitle={
-          view === 'month'
-              ? `All attendance records for ${format(anchor, 'MMMM yyyy')}.`
-              : view === 'week'
-                ? `Attendance from ${format(parseISO(range.fromDate), 'd MMM')} to ${format(parseISO(range.toDate), 'd MMM yyyy')}.`
-                : isToday
-                ? "Today's attendance for every employee."
-                : `Attendance for ${format(anchor, 'd MMMM yyyy')}.`
-        }
-        actions={<div className="hidden xl:block">{controls}</div>}
-      />
+  // ---- Figures strip (day view)
+  const activeCount = (employees ?? []).filter((employee) => employee.employmentStatus === 'ACTIVE').length
+  const presentCount = presentQuery.data ?? 0
+  const lateCount = lateQuery.data ?? 0
+  const earlyCount = earlyCheckoutQuery.data ?? 0
+  const absentCount = absentQuery.data ?? 0
+  const dayItems = dayRecords.data?.items ?? []
+  const firstLate = dayItems.find((record) => record.status === 'LATE')
+  const firstAbsent = dayItems.find((record) => record.status === 'ABSENT')
+  const stats: StatItem[] = [
+    {
+      label: 'Present',
+      dot: 'var(--success-dot)',
+      value: presentCount,
+      loading: presentQuery.isLoading,
+      chip: activeCount && presentCount ? { text: `${Math.round((presentCount / activeCount) * 100)}%`, tone: 'good' } : undefined,
+      note: activeCount ? `of ${activeCount} active employees` : 'No one present yet',
+    },
+    {
+      label: 'Late',
+      dot: 'var(--warning-dot)',
+      value: lateCount,
+      loading: lateQuery.isLoading,
+      chip: firstLate?.employee ? { text: shortName(firstLate.employee), tone: 'warn' } : undefined,
+      note: firstLate?.checkInAt ? `in at ${timeInCompanyZone(firstLate.checkInAt)} · ${firstLate.lateMinutes} min late${lateCount > 1 ? ` (+${lateCount - 1} more)` : ''}` : 'no late check-ins',
+    },
+    { label: 'Early checkout', dot: 'var(--neutral-dot)', value: earlyCount, loading: earlyCheckoutQuery.isLoading, note: earlyCount ? 'left before shift end' : 'no one left before shift end' },
+    {
+      label: 'Absent',
+      dot: 'var(--danger-dot)',
+      value: absentCount,
+      loading: absentQuery.isLoading,
+      chip: firstAbsent?.employee ? { text: shortName(firstAbsent.employee), tone: 'bad' } : undefined,
+      note: absentCount ? 'marked absent by HR' : 'no one absent',
+    },
+    {
+      label: 'Not checked in',
+      value: notCheckedInAll.length,
+      loading: dayRecords.isLoading,
+      chip: notCheckedInAll.length && isToday ? { text: 'Act now', tone: 'warn' } : undefined,
+      note: 'no check-in, no leave, not marked',
+    },
+  ]
 
-      <div className="xl:hidden">{controls}</div>
+  // ---- Filters: status chips (day view), search, department and shift
+  const statusOption = (value: string, label: string, count: number, dot?: string) => ({
+    id: value,
+    label: (
+      <>
+        {dot && <span className="h-2 w-2 rounded-full" style={{ backgroundColor: dot }} aria-hidden="true" />}
+        {label}
+      </>
+    ),
+    count,
+  })
 
-      {view === 'day' && (
-        <div className="stagger grid grid-cols-2 gap-gutter lg:grid-cols-4" role="group" aria-label="Attendance summary for this period">
-          <StatTile label="Present" value={presentQuery.data ?? 0} loading={presentQuery.isLoading} icon={UserCheck} tone="success" />
-          <StatTile label="Late" value={lateQuery.data ?? 0} loading={lateQuery.isLoading} icon={Clock} tone="warning" />
-          <StatTile label="Early checkout" value={earlyCheckoutQuery.data ?? 0} loading={earlyCheckoutQuery.isLoading} icon={LogOut} tone="warning" />
-          <StatTile
-            label="Absent"
-            value={absentQuery.data ?? 0}
-            loading={absentQuery.isLoading}
-            icon={UserX}
-            tone="neutral"
-            alert={(absentQuery.data ?? 0) > 0}
-          />
+  const toolbar = (
+    <div className="flex flex-col gap-3 border-b border-border-base px-4 py-3 xl:flex-row xl:items-center xl:justify-between">
+      {view === 'day' ? (
+        <SegmentedControl
+          role="group"
+          ariaLabel="Filter by status"
+          value={status}
+          onChange={(next) => {
+            setStatus(next)
+            setPage(1)
+          }}
+          size="sm"
+          options={[
+            statusOption('', 'All', presentCount + lateCount + earlyCount + absentCount),
+            statusOption('PRESENT', 'Present', presentCount, 'var(--success-dot)'),
+            statusOption('LATE', 'Late', lateCount, 'var(--warning-dot)'),
+            statusOption('ABSENT', 'Absent', absentCount, 'var(--danger-dot)'),
+            statusOption('EARLY_CHECKOUT', 'Early out', earlyCount, 'var(--neutral-dot)'),
+          ]}
+        />
+      ) : (
+        <div className="flex flex-wrap items-center gap-2">
+          <h2 className="text-sm font-semibold text-on-surface">{employeeId ? 'Days' : view === 'week' ? 'This week' : 'This month'}</h2>
+          {chipEmployee && (
+            <button
+              type="button"
+              onClick={() => {
+                setEmployeeId('')
+                setPage(1)
+              }}
+              className="flex items-center gap-1.5 rounded-full bg-primary/10 px-3 py-1 text-xs font-semibold text-primary"
+            >
+              {employeeName(chipEmployee)} <span aria-hidden="true">×</span>
+              <span className="sr-only">Show everyone</span>
+            </button>
+          )}
         </div>
       )}
-
-      <FilterBar
-        search={{
-          value: search,
-          onChange: (value) => {
-            setSearch(value)
-            setPage(1)
-          },
-          placeholder: 'Search employee by name or ID…',
-        }}
-        onReset={resetFilters}
-        hasFilters={hasFilters}
-        chips={filterChips}
-        compact
-      >
+      <div className="flex flex-wrap items-center gap-2">
+        <label className="relative block w-full sm:w-60">
+          <Search size={15} className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-on-surface-variant" />
+          <input
+            type="search"
+            value={search}
+            onChange={(event) => {
+              setSearch(event.target.value)
+              setPage(1)
+            }}
+            placeholder="Name or employee ID"
+            aria-label="Search employees"
+            className="h-10 w-full rounded-full border border-border-base bg-surface-container-lowest pl-10 pr-4 text-sm text-on-surface placeholder:text-outline transition hover:border-outline focus:border-primary focus:outline-none focus:ring-[3px] focus:ring-primary/15"
+          />
+        </label>
         <select
           value={departmentId}
           onChange={(event) => {
@@ -364,14 +503,13 @@ const TeamAttendancePageContent = () => {
           aria-label="Department"
           className={selectClass}
         >
-          <option value="">All departments</option>
+          <option value="">Department</option>
           {departments?.map((department) => (
             <option key={department.id} value={department.id}>
               {department.name}
             </option>
           ))}
         </select>
-
         <select
           value={shiftId}
           onChange={(event) => {
@@ -381,35 +519,44 @@ const TeamAttendancePageContent = () => {
           aria-label="Shift"
           className={selectClass}
         >
-          <option value="">All shifts</option>
+          <option value="">Shift</option>
           {shifts?.map((shift) => (
             <option key={shift.id} value={shift.id}>
               {shift.name}
             </option>
           ))}
         </select>
-
-        {view === 'day' && (
-          <select
-            value={status}
-            onChange={(event) => {
-              setStatus(event.target.value)
-              setPage(1)
-            }}
-            aria-label="Status"
-            className={selectClass}
-          >
-            {STATUS_OPTIONS.map((option) => (
-              <option key={option.label} value={option.value}>
-                {option.label}
-              </option>
-            ))}
-          </select>
+        {hasFilters && (
+          <button type="button" onClick={resetFilters} className="h-10 rounded-full px-3 text-sm font-semibold text-on-surface-variant transition hover:bg-page hover:text-danger-text">
+            Clear
+          </button>
         )}
-      </FilterBar>
+      </div>
+    </div>
+  )
+
+  const subtitle =
+    view === 'month'
+      ? `All attendance records for ${format(anchor, 'MMMM yyyy')}.`
+      : view === 'week'
+        ? `Attendance from ${format(parseISO(range.fromDate), 'd MMM')} to ${format(parseISO(range.toDate), 'd MMM yyyy')}.`
+        : isToday
+          ? "Who's in, who's late and who hasn't checked in today."
+          : `Attendance for ${format(anchor, 'd MMMM yyyy')}.`
+  const eyebrow =
+    view === 'day' ? `${format(anchor, 'EEEE, d MMM yyyy')}${isToday ? ' · Live' : ''}` : view === 'week' ? 'Weekly view' : 'Monthly view'
+
+  return (
+    <div className="space-y-5">
+      <PageHeader display eyebrow={eyebrow} title="Team attendance" subtitle={subtitle} actions={<div className="hidden xl:block">{controls}</div>} />
+
+      <div className="xl:hidden">{controls}</div>
+
+      {view === 'day' && <StatStrip items={stats} columns={5} />}
 
       {weekSummaryMode && (
         <div className={tableFrameClass}>
+          {toolbar}
           {weekReport.isLoading ? (
             <TableSkeleton columns={10} rows={8} label="Loading attendance" />
           ) : weekReport.error ? (
@@ -503,6 +650,7 @@ const TeamAttendancePageContent = () => {
 
       {!weekSummaryMode && (
       <div className={tableFrameClass}>
+        {toolbar}
         {isLoading ? (
           <TableSkeleton columns={6} rows={8} label="Loading attendance" />
         ) : error ? (
@@ -544,83 +692,102 @@ const TeamAttendancePageContent = () => {
             ))}
           </ul>
           <div className={`hidden overflow-x-auto table-scroll transition-opacity lg:block ${isPlaceholderData ? tableBusyClass : ''}`} aria-busy={isPlaceholderData}>
-            <table className={tableClass}>
-              <thead className={theadClass}>
+            <table className={`${tableClass} min-w-[860px]`}>
+              <thead className="border-b border-border-base bg-page/70 text-[11px] font-semibold uppercase tracking-wide text-on-surface-variant">
                 <tr>
                   <th className={thClass}>Employee</th>
-                  <th className={thClass}>Department</th>
+                  <th className={thClass}>Status</th>
                   {view !== 'day' && <th className={thClass}>Date</th>}
                   <th className={thClass}>Check in</th>
                   <th className={thClass}>Check out</th>
+                  <th className={`${thClass} w-[22%]`}>
+                    <span className="flex items-center justify-between">
+                      Day <span className="font-medium normal-case tracking-normal text-outline">06 · 12 · 18 · 22</span>
+                    </span>
+                  </th>
                   <th className={`${thClass} text-right`}>Worked</th>
-                  <th className={thClass}>Status</th>
-                  {canCorrect && <th className={`${thClass} text-right`}>Action</th>}
+                  {canCorrect && <th className={`${thClass} text-right`}>
+                    <span className="sr-only">Actions</span>
+                  </th>}
                 </tr>
               </thead>
               <tbody className={tbodyClass}>
-                {data.items.map((record, index) => (
-                  <tr key={record.id} className={trClass}>
-                    <td className={tdClass}>
-                      {record.employee ? (
-                        <PersonCell
-                          name={employeeName(record.employee)}
-                          src={employeePhotoSrc(record.employee.id, record.employee.profilePhotoUrl)}
-                          seed={index}
-                          secondary={record.employee.employeeCode}
-                        />
-                      ) : (
-                        '—'
-                      )}
-                    </td>
-                    <td className={`${tdClass} text-on-surface-variant`}>
-                      {(record.employee && departmentName(record.employee.departmentId)) || '—'}
-                    </td>
-                    {view !== 'day' && (
-                      <td className={`${tdClass} whitespace-nowrap tabular-nums text-on-surface-variant`}>{formatDate(record.attendanceDate)}</td>
-                    )}
-                    <td className={`${tdClass} whitespace-nowrap tabular-nums`}>
-                      {record.checkInAt ? (
-                        <>
-                          <span className="text-on-surface">{formatTime(record.checkInAt)}</span>
-                          {record.lateMinutes > 0 && (
-                            <span className="block text-xs text-warning-text">Late by {formatMinutes(record.lateMinutes)}</span>
+                {[...data.items]
+                  .sort((a, b) => (view === 'day' ? (ATTENTION_RANK[a.status] ?? 3) - (ATTENTION_RANK[b.status] ?? 3) : 0))
+                  .map((record, index) => {
+                    const pill = STATUS_VIEW[record.status]
+                    const needsCheckout = Boolean(record.checkInAt && !record.checkOutAt)
+                    const noCheckIn = !record.checkInAt
+                    return (
+                      <tr key={record.id} className={`${trClass} ${record.status === 'ABSENT' ? 'bg-danger/5' : ''}`}>
+                        <td className={tdClass}>
+                          {record.employee ? (
+                            <PersonCell
+                              name={employeeName(record.employee)}
+                              src={employeePhotoSrc(record.employee.id, record.employee.profilePhotoUrl)}
+                              seed={index}
+                              secondary={[record.employee.employeeCode, departmentName(record.employee.departmentId)].filter(Boolean).join(' · ')}
+                            />
+                          ) : (
+                            '—'
                           )}
-                        </>
-                      ) : (
-                        <span className="text-on-surface-variant">—</span>
-                      )}
-                    </td>
-                    <td className={`${tdClass} whitespace-nowrap tabular-nums ${record.checkOutAt ? 'text-on-surface' : 'text-on-surface-variant'}`}>
-                      {record.checkOutAt ? formatTime(record.checkOutAt) : '—'}
-                    </td>
-                    <td className={`${tdClass} whitespace-nowrap text-right tabular-nums ${record.checkInAt ? 'font-semibold text-on-surface' : 'text-on-surface-variant'}`}>
-                      {record.checkInAt ? formatMinutes(record.totalWorkMinutes) : '—'}
-                    </td>
-                    <td className={tdClass}>
-                      <Badge status={record.status} dot={false} />
-                    </td>
-                    {canCorrect && (
-                      <td className={`${tdClass} text-right`}>
-                        {(() => {
-                          const needsCheckout = Boolean(record.checkInAt && !record.checkOutAt)
-                          const label = needsCheckout ? 'Check out' : record.checkInAt ? 'Edit' : 'Mark'
-                          const Icon = needsCheckout ? LogOut : record.checkInAt ? Pencil : Plus
-                          return (
-                            <button
-                              type="button"
-                              onClick={() => setManualTarget(record)}
-                              title={needsCheckout ? 'Record the check-out time' : record.checkInAt ? 'Edit attendance' : 'Mark check-in'}
-                              className={`${buttonClass(needsCheckout ? 'primary' : 'secondary', 'sm')} min-w-[6.5rem] justify-center`}
-                            >
-                              <Icon size={14} />
-                              {label}
-                            </button>
-                          )
-                        })()}
-                      </td>
-                    )}
-                  </tr>
-                ))}
+                        </td>
+                        <td className={tdClass}>
+                          {pill ? (
+                            <>
+                              <span className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-xs font-semibold ${pill.className}`}>
+                                <span className="h-1.5 w-1.5 rounded-full" style={{ backgroundColor: pill.dot }} aria-hidden="true" />
+                                {pill.label}
+                              </span>
+                              {record.status === 'LATE' && record.lateMinutes > 0 && <p className="mt-0.5 text-xs text-on-surface-variant">Late by {formatMinutes(record.lateMinutes)}</p>}
+                              {record.status === 'ABSENT' && <p className="mt-0.5 text-xs text-on-surface-variant">Marked absent</p>}
+                            </>
+                          ) : (
+                            <Badge status={record.status} dot={false} />
+                          )}
+                        </td>
+                        {view !== 'day' && <td className={`${tdClass} whitespace-nowrap tabular-nums text-on-surface-variant`}>{formatDate(record.attendanceDate)}</td>}
+                        <td className={`${tdClass} whitespace-nowrap tabular-nums ${record.status === 'LATE' ? 'font-semibold text-warning-text' : record.checkInAt ? 'text-on-surface' : 'text-on-surface-variant'}`}>
+                          {record.checkInAt ? formatTime(record.checkInAt) : '—'}
+                        </td>
+                        <td className={`${tdClass} whitespace-nowrap tabular-nums ${record.checkOutAt ? 'text-on-surface' : 'text-on-surface-variant'}`}>
+                          {record.checkOutAt ? formatTime(record.checkOutAt) : '—'}
+                        </td>
+                        <td className={tdClass}>
+                          <DayBar record={record} shift={shiftById(record.employee?.shiftId)} live={isToday} index={index} />
+                        </td>
+                        <td className={`${tdClass} whitespace-nowrap text-right tabular-nums ${record.checkInAt ? 'font-semibold text-on-surface' : 'text-on-surface-variant'}`}>
+                          {record.checkInAt ? formatMinutes(record.totalWorkMinutes) : '—'}
+                        </td>
+                        {canCorrect && (
+                          <td className={`${tdClass} text-right`}>
+                            {noCheckIn || needsCheckout ? (
+                              <button
+                                type="button"
+                                onClick={() => setManualTarget(record)}
+                                title={needsCheckout ? 'Record the check-out time' : 'Mark check-in'}
+                                className={`h-9 whitespace-nowrap rounded-full px-4 text-sm font-semibold transition ${
+                                  needsCheckout ? 'bg-accent text-on-accent hover:bg-accent-hover' : 'bg-accent-tint text-accent-on-tint hover:bg-accent-border'
+                                }`}
+                              >
+                                {needsCheckout ? 'Check out' : 'Mark attendance'}
+                              </button>
+                            ) : (
+                              <button
+                                type="button"
+                                onClick={() => setManualTarget(record)}
+                                title="Edit attendance"
+                                aria-label="Edit attendance"
+                                className="inline-flex h-9 w-9 items-center justify-center rounded-control border border-border-base text-on-surface-variant transition hover:bg-page hover:text-on-surface"
+                              >
+                                <Pencil size={14} />
+                              </button>
+                            )}
+                          </td>
+                        )}
+                      </tr>
+                    )
+                  })}
               </tbody>
             </table>
           </div>
@@ -637,26 +804,38 @@ const TeamAttendancePageContent = () => {
           onPageChange={setPage}
           compact
         />
+        {view === 'day' && data && data.items.length > 0 && (
+          <div className="flex items-center justify-end gap-4 border-t border-border-base px-4 py-2 text-xs text-on-surface-variant">
+            <span className="flex items-center gap-1.5">
+              <span className="h-2 w-5 rounded-full bg-chart-2" /> Worked
+            </span>
+            <span className="flex items-center gap-1.5">
+              <span className="h-2 w-5 rounded-full border border-border-base" /> Shift window
+            </span>
+          </div>
+        )}
       </div>
       )}
 
       {notCheckedIn.length > 0 && (
-        <div className={tableFrameClass}>
-          <div className="flex items-baseline gap-2 px-4 py-2.5">
-            <h2 className="text-sm font-semibold text-on-surface">Not checked in ({notCheckedIn.length})</h2>
-            <p className="text-caption text-on-surface-variant">
-              Active employees with no check-in {isToday ? 'yet today' : 'on this day'}.
+        <section aria-label="Not checked in" className="overflow-hidden rounded-surface border border-warning-dot/40 bg-warning-bg">
+          <div className="px-4 py-3">
+            <h2 className="flex items-center gap-2 text-sm font-semibold text-on-surface">
+              Not checked in <span className="rounded-full bg-warning/20 px-2 py-0.5 text-xs font-semibold text-warning-text">{notCheckedIn.length}</span>
+            </h2>
+            <p className="mt-0.5 text-xs text-on-surface-variant">
+              Active employees with no check-in and no attendance marked {isToday ? 'today' : 'on this day'}.
             </p>
           </div>
-          <ul className="divide-y divide-border-base border-t border-border-base">
+          <ul className="grid grid-cols-1 border-t border-warning-dot/70 sm:grid-cols-2 xl:grid-cols-3">
             {notCheckedIn.slice(0, notCheckedInShown).map((employee, index) => (
-              <li key={employee.id} className="flex items-center gap-3 px-4 py-2.5">
+              <li key={employee.id} className="flex items-center gap-3 border-b border-warning-dot/50 px-4 py-2.5">
                 <div className="min-w-0 flex-1">
                   <PersonCell
                     name={employeeName(employee)}
                     src={employeePhotoSrc(employee.id, employee.profilePhotoUrl)}
                     seed={index}
-                    secondary={`${employee.employeeCode}${employee.department ? ` · ${employee.department.name}` : ''}`}
+                    secondary={`${employee.employeeCode} · no check-in yet`}
                   />
                 </div>
                 {canCorrect && (
@@ -666,9 +845,9 @@ const TeamAttendancePageContent = () => {
                       setMarkEmployeeId(employee.id)
                       setManualTarget('new')
                     }}
-                    className={`${buttonClass('secondary', 'sm')} shrink-0`}
+                    className="flex h-8 shrink-0 items-center gap-1 rounded-full bg-accent-tint px-3.5 text-xs font-semibold text-accent-on-tint transition hover:bg-accent-border"
                   >
-                    <Plus size={14} />
+                    <Plus size={13} />
                     Mark
                   </button>
                 )}
@@ -676,17 +855,18 @@ const TeamAttendancePageContent = () => {
             ))}
           </ul>
           {notCheckedIn.length > notCheckedInShown && (
-            <div className="border-t border-border-base px-4 py-2.5 text-center">
+            <div className="px-4 py-3 text-center">
               <button
                 type="button"
                 onClick={() => setNotCheckedInShown((shown) => shown + NOT_CHECKED_IN_STEP)}
-                className="text-sm font-semibold text-primary hover:underline"
+                className="text-sm font-semibold text-accent hover:underline"
               >
-                Show {Math.min(NOT_CHECKED_IN_STEP, notCheckedIn.length - notCheckedInShown)} more ({notCheckedIn.length - notCheckedInShown} remaining)
+                Show {Math.min(NOT_CHECKED_IN_STEP, notCheckedIn.length - notCheckedInShown)} more
+                {notCheckedIn.length - notCheckedInShown > NOT_CHECKED_IN_STEP ? ` (${notCheckedIn.length - notCheckedInShown} remaining)` : ''}
               </button>
             </div>
           )}
-        </div>
+        </section>
       )}
 
       {manualTarget && (

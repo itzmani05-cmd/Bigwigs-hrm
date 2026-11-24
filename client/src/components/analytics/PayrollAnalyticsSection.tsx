@@ -1,5 +1,5 @@
 import { keepPreviousData, useQuery } from '@tanstack/react-query'
-import { Banknote, Landmark, MinusCircle, Users } from 'lucide-react'
+import { Users } from 'lucide-react'
 import {
   Area,
   AreaChart,
@@ -15,23 +15,14 @@ import {
 } from 'recharts'
 import ChartCard, { axisTick, compactInr, gridStroke, SERIES, tooltipStyle } from './ChartCard'
 import { Card } from '../ui/Card'
-import StatTile from '../ui/StatTile'
+import StatStrip, { changeChip } from '../ui/StatStrip'
 import { ErrorState } from '../ui/States'
 import { getApiErrorMessage } from '../../lib/api'
 import { fetchPayrollAnalytics, type PayrollAnalytics } from '../../lib/analyticsApi'
 import { formatInr } from '../../lib/payrollApi'
+import { GrowBar } from '../anim/GrowBar'
 
 const DONUT_COLORS = [SERIES.primary, SERIES.warning, SERIES.secondary]
-
-const trendOf = (change: number | null, goodWhenUp = true) =>
-  change === null
-    ? undefined
-    : {
-        direction: change > 0 ? ('up' as const) : change < 0 ? ('down' as const) : ('flat' as const),
-        value: `${Math.abs(change)}% vs last month`,
-        // Colour by what the change means, not just its direction.
-        tone: change === 0 ? ('flat' as const) : change > 0 === goodWhenUp ? ('up' as const) : ('down' as const),
-      }
 
 const insightFor = (data: PayrollAnalytics | undefined) => {
   if (!data) return undefined
@@ -57,17 +48,19 @@ const PayrollAnalyticsSection = ({ month, year }: { month: number; year: number 
   const current = data?.trend[data.trend.length - 1]
   const noRun = !isLoading && !data?.runId
   const noRunEmpty = noRun ? { message: `No payroll run for ${data?.label ?? 'this month'}`, hint: 'Create and calculate the run to see this chart.' } : null
-  const sparkOf = (key: 'gross' | 'net' | 'deductions' | 'employerCost' | 'employees') => data?.trend.map((t) => t[key])
   const hasTrend = Boolean(data?.trend.some((t) => t.hasRun))
 
   return (
     <div className="space-y-6">
-      <div className="grid grid-cols-2 gap-gutter lg:grid-cols-4">
-        <StatTile label="Gross pay" icon={Banknote} value={formatInr(current?.gross ?? 0)} trend={trendOf(data?.changes.gross ?? null)} spark={sparkOf('gross')} loading={isLoading} />
-        <StatTile label="Net pay" icon={Banknote} tone="success" value={formatInr(current?.net ?? 0)} trend={trendOf(data?.changes.net ?? null)} spark={sparkOf('net')} loading={isLoading} />
-        <StatTile label="Deductions" icon={MinusCircle} tone="neutral" value={formatInr(current?.deductions ?? 0)} trend={trendOf(data?.changes.deductions ?? null, false)} spark={sparkOf('deductions')} loading={isLoading} />
-        <StatTile label="Employer cost" icon={Landmark} tone="warning" value={formatInr(current?.employerCost ?? 0)} trend={trendOf(data?.changes.employerCost ?? null, false)} spark={sparkOf('employerCost')} loading={isLoading} />
-      </div>
+      <StatStrip
+        loading={isLoading}
+        items={[
+          { label: 'Gross pay', value: current?.gross ?? 0, format: 'currency', chip: changeChip(data?.changes.gross), note: 'vs last month' },
+          { label: 'Net pay', value: current?.net ?? 0, format: 'currency', chip: changeChip(data?.changes.net), note: 'vs last month' },
+          { label: 'Deductions', value: current?.deductions ?? 0, format: 'currency', chip: changeChip(data?.changes.deductions, false), note: 'vs last month' },
+          { label: 'Employer cost', value: current?.employerCost ?? 0, format: 'currency', chip: changeChip(data?.changes.employerCost, false), note: 'vs last month' },
+        ]}
+      />
 
       <ChartCard
         title="12-month payroll trend"
@@ -144,7 +137,7 @@ const PayrollAnalyticsSection = ({ month, year }: { month: number; year: number 
                     </span>
                   </div>
                   <div className="mt-1 h-1.5 overflow-hidden rounded-full bg-surface-container-high">
-                    <div className="h-full rounded-full bg-danger" style={{ width: `${(p.days / data.topLop[0].days) * 100}%` }} />
+                    <GrowBar className="h-full rounded-full bg-danger" style={{ width: `${(p.days / data.topLop[0].days) * 100}%` }} />
                   </div>
                 </li>
               ))}

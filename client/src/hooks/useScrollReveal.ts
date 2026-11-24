@@ -1,4 +1,6 @@
 import { useEffect, type RefObject } from 'react'
+import { distance, duration } from '../lib/motion'
+import { getReducedMotion } from './useReducedMotion'
 
 /**
  * Scroll-in effect: an element that starts below the fold fades and rises into
@@ -19,7 +21,7 @@ export const useScrollReveal = (ref: RefObject<HTMLElement | null>) => {
       typeof window.matchMedia !== 'function' ||
       typeof IntersectionObserver === 'undefined' ||
       typeof el.animate !== 'function' ||
-      window.matchMedia('(prefers-reduced-motion: reduce)').matches
+      getReducedMotion()
     )
       return
     const scroller = el.closest('main')
@@ -30,15 +32,15 @@ export const useScrollReveal = (ref: RefObject<HTMLElement | null>) => {
     // Held paused at its first frame (hidden, shifted down) until scrolled into view.
     const animation = el.animate(
       [
-        { opacity: 0, transform: 'translateY(28px)' },
+        { opacity: 0, transform: `translateY(${distance}px)` },
         { opacity: 1, transform: 'none' },
       ],
-      { duration: 600, easing: 'cubic-bezier(0.215, 0.61, 0.355, 1)', fill: 'both' },
+      { duration: duration.slow * 1000, easing: 'cubic-bezier(0.22, 1, 0.36, 1)', fill: 'both' },
     )
     animation.pause()
     animation.onfinish = () => animation.cancel()
 
-    // Fires once the element's top is 48px inside the bottom edge of <main>.
+    // Fires once the element's top is inside the lower 15% of <main> ("top 85%").
     const observer = new IntersectionObserver(
       (entries) => {
         if (entries.some((entry) => entry.isIntersecting)) {
@@ -46,7 +48,7 @@ export const useScrollReveal = (ref: RefObject<HTMLElement | null>) => {
           observer.disconnect()
         }
       },
-      { root: scroller, rootMargin: '0px 0px -48px 0px' },
+      { root: scroller, rootMargin: '0px 0px -15% 0px' },
     )
     observer.observe(el)
 

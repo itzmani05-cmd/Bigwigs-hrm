@@ -23,5 +23,9 @@ export const useNotificationActions = (afterOpen?: () => void) => {
     if (notification.link?.startsWith('/')) navigate(notification.link)
   }
 
-  return { open, markAllRead: () => readAll.mutate(), markingAll: readAll.isPending }
+  const markRead = (notification: AppNotification) => {
+    if (!notification.readAt) read.mutate(notification.id)
+  }
+
+  return { open, markRead, markAllRead: () => readAll.mutate(), markingAll: readAll.isPending }
 }

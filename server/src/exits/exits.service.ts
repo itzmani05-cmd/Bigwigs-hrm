@@ -324,6 +324,49 @@ export class ExitsService {
     return this.detail(await this.findOrThrow(id));
   }
 
+  /** Moves the last working day of an exit that is already in its notice period. */
+  async changeLastDay(id: string, lastWorkingDay: string, userId: string) {
+    const row = await this.findOrThrow(id);
+    if (row.status !== 'NOTICE_PERIOD') {
+      throw new ConflictException(
+        'The last working day can only be changed during the notice period',
+      );
+    }
+    const lastDay = utcDay(lastWorkingDay);
+    if (lastDay < utcDay(new Date())) {
+      throw new BadRequestException(
+        'The last working day cannot be in the past',
+      );
+    }
+
+    await this.prisma.$transaction(async (tx) => {
+      const moved = await tx.employeeExit.updateMany({
+        where: { id, status: 'NOTICE_PERIOD' },
+        data: { approvedLastDay: lastDay },
+      });
+      if (moved.count === 0) {
+        throw new ConflictException('This exit is no longer in its notice period');
+      }
+      await tx.employee.update({
+        where: { id: row.employeeId },
+        data: { exitDate: lastDay, updatedBy: userId },
+      });
+    });
+
+    await this.audit.log({
+      actorId: userId,
+      action: 'EXIT_LAST_DAY_CHANGED',
+      entityType: 'EmployeeExit',
+      entityId: id,
+      metadata: {
+        employeeId: row.employeeId,
+        from: row.approvedLastDay?.toISOString().slice(0, 10) ?? null,
+        to: lastDay.toISOString().slice(0, 10),
+      },
+    });
+    return this.detail(await this.findOrThrow(id));
+  }
+
   async reject(id: string, note: string, userId: string) {
     const row = await this.findOrThrow(id);
     const me = await this.prisma.employee.findUnique({

@@ -10,7 +10,7 @@ const auth = {
   isAuthenticated: true,
   isLoading: false,
   permissions: new Set<string>(),
-  profile: { employeeId: 'emp-1' } as { employeeId: string | null } | null,
+  profile: { employeeId: 'emp-1' } as { employeeId: string | null; setupRequired?: boolean } | null,
 }
 vi.mock('../../context/AuthContext', () => ({
   useAuth: () => ({
@@ -56,6 +56,26 @@ describe('ProtectedRoute', () => {
     auth.isAuthenticated = false
     renderAt('/payroll/runs')
     expect(screen.getByText('Login screen')).toBeInTheDocument()
+    expect(screen.queryByText('Payroll runs')).not.toBeInTheDocument()
+  })
+
+  it('keeps a new employee on the account setup until it is finished', () => {
+    auth.profile = { employeeId: 'emp-1', setupRequired: true }
+    renderWithProviders(
+      <Routes>
+        <Route path="/setup" element={<p>Account setup</p>} />
+        <Route
+          path="/payroll/runs"
+          element={
+            <ProtectedRoute>
+              <p>Payroll runs</p>
+            </ProtectedRoute>
+          }
+        />
+      </Routes>,
+      { route: '/payroll/runs' },
+    )
+    expect(screen.getByText('Account setup')).toBeInTheDocument()
     expect(screen.queryByText('Payroll runs')).not.toBeInTheDocument()
   })
 

@@ -19,10 +19,12 @@ interface ProfilePhotoEditorProps {
   initials: string
   /** Extra overlay on the photo, e.g. a status dot. */
   children?: ReactNode
+  /** `md` is the compact 96px avatar used in the profile header. */
+  size?: 'lg' | 'md'
 }
 
 /** Large profile photo with change/remove controls for whoever may edit it. */
-const ProfilePhotoEditor = ({ employee, initials, children }: ProfilePhotoEditorProps) => {
+const ProfilePhotoEditor = ({ employee, initials, children, size = 'lg' }: ProfilePhotoEditorProps) => {
   const queryClient = useQueryClient()
   const confirm = useConfirm()
   const { profile, hasPermission } = useAuth()
@@ -85,12 +87,12 @@ const ProfilePhotoEditor = ({ employee, initials, children }: ProfilePhotoEditor
   return (
     <div className="flex flex-col items-center gap-2">
       <div className="relative">
-        <div className="relative flex h-32 w-32 items-center justify-center overflow-hidden rounded-full border-4 border-surface bg-primary-container text-3xl font-bold text-on-primary shadow-sm">
+        <div className={`relative flex items-center justify-center overflow-hidden rounded-full bg-primary-container font-bold text-on-primary ${size === 'md' ? 'h-24 w-24 bg-accent text-3xl font-semibold text-on-accent' : 'h-32 w-32 border-4 border-surface text-3xl shadow-sm'}`}>
           {initials}
           <AvatarPhoto src={employeePhotoSrc(employee.id, employee.profilePhotoUrl)} alt="" />
           {isBusy && (
-            <div className="absolute inset-0 flex items-center justify-center bg-black/40">
-              <Loader2 size={28} className="animate-spin text-white" aria-label="Saving photo" />
+            <div className="absolute inset-0 flex items-center justify-center bg-scrim/40">
+              <Loader2 size={28} className="animate-spin text-on-accent" aria-label="Saving photo" />
             </div>
           )}
         </div>
@@ -100,11 +102,11 @@ const ProfilePhotoEditor = ({ employee, initials, children }: ProfilePhotoEditor
               type="button"
               onClick={() => inputRef.current?.click()}
               disabled={isBusy}
-              className="absolute bottom-1 left-1 flex h-9 w-9 items-center justify-center rounded-full border-2 border-surface bg-primary text-on-primary shadow-sm hover:bg-primary-container disabled:opacity-60"
+              className={`absolute flex items-center justify-center rounded-full border-2 border-surface shadow-sm disabled:opacity-60 ${size === 'md' ? '-bottom-0.5 -right-0.5 h-7 w-7 bg-ink text-on-accent hover:bg-black' : 'bottom-1 left-1 h-9 w-9 bg-primary text-on-primary hover:bg-primary-container'}`}
               aria-label={employee.profilePhotoUrl ? 'Change photo' : 'Upload photo'}
               title={`${employee.profilePhotoUrl ? 'Change photo' : 'Upload photo'} (max ${MAX_UPLOAD_LABEL})`}
             >
-              <Camera size={16} />
+              <Camera size={size === 'md' ? 13 : 16} />
             </button>
             <input
               ref={inputRef}

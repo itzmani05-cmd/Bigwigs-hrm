@@ -17,24 +17,24 @@ const AuthArt = () => (
       <defs>
         <linearGradient id="art-blue" x1="0" y1="0" x2="1" y2="1">
           <stop offset="0" style={{ stopColor: 'var(--color-primary)', stopOpacity: 0.3 }} />
-          <stop offset="0.6" stopColor="#8f9cff" stopOpacity="0.2" />
-          <stop offset="1" stopColor="#b8a8ff" stopOpacity="0.04" />
+          <stop offset="0.6" stopColor="var(--chart-2)" stopOpacity="0.2" />
+          <stop offset="1" stopColor="var(--chart-2)" stopOpacity="0.04" />
         </linearGradient>
         <linearGradient id="art-lav" x1="0" y1="0" x2="1" y2="0.6">
-          <stop offset="0" stopColor="#b8a8ff" stopOpacity="0.34" />
-          <stop offset="1" stopColor="#b8a8ff" stopOpacity="0" />
+          <stop offset="0" stopColor="var(--chart-2)" stopOpacity="0.34" />
+          <stop offset="1" stopColor="var(--chart-2)" stopOpacity="0" />
         </linearGradient>
         <linearGradient id="art-band" x1="0" y1="1" x2="1" y2="0">
           <stop offset="0" style={{ stopColor: 'var(--color-primary)', stopOpacity: 0.22 }} />
-          <stop offset="1" stopColor="#c9bfff" stopOpacity="0.05" />
+          <stop offset="1" stopColor="var(--accent-border)" stopOpacity="0.05" />
         </linearGradient>
         <linearGradient id="art-line" x1="0" y1="0" x2="1" y2="0">
-          <stop offset="0" stopColor="#8f9cff" stopOpacity="0.6" />
-          <stop offset="1" stopColor="#8f9cff" stopOpacity="0" />
+          <stop offset="0" stopColor="var(--chart-2)" stopOpacity="0.6" />
+          <stop offset="1" stopColor="var(--chart-2)" stopOpacity="0" />
         </linearGradient>
         <radialGradient id="art-orange" cx="0.5" cy="0.5" r="0.5">
-          <stop offset="0" stopColor="#FF7A32" stopOpacity="0.2" />
-          <stop offset="1" stopColor="#FF7A32" stopOpacity="0" />
+          <stop offset="0" stopColor="var(--warning-dot)" stopOpacity="0.2" />
+          <stop offset="1" stopColor="var(--warning-dot)" stopOpacity="0" />
         </radialGradient>
       </defs>
 
@@ -62,7 +62,7 @@ const AuthArt = () => (
       {/* One faint orange thread and its glow, tying in the WorkOS accent */}
       <g className="auth-art auth-art-a">
         <circle cx="262" cy="250" r="52" fill="url(#art-orange)" />
-        <path d="M60 -10 C160 92 120 212 262 250" fill="none" stroke="#FF7A32" strokeOpacity="0.4" strokeWidth="1.1" strokeLinecap="round" />
+        <path d="M60 -10 C160 92 120 212 262 250" fill="none" stroke="var(--warning-dot)" strokeOpacity="0.4" strokeWidth="1.1" strokeLinecap="round" />
       </g>
     </svg>
   </div>

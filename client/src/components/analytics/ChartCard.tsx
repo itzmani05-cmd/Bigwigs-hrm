@@ -5,14 +5,14 @@ import { ChartSkeleton } from '../ui/Skeleton'
 
 /** Series colours, in the order charts should use them. */
 export const SERIES = {
-  primary: 'var(--color-primary)',
-  secondary: 'var(--color-secondary)',
-  tertiary: 'var(--color-tertiary)',
-  success: 'var(--color-success)',
-  warning: 'var(--color-warning)',
-  danger: 'var(--color-danger)',
+  primary: 'var(--chart-1)',
+  secondary: 'var(--chart-2)',
+  tertiary: 'var(--chart-5)',
+  success: 'var(--chart-4)',
+  warning: 'var(--chart-5)',
+  danger: 'var(--chart-6)',
   info: 'var(--color-info)',
-  muted: 'var(--color-outline-variant)',
+  muted: 'var(--chart-track)',
 }
 
 export const axisTick = { fontSize: 11, fill: 'var(--color-on-surface-variant)' }

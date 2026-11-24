@@ -1,0 +1,14 @@
+import { open, visit, shot } from './shotlib.mjs';
+import fs from 'node:fs';
+const SP = 'D:/cargo_temp/claude/7e9ae3ee0c09ef8b/68a898d2-ad70-401c-b7b3-6f278ef536df/scratchpad/texts/';
+const dump = async (n) => fs.writeFileSync(SP + 'p_' + n + '.txt', await page.evaluate(() => (document.querySelector('[role=dialog]') || document.querySelector('main') || document.body).innerText));
+const { browser, page } = await open('vikram.rao@bigwigss'.replace('bigwigss','bigwigs-demo.test'));
+await visit(page, '/projects', 2000);
+await page.locator('main').getByText('Members', { exact: true }).first().click(); await page.waitForTimeout(2000);
+await page.getByRole('button', { name: 'Manage' }).first().click(); await page.waitForTimeout(1500);
+await shot(page, 'pm-manage-members'); await dump('manage_members');
+await page.keyboard.press('Escape');
+await visit(page, '/employees?tab=teams', 2000); await shot(page, 'pm-teams'); await dump('teams');
+await visit(page, '/projects', 2000);
+await page.locator('main').getByText('Add column').first().click().catch(()=>{}); await page.waitForTimeout(800); await dump('add_column');
+await browser.close();

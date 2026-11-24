@@ -1,12 +1,25 @@
+import SegmentedControl from '../anim/SegmentedControl'
 interface TabsProps<T extends string> {
   tabs: ReadonlyArray<{ id: T; label: string; count?: number }>
   value: T
   onChange: (id: T) => void
   className?: string
+  /** `pill`: a rounded segmented control, for tabs that sit inside a toolbar. */
+  variant?: 'underline' | 'pill'
 }
 
 /** The app's one tab style: label on a bottom rule, with a thick underline on the active tab. */
-const Tabs = <T extends string>({ tabs, value, onChange, className = '' }: TabsProps<T>) => (
+const Tabs = <T extends string>({ tabs, value, onChange, className = '', variant = 'underline' }: TabsProps<T>) =>
+  variant === 'pill' ? (
+    <SegmentedControl
+      shape="rounded"
+      ariaLabel="Sections"
+      className={`inline-flex ${className}`}
+      options={tabs.map((tab) => ({ id: tab.id, label: tab.label, count: tab.count }))}
+      value={value}
+      onChange={onChange}
+    />
+  ) : (
   <div role="tablist" className={`flex gap-1 overflow-x-auto overflow-y-hidden border-b border-border-base ${className}`}>
     {tabs.map((tab) => {
       const active = value === tab.id
@@ -37,6 +50,6 @@ const Tabs = <T extends string>({ tabs, value, onChange, className = '' }: TabsP
       )
     })}
   </div>
-)
+  )
 
 export default Tabs

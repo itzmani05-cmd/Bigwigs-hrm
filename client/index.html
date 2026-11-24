@@ -6,11 +6,23 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Manrope:wght@600;700;800&family=Roboto+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400..700&family=Manrope:wght@600;700;800&family=Roboto+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
     <title>Bigwigs WorkOS</title>
   </head>
   <body>
-    <div id="root"></div>
+    <div id="root">
+      <!-- Shown until the app bundle loads; React replaces it on mount. -->
+      <style>
+        .boot{display:flex;min-height:100vh;align-items:center;justify-content:center;flex-direction:column;gap:28px;background:#fff}
+        .boot img{height:64px;width:auto}
+        .boot i{display:block;position:relative;height:3px;width:176px;overflow:hidden;border-radius:9px;background:rgba(91,76,240,.14)}
+        .boot i::after{content:"";position:absolute;inset:0 auto 0 0;width:34%;border-radius:9px;background:linear-gradient(90deg,transparent,#5b4cf0 45%,#5b4cf0);box-shadow:0 0 10px rgba(91,76,240,.6);animation:boot 1.4s cubic-bezier(.45,0,.25,1) var(--d,0s) infinite}
+        @keyframes boot{from{transform:translateX(-100%)}to{transform:translateX(350%)}}
+        @media (prefers-color-scheme:dark){:root[data-theme="dark"] .boot{background:#16171c}}
+      </style>
+      <div class="boot"><img src="/logo.png" alt="Bigwigs" /><i></i></div>
+      <script>document.querySelector(".boot i").style.setProperty("--d","-"+Math.round(performance.now()%1400)+"ms")</script>
+    </div>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>

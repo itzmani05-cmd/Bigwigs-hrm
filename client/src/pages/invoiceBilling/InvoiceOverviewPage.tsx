@@ -1,6 +1,6 @@
 import { useQuery } from '@tanstack/react-query'
 import { format } from 'date-fns'
-import { CalendarClock, FileText, Hourglass, IndianRupee, Plus } from 'lucide-react'
+import { CalendarClock, IndianRupee, Plus } from 'lucide-react'
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { Card } from '../../components/ui/Card'
@@ -8,15 +8,15 @@ import Badge from '../../components/ui/Badge'
 import { buttonClass } from '../../components/ui/Button'
 import Tabs from '../../components/ui/Tabs'
 import { tableClass, tableFrameClass, tbodyClass, tdClass, thClass, theadClass, trClass } from '../../components/ui/tableStyles'
-import StatTile from '../../components/ui/StatTile'
+import StatStrip, { StatStripSkeleton, changeChip } from '../../components/ui/StatStrip'
 import PageHeader from '../../components/ui/PageHeader'
 import { useBillingAccess } from '../../components/invoiceBilling/useBillingAccess'
 import { EmptyState, ErrorState } from '../../components/ui/States'
-import { CardSkeleton, ChartSkeleton, ListSkeleton, StatTilesSkeleton } from '../../components/ui/Skeleton'
+import { CardSkeleton, ChartSkeleton, ListSkeleton } from '../../components/ui/Skeleton'
 import RevenueTrend from '../../components/invoiceBilling/RevenueTrend'
 import SectionHeader, { ViewAllLink } from '../../components/invoiceBilling/SectionHeader'
 import { getApiErrorMessage } from '../../lib/api'
-import { PAYMENT_METHOD_LABEL, fetchBillingOverview, formatInr, trendOf } from '../../lib/billingApi'
+import { PAYMENT_METHOD_LABEL, fetchBillingOverview, formatInr } from '../../lib/billingApi'
 import { formatDate } from '../../lib/format'
 
 const TABS = ['Recent Invoices', 'Overdue Invoices', 'Recent Payments'] as const
@@ -52,7 +52,7 @@ const InvoiceOverviewPage = () => {
     return (
       <div className="space-y-4">
         {header}
-        <StatTilesSkeleton label="Loading billing overview" />
+        <StatStripSkeleton count={4} />
         <div className="grid grid-cols-1 gap-gutter lg:grid-cols-12">
           <CardSkeleton className="lg:col-span-8" label="Loading billing overview">
             <ChartSkeleton label="Loading billing overview" />
@@ -80,37 +80,25 @@ const InvoiceOverviewPage = () => {
     <div className="space-y-4">
       {header}
 
-      <div className="grid grid-cols-2 gap-gutter lg:grid-cols-4">
-        <StatTile
-          label="Invoiced This Month"
-          icon={FileText}
-          value={formatInr(summary.totalInvoiced.value)}
-          sublabel="vs last month"
-          trend={trendOf(summary.totalInvoiced.changePct)}
-        />
-        <StatTile
-          label="Received This Month"
-          icon={IndianRupee}
-          tone="success"
-          value={formatInr(summary.totalPaid.value)}
-          sublabel="vs last month"
-          trend={trendOf(summary.totalPaid.changePct)}
-        />
-        <StatTile
-          label="Outstanding"
-          icon={Hourglass}
-          tone="warning"
-          value={formatInr(summary.outstanding.value)}
-          sublabel={`${summary.outstanding.count} open invoices`}
-        />
-        <StatTile
-          label="Overdue"
-          icon={CalendarClock}
-          value={formatInr(summary.overdue.value)}
-          sublabel={`${summary.overdue.count} invoices`}
-          alert={summary.overdue.count > 0}
-        />
-      </div>
+      <StatStrip
+        items={[
+          { label: 'Invoiced this month', value: summary.totalInvoiced.value, format: 'currency', chip: changeChip(summary.totalInvoiced.changePct), note: 'vs last month' },
+          { label: 'Received this month', value: summary.totalPaid.value, format: 'currency', chip: changeChip(summary.totalPaid.changePct), note: 'vs last month' },
+          {
+            label: 'Outstanding',
+            value: summary.outstanding.value,
+            format: 'currency',
+            note: summary.outstanding.count ? `${summary.outstanding.count} open invoices` : 'No open invoices',
+          },
+          {
+            label: 'Overdue',
+            value: summary.overdue.value,
+            format: 'currency',
+            chip: summary.overdue.count > 0 ? { text: `${summary.overdue.count} overdue`, tone: 'bad' } : undefined,
+            note: summary.overdue.count ? `${summary.overdue.count} invoices` : 'Nothing overdue',
+          },
+        ]}
+      />
 
       <div className="grid grid-cols-1 gap-gutter lg:grid-cols-12">
         <Card className="lg:col-span-7">

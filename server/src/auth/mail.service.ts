@@ -1,5 +1,30 @@
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
 import { Injectable, Logger } from '@nestjs/common';
 import { createTransport, type Transporter } from 'nodemailer';
+
+/**
+ * Logos are attached inline (cid:) rather than linked, so they show even when the app is on
+ * localhost or the client blocks remote images. If the files are missing the header falls back
+ * to a lettered badge.
+ */
+const loadLogo = (file: string, cid: string) => {
+  try {
+    return {
+      filename: file,
+      content: readFileSync(join(__dirname, 'assets', file)),
+      cid,
+      contentDisposition: 'inline' as const,
+    };
+  } catch {
+    return null;
+  }
+};
+const LOGO_LIGHT = loadLogo('email-logo.png', 'bw-logo');
+const LOGO_DARK = loadLogo('email-logo-dark.png', 'bw-logo-dark');
+const LOGO_ATTACHMENTS = [LOGO_LIGHT, LOGO_DARK].filter(
+  (a): a is NonNullable<typeof a> => a !== null,
+);
 
 export interface NotificationEmailOptions {
   /** Subject prefix, e.g. "Action required". */
@@ -83,6 +108,7 @@ export class MailService {
         subject: `Reset your ${appName} password`,
         text,
         html,
+        attachments: LOGO_ATTACHMENTS,
       });
     } catch (error) {
       // Don't reveal delivery problems to the requester (it would leak which
@@ -117,6 +143,7 @@ export class MailService {
         subject: `Security alert: your ${appName} password was changed`,
         text,
         html,
+        attachments: LOGO_ATTACHMENTS,
       });
     } catch (error) {
       this.logger.error(
@@ -145,6 +172,7 @@ export class MailService {
       paragraphs: [options.intro, body].filter((p): p is string => !!p),
       cta: { label: options.cta ?? `Open ${appName}`, url },
       note: options.note,
+      eyebrow: options.category,
     });
     try {
       await transporter.sendMail({
@@ -155,6 +183,7 @@ export class MailService {
           : `${subject} · ${appName}`,
         text,
         html,
+        attachments: LOGO_ATTACHMENTS,
       });
     } catch (error) {
       this.logger.error(
@@ -169,14 +198,38 @@ interface EmailContent {
   paragraphs: string[];
   cta?: { label: string; url: string };
   note?: string;
+  /** Small label above the heading, e.g. "Action required". */
+  eyebrow?: string;
 }
 
-/** One branded layout for every message: header band, card, button, footer. */
+/**
+ * The palette every screen of the app uses (see client/src/index.css), written out as plain
+ * values because email clients don't understand CSS variables. Dark values apply in clients
+ * that honour prefers-color-scheme.
+ */
+const COLORS = {
+  page: '#F4F5F8',
+  surface: '#FFFFFF',
+  subtle: '#F7F7FA',
+  panel: '#F1EFFE',
+  border: '#ECEDF2',
+  text: '#15161A',
+  body: '#3E4150',
+  muted: '#646878',
+  accent: '#5B4CF0',
+  accentText: '#4B3FD9',
+  accentTint: '#EEEBFF',
+  accentOnTint: '#3A30B0',
+  onAccent: '#FFFFFF',
+};
+
+/** One branded layout for every message: header, card, button, footer. */
 function renderEmail(
   appName: string,
-  { heading, paragraphs, cta, note }: EmailContent,
+  { heading, paragraphs, cta, note, eyebrow }: EmailContent,
 ): { text: string; html: string } {
   const text = [
+    ...(eyebrow ? [eyebrow.toUpperCase()] : []),
     heading,
     '',
     'Hello,',
@@ -190,31 +243,80 @@ function renderEmail(
     `This is an automated message from ${appName}. Please do not reply to this email.`,
   ].join('\n');
 
+  const c = COLORS;
   const font =
-    "font-family:-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;";
+    "font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;";
+  const initial = escapeHtml((appName.trim()[0] ?? 'B').toUpperCase());
+  const preheader = escapeHtml(paragraphs[0] ?? heading);
+
+  const headerHtml =
+    LOGO_LIGHT && LOGO_DARK
+      ? `<img src="cid:bw-logo" alt="${escapeHtml(appName)}" height="40" class="bw-logo-light" style="display:block;height:40px;width:auto;border:0;"><img src="cid:bw-logo-dark" alt="${escapeHtml(appName)}" height="40" class="bw-logo-dark" style="display:none;height:40px;width:auto;border:0;max-height:0;overflow:hidden;">`
+      : `<table role="presentation" cellpadding="0" cellspacing="0"><tr>
+<td width="32" height="32" align="center" valign="middle" bgcolor="${c.accent}" style="background:${c.accent};border-radius:9px;color:${c.onAccent};font-size:16px;font-weight:700;${font}">${initial}</td>
+<td style="padding-left:10px;${font}font-size:16px;font-weight:700;color:${c.text};" class="bw-head">${escapeHtml(appName)}</td>
+</tr></table>`;
+  const eyebrowHtml = eyebrow
+    ? `<p style="margin:0 0 14px;"><span class="bw-chip" style="display:inline-block;padding:4px 10px;border-radius:999px;background:${c.accentTint};color:${c.accentOnTint};font-size:11px;font-weight:700;letter-spacing:0.06em;text-transform:uppercase;">${escapeHtml(eyebrow)}</span></p>`
+    : '';
   const button = cta
-    ? `<p style="margin:22px 0;"><a href="${escapeHtml(cta.url)}" style="display:inline-block;background:#1e3a8a;color:#ffffff;text-decoration:none;font-weight:600;padding:12px 24px;border-radius:6px;">${escapeHtml(cta.label)}</a></p>
-<p style="margin:0 0 14px;font-size:13px;color:#52606d;">Button not working? Copy and paste this link into your browser:<br><a href="${escapeHtml(cta.url)}" style="color:#1e3a8a;word-break:break-all;">${escapeHtml(cta.url)}</a></p>`
+    ? `<table role="presentation" cellpadding="0" cellspacing="0" style="margin:26px 0 8px;"><tr><td class="bw-button" bgcolor="${c.accent}" style="background:${c.accent};border-radius:999px;"><a href="${escapeHtml(cta.url)}" class="bw-button-link" style="display:inline-block;padding:13px 28px;${font}font-size:15px;font-weight:600;color:${c.onAccent};text-decoration:none;border-radius:999px;">${escapeHtml(cta.label)}</a></td></tr></table>
+<p style="margin:14px 0 0;font-size:12px;line-height:1.6;color:${c.muted};" class="bw-muted">Button not working? Copy and paste this link into your browser:<br><a href="${escapeHtml(cta.url)}" class="bw-link" style="color:${c.accentText};word-break:break-all;">${escapeHtml(cta.url)}</a></p>`
     : '';
   const noteHtml = note
-    ? `<p style="margin:0 0 14px;padding:12px 14px;background:#f4f6f8;border-radius:6px;font-size:13px;color:#52606d;">${escapeHtml(note)}</p>`
+    ? `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin:24px 0 0;"><tr><td class="bw-panel" style="padding:14px 16px;background:${c.panel};border-radius:12px;font-size:13px;line-height:1.6;color:${c.body};">${escapeHtml(note)}</td></tr></table>`
     : '';
+
   const html = `<!doctype html>
 <html lang="en">
-<body style="margin:0;padding:0;background:#f4f6f8;">
-<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#f4f6f8;padding:24px 12px;">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta name="supported-color-schemes" content="light dark">
+<title>${escapeHtml(heading)}</title>
+<style>
+@media (prefers-color-scheme: dark) {
+  .bw-page { background:#0E0F13 !important; }
+  .bw-card { background:#16171C !important; border-color:#26272E !important; }
+  .bw-head { color:#F2F3F5 !important; }
+  .bw-text { color:#D2D4DC !important; }
+  .bw-muted { color:#8F92A1 !important; }
+  .bw-footer { background:#1C1D23 !important; border-color:#26272E !important; }
+  .bw-panel { background:#1E1B33 !important; color:#D2D4DC !important; }
+  .bw-chip { background:rgba(106,92,245,0.16) !important; color:#C4BDFF !important; }
+  .bw-link { color:#A99FFF !important; }
+  .bw-button { background:#6A5CF5 !important; }
+  .bw-logo-light { display:none !important; }
+  .bw-logo-dark { display:block !important; max-height:none !important; }
+}
+@media (max-width: 480px) {
+  .bw-pad { padding-left:22px !important; padding-right:22px !important; }
+}
+</style>
+</head>
+<body class="bw-page" style="margin:0;padding:0;background:${c.page};">
+<div style="display:none;max-height:0;overflow:hidden;opacity:0;font-size:1px;line-height:1px;color:${c.page};">${preheader}</div>
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" class="bw-page" style="background:${c.page};padding:32px 12px;">
 <tr><td align="center">
-<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:560px;background:#ffffff;border-radius:8px;overflow:hidden;border:1px solid #e3e7ec;">
-<tr><td style="background:#1e3a8a;padding:18px 28px;${font}font-size:18px;font-weight:600;color:#ffffff;">${escapeHtml(appName)}</td></tr>
-<tr><td style="padding:28px;${font}color:#1f2933;font-size:15px;line-height:1.6;">
-<h1 style="margin:0 0 16px;font-size:20px;line-height:1.3;color:#111827;">${escapeHtml(heading)}</h1>
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:560px;">
+<tr><td class="bw-pad" style="padding:0 4px 18px;${font}">
+${headerHtml}
+</td></tr>
+<tr><td class="bw-card" style="background:${c.surface};border:1px solid ${c.border};border-radius:20px;overflow:hidden;">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0">
+<tr><td class="bw-pad bw-text" style="padding:32px 36px 30px;${font}color:${c.body};font-size:15px;line-height:1.65;">
+${eyebrowHtml}
+<h1 class="bw-head" style="margin:0 0 18px;font-size:24px;line-height:1.25;font-weight:700;letter-spacing:-0.02em;color:${c.text};">${escapeHtml(heading)}</h1>
 <p style="margin:0 0 14px;">Hello,</p>
 ${paragraphs.map((p) => `<p style="margin:0 0 14px;">${escapeHtml(p)}</p>`).join('\n')}
 ${button}
 ${noteHtml}
-<p style="margin:22px 0 0;">Regards,<br>${escapeHtml(appName)} HR Team</p>
+<p style="margin:26px 0 0;">Regards,<br><strong class="bw-head" style="color:${c.text};">${escapeHtml(appName)} HR Team</strong></p>
 </td></tr>
-<tr><td style="padding:16px 28px;background:#f9fafb;border-top:1px solid #e3e7ec;${font}font-size:12px;color:#7b8794;">This is an automated message from ${escapeHtml(appName)}. Please do not reply to this email.</td></tr>
+<tr><td class="bw-pad bw-footer" style="padding:16px 36px;background:${c.subtle};border-top:1px solid ${c.border};${font}font-size:12px;line-height:1.6;color:${c.muted};">This is an automated message from ${escapeHtml(appName)}. Please do not reply to this email.</td></tr>
+</table>
+</td></tr>
 </table>
 </td></tr>
 </table>

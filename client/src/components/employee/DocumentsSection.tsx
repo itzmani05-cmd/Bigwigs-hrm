@@ -1,11 +1,12 @@
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { CheckCircle2, FileText, Plus, ShieldCheck, Trash2 } from 'lucide-react'
+import { AlertTriangle, CheckCircle2, Clock, ExternalLink, FileText, Plus, ShieldCheck, Trash2, UploadCloud } from 'lucide-react'
 import { useState } from 'react'
 import { useForm } from 'react-hook-form'
 import { toast } from 'sonner'
 import { z } from 'zod'
 import { useAuth } from '../../context/AuthContext'
+import { useConfirm } from '../../context/confirmContext'
 import { api, getApiErrorMessage, toastApiError } from '../../lib/api'
 import type { EmployeeDocument } from '../../types/api'
 import { Card, CardHeader } from '../ui/Card'
@@ -13,6 +14,8 @@ import { EmptyState, ErrorState } from '../ui/States'
 import { ListSkeleton } from '../ui/Skeleton'
 import { MAX_UPLOAD_BYTES, MAX_UPLOAD_LABEL } from '../../lib/uploads'
 import { inputClass } from '../ui/formStyles'
+import { AnimatePresence, m } from 'motion/react'
+import { listItem } from '../../lib/motion'
 
 const ACCEPTED_FILE_TYPES = 'application/pdf,image/png,image/jpeg,image/webp'
 
@@ -45,9 +48,29 @@ const pointTabAt = (tab: Window, url: string) => {
   tab.location.href = url
 }
 
+const formatDate = (value?: string | null) =>
+  value ? new Date(value).toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' }) : ''
+
+const formatSize = (bytes?: number | null) =>
+  !bytes ? '' : bytes < 1024 * 1024 ? `${Math.max(1, Math.round(bytes / 1024))} KB` : `${(bytes / 1024 / 1024).toFixed(1)} MB`
+
+type Pill = { label: string; className: string; icon: typeof ShieldCheck }
+
+const documentPill = (doc: EmployeeDocument): Pill => {
+  if (doc.expiresAt) {
+    const days = Math.ceil((new Date(doc.expiresAt).getTime() - Date.now()) / 86_400_000)
+    if (days < 0) return { label: 'Expired', className: 'bg-danger/10 text-danger-text', icon: AlertTriangle }
+    if (days <= 30) return { label: `Expires in ${days}d`, className: 'bg-warning/10 text-warning-text', icon: AlertTriangle }
+  }
+  return doc.isVerified
+    ? { label: 'Verified', className: 'bg-success/10 text-success-text', icon: ShieldCheck }
+    : { label: 'Awaiting verification', className: 'bg-warning/10 text-warning-text', icon: Clock }
+}
+
 const DocumentsSection = ({ employeeId }: { employeeId: string }) => {
   const queryClient = useQueryClient()
   const { hasPermission, profile } = useAuth()
+  const confirm = useConfirm()
   const [showForm, setShowForm] = useState(false)
 
   const canView = hasPermission('employee-documents:read')
@@ -74,8 +97,10 @@ const DocumentsSection = ({ employeeId }: { employeeId: string }) => {
     register,
     handleSubmit,
     reset,
+    watch,
     formState: { errors },
   } = useForm<FormValues>({ resolver: zodResolver(schema) })
+  const pickedFile = watch('file')?.[0]
 
   const createMutation = useMutation({
     mutationFn: async (values: FormValues) => {
@@ -153,7 +178,7 @@ const DocumentsSection = ({ employeeId }: { employeeId: string }) => {
 
       {showForm && (
         <form
-          className="mb-5 grid grid-cols-1 gap-3 rounded-control border border-border-base p-4 sm:grid-cols-2"
+          className="mb-5 grid grid-cols-1 gap-4 rounded-surface border border-border-base bg-surface-container-low/40 p-4 sm:grid-cols-2"
           onSubmit={handleSubmit((values) => createMutation.mutate(values))}
         >
           <label className="block">
@@ -171,12 +196,12 @@ const DocumentsSection = ({ employeeId }: { employeeId: string }) => {
           </label>
           <label className="block sm:col-span-2">
             <span className="mb-1 block text-xs font-semibold text-on-surface">File <span className="font-normal text-on-surface-variant">(PDF, PNG, JPEG or WebP, max {MAX_UPLOAD_LABEL})</span></span>
-            <input
-              type="file"
-              accept={ACCEPTED_FILE_TYPES}
-              className={`${inputClass} file:mr-3 file:rounded-control file:border-0 file:bg-primary/10 file:px-3 file:py-1 file:text-sm file:font-semibold file:text-primary`}
-              {...register('file')}
-            />
+            <span className="flex cursor-pointer flex-col items-center gap-1 rounded-control border border-dashed border-border-base bg-surface-container-lowest px-4 py-5 text-center transition hover:border-primary hover:bg-primary/5">
+              <UploadCloud size={22} className="text-primary" aria-hidden="true" />
+              <span className="text-sm font-semibold text-on-surface">{pickedFile ? pickedFile.name : 'Click to choose a file'}</span>
+              <span className="text-xs text-on-surface-variant">{pickedFile ? formatSize(pickedFile.size) : 'Choose the scan or photo to upload'}</span>
+              <input type="file" accept={ACCEPTED_FILE_TYPES} className="sr-only" {...register('file')} />
+            </span>
           </label>
           <label className="block">
             <span className="mb-1 block text-xs font-semibold text-on-surface">Expires on <span className="font-normal text-on-surface-variant">(optional)</span></span>
@@ -219,58 +244,89 @@ const DocumentsSection = ({ employeeId }: { employeeId: string }) => {
           }
         />
       ) : (
-        <ul className="divide-y divide-border-base">
-          {data.map((doc) => (
-            <li key={doc.id} className="flex items-center justify-between gap-3 py-3">
-              <div className="flex items-start gap-3">
-                <FileText size={18} className="mt-0.5 text-on-surface-variant" />
-                <div>
-                  <button
-                    type="button"
-                    onClick={() => openDocument(doc.id)}
-                    className="text-left text-sm font-semibold text-on-surface hover:underline"
-                  >
-                    {documentTypeLabel(doc.documentType)}
-                  </button>
-                  {doc.expiresAt && (
-                    <p className="text-xs text-on-surface-variant">Expires {doc.expiresAt.slice(0, 10)}</p>
-                  )}
-                </div>
-              </div>
-              <div className="flex items-center gap-2">
-                {doc.isVerified ? (
-                  <span className="flex items-center gap-1 text-xs font-semibold text-success-text">
-                    <ShieldCheck size={14} /> Verified
-                  </span>
-                ) : (
-                  canVerify && (
+        <>
+          <p className="mb-3 text-xs text-on-surface-variant">
+            {data.length} {data.length === 1 ? 'document' : 'documents'} · {data.filter((doc) => doc.isVerified).length} verified
+          </p>
+          <ul className="space-y-2.5">
+            <AnimatePresence initial={false} mode="popLayout">
+            {data.map((doc) => {
+              const pill = documentPill(doc)
+              const PillIcon = pill.icon
+              const meta = [
+                doc.uploadedAt && `Uploaded ${formatDate(doc.uploadedAt)}`,
+                formatSize(doc.fileSize),
+                doc.expiresAt && `Expires ${formatDate(doc.expiresAt)}`,
+              ].filter(Boolean)
+              return (
+                <m.li
+                  key={doc.id}
+                  layout
+                  variants={listItem}
+                  initial="initial"
+                  animate="animate"
+                  exit="exit"
+                  className="flex flex-wrap items-center justify-between gap-3 overflow-hidden rounded-surface border border-border-base bg-surface-container-lowest p-3.5 transition-colors hover:border-primary/40"
+                >
+                  <div className="flex min-w-0 items-center gap-3">
+                    <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-control bg-primary/10 text-primary">
+                      <FileText size={18} />
+                    </span>
+                    <div className="min-w-0">
+                      <button
+                        type="button"
+                        onClick={() => openDocument(doc.id)}
+                        className="truncate text-left text-sm font-semibold text-on-surface hover:text-primary hover:underline"
+                      >
+                        {documentTypeLabel(doc.documentType)}
+                      </button>
+                      {meta.length > 0 && <p className="mt-0.5 text-xs text-on-surface-variant">{meta.join(' · ')}</p>}
+                    </div>
+                  </div>
+                  <div className="flex items-center gap-2">
+                    <span className={`inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-xs font-semibold ${pill.className}`}>
+                      <PillIcon size={13} /> {pill.label}
+                    </span>
+                    {!doc.isVerified && canVerify && (
+                      <button
+                        type="button"
+                        onClick={() => verifyMutation.mutate(doc.id)}
+                        className="flex items-center gap-1 rounded-control border border-border-base px-2.5 py-1 text-xs font-semibold text-primary hover:bg-primary/5"
+                      >
+                        <CheckCircle2 size={14} /> Verify
+                      </button>
+                    )}
                     <button
                       type="button"
-                      onClick={() => verifyMutation.mutate(doc.id)}
-                      className="flex items-center gap-1 rounded-control border border-border-base px-2.5 py-1 text-xs font-semibold text-primary hover:bg-primary/5"
+                      onClick={() => openDocument(doc.id)}
+                      className="rounded-control p-2 text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface"
+                      aria-label={`View ${documentTypeLabel(doc.documentType)}`}
+                      title="View"
                     >
-                      <CheckCircle2 size={14} /> Verify
+                      <ExternalLink size={16} />
                     </button>
-                  )
-                )}
-                {canDeleteDoc(doc) && (
-                  <button
-                    type="button"
-                    onClick={() => {
-                      if (window.confirm('Delete this document? You can upload it again afterwards.')) {
-                        deleteMutation.mutate(doc.id)
-                      }
-                    }}
-                    className="rounded-control p-2 text-on-surface-variant hover:bg-danger/10 hover:text-danger-text"
-                    aria-label="Delete document"
-                  >
-                    <Trash2 size={16} />
-                  </button>
-                )}
-              </div>
-            </li>
-          ))}
-        </ul>
+                    {canDeleteDoc(doc) && (
+                      <button
+                        type="button"
+                        onClick={async () => {
+                          if (await confirm({ title: 'Delete this document?', message: 'You can upload it again afterwards.', confirmLabel: 'Delete' })) {
+                            deleteMutation.mutate(doc.id)
+                          }
+                        }}
+                        className="rounded-control p-2 text-on-surface-variant hover:bg-danger/10 hover:text-danger-text"
+                        aria-label="Delete document"
+                        title="Delete"
+                      >
+                        <Trash2 size={16} />
+                      </button>
+                    )}
+                  </div>
+                </m.li>
+              )
+            })}
+            </AnimatePresence>
+          </ul>
+        </>
       )}
     </Card>
   )

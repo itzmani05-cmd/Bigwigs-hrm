@@ -2,7 +2,7 @@ import type { CurrentUserProfile } from '../types/api'
 
 /** Best human name for the signed-in user: employee name, then account name, then email. */
 export const profileName = (profile: CurrentUserProfile | null | undefined) =>
-  profile?.displayName?.trim() || profile?.user.fullName?.trim() || profile?.user.email.split('@')[0] || ''
+  profile?.displayName?.trim() || profile?.user?.fullName?.trim() || profile?.user?.email?.split('@')[0] || ''
 
 export const initialsOf = (name: string) =>
   name

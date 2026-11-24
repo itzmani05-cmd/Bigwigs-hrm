@@ -25,7 +25,8 @@ export interface LeavePaging {
 }
 
 const REQUEST_INCLUDE = {
-  employee: true,
+  // Department and designation names let approvers see who is asking and who else is away.
+  employee: { include: { department: true, designation: true } },
   leaveType: true,
   approvals: true,
 } as const;

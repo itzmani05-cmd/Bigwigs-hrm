@@ -5,6 +5,7 @@ import { Suspense, useEffect, useState } from 'react'
 import { toast } from 'sonner'
 import AssetFilterBar from '../../components/assets/AssetFilterBar'
 import type { LifecycleMode } from '../../components/assets/AssetLifecycleModal'
+import AssetRequestsBanner from '../../components/assets/AssetRequestsBanner'
 import AssetStatsRow from '../../components/assets/AssetStatsRow'
 import AssetTable from '../../components/assets/AssetTable'
 import AssetTabsBar from '../../components/assets/AssetTabsBar'
@@ -13,7 +14,6 @@ import SetupSection from '../../components/companySetup/SetupSection'
 import { PAGE_SIZE } from '../../components/assets/constants'
 import { TAB_STATUS, type AssetAction, type DetailTab, type Tab } from '../../components/assets/types'
 import { useAssetAccess } from '../../components/assets/useAssetAccess'
-import { ErrorState } from '../../components/ui/States'
 import { CardSkeleton } from '../../components/ui/Skeleton'
 import { Drawer } from '../../components/ui/Drawer'
 import { lazyPage } from '../../lib/lazyPage'
@@ -182,21 +182,35 @@ const AssetManagementPage = () => {
     setLifecycle({ mode: action, asset })
   }
 
+  const tabsBar = (
+    <AssetTabsBar
+      tab={tab}
+      counts={tabCounts}
+      hiddenTabs={[...(can.reviewRequests ? [] : (['Requests'] as const)), ...(can.manageSetup ? [] : (['Setup'] as const))]}
+      onChange={(t) => {
+        setTab(t)
+        setPage(1)
+      }}
+    />
+  )
+
   return (
     <div className="space-y-6">
       <PageHeader
-        title="Asset Management"
-        subtitle="Track and manage company assets like laptops, accessories, and office equipment."
+        display
+        eyebrow="Company assets · all offices"
+        title="Assets"
+        subtitle="Laptops, accessories and office equipment: who has what, and what's free."
         actions={
           <>
             {can.create && (
               <button
                 type="button"
                 onClick={() => setAddOpen(true)}
-                className="flex items-center justify-center gap-1.5 rounded-control bg-primary px-4 py-2 text-sm font-semibold text-on-primary transition hover:bg-primary-container"
+                className="flex h-11 items-center justify-center gap-1.5 rounded-full bg-accent px-5 text-sm font-semibold text-on-accent transition hover:bg-accent-hover"
               >
                 <Plus size={16} />
-                Add Asset
+                Add asset
               </button>
             )}
           </>
@@ -205,16 +219,20 @@ const AssetManagementPage = () => {
 
       <AssetStatsRow counts={data?.stats} />
 
-      <div className="space-y-4">
-        <AssetTabsBar
-          tab={tab}
-          counts={tabCounts}
-          hiddenTabs={[...(can.reviewRequests ? [] : (['Requests'] as const)), ...(can.manageSetup ? [] : (['Setup'] as const))]}
-          onChange={(t) => {
-            setTab(t)
+      {can.reviewRequests && tab !== 'Requests' && pendingRequests && (
+        <AssetRequestsBanner
+          requests={pendingRequests.items}
+          pendingCount={pendingRequests.pendingCount}
+          inStock={data?.stats?.IN_STOCK ?? 0}
+          onReview={() => {
+            setTab('Requests')
             setPage(1)
           }}
         />
+      )}
+
+      <div className="space-y-4">
+        {tab === 'Requests' || tab === 'Setup' ? tabsBar : null}
 
         {tab === 'Requests' ? (
           <Suspense fallback={<CardSkeleton lines={6} label="Loading requests" />}>
@@ -228,45 +246,47 @@ const AssetManagementPage = () => {
           </Suspense>
         ) : (
           <>
-            <AssetFilterBar
-              search={search}
-              categoryId={categoryId}
-              departmentId={departmentId}
-              categories={filters?.categories ?? []}
-              departments={filters?.departments ?? []}
-              hasFilters={hasFilters}
-              onSearchChange={(value) => {
-                setSearch(value)
-                setPage(1)
-              }}
-              onCategoryChange={(value) => {
-                setCategoryId(value)
-                setPage(1)
-              }}
-              onDepartmentChange={(value) => {
-                setDepartmentId(value)
-                setPage(1)
-              }}
-              onReset={resetFilters}
+            <AssetTable
+              assets={items}
+              loading={isLoading}
+              error={error ? getApiErrorMessage(error, 'Could not load assets.') : undefined}
+              toolbar={
+                <>
+                  {tabsBar}
+                  <AssetFilterBar
+                    search={search}
+                    categoryId={categoryId}
+                    departmentId={departmentId}
+                    categories={filters?.categories ?? []}
+                    departments={filters?.departments ?? []}
+                    hasFilters={hasFilters}
+                    total={total}
+                    onSearchChange={(value) => {
+                      setSearch(value)
+                      setPage(1)
+                    }}
+                    onCategoryChange={(value) => {
+                      setCategoryId(value)
+                      setPage(1)
+                    }}
+                    onDepartmentChange={(value) => {
+                      setDepartmentId(value)
+                      setPage(1)
+                    }}
+                    onReset={resetFilters}
+                  />
+                </>
+              }
+              selectedId={selectedId}
+              total={total}
+              rangeStart={rangeStart}
+              rangeEnd={rangeEnd}
+              page={currentPage}
+              totalPages={totalPages}
+              onPageChange={setPage}
+              onSelect={selectAsset}
+              onAction={runAction}
             />
-
-            {error ? (
-              <ErrorState message={getApiErrorMessage(error, 'Could not load assets.')} />
-            ) : (
-              <AssetTable
-                assets={items}
-                loading={isLoading}
-                selectedId={selectedId}
-                total={total}
-                rangeStart={rangeStart}
-                rangeEnd={rangeEnd}
-                page={currentPage}
-                totalPages={totalPages}
-                onPageChange={setPage}
-                onSelect={selectAsset}
-                onAction={runAction}
-              />
-            )}
           </>
         )}
       </div>

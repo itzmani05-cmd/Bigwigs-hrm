@@ -9,7 +9,7 @@ import { useWeekAttendance } from '../../lib/weekAttendance'
 import { useCountUp, useInView } from '../../hooks/useCountUp'
 import { Card, CardHeader } from '../ui/Card'
 import ChartTooltip from '../ui/ChartTooltip'
-import CountUp from '../ui/CountUp'
+import CountUp from '../anim/CountUp'
 import { ErrorState } from '../ui/States'
 
 const axisTick = { fontSize: 11, fill: 'var(--color-on-surface-variant)' }

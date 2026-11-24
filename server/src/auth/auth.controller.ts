@@ -42,20 +42,18 @@ const AUTH_THROTTLE = { default: { limit: 5, ttl: 60_000 } };
 export class AuthController {
   constructor(private readonly authService: AuthService) {}
 
+  @Get('signup-roles')
+  signupRoles() {
+    return this.authService.listSignupRoles();
+  }
+
   @Throttle(AUTH_THROTTLE)
   @Post('register')
   @HttpCode(HttpStatus.CREATED)
-  async register(
-    @Body() dto: RegisterDto,
-    @Req() req: Request,
-    @Res({ passthrough: true }) res: Response,
-  ) {
-    const { accessToken, user } = await this.authService.register(dto, {
-      ipAddress: req.ip,
-      userAgent: req.headers['user-agent'],
-    });
-    this.setAuthCookie(res, accessToken);
-    return { user };
+  async register(@Body() dto: RegisterDto) {
+    // No cookie: a new account must be approved before it can sign in.
+    const { user } = await this.authService.register(dto);
+    return { user, pendingApproval: true };
   }
 
   @Throttle(AUTH_THROTTLE)
@@ -93,6 +91,14 @@ export class AuthController {
   }
 
   @Throttle(AUTH_THROTTLE)
+  @UseGuards(JwtAuthGuard)
+  @Post('me/complete-setup')
+  @HttpCode(HttpStatus.OK)
+  async completeSetup(@CurrentUser() user: User) {
+    await this.authService.completeSetup(user);
+    return this.authService.getCurrentUserProfile(user);
+  }
+
   @Post('forgot-password')
   @HttpCode(HttpStatus.OK)
   async forgotPassword(@Body() dto: ForgotPasswordDto) {

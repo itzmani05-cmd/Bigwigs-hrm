@@ -12,7 +12,9 @@ import { ApiTags } from '@nestjs/swagger';
 import { AuditService } from '../audit/audit.service';
 import { CurrentUser } from '../auth/current-user.decorator';
 import { JwtAuthGuard } from '../auth/jwt-auth.guard';
+import { NotificationsService } from '../notifications/notifications.service';
 import type { User } from '../../generated/prisma/client';
+import { ApproveRoleRequestDto } from './dto/approve-role-request.dto';
 import { AssignRoleDto } from './dto/assign-role.dto';
 import { PermissionsGuard } from './permissions.guard';
 import { RbacService } from './rbac.service';
@@ -71,5 +73,70 @@ export class UserRolesController {
       metadata: { roleId },
     });
     return { message: 'Role removed' };
+  }
+}
+
+@ApiTags('user-roles')
+@UseGuards(JwtAuthGuard, PermissionsGuard)
+@Controller('users/role-requests')
+export class RoleRequestsController {
+  constructor(
+    private readonly rbacService: RbacService,
+    private readonly auditService: AuditService,
+    private readonly notifications: NotificationsService,
+  ) {}
+
+  @Get()
+  @RequirePermissions('user-roles:assign')
+  list() {
+    return this.rbacService.listRoleRequests();
+  }
+
+  @Post(':userId/approve')
+  @RequirePermissions('user-roles:assign')
+  async approve(
+    @Param('userId', ParseUUIDPipe) userId: string,
+    @Body() dto: ApproveRoleRequestDto,
+    @CurrentUser() currentUser: User,
+  ) {
+    const { roleId, roleName } = await this.rbacService.approveRoleRequest(
+      userId,
+      currentUser.id,
+      dto.roleId,
+    );
+    await this.auditService.log({
+      actorId: currentUser.id,
+      action: 'ROLE_REQUEST_APPROVED',
+      entityType: 'User',
+      entityId: userId,
+      metadata: { roleId },
+    });
+    // Confirmation email to the person who signed up (never throws).
+    await this.notifications.notify([userId], {
+      type: 'ROLE_REQUEST_APPROVED',
+      title: 'Your account is approved',
+      body: `Your request for the ${roleName} role was approved. You can now sign in and start using your account.`,
+      link: '/dashboard',
+      entityType: 'User',
+      entityId: userId,
+      email: true,
+    });
+    return { message: 'Role request approved' };
+  }
+
+  @Delete(':userId')
+  @RequirePermissions('user-roles:assign')
+  async reject(
+    @Param('userId', ParseUUIDPipe) userId: string,
+    @CurrentUser() currentUser: User,
+  ) {
+    await this.rbacService.rejectRoleRequest(userId);
+    await this.auditService.log({
+      actorId: currentUser.id,
+      action: 'ROLE_REQUEST_REJECTED',
+      entityType: 'User',
+      entityId: userId,
+    });
+    return { message: 'Role request rejected' };
   }
 }

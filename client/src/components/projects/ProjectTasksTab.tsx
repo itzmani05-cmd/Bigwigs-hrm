@@ -1,11 +1,10 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { Plus, Table2, UserRound } from 'lucide-react'
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { toast } from 'sonner'
 import BoardTableView from './BoardTableView'
 import NewTaskModal, { type NewTaskInput } from './NewTaskModal'
 import TaskDetailModal from './TaskDetailModal'
-import { buttonClass } from '../ui/Button'
 import FilterBar, { filterFieldClass, type FilterChip } from '../ui/FilterBar'
 import { EmptyState, ErrorState } from '../ui/States'
 import { TableSkeleton } from '../ui/Skeleton'
@@ -24,17 +23,32 @@ const toolbarInput =
  * the UI: the server hands back the project's one task board (creating a
  * default one on first open), and its groups are the columns.
  */
-const ProjectTasksTab = ({ projectId }: { projectId: string }) => {
+const ProjectTasksTab = ({
+  projectId,
+  startCreating = false,
+  onCreatingStarted,
+}: {
+  projectId: string
+  /** The page header's "Add task" button opens the New task dialog straight away. */
+  startCreating?: boolean
+  onCreatingStarted?: () => void
+}) => {
   const { hasPermission, profile } = useAuth()
   const queryClient = useQueryClient()
   const confirm = useConfirm()
   const [activeTaskId, setActiveTaskId] = useState<string | null>(null)
   const [creatingTask, setCreatingTask] = useState(false)
+  useEffect(() => {
+    if (!startCreating) return
+    setCreatingTask(true)
+    onCreatingStarted?.()
+  }, [startCreating, onCreatingStarted])
   const [addingGroup, setAddingGroup] = useState(false)
   const [groupName, setGroupName] = useState('')
   const [search, setSearch] = useState('')
   const [priority, setPriority] = useState('')
   const [mineOnly, setMineOnly] = useState(false)
+  const [assigneeId, setAssigneeId] = useState('')
 
   const boardKey = ['project-task-board', projectId]
   const { data: board, isLoading: boardLoading, error: boardError } = useQuery({
@@ -91,6 +105,30 @@ const ProjectTasksTab = ({ projectId }: { projectId: string }) => {
     onError: (error) => toastApiError(error, 'Could not delete column.'),
   })
 
+  // The checkbox moves a task into the board's done column, or back to the first open one.
+  const toggleDoneMutation = useMutation({
+    mutationFn: async ({ taskId, groupId }: { taskId: string; groupId: string }) =>
+      (await api.patch(`/tasks/${taskId}/move`, { groupId })).data,
+    onSuccess: refreshTasks,
+    onError: (error) => toastApiError(error, 'Could not update task.'),
+  })
+
+  const dueDateMutation = useMutation({
+    mutationFn: async ({ taskId, dueDate }: { taskId: string; dueDate: string | null }) =>
+      (await api.patch(`/tasks/${taskId}`, { dueDate })).data,
+    onSuccess: refreshTasks,
+    onError: (error) => toastApiError(error, 'Could not set the due date.'),
+  })
+
+  const deleteTaskMutation = useMutation({
+    mutationFn: async (taskId: string) => api.delete(`/tasks/${taskId}`),
+    onSuccess: () => {
+      refreshTasks()
+      toast.success('Task deleted')
+    },
+    onError: (error) => toastApiError(error, 'Could not delete task.'),
+  })
+
   const reorderGroupsMutation = useMutation({
     mutationFn: async (orderedIds: string[]) =>
       (await api.patch(`/boards/${boardId}/groups/reorder`, { groups: orderedIds.map((id) => ({ id })) })).data,
@@ -120,20 +158,50 @@ const ProjectTasksTab = ({ projectId }: { projectId: string }) => {
 
   // Filters only change what is shown; hidden tasks keep their order.
   const query = search.trim().toLowerCase()
-  const isFiltered = Boolean(query || priority || mineOnly)
+  const isFiltered = Boolean(query || priority || mineOnly || assigneeId)
   const matches = (task: Task) =>
     (!query || task.title.toLowerCase().includes(query) || task.description?.toLowerCase().includes(query)) &&
     (!priority || task.priority === priority) &&
+    (!assigneeId || task.assignees.some((assignee) => assignee.employeeId === assigneeId)) &&
     (!mineOnly || task.assignees.some((assignee) => assignee.employeeId === profile?.employeeId))
+
+  // People who actually have tasks here, for the Assignee filter.
+  const assigneeOptions = new Map<string, string>()
+  for (const task of allTasks) {
+    for (const assignee of task.assignees) {
+      const { employee } = assignee
+      assigneeOptions.set(assignee.employeeId, employee.displayName || [employee.firstName, employee.lastName].filter(Boolean).join(' '))
+    }
+  }
   const visibleByGroup = new Map<string, Task[]>()
   for (const [groupId, groupTasks] of tasksByGroup) {
     visibleByGroup.set(groupId, isFiltered ? groupTasks.filter(matches) : groupTasks)
   }
 
   const canCreateTask = hasPermission('tasks:create')
+  const canUpdateTask = hasPermission('tasks:update')
+  const canDeleteTask = hasPermission('tasks:delete')
   const canManageGroup = hasPermission('board-groups:manage')
 
+  const toggleDone = (task: Task) => {
+    const target = task.group?.isDone ?? groups.find((group) => group.id === task.groupId)?.isDone
+      ? groups.find((group) => !group.isDone)
+      : groups.find((group) => group.isDone)
+    if (!target) {
+      toast.info('Add a done column to mark tasks as finished.')
+      return
+    }
+    toggleDoneMutation.mutate({ taskId: task.id, groupId: target.id })
+  }
+
+  const deleteTask = async (task: Task) => {
+    if (await confirm({ title: `Delete "${task.title}"?`, message: 'The task, its comments and attachments are removed permanently.', confirmLabel: 'Delete' })) {
+      deleteTaskMutation.mutate(task.id)
+    }
+  }
+
   const filterChips: FilterChip[] = []
+  if (assigneeId) filterChips.push({ label: `Assignee: ${assigneeOptions.get(assigneeId) ?? 'Selected'}`, onRemove: () => setAssigneeId('') })
   if (priority) filterChips.push({ label: `Priority: ${priority.charAt(0) + priority.slice(1).toLowerCase()}`, onRemove: () => setPriority('') })
   if (mineOnly) filterChips.push({ label: 'My tasks', onRemove: () => setMineOnly(false) })
   if (query) filterChips.push({ label: `Search: ${search.trim()}`, onRemove: () => setSearch('') })
@@ -142,6 +210,7 @@ const ProjectTasksTab = ({ projectId }: { projectId: string }) => {
     setSearch('')
     setPriority('')
     setMineOnly(false)
+    setAssigneeId('')
   }
 
   const moveGroup = (groupId: string, direction: -1 | 1) => {
@@ -198,22 +267,21 @@ const ProjectTasksTab = ({ projectId }: { projectId: string }) => {
         onReset={clearFilters}
         hasFilters={isFiltered}
         chips={filterChips.length > 1 ? filterChips : undefined}
-        trailing={
-          <>
-            {canCreateTask && groups.length > 0 && (
-              <button type="button" onClick={() => setCreatingTask(true)} className={`${buttonClass('primary')} h-12 rounded-lg`}>
-                <Plus size={16} />
-                Add task
-              </button>
-            )}
-          </>
-        }
+        compact
       >
         <select value={priority} onChange={(event) => setPriority(event.target.value)} aria-label="Priority" className={filterFieldClass}>
-          <option value="">All Priorities</option>
+          <option value="">Priority</option>
           {PRIORITY_OPTIONS.map((option) => (
             <option key={option} value={option}>
               {option.charAt(0) + option.slice(1).toLowerCase()}
+            </option>
+          ))}
+        </select>
+        <select value={assigneeId} onChange={(event) => setAssigneeId(event.target.value)} aria-label="Assignee" className={filterFieldClass}>
+          <option value="">Assignee</option>
+          {[...assigneeOptions].map(([id, name]) => (
+            <option key={id} value={id}>
+              {name}
             </option>
           ))}
         </select>
@@ -222,7 +290,7 @@ const ProjectTasksTab = ({ projectId }: { projectId: string }) => {
             type="button"
             onClick={() => setMineOnly((value) => !value)}
             aria-pressed={mineOnly}
-            className={`flex h-12 items-center justify-center gap-2 rounded-lg border px-4 text-sm font-semibold transition max-sm:w-full ${
+            className={`flex h-9 items-center justify-center gap-2 rounded-control border px-3 text-[13px] font-semibold transition max-sm:w-full ${
               mineOnly
                 ? 'border-primary/40 bg-primary/10 text-primary'
                 : 'border-border-base bg-surface-container-lowest text-on-surface-variant hover:text-on-surface'
@@ -251,7 +319,12 @@ const ProjectTasksTab = ({ projectId }: { projectId: string }) => {
           onTaskClick={(task) => setActiveTaskId(task.id)}
           onAddTask={(groupId, title) => createTaskMutation.mutate({ groupId, title })}
           canCreateTask={canCreateTask}
+          canUpdateTask={canUpdateTask}
+          canDeleteTask={canDeleteTask}
           canManageGroup={canManageGroup}
+          onToggleDone={toggleDone}
+          onSetDueDate={(task, dueDate) => dueDateMutation.mutate({ taskId: task.id, dueDate })}
+          onDeleteTask={deleteTask}
           onRenameGroup={(groupId, name) => renameGroupMutation.mutate({ groupId, name })}
           onDeleteGroup={deleteGroup}
           onMoveGroup={moveGroup}

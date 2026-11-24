@@ -6,14 +6,20 @@ import { renderWithProviders } from '../../test/utils'
 import type { LeaveRequest } from '../../types/api'
 import PendingApprovals from './PendingApprovals'
 
+// Approvers who can't read the whole company still get the list and the decision buttons.
+vi.mock('../../context/AuthContext', () => ({ useAuth: () => ({ hasPermission: () => false }) }))
+
 const pending = {
   id: 'lr-1',
   startDate: '2026-10-10T00:00:00.000Z',
   endDate: '2026-10-11T00:00:00.000Z',
+  appliedAt: '2026-10-01T09:00:00.000Z',
   durationDays: 2,
+  isHalfDay: false,
   reason: 'Family function',
   status: 'PENDING',
-  employee: { firstName: 'Priya', lastName: 'Raman', displayName: null },
+  approvals: [],
+  employee: { id: 'e-1', employeeCode: 'EMP001', firstName: 'Priya', lastName: 'Raman', displayName: null, departmentId: null, department: null, designation: { name: 'Analyst' } },
   leaveType: { name: 'Casual Leave' },
 } as unknown as LeaveRequest
 
@@ -31,8 +37,9 @@ describe('PendingApprovals', () => {
     const get = vi.spyOn(api, 'get').mockResolvedValue({ data: [pending] })
     renderWithProviders(<PendingApprovals />)
 
-    expect(await screen.findByText('Priya Raman')).toBeInTheDocument()
-    expect(screen.getByText(/Family function/)).toBeInTheDocument()
+    // Once in the list and once in the detail pane, which opens the first request.
+    expect((await screen.findAllByText('Priya Raman')).length).toBeGreaterThan(0)
+    expect(screen.getAllByText(/Family function/).length).toBeGreaterThan(0)
     expect(get).toHaveBeenCalledWith('/leave-requests/pending-approvals')
   })
 
@@ -41,7 +48,7 @@ describe('PendingApprovals', () => {
     const post = vi.spyOn(api, 'post').mockResolvedValue({ data: {} })
     renderWithProviders(<PendingApprovals />)
 
-    await userEvent.type(await screen.findByPlaceholderText('Add a comment (optional)'), 'Enjoy')
+    await userEvent.type(await screen.findByPlaceholderText('Enjoy your break, or ask for a handover first'), 'Enjoy')
     await userEvent.click(screen.getByRole('button', { name: 'Approve' }))
 
     await waitFor(() => expect(post).toHaveBeenCalledWith('/leave-requests/lr-1/approve', { comments: 'Enjoy' }))
@@ -49,7 +56,7 @@ describe('PendingApprovals', () => {
 
   it.each([
     ['Reject', 'reject'],
-    ['Send back', 'send-back'],
+    ['Send back for changes', 'send-back'],
   ])('%s calls the matching endpoint', async (label, action) => {
     vi.spyOn(api, 'get').mockResolvedValue({ data: [pending] })
     const post = vi.spyOn(api, 'post').mockResolvedValue({ data: {} })

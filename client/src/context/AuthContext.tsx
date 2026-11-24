@@ -13,6 +13,7 @@ interface RegisterPayload {
   fullName: string
   email: string
   password: string
+  requestedRoleId?: string
 }
 
 interface AuthContextValue {
@@ -21,7 +22,8 @@ interface AuthContextValue {
   isAuthenticated: boolean
   hasPermission: (permission: string) => boolean
   login: (payload: LoginPayload) => Promise<CurrentUserProfile>
-  register: (payload: RegisterPayload) => Promise<CurrentUserProfile>
+  /** Creates the account only; it cannot sign in until an administrator approves it. */
+  register: (payload: RegisterPayload) => Promise<void>
   logout: () => Promise<void>
   refresh: () => Promise<unknown>
 }
@@ -71,11 +73,8 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
         queryClient.setQueryData(ME_QUERY_KEY, me)
         return me
       },
-      register: async ({ fullName, email, password }) => {
-        await api.post('/auth/register', { fullName, email, password })
-        const { data: me } = await api.get<CurrentUserProfile>('/auth/me')
-        queryClient.setQueryData(ME_QUERY_KEY, me)
-        return me
+      register: async ({ fullName, email, password, requestedRoleId }) => {
+        await api.post('/auth/register', { fullName, email, password, requestedRoleId })
       },
       logout: async () => {
         await api.post('/auth/logout')

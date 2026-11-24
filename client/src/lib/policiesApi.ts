@@ -72,3 +72,17 @@ export const deletePolicy = (id: string) => api.delete(`/policies/${id}`).then((
 
 export const fetchPolicyUrl = (id: string) =>
   api.get<{ url: string }>(`/policies/${id}/url`).then((r) => r.data.url)
+
+export interface PolicyAcknowledgement {
+  policyId: string
+  acknowledgedAt: string
+}
+
+export const POLICY_ACKNOWLEDGEMENTS_KEY = ['policy-acknowledgements', 'me'] as const
+
+/** Policies the signed-in employee has already confirmed. */
+export const fetchMyPolicyAcknowledgements = () =>
+  api.get<PolicyAcknowledgement[]>('/policies/acknowledgements/me').then((r) => r.data)
+
+export const acknowledgePolicy = (id: string) =>
+  api.post<PolicyAcknowledgement>(`/policies/${id}/acknowledge`).then((r) => r.data)

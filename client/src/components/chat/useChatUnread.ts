@@ -30,5 +30,7 @@ export const useChatUnread = () => {
 
   const hasUnread = channels.some((channel) => channel.unreadCount > 0)
 
-  return { company, byProject, hasUnread }
+  const total = channels.reduce((sum, channel) => sum + channel.unreadCount, 0)
+
+  return { company, byProject, hasUnread, total }
 }

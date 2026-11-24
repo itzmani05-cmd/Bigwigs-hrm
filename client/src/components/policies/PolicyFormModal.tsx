@@ -1,5 +1,6 @@
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { FileText, UploadCloud } from 'lucide-react'
 import { useForm } from 'react-hook-form'
 import { toast } from 'sonner'
 import { z } from 'zod'
@@ -52,6 +53,7 @@ const PolicyFormModal = ({ policy, onClose }: PolicyFormModalProps) => {
   const {
     register,
     handleSubmit,
+    watch,
     formState: { errors },
   } = useForm<FormValues>({
     resolver: zodResolver(schema(isEdit)),
@@ -61,6 +63,8 @@ const PolicyFormModal = ({ policy, onClose }: PolicyFormModalProps) => {
       description: policy?.description ?? '',
     },
   })
+
+  const picked = watch('file')?.[0]
 
   const save = useMutation({
     mutationFn: (values: FormValues) => {
@@ -82,18 +86,18 @@ const PolicyFormModal = ({ policy, onClose }: PolicyFormModalProps) => {
   })
 
   return (
-    <Modal title={isEdit ? 'Edit policy' : 'Upload policy'} onClose={onClose} widthClassName="max-w-xl">
-      <form className="space-y-4 overflow-y-auto p-5" onSubmit={handleSubmit((values) => save.mutate(values))} noValidate>
+    <Modal title={isEdit ? 'Edit policy' : 'Upload policy'} subtitle={isEdit ? 'Change the details, or replace the document.' : 'Add a document everyone can read.'} onClose={onClose} widthClassName="max-w-xl">
+      <form className="space-y-5" onSubmit={handleSubmit((values) => save.mutate(values))} noValidate>
         <label className="block">
-          <span className="mb-1 block text-xs font-semibold text-on-surface">Title</span>
-          <input className={inputClass} placeholder="e.g. Leave policy 2026" {...register('title')} />
+          <span className="mb-1.5 block text-sm font-semibold text-on-surface">Title</span>
+          <input className={`${inputClass} h-11 rounded-[12px]`} placeholder="e.g. Leave policy 2026" {...register('title')} />
           {errors.title && <span className="mt-1 block text-xs text-danger-text">{errors.title.message}</span>}
         </label>
 
         <label className="block">
-          <span className="mb-1 block text-xs font-semibold text-on-surface">Category</span>
+          <span className="mb-1.5 block text-sm font-semibold text-on-surface">Category</span>
           <input
-            className={inputClass}
+            className={`${inputClass} h-11 rounded-[12px]`}
             list="policy-category-options"
             placeholder="Pick one or type your own"
             autoComplete="off"
@@ -108,12 +112,12 @@ const PolicyFormModal = ({ policy, onClose }: PolicyFormModalProps) => {
         </label>
 
         <label className="block">
-          <span className="mb-1 block text-xs font-semibold text-on-surface">
+          <span className="mb-1.5 block text-sm font-semibold text-on-surface">
             Description <span className="font-normal text-on-surface-variant">(optional)</span>
           </span>
           <textarea
             rows={3}
-            className={inputClass}
+            className={`${inputClass} rounded-[12px]`}
             placeholder="What this policy covers and who it applies to"
             {...register('description')}
           />
@@ -121,18 +125,20 @@ const PolicyFormModal = ({ policy, onClose }: PolicyFormModalProps) => {
         </label>
 
         <label className="block">
-          <span className="mb-1 block text-xs font-semibold text-on-surface">
+          <span className="mb-1.5 block text-sm font-semibold text-on-surface">
             {isEdit ? 'Replace file' : 'File'}{' '}
             <span className="font-normal text-on-surface-variant">
               ({POLICY_FILE_LABEL}, max {MAX_POLICY_LABEL})
             </span>
           </span>
-          <input
-            type="file"
-            accept={POLICY_FILE_ACCEPT}
-            className={`${inputClass} file:mr-3 file:rounded-control file:border-0 file:bg-primary/10 file:px-3 file:py-1 file:text-sm file:font-semibold file:text-primary`}
-            {...register('file')}
-          />
+          <span className="flex cursor-pointer flex-col items-center gap-1 rounded-[12px] border border-dashed border-outline bg-page/50 px-4 py-6 text-center transition hover:border-accent hover:bg-accent-tint-2">
+            {picked ? <FileText size={24} className="text-accent" aria-hidden="true" /> : <UploadCloud size={24} className="text-accent" aria-hidden="true" />}
+            <span className="text-sm font-semibold text-on-surface">{picked ? picked.name : isEdit ? 'Click to choose a replacement' : 'Click to choose a file'}</span>
+            <span className="text-xs text-on-surface-variant">
+              {picked ? `${(picked.size / 1024 / 1024).toFixed(picked.size > 1024 * 1024 ? 1 : 2)} MB` : isEdit && policy?.fileName ? `Current file: ${policy.fileName}` : 'Drag and drop works too'}
+            </span>
+            <input type="file" accept={POLICY_FILE_ACCEPT} className="sr-only" {...register('file')} />
+          </span>
           {isEdit && !errors.file && (
             <span className="mt-1 block text-xs text-on-surface-variant">
               Current file: {policy?.fileName}. Leave empty to keep it.
@@ -141,19 +147,15 @@ const PolicyFormModal = ({ policy, onClose }: PolicyFormModalProps) => {
           {errors.file && <span className="mt-1 block text-xs text-danger-text">{errors.file.message}</span>}
         </label>
 
-        <div className="flex justify-end gap-2 pt-1">
-          <button
-            type="button"
-            onClick={onClose}
-            className="rounded-control px-4 py-2 text-sm font-semibold text-on-surface-variant hover:bg-surface-container-low"
-          >
+        <div className="flex justify-end gap-2 border-t border-border-base pt-4">
+          <button type="button" onClick={onClose} className="h-11 rounded-full px-5 text-sm font-semibold text-on-surface-variant hover:bg-page">
             Cancel
           </button>
           <button
             type="submit"
             disabled={save.isPending}
             aria-busy={save.isPending}
-            className="rounded-control bg-primary px-4 py-2 text-sm font-semibold text-on-primary hover:bg-primary-container disabled:opacity-50"
+            className="h-11 rounded-full bg-accent px-6 text-sm font-semibold text-on-accent hover:bg-accent-hover disabled:opacity-50"
           >
             {save.isPending ? 'Saving…' : isEdit ? 'Save changes' : 'Upload'}
           </button>

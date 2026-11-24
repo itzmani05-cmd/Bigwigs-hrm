@@ -138,17 +138,17 @@ const StickyNotesPopover = () => {
       <button
         type="button"
         onClick={() => setOpen((value) => !value)}
-        className="hidden h-8 w-8 items-center justify-center rounded-surface text-on-surface-variant transition-all hover:bg-surface-container active:scale-95 sm:flex"
+        className="hidden h-10 w-10 items-center justify-center rounded-full border border-border-base bg-header text-on-surface transition-colors hover:bg-page active:scale-95 focus-visible:border-sidebar-accent focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-sidebar-active sm:flex"
         aria-label="Sticky notes"
         title="Sticky notes"
         aria-expanded={open}
       >
-        <StickyNoteIcon size={18} strokeWidth={1.75} />
+        <StickyNoteIcon size={18} strokeWidth={1.8} />
       </button>
 
       {open && (
         <div
-          className="absolute right-0 top-full z-20 mt-1.5 flex max-h-[calc(var(--app-vh)*80)] w-[min(22rem,calc(var(--app-vw)*90))] flex-col overflow-hidden rounded-control border border-border-base bg-surface-container-lowest shadow-lg"
+          className="menu-pop absolute right-0 top-full z-20 mt-1.5 flex max-h-[calc(var(--app-vh)*80)] w-[min(22rem,calc(var(--app-vw)*90))] flex-col overflow-hidden rounded-control border border-border-base bg-surface-container-lowest shadow-lg"
           role="dialog"
           aria-label="Sticky notes"
         >
@@ -229,7 +229,7 @@ const StickyNotesPopover = () => {
                     {menuOpenId === note.id && (
                       <div
                         onClick={(event) => event.stopPropagation()}
-                        className="absolute right-0 top-full z-30 mt-1 w-32 rounded-control border border-border-base bg-surface py-1 shadow-lg"
+                        className="menu-pop absolute right-0 top-full z-30 mt-1 w-32 rounded-control border border-border-base bg-surface py-1 shadow-lg"
                       >
                         <button type="button" onClick={() => openEdit(note)} className={menuItemClass}>
                           Edit

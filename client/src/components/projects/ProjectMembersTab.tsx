@@ -4,8 +4,8 @@ import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { toast } from 'sonner'
 import Avatar from '../ui/Avatar'
-import Badge from '../ui/Badge'
 import { Card } from '../ui/Card'
+import StatStrip, { type StatItem } from '../ui/StatStrip'
 import Modal from '../ui/Modal'
 import { EmptyState, ErrorState } from '../ui/States'
 import { ListSkeleton, TableSkeleton } from '../ui/Skeleton'
@@ -18,6 +18,7 @@ import { formatMinutes } from '../../lib/duration'
 import type { Employee, PaginatedResult, ProjectMember } from '../../types/api'
 import { employeePhotoSrc } from '../../lib/employeePhoto'
 import { inputClass } from '../ui/formStyles'
+import { GrowBar } from '../anim/GrowBar'
 
 const ROLES = ['OWNER', 'MANAGER', 'MEMBER', 'VIEWER'] as const
 type Role = (typeof ROLES)[number]
@@ -194,15 +195,17 @@ const AddMemberForm = ({
 const ManageMembersModal = ({
   projectId,
   members,
+  startOnAdd = false,
   onClose,
 }: {
   projectId: string
   members: ProjectMember[]
+  startOnAdd?: boolean
   onClose: () => void
 }) => {
   const queryClient = useQueryClient()
   const { profile } = useAuth()
-  const [view, setView] = useState<'list' | 'add'>('list')
+  const [view, setView] = useState<'list' | 'add'>(startOnAdd ? 'add' : 'list')
   const [removing, setRemoving] = useState<ProjectMember | null>(null)
   const [search, setSearch] = useState('')
 
@@ -376,11 +379,20 @@ const ManageMembersModal = ({
 // Wide screens: with attendance the Joined column makes way for the attendance columns.
 const GRID = 'lg:grid lg:grid-cols-[minmax(0,2.4fr)_minmax(0,1.6fr)_7.5rem_7rem] lg:items-center lg:gap-4'
 const GRID_ATTENDANCE =
-  'lg:grid lg:grid-cols-[minmax(0,2.2fr)_minmax(0,1.4fr)_7.5rem_7rem_5rem_7rem] lg:items-center lg:gap-3'
+  'lg:grid lg:grid-cols-[minmax(220px,2.2fr)_minmax(150px,1.5fr)_minmax(110px,1fr)_minmax(150px,1.4fr)_minmax(120px,1.2fr)_88px] lg:items-center lg:gap-4'
+
+type TodayState = { label: string; text: string; dot: string }
+const TODAY_STATES: Record<string, TodayState> = {
+  ON_TIME: { label: 'On time', text: 'text-success-text', dot: 'bg-success' },
+  LATE: { label: 'Late', text: 'text-warning-text', dot: 'bg-warning' },
+  ABSENT: { label: 'Absent', text: 'text-danger-text', dot: 'bg-danger' },
+  ON_LEAVE: { label: 'On leave', text: 'text-warning-text', dot: 'bg-warning' },
+  NOT_IN: { label: 'Not in yet', text: 'text-on-surface-variant', dot: 'bg-outline' },
+}
 
 const ProjectMembersTab = ({ projectId }: { projectId: string }) => {
   const { hasPermission, profile } = useAuth()
-  const [managing, setManaging] = useState(false)
+  const [managing, setManaging] = useState<false | 'list' | 'add'>(false)
   const [search, setSearch] = useState('')
   const [roleFilter, setRoleFilter] = useState<Role | ''>('')
 
@@ -429,65 +441,121 @@ const ProjectMembersTab = ({ projectId }: { projectId: string }) => {
   const roleCounts = ROLES.map((role) => ({ role, count: all.filter((member) => member.role === role).length }))
   const hasFilters = Boolean(query || roleFilter)
 
+  // Figures for the strip above the team table (attendance ones only for people who may see everyone's attendance).
+  const memberIds = new Set(all.map((member) => member.employeeId))
+  const viewers = all.filter((member) => member.role === 'VIEWER').length
+  const todayRecords = (todayQuery.data?.items ?? []).filter((record) => memberIds.has(record.employeeId))
+  const inToday = todayRecords.filter((record) => record.checkInAt).length
+  const lateToday = todayRecords.filter((record) => record.status === 'LATE').length
+  const notIn = all.filter((member) => !todayRecords.some((record) => record.employeeId === member.employeeId && record.checkInAt))
+  const monthRows = all.map((member) => monthByEmployee.get(member.employeeId)).filter((row) => row !== undefined)
+  const absences = monthRows.reduce((sum, row) => sum + row.absent, 0)
+  const absentPeople = monthRows.filter((row) => row.absent > 0).length
+  const monthMinutes = monthRows.reduce((sum, row) => sum + row.workMinutes, 0)
+  const monthName = new Date(`${todayKey}T00:00:00`).toLocaleString('en-IN', { month: 'short' })
+  const owners = all.filter((member) => member.role === 'OWNER').length
+  const stripItems: StatItem[] = [
+    {
+      label: 'Members',
+      value: all.length,
+      chip: viewers ? { text: `${viewers} ${viewers === 1 ? 'viewer' : 'viewers'}`, tone: 'neutral' } : undefined,
+      note: `${owners} ${owners === 1 ? 'owner' : 'owners'} · ${all.length - owners - viewers} members`,
+    },
+  ]
+  if (showAttendance) {
+    stripItems.push(
+      {
+        label: 'In today',
+        value: inToday,
+        loading: todayQuery.isLoading,
+        chip: lateToday ? { text: `${lateToday} late`, tone: 'bad' } : undefined,
+        note: notIn.length === 0 ? 'Everyone is in' : notIn.length === 1 ? `${personName(notIn[0].employee)} not checked in` : `${notIn.length} not checked in`,
+      },
+      {
+        label: `Absences · ${monthName}`,
+        value: absences,
+        loading: monthQuery.isLoading,
+        note: absences ? `across ${absentPeople} ${absentPeople === 1 ? 'person' : 'people'}` : 'No absences',
+      },
+      {
+        label: `Hours · ${monthName}`,
+        value: Math.round(monthMinutes / 60),
+        loading: monthQuery.isLoading,
+        note: monthRows.length ? `avg ${formatMinutes(Math.round(monthMinutes / monthRows.length))} per person` : undefined,
+      },
+    )
+  }
+
+  const maxMinutes = Math.max(0, ...monthRows.map((row) => row.workMinutes))
+  const todayState = (employeeId: string): TodayState => {
+    const record = todayByEmployee.get(employeeId)
+    if (!record?.checkInAt) return record?.status === 'ABSENT' ? TODAY_STATES.ABSENT : record?.status === 'ON_LEAVE' ? TODAY_STATES.ON_LEAVE : TODAY_STATES.NOT_IN
+    return record.status === 'LATE' ? TODAY_STATES.LATE : TODAY_STATES.ON_TIME
+  }
+
   const filterChip = (value: Role | '', label: string, count: number) => (
     <button
       key={value || 'all'}
       type="button"
       onClick={() => setRoleFilter(value)}
       aria-pressed={roleFilter === value}
-      className={`flex items-center gap-1.5 whitespace-nowrap rounded-full border px-3 py-1 text-xs font-semibold transition ${
-        roleFilter === value
-          ? 'border-primary bg-primary/10 text-primary'
-          : 'border-border-base text-on-surface-variant hover:border-outline-variant hover:text-on-surface'
+      className={`flex items-center gap-1.5 whitespace-nowrap rounded-full px-3.5 py-1.5 text-[13px] font-semibold transition ${
+        roleFilter === value ? 'bg-surface-container-lowest text-on-surface shadow-sm' : 'text-on-surface-variant hover:text-on-surface'
       }`}
     >
       {label}
-      <span className="tabular-nums opacity-70">{count}</span>
+      <span className="rounded-full bg-page px-1.5 text-[11px] tabular-nums text-on-surface-variant">{count}</span>
     </button>
   )
 
   return (
     <div className="space-y-gutter">
+      {!isLoading && <StatStrip items={stripItems} />}
       <Card className="overflow-hidden p-0">
-        <div className="flex flex-col gap-4 border-b border-border-base px-5 py-4">
-          <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-            <div>
-              <h2 className="text-base font-bold text-on-surface">Project team</h2>
-              <p className="text-sm text-on-surface-variant">
-                {all.length} {all.length === 1 ? 'person has' : 'people have'} access to this project.
-                {showAttendance && ` Attendance totals are for ${new Date(`${todayKey}T00:00:00`).toLocaleString('en-IN', { month: 'long', year: 'numeric' })}.`}
-              </p>
-            </div>
-            {canManage && (
-              <button
-                type="button"
-                onClick={() => setManaging(true)}
-                className="flex items-center justify-center gap-1.5 rounded-control bg-primary px-4 py-2 text-sm font-semibold text-on-primary transition hover:bg-primary-container"
-              >
-                <Settings2 size={16} />
-                Manage
-              </button>
-            )}
-          </div>
-
-          {all.length > 0 && (
-            <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
-              <div className="flex gap-2 overflow-x-auto pb-1 lg:pb-0" role="group" aria-label="Filter by role">
+        <div className="flex flex-col gap-3 border-b border-border-base px-5 py-4 lg:flex-row lg:items-center lg:justify-between">
+          <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
+            <h2 className="text-base font-bold text-on-surface">Project team</h2>
+            {all.length > 0 && (
+              <div className="flex max-w-full gap-1 overflow-x-auto rounded-full bg-page p-1" role="group" aria-label="Filter by role">
                 {filterChip('', 'All', all.length)}
                 {roleCounts.filter((entry) => entry.count > 0).map((entry) => filterChip(entry.role, ROLE_META[entry.role].label, entry.count))}
               </div>
-              <label className="relative block lg:w-72">
+            )}
+          </div>
+          <div className="flex flex-wrap items-center gap-2">
+            {all.length > 0 && (
+              <label className="relative block w-full sm:w-64">
                 <Search size={15} className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-on-surface-variant" />
                 <input
                   value={search}
                   onChange={(event) => setSearch(event.target.value)}
-                  placeholder="Search by name, email or team"
+                  placeholder="Name, email or team"
                   aria-label="Search members"
-                  className={`${inputClass} h-9 pl-9`}
+                  className={`${inputClass} h-10 rounded-full pl-9`}
                 />
               </label>
-            </div>
-          )}
+            )}
+            {canManage && all.length > 0 && (
+              <button
+                type="button"
+                onClick={() => setManaging('list')}
+                className="flex h-10 items-center justify-center gap-1.5 rounded-full border border-border-base px-4 text-sm font-semibold text-on-surface transition hover:bg-page"
+              >
+                <Settings2 size={15} />
+                Manage
+              </button>
+            )}
+            {canManage && (
+              <button
+                type="button"
+                onClick={() => setManaging('add')}
+                className="flex h-10 items-center justify-center gap-1.5 rounded-full bg-accent px-5 text-sm font-semibold text-on-accent transition hover:bg-accent-hover"
+              >
+                <UserPlus size={16} />
+                Add member
+              </button>
+            )}
+          </div>
         </div>
 
         {isLoading ? (
@@ -508,7 +576,7 @@ const ProjectMembersTab = ({ projectId }: { projectId: string }) => {
             {canManage && (
               <button
                 type="button"
-                onClick={() => setManaging(true)}
+                onClick={() => setManaging('add')}
                 className="rounded-control bg-primary px-4 py-2 text-sm font-semibold text-on-primary transition hover:bg-primary-container"
               >
                 Add the first member
@@ -533,19 +601,19 @@ const ProjectMembersTab = ({ projectId }: { projectId: string }) => {
           </div>
         ) : (
           <div>
-            <div className={`hidden border-b border-border-base bg-surface-container-low px-5 py-2.5 text-xs font-semibold uppercase tracking-wide text-on-surface-variant ${grid}`}>
+            <div className={`hidden border-b border-border-base bg-page/70 px-5 py-2.5 text-[11px] font-semibold uppercase tracking-wide text-on-surface-variant ${grid}`}>
               <span>Member</span>
               <span>Designation</span>
               {showAttendance ? (
                 <>
                   <span>Today</span>
-                  <span className="text-right">Present / Absent</span>
-                  <span className="text-right">Worked</span>
+                  <span>{monthName} attendance</span>
+                  <span>Hours</span>
                 </>
               ) : (
                 <span>Joined</span>
               )}
-              <span>Project role</span>
+              <span>Role</span>
             </div>
             <ul className="divide-y divide-border-base">
               {visible.map((member) => {
@@ -555,7 +623,15 @@ const ProjectMembersTab = ({ projectId }: { projectId: string }) => {
                 return (
                   <li key={member.id} className={`flex flex-col gap-3 px-5 py-3.5 transition-colors hover:bg-surface-container-low/60 ${grid}`}>
                     <div className="flex min-w-0 items-center gap-3">
-                      <Avatar name={name} src={employeePhotoSrc(member.employeeId, member.employee.profilePhotoUrl)} seed={seedFor(member.employeeId)} />
+                      <span className="relative shrink-0">
+                        <Avatar name={name} src={employeePhotoSrc(member.employeeId, member.employee.profilePhotoUrl)} seed={seedFor(member.employeeId)} />
+                        {showAttendance && !(todayQuery.isLoading || monthQuery.isLoading) && (
+                          <span
+                            title={todayState(member.employeeId).label}
+                            className={`absolute -bottom-0.5 -right-0.5 h-3 w-3 rounded-full border-2 border-surface-container-lowest ${todayState(member.employeeId).dot}`}
+                          />
+                        )}
+                      </span>
                       <div className="min-w-0">
                         <p className="flex items-center gap-2 text-sm font-semibold text-on-surface">
                           {canOpenProfiles ? (
@@ -592,41 +668,58 @@ const ProjectMembersTab = ({ projectId }: { projectId: string }) => {
                           const record = todayByEmployee.get(member.employeeId)
                           const month = monthByEmployee.get(member.employeeId)
                           const loading = todayQuery.isLoading || monthQuery.isLoading
-                          const status = record?.status ?? 'NOT_CHECKED_IN'
+                          const state = todayState(member.employeeId)
                           const days = month ? month.present + month.late + month.earlyCheckout : 0
+                          const absent = month?.absent ?? 0
+                          const total = Math.max(days + absent, 1)
+                          const minutes = month?.workMinutes ?? 0
                           const dash = <span className="text-on-surface-variant">—</span>
                           return (
                             <>
-                              <div className="flex items-center gap-2 lg:block">
-                                {loading ? dash : <Badge status={status} dot={false} />}
-                                {record?.checkInAt && (
-                                  <p className="text-xs tabular-nums text-on-surface-variant lg:mt-1">In {formatTime(record.checkInAt)}</p>
+                              <div className="text-sm">
+                                {loading ? (
+                                  dash
+                                ) : (
+                                  <>
+                                    <p className={`font-semibold ${state.text}`}>{state.label}</p>
+                                    <p className="text-xs tabular-nums text-on-surface-variant">
+                                      {record?.checkInAt
+                                        ? `In ${formatTime(record.checkInAt)}${record.status === 'LATE' && record.lateMinutes ? ` · +${record.lateMinutes} min` : ''}`
+                                        : 'No check-in'}
+                                    </p>
+                                  </>
                                 )}
                               </div>
-                              <dl className="grid grid-cols-2 gap-2 text-sm lg:contents">
-                                <div className="lg:text-right">
-                                  <dt className="text-[11px] uppercase text-on-surface-variant lg:hidden">Present / Absent</dt>
-                                  <dd className="tabular-nums">
-                                    {loading ? (
-                                      dash
-                                    ) : (
-                                      <>
-                                        <span className="font-semibold text-on-surface">{days}</span>
-                                        <span className="text-on-surface-variant"> / </span>
-                                        <span className={month && month.absent > 0 ? 'font-semibold text-danger-text' : 'text-on-surface-variant'}>
-                                          {month?.absent ?? 0}
-                                        </span>
-                                      </>
-                                    )}
-                                  </dd>
-                                </div>
-                                <div className="lg:text-right">
-                                  <dt className="text-[11px] uppercase text-on-surface-variant lg:hidden">Worked</dt>
-                                  <dd className="whitespace-nowrap tabular-nums text-on-surface">
-                                    {loading ? dash : month && month.workMinutes > 0 ? formatMinutes(month.workMinutes) : '—'}
-                                  </dd>
-                                </div>
-                              </dl>
+                              <div className="text-sm">
+                                {loading ? (
+                                  dash
+                                ) : (
+                                  <>
+                                    <p className="tabular-nums">
+                                      <span className="font-semibold text-on-surface">{days}</span>
+                                      <span className="text-on-surface-variant"> present · </span>
+                                      <span className={absent > 0 ? 'font-semibold text-danger-text' : 'font-semibold text-on-surface'}>{absent}</span>
+                                      <span className="text-on-surface-variant"> absent</span>
+                                    </p>
+                                    <div className="mt-1.5 flex h-1.5 overflow-hidden rounded-full bg-page" role="img" aria-label={`${days} present, ${absent} absent`}>
+                                      <GrowBar className="h-full bg-success" style={{ width: `${(days / total) * 100}%` }} />
+                                      <GrowBar className="h-full bg-danger" style={{ width: `${(absent / total) * 100}%` }} />
+                                    </div>
+                                  </>
+                                )}
+                              </div>
+                              <div className="text-sm">
+                                {loading ? (
+                                  dash
+                                ) : (
+                                  <>
+                                    <p className="whitespace-nowrap tabular-nums text-on-surface">{minutes > 0 ? formatMinutes(minutes) : '—'}</p>
+                                    <div className="mt-1.5 h-1.5 overflow-hidden rounded-full bg-page">
+                                      <GrowBar className="h-full rounded-full bg-chart-2" style={{ width: `${maxMinutes ? (minutes / maxMinutes) * 100 : 0}%` }} />
+                                    </div>
+                                  </>
+                                )}
+                              </div>
                             </>
                           )
                         })()}
@@ -639,7 +732,12 @@ const ProjectMembersTab = ({ projectId }: { projectId: string }) => {
                     )}
 
                     <div>
-                      <span title={meta.hint} className={`inline-block rounded-full px-3 py-1 text-xs font-semibold ${meta.pill}`}>
+                      <span
+                        title={meta.hint}
+                        className={`inline-block rounded-full border px-3 py-1 text-xs font-semibold ${
+                          member.role === 'OWNER' ? 'border-primary/30 bg-primary/10 text-primary' : 'border-border-base text-on-surface-variant'
+                        }`}
+                      >
                         {meta.label}
                       </span>
                     </div>
@@ -647,11 +745,24 @@ const ProjectMembersTab = ({ projectId }: { projectId: string }) => {
                 )
               })}
             </ul>
+            <div className="flex flex-wrap items-center justify-between gap-3 border-t border-border-base px-5 py-3 text-xs text-on-surface-variant">
+              <span>
+                {showAttendance && `Attendance and hours are for ${new Date(`${todayKey}T00:00:00`).toLocaleString('en-IN', { month: 'long', year: 'numeric' })} · `}
+                {visible.length} of {all.length} members
+              </span>
+              {showAttendance && (
+                <span className="flex items-center gap-4">
+                  <span className="flex items-center gap-1.5"><span className="h-2 w-2 rounded-full bg-success" /> On time</span>
+                  <span className="flex items-center gap-1.5"><span className="h-2 w-2 rounded-full bg-warning" /> Late</span>
+                  <span className="flex items-center gap-1.5"><span className="h-2 w-2 rounded-full bg-danger" /> Absent</span>
+                </span>
+              )}
+            </div>
           </div>
         )}
       </Card>
 
-      {managing && <ManageMembersModal projectId={projectId} members={all} onClose={() => setManaging(false)} />}
+      {managing && <ManageMembersModal projectId={projectId} members={all} startOnAdd={managing === 'add'} onClose={() => setManaging(false)} />}
     </div>
   )
 }

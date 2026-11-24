@@ -1,0 +1,10 @@
+import { open, visit, shot } from './shotlib.mjs';
+import fs from 'node:fs';
+const { browser, page } = await open('vikram.rao@bigwigs-demo.test');
+await visit(page, '/projects', 2000);
+await page.locator('main').getByText('Sheet', { exact: true }).first().click(); await page.waitForTimeout(6000);
+await shot(page, 'pm-project-sheet');
+fs.writeFileSync('D:/cargo_temp/claude/7e9ae3ee0c09ef8b/68a898d2-ad70-401c-b7b3-6f278ef536df/scratchpad/texts/p_sheet2.txt', await page.evaluate(()=>document.body.innerText));
+await page.getByRole('button', { name: /Manage workspace/ }).click().catch(()=>{}); await page.waitForTimeout(1200); await shot(page, 'pm-manage-workspace');
+fs.writeFileSync('D:/cargo_temp/claude/7e9ae3ee0c09ef8b/68a898d2-ad70-401c-b7b3-6f278ef536df/scratchpad/texts/p_workspace.txt', await page.evaluate(()=>document.body.innerText));
+await browser.close();

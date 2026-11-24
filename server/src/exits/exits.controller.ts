@@ -17,6 +17,7 @@ import { PermissionsGuard } from '../rbac/permissions.guard';
 import { RequirePermissions } from '../rbac/require-permissions.decorator';
 import {
   ApproveExitDto,
+  ChangeLastDayDto,
   CreateExitDto,
   DecisionNoteDto,
   ExitTaskStatusDto,
@@ -109,6 +110,16 @@ export class ExitsController {
     @CurrentUser() currentUser: User,
   ) {
     return this.exits.approve(id, dto, currentUser.id);
+  }
+
+  @Patch(':id/last-day')
+  @RequirePermissions('exit:manage')
+  changeLastDay(
+    @Param('id', ParseUUIDPipe) id: string,
+    @Body() dto: ChangeLastDayDto,
+    @CurrentUser() currentUser: User,
+  ) {
+    return this.exits.changeLastDay(id, dto.lastWorkingDay, currentUser.id);
   }
 
   @Post(':id/reject')

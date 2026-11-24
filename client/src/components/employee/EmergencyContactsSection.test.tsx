@@ -55,7 +55,7 @@ describe('EmergencyContactsSection', () => {
   it('explains how to add the first contact', async () => {
     vi.spyOn(api, 'get').mockResolvedValue({ data: [] })
     renderSection()
-    expect(await screen.findByText(/Use "Add Contact" to add one/)).toBeInTheDocument()
+    expect(await screen.findByText(/Use "Add contact" to add one/)).toBeInTheDocument()
   })
 
   it('adds a contact through a labelled form', async () => {
@@ -63,7 +63,7 @@ describe('EmergencyContactsSection', () => {
     const post = vi.spyOn(api, 'post').mockResolvedValue({ data: {} })
     renderSection()
 
-    await userEvent.click(await screen.findByRole('button', { name: /Add Contact/ }))
+    await userEvent.click(await screen.findByRole('button', { name: /Add contact/i }))
     await userEvent.type(screen.getByLabelText('Full name'), 'Ravi')
     await userEvent.type(screen.getByLabelText('Relationship'), 'Brother')
     await userEvent.type(screen.getByLabelText('Phone'), '9000000000')
@@ -113,7 +113,7 @@ describe('EmergencyContactsSection', () => {
     renderSection()
 
     expect(await screen.findByText('Asha Raman')).toBeInTheDocument()
-    expect(screen.queryByRole('button', { name: /Add Contact/ })).not.toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: /Add contact/i })).not.toBeInTheDocument()
     expect(screen.queryByRole('button', { name: /Edit Asha/ })).not.toBeInTheDocument()
     expect(screen.queryByRole('button', { name: /Delete Asha/ })).not.toBeInTheDocument()
   })
@@ -124,7 +124,7 @@ describe('EmergencyContactsSection', () => {
     renderSection()
 
     expect(await screen.findByText('Asha Raman')).toBeInTheDocument()
-    expect(screen.queryByRole('button', { name: /Add Contact/ })).not.toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: /Add contact/i })).not.toBeInTheDocument()
     expect(screen.queryByRole('button', { name: /Edit/ })).not.toBeInTheDocument()
     expect(screen.queryByRole('button', { name: /Delete/ })).not.toBeInTheDocument()
   })

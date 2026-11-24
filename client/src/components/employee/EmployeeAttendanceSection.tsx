@@ -4,14 +4,7 @@ import {
   CalendarCheck,
   ChevronLeft,
   ChevronRight,
-  Clock,
-  LogOut,
-  Percent,
-  Timer,
-  UserCheck,
-  UserX,
-  Wallet,
-} from 'lucide-react'
+  } from 'lucide-react'
 import { useMemo, useState } from 'react'
 import { getApiErrorMessage } from '../../lib/api'
 import { fetchAttendanceReport, type AttendanceReport } from '../../lib/attendanceReport'
@@ -19,7 +12,7 @@ import { formatMinutes } from '../../lib/duration'
 import AttendanceCalendar from '../attendance/AttendanceCalendar'
 import { Card, CardHeader } from '../ui/Card'
 import { TableSkeleton } from '../ui/Skeleton'
-import StatTile from '../ui/StatTile'
+import StatStrip from '../ui/StatStrip'
 import { ErrorState } from '../ui/States'
 import { tableClass, tableFrameClass, tbodyClass, tdClass, thClass, theadClass, trClass } from '../ui/tableStyles'
 
@@ -100,39 +93,40 @@ const EmployeeAttendanceSection = ({ employeeId }: { employeeId: string }) => {
         ) : error ? (
           <ErrorState message={getApiErrorMessage(error, 'Could not load attendance statistics.')} />
         ) : totals ? (
-          <div className="grid grid-cols-2 gap-gutter md:grid-cols-3 xl:grid-cols-4">
-            <StatTile
-              label="Attendance rate"
-              value={rateText(rate)}
-              icon={Percent}
-              tone="primary"
-              sublabel="Of recorded working days"
-            />
-            <StatTile label="Present" value={totals.present} icon={UserCheck} tone="success" />
-            <StatTile
-              label="Late"
-              value={totals.late}
-              icon={Clock}
-              tone="warning"
-              sublabel={totals.lateMinutes ? `${formatMinutes(totals.lateMinutes)} in total` : undefined}
-            />
-            <StatTile label="Early checkout" value={totals.earlyCheckout} icon={LogOut} tone="warning" />
-            <StatTile label="Absent" value={totals.absent} icon={UserX} tone="danger" alert={totals.absent > 0} />
-            <StatTile
-              label="Hours worked"
-              value={formatMinutes(totals.workMinutes)}
-              icon={Timer}
-              tone="primary"
-              sublabel={avgMinutes ? `${formatMinutes(avgMinutes)} per day` : undefined}
-            />
-            <StatTile
-              label="Leave"
-              value={totals.permissionLeave + totals.halfDayPermission + totals.lopLeave}
-              icon={Wallet}
-              tone="neutral"
-              sublabel={`Permission ${totals.permissionLeave} · Half-day ${totals.halfDayPermission} · LOP ${totals.lopLeave}`}
-            />
-          </div>
+          <StatStrip
+            items={[
+              { label: 'Attendance rate', value: rateText(rate), note: 'Of recorded working days' },
+              { label: 'Present', value: totals.present, note: totals.present ? undefined : 'No days present' },
+              {
+                label: 'Late',
+                value: totals.late,
+                chip: totals.late > 0 ? { text: 'Late', tone: 'bad' } : undefined,
+                note:
+                  [
+                    totals.lateMinutes ? `${formatMinutes(totals.lateMinutes)} in total` : '',
+                    totals.earlyCheckout ? `${totals.earlyCheckout} early checkout` : '',
+                  ]
+                    .filter(Boolean)
+                    .join(' · ') || 'No late check-ins',
+              },
+              {
+                label: 'Absent',
+                value: totals.absent,
+                chip: totals.absent > 0 ? { text: 'Absent', tone: 'bad' } : undefined,
+                note: totals.absent ? undefined : 'No absences',
+              },
+              {
+                label: 'Hours worked',
+                value: formatMinutes(totals.workMinutes),
+                note: avgMinutes ? `${formatMinutes(avgMinutes)} per day` : undefined,
+              },
+              {
+                label: 'Leave',
+                value: totals.permissionLeave + totals.halfDayPermission + totals.lopLeave,
+                note: `Permission ${totals.permissionLeave} · Half-day ${totals.halfDayPermission} · LOP ${totals.lopLeave}`,
+              },
+            ]}
+          />
         ) : null}
       </Card>
 

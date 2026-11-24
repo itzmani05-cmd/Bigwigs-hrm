@@ -3,7 +3,7 @@ import { RefreshCw } from 'lucide-react'
 import { useNowTick } from '../../hooks/useNowTick'
 
 /** Query roots that feed the dashboards; refreshed together by the button. */
-const DASHBOARD_KEYS = ['attendance', 'employees', 'leave-requests-pending', 'audit-logs-recent', 'my-team', 'holidays']
+const DASHBOARD_KEYS = ['attendance', 'employees', 'leave-requests-pending', 'audit-logs-recent', 'my-team', 'holidays', 'dash']
 
 const isDashboardQuery = (query: { queryKey: readonly unknown[] }) => DASHBOARD_KEYS.includes(String(query.queryKey[0]))
 
@@ -36,10 +36,10 @@ const RefreshButton = () => {
       type="button"
       onClick={refresh}
       disabled={fetching}
-      className="flex shrink-0 items-center gap-1.5 rounded-control border border-border-base bg-surface-container-lowest px-3 py-1.5 text-xs font-semibold text-on-surface-variant shadow-sm transition hover:bg-surface-container-low hover:text-on-surface disabled:opacity-70"
+      className="flex h-8 shrink-0 items-center gap-1.5 rounded-2xl border border-border-base bg-header px-3 text-xs font-medium text-ink-3 transition hover:bg-page hover:text-on-surface disabled:opacity-70"
       aria-label="Refresh dashboard"
     >
-      <RefreshCw size={13} className={fetching ? 'animate-spin' : ''} />
+      <RefreshCw size={14} className={fetching ? 'animate-spin' : ''} />
       <span className="hidden sm:inline">{fetching ? 'Refreshing…' : updatedAt ? ago(updatedAt) : 'Refresh'}</span>
     </button>
   )

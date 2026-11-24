@@ -21,6 +21,14 @@ export class UpsertPersonalInfoDto {
   maritalStatus?: string;
 
   @IsOptional()
+  @IsString()
+  bloodGroup?: string;
+
+  @IsOptional()
+  @IsString()
+  permanentAddress?: string;
+
+  @IsOptional()
   @IsEmail()
   personalEmail?: string;
 

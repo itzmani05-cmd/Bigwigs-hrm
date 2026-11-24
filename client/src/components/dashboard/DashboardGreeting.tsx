@@ -1,38 +1,44 @@
+import type { ReactNode } from 'react'
 import { useAuth } from '../../context/AuthContext'
 import { useNowTick } from '../../hooks/useNowTick'
-import { formatHeaderDate, greetingForHour } from '../../lib/dashboardDate'
-import { usePendingApprovals } from '../../lib/pendingApprovals'
+import { formatHeaderStamp, greetingForHour } from '../../lib/dashboardDate'
 import { profileName } from '../../lib/profileName'
 import RefreshButton from './RefreshButton'
 
-const DashboardGreeting = () => {
+interface DashboardGreetingProps {
+  /** Replaces "Good afternoon, Name" (e.g. "Organisation overview"). */
+  title?: string
+  /** One line under the title; defaults to the generic workforce sentence. */
+  subtitle?: ReactNode
+  /** Text added to the date stamp, e.g. "HR". */
+  stamp?: string
+  /** Buttons shown beside the refresh button. */
+  actions?: ReactNode
+}
+
+const DashboardGreeting = ({ title, subtitle, stamp, actions }: DashboardGreetingProps = {}) => {
   const { profile } = useAuth()
-  const pending = usePendingApprovals()
   // Re-render every minute so the greeting and date roll over in a long-lived tab.
   useNowTick(60_000)
   const now = new Date()
   const firstName = profileName(profile).split(/\s+/)[0] || 'there'
-  const pendingCount = pending.data?.length ?? 0
 
   return (
-    <div className="flex items-start justify-between gap-3">
+    <div className="flex flex-wrap items-end justify-between gap-3 pt-2">
       <div>
-        <h1 className="text-page-title-mobile text-on-surface sm:text-page-title">
-          {greetingForHour(now.getHours())}, {firstName}
-        </h1>
-        <p className="mt-1.5 text-sm text-on-surface-variant">
-          {formatHeaderDate(now)}
-          {pendingCount > 0 && (
-            <>
-              {' · '}
-              <span className="font-semibold text-on-surface">
-                {pendingCount} leave {pendingCount === 1 ? 'request' : 'requests'} to review
-              </span>
-            </>
-          )}
+        <p className="text-[11px] font-semibold uppercase leading-none tracking-[0.08em] tabular-nums text-ink-muted">
+          {formatHeaderStamp(now)}
+          {stamp ? ` · ${stamp.toUpperCase()}` : ''}
         </p>
+        <h1 className="mt-1.5 text-[28px] font-medium leading-[1.1] tracking-[-0.025em] text-on-surface sm:text-[40px]">
+          {title ?? `${greetingForHour(now.getHours())}, ${firstName}`}
+        </h1>
+        <p className="mt-1.5 text-sm text-ink-3">{subtitle ?? 'Here’s what needs your attention across today’s workforce.'}</p>
       </div>
-      <RefreshButton />
+      <div className="flex flex-wrap items-center gap-2">
+        {actions}
+        <RefreshButton />
+      </div>
     </div>
   )
 }

@@ -26,10 +26,18 @@ export const categoryMeta = (code: string | undefined) =>
   (code && CATEGORY_META[code]) || { icon: Box, tone: OFFICE }
 
 export const STATUS_STYLES: Record<AssetStatus, string> = {
-  ASSIGNED: 'bg-success/10 text-success-text',
-  IN_STOCK: 'bg-warning/10 text-warning-text',
-  UNDER_MAINTENANCE: 'bg-danger/10 text-danger-text',
+  ASSIGNED: 'bg-primary/10 text-primary',
+  IN_STOCK: 'bg-success/10 text-success-text',
+  UNDER_MAINTENANCE: 'bg-warning/15 text-warning-text',
   RETIRED: 'bg-on-surface-variant/10 text-on-surface-variant',
+}
+
+/** Status colours as plain values, shared by the table dots and the stat strip's distribution bar. */
+export const STATUS_COLOR: Record<AssetStatus, string> = {
+  ASSIGNED: 'var(--accent)',
+  IN_STOCK: 'var(--success-dot)',
+  UNDER_MAINTENANCE: 'var(--warning-dot)',
+  RETIRED: 'var(--neutral-dot)',
 }
 
 export const REQUEST_STATUS_STYLES: Record<AssetRequestStatus, string> = {

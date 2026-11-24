@@ -9,6 +9,7 @@ const APP = 'Bigwigs WorkOS'
 // Longest matching prefix wins, so list specific paths freely.
 const TITLES: Array<[string, string]> = [
   ['/login', 'Sign in'],
+  ['/signup', 'Sign up'],
   ['/terms', 'Terms of Service'],
   ['/privacy', 'Privacy Policy'],
   ['/forgot-password', 'Forgot password'],
@@ -23,6 +24,7 @@ const TITLES: Array<[string, string]> = [
   ['/leave', 'Leave'],
   ['/my-team', 'My team'],
   ['/notifications', 'Notifications'],
+  ['/signup-requests', 'Sign-up requests'],
   ['/company-setup', 'Company setup'],
   ['/invoice-billing/clients', 'Clients'],
   ['/invoice-billing/invoices', 'Invoices'],

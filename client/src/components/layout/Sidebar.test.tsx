@@ -1,5 +1,5 @@
 import { screen, within } from '@testing-library/react'
-import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { renderWithProviders } from '../../test/utils'
 import Sidebar from './Sidebar'
 
@@ -16,7 +16,7 @@ vi.mock('../../context/AuthContext', () => ({
     logout: auth.logout,
   }),
 }))
-vi.mock('../chat/useChatUnread', () => ({ useChatUnread: () => ({ company: 3, byProject: new Map(), hasUnread: true }) }))
+vi.mock('../chat/useChatUnread', () => ({ useChatUnread: () => ({ company: 3, byProject: new Map(), hasUnread: true, total: 3 }) }))
 vi.mock('../../lib/checklistApi', () => ({
   MY_ONBOARDING_KEY: ['checklist', 'mine'],
   fetchMyOnboarding: vi.fn().mockResolvedValue(null),
@@ -63,7 +63,7 @@ const links = (name: string) => {
   return within(section)
     .getAllByRole('link')
     .filter((a) => a.parentElement === section)
-    .map((a) => a.textContent)
+    .map((a) => a.getAttribute('aria-label'))
 }
 
 beforeEach(() => {
@@ -80,7 +80,7 @@ describe('Sidebar', () => {
       expect(links('Main')).toEqual(['Dashboard'])
       expect(links('My work')).toEqual(['Attendance', 'Leave', 'Payroll', 'My Assets'])
       expect(links('Work')).toEqual(['Projects', 'Chat'])
-      expect(links('Company')).toEqual(['Policies'])
+      expect(links('Company')).toEqual(['Policies', 'Holidays & Events'])
     })
 
     it('leaves out whole sections they have nothing in, labels included', () => {
@@ -125,7 +125,7 @@ describe('Sidebar', () => {
 
     it('puts Policies, Assets and Invoice & Billing under Company', () => {
       render()
-      expect(links('Company')).toEqual(['Policies', 'Assets', 'Invoice & Billing'])
+      expect(links('Company')).toEqual(['Policies', 'Holidays & Events', 'Assets', 'Invoice & Billing'])
     })
 
     it('does not show personal pages to the super admin account', () => {
@@ -159,7 +159,7 @@ describe('Sidebar', () => {
     it('hides a page without its permission', () => {
       auth.permissions = new Set(['policies:read'])
       render()
-      expect(links('Company')).toEqual(['Policies'])
+      expect(links('Company')).toEqual(['Policies', 'Holidays & Events'])
       expect(screen.queryByRole('link', { name: 'Projects' })).not.toBeInTheDocument()
       expect(screen.queryByRole('group', { name: 'Work' })).not.toBeInTheDocument()
     })
@@ -167,7 +167,7 @@ describe('Sidebar', () => {
     it('shows only the sections that still have something, even for a single page', () => {
       auth.permissions = new Set(['chat:read'])
       render()
-      expect(screen.getAllByRole('group').map((g) => g.getAttribute('aria-label'))).toEqual(['Main', 'Work'])
+      expect(screen.getAllByRole('group').map((g) => g.getAttribute('aria-label'))).toEqual(['Main', 'Work', 'Company'])
     })
   })
 
@@ -188,20 +188,58 @@ describe('Sidebar', () => {
       expect(aside.className).toContain('md:w-sidebar-collapsed')
       expect(aside.className).not.toContain('md:w-sidebar-expanded')
       expect(screen.queryByRole('button', { name: /expand sidebar|collapse sidebar/i })).not.toBeInTheDocument()
-      // Items keep an accessible name even though their labels are hidden.
-      expect(screen.getByRole('link', { name: 'Dashboard' })).toHaveAttribute('title', 'Dashboard')
+      // Items keep an accessible name; the label text doubles as the hover tooltip in the rail.
+      const dashboard = screen.getByRole('link', { name: 'Dashboard' })
+      expect(within(dashboard).getByText('Dashboard').className).toContain('md:group-hover:opacity-100')
     })
   })
 
-  describe('account actions', () => {
-    it('no longer has a logout button (moved to the top bar menu)', () => {
+  describe('account menu', () => {
+    it('keeps Profile and Logout out of the rail until the avatar is clicked', () => {
       render()
-      expect(screen.queryByRole('button', { name: 'Logout' })).not.toBeInTheDocument()
+      expect(screen.queryByRole('menuitem', { name: 'Logout' })).not.toBeInTheDocument()
+      expect(screen.queryByRole('link', { name: 'Profile' })).not.toBeInTheDocument()
     })
 
-    it('has no profile link (it lives in the top bar menu)', () => {
+    it('opens a menu with Profile and Logout, and Logout signs out', async () => {
       render()
-      expect(screen.queryByRole('link', { name: 'Profile' })).not.toBeInTheDocument()
+      screen.getByRole('button', { name: /account menu/ }).click()
+      expect(await screen.findByRole('menuitem', { name: 'Profile' })).toHaveAttribute('href', '/settings')
+      screen.getByRole('menuitem', { name: 'Logout' }).click()
+      await vi.waitFor(() => expect(auth.logout).toHaveBeenCalled())
+    })
+  })
+
+  describe('overflow', () => {
+    const original = Object.getOwnPropertyDescriptor(HTMLElement.prototype, 'clientHeight')
+    afterEach(() => {
+      if (original) Object.defineProperty(HTMLElement.prototype, 'clientHeight', original)
+      else delete (HTMLElement.prototype as unknown as Record<string, unknown>).clientHeight
+      // @ts-expect-error restoring the jsdom default (no matchMedia)
+      delete window.matchMedia
+    })
+
+    it('moves the pages that do not fit behind a More button and keeps Organisation in the bottom block', async () => {
+      window.matchMedia = ((query: string) => ({
+        matches: true,
+        media: query,
+        addEventListener: () => undefined,
+        removeEventListener: () => undefined,
+      })) as unknown as typeof window.matchMedia
+      // Room for three icons (44px + 6px gap) plus the More button.
+      Object.defineProperty(HTMLElement.prototype, 'clientHeight', { configurable: true, get: () => 44 * 4 + 6 * 3 + 13 })
+      auth.permissions = new Set([...EMPLOYEE, 'roles:read'])
+      render()
+      const nav = screen.getByRole('navigation', { name: 'Main' })
+      const more = within(nav).getByRole('button', { name: 'More pages' })
+      expect(within(nav).getAllByRole('link').length).toBeLessThan(6)
+      expect(screen.getByRole('link', { name: 'Company Setup' })).toBeInTheDocument()
+      expect(nav.contains(screen.getByRole('link', { name: 'Company Setup' }))).toBe(false)
+
+      expect(more).toHaveAttribute('aria-expanded', 'false')
+      more.click()
+      expect(await screen.findByRole('menu', { name: 'More pages' })).toBeInTheDocument()
+      expect(screen.getAllByRole('menuitem').length).toBeGreaterThan(0)
     })
   })
 })

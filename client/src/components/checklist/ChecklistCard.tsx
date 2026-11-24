@@ -1,6 +1,7 @@
 import { CheckCircle2, Circle, ClipboardCheck, SkipForward } from 'lucide-react'
 import { formatDate } from '../../lib/format'
 import { Card, CardHeader } from '../ui/Card'
+import { GrowBar } from '../anim/GrowBar'
 
 export type ChecklistItemStatus = 'PENDING' | 'DONE' | 'SKIPPED' | 'BLOCKED'
 
@@ -71,7 +72,7 @@ const ChecklistCard = ({ title, checklist, canUpdate, allowSkip = true, updating
         aria-valuemax={100}
         aria-label={`${title} progress`}
       >
-        <div className="h-full rounded-full bg-primary transition-all" style={{ width: `${progress.percent}%` }} />
+        <GrowBar className="h-full rounded-full bg-primary transition-all" style={{ width: `${progress.percent}%` }} />
       </div>
 
       <ul className="flex flex-col gap-2">

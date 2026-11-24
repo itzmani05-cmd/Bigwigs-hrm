@@ -75,7 +75,7 @@ const PendingApprovalsCard = () => {
                         type="button"
                         onClick={() => act(request.id, 'reject')}
                         disabled={decide.isPending}
-                        className="text-caption flex-1 rounded-control bg-danger py-1 font-body-semibold text-white hover:opacity-90 disabled:opacity-50"
+                        className="text-caption flex-1 rounded-control bg-danger py-1 font-body-semibold text-on-accent hover:opacity-90 disabled:opacity-50"
                       >
                         Confirm deny
                       </button>

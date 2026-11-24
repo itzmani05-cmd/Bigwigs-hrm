@@ -31,7 +31,7 @@ const GlobalSearch = () => {
     const list: Array<Destination & { show: boolean }> = [
       { to: '/dashboard', label: 'Dashboard', group: 'Main', show: true },
       { to: '/attendance', label: 'Attendance', group: 'My work', keywords: 'check in report history calendar', show: hasPermission('attendance:read') && !isSuperAdmin },
-      { to: '/leave', label: 'Leave', group: 'My work', keywords: 'balance request time off', show: !isSuperAdmin && Boolean(profile?.employeeId) && (hasPermission('leave-requests:apply') || hasPermission('leave-balances:read')) },
+      { to: '/leave', label: 'Leave', group: 'My work', keywords: 'balance request time off', show: !isSuperAdmin && !profile?.roles?.includes('Admin') && Boolean(profile?.employeeId) && (hasPermission('leave-requests:apply') || hasPermission('leave-balances:read')) },
       { to: '/payroll', label: 'Payroll', group: 'My work', keywords: 'payslip salary', show: hasPermission('payroll-reports:read') && !hasPermission('payroll-reports:read-all') },
       { to: '/my-assets', label: 'My Assets', group: 'My work', show: canUseMyAssets(hasPermission, profile) },
       { to: '/projects', label: 'Projects', group: 'Work', keywords: 'tasks board sheet', show: hasPermission('projects:read') },
@@ -123,20 +123,20 @@ const GlobalSearch = () => {
       }}
       aria-label="Open search"
       title="Search pages"
-      className="ml-auto flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-on-surface-variant transition-colors hover:bg-primary/10 hover:text-primary md:hidden"
+      className="ml-auto flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-border-base text-on-surface transition-colors hover:bg-page min-[900px]:hidden"
     >
-      <Search size={18} strokeWidth={1.75} />
+      <Search size={18} strokeWidth={1.8} />
     </button>
     <div
       ref={boxRef}
       className={
         mobileOpen
-          ? 'fixed inset-x-0 top-0 z-50 flex h-16 items-center gap-2 border-b border-border-base bg-header px-3 md:relative md:inset-auto md:z-auto md:block md:h-auto md:w-full md:max-w-sm md:border-0 md:bg-transparent md:p-0'
-          : 'relative hidden w-full max-w-sm md:block'
+          ? 'fixed inset-x-0 top-0 z-50 flex h-[72px] items-center gap-2 border-b border-border-base bg-header px-3 min-[900px]:relative min-[900px]:inset-auto min-[900px]:z-auto min-[900px]:block min-[900px]:h-auto min-[900px]:w-full min-[900px]:w-[280px] min-[900px]:max-w-none min-[900px]:border-0 min-[900px]:bg-transparent min-[900px]:p-0'
+          : 'relative hidden w-[280px] max-w-full min-[900px]:block'
       }
     >
-      <div className="relative min-w-0 flex-1 md:block">
-      <Search size={16} strokeWidth={1.75} className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-on-surface-variant" aria-hidden="true" />
+      <div className="relative min-w-0 flex-1 min-[900px]:block">
+      <Search size={16} strokeWidth={1.8} className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-ink-muted" aria-hidden="true" />
       <input
         ref={inputRef}
         type="search"
@@ -152,9 +152,9 @@ const GlobalSearch = () => {
         role="combobox"
         aria-expanded={open}
         aria-controls="global-search-results"
-        className="h-10 w-full rounded-control border border-border-base bg-surface-container-low pl-9 pr-3 md:pr-14 md:h-9 text-sm text-on-surface placeholder:text-on-surface-variant/70 transition-colors hover:border-outline focus:border-primary focus:bg-surface-container-lowest focus:outline-none focus:ring-2 focus:ring-primary/20"
+        className="h-10 w-full rounded-full border border-border-base bg-header pl-9 pr-3 min-[900px]:pr-16 text-[13px] text-on-surface placeholder:text-ink-muted transition-colors hover:border-outline focus:border-sidebar-accent focus:outline-none focus:ring-[3px] focus:ring-sidebar-active"
       />
-      <kbd className="pointer-events-none absolute right-2 top-1/2 hidden -translate-y-1/2 rounded border border-border-base bg-surface-container-lowest px-1.5 py-0.5 text-[10px] font-medium text-on-surface-variant md:block">
+      <kbd className="pointer-events-none absolute right-3 top-1/2 hidden -translate-y-1/2 rounded-[6px] border border-border-base bg-header px-1.5 py-0.5 font-sans text-[11px] font-semibold leading-none text-ink-muted min-[900px]:block">
         Ctrl K
       </kbd>
       </div>
@@ -167,7 +167,7 @@ const GlobalSearch = () => {
             setQuery('')
           }}
           aria-label="Close search"
-          className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-on-surface-variant hover:bg-surface-container md:hidden"
+          className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-on-surface-variant hover:bg-surface-container min-[900px]:hidden"
         >
           <X size={18} />
         </button>
@@ -176,7 +176,7 @@ const GlobalSearch = () => {
         <ul
           id="global-search-results"
           role="listbox"
-          className="absolute left-3 right-3 top-full z-20 mt-2 max-h-[60vh] md:left-0 md:right-0 md:max-h-80 overflow-y-auto rounded-surface border border-border-base bg-surface-container-lowest py-1 shadow-lg"
+          className="menu-pop [--origin:top] absolute left-3 right-3 top-full z-20 mt-2 max-h-[60vh] min-[900px]:left-0 min-[900px]:right-0 min-[900px]:max-h-80 overflow-y-auto rounded-surface border border-border-base bg-surface-container-lowest py-1 shadow-lg"
         >
           {results.length === 0 ? (
             <li className="px-3 py-3 text-sm text-on-surface-variant">No pages match &ldquo;{query}&rdquo;.</li>

@@ -1,17 +1,18 @@
 import { useQuery } from '@tanstack/react-query'
-import { AlertTriangle, CalendarClock, CheckCircle2, CircleCheckBig, ClipboardList, ListTodo, Plus, Users } from 'lucide-react'
+import { CalendarClock, CheckCircle2, ClipboardList, Plus, Users } from 'lucide-react'
 import type { ReactNode } from 'react'
 import Avatar from '../ui/Avatar'
 import { Card, CardHeader } from '../ui/Card'
 import ProgressBar from '../ui/ProgressBar'
-import StatTile from '../ui/StatTile'
+import StatStrip, { StatStripSkeleton } from '../ui/StatStrip'
 import { ErrorState } from '../ui/States'
-import { CardSkeleton, StatTilesSkeleton } from '../ui/Skeleton'
+import { CardSkeleton } from '../ui/Skeleton'
 import { api, getApiErrorMessage } from '../../lib/api'
 import type { Project, ProjectSummary } from '../../types/api'
 import { formatDate, formatEnum } from '../../lib/format'
 import ProjectStatusDot from './ProjectStatusDot'
 import { employeePhotoSrc } from '../../lib/employeePhoto'
+import { GrowBar } from '../anim/GrowBar'
 
 const personName = (person: { firstName: string; lastName: string | null; displayName: string | null }) =>
   person.displayName || [person.firstName, person.lastName].filter(Boolean).join(' ')
@@ -62,7 +63,7 @@ const ProjectOverviewTab = ({ project, onOpenTab }: { project: Project; onOpenTa
   if (isLoading)
     return (
       <div className="flex flex-col gap-gutter">
-        <StatTilesSkeleton label="Loading project insights" />
+        <StatStripSkeleton count={4} />
         <div className="grid grid-cols-1 gap-gutter lg:grid-cols-2">
           <CardSkeleton lines={5} label="Loading project insights" />
           <CardSkeleton lines={5} label="Loading project insights" />
@@ -85,35 +86,31 @@ const ProjectOverviewTab = ({ project, onOpenTab }: { project: Project; onOpenTa
 
   return (
     <div className="space-y-gutter">
-      <div className="grid grid-cols-2 gap-gutter lg:grid-cols-4">
-        <StatTile
-          label="Complete"
-          icon={CircleCheckBig}
-          tone="success"
-          value={`${tasks.percent}%`}
-          sublabel={hasTasks ? `${tasks.completed} of ${tasks.total} tasks done` : 'No tasks yet'}
-        />
-        <StatTile
-          label="Open tasks"
-          icon={ListTodo}
-          value={tasks.open}
-          sublabel={tasks.unassignedOpen ? `${tasks.unassignedOpen} unassigned` : `${tasks.dueNext7Days} due in the next 7 days`}
-        />
-        <StatTile
-          label="Overdue"
-          icon={AlertTriangle}
-          value={tasks.overdue}
-          sublabel={tasks.overdue ? 'Past due date, not done' : 'Nothing overdue'}
-          alert={tasks.overdue > 0}
-        />
-        <StatTile
-          label="Team"
-          icon={Users}
-          tone="neutral"
-          value={summary.members.length}
-          sublabel={`${tasks.completedLast7Days} task${tasks.completedLast7Days === 1 ? '' : 's'} done this week`}
-        />
-      </div>
+      <StatStrip
+        items={[
+          {
+            label: 'Complete',
+            value: `${tasks.percent}%`,
+            note: hasTasks ? `${tasks.completed} of ${tasks.total} tasks done` : 'No tasks yet',
+          },
+          {
+            label: 'Open tasks',
+            value: tasks.open,
+            note: tasks.unassignedOpen ? `${tasks.unassignedOpen} unassigned` : `${tasks.dueNext7Days} due in the next 7 days`,
+          },
+          {
+            label: 'Overdue',
+            value: tasks.overdue,
+            chip: tasks.overdue > 0 ? { text: 'Overdue', tone: 'bad' } : undefined,
+            note: tasks.overdue ? 'Past due date, not done' : 'Nothing overdue',
+          },
+          {
+            label: 'Team',
+            value: summary.members.length,
+            note: `${tasks.completedLast7Days} task${tasks.completedLast7Days === 1 ? '' : 's'} done this week`,
+          },
+        ]}
+      />
 
       {/* Two independent columns so a tall card never leaves a gap beside a short one. */}
       <div className="grid grid-cols-1 items-start gap-gutter lg:grid-cols-12">
@@ -163,11 +160,12 @@ const ProjectOverviewTab = ({ project, onOpenTab }: { project: Project; onOpenTa
                   <div className="flex h-3 w-full overflow-hidden rounded-full bg-surface-container-high" aria-hidden="true">
                     {summary.byStatus
                       .filter((status) => status.count > 0)
-                      .map((status) => (
-                        <span
+                      .map((status, index) => (
+                        <GrowBar
                           key={status.name}
                           className={`h-full ${fillFor(status)}`}
                           style={{ width: `${(status.count / tasks.total) * 100}%` }}
+                          delay={index * 0.1}
                         />
                       ))}
                   </div>

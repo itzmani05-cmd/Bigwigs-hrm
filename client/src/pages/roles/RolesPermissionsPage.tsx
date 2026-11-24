@@ -1,8 +1,10 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { Plus } from 'lucide-react'
 import { useLayoutEffect, useRef, useState } from 'react'
+import { useSearchParams } from 'react-router-dom'
 import { toast } from 'sonner'
 import AssignRoleCard from '../../components/roles/AssignRoleCard'
+import RoleRequestsCard from '../../components/roles/RoleRequestsCard'
 import RolePermissionsPanel from '../../components/roles/RolePermissionsPanel'
 import { Card, CardHeader } from '../../components/ui/Card'
 import { EmptyState, ErrorState } from '../../components/ui/States'
@@ -39,7 +41,18 @@ const RolesPermissionsContent = () => {
       savedScroll.current = null
     }
   }, [selectedRoleId])
-  const [tab, setTab] = useState<(typeof PAGE_TABS)[number]['id']>('roles')
+  // The tab lives in the URL (?tab=assign) so the approvals page can be linked to directly.
+  const [params, setParams] = useSearchParams()
+  const tab: (typeof PAGE_TABS)[number]['id'] = params.get('tab') === 'assign' ? 'assign' : 'roles'
+  const setTab = (id: (typeof PAGE_TABS)[number]['id']) =>
+    setParams(
+      (previous) => {
+        const next = new URLSearchParams(previous)
+        next.set('tab', id)
+        return next
+      },
+      { replace: true },
+    )
 
   const {
     data: roles,
@@ -170,7 +183,12 @@ const RolesPermissionsContent = () => {
         </div>
       )}
 
-      {tab === 'assign' && roles && <AssignRoleCard roles={roles} />}
+      {tab === 'assign' && roles && (
+        <div className="flex flex-col gap-6">
+          <RoleRequestsCard roles={roles} />
+          <AssignRoleCard roles={roles} />
+        </div>
+      )}
     </div>
   )
 }

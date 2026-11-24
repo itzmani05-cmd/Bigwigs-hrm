@@ -1,39 +1,64 @@
 import { useQuery } from '@tanstack/react-query'
-import { CalendarCheck2, CalendarX2, Clock, Timer } from 'lucide-react'
-import { formatMinutes } from '../../lib/duration'
+import { format } from 'date-fns'
+import { formatHm } from '../../lib/duration'
 import { fetchAttendanceForMonth } from '../../lib/attendanceQueries'
 import { useAuth } from '../../context/AuthContext'
-import StatTile from '../ui/StatTile'
+import StatStrip from '../ui/StatStrip'
 
+const shortDay = (iso: string) => format(new Date(iso), 'EEE, d MMM')
+
+/** This month at a glance for the signed-in employee. */
 const AttendanceStatsRow = () => {
   const { profile } = useAuth()
   const employeeId = profile?.employeeId
 
-  const { data } = useQuery({
+  const { data, isLoading } = useQuery({
     queryKey: ['attendance', 'stats', 'this-month', employeeId],
     queryFn: () => fetchAttendanceForMonth(employeeId!, new Date()),
     enabled: Boolean(employeeId),
   })
 
   const records = data ?? []
-  const presentDays = records.filter((record) => Boolean(record.checkInAt)).length
-  const absentDays = records.filter((record) => record.status === 'ABSENT').length
-  const lateArrivals = records.filter((record) => record.status === 'LATE').length
+  const present = records.filter((record) => Boolean(record.checkInAt))
+  const absent = records.filter((record) => record.status === 'ABSENT')
+  const late = records.filter((record) => record.status === 'LATE')
   const totalWorkedMinutes = records.reduce((sum, record) => sum + record.totalWorkMinutes, 0)
+  const recorded = records.length
+  const percent = recorded ? Math.round((present.length / recorded) * 100) : 0
+  // Newest first, so "last" means the most recent one this month.
+  const latest = <T extends { attendanceDate: string }>(rows: T[]) => [...rows].sort((a, b) => b.attendanceDate.localeCompare(a.attendanceDate))[0]
+  const lastAbsent = latest(absent)
+  const lastLate = latest(late)
 
   return (
-    <div className="grid grid-cols-2 gap-gutter sm:grid-cols-4">
-      <StatTile label="Present Days" value={presentDays} sublabel="this month" icon={CalendarCheck2} tone="success" />
-      <StatTile label="Absent Days" value={absentDays} sublabel="this month" alert={absentDays > 0} icon={CalendarX2} tone="neutral" />
-      <StatTile label="Late Arrivals" value={lateArrivals} sublabel="this month" icon={Clock} tone="warning" />
-      <StatTile
-        label="Total Worked"
-        value={formatMinutes(totalWorkedMinutes)}
-        sublabel="this month"
-        icon={Timer}
-        tone="primary"
-      />
-    </div>
+    <StatStrip
+      loading={isLoading}
+      items={[
+        {
+          label: 'Present',
+          value: present.length,
+          chip: recorded ? { text: `${percent}%`, tone: 'good' } : undefined,
+          note: recorded ? `of ${recorded} recorded days` : 'No check-ins this month',
+        },
+        {
+          label: 'Absent',
+          value: absent.length,
+          chip: absent.length ? { text: 'Needs a look', tone: 'bad' } : undefined,
+          note: lastAbsent ? `${shortDay(lastAbsent.attendanceDate)} · no check-in` : 'No absences this month',
+        },
+        {
+          label: 'Late',
+          value: late.length,
+          note: lastLate ? `${shortDay(lastLate.attendanceDate)} · +${lastLate.lateMinutes} min` : 'Always on time this month',
+        },
+        {
+          label: 'Worked',
+          value: totalWorkedMinutes,
+          format: 'duration',
+          note: present.length ? `avg ${formatHm(Math.round(totalWorkedMinutes / present.length))} per day` : undefined,
+        },
+      ]}
+    />
   )
 }
 

@@ -1,4 +1,4 @@
-import { ChevronRight, Menu } from 'lucide-react'
+import { ChevronRight, House } from 'lucide-react'
 import { Fragment } from 'react'
 import { Link, useLocation } from 'react-router-dom'
 
@@ -35,32 +35,32 @@ const Breadcrumbs = () => {
   if (segments.length === 0) return null
 
   const crumbs = segments.map((segment, index) => ({
-    label: labelOf(segment),
+    label: segment === 'new' && segments[index - 1] === 'employees' ? 'Add employee' : labelOf(segment),
     to: `/${segments.slice(0, index + 1).join('/')}`,
   }))
 
   return (
     <nav aria-label="Breadcrumb" className="min-w-0">
-      <ol className="flex items-center gap-1.5 text-sm">
+      <ol className="flex items-center gap-2 text-sm">
         <li className="hidden shrink-0 sm:block">
           <Link
             to="/dashboard"
             aria-label="Dashboard"
-            className="flex text-on-surface-variant transition-colors hover:text-on-surface"
+            className="flex text-ink-muted transition-colors hover:text-on-surface"
           >
-            <Menu size={18} strokeWidth={1.75} />
+            <House size={16} strokeWidth={1.8} />
           </Link>
         </li>
         {crumbs.map((crumb, index) => {
           const last = index === crumbs.length - 1
           return (
             <Fragment key={crumb.to}>
-              <li aria-hidden="true" className="hidden shrink-0 text-outline sm:block">
-                <ChevronRight size={14} />
+              <li aria-hidden="true" className="hidden shrink-0 text-ink-muted sm:block">
+                <ChevronRight size={14} strokeWidth={1.8} />
               </li>
               <li className={`min-w-0 ${last ? '' : 'hidden sm:block'}`}>
                 {last ? (
-                  <span aria-current="page" className="block truncate font-semibold text-on-surface">
+                  <span aria-current="page" className="block truncate text-sm font-semibold text-on-surface">
                     {crumb.label}
                   </span>
                 ) : (

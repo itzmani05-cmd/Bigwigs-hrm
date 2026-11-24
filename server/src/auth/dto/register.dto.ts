@@ -1,4 +1,11 @@
-import { IsEmail, IsNotEmpty, IsString, MaxLength } from 'class-validator';
+import {
+  IsEmail,
+  IsNotEmpty,
+  IsOptional,
+  IsString,
+  IsUUID,
+  MaxLength,
+} from 'class-validator';
 import { IsNewPassword, NormalizeEmail, TrimString } from './transforms';
 
 export class RegisterDto {
@@ -14,4 +21,9 @@ export class RegisterDto {
 
   @IsNewPassword()
   password: string;
+
+  /** Role the user would like. Granted only after an admin approves it. */
+  @IsOptional()
+  @IsUUID('4')
+  requestedRoleId?: string;
 }

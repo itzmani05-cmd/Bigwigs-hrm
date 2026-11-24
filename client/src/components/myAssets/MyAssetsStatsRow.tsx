@@ -1,20 +1,39 @@
-import { Box, CheckCircle2, Clock, Wrench } from 'lucide-react'
-import StatTile from '../ui/StatTile'
+import StatStrip from '../ui/StatStrip'
 
 interface MyAssetsStats {
   totalAssigned: number
   inUse: number
   underService: number
   returnPending: number
+  /** Requests still waiting on the asset team. */
+  openRequests: number
+  /** Distinct category names of what is assigned, e.g. ["Laptop", "Monitor"]. */
+  categories: string[]
 }
 
 const MyAssetsStatsRow = ({ stats }: { stats: MyAssetsStats }) => (
-  <div className="grid grid-cols-2 gap-gutter lg:grid-cols-4">
-    <StatTile icon={Box} value={stats.totalAssigned} label="Total Assigned" />
-    <StatTile icon={CheckCircle2} tone="success" value={stats.inUse} label="In Use" />
-    <StatTile icon={Wrench} tone="neutral" value={stats.underService} label="Under Service" />
-    <StatTile icon={Clock} tone="warning" value={stats.returnPending} label="Return Pending" />
-  </div>
+  <StatStrip
+    items={[
+      {
+        label: 'Assigned',
+        value: stats.totalAssigned,
+        chip: stats.totalAssigned > 0 && stats.inUse === stats.totalAssigned ? { text: 'All in use', tone: 'good' } : undefined,
+        note: stats.categories.length ? stats.categories.map((name) => name.toLowerCase()).join(' + ') : 'Nothing assigned to you',
+      },
+      { label: 'Under service', value: stats.underService, note: stats.underService ? 'being repaired' : 'nothing being repaired' },
+      {
+        label: 'Open requests',
+        value: stats.openRequests,
+        note: stats.openRequests ? 'waiting on the asset team' : 'no requests waiting',
+      },
+      {
+        label: 'Return pending',
+        value: stats.returnPending,
+        chip: stats.returnPending > 0 ? { text: 'Action', tone: 'highlight' } : undefined,
+        note: stats.returnPending ? 'to hand back' : 'nothing to hand back',
+      },
+    ]}
+  />
 )
 
 export default MyAssetsStatsRow

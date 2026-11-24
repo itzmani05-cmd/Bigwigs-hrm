@@ -1,4 +1,5 @@
 import {
+  BadRequestException,
   ConflictException,
   ForbiddenException,
   NotFoundException,
@@ -236,6 +237,42 @@ describe('ExitsService', () => {
     await service.revokeAccess('x1', false, 'u-hr');
 
     expect(tx.user.update).toHaveBeenCalled();
+  });
+
+  describe('changeLastDay', () => {
+    const inNotice = (over: object = {}) => ({
+      id: 'x1',
+      employeeId: 'e1',
+      status: 'NOTICE_PERIOD',
+      approvedLastDay: new Date('2030-01-10T00:00:00Z'),
+      employee: { userId: 'u-emp' },
+      ...over,
+    });
+
+    it('only works during the notice period', async () => {
+      prisma.employeeExit.findUnique.mockResolvedValue(inNotice({ status: 'SUBMITTED' }));
+      await expect(service.changeLastDay('x1', '2030-02-01', 'u-hr')).rejects.toBeInstanceOf(ConflictException);
+      expect(tx.employeeExit.updateMany).not.toHaveBeenCalled();
+    });
+
+    it('refuses a date in the past', async () => {
+      prisma.employeeExit.findUnique.mockResolvedValue(inNotice());
+      await expect(service.changeLastDay('x1', '2020-01-01', 'u-hr')).rejects.toBeInstanceOf(BadRequestException);
+    });
+
+    it('moves the exit and the employee exit date together', async () => {
+      prisma.employeeExit.findUnique.mockResolvedValue(inNotice());
+      tx.employeeExit.updateMany.mockResolvedValue({ count: 1 });
+      await service.changeLastDay('x1', '2030-02-01', 'u-hr');
+      expect(tx.employeeExit.updateMany).toHaveBeenCalledWith({
+        where: { id: 'x1', status: 'NOTICE_PERIOD' },
+        data: { approvedLastDay: new Date('2030-02-01T00:00:00Z') },
+      });
+      expect(tx.employee.update).toHaveBeenCalledWith({
+        where: { id: 'e1' },
+        data: { exitDate: new Date('2030-02-01T00:00:00Z'), updatedBy: 'u-hr' },
+      });
+    });
   });
 
   describe('autoRevokeAccess', () => {

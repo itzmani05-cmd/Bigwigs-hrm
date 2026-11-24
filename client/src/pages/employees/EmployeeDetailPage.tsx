@@ -1,5 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { Suspense, useState } from 'react'
+import { differenceInMonths, formatDistanceToNowStrict, format } from 'date-fns'
+import { ChevronDown, Mail, MoreHorizontal, Pencil, Power } from 'lucide-react'
+import { Suspense, useEffect, useRef, useState } from 'react'
 import { useParams } from 'react-router-dom'
 import { toast } from 'sonner'
 import BankDetailsSection from '../../components/employee/BankDetailsSection'
@@ -7,18 +9,18 @@ import EmergencyContactsSection from '../../components/employee/EmergencyContact
 import PersonalInfoSection from '../../components/employee/PersonalInfoSection'
 import RequirePermission from '../../components/layout/RequirePermission'
 import EmployeeOverview from '../../components/employee/EmployeeOverview'
+import { ContactCard, LeaveBalanceCard, OnboardingCard } from '../../components/employee/EmployeeSideCards'
 import ProfilePhotoEditor from '../../components/employee/ProfilePhotoEditor'
 import { ErrorState } from '../../components/ui/States'
 import { CardSkeleton, DetailPageSkeleton } from '../../components/ui/Skeleton'
-import Tabs from '../../components/ui/Tabs'
 import { useAuth } from '../../context/AuthContext'
 import { api, getApiErrorMessage, toastApiError } from '../../lib/api'
+import { fetchAttendanceForMonth, todayKeyInCompanyZone } from '../../lib/attendanceQueries'
 import type { Employee, PersonalInfo } from '../../types/api'
-import { differenceInMonths } from 'date-fns'
 import { formatDate, formatEnum } from '../../lib/format'
 import { useConfirm } from '../../context/confirmContext'
 import { lazyPage } from '../../lib/lazyPage'
-import { Building2, Calendar, Clock, type LucideIcon, Mail, Pencil, Phone, Power } from 'lucide-react'
+import { timeOf } from '../../components/companySetup/shiftTime'
 
 // Tabs other than the landing ones, and the edit modal, load on demand.
 const TeamSection = lazyPage(() => import('../../components/employee/TeamSection'))
@@ -50,54 +52,47 @@ const initialsOf = (name: string) =>
     .join('')
     .toUpperCase()
 
-/** One line of contact info: icon, small caption, value (long emails wrap instead of overflowing). */
-const InfoRow = ({
-  icon: Icon,
-  label,
-  value,
-  href,
-}: {
-  icon: LucideIcon
-  label: string
-  value: string
-  href?: string
-}) => (
-  <div className="flex items-start gap-3">
-    <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-control bg-primary/10 text-primary">
-      <Icon size={18} strokeWidth={1.75} />
-    </span>
-    <div className="min-w-0">
-      <p className="text-label-caps text-outline">{label}</p>
-      {href ? (
-        <a
-          href={href}
-          className="text-body break-words text-on-surface transition-colors hover:text-primary hover:underline"
-        >
-          {value}
-        </a>
-      ) : (
-        <p className="text-body break-words text-on-surface">{value}</p>
-      )}
-    </div>
+/** A cell in the facts strip under the profile header. */
+const Fact = ({ label, value, sub }: { label: string; value: string; sub?: string }) => (
+  <div className="stat-tile">
+    <span className="stat-label">{label}</span>
+    <span className="truncate text-xl font-semibold leading-tight tracking-[-0.01em] text-on-surface">{value}</span>
+    {sub && <span className="stat-note">{sub}</span>}
   </div>
 )
 
-/** A cell in the quick-facts strip under the profile header. */
-const Fact = ({ icon: Icon, label, value, sub }: { icon: LucideIcon; label: string; value: string; sub?: string }) => (
-  <div className="flex items-center gap-3 p-5">
-    <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-control bg-primary/10 text-primary">
-      <Icon size={20} strokeWidth={1.75} />
-    </span>
-    <div className="min-w-0">
-      <p className="text-label-caps text-xs text-outline">{label}</p>
-      <p className="mt-0.5 truncate text-base font-semibold text-on-surface">{value}</p>
-      {sub && <p className="text-sm text-on-surface-variant">{sub}</p>}
-    </div>
-  </div>
-)
+const pill = 'whitespace-nowrap rounded-full px-2.5 py-1 text-xs font-semibold'
 
-const TABS = ['Overview', 'Profile', 'Attendance', 'Shifts', 'Team', 'Projects', 'Leave', 'Documents', 'Onboarding'] as const
+const TABS = ['Overview', 'Attendance', 'Leave', 'Shifts', 'Documents', 'Profile', 'Team', 'Projects', 'Onboarding'] as const
 type Tab = (typeof TABS)[number]
+/** How many tabs sit in the bar; the rest go under"More". */
+const INLINE_TABS = 5
+
+/** A small popover menu that closes on outside click or Esc. */
+const usePopover = () => {
+  const [open, setOpen] = useState(false)
+  const ref = useRef<HTMLDivElement>(null)
+  useEffect(() => {
+    if (!open) return
+    const onPointerDown = (event: MouseEvent) => {
+      if (!ref.current?.contains(event.target as Node)) setOpen(false)
+    }
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') setOpen(false)
+    }
+    document.addEventListener('mousedown', onPointerDown)
+    document.addEventListener('keydown', onKeyDown)
+    return () => {
+      document.removeEventListener('mousedown', onPointerDown)
+      document.removeEventListener('keydown', onKeyDown)
+    }
+  }, [open])
+  return { open, setOpen, ref }
+}
+
+const popoverClass =
+  'absolute z-20 mt-2 min-w-[180px] rounded-[14px] border border-border-soft bg-surface-container-lowest p-1.5 shadow-[0_8px_24px_rgba(20,22,26,0.10)]'
+const popoverRow = 'flex h-10 w-full items-center gap-2.5 rounded-[10px] px-2.5 text-left text-sm font-medium hover:bg-page'
 
 const EmployeeDetailContent = ({ employeeId }: { employeeId: string }) => {
   const queryClient = useQueryClient()
@@ -105,6 +100,8 @@ const EmployeeDetailContent = ({ employeeId }: { employeeId: string }) => {
   const { hasPermission, profile } = useAuth()
   const [tab, setTab] = useState<Tab>('Overview')
   const [editing, setEditing] = useState(false)
+  const more = usePopover()
+  const actions = usePopover()
 
   const {
     data: employee,
@@ -125,6 +122,14 @@ const EmployeeDetailContent = ({ employeeId }: { employeeId: string }) => {
     enabled: canPersonalInfo,
   })
 
+  // This month's attendance (shared with the Overview tab) tells the header whether they have checked in today.
+  const canAttendance = hasPermission('attendance:read-all')
+  const { data: monthRecords } = useQuery({
+    queryKey: ['attendance', 'month', employeeId, format(new Date(), 'yyyy-MM'), 'overview'],
+    queryFn: () => fetchAttendanceForMonth(employeeId, new Date()),
+    enabled: canAttendance,
+  })
+
   const statusMutation = useMutation({
     mutationFn: (activate: boolean) =>
       api.patch<Employee>(`/employees/${employeeId}/${activate ? 'activate' : 'deactivate'}`),
@@ -139,9 +144,12 @@ const EmployeeDetailContent = ({ employeeId }: { employeeId: string }) => {
   if (error || !employee) return <ErrorState message={getApiErrorMessage(error, 'Could not load this employee.')} />
 
   const isActive = employee.employmentStatus === 'ACTIVE'
-  const initials = initialsOf(employeeName(employee))
+  const name = employeeName(employee)
   const roleNames = employee.user.userRoles?.map((grant) => grant.role.name) ?? []
   const shift = employee.shift
+  const todayRecord = (monthRecords ?? []).find((record) => record.attendanceDate.slice(0, 10) === todayKeyInCompanyZone())
+  const checkedInAt = todayRecord?.checkInAt ? format(new Date(todayRecord.checkInAt), 'HH:mm') : null
+  const isNewJoiner = differenceInMonths(new Date(), new Date(employee.joiningDate)) < 1
   const visibleTabs = TABS.filter(
     (item) =>
       (item !== 'Profile' ||
@@ -154,113 +162,188 @@ const EmployeeDetailContent = ({ employeeId }: { employeeId: string }) => {
       (item !== 'Documents' || hasPermission('employee-documents:read')) &&
       (item !== 'Onboarding' || hasPermission('checklists:read')),
   )
+  const inlineTabs = visibleTabs.slice(0, INLINE_TABS)
+  const moreTabs = visibleTabs.slice(INLINE_TABS)
+  const canEdit = hasPermission('employees:update')
+  const canToggle = hasPermission(isActive ? 'employees:deactivate' : 'employees:activate')
+
+  const toggleStatus = async () => {
+    actions.setOpen(false)
+    // Deactivating blocks the person's login, so confirm first.
+    if (
+      isActive &&
+      !(await confirm({
+        title: `Deactivate ${name}?`,
+        message: 'They will no longer be able to log in.',
+        confirmLabel: 'Deactivate',
+      }))
+    )
+      return
+    statusMutation.mutate(!isActive)
+  }
+
+  const tabButton = (active: boolean) =>
+    `flex h-9 items-center gap-2 whitespace-nowrap rounded-[10px] px-4 text-sm font-semibold transition-colors duration-150 ${
+      active ? 'bg-surface-container-lowest text-on-surface shadow-[0_1px_2px_rgba(20,22,26,0.06)]' : 'text-on-surface-variant hover:text-on-surface'
+    }`
 
   return (
     <div className="space-y-6">
       {/* Profile header */}
-      <section className="overflow-hidden rounded-surface border border-border-base bg-surface-container-lowest shadow-sm">
-        <div className="h-24 bg-linear-to-r from-primary/25 via-primary/10 to-tertiary/20 sm:h-28" />
-        <div className="flex flex-col gap-5 px-5 pb-5 sm:px-6 md:flex-row md:items-end md:justify-between">
-          <div className="-mt-16 flex flex-col items-center gap-4 text-center md:-mt-14 md:flex-row md:items-end md:text-left">
-            <ProfilePhotoEditor employee={employee} initials={initials} />
-            <div className="min-w-0 md:pb-1">
-              <h1 className="text-page-title text-on-surface">{employeeName(employee)}</h1>
-              <p className="mb-2 font-medium text-primary">{employee.designation?.name ?? 'No designation'}</p>
-              <div className="flex flex-wrap items-center justify-center gap-2 md:justify-start">
-                <span className="text-caption rounded-control border border-border-base bg-surface-container-high px-2 py-0.5 text-on-surface-variant">
-                  ID: {employee.employeeCode}
-                </span>
+      <section>
+        <div className="flex flex-col gap-5 md:flex-row md:items-start md:justify-between">
+          <div className="flex min-w-0 flex-col items-center gap-4 text-center md:flex-row md:items-center md:text-left">
+            <ProfilePhotoEditor employee={employee} initials={initialsOf(name)} size="md">
+              {isActive && (
                 <span
-                  className={`text-caption rounded-control border px-2 py-0.5 ${
-                    isActive
-                      ? 'border-success/20 bg-success/10 text-success-text'
-                      : 'border-outline/20 bg-outline/10 text-outline'
-                  }`}
-                >
-                  {isActive ? 'Active' : 'Inactive'}
+                  className={`absolute left-0 top-0 h-4 w-4 rounded-full border-2 border-surface-container-lowest ${checkedInAt ? 'bg-success' : 'bg-outline'}`}
+                  title={checkedInAt ? `Checked in today ${checkedInAt}` : 'Active'}
+                />
+              )}
+            </ProfilePhotoEditor>
+            <div className="min-w-0">
+              <p className="text-[11px] font-semibold uppercase tracking-[0.08em] text-ink-muted">
+                {employee.employeeCode}
+                {checkedInAt ? ` · Checked in today ${checkedInAt}` : ''}
+              </p>
+              <h1 className="mt-1 text-[28px] font-medium leading-[1.1] tracking-[-0.025em] text-on-surface sm:text-[36px]">{name}</h1>
+              <div className="mt-2 flex flex-wrap items-center justify-center gap-2 md:justify-start">
+                <span className="text-sm text-ink-3">
+                  {[employee.designation?.name, employee.department?.name].filter(Boolean).join(' · ') || 'No designation'}
                 </span>
-                {roleNames[0] && (
-                  <span className="text-caption rounded-control border border-primary/20 bg-primary/10 px-2 py-0.5 font-medium text-primary">
-                    {roleNames.join(', ')}
+                <span className={`${pill} ${isActive ? 'bg-success/10 text-success-text' : 'bg-surface-container text-on-surface-variant'}`}>
+                  {isActive ? 'Active' : formatEnum(employee.employmentStatus)}
+                </span>
+                {roleNames.map((role) => (
+                  <span key={role} className={`${pill} bg-sidebar-active text-sidebar-accent`}>
+                    {role}
                   </span>
-                )}
-                <span className="text-caption rounded-control border border-border-base bg-surface-container-high px-2 py-0.5 text-on-surface-variant">
-                  {formatEnum(employee.employmentType)}
-                </span>
+                ))}
+                {employee.employmentType && <span className={`${pill} bg-surface-container text-on-surface-variant`}>{formatEnum(employee.employmentType)}</span>}
+                {isNewJoiner && <span className={`${pill} bg-warning/10 text-warning-text`}>New joiner</span>}
               </div>
             </div>
           </div>
 
-          <div className="flex flex-wrap items-center justify-center gap-2 md:justify-end md:pb-1">
-            {hasPermission('employees:update') && (
+          <div className="flex shrink-0 flex-wrap items-center justify-center gap-2 md:justify-end">
+            <a
+              href={`mailto:${employee.user.email}`}
+              className="flex h-10 items-center gap-2 rounded-full border border-border-base bg-header px-4 text-sm font-semibold text-on-surface transition-colors hover:bg-page"
+            >
+              <Mail size={16} strokeWidth={1.8} />
+              Email
+            </a>
+            {canEdit && (
               <button
                 type="button"
                 onClick={() => setEditing(true)}
-                className="text-body-semibold flex items-center gap-2 rounded-control bg-primary px-4 py-2 text-on-primary shadow-sm transition-colors hover:bg-primary-container"
+                className="flex h-10 items-center gap-2 rounded-full bg-accent px-[18px] text-sm font-semibold text-on-accent transition-colors hover:bg-accent-hover focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-sidebar-active"
               >
-                <Pencil size={14} strokeWidth={1.75} />
+                <Pencil size={15} strokeWidth={2} />
                 Edit details
               </button>
             )}
-            {hasPermission(isActive ? 'employees:deactivate' : 'employees:activate') && (
-              <button
-                type="button"
-                onClick={async () => {
-                  // Deactivating blocks the person's login, so confirm first.
-                  if (
-                    isActive &&
-                    !(await confirm({
-                      title: `Deactivate ${employeeName(employee)}?`,
-                      message: 'They will no longer be able to log in.',
-                      confirmLabel: 'Deactivate',
-                    }))
-                  )
-                    return
-                  statusMutation.mutate(!isActive)
-                }}
-                disabled={statusMutation.isPending}
-                className={`text-body-semibold flex items-center gap-2 rounded-control border px-4 py-2 transition-colors disabled:opacity-60 ${
-                  isActive
-                    ? 'border-danger/40 text-danger-text hover:bg-danger/10'
-                    : 'border-success/40 text-success-text hover:bg-success/10'
-                }`}
-              >
-                <Power size={14} strokeWidth={1.75} />
-                {isActive ? 'Deactivate' : 'Activate'}
-              </button>
+            {canToggle && (
+              <div ref={actions.ref} className="relative">
+                <button
+                  type="button"
+                  onClick={() => actions.setOpen((value) => !value)}
+                  aria-label="More actions"
+                  aria-haspopup="menu"
+                  aria-expanded={actions.open}
+                  className="flex h-10 w-10 items-center justify-center rounded-full border border-border-base bg-header text-on-surface transition-colors hover:bg-page"
+                >
+                  <MoreHorizontal size={18} />
+                </button>
+                {actions.open && (
+                  <div role="menu" className={`${popoverClass} right-0`}>
+                    <button
+                      type="button"
+                      role="menuitem"
+                      onClick={toggleStatus}
+                      disabled={statusMutation.isPending}
+                      className={`${popoverRow} disabled:opacity-60 ${isActive ? 'text-danger-text' : 'text-success-text'}`}
+                    >
+                      <Power size={16} strokeWidth={1.8} />
+                      {isActive ? 'Deactivate' : 'Activate'}
+                    </button>
+                  </div>
+                )}
+              </div>
             )}
           </div>
         </div>
 
-        {/* Quick facts */}
-        <div className="grid grid-cols-1 divide-y divide-border-base border-t border-border-base sm:grid-cols-3 sm:divide-y-0 sm:divide-x">
-          <Fact icon={Building2} label="DEPARTMENT" value={employee.department?.name ?? '—'} />
-          <Fact
-            icon={Clock}
-            label="SHIFT"
-            value={shift?.name ?? 'No shift'}
-            sub={shift?.isOvernight ? 'Overnight' : undefined}
-          />
-          <Fact
-            icon={Calendar}
-            label="JOINED"
-            value={formatDate(employee.joiningDate)}
-            sub={`Tenure ${tenure(employee.joiningDate)}`}
-          />
+        {/* Facts */}
+        <div className="stat-strip mt-6">
+          <div className="stat-strip-grid" style={{'--cols': 5, '--cols-md': 3 } as React.CSSProperties}>
+            <Fact label="Department" value={employee.department?.name ?? '—'} sub={employee.designation?.name} />
+            <Fact
+              label="Shift"
+              value={shift?.name ?? 'No shift'}
+              sub={shift ? `${timeOf(shift.startTime)} – ${timeOf(shift.endTime)}${shift.isOvernight ? ' · overnight' : ''}` : undefined}
+            />
+            <Fact
+              label="Joined"
+              value={formatDate(employee.joiningDate)}
+              sub={`${formatDistanceToNowStrict(new Date(employee.joiningDate), { addSuffix: true })}`}
+            />
+            <Fact label="Employment" value={employee.employmentType ? formatEnum(employee.employmentType) : '—'} sub={`Tenure ${tenure(employee.joiningDate)}`} />
+            <Fact label="Role" value={roleNames.join(', ') || '—'} sub={isActive ? 'Account active' : 'Account inactive'} />
+          </div>
         </div>
       </section>
 
-      <div className="flex flex-col gap-6 xl:flex-row xl:items-start">
-        {/* Main column: tabs */}
-        <div className="flex min-w-0 flex-1 flex-col">
-          <Tabs
-            tabs={visibleTabs.map((item) => ({ id: item, label: item }))}
-            value={tab}
-            onChange={setTab}
-            className="mb-6"
-          />
+      {/* Tabs */}
+      <div role="tablist" className="inline-flex max-w-full flex-wrap gap-1 rounded-[14px] bg-page p-1">
+        {inlineTabs.map((item) => (
+          <button key={item} type="button" role="tab" aria-selected={tab === item} onClick={() => setTab(item)} className={tabButton(tab === item)}>
+            {item}
+          </button>
+        ))}
+        {moreTabs.length > 0 && (
+          <div ref={more.ref} className="relative">
+            <button
+              type="button"
+              onClick={() => more.setOpen((value) => !value)}
+              aria-haspopup="menu"
+              aria-expanded={more.open}
+              className={tabButton(moreTabs.includes(tab))}
+            >
+              {moreTabs.includes(tab) ? tab : 'More'}
+              <ChevronDown size={14} className={`transition-transform duration-150 ${more.open ? 'rotate-180' : ''}`} />
+            </button>
+            {more.open && (
+              <div role="menu" className={`${popoverClass} left-0`}>
+                {moreTabs.map((item) => (
+                  <button
+                    key={item}
+                    type="button"
+                    role="menuitem"
+                    onClick={() => {
+                      setTab(item)
+                      more.setOpen(false)
+                    }}
+                    className={`${popoverRow} ${tab === item ? 'bg-sidebar-active text-sidebar-accent' : 'text-on-surface'}`}
+                  >
+                    {item}
+                  </button>
+                ))}
+              </div>
+            )}
+          </div>
+        )}
+      </div>
 
-          {tab === 'Overview' && <EmployeeOverview employee={employee} />}
+      <div className="profile-soft flex flex-col gap-6 xl:flex-row xl:items-start">
+        {/* Main column */}
+        <div className="flex min-w-0 flex-1 flex-col">
+          {tab === 'Overview' && (
+            <EmployeeOverview
+              employee={employee}
+              onOpenAttendance={visibleTabs.includes('Attendance') ? () => setTab('Attendance') : undefined}
+            />
+          )}
           {tab === 'Profile' && (
             <div className="flex flex-col gap-6">
               <PersonalInfoSection employeeId={employeeId} canEdit={hasPermission('employee-personal-info:update')} />
@@ -283,16 +366,17 @@ const EmployeeDetailContent = ({ employeeId }: { employeeId: string }) => {
 
         {/* Side column */}
         {tab !== 'Attendance' && (
-          <aside className="flex w-full flex-col gap-6 xl:w-[26rem] xl:shrink-0">
-            <div className="rounded-surface border border-border-base bg-surface-container-lowest p-5 shadow-sm">
-              <h3 className="mb-4 border-b border-border-base pb-3 text-section-heading text-on-surface">Contact</h3>
-              <div className="space-y-4">
-                <InfoRow icon={Mail} label="EMAIL" value={employee.user.email} href={`mailto:${employee.user.email}`} />
-                {canPersonalInfo && personalInfo?.phone && (
-                  <InfoRow icon={Phone} label="PHONE" value={personalInfo.phone} href={`tel:${personalInfo.phone}`} />
-                )}
-              </div>
-            </div>
+          <aside className="flex w-full flex-col gap-5 xl:w-[22rem] xl:shrink-0">
+            <ContactCard
+              employee={employee}
+              phone={canPersonalInfo ? (personalInfo?.phone ?? null) : undefined}
+              onAddPhone={visibleTabs.includes('Profile') ? () => setTab('Profile') : undefined}
+              onAssignManager={canEdit ? () => setEditing(true) : undefined}
+            />
+            {tab !== 'Onboarding' && (
+              <OnboardingCard employeeId={employeeId} onOpen={visibleTabs.includes('Onboarding') ? () => setTab('Onboarding') : undefined} />
+            )}
+            {tab !== 'Leave' && <LeaveBalanceCard employeeId={employeeId} />}
           </aside>
         )}
       </div>

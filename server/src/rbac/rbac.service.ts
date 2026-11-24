@@ -1,4 +1,5 @@
 import {
+  BadRequestException,
   ConflictException,
   ForbiddenException,
   Injectable,
@@ -16,7 +17,7 @@ import type { UpdateRoleDto } from './dto/update-role.dto';
  */
 const PERMISSION_CACHE_TTL_MS = 60_000;
 
-const SUPER_ADMIN_ROLE = 'Super Admin';
+export const SUPER_ADMIN_ROLE = 'Super Admin';
 
 @Injectable()
 export class RbacService {
@@ -87,7 +88,11 @@ export class RbacService {
 
   listRoles() {
     return this.prisma.role.findMany({
-      include: { rolePermissions: { include: { permission: true } } },
+      include: {
+        rolePermissions: { include: { permission: true } },
+        // People currently holding the role (dashboards show users by role).
+        _count: { select: { userRoles: { where: { revokedAt: null } } } },
+      },
       orderBy: { name: 'asc' },
     });
   }
@@ -200,6 +205,13 @@ export class RbacService {
     await this.assertNoEscalation(userId, role, assignedBy);
 
     try {
+      // A pending signup request is settled once that role is granted.
+      if (user.requestedRoleId === roleId) {
+        await this.prisma.user.update({
+          where: { id: userId },
+          data: { requestedRoleId: null },
+        });
+      }
       if (existing) {
         return await this.prisma.userRole.update({
           where: { id: existing.id },
@@ -212,6 +224,69 @@ export class RbacService {
       });
     } finally {
       this.invalidatePermissionCache(userId);
+    }
+  }
+
+  /**
+   * Accounts waiting for approval: active users that hold no role yet. They
+   * cannot sign in until one is granted. `requestedRole` is what they asked
+   * for at sign up, if anything.
+   */
+  listRoleRequests() {
+    return this.prisma.user.findMany({
+      where: {
+        isActive: true,
+        userRoles: { none: { revokedAt: null, role: { isActive: true } } },
+      },
+      select: {
+        id: true,
+        email: true,
+        fullName: true,
+        createdAt: true,
+        requestedRole: { select: { id: true, name: true } },
+      },
+      orderBy: { createdAt: 'asc' },
+    });
+  }
+
+  /** Grants the requested role, or `chosenRoleId` when the user asked for none (or the admin overrides). */
+  async approveRoleRequest(
+    userId: string,
+    assignedBy: string,
+    chosenRoleId?: string,
+  ) {
+    const user = await this.prisma.user.findUnique({ where: { id: userId } });
+    if (!user) {
+      throw new NotFoundException('User not found');
+    }
+    const roleId = chosenRoleId ?? user.requestedRoleId;
+    if (!roleId) {
+      throw new BadRequestException('Choose a role to approve this user with');
+    }
+    const role = await this.prisma.role.findUnique({
+      where: { id: roleId },
+      select: { name: true },
+    });
+    try {
+      await this.assignRole(userId, roleId, assignedBy);
+    } catch (error) {
+      // Already holds the role: the request is moot, so just close it.
+      if (!(error instanceof ConflictException)) throw error;
+      await this.prisma.user.update({
+        where: { id: userId },
+        data: { requestedRoleId: null },
+      });
+    }
+    return { roleId, roleName: role?.name ?? 'requested' };
+  }
+
+  async rejectRoleRequest(userId: string) {
+    const result = await this.prisma.user.updateMany({
+      where: { id: userId, requestedRoleId: { not: null } },
+      data: { requestedRoleId: null },
+    });
+    if (result.count === 0) {
+      throw new NotFoundException('No pending role request for this user');
     }
   }
 

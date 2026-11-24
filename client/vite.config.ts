@@ -1,11 +1,34 @@
 /// <reference types="vitest/config" />
 import tailwindcss from '@tailwindcss/vite'
 import react from '@vitejs/plugin-react'
-import { defineConfig } from 'vite'
+import { defineConfig, type Plugin } from 'vite'
+
+/**
+ * @univerjs/engine-render ships ~75 text-hyphenation dictionaries (hu, nb, de-1901, ...)
+ * as lazy chunks, wired up in its `PATTERN_LOADERS` table. They only load when a document
+ * turns on auto-hyphenation, which the spreadsheet never does, so they would just bloat
+ * the build (several MB across ~75 files). English is bundled statically and preloaded, and
+ * a missing loader is handled by the library (`if (!loader) return`), so the non-English
+ * entries are dropped here. Build only; dev serves the package untouched.
+ */
+const dropUniverHyphenationLocales = (): Plugin => ({
+  name: 'drop-univer-hyphenation-locales',
+  apply: 'build',
+  transform(code, id) {
+    if (!/@univerjs[/\\]engine-render[/\\]lib[/\\]es[/\\]index\.js$/.test(id)) return null
+    const table = /const PATTERN_LOADERS = \{[\s\S]*?\n\};/.exec(code)
+    if (!table) {
+      this.warn('PATTERN_LOADERS not found in @univerjs/engine-render; hyphenation locales were not dropped.')
+      return null
+    }
+    const trimmed = table[0].replace(/\n[ \t]*\["[a-z0-9-]+"\]: \(\) => import\("\.\/[^"]+"\),?/g, '')
+    return { code: code.replace(table[0], trimmed), map: null }
+  },
+})
 
 // https://vite.dev/config/
 export default defineConfig({
-  plugins: [react(), tailwindcss()],
+  plugins: [react(), tailwindcss(), dropUniverHyphenationLocales()],
   build: {
     rolldownOptions: {
       output: {
@@ -20,6 +43,7 @@ export default defineConfig({
             { name: 'query', test: /node_modules[/\\]@tanstack[/\\]/ },
             { name: 'sentry', test: /node_modules[/\\]@sentry[/\\]/ },
             { name: 'forms', test: /node_modules[/\\](react-hook-form|@hookform|zod)[/\\]/ },
+            { name: 'dnd', test: /node_modules[/\\]@dnd-kit[/\\]/ },
             { name: 'charts', test: /node_modules[/\\](recharts|d3-[^/\\]+|victory-vendor|es-toolkit)[/\\]/ },
           ],
         },

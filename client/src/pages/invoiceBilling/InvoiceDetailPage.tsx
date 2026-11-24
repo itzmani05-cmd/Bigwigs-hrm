@@ -47,6 +47,7 @@ import {
 } from '../../lib/billingApi'
 import { formatDate, formatDateTime } from '../../lib/format'
 import PageHeader from '../../components/ui/PageHeader'
+import { GrowBar } from '../../components/anim/GrowBar'
 
 const outlineButton = buttonClass('secondary')
 const primaryButton = buttonClass()
@@ -114,7 +115,7 @@ const MoreMenu = ({ items }: { items: MenuItem[] }) => {
       {open && (
         <>
           <div className="fixed inset-0 z-30" onClick={() => setOpen(false)} aria-hidden="true" />
-          <div className="absolute right-0 z-40 mt-1 w-48 overflow-hidden rounded-control border border-border-base bg-surface py-1 shadow-lg">
+          <div className="menu-pop absolute right-0 z-40 mt-1 w-48 overflow-hidden rounded-control border border-border-base bg-surface py-1 shadow-lg">
             {items.map((item) => (
               <button
                 key={item.label}
@@ -385,8 +386,8 @@ const InvoiceDetailPage = () => {
               <span className="font-semibold text-on-surface">{paidPct}% paid</span>
             </div>
             <div className="mt-1.5 h-2 overflow-hidden rounded-full bg-surface-container-high">
-              <div
-                className={`h-full rounded-full transition-all ${paidPct >= 100 ? 'bg-success' : 'bg-primary'}`}
+              <GrowBar
+                className={`h-full rounded-full ${paidPct >= 100 ? 'bg-success' : 'bg-primary'}`}
                 style={{ width: `${paidPct}%` }}
               />
             </div>

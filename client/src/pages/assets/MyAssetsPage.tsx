@@ -5,15 +5,15 @@ import { toast } from 'sonner'
 import AssetActionModal from '../../components/myAssets/AssetActionModal'
 import AssetDetailDrawer from '../../components/myAssets/AssetDetailDrawer'
 import HistoryTimeline from '../../components/myAssets/HistoryTimeline'
-import InfoCards from '../../components/myAssets/InfoCards'
+import MyAssetCards from '../../components/myAssets/MyAssetCards'
+import { NeedSomethingNew, RecentActivity } from '../../components/myAssets/MyAssetsSidePanels'
 import MyAssetsStatsRow from '../../components/myAssets/MyAssetsStatsRow'
-import MyAssetsTable from '../../components/myAssets/MyAssetsTable'
 import MyAssetsTabsBar from '../../components/myAssets/MyAssetsTabsBar'
-import QuickActionsPanel from '../../components/myAssets/QuickActionsPanel'
 import RequestsTable from '../../components/myAssets/RequestsTable'
 import type { ActionModalMode, MyAssetsTab } from '../../components/myAssets/types'
 import { ErrorState } from '../../components/ui/States'
-import { CardSkeleton, ListSkeleton, StatTilesSkeleton } from '../../components/ui/Skeleton'
+import { CardSkeleton, ListSkeleton } from '../../components/ui/Skeleton'
+import { StatStripSkeleton } from '../../components/ui/StatStrip'
 import { useConfirm } from '../../context/confirmContext'
 import { getApiErrorMessage, toastApiError } from '../../lib/api'
 import {
@@ -30,6 +30,7 @@ import PageHeader from '../../components/ui/PageHeader'
 interface ActionModalState {
   mode: ActionModalMode
   presetAssetId?: string
+  presetCategoryId?: string
 }
 
 const MyAssetsPage = () => {
@@ -48,6 +49,8 @@ const MyAssetsPage = () => {
     inUse: assets.filter((a) => a.status === 'ASSIGNED').length,
     underService: assets.filter((a) => a.status === 'UNDER_MAINTENANCE').length,
     returnPending: assets.filter((a) => a.returnPending).length,
+    openRequests: (data?.requests ?? []).filter((request) => request.status === 'PENDING').length,
+    categories: [...new Set(assets.map((a) => a.category.name))],
   }
 
   const createMutation = useMutation({
@@ -70,9 +73,9 @@ const MyAssetsPage = () => {
     onError: (err) => toastApiError(err, 'Could not cancel the request.'),
   })
 
-  const openActionModal = (mode: ActionModalMode, presetAssetId?: string) => {
+  const openActionModal = (mode: ActionModalMode, presetAssetId?: string, presetCategoryId?: string) => {
     setSelectedAssetId(null)
-    setActionModal({ mode, presetAssetId })
+    setActionModal({ mode, presetAssetId, presetCategoryId })
   }
 
   const cancelRequest = async (request: AssetRequestItem) => {
@@ -85,20 +88,22 @@ const MyAssetsPage = () => {
   }
 
   return (
-    <div className="space-y-6">
+    <div className="profile-soft space-y-6">
       <PageHeader
-        title="My Assets"
-        subtitle="View and manage the assets assigned to you. Raise a request for new assets or report an issue."
+        display
+        eyebrow="Issued by IT"
+        title="My assets"
+        subtitle="Equipment issued to you. Report a problem, ask for something new or start a return."
         actions={
           <>
             <button
               type="button"
               onClick={() => openActionModal('new')}
               disabled={!data}
-              className="flex items-center justify-center gap-1.5 rounded-control bg-primary px-4 py-2 text-sm font-semibold text-on-primary transition hover:bg-primary-container disabled:opacity-50"
+              className="flex h-10 items-center justify-center gap-2 rounded-full bg-accent px-[18px] text-sm font-semibold text-on-accent transition-colors hover:bg-accent-hover disabled:opacity-50"
             >
-              <Plus size={16} />
-              Request Asset
+              <Plus size={16} strokeWidth={2.2} />
+              Request asset
             </button>
           </>
         }
@@ -106,7 +111,7 @@ const MyAssetsPage = () => {
 
       {isLoading ? (
         <>
-          <StatTilesSkeleton label="Loading your assets" />
+          <StatStripSkeleton count={4} />
           <CardSkeleton label="Loading your assets">
             <ListSkeleton rows={4} variant="boxed" trailing label="Loading your assets" />
           </CardSkeleton>
@@ -117,16 +122,19 @@ const MyAssetsPage = () => {
         <>
           <MyAssetsStatsRow stats={stats} />
 
-          <MyAssetsTabsBar tab={tab} onChange={setTab} />
+          <MyAssetsTabsBar
+            tab={tab}
+            onChange={setTab}
+            counts={{ 'My Assets': assets.length, Requests: (data?.requests ?? []).filter((request) => request.status === 'PENDING').length }}
+          />
 
           {tab === 'My Assets' && (
-            <div className="grid grid-cols-1 gap-gutter xl:grid-cols-3">
-              <div className="xl:col-span-2">
-                <MyAssetsTable assets={assets} onViewDetails={setSelectedAssetId} />
-              </div>
-              <div className="xl:col-span-1">
-                <QuickActionsPanel onSelect={(mode) => openActionModal(mode)} />
-              </div>
+            <div className="grid grid-cols-1 items-start gap-6 xl:grid-cols-[minmax(0,1fr)_340px]">
+              <MyAssetCards assets={assets} onAction={(mode, assetId) => openActionModal(mode, assetId)} onDetails={setSelectedAssetId} />
+              <aside className="flex flex-col gap-5">
+                <NeedSomethingNew categories={data?.categories ?? []} onPick={(categoryId) => openActionModal('new', undefined, categoryId)} />
+                <RecentActivity events={data?.history ?? []} onViewAll={() => setTab('History')} />
+              </aside>
             </div>
           )}
 
@@ -134,7 +142,6 @@ const MyAssetsPage = () => {
 
           {tab === 'History' && <HistoryTimeline events={data?.history ?? []} />}
 
-          {tab === 'My Assets' && <InfoCards onContactSupport={() => openActionModal('issue')} />}
         </>
       )}
 
@@ -154,6 +161,7 @@ const MyAssetsPage = () => {
           assets={assets}
           categories={data.categories}
           presetAssetId={actionModal.presetAssetId}
+          presetCategoryId={actionModal.presetCategoryId}
           submitting={createMutation.isPending}
           onClose={() => setActionModal(null)}
           onSubmit={(request: NewAssetRequest) => createMutation.mutate(request)}

@@ -13,8 +13,9 @@ import { JwtService } from '@nestjs/jwt';
 import * as bcrypt from 'bcryptjs';
 import * as crypto from 'node:crypto';
 import type { User } from '../../generated/prisma/client';
+import { NotificationsService } from '../notifications/notifications.service';
 import { PrismaService } from '../prisma/prisma.service';
-import { RbacService } from '../rbac/rbac.service';
+import { RbacService, SUPER_ADMIN_ROLE } from '../rbac/rbac.service';
 import type { LoginDto } from './dto/login.dto';
 import type { RegisterDto } from './dto/register.dto';
 import type { ResetPasswordDto } from './dto/reset-password.dto';
@@ -33,6 +34,8 @@ let dummyHash: string | undefined;
 const getDummyHash = () =>
   (dummyHash ??= bcrypt.hashSync('not-a-real-password', PASSWORD_SALT_ROUNDS));
 
+const SETUP_EXEMPT_ROLES = ['Super Admin', 'Admin'];
+
 export type SafeUser = Omit<User, 'passwordHash'>;
 
 export interface CurrentUserProfile {
@@ -45,6 +48,10 @@ export interface CurrentUserProfile {
   displayName: string | null;
   /** Set when the linked employee has a profile photo. */
   profilePhotoUrl: string | null;
+  /** The linked employee's code, e.g. BW1034. */
+  employeeCode: string | null;
+  /** True while a new employee still has to finish the first-login setup. */
+  setupRequired: boolean;
 }
 
 interface RequestMeta {
@@ -62,6 +69,7 @@ export class AuthService {
     private readonly config: ConfigService,
     private readonly mailService: MailService,
     private readonly rbacService: RbacService,
+    private readonly notifications: NotificationsService,
   ) {}
 
   async validateUser(email: string, password: string): Promise<User> {
@@ -105,6 +113,7 @@ export class AuthService {
     meta: RequestMeta = {},
   ): Promise<{ accessToken: string; user: SafeUser }> {
     const user = await this.validateUser(dto.email, dto.password);
+    await this.assertApproved(user);
     const accessToken = this.signAccessToken(user);
 
     await this.prisma.$transaction([
@@ -126,10 +135,24 @@ export class AuthService {
     return { accessToken, user: this.toSafeUser(user) };
   }
 
-  async register(
-    dto: RegisterDto,
-    meta: RequestMeta = {},
-  ): Promise<{ accessToken: string; user: SafeUser }> {
+  /**
+   * A new sign-up holds no role until an administrator approves it, and until
+   * then it cannot sign in. (Checked only after the password is correct, so it
+   * reveals nothing to someone guessing.)
+   */
+  private async assertApproved(user: User): Promise<void> {
+    const roles = await this.prisma.userRole.count({
+      where: { userId: user.id, revokedAt: null, role: { isActive: true } },
+    });
+    if (roles === 0) {
+      throw new ForbiddenException(
+        'Your account is awaiting administrator approval. We will email you once it is approved.',
+      );
+    }
+  }
+
+  /** Creates the account only. No session is started: the user waits for approval, then signs in. */
+  async register(dto: RegisterDto): Promise<{ user: SafeUser }> {
     this.assertSignupAllowed(dto.email);
 
     const existing = await this.findUserByEmail(dto.email);
@@ -137,29 +160,66 @@ export class AuthService {
       throw new ConflictException('A user with this email already exists');
     }
 
+    if (dto.requestedRoleId) {
+      const role = await this.prisma.role.findFirst({
+        where: {
+          id: dto.requestedRoleId,
+          isActive: true,
+          name: { not: SUPER_ADMIN_ROLE },
+        },
+      });
+      if (!role)
+        throw new BadRequestException('Selected role is not available');
+    }
+
     const passwordHash = await bcrypt.hash(dto.password, PASSWORD_SALT_ROUNDS);
     const user = await this.prisma.user.create({
-      data: { email: dto.email, fullName: dto.fullName, passwordHash },
+      data: {
+        email: dto.email,
+        fullName: dto.fullName,
+        passwordHash,
+        requestedRoleId: dto.requestedRoleId,
+      },
     });
 
-    const accessToken = this.signAccessToken(user);
-    await this.prisma.$transaction([
-      this.prisma.authSession.create({
-        data: {
-          userId: user.id,
-          tokenHash: this.hashToken(accessToken),
-          ipAddress: meta.ipAddress,
-          userAgent: meta.userAgent,
-          expiresAt: new Date(Date.now() + getSessionLifetimeMs()),
-        },
-      }),
-      this.prisma.user.update({
-        where: { id: user.id },
-        data: { lastLoginAt: new Date() },
-      }),
-    ]);
+    if (dto.requestedRoleId)
+      await this.notifyRoleRequest(user, dto.requestedRoleId);
 
-    return { accessToken, user: this.toSafeUser(user) };
+    return { user: this.toSafeUser(user) };
+  }
+
+  /** Tells everyone who can approve roles (HR, Admin, Super Admin) that a request is waiting. */
+  private async notifyRoleRequest(user: User, roleId: string): Promise<void> {
+    try {
+      const [approvers, role] = await Promise.all([
+        this.notifications.usersWithPermission('user-roles:assign'),
+        this.prisma.role.findUnique({
+          where: { id: roleId },
+          select: { name: true },
+        }),
+      ]);
+      await this.notifications.notify(approvers, {
+        type: 'ROLE_REQUESTED',
+        title: 'New role request',
+        body: `${user.fullName ?? user.email} (${user.email}) signed up and asked for the ${role?.name ?? 'selected'} role.`,
+        link: '/company-setup?section=roles&tab=assign',
+        entityType: 'User',
+        entityId: user.id,
+        email: true,
+      });
+    } catch (error) {
+      // A failed notice must never fail the signup itself.
+      this.logger.error(`Could not notify approvers: ${String(error)}`);
+    }
+  }
+
+  /** Roles a new user may ask for. Super Admin is never offered. */
+  listSignupRoles() {
+    return this.prisma.role.findMany({
+      where: { isActive: true, name: { not: SUPER_ADMIN_ROLE } },
+      select: { id: true, name: true },
+      orderBy: { name: 'asc' },
+    });
   }
 
   async logout(accessToken: string): Promise<void> {
@@ -193,11 +253,17 @@ export class AuthService {
       }),
     ]);
 
+    const roles = userRoles.map((userRole) => userRole.role.name);
+    // Super Admin and Admin oversee the company and are never held at the setup.
+    const exempt = roles.some((role) => SETUP_EXEMPT_ROLES.includes(role));
+
     return {
       user: this.toSafeUser(user),
       employeeId: employee?.id ?? null,
+      employeeCode: employee?.employeeCode ?? null,
+      setupRequired: Boolean(employee) && !employee?.setupCompletedAt && !exempt,
       permissions: Array.from(permissionKeys),
-      roles: userRoles.map((userRole) => userRole.role.name),
+      roles,
       displayName: employee
         ? employee.displayName ||
           [employee.firstName, employee.lastName].filter(Boolean).join(' ') ||
@@ -205,6 +271,62 @@ export class AuthService {
         : null,
       profilePhotoUrl: employee?.profilePhotoUrl ?? null,
     };
+  }
+
+  /**
+   * Ends the first-login setup once the required steps are done: personal
+   * details with an address, an emergency contact, and bank details (a pending
+   * change request counts, since HR approval can take a while).
+   */
+  async completeSetup(user: User): Promise<void> {
+    const employee = await this.prisma.employee.findUnique({
+      where: { userId: user.id },
+      include: {
+        personalInfo: true,
+        emergencyContacts: { select: { id: true }, take: 1 },
+        bankDetail: { select: { id: true } },
+      },
+    });
+    if (!employee) {
+      throw new BadRequestException('This account has no employee profile.');
+    }
+    if (employee.setupCompletedAt) return;
+
+    const info = employee.personalInfo;
+    const hasPersonal = Boolean(
+      info?.dateOfBirth &&
+      info.gender &&
+      info.phone &&
+      info.addressLine1 &&
+      info.city &&
+      info.state &&
+      info.postalCode,
+    );
+    if (!hasPersonal || employee.emergencyContacts.length === 0) {
+      throw new BadRequestException(
+        'Finish your personal details and emergency contact first.',
+      );
+    }
+    const pendingBank = await this.prisma.bankDetailChangeRequest.count({
+      where: { employeeId: employee.id, status: 'PENDING' },
+    });
+    if (!employee.bankDetail && pendingBank === 0) {
+      throw new BadRequestException('Add your bank details first.');
+    }
+    // Every company policy on file must be confirmed before the app opens.
+    const unacknowledged = await this.prisma.policyDocument.count({
+      where: { acknowledgements: { none: { employeeId: employee.id } } },
+    });
+    if (unacknowledged > 0) {
+      throw new BadRequestException(
+        'Read and acknowledge the company policies first.',
+      );
+    }
+
+    await this.prisma.employee.update({
+      where: { id: employee.id },
+      data: { setupCompletedAt: new Date() },
+    });
   }
 
   /**

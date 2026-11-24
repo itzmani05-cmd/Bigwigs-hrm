@@ -2,6 +2,7 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { render, type RenderOptions } from '@testing-library/react'
 import type { ReactElement, ReactNode } from 'react'
 import { MemoryRouter } from 'react-router-dom'
+import { ConfirmProvider } from '../components/ui/ConfirmProvider'
 
 /** A fresh client per test, with retries off so failures surface immediately. */
 export const createTestQueryClient = () =>
@@ -14,7 +15,9 @@ export const renderWithProviders = (
 ) => {
   const Wrapper = ({ children }: { children: ReactNode }) => (
     <QueryClientProvider client={queryClient}>
-      <MemoryRouter initialEntries={[route]}>{children}</MemoryRouter>
+      <MemoryRouter initialEntries={[route]}>
+        <ConfirmProvider>{children}</ConfirmProvider>
+      </MemoryRouter>
     </QueryClientProvider>
   )
   return { queryClient, ...render(ui, { wrapper: Wrapper, ...options }) }

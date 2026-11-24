@@ -1,6 +1,6 @@
 import { keepPreviousData, useQuery } from '@tanstack/react-query'
-import { Banknote, CalendarClock, Clock, Plus, Send, Users } from 'lucide-react'
-import { lazy, Suspense, useState } from 'react'
+import { Banknote, CalendarClock, Clock, Plus, Send } from 'lucide-react'
+import { lazy, Suspense, useState, useRef } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import RequirePermission from '../../components/layout/RequirePermission'
 import CreateRunModal from '../../components/payroll/CreateRunModal'
@@ -9,7 +9,7 @@ import Badge from '../../components/ui/Badge'
 import { Card } from '../../components/ui/Card'
 import LazyChart from '../../components/ui/LazyChart'
 import { ChartSkeleton, TableSkeleton } from '../../components/ui/Skeleton'
-import StatTile from '../../components/ui/StatTile'
+import StatStrip from '../../components/ui/StatStrip'
 import { ChartEmpty, EmptyState, ErrorState, emptyLinkClass } from '../../components/ui/States'
 import { useAuth } from '../../context/AuthContext'
 import { getApiErrorMessage } from '../../lib/api'
@@ -17,6 +17,7 @@ import { formatDateTime } from '../../lib/format'
 import { hasPayrollSummary } from '../../lib/chartData'
 import { fetchOverview, formatInr, TIMELINE_LABEL } from '../../lib/payrollApi'
 import PageHeader from '../../components/ui/PageHeader'
+import { useStepperFill } from '../../components/anim/useStepperFill'
 
 const PayrollSummaryChart = lazy(() => import('../../components/payroll/PayrollSummaryChart'))
 const PayrollAnalyticsSection = lazy(() => import('../../components/analytics/PayrollAnalyticsSection'))
@@ -48,6 +49,8 @@ const PayrollOverviewContent = () => {
   const stats = data?.stats
   const run = data?.currentRun
   const currentIndex = data ? data.timeline.steps.indexOf(data.timeline.current) : 0
+  const stepperRef = useRef<HTMLOListElement>(null)
+  useStepperFill(stepperRef)
   const completed = data?.timeline.current === 'COMPLETED'
 
   return (
@@ -87,37 +90,33 @@ const PayrollOverviewContent = () => {
         }
       />
 
-      <div className="grid grid-cols-2 gap-gutter lg:grid-cols-3">
-        <StatTile
-          label="Employees in Payroll"
-          icon={Users}
-          value={`${stats?.employeesInPayroll ?? 0}`}
-          sublabel={`${stats?.activeEmployees ?? 0} active · ${stats?.inactiveEmployees ?? 0} other`}
-          loading={isLoading}
-        />
-        <StatTile
-          label="Payroll This Month"
-          icon={Banknote}
-          tone="success"
-          value={formatInr(stats?.payrollThisMonth ?? 0)}
-          sublabel={run ? run.status.toLowerCase().replace(/_/g, ' ') : 'Not yet processed'}
-          loading={isLoading}
-        />
-        <StatTile
-          label="Pending Payments"
-          icon={Clock}
-          tone="warning"
-          value={`${stats?.pendingPayments ?? 0}`}
-          sublabel={stats?.pendingPayments ? formatInr(stats.pendingPaymentAmount) : undefined}
-          alert={(stats?.pendingPayments ?? 0) > 0}
-          loading={isLoading}
-        />
-      </div>
+      <StatStrip
+        loading={isLoading}
+        items={[
+          {
+            label: 'Employees in payroll',
+            value: stats?.employeesInPayroll ?? 0,
+            note: `${stats?.activeEmployees ?? 0} active · ${stats?.inactiveEmployees ?? 0} other`,
+          },
+          {
+            label: 'Payroll this month',
+            value: stats?.payrollThisMonth ?? 0,
+            format: 'currency',
+            note: run ? run.status.toLowerCase().replace(/_/g, ' ') : 'Not yet processed',
+          },
+          {
+            label: 'Pending payments',
+            value: stats?.pendingPayments ?? 0,
+            chip: stats?.pendingPayments ? { text: 'Pending', tone: 'bad' } : undefined,
+            note: stats?.pendingPayments ? formatInr(stats.pendingPaymentAmount) : 'Nothing pending',
+          },
+        ]}
+      />
 
       <div className="grid grid-cols-1 gap-gutter lg:grid-cols-12">
         <Card className="lg:col-span-4">
           <h2 className="text-section-heading text-on-surface">Payroll Timeline · {data?.label}</h2>
-          <ol className="mt-4 space-y-5">
+          <ol ref={stepperRef} className="mt-4 space-y-5">
             {(data?.timeline.steps ?? []).map((step, index) => {
               const state = completed || index < currentIndex ? 'done' : index === currentIndex ? 'current' : 'upcoming'
               return (
@@ -126,6 +125,7 @@ const PayrollOverviewContent = () => {
                     <span className="absolute left-[7px] top-5 h-full w-px bg-border-base" aria-hidden="true" />
                   )}
                   <span
+                    data-fill={state === 'done' ? 'dot' : undefined}
                     className={`relative z-10 mt-0.5 flex h-3.5 w-3.5 shrink-0 rounded-full border-2 ${
                       state === 'current'
                         ? 'border-primary bg-primary'

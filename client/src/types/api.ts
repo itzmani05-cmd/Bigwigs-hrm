@@ -19,6 +19,10 @@ export interface CurrentUserProfile {
   displayName?: string | null
   /** Storage key of the linked employee's profile photo, if any. */
   profilePhotoUrl?: string | null
+  /** Linked employee's code, e.g. BW1034. */
+  employeeCode?: string | null
+  /** True while a new employee still has to finish the first-login account setup. */
+  setupRequired?: boolean
 }
 
 export interface Department {
@@ -442,6 +446,8 @@ export interface Role {
   createdAt: string
   updatedAt: string
   rolePermissions: RolePermission[]
+  /** Present on the roles list: how many people currently hold the role. */
+  _count?: { userRoles: number }
 }
 
 export interface UserRoleAssignment {

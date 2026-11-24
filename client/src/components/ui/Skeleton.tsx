@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react'
+import { StatStripSkeleton } from './StatStrip'
 
 export const Skeleton = ({ className = '' }: { className?: string }) => (
   <span aria-hidden="true" className={`skeleton block rounded-control ${className}`} />
@@ -29,28 +30,6 @@ export const SkeletonText = ({ lines = 3, className = '' }: { lines?: number; cl
       <Skeleton key={index} className={`h-3.5 ${index === lines - 1 && lines > 1 ? 'w-1/2' : LINE_WIDTHS[index % LINE_WIDTHS.length]}`} />
     ))}
   </div>
-)
-
-export const StatTilesSkeleton = ({
-  count = 4,
-  label = 'Loading summary',
-  className = 'grid grid-cols-2 gap-gutter lg:grid-cols-4',
-}: {
-  count?: number
-  label?: string
-  className?: string
-}) => (
-  <SkeletonRegion label={label} className={className}>
-    {Array.from({ length: count }, (_, index) => (
-      <div key={index} className="flex min-w-0 items-start gap-3 rounded-surface border border-border-base bg-surface-container-lowest shadow-sm p-4">
-        <Skeleton className="h-11 w-11 shrink-0 rounded-control" />
-        <div className="min-w-0 flex-1 space-y-2 pt-1">
-          <Skeleton className="h-6 w-16" />
-          <Skeleton className="h-3.5 w-24" />
-        </div>
-      </div>
-    ))}
-  </SkeletonRegion>
 )
 
 const COLUMN_WIDTHS = ['w-3/4', 'w-1/2', 'w-2/3', 'w-1/3', 'w-3/5', 'w-2/5']
@@ -265,7 +244,7 @@ export const PageSkeleton = () => (
       </div>
       <Skeleton className="h-9 w-32 rounded-control" />
     </div>
-    <StatTilesSkeleton label="Loading summary" />
+    <StatStripSkeleton count={4} />
     <div className="flex flex-wrap gap-2">
       <Skeleton className="h-10 w-64 max-w-full rounded-control" />
       <Skeleton className="h-10 w-36 rounded-control" />

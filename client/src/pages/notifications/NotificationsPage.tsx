@@ -1,14 +1,15 @@
 import { useInfiniteQuery, useQuery } from '@tanstack/react-query'
-import { CheckCheck } from 'lucide-react'
+import { BellRing, CheckCheck } from 'lucide-react'
 import { useState } from 'react'
-import NotificationItem from '../../components/notifications/NotificationItem'
+import NotificationGroups from '../../components/notifications/NotificationGroups'
 import { useNotificationActions } from '../../components/notifications/useNotificationActions'
 import { buttonClass } from '../../components/ui/Button'
 import { Card } from '../../components/ui/Card'
 import PageHeader from '../../components/ui/PageHeader'
 import { ListSkeleton } from '../../components/ui/Skeleton'
-import { EmptyState, ErrorState } from '../../components/ui/States'
+import { ErrorState } from '../../components/ui/States'
 import { getApiErrorMessage } from '../../lib/api'
+import { notificationMeta } from '../../lib/notificationMeta'
 import {
   fetchNotifications,
   fetchUnreadCount,
@@ -26,7 +27,8 @@ const TABS: Array<{ id: Tab; label: string }> = [
 
 const NotificationsPage = () => {
   const [tab, setTab] = useState<Tab>('all')
-  const { open, markAllRead, markingAll } = useNotificationActions()
+  const [category, setCategory] = useState<string | null>(null)
+  const { open, markRead, markAllRead, markingAll } = useNotificationActions()
 
   const { data: unreadCount = 0 } = useQuery({ queryKey: NOTIFICATIONS_UNREAD_KEY, queryFn: fetchUnreadCount })
 
@@ -40,7 +42,14 @@ const NotificationsPage = () => {
   })
 
   const all = data?.pages.flat() ?? []
-  const items = tab === 'unread' ? all.filter((notification) => !notification.readAt) : all
+  const categories = [...new Set(all.map((notification) => notificationMeta(notification.type).category))].sort()
+  // A chip for a category that has since vanished must not leave the list empty.
+  const activeCategory = category && categories.includes(category) ? category : null
+  const items = all.filter(
+    (notification) =>
+      (tab === 'all' || !notification.readAt) &&
+      (!activeCategory || notificationMeta(notification.type).category === activeCategory),
+  )
 
   return (
     <div className="space-y-6">
@@ -82,7 +91,27 @@ const NotificationsPage = () => {
         ))}
       </div>
 
-      <Card className="p-0">
+      {categories.length > 1 && (
+        <div className="flex flex-wrap gap-2" role="group" aria-label="Filter by category">
+          {[null, ...categories].map((name) => (
+            <button
+              key={name ?? 'all'}
+              type="button"
+              aria-pressed={activeCategory === name}
+              onClick={() => setCategory(name)}
+              className={`rounded-full border px-3 py-1 text-xs font-semibold transition-colors ${
+                activeCategory === name
+                  ? 'border-primary bg-primary text-on-primary'
+                  : 'border-border-base bg-surface-container-lowest text-on-surface-variant hover:text-on-surface'
+              }`}
+            >
+              {name ?? 'All categories'}
+            </button>
+          ))}
+        </div>
+      )}
+
+      <Card className="overflow-hidden p-0">
         {isLoading ? (
           <div className="p-5">
             <ListSkeleton rows={6} label="Loading notifications" />
@@ -92,21 +121,24 @@ const NotificationsPage = () => {
             <ErrorState message={getApiErrorMessage(error, 'Could not load notifications.')} />
           </div>
         ) : items.length === 0 && !hasNextPage ? (
-          <div className="p-5">
-            <EmptyState
-              message={tab === 'unread' ? 'No unread notifications.' : 'No notifications yet.'}
-              hint={tab === 'unread' ? "You're all caught up." : undefined}
-            />
+          <div className="flex flex-col items-center gap-2 px-5 py-14 text-center">
+            <span className="flex h-12 w-12 items-center justify-center rounded-full bg-success/10 text-success-text">
+              <BellRing size={22} strokeWidth={1.6} />
+            </span>
+            <p className="text-sm font-semibold text-on-surface">
+              {tab === 'unread' || activeCategory ? 'Nothing here' : 'No notifications yet'}
+            </p>
+            <p className="text-sm text-on-surface-variant">
+              {tab === 'unread'
+                ? 'You’re all caught up.'
+                : activeCategory
+                  ? 'Try another category.'
+                  : 'Updates about your work will appear here.'}
+            </p>
           </div>
         ) : (
           <>
-            <ul className="divide-y divide-border-base">
-              {items.map((notification) => (
-                <li key={notification.id}>
-                  <NotificationItem notification={notification} onOpen={open} />
-                </li>
-              ))}
-            </ul>
+            <NotificationGroups items={items} onOpen={open} onMarkRead={markRead} />
             {hasNextPage && (
               <div className="border-t border-border-base p-3 text-center">
                 <button

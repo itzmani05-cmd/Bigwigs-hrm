@@ -60,6 +60,28 @@ export class PoliciesController {
     return this.policies.categories();
   }
 
+  @Get('acknowledgements/me')
+  @RequirePermissions('policies:read')
+  myAcknowledgements(@CurrentUser() user: User) {
+    return this.policies.listMyAcknowledgements(user.id);
+  }
+
+  @Post(':id/acknowledge')
+  @RequirePermissions('policies:read')
+  async acknowledge(
+    @Param('id', ParseUUIDPipe) id: string,
+    @CurrentUser() user: User,
+  ) {
+    const result = await this.policies.acknowledge(id, user.id);
+    await this.audit.log({
+      actorId: user.id,
+      action: 'POLICY_ACKNOWLEDGED',
+      entityType: 'PolicyDocument',
+      entityId: id,
+    });
+    return result;
+  }
+
   @Get(':id/url')
   @RequirePermissions('policies:read')
   url(@Param('id', ParseUUIDPipe) id: string) {

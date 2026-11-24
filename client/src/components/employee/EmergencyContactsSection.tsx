@@ -1,6 +1,6 @@
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { Pencil, Plus, Star, Trash2 } from 'lucide-react'
+import { Pencil, Plus, Trash2 } from 'lucide-react'
 import { useState } from 'react'
 import { useForm } from 'react-hook-form'
 import { toast } from 'sonner'
@@ -9,6 +9,7 @@ import { useAuth } from '../../context/AuthContext'
 import { useConfirm } from '../../context/confirmContext'
 import { api, getApiErrorMessage, toastApiError } from '../../lib/api'
 import type { EmergencyContact } from '../../types/api'
+import Avatar from '../ui/Avatar'
 import { Card, CardHeader } from '../ui/Card'
 import { EmptyState, ErrorState } from '../ui/States'
 import { ListSkeleton } from '../ui/Skeleton'
@@ -125,16 +126,16 @@ const EmergencyContactsSection = ({ employeeId }: { employeeId: string }) => {
   return (
     <Card>
       <CardHeader
-        title="Emergency Contacts"
-        subtitle="People to reach in case of an emergency."
+        title="Emergency contacts"
+        subtitle="Who we call if something happens at work · add at least one"
         action={
           canCreate && (
             <button
               type="button"
               onClick={openAddForm}
-              className="flex items-center gap-1.5 rounded-control border border-border-base px-3 py-1.5 text-sm font-semibold text-primary hover:bg-primary/5"
+              className="flex h-10 items-center gap-2 rounded-full bg-sidebar-active px-4 text-sm font-semibold text-sidebar-accent transition-colors hover:bg-sidebar-active/70"
             >
-              <Plus size={16} /> Add Contact
+              <Plus size={16} strokeWidth={2} /> Add contact
             </button>
           )
         }
@@ -199,37 +200,43 @@ const EmergencyContactsSection = ({ employeeId }: { employeeId: string }) => {
         <EmptyState
           message={
             canCreate
-              ? 'No emergency contacts added yet. Use "Add Contact" to add one.'
+              ? 'No emergency contacts added yet. Use "Add contact" to add one.'
               : 'No emergency contacts added yet.'
           }
         />
       ) : (
-        <ul className="divide-y divide-border-base">
-          {data.map((contact) => (
+        <ul className="grid grid-cols-1 gap-3 lg:grid-cols-2">
+          {data.map((contact, index) => (
             <li
               key={contact.id}
-              className={`flex items-center justify-between gap-3 py-3 ${editingId === contact.id ? 'bg-primary/5' : ''}`}
+              className={`flex items-start gap-3.5 rounded-[16px] border p-4 ${
+                editingId === contact.id ? 'border-sidebar-accent bg-sidebar-active/40' : 'border-border-soft'
+              }`}
             >
-              <div>
-                <p className="flex items-center gap-1.5 text-sm font-semibold text-on-surface">
+              <Avatar name={contact.name} seed={index} size="lg" />
+              <div className="min-w-0 flex-1">
+                <p className="flex flex-wrap items-center gap-2 text-[15px] font-semibold text-on-surface">
                   {contact.name}
-                  {contact.isPrimary && <Star size={14} className="fill-warning text-warning-text" />}
+                  {contact.isPrimary && (
+                    <span className="rounded-full bg-sidebar-active px-2 py-0.5 text-xs font-semibold text-sidebar-accent">Primary</span>
+                  )}
                 </p>
-                <p className="text-sm text-on-surface-variant">
-                  {contact.relationship} &middot; {contact.phone}
+                <p className="text-[13px] text-ink-muted">{contact.relationship}</p>
+                <p className="mt-0.5 text-sm font-medium tabular-nums text-on-surface">
+                  {contact.phone}
                   {contact.alternatePhone ? ` / ${contact.alternatePhone}` : ''}
                 </p>
-                {contact.address && <p className="text-xs text-on-surface-variant">{contact.address}</p>}
+                {contact.address && <p className="mt-0.5 text-[13px] text-ink-muted">{contact.address}</p>}
               </div>
-              <div className="flex items-center gap-1">
+              <div className="flex shrink-0 items-center gap-0.5">
                 {canUpdate && (
                   <button
                     type="button"
                     onClick={() => openEditForm(contact)}
-                    className="flex items-center gap-1 rounded-control px-2.5 py-1.5 text-xs font-semibold text-primary hover:bg-primary/5"
+                    className="flex h-8 w-8 items-center justify-center rounded-full text-ink-muted transition-colors hover:bg-page hover:text-on-surface"
                     aria-label={`Edit ${contact.name}`}
                   >
-                    <Pencil size={14} /> Edit
+                    <Pencil size={15} strokeWidth={1.8} />
                   </button>
                 )}
                 {canDelete && (
@@ -246,15 +253,27 @@ const EmergencyContactsSection = ({ employeeId }: { employeeId: string }) => {
                       if (editingId === contact.id) closeForm()
                       deleteMutation.mutate(contact.id)
                     }}
-                    className="rounded-control p-2 text-on-surface-variant hover:bg-danger/10 hover:text-danger-text"
+                    className="flex h-8 w-8 items-center justify-center rounded-full text-ink-muted transition-colors hover:bg-danger/10 hover:text-danger-text"
                     aria-label={`Delete ${contact.name}`}
                   >
-                    <Trash2 size={16} />
+                    <Trash2 size={15} strokeWidth={1.8} />
                   </button>
                 )}
               </div>
             </li>
           ))}
+          {canCreate && data.length === 1 && !showForm && (
+            <li>
+              <button
+                type="button"
+                onClick={openAddForm}
+                className="flex h-full min-h-[96px] w-full items-center justify-center gap-2 rounded-[16px] border border-dashed border-outline-variant text-sm font-semibold text-on-surface-variant transition-colors hover:bg-page hover:text-on-surface"
+              >
+                <Plus size={16} strokeWidth={1.8} />
+                Add a second contact
+              </button>
+            </li>
+          )}
         </ul>
       )}
     </Card>

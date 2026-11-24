@@ -104,3 +104,47 @@ describe('MailService.sendPasswordResetEmail', () => {
     expect(sendMail).toHaveBeenCalledTimes(2);
   });
 });
+
+describe('MailService.sendNotificationEmail layout', () => {
+  const env = { ...process.env };
+  const sendMail = jest.fn();
+
+  beforeEach(() => {
+    jest.clearAllMocks();
+    process.env = {
+      ...env,
+      SMTP_HOST: 'smtp.example.com',
+      COMPANY_NAME: 'BigWigs',
+    };
+    (createTransport as jest.Mock).mockReturnValue({ sendMail });
+    sendMail.mockResolvedValue(undefined);
+  });
+
+  afterAll(() => {
+    process.env = env;
+  });
+
+  it('uses the app palette, shows the category as a label and escapes user text', async () => {
+    await new MailService().sendNotificationEmail(
+      'a@company.com',
+      'Leave request',
+      'Asha asked for <b>2 days</b>',
+      'http://app/leave/approvals',
+      { category: 'Action required', cta: 'Review request' },
+    );
+
+    const mail = sendMail.mock.calls[0][0] as {
+      html: string;
+      text: string;
+      subject: string;
+    };
+    expect(mail.subject).toBe('Action required: Leave request · BigWigs');
+    expect(mail.html).toContain('#5B4CF0'); // accent button
+    expect(mail.html).toContain('Action required'); // eyebrow chip
+    expect(mail.html).toContain('prefers-color-scheme: dark');
+    expect(mail.html).toContain('Review request');
+    expect(mail.html).toContain('&lt;b&gt;2 days&lt;/b&gt;');
+    expect(mail.html).not.toContain('<b>2 days</b>');
+    expect(mail.text).toContain('ACTION REQUIRED');
+  });
+});

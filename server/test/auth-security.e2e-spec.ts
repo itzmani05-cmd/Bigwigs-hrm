@@ -171,7 +171,7 @@ suite('Auth & access control (e2e)', () => {
         .expect(400);
     });
 
-    it('registers, trims and lower-cases, and the new account has no permissions', async () => {
+    it('registers, trims and lower-cases, starts no session, and cannot sign in until approved', async () => {
       const mixed = ` New.${stamp}@E2E.test `;
       const res = await h
         .anonymous()
@@ -181,11 +181,10 @@ suite('Auth & access control (e2e)', () => {
       expect(res.body.user.email).toBe(`new.${stamp}@e2e.test`);
       expect(res.body.user.fullName).toBe('New Person');
       expect(JSON.stringify(res.body)).not.toMatch(/passwordHash/);
-      const agent = h.anonymous();
-      const cookie = `access_token=${cookieOf(res)}`;
-      // A self-registered account holds no role, so privileged routes refuse it.
-      await agent.get('/api/v1/payroll/runs').set('Cookie', cookie).expect(403);
-      await agent.get('/api/v1/roles').set('Cookie', cookie).expect(403);
+      expect(res.body.pendingApproval).toBe(true);
+      expect(res.headers['set-cookie']).toBeUndefined();
+      // A self-registered account holds no role, so it is refused at sign in.
+      await login(`new.${stamp}@e2e.test`).expect(403);
     });
 
     it('409 for a duplicate email, in any letter case', async () => {

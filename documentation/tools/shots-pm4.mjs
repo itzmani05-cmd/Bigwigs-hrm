@@ -1,0 +1,11 @@
+import { open, visit, shot } from './shotlib.mjs';
+import fs from 'node:fs';
+const SP = 'D:/cargo_temp/claude/7e9ae3ee0c09ef8b/68a898d2-ad70-401c-b7b3-6f278ef536df/scratchpad/texts/';
+const { browser, page } = await open('vikram.rao@bigwigs-demo.test');
+await visit(page, '/projects', 2000);
+await page.locator('main').getByText('Members', { exact: true }).first().click(); await page.waitForTimeout(2000);
+await shot(page, 'pm-project-members', [{ n: 1, loc: page.locator('main').getByRole('button', { name: 'Manage' }) }, { n: 2, loc: page.getByPlaceholder(/Search by name/) }]);
+await page.locator('main').getByRole('button', { name: 'Manage' }).first().click(); await page.waitForTimeout(1500);
+await shot(page, 'pm-manage-members');
+fs.writeFileSync(SP + 'p_manage_members.txt', await page.evaluate(() => document.body.innerText));
+await browser.close();

@@ -17,6 +17,9 @@ import EmployeeDashboard from './EmployeeDashboard'
 // Role dashboards load on demand so admins and employees don't download their charts.
 const ProjectManagerDashboard = lazyPage(() => import('./ProjectManagerDashboard'))
 const TeamLeaderDashboard = lazyPage(() => import('./TeamLeaderDashboard'))
+const OrganisationDashboard = lazyPage(() => import('./OrganisationDashboard'))
+const AdminDashboard = lazyPage(() => import('./AdminDashboard'))
+const HrDashboard = lazyPage(() => import('./HrDashboard'))
 
 const SuperAdminDashboardPage = () => {
   const { hasPermission, profile } = useAuth()
@@ -42,6 +45,11 @@ const SuperAdminDashboardPage = () => {
       </div>
     )
   }
+
+  // One designed dashboard per admin role; any other org-wide role keeps the general view below.
+  if (hasPermission('roles:create')) return <OrganisationDashboard />
+  if (profile?.roles?.includes('Admin')) return <AdminDashboard />
+  if (profile?.roles?.includes('HR') && hasPermission('attendance:read-all') && hasPermission('employees:read')) return <HrDashboard />
 
   const canAudit = hasPermission('audit-logs:read')
 

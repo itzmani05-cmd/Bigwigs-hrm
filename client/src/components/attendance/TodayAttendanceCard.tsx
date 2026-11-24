@@ -1,6 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { Check, LogIn, LogOut } from 'lucide-react'
 import { toast } from 'sonner'
-import { formatMinutes, minutesSince } from '../../lib/duration'
+import { formatHm, minutesSince } from '../../lib/duration'
 import { api, getApiErrorMessage, toastApiError } from '../../lib/api'
 import {
   TODAY_ATTENDANCE_QUERY_KEY,
@@ -11,47 +12,32 @@ import {
 import { useAuth } from '../../context/AuthContext'
 import { useNowTick } from '../../hooks/useNowTick'
 import type { Attendance } from '../../types/api'
-import { Card } from '../ui/Card'
 import { ErrorState } from '../ui/States'
 import { CardSkeleton } from '../ui/Skeleton'
-import { formatTime } from '../../lib/format'
-import { Briefcase, CirclePlay, CircleStop, LogIn, LogOut, type LucideIcon, Timer } from 'lucide-react'
+import { format } from 'date-fns'
+import { GrowBar } from '../anim/GrowBar'
 
-// The action you can take right now is the solid button; the other is outlined.
-const PRIMARY_BUTTON = 'bg-primary text-on-primary hover:enabled:opacity-90'
-const SECONDARY_BUTTON =
-  'border border-border-base bg-surface-container-lowest text-on-surface-variant hover:enabled:bg-surface-container-low'
+const TARGET_MINUTES = 8 * 60
 
-const FULL_DAY_MINUTES = 8 * 60
-const RING_RADIUS = 52
-const RING_CIRCUMFERENCE = 2 * Math.PI * RING_RADIUS
-
-const STATUS_META: Record<string, { label: string; dot: string; pill: string }> = {
-  PRESENT: { label: 'Present', dot: 'bg-success', pill: 'bg-success/10 text-success-text' },
-  LATE: { label: 'Late', dot: 'bg-warning', pill: 'bg-warning/10 text-warning-text' },
-  EARLY_CHECKOUT: { label: 'Early checkout', dot: 'bg-warning', pill: 'bg-warning/10 text-warning-text' },
-  ABSENT: { label: 'Absent', dot: 'bg-danger', pill: 'bg-danger/10 text-danger-text' },
+const hhmm = (iso: string | null | undefined) => (iso ? format(new Date(iso), 'HH:mm') : '—')
+const hourOf = (iso: string) => {
+  const date = new Date(iso)
+  return date.getHours() + date.getMinutes() / 60
 }
 
-const InfoRow = ({
-  icon: Icon,
-  iconClass,
-  label,
-  value,
-}: {
-  icon: LucideIcon
-  iconClass: string
-  label: string
-  value: string
-}) => (
-  <div className="flex items-center gap-3 rounded-control bg-bg-subtle px-3 py-1.5">
-    <span className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-full ${iconClass}`}>
-      <Icon size={16} strokeWidth={1.75} />
-    </span>
-    <div className="min-w-0">
-      <p className="text-caption text-on-surface-variant">{label}</p>
-      <p className="text-body-semibold truncate text-on-surface">{value}</p>
-    </div>
+/** The status pill: what kind of day today is so far. */
+const statusPill = (today: Attendance | null | undefined) => {
+  if (!today?.checkInAt) return null
+  if (today.status === 'LATE') return { text: `Late · +${today.lateMinutes} min`, className: 'bg-warning/10 text-warning-text', dot: 'bg-warning' }
+  if (today.status === 'EARLY_CHECKOUT') return { text: 'Early checkout', className: 'bg-warning/10 text-warning-text', dot: 'bg-warning' }
+  if (today.status === 'ABSENT') return { text: 'Absent', className: 'bg-danger/10 text-danger-text', dot: 'bg-danger' }
+  return { text: 'Present · on time', className: 'bg-success/10 text-success-text', dot: 'bg-success' }
+}
+
+const Stat = ({ label, value }: { label: string; value: string }) => (
+  <div>
+    <p className="text-[11px] font-semibold uppercase tracking-[0.07em] text-ink-muted">{label}</p>
+    <p className="mt-1 text-[22px] font-medium leading-none tracking-[-0.02em] tabular-nums text-on-surface">{value}</p>
   </div>
 )
 
@@ -72,8 +58,6 @@ const TodayAttendanceCard = () => {
     queryFn: () => fetchWorkSessions(today!.id),
     enabled: Boolean(today),
   })
-
-  const activeSession = sessions?.find((session) => !session.endedAt) ?? null
 
   const invalidateAll = () => {
     queryClient.invalidateQueries({ queryKey: TODAY_ATTENDANCE_QUERY_KEY })
@@ -97,115 +81,138 @@ const TodayAttendanceCard = () => {
     onError: (err) => toastApiError(err, 'Could not check out.'),
   })
 
-  if (isLoading) {
-    return (
-      <CardSkeleton lines={5} label="Loading today's attendance" />
-    )
-  }
-  if (error) {
-    return <ErrorState message={getApiErrorMessage(error, 'Could not load attendance.')} />
-  }
+  if (isLoading) return <CardSkeleton lines={5} label="Loading today's attendance" />
+  if (error) return <ErrorState message={getApiErrorMessage(error, 'Could not load attendance.')} />
 
-  const totalWorkMinutes =
-    (today?.totalWorkMinutes ?? 0) + (activeSession ? minutesSince(activeSession.startedAt) : 0)
-  const progress = Math.min(1, totalWorkMinutes / FULL_DAY_MINUTES)
-  const statusMeta = today?.status ? (STATUS_META[today.status] ?? STATUS_META.PRESENT) : null
+  const list = [...(sessions ?? [])].sort((a, b) => a.startedAt.localeCompare(b.startedAt))
+  const active = list.find((session) => !session.endedAt) ?? null
+  const worked = (today?.totalWorkMinutes ?? 0) + (active ? minutesSince(active.startedAt) : 0)
+  // Breaks are the gaps between one session ending and the next starting.
+  const gapBreaks = list.reduce((sum, session, index) => {
+    const previous = list[index - 1]
+    return previous?.endedAt ? sum + Math.max(0, (new Date(session.startedAt).getTime() - new Date(previous.endedAt).getTime()) / 60_000) : sum
+  }, 0)
+  const breaks = today?.totalBreakMinutes || gapBreaks
+  const pill = statusPill(today)
 
-  const ringLabel = today?.checkOutAt ? 'Checked out' : today?.checkInAt ? 'Checked in' : 'Not checked in'
-  const ringTime = today?.checkOutAt
-    ? formatTime(today.checkOutAt)
-    : today?.checkInAt
-      ? formatTime(today.checkInAt)
-      : '--:--'
+  // The day axis: 08:00–18:00 at least, widened to fit anything outside it.
+  const nowHour = new Date().getHours() + new Date().getMinutes() / 60
+  const firstHour = list.length ? Math.min(8, Math.floor(hourOf(list[0].startedAt))) : 8
+  const lastHour = Math.max(18, ...list.map((session) => Math.ceil(session.endedAt ? hourOf(session.endedAt) : nowHour)))
+  const span = lastHour - firstHour
+  const ticks = Array.from({ length: Math.floor(span / 2) + 1 }, (_, index) => firstHour + index * 2)
+  const place = (hour: number) => `${((hour - firstHour) / span) * 100}%`
+
+  const targetMet = worked >= TARGET_MINUTES
+  const subtitle = !today?.checkInAt
+    ? "You haven't checked in yet"
+    : `${today.checkOutAt ? 'Checked out' : 'Checked in'} at ${hhmm(today.checkOutAt ?? today.checkInAt)} · ${list.length} ${list.length === 1 ? 'session' : 'sessions'}`
 
   return (
-    <Card className="flex flex-col gap-3">
-      <div className="flex items-start justify-between gap-3">
+    <section className="flex h-full flex-col rounded-[20px] border border-border-soft bg-surface-container-lowest p-5 sm:p-6">
+      <header className="flex items-start justify-between gap-3">
         <div>
-          <h3 className="text-base font-bold text-on-surface">Today's Attendance</h3>
-          <p className="mt-0.5 text-caption text-on-surface-variant">
-            {new Date().toLocaleDateString(undefined, { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })}
-          </p>
+          <h2 className="text-lg font-semibold leading-tight text-on-surface">Today</h2>
+          <p className="mt-0.5 text-[13px] text-ink-muted">{subtitle}</p>
         </div>
-        {statusMeta && (
-          <span className={`flex items-center gap-1.5 rounded-full px-3 py-1 text-caption font-semibold ${statusMeta.pill}`}>
-            <span className={`h-1.5 w-1.5 rounded-full ${statusMeta.dot}`} />
-            {statusMeta.label}
+        {pill && (
+          <span className={`flex items-center gap-1.5 whitespace-nowrap rounded-full px-3 py-1 text-xs font-semibold ${pill.className}`}>
+            <span className={`h-1.5 w-1.5 rounded-full ${pill.dot}`} aria-hidden="true" />
+            {pill.text}
           </span>
         )}
+      </header>
+
+      <div className="mt-5 flex flex-wrap items-end gap-x-8 gap-y-4">
+        <div>
+          <p className="text-[11px] font-semibold uppercase tracking-[0.07em] text-ink-muted">Worked</p>
+          <p className="mt-1 text-[44px] font-medium leading-none tracking-[-0.03em] tabular-nums text-on-surface">{formatHm(worked)}</p>
+        </div>
+        <Stat label="Check in" value={hhmm(today?.checkInAt)} />
+        <Stat label="Check out" value={hhmm(today?.checkOutAt)} />
+        <Stat label="Breaks" value={formatHm(breaks)} />
       </div>
 
-      <div className="flex flex-col items-center justify-center gap-6 sm:flex-row sm:items-center">
-        <div className="relative flex h-40 w-40 shrink-0 items-center justify-center self-center">
-          <svg viewBox="0 0 120 120" className="h-full w-full -rotate-90">
-            <circle cx="60" cy="60" r={RING_RADIUS} strokeWidth="10" className="fill-none stroke-surface-container-high" />
-            <circle
-              cx="60"
-              cy="60"
-              r={RING_RADIUS}
-              strokeWidth="10"
-              strokeLinecap="round"
-              className="fill-none stroke-success transition-all duration-500 ease-out"
-              strokeDasharray={RING_CIRCUMFERENCE}
-              strokeDashoffset={RING_CIRCUMFERENCE * (1 - progress)}
-            />
-          </svg>
-          <div className="absolute flex flex-col items-center">
-            <span className="mb-1 flex h-8 w-8 items-center justify-center rounded-full bg-success/10 text-success-text">
-              <Briefcase size={18} strokeWidth={1.75} />
+      <div className="mt-5">
+        <div className="relative h-8 rounded-[10px] bg-page" role="img" aria-label="Today's work sessions on a timeline">
+          {list.map((session) => {
+            const start = hourOf(session.startedAt)
+            const end = session.endedAt ? hourOf(session.endedAt) : nowHour
+            return (
+              <span
+                key={session.id}
+                className="absolute top-1.5 h-5 rounded-full bg-accent"
+                style={{ left: place(start), width: `max(6px, calc(${place(end)} - ${place(start)}))` }}
+              />
+            )
+          })}
+        </div>
+        <div className="relative mt-1.5 h-4 text-[11px] tabular-nums text-ink-muted" aria-hidden="true">
+          {ticks.map((hour) => (
+            <span key={hour} className="absolute -translate-x-1/2" style={{ left: place(hour) }}>
+              {String(hour).padStart(2, '0')}:00
             </span>
-            <span className="text-base font-bold text-on-surface">{ringTime}</span>
-            <span className="text-caption font-semibold text-success-text">{ringLabel}</span>
+          ))}
+        </div>
+      </div>
+
+      <div className="mt-3 flex items-center gap-3">
+        <div className="h-1 flex-1 rounded-full bg-surface-container" aria-hidden="true">
+          <GrowBar className="h-full rounded-full bg-success transition-all duration-500" style={{ width: `${Math.min(100, (worked / TARGET_MINUTES) * 100)}%` }} />
+        </div>
+        <span className={`whitespace-nowrap text-xs font-semibold tabular-nums ${targetMet ? 'text-success-text' : 'text-ink-muted'}`}>
+          {targetMet
+            ? `${TARGET_MINUTES / 60}h target met · +${formatHm(worked - TARGET_MINUTES)}`
+            : `${formatHm(TARGET_MINUTES - worked)} to the ${TARGET_MINUTES / 60}h target`}
+        </span>
+      </div>
+
+      <div className="mt-5 flex flex-wrap items-center justify-between gap-3 rounded-[16px] bg-page px-4 py-3.5">
+        {today?.checkOutAt ? (
+          <div className="flex items-center gap-3">
+            <span className="flex h-9 w-9 items-center justify-center rounded-full bg-success/10 text-success-text" aria-hidden="true">
+              <Check size={18} strokeWidth={2.2} />
+            </span>
+            <div>
+              <p className="text-sm font-semibold text-on-surface">You&rsquo;re done for today</p>
+              <p className="text-[13px] text-ink-muted">See you tomorrow.</p>
+            </div>
           </div>
-        </div>
-
-        <div className="flex w-full flex-col justify-center gap-1.5 sm:w-56 sm:flex-none">
-          <InfoRow
-            icon={LogIn}
-            iconClass="bg-info/10 text-info-text"
-            label="Check In"
-            value={today?.checkInAt ? formatTime(today.checkInAt) : '--:--'}
-          />
-          <InfoRow
-            icon={LogOut}
-            iconClass="bg-danger/10 text-danger-text"
-            label="Check Out"
-            value={today?.checkOutAt ? formatTime(today.checkOutAt) : '--:--'}
-          />
-          <InfoRow
-            icon={Timer}
-            iconClass="bg-secondary/10 text-secondary"
-            label="Total Working Time"
-            value={formatMinutes(totalWorkMinutes)}
-          />
-        </div>
+        ) : today?.checkInAt ? (
+          <>
+            <div>
+              <p className="text-sm font-semibold text-on-surface">You&rsquo;re checked in</p>
+              <p className="text-[13px] text-ink-muted">Finishing for the day? Check out when you&rsquo;re done.</p>
+            </div>
+            <button
+              type="button"
+              onClick={() => checkOutMutation.mutate()}
+              disabled={checkOutMutation.isPending}
+              className="flex h-10 items-center gap-2 rounded-full border border-border-base bg-header px-4 text-sm font-semibold text-on-surface transition-colors hover:bg-surface-container-low disabled:opacity-50"
+            >
+              <LogOut size={16} strokeWidth={1.8} />
+              Check out
+            </button>
+          </>
+        ) : (
+          <>
+            <div>
+              <p className="text-sm font-semibold text-on-surface">Ready to start?</p>
+              <p className="text-[13px] text-ink-muted">Check in to begin your day.</p>
+            </div>
+            <button
+              type="button"
+              onClick={() => checkInMutation.mutate()}
+              disabled={checkInMutation.isPending}
+              className="flex h-10 items-center gap-2 rounded-full bg-accent px-5 text-sm font-semibold text-on-accent transition-colors hover:bg-accent-hover disabled:opacity-50"
+            >
+              <LogIn size={16} strokeWidth={1.8} />
+              Check in
+            </button>
+          </>
+        )}
       </div>
-
-      <div className="flex gap-3">
-        <button
-          type="button"
-          onClick={() => checkInMutation.mutate()}
-          disabled={Boolean(today?.checkInAt) || checkInMutation.isPending}
-          className={`flex flex-1 items-center justify-center gap-2 rounded-control px-4 py-2 text-body-semibold transition disabled:cursor-not-allowed disabled:opacity-50 ${
-            today?.checkInAt ? SECONDARY_BUTTON : PRIMARY_BUTTON
-          }`}
-        >
-          <CirclePlay size={18} strokeWidth={1.75} />
-          Check In
-        </button>
-        <button
-          type="button"
-          onClick={() => checkOutMutation.mutate()}
-          disabled={!today?.checkInAt || Boolean(today?.checkOutAt) || checkOutMutation.isPending}
-          className={`flex flex-1 items-center justify-center gap-2 rounded-control px-4 py-2 text-body-semibold transition disabled:cursor-not-allowed disabled:opacity-50 ${
-            today?.checkInAt && !today?.checkOutAt ? PRIMARY_BUTTON : SECONDARY_BUTTON
-          }`}
-        >
-          <CircleStop size={18} strokeWidth={1.75} />
-          Check Out
-        </button>
-      </div>
-    </Card>
+    </section>
   )
 }
 

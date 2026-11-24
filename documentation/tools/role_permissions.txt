@@ -1,0 +1,465 @@
+Admin|activity:read
+Admin|activity:read-all
+Admin|asset-requests:review
+Admin|asset-setup:manage
+Admin|assets:assign
+Admin|assets:create
+Admin|assets:delete
+Admin|assets:maintain
+Admin|assets:read
+Admin|assets:retire
+Admin|assets:update
+Admin|attendance:check-in
+Admin|attendance:check-out
+Admin|attendance:correct
+Admin|attendance:read
+Admin|attendance:read-all
+Admin|audit-flags:manage
+Admin|audit-flags:read
+Admin|audit-logs:read
+Admin|billing-reports:read
+Admin|board-groups:manage
+Admin|board-groups:read
+Admin|calendar:read
+Admin|chat:moderate
+Admin|chat:post
+Admin|chat:read
+Admin|checklists:manage
+Admin|checklists:read
+Admin|checklists:update
+Admin|client-industries:manage
+Admin|clients:create
+Admin|clients:delete
+Admin|clients:read
+Admin|clients:update
+Admin|departments:create
+Admin|departments:delete
+Admin|departments:read
+Admin|departments:update
+Admin|designations:create
+Admin|designations:delete
+Admin|designations:read
+Admin|designations:update
+Admin|employee-bank-details:approve
+Admin|employee-bank-details:read
+Admin|employee-bank-details:update
+Admin|employee-documents:create
+Admin|employee-documents:delete
+Admin|employee-documents:read
+Admin|employee-documents:verify
+Admin|employee-emergency-contacts:create
+Admin|employee-emergency-contacts:delete
+Admin|employee-emergency-contacts:read
+Admin|employee-emergency-contacts:update
+Admin|employee-personal-info:read
+Admin|employee-personal-info:update
+Admin|employees:activate
+Admin|employees:create
+Admin|employees:deactivate
+Admin|employees:read
+Admin|employees:update
+Admin|events:create
+Admin|events:delete
+Admin|events:manage-attendees
+Admin|events:read
+Admin|events:update
+Admin|exit:manage
+Admin|exit:submit
+Admin|holidays:create
+Admin|holidays:delete
+Admin|holidays:read
+Admin|holidays:update
+Admin|invoices:cancel
+Admin|invoices:create
+Admin|invoices:delete
+Admin|invoices:read
+Admin|invoices:send
+Admin|invoices:update
+Admin|leave-balances:create
+Admin|leave-balances:read
+Admin|leave-balances:update
+Admin|leave-requests:apply
+Admin|leave-requests:approve
+Admin|leave-requests:cancel
+Admin|leave-requests:read
+Admin|leave-types:create
+Admin|leave-types:delete
+Admin|leave-types:read
+Admin|leave-types:update
+Admin|my-assets:read
+Admin|my-assets:request
+Admin|payments:create
+Admin|payments:delete
+Admin|payments:read
+Admin|payments:update
+Admin|policies:manage
+Admin|policies:read
+Admin|project-members:manage
+Admin|project-members:read
+Admin|projects:create
+Admin|projects:delete
+Admin|projects:read
+Admin|projects:read-all
+Admin|projects:update
+Admin|shifts:create
+Admin|shifts:delete
+Admin|shifts:read
+Admin|shifts:update
+Admin|task-assignees:manage
+Admin|task-assignees:read
+Admin|task-attachments:create
+Admin|task-attachments:delete
+Admin|task-attachments:read
+Admin|task-comments:create
+Admin|task-comments:moderate
+Admin|task-comments:read
+Admin|tasks:create
+Admin|tasks:delete
+Admin|tasks:read
+Admin|tasks:update
+Admin|teams:create
+Admin|teams:delete
+Admin|teams:manage-members
+Admin|teams:read
+Admin|teams:update
+Admin|user-roles:assign
+Admin|user-roles:remove
+Admin|work-sessions:manage
+Admin|work-sessions:read
+Admin|work-sessions:read-all
+Employee|activity:read
+Employee|attendance:check-in
+Employee|attendance:check-out
+Employee|attendance:read
+Employee|board-groups:read
+Employee|calendar:read
+Employee|chat:post
+Employee|chat:read
+Employee|employee-bank-details:read
+Employee|employee-bank-details:update
+Employee|employee-documents:create
+Employee|employee-documents:read
+Employee|employee-emergency-contacts:create
+Employee|employee-emergency-contacts:delete
+Employee|employee-emergency-contacts:read
+Employee|employee-emergency-contacts:update
+Employee|employee-personal-info:read
+Employee|employee-personal-info:update
+Employee|events:read
+Employee|exit:submit
+Employee|holidays:read
+Employee|leave-balances:read
+Employee|leave-requests:apply
+Employee|leave-requests:cancel
+Employee|leave-types:read
+Employee|my-assets:read
+Employee|my-assets:request
+Employee|payroll-reports:read
+Employee|policies:read
+Employee|project-members:read
+Employee|projects:read
+Employee|task-assignees:read
+Employee|task-attachments:create
+Employee|task-attachments:read
+Employee|task-comments:create
+Employee|task-comments:read
+Employee|tasks:read
+Employee|tasks:update
+Employee|tax-declarations:submit
+Employee|work-sessions:manage
+Employee|work-sessions:read
+HR|activity:read
+HR|activity:read-all
+HR|asset-requests:review
+HR|asset-setup:manage
+HR|assets:assign
+HR|assets:create
+HR|assets:delete
+HR|assets:maintain
+HR|assets:read
+HR|assets:retire
+HR|assets:update
+HR|attendance:check-in
+HR|attendance:check-out
+HR|attendance:correct
+HR|attendance:read
+HR|attendance:read-all
+HR|audit-flags:manage
+HR|audit-flags:read
+HR|calendar:read
+HR|chat:moderate
+HR|chat:post
+HR|chat:read
+HR|checklists:manage
+HR|checklists:read
+HR|checklists:update
+HR|departments:read
+HR|designations:read
+HR|employee-bank-details:approve
+HR|employee-bank-details:read
+HR|employee-bank-details:update
+HR|employee-documents:create
+HR|employee-documents:delete
+HR|employee-documents:read
+HR|employee-documents:verify
+HR|employee-emergency-contacts:create
+HR|employee-emergency-contacts:delete
+HR|employee-emergency-contacts:read
+HR|employee-emergency-contacts:update
+HR|employee-personal-info:read
+HR|employee-personal-info:update
+HR|employees:activate
+HR|employees:create
+HR|employees:deactivate
+HR|employees:read
+HR|employees:update
+HR|exit:manage
+HR|exit:submit
+HR|holidays:create
+HR|holidays:delete
+HR|holidays:read
+HR|holidays:update
+HR|leave-balances:create
+HR|leave-balances:read
+HR|leave-balances:update
+HR|leave-requests:apply
+HR|leave-requests:approve
+HR|leave-requests:cancel
+HR|leave-requests:read
+HR|leave-types:create
+HR|leave-types:delete
+HR|leave-types:read
+HR|leave-types:update
+HR|my-assets:read
+HR|my-assets:request
+HR|payroll-reports:read
+HR|payroll-reports:read-all
+HR|payroll:approve
+HR|payroll:manage
+HR|payroll:process
+HR|payroll:read
+HR|policies:manage
+HR|policies:read
+HR|shifts:read
+HR|shifts:update
+HR|tax-declarations:submit
+HR|tax-declarations:verify
+HR|teams:read
+HR|work-sessions:manage
+HR|work-sessions:read
+HR|work-sessions:read-all
+Project Manager|activity:read
+Project Manager|attendance:check-in
+Project Manager|attendance:check-out
+Project Manager|attendance:read
+Project Manager|board-groups:manage
+Project Manager|board-groups:read
+Project Manager|calendar:read
+Project Manager|chat:post
+Project Manager|chat:read
+Project Manager|employees:read
+Project Manager|events:read
+Project Manager|exit:submit
+Project Manager|holidays:read
+Project Manager|leave-balances:read
+Project Manager|leave-requests:approve
+Project Manager|leave-requests:read
+Project Manager|my-assets:read
+Project Manager|my-assets:request
+Project Manager|policies:read
+Project Manager|project-members:manage
+Project Manager|project-members:read
+Project Manager|projects:create
+Project Manager|projects:delete
+Project Manager|projects:read
+Project Manager|projects:update
+Project Manager|task-assignees:manage
+Project Manager|task-assignees:read
+Project Manager|task-attachments:create
+Project Manager|task-attachments:delete
+Project Manager|task-attachments:read
+Project Manager|task-comments:create
+Project Manager|task-comments:moderate
+Project Manager|task-comments:read
+Project Manager|tasks:create
+Project Manager|tasks:delete
+Project Manager|tasks:read
+Project Manager|tasks:update
+Project Manager|teams:manage-members
+Project Manager|teams:read
+Project Manager|teams:update
+Project Manager|work-sessions:manage
+Project Manager|work-sessions:read
+Super Admin|activity:read
+Super Admin|activity:read-all
+Super Admin|asset-requests:review
+Super Admin|asset-setup:manage
+Super Admin|assets:assign
+Super Admin|assets:create
+Super Admin|assets:delete
+Super Admin|assets:maintain
+Super Admin|assets:read
+Super Admin|assets:retire
+Super Admin|assets:update
+Super Admin|attendance:check-in
+Super Admin|attendance:check-out
+Super Admin|attendance:correct
+Super Admin|attendance:read
+Super Admin|attendance:read-all
+Super Admin|audit-flags:manage
+Super Admin|audit-flags:read
+Super Admin|audit-logs:read
+Super Admin|billing-reports:read
+Super Admin|board-groups:manage
+Super Admin|board-groups:read
+Super Admin|calendar:read
+Super Admin|chat:moderate
+Super Admin|chat:post
+Super Admin|chat:read
+Super Admin|checklists:manage
+Super Admin|checklists:read
+Super Admin|checklists:update
+Super Admin|client-industries:manage
+Super Admin|clients:create
+Super Admin|clients:delete
+Super Admin|clients:read
+Super Admin|clients:update
+Super Admin|departments:create
+Super Admin|departments:delete
+Super Admin|departments:read
+Super Admin|departments:update
+Super Admin|designations:create
+Super Admin|designations:delete
+Super Admin|designations:read
+Super Admin|designations:update
+Super Admin|employee-bank-details:approve
+Super Admin|employee-bank-details:read
+Super Admin|employee-bank-details:update
+Super Admin|employee-documents:create
+Super Admin|employee-documents:delete
+Super Admin|employee-documents:read
+Super Admin|employee-documents:verify
+Super Admin|employee-emergency-contacts:create
+Super Admin|employee-emergency-contacts:delete
+Super Admin|employee-emergency-contacts:read
+Super Admin|employee-emergency-contacts:update
+Super Admin|employee-personal-info:read
+Super Admin|employee-personal-info:update
+Super Admin|employees:activate
+Super Admin|employees:create
+Super Admin|employees:deactivate
+Super Admin|employees:read
+Super Admin|employees:update
+Super Admin|events:create
+Super Admin|events:delete
+Super Admin|events:manage-attendees
+Super Admin|events:read
+Super Admin|events:update
+Super Admin|exit:manage
+Super Admin|exit:submit
+Super Admin|holidays:create
+Super Admin|holidays:delete
+Super Admin|holidays:read
+Super Admin|holidays:update
+Super Admin|invoices:cancel
+Super Admin|invoices:create
+Super Admin|invoices:delete
+Super Admin|invoices:read
+Super Admin|invoices:send
+Super Admin|invoices:update
+Super Admin|leave-balances:create
+Super Admin|leave-balances:read
+Super Admin|leave-balances:update
+Super Admin|leave-requests:apply
+Super Admin|leave-requests:approve
+Super Admin|leave-requests:cancel
+Super Admin|leave-requests:read
+Super Admin|leave-types:create
+Super Admin|leave-types:delete
+Super Admin|leave-types:read
+Super Admin|leave-types:update
+Super Admin|my-assets:read
+Super Admin|my-assets:request
+Super Admin|payments:create
+Super Admin|payments:delete
+Super Admin|payments:read
+Super Admin|payments:update
+Super Admin|payroll-reports:read
+Super Admin|payroll-reports:read-all
+Super Admin|payroll:approve
+Super Admin|payroll:manage
+Super Admin|payroll:process
+Super Admin|payroll:read
+Super Admin|permissions:read
+Super Admin|policies:manage
+Super Admin|policies:read
+Super Admin|project-members:manage
+Super Admin|project-members:read
+Super Admin|projects:create
+Super Admin|projects:delete
+Super Admin|projects:read
+Super Admin|projects:read-all
+Super Admin|projects:update
+Super Admin|roles:create
+Super Admin|roles:delete
+Super Admin|roles:read
+Super Admin|roles:update
+Super Admin|shifts:create
+Super Admin|shifts:delete
+Super Admin|shifts:read
+Super Admin|shifts:update
+Super Admin|task-assignees:manage
+Super Admin|task-assignees:read
+Super Admin|task-attachments:create
+Super Admin|task-attachments:delete
+Super Admin|task-attachments:read
+Super Admin|task-comments:create
+Super Admin|task-comments:moderate
+Super Admin|task-comments:read
+Super Admin|tasks:create
+Super Admin|tasks:delete
+Super Admin|tasks:read
+Super Admin|tasks:update
+Super Admin|tax-declarations:submit
+Super Admin|tax-declarations:verify
+Super Admin|teams:create
+Super Admin|teams:delete
+Super Admin|teams:manage-members
+Super Admin|teams:read
+Super Admin|teams:update
+Super Admin|user-roles:assign
+Super Admin|user-roles:remove
+Super Admin|work-sessions:manage
+Super Admin|work-sessions:read
+Super Admin|work-sessions:read-all
+Team Leader|activity:read
+Team Leader|attendance:check-in
+Team Leader|attendance:check-out
+Team Leader|attendance:read
+Team Leader|board-groups:read
+Team Leader|calendar:read
+Team Leader|chat:post
+Team Leader|chat:read
+Team Leader|employees:read
+Team Leader|exit:submit
+Team Leader|holidays:read
+Team Leader|leave-requests:approve
+Team Leader|leave-requests:read
+Team Leader|my-assets:read
+Team Leader|my-assets:request
+Team Leader|policies:read
+Team Leader|project-members:read
+Team Leader|projects:read
+Team Leader|task-assignees:manage
+Team Leader|task-assignees:read
+Team Leader|task-attachments:create
+Team Leader|task-attachments:read
+Team Leader|task-comments:create
+Team Leader|task-comments:read
+Team Leader|tasks:create
+Team Leader|tasks:read
+Team Leader|tasks:update
+Team Leader|teams:manage-members
+Team Leader|teams:read
+Team Leader|work-sessions:manage
+Team Leader|work-sessions:read

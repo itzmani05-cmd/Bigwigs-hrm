@@ -1,3 +1,5 @@
+import { FileText } from 'lucide-react'
+import { Link } from 'react-router-dom'
 import LeaveBalances from '../../components/leave/LeaveBalances'
 import MyRequests from '../../components/leave/MyRequests'
 import NewLeaveRequestForm from '../../components/leave/NewLeaveRequestForm'
@@ -8,20 +10,32 @@ const LeaveRequestPage = () => {
   const { profile, hasPermission } = useAuth()
 
   return (
-    <div className="flex flex-col gap-6">
-      <PageHeader title="Leave" subtitle="Check your balances, request time off and track your requests." />
+    <div className="profile-soft flex flex-col gap-6">
+      <PageHeader
+        display
+        eyebrow={`Leave year ${new Date().getFullYear()} · Resets 1 Jan`}
+        title="Leave"
+        subtitle="Check your balance, request time off and track your requests."
+        actions={
+          hasPermission('policies:read') && (
+            <Link
+              to="/policies"
+              className="flex h-10 items-center gap-2 rounded-full border border-border-base bg-header px-4 text-sm font-semibold text-on-surface transition-colors hover:bg-page"
+            >
+              <FileText size={16} strokeWidth={1.8} />
+              Leave policy
+            </Link>
+          )
+        }
+      />
 
       {profile?.employeeId && (hasPermission('leave-balances:read') || hasPermission('leave-requests:apply')) && (
         <>
           {hasPermission('leave-balances:read') && <LeaveBalances employeeId={profile.employeeId} />}
 
-          <div className="grid grid-cols-1 items-start gap-gutter lg:grid-cols-12">
-            <div className="lg:col-span-5">
-              {hasPermission('leave-requests:apply') && <NewLeaveRequestForm employeeId={profile.employeeId} />}
-            </div>
-            <div className="lg:col-span-7">
-              {hasPermission('leave-requests:apply') && <MyRequests />}
-            </div>
+          <div className="grid grid-cols-1 items-start gap-6 xl:grid-cols-[minmax(0,1fr)_380px]">
+            <div>{hasPermission('leave-requests:apply') && <NewLeaveRequestForm employeeId={profile.employeeId} />}</div>
+            <div>{hasPermission('leave-requests:apply') && <MyRequests />}</div>
           </div>
         </>
       )}

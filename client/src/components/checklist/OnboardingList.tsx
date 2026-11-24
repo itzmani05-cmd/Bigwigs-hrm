@@ -10,6 +10,7 @@ import { EmptyState, ErrorState } from '../ui/States'
 import { getApiErrorMessage } from '../../lib/api'
 import { fetchChecklists, type ChecklistSummary } from '../../lib/checklistApi'
 import { formatDate } from '../../lib/format'
+import { GrowBar } from '../anim/GrowBar'
 
 const FILTERS = [
   { id: 'ALL', label: 'All' },
@@ -102,7 +103,7 @@ const OnboardingList = () => {
                           aria-valuemax={100}
                           aria-label={`${row.employee.name} onboarding progress`}
                         >
-                          <div className="h-full rounded-full bg-primary" style={{ width: `${row.progress.percent}%` }} />
+                          <GrowBar className="h-full rounded-full bg-primary" style={{ width: `${row.progress.percent}%` }} />
                         </div>
                         <span className="text-caption font-semibold tabular-nums text-on-surface">
                           {row.progress.done}/{row.progress.total}

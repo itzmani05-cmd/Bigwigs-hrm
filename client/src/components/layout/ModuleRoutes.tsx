@@ -13,7 +13,7 @@ import {
   Users,
   type LucideIcon,
 } from 'lucide-react'
-import { BILLING_PAGE_PERMISSIONS, billingTabs, canManageAssets, canUseMyAssets, PAYROLL_TABS } from '../../lib/access'
+import { BILLING_PAGE_PERMISSIONS, billingTabs, canManageAssets, canUseMyAssets, canUseProfileSettings, PAYROLL_TABS } from '../../lib/access'
 import RequireAccess from './RequireAccess'
 
 const BILLING_TAB_ICONS: Record<string, LucideIcon> = {
@@ -128,6 +128,11 @@ export const PoliciesRoute = ({ children }: { children: ReactNode }) => {
 export const ChatRoute = ({ children }: { children: ReactNode }) => {
   const { hasPermission } = useAuth()
   return <RequireAccess allowed={hasPermission('chat:read')}>{children}</RequireAccess>
+}
+
+export const SettingsRoute = ({ children }: { children: ReactNode }) => {
+  const { profile } = useAuth()
+  return <RequireAccess allowed={canUseProfileSettings(profile)}>{children}</RequireAccess>
 }
 
 export const ExitRoute = ({ children }: { children: ReactNode }) => {

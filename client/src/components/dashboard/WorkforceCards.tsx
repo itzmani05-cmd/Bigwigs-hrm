@@ -1,5 +1,5 @@
 import { useQuery } from '@tanstack/react-query'
-import { ChevronRight, Clock, ClipboardCheck, UserCheck, UserPlus, UserX, Users } from 'lucide-react'
+import { ChevronRight, UserPlus } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import { useAuth } from '../../context/AuthContext'
 import { api } from '../../lib/api'
@@ -12,8 +12,9 @@ import type { Employee, PaginatedResult } from '../../types/api'
 import Avatar from '../ui/Avatar'
 import { Card, CardHeader } from '../ui/Card'
 import { ListSkeleton, Skeleton, SkeletonRegion } from '../ui/Skeleton'
-import StatTile from '../ui/StatTile'
+import StatStrip, { type StatItem } from '../ui/StatStrip'
 import { EmptyState, ErrorState } from '../ui/States'
+import { GrowBar } from '../anim/GrowBar'
 
 const personName = (person: { firstName: string; lastName: string | null; displayName?: string | null }) =>
   person.displayName || [person.firstName, person.lastName].filter(Boolean).join(' ')
@@ -26,7 +27,7 @@ const ViewAll = ({ to, label = 'View all' }: { to: string; label?: string }) => 
 )
 
 /** Whole active directory — shared by the headcount, new-joiner and anniversary cards (one request, cached). */
-const useActiveEmployees = (enabled: boolean) =>
+export const useActiveEmployees = (enabled: boolean) =>
   useQuery({
     queryKey: ['employees', 'directory', 'active'],
     queryFn: async () =>
@@ -41,7 +42,7 @@ const useActiveEmployees = (enabled: boolean) =>
   })
 
 /** Today's attendance records, shared by the tiles and the attendance card (one cached request). */
-const useTodayAttendance = (enabled: boolean) => {
+export const useTodayAttendance = (enabled: boolean) => {
   const todayKey = todayKeyInCompanyZone()
   return useQuery({
     queryKey: ['attendance', 'dashboard-today', todayKey],
@@ -76,33 +77,50 @@ export const AdminStatTiles = () => {
   const absent = records.filter((record) => record.status === 'ABSENT').length
   const pendingCount = pending.data?.length ?? 0
 
-  return (
-    <div className="stagger grid grid-cols-2 gap-gutter lg:grid-cols-5">
-      <StatTile value={total} label="Active employees" icon={Users} to="/employees" loading={loading} />
-      <StatTile
-        value={checkedIn}
-        label="Checked in"
-        icon={UserCheck}
-        tone="success"
-        sublabel={total ? `${Math.round((checkedIn / total) * 100)}% of workforce` : undefined}
-        spark={week.days.map((d) => d.checkedIn)}
-        to="/attendance/team"
-        loading={loading}
-      />
-      <StatTile value={late} label="Late today" icon={Clock} tone="warning" spark={week.days.map((d) => d.late)} to="/attendance/team?status=LATE" loading={loading} />
-      <StatTile value={absent} label="Absent today" icon={UserX} tone="neutral" alert={absent > 0} spark={week.days.map((d) => d.absent)} to="/attendance/team?status=ABSENT" loading={loading} />
-      {pending.enabled && (
-        <StatTile
-          value={pendingCount}
-          label="Pending approvals"
-          icon={ClipboardCheck}
-          sublabel={pendingCount ? 'Leave requests to review' : 'All caught up'}
-          to="/leave/approvals"
-          loading={pending.isLoading}
-        />
-      )}
-    </div>
-  )
+  // Change against yesterday, from the week series the chart below already loads.
+  const yesterday = week.days[week.days.length - 2]
+  const delta = (today: number, before: number | undefined, risingIsBad: boolean): StatItem['chip'] => {
+    if (before === undefined || week.isLoading || today === before) return undefined
+    const diff = today - before
+    return { text: `${diff > 0 ? '+' : '−'}${Math.abs(diff)}`, tone: diff > 0 === risingIsBad ? 'bad' : 'good' }
+  }
+
+  const items: StatItem[] = [
+    { label: 'Active employees', value: total, href: '/employees', note: total ? undefined : 'No active employees' },
+    {
+      label: 'Checked in',
+      value: checkedIn,
+      chip: total ? { text: `${Math.round((checkedIn / total) * 100)}%`, tone: 'neutral' } : undefined,
+      note: total ? `of ${total} active` : undefined,
+      href: '/attendance/team',
+    },
+    {
+      label: 'Late today',
+      value: late,
+      chip: delta(late, yesterday?.late, true),
+      note: late === 0 ? 'No late check-ins' : 'vs yesterday',
+      href: '/attendance/team?status=LATE',
+    },
+    {
+      label: 'Absent today',
+      value: absent,
+      chip: delta(absent, yesterday?.absent, true),
+      note: absent === 0 ? 'No one absent' : 'vs yesterday',
+      href: '/attendance/team?status=ABSENT',
+    },
+  ]
+  if (pending.enabled) {
+    items.push({
+      label: 'Pending approvals',
+      value: pendingCount,
+      chip: pendingCount ? { text: 'Review', tone: 'highlight' } : undefined,
+      note: pendingCount ? 'Leave requests to review' : 'All caught up',
+      href: '/leave/approvals',
+      loading: pending.isLoading,
+    })
+  }
+
+  return <StatStrip items={items} loading={loading} />
 }
 
 /** Today's check-in picture for the whole company (Super Admin / Admin / HR). */
@@ -156,10 +174,10 @@ export const TodayAttendanceSummaryCard = () => {
             role="img"
             aria-label={`${checkedIn} of ${activeCount} checked in`}
           >
-            {STATUS_ROWS.map((row) => {
+            {STATUS_ROWS.map((row, index) => {
               const count = statusCounts.get(row.key) ?? 0
               return count && activeCount ? (
-                <span key={row.key} className={row.dot} style={{ width: `${(count / activeCount) * 100}%` }} title={`${row.label}: ${count}`} />
+                <GrowBar key={row.key} className={row.dot} style={{ width: `${(count / activeCount) * 100}%` }} title={`${row.label}: ${count}`} delay={index * 0.1} />
               ) : null
             })}
           </div>

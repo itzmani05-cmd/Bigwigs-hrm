@@ -22,6 +22,11 @@ const makeService = () => {
       create: jest.fn(),
     },
     authSession: { updateMany: jest.fn(), create: jest.fn() },
+    // Active role count: signed-up users with none are still awaiting approval.
+    userRole: { count: jest.fn().mockResolvedValue(1), findMany: jest.fn() },
+    employee: { findUnique: jest.fn(), update: jest.fn() },
+    bankDetailChangeRequest: { count: jest.fn() },
+    policyDocument: { count: jest.fn().mockResolvedValue(0) },
     $transaction: jest.fn().mockResolvedValue([{ email: 'a@x.com' }]),
   };
   const mail = {
@@ -36,7 +41,11 @@ const makeService = () => {
     { sign: jest.fn().mockReturnValue('jwt') } as never,
     config as never,
     mail as never,
-    {} as never,
+    { getUserPermissionKeys: jest.fn().mockResolvedValue(new Set()) } as never,
+    {
+      notify: jest.fn(),
+      usersWithPermission: jest.fn().mockResolvedValue([]),
+    } as never,
   );
   return { service, prisma, mail };
 };
@@ -191,6 +200,17 @@ describe('AuthService', () => {
       });
     });
 
+    it('refuses to sign in an account that has no role yet (awaiting approval)', async () => {
+      const { service, prisma } = makeService();
+      prisma.user.findFirst.mockResolvedValue(activeUser());
+      prisma.userRole.count.mockResolvedValue(0);
+
+      await expect(
+        service.login({ email: 'a@x.com', password: 'Correct1' }),
+      ).rejects.toBeInstanceOf(ForbiddenException);
+      expect(prisma.authSession.create).not.toHaveBeenCalled();
+    });
+
     it('rejects a deactivated account even with the right password', async () => {
       const { service, prisma } = makeService();
       prisma.user.findFirst.mockResolvedValue({
@@ -329,5 +349,82 @@ describe('AuthService', () => {
     await new Promise((resolve) => setImmediate(resolve));
 
     expect(mail.sendPasswordResetEmail).not.toHaveBeenCalled();
+  });
+
+  describe('first-login account setup', () => {
+    const user = { id: 'u1', email: 'a@x.com' } as never;
+    const completeInfo = {
+      dateOfBirth: new Date('1990-03-15'),
+      gender: 'Male',
+      phone: '+91 9876543210',
+      addressLine1: '12 North Street',
+      city: 'Trichy',
+      state: 'Tamil Nadu',
+      postalCode: '620012',
+    };
+    const employee = (over: object = {}) => ({
+      id: 'e1',
+      employeeCode: 'BW1034',
+      firstName: 'R',
+      lastName: 'Sharma',
+      displayName: null,
+      profilePhotoUrl: null,
+      setupCompletedAt: null,
+      personalInfo: completeInfo,
+      emergencyContacts: [{ id: 'c1' }],
+      bankDetail: null,
+      ...over,
+    });
+
+    it('holds a new employee at the setup but never an Admin or Super Admin', async () => {
+      const { service, prisma } = makeService();
+      prisma.employee.findUnique.mockResolvedValue(employee());
+      prisma.userRole.findMany.mockResolvedValue([{ role: { name: 'Employee' } }]);
+      expect((await service.getCurrentUserProfile(user)).setupRequired).toBe(true);
+
+      prisma.userRole.findMany.mockResolvedValue([{ role: { name: 'Admin' } }]);
+      expect((await service.getCurrentUserProfile(user)).setupRequired).toBe(false);
+    });
+
+    it('lets an employee who finished the setup straight in', async () => {
+      const { service, prisma } = makeService();
+      prisma.employee.findUnique.mockResolvedValue(employee({ setupCompletedAt: new Date() }));
+      prisma.userRole.findMany.mockResolvedValue([{ role: { name: 'Employee' } }]);
+      expect((await service.getCurrentUserProfile(user)).setupRequired).toBe(false);
+    });
+
+    it('refuses to complete while required details are missing', async () => {
+      const { service, prisma } = makeService();
+      prisma.employee.findUnique.mockResolvedValue(employee({ personalInfo: null }));
+      await expect(service.completeSetup(user)).rejects.toBeInstanceOf(BadRequestException);
+
+      prisma.employee.findUnique.mockResolvedValue(employee({ emergencyContacts: [] }));
+      await expect(service.completeSetup(user)).rejects.toBeInstanceOf(BadRequestException);
+
+      prisma.employee.findUnique.mockResolvedValue(employee());
+      prisma.bankDetailChangeRequest.count.mockResolvedValue(0);
+      await expect(service.completeSetup(user)).rejects.toBeInstanceOf(BadRequestException);
+      expect(prisma.employee.update).not.toHaveBeenCalled();
+    });
+
+    it('refuses to complete while a company policy is unacknowledged', async () => {
+      const { service, prisma } = makeService();
+      prisma.employee.findUnique.mockResolvedValue(employee());
+      prisma.bankDetailChangeRequest.count.mockResolvedValue(1);
+      prisma.policyDocument.count.mockResolvedValueOnce(2);
+      await expect(service.completeSetup(user)).rejects.toBeInstanceOf(BadRequestException);
+      expect(prisma.employee.update).not.toHaveBeenCalled();
+    });
+
+    it('completes once details are in and bank details are only pending approval', async () => {
+      const { service, prisma } = makeService();
+      prisma.employee.findUnique.mockResolvedValue(employee());
+      prisma.bankDetailChangeRequest.count.mockResolvedValue(1);
+      await service.completeSetup(user);
+      expect(prisma.employee.update).toHaveBeenCalledWith({
+        where: { id: 'e1' },
+        data: { setupCompletedAt: expect.any(Date) as Date },
+      });
+    });
   });
 });

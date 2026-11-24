@@ -5,19 +5,16 @@ import {
   Calculator,
   CheckCircle2,
   Download,
-  Landmark,
   Lock,
   RotateCcw,
   Scale,
   Send,
   ShieldCheck,
   Trash2,
-  Users,
   Wallet,
   XCircle,
-  type LucideIcon,
-} from 'lucide-react'
-import { useState } from 'react'
+  type LucideIcon } from 'lucide-react'
+import { useState, useRef } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import { toast } from 'sonner'
 import RequirePermission from '../../components/layout/RequirePermission'
@@ -32,7 +29,7 @@ import NoticeStrip from '../../components/ui/NoticeStrip'
 import type { FilterChip } from '../../components/ui/FilterBar'
 import { tableBusyClass, tableClass, tableFrameClass, tbodyClass, tdClass, thClass, theadClass, trClass } from '../../components/ui/tableStyles'
 import { DetailPageSkeleton, TableSkeleton } from '../../components/ui/Skeleton'
-import StatTile from '../../components/ui/StatTile'
+import StatStrip from '../../components/ui/StatStrip'
 import { EmptyState, ErrorState } from '../../components/ui/States'
 import TableFooter from '../../components/ui/TableFooter'
 import { useAuth } from '../../context/AuthContext'
@@ -54,6 +51,8 @@ import {
   TIMELINE_LABEL,
   type RunDetail,
 } from '../../lib/payrollApi'
+import { GrowBar } from '../../components/anim/GrowBar'
+import { useStepperFill } from '../../components/anim/useStepperFill'
 
 const MetaItem = ({ icon: Icon, label, value }: { icon: LucideIcon; label: string; value: string }) => (
   <div className="flex min-w-0 items-center gap-3">
@@ -71,7 +70,7 @@ const MetaItem = ({ icon: Icon, label, value }: { icon: LucideIcon; label: strin
 
 const Progress =({ value, total, tone }: { value: number; total: number; tone: string }) => (
   <div className="mt-3 h-2 overflow-hidden rounded-full bg-surface-container-high">
-    <div className={`h-full rounded-full ${tone}`} style={{ width: `${total ? (value / total) * 100 : 0}%` }} />
+    <GrowBar className={`h-full rounded-full ${tone}`} style={{ width: `${total ? (value / total) * 100 : 0}%` }} />
   </div>
 )
 
@@ -81,16 +80,18 @@ const Timeline = ({ run }: { run: RunDetail }) => {
   const done = run.timeline.current === 'COMPLETED'
   const stateOf = (index: number) => (done || index < currentIndex ? 'done' : index === currentIndex ? 'current' : 'upcoming')
   const lineTone = (state: string) => (state === 'upcoming' ? 'bg-border-base' : 'bg-success')
+  const listRef = useRef<HTMLOListElement>(null)
+  useStepperFill(listRef)
   return (
-    <ol className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:flex lg:gap-0">
+    <ol ref={listRef} className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:flex lg:gap-0">
       {steps.map((step, index) => {
         const state = stateOf(index)
         return (
           <li key={step} className="flex items-start gap-3 lg:flex-1 lg:flex-col lg:items-center lg:gap-3 lg:text-center" aria-current={state === 'current' ? 'step' : undefined}>
             <div className="hidden w-full items-center lg:flex">
-              <span className={`h-0.5 flex-1 ${index === 0 ? 'bg-transparent' : lineTone(state)}`} />
+              <span data-fill={index > 0 && state !== 'upcoming' ? 'line' : undefined} className={`h-0.5 flex-1 ${index === 0 ? 'bg-transparent' : lineTone(state)}`} />
               <StepDot state={state} index={index} />
-              <span className={`h-0.5 flex-1 ${index === steps.length - 1 ? 'bg-transparent' : lineTone(state === 'done' ? 'done' : 'upcoming')}`} />
+              <span data-fill={index < steps.length - 1 && state === 'done' ? 'line' : undefined} className={`h-0.5 flex-1 ${index === steps.length - 1 ? 'bg-transparent' : lineTone(state === 'done' ? 'done' : 'upcoming')}`} />
             </div>
             <div className="lg:hidden">
               <StepDot state={state} index={index} />
@@ -110,6 +111,7 @@ const Timeline = ({ run }: { run: RunDetail }) => {
 
 const StepDot = ({ state, index }: { state: 'done' | 'current' | 'upcoming'; index: number }) => (
   <span
+    data-fill={state === 'done' ? 'dot' : undefined}
     className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-xs font-bold ${
       state === 'done'
         ? 'bg-success text-on-primary'
@@ -370,22 +372,19 @@ const PayrollRunDetailContent = ({ runId }: { runId: string }) => {
         </NoticeStrip>
       )}
 
-      <div className="grid grid-cols-2 gap-gutter lg:grid-cols-4">
-        <StatTile
-          label="Employees"
-          icon={Users}
-          value={`${run.employees}`}
-          sublabel={run.itemCounts.hold ? `${run.itemCounts.hold} on hold` : run.readiness ? `${run.readiness.eligibleEmployees} eligible` : undefined}
-        />
-        <StatTile label="Net Salary" icon={Banknote} tone="success" value={formatInr(run.netSalary)} sublabel={`Gross ${formatInr(run.totalEarnings)}`} />
-        <StatTile label="Deductions" icon={Calculator} tone="neutral" value={formatInr(run.totalDeductions)} sublabel="PF, ESI, PT, TDS, recoveries" />
-        <StatTile
-          label="Employer Cost"
-          icon={Landmark}
-          value={formatInr(run.employerCost)}
-          sublabel={`Contributions ${formatInr(run.totalEmployerContributions)}`}
-        />
-      </div>
+      <StatStrip
+        items={[
+          {
+            label: 'Employees',
+            value: run.employees,
+            chip: run.itemCounts.hold ? { text: `${run.itemCounts.hold} on hold`, tone: 'bad' } : undefined,
+            note: run.readiness ? `${run.readiness.eligibleEmployees} eligible` : undefined,
+          },
+          { label: 'Net salary', value: run.netSalary, format: 'currency', note: `Gross ${formatInr(run.totalEarnings)}` },
+          { label: 'Deductions', value: run.totalDeductions, format: 'currency', note: 'PF, ESI, PT, TDS, recoveries' },
+          { label: 'Employer cost', value: run.employerCost, format: 'currency', note: `Contributions ${formatInr(run.totalEmployerContributions)}` },
+        ]}
+      />
 
       {run.status === 'FINALIZED' && (
         <div className="grid grid-cols-1 gap-gutter sm:grid-cols-2">

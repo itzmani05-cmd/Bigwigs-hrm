@@ -5,6 +5,7 @@ import { createRoot } from 'react-dom/client'
 import { BrowserRouter } from 'react-router-dom'
 import { Toaster } from 'sonner'
 import App from './App.tsx'
+import MotionProvider from './components/anim/MotionProvider'
 import ErrorBoundary from './components/ui/ErrorBoundary'
 import { ConfirmProvider } from './components/ui/ConfirmProvider'
 import { AuthProvider } from './context/AuthContext'
@@ -32,12 +33,14 @@ createRoot(document.getElementById('root')!).render(
       <BrowserRouter>
         <AuthProvider>
           <ErrorBoundary fullScreen>
-            <ConfirmProvider>
-              <App />
-            </ConfirmProvider>
+            <MotionProvider>
+              <ConfirmProvider>
+                <App />
+              </ConfirmProvider>
+            </MotionProvider>
           </ErrorBoundary>
           <Toaster
-            position="top-right"
+            position="bottom-right"
             closeButton
             toastOptions={{
               classNames: {

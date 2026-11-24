@@ -4,7 +4,7 @@ import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { buttonClass } from '../../components/ui/Button'
 import { Card } from '../../components/ui/Card'
-import StatTile from '../../components/ui/StatTile'
+import StatStrip, { changeChip } from '../../components/ui/StatStrip'
 import { useBillingAccess } from '../../components/invoiceBilling/useBillingAccess'
 import { ErrorState } from '../../components/ui/States'
 import { ListSkeleton } from '../../components/ui/Skeleton'
@@ -26,7 +26,6 @@ import {
   fetchStatusBreakdown,
   formatInr,
   todayKey,
-  trendOf,
   type GroupBy,
   type InvoiceStatus,
   type ReportQuery,
@@ -34,6 +33,7 @@ import {
 } from '../../lib/billingApi'
 import type { PaginatedResult, Project } from '../../types/api'
 import PageHeader from '../../components/ui/PageHeader'
+import { GrowBar } from '../../components/anim/GrowBar'
 
 const GROUP_BY_OPTIONS: { value: GroupBy; label: string }[] = [
   { value: 'day', label: 'Day' },
@@ -166,7 +166,7 @@ const RevenueList = ({ title, icon: Icon, rows, loading, linkTo, emptyTitle, emp
 
                 <div className="mt-2.5 pl-9">
                   <div className="h-1.5 overflow-hidden rounded-full bg-surface-container-high">
-                    <div
+                    <GrowBar
                       className={`h-full rounded-full ${collectedPct >= 100 ? 'bg-success' : 'bg-primary'}`}
                       style={{ width: `${Math.min(100, collectedPct)}%` }}
                     />
@@ -388,26 +388,31 @@ const InvoiceReportsPage = () => {
 
       {firstError && <ErrorState message={getApiErrorMessage(firstError, 'Could not load the report.')} />}
 
-      <div className="grid grid-cols-2 gap-gutter lg:grid-cols-3">
-        <StatTile
-          label="Total Invoiced"
-          value={formatInr(summary?.totalInvoiced.value ?? 0)}
-          sublabel={`${summary?.totalInvoiced.count ?? 0} invoices · vs previous period`}
-          trend={summary ? trendOf(summary.totalInvoiced.changePct) : undefined}
-        />
-        <StatTile
-          label="Total Received"
-          value={formatInr(summary?.totalPaid.value ?? 0)}
-          sublabel="vs previous period"
-          trend={summary ? trendOf(summary.totalPaid.changePct) : undefined}
-        />
-        <StatTile
-          label="Outstanding Today"
-          value={formatInr(summary?.outstanding.value ?? 0)}
-          sublabel={`${summary?.overdue.count ?? 0} overdue · ${formatInr(summary?.overdue.value ?? 0)}`}
-          alert={(summary?.overdue.count ?? 0) > 0}
-        />
-      </div>
+      <StatStrip
+        items={[
+          {
+            label: 'Total invoiced',
+            value: summary?.totalInvoiced.value ?? 0,
+            format: 'currency',
+            chip: summary ? changeChip(summary.totalInvoiced.changePct) : undefined,
+            note: `${summary?.totalInvoiced.count ?? 0} invoices · vs previous period`,
+          },
+          {
+            label: 'Total received',
+            value: summary?.totalPaid.value ?? 0,
+            format: 'currency',
+            chip: summary ? changeChip(summary.totalPaid.changePct) : undefined,
+            note: 'vs previous period',
+          },
+          {
+            label: 'Outstanding today',
+            value: summary?.outstanding.value ?? 0,
+            format: 'currency',
+            chip: (summary?.overdue.count ?? 0) > 0 ? { text: `${summary?.overdue.count} overdue`, tone: 'bad' } : undefined,
+            note: (summary?.overdue.count ?? 0) > 0 ? `${formatInr(summary?.overdue.value ?? 0)} overdue` : 'Nothing overdue',
+          },
+        ]}
+      />
 
       <div className="grid grid-cols-1 gap-gutter lg:grid-cols-12">
         <Card className="lg:col-span-5">
@@ -437,7 +442,7 @@ const InvoiceReportsPage = () => {
                     <span className="shrink-0 font-semibold tabular-nums text-on-surface">{formatInr(entry.totalInvoiced)}</span>
                   </div>
                   <div className="mt-1.5 h-2 rounded-full bg-surface-container-high">
-                    <div
+                    <GrowBar
                       className="h-full rounded-full bg-primary"
                       style={{ width: `${Math.max(6, Math.round((entry.totalInvoiced / maxClientRevenue) * 100))}%` }}
                     />

@@ -3,6 +3,8 @@ import { useScrollReveal } from '../../hooks/useScrollReveal'
 
 interface CardProps extends HTMLAttributes<HTMLDivElement> {
   children: ReactNode
+  /** A card that is itself clickable: lifts 2px and gains a shadow on hover. Plain panels stay still. */
+  interactive?: boolean
 }
 
 // Tailwind can't decide between two padding utilities on one element (the
@@ -10,13 +12,13 @@ interface CardProps extends HTMLAttributes<HTMLDivElement> {
 // so the default padding is only added when the caller didn't pass its own.
 const HAS_PADDING = /(^|\s)p[xytrbl]?-/
 
-export const Card = ({ children, className = '', ...props }: CardProps) => {
+export const Card = ({ children, className = '', interactive = false, ...props }: CardProps) => {
   const ref = useRef<HTMLDivElement>(null)
   useScrollReveal(ref)
   return (
     <div
       ref={ref}
-      className={`rounded-surface border border-border-base bg-surface-container-lowest shadow-sm ${HAS_PADDING.test(className) ? '' : 'p-5'} ${className}`}
+      className={`rounded-surface border border-border-base bg-surface-container-lowest shadow-sm ${HAS_PADDING.test(className) ? '' : 'p-5'} ${interactive ? 'card-lift' : ''} ${className}`}
       {...props}
     >
       {children}

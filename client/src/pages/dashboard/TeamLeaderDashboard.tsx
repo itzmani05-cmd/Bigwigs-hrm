@@ -1,5 +1,4 @@
 import DashboardGreeting from '../../components/dashboard/DashboardGreeting'
-import { CalendarX2, Clock, Gauge, Timer, UserCheck } from 'lucide-react'
 import PendingApprovalsCard from '../../components/dashboard/PendingApprovalsCard'
 import {
   AttendanceHealthCard,
@@ -9,8 +8,8 @@ import {
   UpcomingLeaveCard,
 } from '../../components/team/TeamCards'
 import { ErrorState } from '../../components/ui/States'
-import { CardSkeleton, ListSkeleton, StatTilesSkeleton } from '../../components/ui/Skeleton'
-import StatTile from '../../components/ui/StatTile'
+import { CardSkeleton, ListSkeleton } from '../../components/ui/Skeleton'
+import StatStrip, { StatStripSkeleton } from '../../components/ui/StatStrip'
 import { getApiErrorMessage } from '../../lib/api'
 import { useTeamOverview } from '../../lib/teamApi'
 
@@ -21,7 +20,7 @@ const TeamLeaderDashboard = () => {
     return (
       <div className="space-y-6">
         <DashboardGreeting />
-        <StatTilesSkeleton label="Loading your team" />
+        <StatStripSkeleton count={5} />
         <div className="grid grid-cols-1 gap-gutter lg:grid-cols-2">
           <CardSkeleton label="Loading your team">
             <ListSkeleton rows={5} label="Loading your team" />
@@ -50,32 +49,34 @@ const TeamLeaderDashboard = () => {
     <div className="space-y-6">
       <DashboardGreeting />
 
-      <div className="grid grid-cols-2 gap-gutter sm:grid-cols-3 lg:grid-cols-5">
-        <StatTile
-          value={`${summary.working}/${summary.total}`}
-          label="Present today"
-          icon={UserCheck}
-          tone="success"
-          sublabel={summary.late ? `${summary.late} checked in late` : 'Everyone on time'}
-          to="/my-team"
-        />
-        <StatTile
-          value={summary.notCheckedIn}
-          label="Not checked in"
-          icon={Clock}
-          tone="warning"
-          sublabel={summary.notCheckedIn ? 'Still to arrive' : 'All accounted for'}
-          alert={summary.notCheckedIn > 0}
-        />
-        <StatTile value={away} label="On leave / absent" icon={CalendarX2} tone="neutral" sublabel={`${summary.onLeave} on leave · ${summary.absent} absent`} />
-        <StatTile value={`${summary.hoursThisWeek}h`} label="Hours this week" icon={Timer} sublabel="Team total" />
-        <StatTile
-          value={summary.averageAttendanceRate !== null ? `${summary.averageAttendanceRate}%` : '—'}
-          label="Attendance rate"
-          icon={Gauge}
-          sublabel="Last 30 days"
-        />
-      </div>
+      <StatStrip
+        items={[
+          {
+            label: 'Present today',
+            value: `${summary.working}/${summary.total}`,
+            chip: summary.late ? { text: `${summary.late} late`, tone: 'bad' } : undefined,
+            note: summary.late ? 'checked in late' : 'Everyone on time',
+            href: '/my-team',
+          },
+          {
+            label: 'Not checked in',
+            value: summary.notCheckedIn,
+            chip: summary.notCheckedIn > 0 ? { text: 'Pending', tone: 'bad' } : undefined,
+            note: summary.notCheckedIn ? 'Still to arrive' : 'All accounted for',
+          },
+          {
+            label: 'On leave / absent',
+            value: away,
+            note: away ? `${summary.onLeave} on leave · ${summary.absent} absent` : 'No one on leave',
+          },
+          { label: 'Hours this week', value: `${summary.hoursThisWeek}h`, note: 'Team total' },
+          {
+            label: 'Attendance rate',
+            value: summary.averageAttendanceRate !== null ? `${summary.averageAttendanceRate}%` : '—',
+            note: 'Last 30 days',
+          },
+        ]}
+      />
 
       <NotCheckedInCard members={members} />
 

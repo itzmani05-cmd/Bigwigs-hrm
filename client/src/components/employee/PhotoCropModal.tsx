@@ -134,7 +134,7 @@ const PhotoCropModal = ({ file, onCancel, onConfirm }: PhotoCropModalProps) => {
             onPointerCancel={endDrag}
             onKeyDown={onKeyDown}
             style={{ width: VIEW, height: VIEW, touchAction: 'none' }}
-            className="relative max-w-full cursor-grab select-none overflow-hidden rounded-full bg-white shadow-md ring-4 ring-primary/20 outline-none focus-visible:ring-primary active:cursor-grabbing"
+            className="relative max-w-full cursor-grab select-none overflow-hidden rounded-full bg-on-accent shadow-md ring-4 ring-primary/20 outline-none focus-visible:ring-primary active:cursor-grabbing"
           >
             <img
               ref={imageRef}

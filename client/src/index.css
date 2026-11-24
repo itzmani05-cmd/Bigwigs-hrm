@@ -5,88 +5,134 @@
   --font-sans: 'Inter', system-ui, 'Segoe UI', sans-serif;
   --font-heading: 'Manrope', 'Inter', system-ui, sans-serif;
   --font-mono: 'Roboto Mono', ui-monospace, 'SFMono-Regular', Consolas, monospace;
-  --color-surface: #f7f8fc;
-  --color-surface-dim: #dfe2ee;
-  --color-surface-bright: #ffffff;
-  --color-surface-container-lowest: #ffffff;
-  --color-surface-container-low: #f7f8fc;
-  --color-surface-container: #eef0f8;
-  --color-surface-container-high: #e4e7f1;
-  --color-surface-container-highest: #d5d9ea;
-  --color-surface-variant: #eef0f8;
-  --color-surface-tint: #3b4bdb;
+  /*
+   * Colours. Every value below points at the palette variables (--bg-*, --text-*, --accent*,
+   * --success-* ...) defined in :root / :root[data-theme='dark'] further down, so the light and
+   * dark themes only ever differ in those variables. Nothing else in the app hard-codes a colour.
+   */
+  --color-surface: var(--bg-surface);
+  --color-surface-dim: var(--bg-muted);
+  --color-surface-bright: var(--bg-surface);
+  --color-surface-container-lowest: var(--bg-surface);
+  --color-surface-container-low: var(--bg-subtle);
+  --color-surface-container: var(--bg-muted);
+  --color-surface-container-high: var(--neutral-bg);
+  --color-surface-container-highest: var(--border);
+  --color-surface-variant: var(--bg-muted);
+  --color-surface-tint: var(--accent);
 
-  --color-on-surface: #1b2140;
-  --color-on-surface-variant: #667085;
-  --color-inverse-surface: #1b2140;
-  --color-inverse-on-surface: #f7f8fc;
+  --color-on-surface: var(--text);
+  --color-on-surface-variant: var(--text-3);
+  --color-inverse-surface: var(--text);
+  --color-inverse-on-surface: var(--bg-surface);
 
-  --color-outline: #98a2b3;
-  --color-outline-variant: #e4e7f1;
+  --color-outline: var(--text-disabled);
+  --color-outline-variant: var(--border);
 
-  --color-primary: #3b4bdb;
-  --color-on-primary: #ffffff;
-  --color-primary-container: #2f3cb8;
-  --color-on-primary-container: #ffffff;
-  --color-primary-fixed: #e8ebfc;
-  --color-primary-fixed-dim: #c5ccf5;
-  --color-inverse-primary: #a5b0f0;
+  --color-primary: var(--accent);
+  --color-on-primary: var(--on-accent);
+  --color-primary-container: var(--accent-hover);
+  --color-on-primary-container: var(--on-accent);
+  --color-primary-fixed: var(--accent-tint);
+  --color-primary-fixed-dim: var(--accent-border);
+  --color-inverse-primary: var(--accent-border);
 
-  --color-secondary: #667085;
-  --color-on-secondary: #ffffff;
-  --color-secondary-container: #667085;
-  --color-on-secondary-container: #ffffff;
-  --color-secondary-fixed: #e8ebfc;
-  --color-secondary-fixed-dim: #c5ccf5;
+  --color-secondary: var(--text-3);
+  --color-on-secondary: var(--on-accent);
+  --color-secondary-container: var(--text-3);
+  --color-on-secondary-container: var(--on-accent);
+  --color-secondary-fixed: var(--accent-tint);
+  --color-secondary-fixed-dim: var(--accent-border);
 
-  --color-tertiary: #f59e0b;
-  --color-on-tertiary: #1b2140;
-  --color-tertiary-container: #f59e0b;
-  --color-on-tertiary-container: #1b2140;
-  --color-tertiary-fixed: #fdefd3;
-  --color-tertiary-fixed-dim: #fbd99a;
-  --color-error: #f04438;
-  --color-on-error: #ffffff;
-  --color-error-container: #fde3e5;
-  --color-on-error-container: #6e0f1a;
+  --color-tertiary: var(--warning-dot);
+  --color-on-tertiary: var(--text);
+  --color-tertiary-container: var(--warning-dot);
+  --color-on-tertiary-container: var(--text);
+  --color-tertiary-fixed: var(--bg-subtle);
+  --color-tertiary-fixed-dim: var(--warning-bg);
+  --color-error: var(--danger-dot);
+  --color-on-error: var(--on-accent);
+  --color-error-container: var(--danger-bg);
+  --color-on-error-container: var(--danger-fg);
 
-  --color-background: #f7f8fc;
-  --color-on-background: #1b2140;
-  --color-bg-subtle: #f7f8fc;
-  --color-border-base: #e4e7f1;
-
-  --color-page: #f7f8fc;
+  --color-background: var(--bg-page);
+  --color-on-background: var(--text);
+  --color-bg-subtle: var(--bg-subtle);
+  --color-border-base: var(--border);
+  --color-page: var(--bg-page);
 
   /* Status fills: dots, bars, icons, tinted backgrounds (bg-success/10). */
-  --color-success: #12b76a;
-  --color-warning: #f79009;
-  --color-danger: #f04438;
-  --color-info: #3b4bdb;
+  --color-success: var(--success-dot);
+  --color-warning: var(--warning-dot);
+  --color-danger: var(--danger-dot);
+  --color-info: var(--info-dot);
 
-  /* Status TEXT: the fills above are too light for small text (2-3.3:1), so
-     text uses these darker shades, which clear 4.5:1 on white and on the
-     10% tints. */
-  --color-success-text: #1f6f4c;
-  --color-warning-text: #9a5410;
-  --color-danger-text: #b3202f;
-  --color-info-text: #2f3cb8;
+  /* Status TEXT, on white and on the tinted backgrounds below. */
+  --color-success-text: var(--success-fg);
+  --color-warning-text: var(--warning-fg);
+  --color-danger-text: var(--danger-fg);
+  --color-info-text: var(--info-fg);
 
-  /* App chrome: a dark green sidebar and a white header. */
-  --color-sidebar: #14161c;
-  --color-sidebar-border: #272a33;
-  --color-sidebar-text: #a8adb9;
-  --color-sidebar-text-strong: #f5f6f8;
-  --color-sidebar-muted: #a8adb9;
-  --color-sidebar-hover: rgb(245 246 248 / 0.08);
-  --color-sidebar-active: rgb(245 246 248 / 0.14);
-  --color-sidebar-accent: #f59e0b;
-  --color-header: #ffffff;
+  /* The palette's own names, for new code: bg-accent, bg-accent-tint, text-ink-muted, bg-success-bg, text-success-fg ... */
+  --color-accent: var(--accent);
+  --color-accent-hover: var(--accent-hover);
+  --color-accent-text: var(--accent-text);
+  --color-accent-tint: var(--accent-tint);
+  --color-accent-tint-2: var(--accent-tint-2);
+  --color-accent-on-tint: var(--accent-on-tint);
+  --color-accent-border: var(--accent-border);
+  --color-on-accent: var(--on-accent);
+  --color-panel: var(--bg-panel);
+  --color-hover: var(--bg-hover);
+  --color-muted: var(--bg-muted);
+  --color-subtle: var(--bg-subtle);
+  --color-border-soft: var(--border-soft);
+  --color-border-row: var(--border-row);
+  --color-ink: var(--text);
+  --color-ink-2: var(--text-2);
+  --color-ink-3: var(--text-3);
+  --color-ink-muted: var(--text-muted);
+  --color-ink-disabled: var(--text-disabled);
+  --color-success-bg: var(--success-bg);
+  --color-success-fg: var(--success-fg);
+  --color-success-dot: var(--success-dot);
+  --color-warning-bg: var(--warning-bg);
+  --color-warning-fg: var(--warning-fg);
+  --color-warning-dot: var(--warning-dot);
+  --color-danger-bg: var(--danger-bg);
+  --color-danger-fg: var(--danger-fg);
+  --color-danger-dot: var(--danger-dot);
+  --color-info-bg: var(--info-bg);
+  --color-info-fg: var(--info-fg);
+  --color-info-dot: var(--info-dot);
+  --color-neutral-bg: var(--neutral-bg);
+  --color-neutral-fg: var(--neutral-fg);
+  --color-neutral-dot: var(--neutral-dot);
+  --color-badge: var(--badge);
+  --color-chart-1: var(--chart-1);
+  --color-chart-2: var(--chart-2);
+  --color-chart-3: var(--chart-3);
+  --color-chart-4: var(--chart-4);
+  --color-chart-5: var(--chart-5);
+  --color-chart-6: var(--chart-6);
+  --color-chart-track: var(--chart-track);
+
+  /* App chrome: a light icon rail and a white header. */
+  --color-sidebar: var(--bg-surface);
+  --color-sidebar-border: var(--border-soft);
+  --color-sidebar-text: var(--text-3);
+  --color-sidebar-text-strong: var(--text);
+  --color-sidebar-muted: var(--text-muted);
+  --color-sidebar-hover: var(--bg-muted);
+  --color-sidebar-active: var(--accent-tint);
+  --color-sidebar-accent: var(--accent);
+  --color-header: var(--bg-surface);
 
   /* Modal / drawer / mobile-nav backdrop. */
-  --color-scrim: #14161c;
+  --color-scrim: var(--scrim);
 
-  --skeleton-base: #eceef7;
-  --skeleton-shine: rgb(255 255 255 / 0.85);
+  --skeleton-base: var(--neutral-bg);
+  --skeleton-shine: var(--skeleton-glint);
 
   /* Typography scale */
   --text-page-title: 24px;
@@ -146,10 +192,10 @@
 
   /* Elevation. Cards (shadow-sm) are mostly a hairline border with a whisper of
      shadow; menus, modals and drawers (shadow-lg / shadow-xl) float above. */
-  --shadow-sm: 0 1px 2px 0 rgb(31 42 68 / 0.04), 0 1px 3px 0 rgb(31 42 68 / 0.03);
-  --shadow-md: 0 4px 12px -2px rgb(31 42 68 / 0.07);
-  --shadow-lg: 0 8px 24px -6px rgb(31 42 68 / 0.12);
-  --shadow-xl: 0 16px 40px -10px rgb(31 42 68 / 0.2);
+  --shadow-sm: 0 1px 2px rgba(20, 22, 26, 0.06);
+  --shadow-md: 0 12px 32px rgba(20, 22, 26, 0.12);
+  --shadow-lg: 0 12px 32px rgba(20, 22, 26, 0.12);
+  --shadow-xl: 0 16px 40px rgba(20, 22, 26, 0.18);
 
   /* Layout */
   --spacing-base: 4px;
@@ -163,8 +209,8 @@
 
 :root {
   color-scheme: light;
-  color: var(--color-on-surface);
-  background: var(--color-surface);
+  color: var(--text);
+  background: var(--bg-page);
   /*
    * 1vh as seen *inside* the zoomed page (see `html { zoom }` below). Plain vh
    * resolves against the unzoomed viewport, so anything sized with it renders
@@ -172,97 +218,137 @@
    */
   --app-vh: calc(1vh / 0.85);
   --app-vw: calc(1vw / 0.85);
+
+  /* ============ THE PALETTE: LIGHT (default) ============ */
+  /* Surfaces */
+  --bg-page: #f4f5f8; /* app background behind cards */
+  --bg-surface: #ffffff; /* sidebar, main panel, cards */
+  --bg-subtle: #f7f7fa; /* table headers, footers, inner boxes */
+  --bg-muted: #f4f5f8; /* segmented-control track, search */
+  --bg-hover: #fafafc; /* row hover */
+  --bg-panel: #f1effe; /* lavender: AI brief, preview, onboarding */
+
+  /* Borders */
+  --border: #e6e7ec; /* inputs, buttons */
+  --border-soft: #ecedf2; /* cards, dividers, stat strip */
+  --border-row: #f0f1f4; /* table rows */
+
+  /* Text */
+  --text: #15161a; /* headings, values */
+  --text-2: #3e4150; /* body */
+  --text-3: #5d6170; /* secondary, icons */
+  --text-muted: var(--text-muted); /* labels, notes (4.5:1 on white) */
+  --text-disabled: #8a8e9c;
+
+  /* Brand / accent */
+  --accent: #5b4cf0; /* primary buttons, active states */
+  --accent-hover: #4b3fd9;
+  --accent-text: #4b3fd9; /* links */
+  --accent-tint: #eeebff; /* active nav, chips, icon tiles */
+  --accent-tint-2: #f7f5ff; /* selected cards / active filters */
+  --accent-on-tint: #3a30b0; /* text on tint */
+  --accent-border: #cfc9fa;
+  --on-accent: #ffffff;
+  --focus-ring: 0 0 0 3px #eeebff;
+
+  /* Status (bg / text / dot) */
+  --success-bg: #e2f5e9;
+  --success-fg: #1f7a45;
+  --success-dot: #1f9d55;
+  --warning-bg: #fff1dc;
+  --warning-fg: #a35a00;
+  --warning-dot: #f2a33a;
+  --danger-bg: #fde7e7;
+  --danger-fg: #b42828;
+  --danger-dot: #d63b3b;
+  --info-bg: #e0f0ff;
+  --info-fg: #1d5fa8;
+  --info-dot: #3b82f6;
+  --neutral-bg: #eeeff3;
+  --neutral-fg: #3e4150;
+  --neutral-dot: #9a9dab;
+  --badge: #d63b3b; /* notification count */
+
+  /* Charts */
+  --chart-1: #5b4cf0;
+  --chart-2: #a9a1f5;
+  --chart-3: #e3e1fb;
+  --chart-4: #1f9d55;
+  --chart-5: #f2a33a;
+  --chart-6: #d63b3b;
+  --chart-track: #f0f1f4;
+
+  /* Overlays (black and white are not palette colours, just light and shade) */
+  --scrim: #15161a;
+  --skeleton-glint: rgb(255 255 255 / 0.85);
 }
 
 /*
- * Dark theme. Only the color tokens change — every component already paints
- * with these tokens, so no component needs dark: variants. Toggled by
- * data-theme on <html> (see lib/theme.ts).
+ * Dark theme: only the palette variables change. Every colour token above points at them,
+ * so no component needs dark: variants. Toggled by data-theme on <html> (see lib/theme.ts).
  */
 :root[data-theme='dark'] {
   color-scheme: dark;
 
-  --color-surface: #11142a;
-  --color-surface-dim: #0b0d1e;
-  --color-surface-bright: #2a2f4f;
-  --color-surface-container-lowest: #1a1e38;
-  --color-surface-container-low: #151932;
-  --color-surface-container: #222744;
-  --color-surface-container-high: #2a3050;
-  --color-surface-container-highest: #363d63;
-  --color-surface-variant: #363d63;
-  --color-surface-tint: #8b97f5;
+  --bg-page: #0e0f13;
+  --bg-surface: #16171c;
+  --bg-subtle: #1c1d23;
+  --bg-muted: #1f2027;
+  --bg-hover: #1e1f25;
+  --bg-panel: #1e1b33;
 
-  --color-on-surface: #f3f4f6;
-  --color-on-surface-variant: #9aa3c7;
-  --color-inverse-surface: #f3f4f6;
-  --color-inverse-on-surface: #111827;
+  --border: #2e2f38;
+  --border-soft: #26272e;
+  --border-row: #222329;
 
-  --color-outline: #6b7399;
-  --color-outline-variant: #2f3558;
+  --text: #f2f3f5;
+  --text-2: #d2d4dc;
+  --text-3: #b4b7c3;
+  --text-muted: #8f92a1; /* 5:1 on #16171c */
+  --text-disabled: #5e616e;
 
-  --color-primary: #8b97f5;
-  --color-on-primary: #0b1020;
-  --color-primary-container: #a5aef8;
-  --color-on-primary-container: #0b1020;
-  --color-primary-fixed: #1e2447;
-  --color-primary-fixed-dim: #323a6e;
-  --color-inverse-primary: #3b4bdb;
+  --accent: #6a5cf5; /* white text still passes 4.5:1 */
+  --accent-hover: #7b6ef7;
+  --accent-text: #a99fff; /* links on dark */
+  --accent-tint: rgba(106, 92, 245, 0.16);
+  --accent-tint-2: rgba(106, 92, 245, 0.1);
+  --accent-on-tint: #c4bdff;
+  --accent-border: rgba(169, 159, 255, 0.35);
+  --on-accent: #ffffff;
+  --focus-ring: 0 0 0 3px rgba(106, 92, 245, 0.35);
 
-  --color-secondary: #9aa3c7;
-  --color-on-secondary: #111827;
-  --color-secondary-container: #4a5280;
-  --color-on-secondary-container: #f3f4f6;
-  --color-secondary-fixed: #1e2447;
-  --color-secondary-fixed-dim: #323a6e;
+  --success-bg: rgba(31, 157, 85, 0.16);
+  --success-fg: #6fd39a;
+  --success-dot: #34c474;
+  --warning-bg: rgba(242, 163, 58, 0.16);
+  --warning-fg: #f5b85c;
+  --warning-dot: #f2a33a;
+  --danger-bg: rgba(214, 59, 59, 0.18);
+  --danger-fg: #ff8f8f;
+  --danger-dot: #f05252;
+  --info-bg: rgba(59, 130, 246, 0.16);
+  --info-fg: #8dbbff;
+  --info-dot: #60a5fa;
+  --neutral-bg: #26272e;
+  --neutral-fg: #c9cbd4;
+  --neutral-dot: #6b6f7e;
+  --badge: #f05252;
 
-  --color-tertiary: #fbb040;
-  --color-on-tertiary: #2a1a08;
-  --color-tertiary-container: #fbb040;
-  --color-on-tertiary-container: #2a1a08;
-  --color-tertiary-fixed: #3a3020;
-  --color-tertiary-fixed-dim: #5a4a2a;
+  --chart-1: #7b6ef7;
+  --chart-2: #5a50b8;
+  --chart-3: #2e2a55;
+  --chart-4: #34c474;
+  --chart-5: #f2a33a;
+  --chart-6: #f05252;
+  --chart-track: #24252c;
 
-  --color-error: #ff7a85;
-  --color-on-error: #4a0a12;
-  --color-error-container: #5c1a22;
-  --color-on-error-container: #fde3e5;
+  --scrim: #000000;
+  --skeleton-glint: rgb(255 255 255 / 0.07);
 
-  --color-background: #11142a;
-  --color-on-background: #f3f4f6;
-  --color-bg-subtle: #0d1024;
-  --color-border-base: #2f3558;
-  --color-page: #0d1024;
-
-  --color-success: #4cc38a;
-  --color-warning: #f0b04a;
-  --color-danger: #ff7a85;
-  --color-info: #8b97f5;
-
-  --color-success-text: #8fdcb5;
-  --color-warning-text: #f5cc82;
-  --color-danger-text: #ffa3ab;
-  --color-info-text: #c3c9fa;
-
-  --color-sidebar: #0e0f13;
-  --color-sidebar-border: #23262e;
-  --color-sidebar-text: #9ca3af;
-  --color-sidebar-text-strong: #f3f4f6;
-  --color-sidebar-muted: #6b7280;
-  --color-sidebar-hover: rgb(255 255 255 / 0.05);
-  --color-sidebar-active: rgb(255 255 255 / 0.09);
-  --color-sidebar-accent: #f5a45d;
-  --color-header: #1f2937;
-
-  --color-scrim: #000000;
-
-  --skeleton-base: #2a3748;
-  --skeleton-shine: rgb(255 255 255 / 0.07);
-
-  --shadow-sm: 0 1px 2px 0 rgb(0 0 0 / 0.3);
-  --shadow-md: 0 4px 12px -2px rgb(0 0 0 / 0.4);
-  --shadow-lg: 0 8px 24px -6px rgb(0 0 0 / 0.5);
-  --shadow-xl: 0 16px 40px -10px rgb(0 0 0 / 0.6);
+  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.4);
+  --shadow-md: 0 12px 32px rgba(0, 0, 0, 0.5);
+  --shadow-lg: 0 12px 32px rgba(0, 0, 0, 0.5);
+  --shadow-xl: 0 16px 40px rgba(0, 0, 0, 0.6);
 }
 
 * {
@@ -445,29 +531,86 @@ select:focus-visible {
   animation: auth-enter 0.35s ease-out both;
 }
 
-/* Session splash shown on refresh. */
+/* Branded loading screen: logo + a progress line sweeping left to right. */
 @keyframes splash-slide {
   0% { transform: translateX(-100%); }
-  100% { transform: translateX(300%); }
+  100% { transform: translateX(350%); }
 }
 
-@keyframes splash-breathe {
-  0%, 100% { opacity: 0.85; transform: scale(1); }
-  50% { opacity: 1; transform: scale(1.03); }
+@keyframes splash-rise {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
 }
 
-.splash-bar {
-  animation: splash-slide 1.3s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+@keyframes splash-glow {
+  0%, 100% { opacity: 0.55; transform: translate(-50%, -50%) scale(1); }
+  50% { opacity: 0.9; transform: translate(-50%, -50%) scale(1.08); }
+}
+
+.splash-screen {
+  position: relative;
+  display: flex;
+  min-height: 100vh;
+  height: 100%;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  background: var(--bg-surface);
+}
+
+.splash-glow {
+  position: absolute;
+  left: 50%;
+  top: 46%;
+  width: 36rem;
+  height: 36rem;
+  max-width: 120vw;
+  border-radius: 9999px;
+  background: radial-gradient(closest-side, color-mix(in srgb, var(--accent) 14%, transparent), transparent);
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+}
+
+.splash-content {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1.75rem;
 }
 
 .splash-logo {
-  animation: splash-breathe 2.4s ease-in-out infinite;
+  height: 4rem;
+  width: auto;
+  object-fit: contain;
+}
+
+.splash-track {
+  position: relative;
+  height: 3px;
+  width: 11rem;
+  overflow: hidden;
+  border-radius: 9999px;
+  background: color-mix(in srgb, var(--accent) 14%, transparent);
+}
+
+.splash-bar {
+  height: 100%;
+  width: 34%;
+  border-radius: 9999px;
+  background: linear-gradient(90deg, transparent, var(--accent) 45%, var(--accent));
+  box-shadow: 0 0 10px color-mix(in srgb, var(--accent) 60%, transparent);
+  animation: splash-slide 1.4s cubic-bezier(0.45, 0, 0.25, 1) infinite;
 }
 
 @media (prefers-reduced-motion: reduce) {
   .splash-bar,
-  .splash-logo {
+  .splash-glow,
+  .splash-content {
     animation: none;
+  }
+  .splash-bar {
+    width: 100%;
   }
 }
 
@@ -511,7 +654,7 @@ select:focus-visible {
   inset: 0;
   transform: translateX(-100%);
   background: linear-gradient(90deg, transparent 0%, var(--skeleton-shine) 50%, transparent 100%);
-  animation: skeleton-sweep 1.6s ease-in-out infinite;
+  animation: skeleton-sweep 1.2s ease-in-out infinite;
 }
 
 @keyframes skeleton-sweep {
@@ -559,20 +702,50 @@ tbody tr:hover {
   fill: var(--color-on-surface-variant);
 }
 
-/* Motion: short, subtle entrances for pages, dialogs and drawers. */
+/*
+ * Motion: short, subtle entrances. Timings mirror lib/motion.ts (fast .15s, base .25s, slow .4s,
+ * easing cubic-bezier(.22, 1, .36, 1)); the app's JS animations (Motion / GSAP) use the same tokens.
+ */
+:root {
+  --motion-fast: 150ms;
+  --motion-base: 250ms;
+  --motion-slow: 400ms;
+  --motion-ease: cubic-bezier(0.22, 1, 0.36, 1);
+}
 @keyframes anim-fade { from { opacity: 0; } to { opacity: 1; } }
-@keyframes anim-pop { from { opacity: 0; transform: translateY(8px) scale(0.97); } to { opacity: 1; transform: none; } }
+/* Dialog panel: fade + rise 12px. */
+@keyframes anim-pop { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
 @keyframes anim-slide-left { from { transform: translateX(24px); opacity: 0; } to { transform: none; opacity: 1; } }
 @keyframes page-enter { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+/* Menus, popovers, the notification panel: 0.98 -> 1 from the trigger's corner. */
+@keyframes menu-pop { from { opacity: 0; transform: scale(0.98); } to { opacity: 1; transform: none; } }
+/* A number that just changed on live data. */
+@keyframes count-flash-up { 0% { color: var(--success-fg); } 100% { color: inherit; } }
+@keyframes count-flash-down { 0% { color: var(--danger-fg); } 100% { color: inherit; } }
+/* "Now" marker / live session dot. */
+@keyframes live-pulse { 0%, 100% { transform: scale(1); opacity: 1; } 50% { transform: scale(1.15); opacity: 0.65; } }
+/* Empty-state icon. */
+@keyframes icon-in { from { opacity: 0; transform: scale(0.8); } to { opacity: 1; transform: none; } }
 
-.anim-fade { animation: anim-fade 150ms ease-out both; }
-.anim-pop { animation: anim-pop 180ms cubic-bezier(0.16, 1, 0.3, 1) both; }
-.anim-slide-left { animation: anim-slide-left 220ms cubic-bezier(0.16, 1, 0.3, 1) both; }
-.page-enter { animation: page-enter 220ms ease-out both; }
+.anim-fade { animation: anim-fade 200ms ease-out both; }
+.anim-pop { animation: anim-pop 200ms var(--motion-ease) both; }
+.anim-slide-left { animation: anim-slide-left 220ms var(--motion-ease) both; }
+.page-enter { animation: page-enter var(--motion-base) ease-out both; }
+.menu-pop { transform-origin: var(--origin, top right); animation: menu-pop var(--motion-fast) var(--motion-ease) both; }
+.count-flash-up { animation: count-flash-up 900ms ease-out both; }
+.count-flash-down { animation: count-flash-down 900ms ease-out both; }
+.live-pulse { animation: live-pulse 2s ease-in-out infinite; }
+.icon-in { animation: icon-in 400ms var(--motion-ease) both; }
+:root[data-tab='hidden'] .live-pulse { animation-play-state: paused; }
 
-/* Route change in AppShell: plain CSS so framer-motion stays out of the main bundle. */
-@keyframes route-enter { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
-.route-enter { animation: route-enter 280ms cubic-bezier(0.16, 1, 0.3, 1) both; }
+/* Route change in AppShell: content fades and rises 6px; the sidebar and top bar stay still. */
+@keyframes route-enter { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+.route-enter { animation: route-enter var(--motion-base) var(--motion-ease) both; }
+
+/* Press feedback on buttons (no bounce); lift on cards that are clickable. */
+:root:not([data-motion='reduce']) button:not(:disabled):active { transform: scale(0.97); }
+.card-lift { transition: transform var(--motion-fast) var(--motion-ease), box-shadow var(--motion-fast) var(--motion-ease); }
+:root:not([data-motion='reduce']) .card-lift:hover { transform: translateY(-2px); box-shadow: var(--shadow-md); }
 
 /* Staggered entrance: children rise in 60ms apart (set --i per child for custom order). */
 @keyframes stagger-in { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
@@ -587,10 +760,29 @@ tbody tr:hover {
 .spark-dot { animation: spark-fill 300ms ease-out both; animation-delay: 1200ms; }
 .spark-ping { transform-box: fill-box; transform-origin: center; animation: spark-ping 1800ms ease-out infinite; animation-delay: 1400ms; }
 
+/* Reduced motion (the system setting or the in-app switch, mirrored on <html data-motion>): entrances become a quick fade, everything else stops. */
+@keyframes reduced-fade { from { opacity: 0; } to { opacity: 1; } }
 @media (prefers-reduced-motion: reduce) {
-  .anim-fade, .anim-pop, .anim-slide-left, .page-enter, .route-enter, .stagger > *,
-  .spark-line, .spark-area, .spark-dot, .spark-ping { animation: none; }
+  .anim-pop, .anim-slide-left, .page-enter, .route-enter, .menu-pop, .icon-in { animation: reduced-fade 120ms linear both; }
+  .stagger > *, .spark-line, .spark-area, .spark-dot, .spark-ping, .live-pulse, .count-flash-up, .count-flash-down { animation: none; }
+  .anim-fade { animation-duration: 120ms; }
 }
+:root[data-motion='reduce'] .anim-pop,
+:root[data-motion='reduce'] .anim-slide-left,
+:root[data-motion='reduce'] .page-enter,
+:root[data-motion='reduce'] .route-enter,
+:root[data-motion='reduce'] .menu-pop,
+:root[data-motion='reduce'] .icon-in { animation: reduced-fade 120ms linear both; }
+:root[data-motion='reduce'] .stagger > *,
+:root[data-motion='reduce'] .spark-line,
+:root[data-motion='reduce'] .spark-area,
+:root[data-motion='reduce'] .spark-dot,
+:root[data-motion='reduce'] .spark-ping,
+:root[data-motion='reduce'] .live-pulse,
+:root[data-motion='reduce'] .count-flash-up,
+:root[data-motion='reduce'] .count-flash-down { animation: none; }
+:root[data-motion='reduce'] .anim-fade { animation-duration: 120ms; }
+:root[data-motion='reduce'] .skeleton::after { animation: none; display: none; }
 
 /* Wide-table wrappers scroll sideways only; without this a sub-pixel of vertical overflow (from the page zoom) shows a stray vertical scrollbar. */
 .table-scroll:not([class*='overflow-y']) {
@@ -723,3 +915,121 @@ tbody tr:hover {
 .auth-art-b { animation: auth-art-b 52s ease-in-out infinite; }
 .auth-art-c { animation: auth-art-c 60s ease-in-out infinite; }
 @media (prefers-reduced-motion: reduce) { .auth-art { animation: none; } }
+
+/* ---- StatStrip: the one summary-number row used at the top of pages ---- */
+:root {
+  --stat-divider: var(--border-soft);
+  --stat-label: var(--text-muted);
+  --stat-text: var(--text);
+  --stat-hover: var(--bg-hover);
+  --stat-error: var(--danger-fg);
+  --stat-good-bg: var(--success-bg);
+  --stat-good-fg: var(--success-fg);
+  --stat-bad-bg: var(--danger-bg);
+  --stat-bad-fg: var(--danger-fg);
+  --stat-warn-bg: var(--warning-bg);
+  --stat-warn-fg: var(--warning-fg);
+  --stat-neutral-bg: var(--neutral-bg);
+  --stat-neutral-fg: var(--neutral-fg);
+  --stat-highlight-bg: var(--accent);
+  --stat-highlight-fg: var(--on-accent);
+}
+
+.stat-strip {
+  overflow: hidden;
+  border-block: 1px solid var(--stat-divider);
+}
+/* Each tile draws a left and top rule; the -1px offset clips the ones on the first column and row. */
+.stat-strip-grid {
+  display: grid;
+  width: calc(100% + 1px);
+  margin: -1px 0 0 -1px;
+  grid-template-columns: repeat(var(--cols), minmax(0, 1fr));
+}
+@media (max-width: 1199px) {
+  .stat-strip-grid { grid-template-columns: repeat(var(--cols-md), minmax(0, 1fr)); }
+}
+@media (max-width: 639px) {
+  .stat-strip-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .stat-value { font-size: 28px; }
+}
+.stat-tile {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: 8px;
+  padding: 18px 20px;
+  border-left: 1px solid var(--stat-divider);
+  border-top: 1px solid var(--stat-divider);
+  color: var(--stat-text);
+}
+a.stat-tile:hover { background: var(--stat-hover); }
+a.stat-tile:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+.stat-label {
+  font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.07em; color: var(--stat-label);
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+.stat-value {
+  font-size: 36px; font-weight: 500; line-height: 1; letter-spacing: -0.03em; color: var(--stat-text);
+  font-variant-numeric: tabular-nums; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+.stat-chip { font-size: 12px; font-weight: 600; padding: 3px 8px; border-radius: 999px; white-space: nowrap; }
+.stat-note { font-size: 12px; color: var(--stat-label); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+/* ---- Top bar account menu: no outline on click or while open; a ring for keyboard focus only ---- */
+.profile-trigger {
+  border: none;
+  border-radius: 12px;
+  padding: 4px 8px 4px 4px;
+  transition: background-color 150ms;
+}
+.profile-trigger:hover,
+.profile-trigger[aria-expanded='true'] { background: var(--color-page); }
+.profile-trigger:focus { outline: none; box-shadow: none; border: none; }
+.profile-trigger:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 12px; }
+.profile-trigger[aria-expanded='true'],
+.profile-trigger[aria-expanded='true']:focus,
+.profile-trigger[aria-expanded='true']:focus-visible { outline: none; box-shadow: none; border: none; }
+
+.menu-item:focus { outline: none; box-shadow: none; }
+.menu-item:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; background: var(--color-surface-container); }
+
+/* ---- Sidebar rail items: a violet ring for keyboard focus only ---- */
+.rail-item:focus { outline: none; }
+.rail-item:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.menu-row:focus { outline: none; }
+.menu-row:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+
+/*
+ * Employee profile tabs: the same soft look as the redesigned Overview (20px cards, hairline borders,
+ * no shadow, violet accent). Scoped by re-pointing a few tokens, so the shared Card, button and table
+ * styles used inside these tabs pick it up without being changed for the rest of the app.
+ */
+.profile-soft {
+  --radius-surface: 20px;
+  --radius-control: 12px;
+  --shadow-sm: none;
+  --shadow-md: none;
+}
+.profile-soft table thead th { font-size: 11px; letter-spacing: 0.07em; }
+
+/* A form shown read-only reads as label / value pairs: the disabled controls lose their box. */
+.kv-readonly input:disabled,
+.kv-readonly select:disabled,
+.kv-readonly textarea:disabled {
+  height: auto;
+  padding: 0;
+  border-color: transparent;
+  background: transparent;
+  box-shadow: none;
+  opacity: 1;
+  appearance: none;
+  cursor: default;
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--color-on-surface);
+  -webkit-text-fill-color: currentColor;
+}
+.kv-readonly input:disabled::placeholder { color: var(--text-muted); font-weight: 400; opacity: 1; -webkit-text-fill-color: var(--text-muted); }
+.kv-readonly input[type='date']:disabled::-webkit-calendar-picker-indicator { display: none; }
+.kv-readonly select:disabled:has(option[value='']:checked) { color: var(--text-muted); font-weight: 400; -webkit-text-fill-color: var(--text-muted); }

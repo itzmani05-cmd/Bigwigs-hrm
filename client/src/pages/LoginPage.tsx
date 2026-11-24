@@ -108,6 +108,12 @@ const LoginPage = () => {
           Login
         </AuthButton>
       </form>
+      <p className="mt-6 text-center text-sm text-on-surface">
+        Don&apos;t have an account?{' '}
+        <Link to="/signup" className="font-semibold text-primary transition-colors hover:text-surface-tint hover:underline">
+          Sign up
+        </Link>
+      </p>
     </AuthLayout>
   )
 }

@@ -24,6 +24,7 @@ export interface EmployeeExit {
   approvedLastDay: string | null
   decisionNote: string | null
   managerApprovedAt: string | null
+  approvedAt: string | null
   accessRevokedAt: string | null
   employee: {
     id: string
@@ -82,6 +83,8 @@ export const rejectExit = async (id: string, note: string) => (await api.post<Em
 export const withdrawExit = async (id: string) => (await api.post<EmployeeExit>(`/exits/${id}/withdraw`)).data
 export const revokeExitAccess = async (id: string, early: boolean) =>
   (await api.post<EmployeeExitDetail>(`/exits/${id}/revoke-access`, { early })).data
+export const changeExitLastDay = async (id: string, lastWorkingDay: string) =>
+  (await api.patch<EmployeeExitDetail>(`/exits/${id}/last-day`, { lastWorkingDay })).data
 export const closeExit = async (id: string) => (await api.post<EmployeeExitDetail>(`/exits/${id}/close`)).data
 
 type SettlementStatus = 'DRAFT' | 'APPROVED' | 'PAID'

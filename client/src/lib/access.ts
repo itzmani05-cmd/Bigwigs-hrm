@@ -50,3 +50,7 @@ export const PAYROLL_TABS = [
 /** Company Setup (departments, designations, shifts, leave policy, roles) — Super Admin only. */
 export const canUseCompanySetup = (profile: CurrentUserProfile | null | undefined) =>
   Boolean(profile?.roles?.includes('Super Admin'))
+
+/** My Profile / Settings page — not for the Super Admin or Admin accounts. */
+export const canUseProfileSettings = (profile: CurrentUserProfile | null | undefined) =>
+  !profile?.roles?.some((role) => role === 'Super Admin' || role === 'Admin')

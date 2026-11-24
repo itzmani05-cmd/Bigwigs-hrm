@@ -1,6 +1,10 @@
 import { randomUUID } from 'crypto';
 import { extname } from 'path';
-import { Injectable, NotFoundException } from '@nestjs/common';
+import {
+  BadRequestException,
+  Injectable,
+  NotFoundException,
+} from '@nestjs/common';
 import type { Prisma } from '../../generated/prisma/client';
 import { EMPLOYEE_DOCUMENTS_BUCKET } from '../employees/documents.storage';
 import { PrismaService } from '../prisma/prisma.service';
@@ -166,6 +170,39 @@ export class PoliciesService {
   }
 
   /** Short-lived link the browser opens to view or download the file. */
+  /** Policies the signed-in employee has already confirmed, with when. */
+  async listMyAcknowledgements(userId: string) {
+    const employee = await this.employeeOf(userId);
+    const rows = await this.prisma.policyAcknowledgement.findMany({
+      where: { employeeId: employee.id },
+      select: { policyId: true, acknowledgedAt: true },
+    });
+    return rows;
+  }
+
+  /** Records that the signed-in employee read and agrees to a policy. Safe to repeat. */
+  async acknowledge(policyId: string, userId: string) {
+    await this.getOrThrow(policyId);
+    const employee = await this.employeeOf(userId);
+    return this.prisma.policyAcknowledgement.upsert({
+      where: { policyId_employeeId: { policyId, employeeId: employee.id } },
+      create: { policyId, employeeId: employee.id },
+      update: {},
+      select: { policyId: true, acknowledgedAt: true },
+    });
+  }
+
+  private async employeeOf(userId: string) {
+    const employee = await this.prisma.employee.findUnique({
+      where: { userId },
+      select: { id: true },
+    });
+    if (!employee) {
+      throw new BadRequestException('This account has no employee profile.');
+    }
+    return employee;
+  }
+
   async getFileUrl(id: string) {
     const policy = await this.getOrThrow(id);
     const url = await this.storage.createSignedUrl(

@@ -1,4 +1,4 @@
-import { CalendarX2, Gauge, Mail, Phone, UserCheck, Users } from 'lucide-react'
+import { Mail, Phone } from 'lucide-react'
 import { SearchInput } from '../../components/ui/FilterBar'
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
@@ -20,8 +20,8 @@ import { Card } from '../../components/ui/Card'
 import Drawer from '../../components/ui/Drawer'
 import ProgressBar from '../../components/ui/ProgressBar'
 import { EmptyState, ErrorState } from '../../components/ui/States'
-import { StatTilesSkeleton, TableSkeleton } from '../../components/ui/Skeleton'
-import StatTile from '../../components/ui/StatTile'
+import { TableSkeleton } from '../../components/ui/Skeleton'
+import StatStrip, { StatStripSkeleton } from '../../components/ui/StatStrip'
 import { getApiErrorMessage } from '../../lib/api'
 import { formatTime } from '../../lib/format'
 import { useRoleView } from '../../lib/roleView'
@@ -164,7 +164,7 @@ const MyTeamPageContent = () => {
   if (isLoading)
     return (
       <div className="flex flex-col gap-gutter">
-        <StatTilesSkeleton label="Loading your team" />
+        <StatStripSkeleton count={4} />
         <Card className="p-0">
           <TableSkeleton columns={6} rows={8} label="Loading your team" />
         </Card>
@@ -197,23 +197,18 @@ const MyTeamPageContent = () => {
         }
       />
 
-      <div className="grid grid-cols-2 gap-gutter lg:grid-cols-4">
-        <StatTile value={summary.total} label="Team members" icon={Users} />
-        <StatTile
-          value={summary.working}
-          label="Working today"
-          icon={UserCheck}
-          tone="success"
-          sublabel={summary.late ? `${summary.late} late` : undefined}
-        />
-        <StatTile value={summary.onLeave} label="On leave" icon={CalendarX2} tone="neutral" />
-        <StatTile
-          value={rateLabel(summary.averageAttendanceRate)}
-          label="Avg attendance"
-          icon={Gauge}
-          sublabel="Last 30 days"
-        />
-      </div>
+      <StatStrip
+        items={[
+          { label: 'Team members', value: summary.total, note: summary.total ? undefined : 'No team members yet' },
+          {
+            label: 'Working today',
+            value: summary.working,
+            chip: summary.late ? { text: `${summary.late} late`, tone: 'bad' } : undefined,
+          },
+          { label: 'On leave', value: summary.onLeave, note: summary.onLeave ? undefined : 'No one on leave' },
+          { label: 'Avg attendance', value: rateLabel(summary.averageAttendanceRate), note: 'Last 30 days' },
+        ]}
+      />
 
       <Card className="p-0">
         <div className="flex flex-col gap-3 border-b border-border-base px-5 py-4 lg:flex-row lg:items-center lg:justify-between">

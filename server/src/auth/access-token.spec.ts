@@ -16,6 +16,7 @@ describe('AuthService.signAccessToken', () => {
     {} as never,
     {} as never,
     {} as never,
+    {} as never,
   );
   const user = { id: 'u-1', email: 'a@x.com' } as never;
 

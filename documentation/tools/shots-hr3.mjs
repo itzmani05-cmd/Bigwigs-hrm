@@ -1,0 +1,10 @@
+import { open, visit, shot, OUT } from './shotlib.mjs';
+import fs from 'node:fs';
+const SP = 'D:/cargo_temp/claude/7e9ae3ee0c09ef8b/68a898d2-ad70-401c-b7b3-6f278ef536df/scratchpad/texts/';
+const { browser, page } = await open('meenakshi.pillai@bigwigs-demo.test');
+await visit(page, '/offboarding', 1200);
+await page.locator('table tbody tr').nth(1).click(); await page.waitForTimeout(2500);
+await shot(page, 'hr-offboarding-notice');
+await page.screenshot({ path: OUT + '/hr-offboarding-notice-full.png', fullPage: true });
+fs.writeFileSync(SP + 'h_notice.txt', await page.evaluate(() => document.querySelector('main').innerText));
+await browser.close();

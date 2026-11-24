@@ -55,6 +55,11 @@ export class ApproveExitDto {
   noticeDays?: number;
 }
 
+export class ChangeLastDayDto {
+  @IsDateString()
+  lastWorkingDay: string;
+}
+
 export class DecisionNoteDto {
   @Transform(trim)
   @IsString()

@@ -68,7 +68,7 @@ const RowMenu = ({ items, label = 'Row actions' }: { items: RowMenuItem[]; label
             ref={menuRef}
             role="menu"
             style={{ position: 'fixed', top: position.top, right: position.right }}
-            className="z-50 w-48 rounded-control border border-border-base bg-surface-container-lowest py-1 shadow-lg"
+            className="menu-pop z-50 w-48 rounded-control border border-border-base bg-surface-container-lowest py-1 shadow-lg"
           >
             {items.map((item) => (
               <button
