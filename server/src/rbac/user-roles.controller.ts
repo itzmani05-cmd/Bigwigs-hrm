@@ -64,7 +64,7 @@ export class UserRolesController {
     @Param('roleId', ParseUUIDPipe) roleId: string,
     @CurrentUser() currentUser: User,
   ) {
-    await this.rbacService.removeRole(userId, roleId);
+    await this.rbacService.removeRole(userId, roleId, currentUser.id);
     await this.auditService.log({
       actorId: currentUser.id,
       action: 'ROLE_REMOVED',

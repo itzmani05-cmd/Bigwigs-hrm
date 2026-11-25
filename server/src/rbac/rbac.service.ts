@@ -290,13 +290,15 @@ export class RbacService {
     }
   }
 
-  async removeRole(userId: string, roleId: string) {
+  async removeRole(userId: string, roleId: string, actorId: string) {
     const existing = await this.prisma.userRole.findUnique({
       where: { userId_roleId: { userId, roleId } },
     });
     if (!existing || existing.revokedAt) {
       throw new NotFoundException('User does not have this role');
     }
+
+    await this.assertMayRevoke(roleId, actorId);
 
     try {
       return await this.prisma.userRole.update({
@@ -309,6 +311,33 @@ export class RbacService {
   }
 
   /**
+   * Mirrors the assignment rule: only someone holding every permission of the
+   * Super Admin role may take that role away from anyone.
+   */
+  private async assertMayRevoke(roleId: string, actorId: string) {
+    const role = await this.prisma.role.findUnique({
+      where: { id: roleId },
+      select: { id: true, name: true },
+    });
+    if (role?.name !== SUPER_ADMIN_ROLE) return;
+    if (await this.holdsEveryPermissionOf(role.id, actorId)) return;
+    throw new ForbiddenException(
+      'You cannot remove a role that carries permissions you do not hold yourself',
+    );
+  }
+
+  private async holdsEveryPermissionOf(roleId: string, userId: string) {
+    const [userKeys, roleKeys] = await Promise.all([
+      this.getUserPermissionKeys(userId),
+      this.prisma.permission.findMany({
+        where: { rolePermissions: { some: { roleId } } },
+        select: { module: true, action: true },
+      }),
+    ]);
+    return roleKeys.every((p) => userKeys.has(`${p.module}:${p.action}`));
+  }
+
+  /**
    * Nobody may use role assignment to give themselves power they do not have,
    * and the Super Admin role can only be handed out by someone who already
    * holds every permission it carries.
@@ -318,17 +347,7 @@ export class RbacService {
     role: { id: string; name: string },
     actorId: string,
   ) {
-    const [actorKeys, roleKeys] = await Promise.all([
-      this.getUserPermissionKeys(actorId),
-      this.prisma.permission.findMany({
-        where: { rolePermissions: { some: { roleId: role.id } } },
-        select: { module: true, action: true },
-      }),
-    ]);
-    const beyondActor = roleKeys.some(
-      (p) => !actorKeys.has(`${p.module}:${p.action}`),
-    );
-    if (!beyondActor) return;
+    if (await this.holdsEveryPermissionOf(role.id, actorId)) return;
     if (targetUserId === actorId || role.name === SUPER_ADMIN_ROLE) {
       throw new ForbiddenException(
         'You cannot grant a role that carries permissions you do not hold yourself',
