@@ -10,7 +10,7 @@ const BANNER_TONES = {
   neutral: 'border-border-base bg-surface-container-low text-on-surface-variant',
 } as const
 
-export const Banner = ({ tone, icon: Icon, children }: { tone: keyof typeof BANNER_TONES; icon: LucideIcon; children: ReactNode }) => (
+const Banner = ({ tone, icon: Icon, children }: { tone: keyof typeof BANNER_TONES; icon: LucideIcon; children: ReactNode }) => (
   <div className={`flex items-start gap-2.5 rounded-surface border px-4 py-3 text-sm ${BANNER_TONES[tone]}`}>
     <Icon size={18} className="mt-0.5 shrink-0" />
     <div className="min-w-0">{children}</div>

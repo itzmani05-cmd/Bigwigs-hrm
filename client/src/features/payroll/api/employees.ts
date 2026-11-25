@@ -4,7 +4,7 @@ import { api } from '@/shared/api/client'
 
 // --- Employees & salaries ---------------------------------------------------------
 
-export interface SalarySummary {
+interface SalarySummary {
   id: string
   salaryStructure: { id: string; name: string; code: string }
   monthlyGross: number
@@ -17,7 +17,7 @@ export interface SalarySummary {
   isActive: boolean
 }
 
-export interface PayrollEmployeeRow extends EmployeeBrief {
+interface PayrollEmployeeRow extends EmployeeBrief {
   salary: SalarySummary | null
   grossSalary: number | null
   inPayroll: boolean

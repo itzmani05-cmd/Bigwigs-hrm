@@ -24,7 +24,7 @@ export const TIMELINE_LABEL: Record<string, { label: string; description: string
   PAYSLIP: { label: 'Payslip', description: 'Publish payslips to employees' },
 }
 
-export interface RunTotals {
+interface RunTotals {
   employees: number
   grossEarnings: number
   totalEarnings: number

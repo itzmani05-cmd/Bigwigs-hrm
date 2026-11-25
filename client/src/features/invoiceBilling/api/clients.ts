@@ -12,7 +12,7 @@ export interface ClientIndustry {
   label: string
 }
 
-export interface ClientBillingAddress {
+interface ClientBillingAddress {
   line1: string | null
   line2: string | null
   city: string | null

@@ -4,7 +4,7 @@ import { api } from '@/shared/api/client'
 
 // --- Structures ---------------------------------------------------------------
 
-export interface StructureSummary {
+interface StructureSummary {
   id: string
   name: string
   code: string
@@ -19,7 +19,7 @@ export interface StructureSummary {
   employmentTypes: string[]
 }
 
-export interface StructureComponentInput {
+interface StructureComponentInput {
   componentId: string
   calculation: CalculationType
   baseComponentId?: string

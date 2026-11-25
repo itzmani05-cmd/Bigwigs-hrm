@@ -12,7 +12,7 @@ export interface DateRange {
   to: string
 }
 
-export interface Metric {
+interface Metric {
   value: number
   previous: number
   changePct: number
@@ -50,7 +50,7 @@ export interface RevenueRow {
   outstanding: number
 }
 
-export interface UpcomingDue {
+interface UpcomingDue {
   id: string
   invoiceNo: string
   client: IdName
@@ -89,7 +89,7 @@ export interface ReportQuery {
   limit?: number
 }
 
-export const reportGet = <T>(path: string, params?: ReportQuery) =>
+const reportGet = <T>(path: string, params?: ReportQuery) =>
   api.get<T>(`/billing/reports/${path}`, { params }).then((res) => res.data)
 
 export const fetchBillingOverview = () => reportGet<BillingOverview>('overview')

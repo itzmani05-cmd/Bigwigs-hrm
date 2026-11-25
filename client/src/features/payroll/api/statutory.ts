@@ -4,7 +4,7 @@ import { api } from '@/shared/api/client'
 
 export type StatutoryType = 'PF' | 'ESI' | 'PROFESSIONAL_TAX' | 'TDS' | 'OTHER'
 
-export type RuleStatus = 'ACTIVE' | 'EXPIRED' | 'INACTIVE' | 'UPCOMING'
+type RuleStatus = 'ACTIVE' | 'EXPIRED' | 'INACTIVE' | 'UPCOMING'
 
 export interface StatutoryRuleRow {
   id: string

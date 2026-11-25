@@ -41,9 +41,9 @@ export const daysLeftLabel = (exit: EmployeeExit) => {
   return `${days} ${days === 1 ? 'day' : 'days'} left`
 }
 
-export type StepState = 'done' | 'current' | 'todo' | 'skipped'
+type StepState = 'done' | 'current' | 'todo' | 'skipped'
 
-export interface Step {
+interface Step {
   label: string
   state: StepState
   sub: string

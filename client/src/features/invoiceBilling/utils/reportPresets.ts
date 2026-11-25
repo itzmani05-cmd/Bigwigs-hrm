@@ -18,9 +18,9 @@ export const PRESETS = ['This Month', 'Last Month', 'This Quarter', 'This Year',
 
 export type Preset = (typeof PRESETS)[number]
 
-export const pad = (n: number) => String(n).padStart(2, '0')
+const pad = (n: number) => String(n).padStart(2, '0')
 
-export const key = (d: Date) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`
+const key = (d: Date) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`
 
 export const presetRange = (preset: Exclude<Preset, 'Custom'>) => {
   const now = new Date()

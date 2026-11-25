@@ -5,7 +5,7 @@ import { ListSkeleton } from '@/shared/components/ui/Skeleton'
 import { Users } from 'lucide-react'
 import { Link } from 'react-router-dom'
 
-export interface RevenueListProps {
+interface RevenueListProps {
   title: string
   icon: typeof Users
   rows: RevenueRow[] | undefined

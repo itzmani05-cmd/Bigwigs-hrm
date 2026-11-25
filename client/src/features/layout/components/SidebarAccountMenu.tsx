@@ -114,7 +114,7 @@ export const AccountMenu = ({
   )
 }
 
-export const Avatar = ({ name, profile, size }: { name: string; profile: ReturnType<typeof useAuth>['profile']; size: number }) => (
+const Avatar = ({ name, profile, size }: { name: string; profile: ReturnType<typeof useAuth>['profile']; size: number }) => (
   <span
     title={name}
     style={{ width: size, height: size }}

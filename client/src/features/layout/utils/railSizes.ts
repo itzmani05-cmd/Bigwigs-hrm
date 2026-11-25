@@ -1,7 +1,7 @@
 import type { Entry } from './sidebarNav'
 
 /** Rail sizes. Short screens get smaller items so more of them fit before"More" is needed. */
-export interface RailSizes {
+interface RailSizes {
   item: number
   gap: number
   divider: number
@@ -10,11 +10,11 @@ export interface RailSizes {
   showDividers: boolean
 }
 
-export const FULL: RailSizes = { item: 44, gap: 6, divider: 13, logo: 40, avatar: 36, showDividers: true }
+const FULL: RailSizes = { item: 44, gap: 6, divider: 13, logo: 40, avatar: 36, showDividers: true }
 
-export const COMPACT: RailSizes = { item: 40, gap: 4, divider: 13, logo: 36, avatar: 32, showDividers: true }
+const COMPACT: RailSizes = { item: 40, gap: 4, divider: 13, logo: 36, avatar: 32, showDividers: true }
 
-export const TINY: RailSizes = { ...COMPACT, divider: 0, showDividers: false }
+const TINY: RailSizes = { ...COMPACT, divider: 0, showDividers: false }
 
 export const railSizesFor = (height: number) => (height < 560 ? TINY : height < 720 ? COMPACT : FULL)
 

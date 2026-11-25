@@ -6,7 +6,7 @@ import type { PaginatedResult } from '@/shared/types/api'
 // Payments
 // ---------------------------------------------------------------------------
 
-export interface PaymentAllocation {
+interface PaymentAllocation {
   invoiceId: string
   invoiceNo: string
   invoiceDate: string

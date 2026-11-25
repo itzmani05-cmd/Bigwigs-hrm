@@ -37,7 +37,7 @@ export interface InvoiceListResult extends PaginatedResult<InvoiceListItem> {
   }
 }
 
-export interface InvoiceTimelineEvent {
+interface InvoiceTimelineEvent {
   type: 'CREATED' | 'SENT' | 'PAYMENT' | 'PAYMENT_REVERSED' | 'PAID' | 'CANCELLED'
   label: string
   timestamp: string
@@ -46,7 +46,7 @@ export interface InvoiceTimelineEvent {
   tone: 'success' | 'info' | 'danger'
 }
 
-export interface InvoiceItem {
+interface InvoiceItem {
   id: string
   description: string
   project: { id: string; name: string; projectCode: string } | null
@@ -89,7 +89,7 @@ export interface InvoiceDetail extends Omit<InvoiceListItem, 'client'> {
   timeline: InvoiceTimelineEvent[]
 }
 
-export interface InvoiceItemInput {
+interface InvoiceItemInput {
   description: string
   projectId?: string | null
   quantity: number

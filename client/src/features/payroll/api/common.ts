@@ -5,7 +5,7 @@ export interface Paginated<T> {
   limit: number
 }
 
-export interface IdName {
+interface IdName {
   id: string
   name: string
 }

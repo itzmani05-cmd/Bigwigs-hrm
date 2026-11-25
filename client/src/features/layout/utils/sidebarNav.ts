@@ -5,7 +5,7 @@ import type { LucideIcon } from 'lucide-react'
  * short ones: your own things, shared work, managing people, company-wide
  * tools. A section with nothing visible to the user is left out entirely.
  */
-export type SectionId = 'main' | 'mine' | 'work' | 'people' | 'company' | 'admin'
+type SectionId = 'main' | 'mine' | 'work' | 'people' | 'company' | 'admin'
 
 /** Order of pages inside a section: what people open most comes first. */
 export const NAV_ORDER = [

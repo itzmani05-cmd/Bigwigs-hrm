@@ -42,7 +42,7 @@ export const formatStatusLabel = (status: string) =>
     .map((part) => part.charAt(0).toUpperCase() + part.slice(1))
     .join('')
 
-export const timeLabel = (iso: string | null | undefined) => (iso ? format(new Date(iso), 'HH:mm') : '')
+const timeLabel = (iso: string | null | undefined) => (iso ? format(new Date(iso), 'HH:mm') : '')
 
 /** The"Today" cell: a coloured dot and a short phrase. */
 export const todayState = (employee: Employee, record: { status: string; checkInAt: string | null } | undefined) => {
