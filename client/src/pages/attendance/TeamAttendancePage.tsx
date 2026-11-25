@@ -18,6 +18,7 @@ import { useAuth } from '../../context/AuthContext'
 import { toast } from 'sonner'
 import { api, getApiErrorMessage, toastApiError } from '../../lib/api'
 import { downloadReportCsv, fetchAttendanceReport, type AttendanceReportRow } from '../../lib/attendanceReport'
+import { shiftIdOfRecord } from '../../lib/attendanceRules'
 import { fetchTeamAttendance, monthRange, timeInCompanyZone, todayKeyInCompanyZone } from '../../lib/attendanceQueries'
 import { formatMinutes } from '../../lib/duration'
 import type { Attendance, Department, Employee, PaginatedResult, Shift } from '../../types/api'
@@ -754,7 +755,7 @@ const TeamAttendancePageContent = () => {
                           {record.checkOutAt ? formatTime(record.checkOutAt) : '—'}
                         </td>
                         <td className={tdClass}>
-                          <DayBar record={record} shift={shiftById(record.employee?.shiftId)} live={isToday} index={index} />
+                          <DayBar record={record} shift={shiftById(shiftIdOfRecord(record))} live={isToday} index={index} />
                         </td>
                         <td className={`${tdClass} whitespace-nowrap text-right tabular-nums ${record.checkInAt ? 'font-semibold text-on-surface' : 'text-on-surface-variant'}`}>
                           {record.checkInAt ? formatMinutes(record.totalWorkMinutes) : '—'}

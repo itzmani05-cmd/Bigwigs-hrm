@@ -394,6 +394,8 @@ interface AttendanceEmployeeRef {
 export interface Attendance {
   id: string
   employeeId: string
+  /** The shift the day was recorded under; null on rows saved before shifts were captured. */
+  shiftId?: string | null
   attendanceDate: string
   checkInAt: string | null
   checkOutAt: string | null
