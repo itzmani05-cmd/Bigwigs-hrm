@@ -1875,6 +1875,7 @@ async function seed(prisma: PrismaClient) {
     }
   }
 
+  // Two different people: an employee can only have one open exit.
   const haveExits = await prisma.employeeExit.count({ where: { employeeId: { in: demoEmployeeIds } } });
   if (haveExits === 0) {
     await prisma.employeeExit.create({
@@ -1891,11 +1892,11 @@ async function seed(prisma: PrismaClient) {
     });
     await prisma.employeeExit.create({
       data: {
-        employeeId: empId(127),
+        employeeId: empId(125),
         type: 'RESIGNATION',
         status: 'NOTICE_PERIOD',
         reason: 'Accepted an offer closer to home with a larger role.',
-        submittedBy: userId(127),
+        submittedBy: userId(125),
         submittedAt: at(addDays(TODAY, -10), 10 * 60),
         noticeDays: 30,
         requestedLastDay: dateOnly(addDays(TODAY, 20)),
