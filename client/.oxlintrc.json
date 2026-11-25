@@ -17,7 +17,7 @@
   "overrides": [
     {
       "files": [
-        "src/context/**"
+        "src/shared/context/**"
       ],
       "rules": {
         "react/only-export-components": "off"

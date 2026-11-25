@@ -1,6 +1,7 @@
 /// <reference types="vitest/config" />
 import tailwindcss from '@tailwindcss/vite'
 import react from '@vitejs/plugin-react'
+import { fileURLToPath, URL } from 'node:url'
 import { defineConfig, type Plugin } from 'vite'
 
 /**
@@ -29,6 +30,10 @@ const dropUniverHyphenationLocales = (): Plugin => ({
 // https://vite.dev/config/
 export default defineConfig({
   plugins: [react(), tailwindcss(), dropUniverHyphenationLocales()],
+  // `@/shared/…` and `@/features/…` instead of long relative paths.
+  resolve: {
+    alias: { '@': fileURLToPath(new URL('./src', import.meta.url)) },
+  },
   build: {
     rolldownOptions: {
       output: {

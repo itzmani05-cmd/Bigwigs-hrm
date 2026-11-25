@@ -2,7 +2,7 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { render, type RenderOptions } from '@testing-library/react'
 import type { ReactElement, ReactNode } from 'react'
 import { MemoryRouter } from 'react-router-dom'
-import { ConfirmProvider } from '../components/ui/ConfirmProvider'
+import { ConfirmProvider } from '@/shared/components/ui/ConfirmProvider'
 
 /** A fresh client per test, with retries off so failures surface immediately. */
 export const createTestQueryClient = () =>

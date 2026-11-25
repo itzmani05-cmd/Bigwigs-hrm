@@ -1,16 +1,16 @@
-import './lib/sentry'
+import './shared/utils/sentry'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 import { BrowserRouter } from 'react-router-dom'
 import { Toaster } from 'sonner'
 import App from './App.tsx'
-import MotionProvider from './components/anim/MotionProvider'
-import ErrorBoundary from './components/ui/ErrorBoundary'
-import { ConfirmProvider } from './components/ui/ConfirmProvider'
-import { AuthProvider } from './context/AuthContext'
+import MotionProvider from './shared/components/anim/MotionProvider'
+import ErrorBoundary from './shared/components/ui/ErrorBoundary'
+import { ConfirmProvider } from './shared/components/ui/ConfirmProvider'
+import { AuthProvider } from './shared/context/AuthContext'
 import './index.css'
-import { applyTheme } from './lib/theme'
+import { applyTheme } from './shared/utils/theme'
 
 // Before the first render, so a saved dark theme never flashes light.
 applyTheme()
