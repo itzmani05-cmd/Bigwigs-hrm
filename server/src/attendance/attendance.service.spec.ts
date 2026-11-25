@@ -29,6 +29,7 @@ describe('AttendanceService', () => {
       groupBy: attendanceGroupBy,
     },
     workSession: { findMany: workSessionFindMany, update: workSessionUpdate },
+    leaveRequest: { findMany: jest.fn().mockResolvedValue([]) },
     $transaction: transaction,
   } as any;
 
@@ -424,6 +425,44 @@ describe('AttendanceService', () => {
         { date: '2026-11-10', checkedIn: 600, late: 12, absent: 0 },
         { date: '2026-11-11', checkedIn: 590, late: 0, absent: 3 },
       ]);
+    });
+  });
+  describe('report and approved leave', () => {
+    const leaveFor = (id: string, name: string, isPaid: boolean) => ({
+      employeeId: id,
+      startDate: new Date('2026-11-09T00:00:00.000Z'),
+      endDate: new Date('2026-11-10T00:00:00.000Z'),
+      isHalfDay: false,
+      startHalfDay: false,
+      endHalfDay: false,
+      leaveType: { name, code: name, isPaid },
+      employee: {
+        id,
+        employeeCode: id.toUpperCase(),
+        firstName: id,
+        lastName: null,
+        displayName: null,
+        department: null,
+        shift: null,
+      },
+    });
+
+    it('lists someone on unpaid leave for the whole period even without attendance', async () => {
+      attendanceFindMany.mockResolvedValue([]);
+      prisma.leaveRequest.findMany.mockResolvedValue([
+        leaveFor('away', 'Loss of Pay', false),
+        leaveFor('casual', 'Casual', true),
+      ]);
+
+      const report = await service.report(
+        { period: 'weekly', date: '2026-11-10' } as any,
+        'user-1',
+      );
+
+      // Paid leave has no column of its own, so it does not add an empty row.
+      expect(report.rows.map((row) => row.employeeId)).toEqual(['away']);
+      expect(report.totals.lopLeave).toBe(2);
+      expect(report.employees).toBe(1);
     });
   });
   describe('returning to a different shift after a night shift', () => {

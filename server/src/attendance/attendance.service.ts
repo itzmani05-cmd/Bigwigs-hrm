@@ -63,6 +63,40 @@ function leaveDaysInRange(
   return days;
 }
 
+/** The employee details one report row is built from. */
+const SUMMARY_EMPLOYEE_SELECT = {
+  id: true,
+  employeeCode: true,
+  firstName: true,
+  lastName: true,
+  displayName: true,
+  department: { select: { name: true } },
+  shift: { select: { name: true } },
+} satisfies Prisma.EmployeeSelect;
+
+type SummaryEmployee = Prisma.EmployeeGetPayload<{
+  select: typeof SUMMARY_EMPLOYEE_SELECT;
+}>;
+
+const emptySummaryRow = (emp: SummaryEmployee): AttendanceSummaryRow => ({
+  employeeId: emp.id,
+  employeeCode: emp.employeeCode,
+  name:
+    emp.displayName || [emp.firstName, emp.lastName].filter(Boolean).join(' '),
+  department: emp.department?.name ?? null,
+  shift: emp.shift?.name ?? null,
+  present: 0,
+  late: 0,
+  earlyCheckout: 0,
+  absent: 0,
+  workMinutes: 0,
+  breakMinutes: 0,
+  lateMinutes: 0,
+  permissionLeave: 0,
+  halfDayPermission: 0,
+  lopLeave: 0,
+});
+
 const ATTENDANCE_INCLUDE = {
   employee: {
     select: {
@@ -204,7 +238,8 @@ export class AttendanceService {
 
   /**
    * Daily / weekly (Mon–Sun) / monthly attendance report: one summary row per
-   * employee that has records in the period, plus company-wide totals.
+   * employee that has records (or permission / loss-of-pay leave) in the
+   * period, plus company-wide totals.
    * Non-elevated callers only ever see their own row.
    */
   async report(query: AttendanceReportQueryDto, userId: string) {
@@ -236,21 +271,19 @@ export class AttendanceService {
         lateMinutes: true,
         totalWorkMinutes: true,
         totalBreakMinutes: true,
-        employee: {
-          select: {
-            id: true,
-            employeeCode: true,
-            firstName: true,
-            lastName: true,
-            displayName: true,
-            department: { select: { name: true } },
-            shift: { select: { name: true } },
-          },
-        },
+        employee: { select: SUMMARY_EMPLOYEE_SELECT },
       },
     });
 
     const byEmployee = new Map<string, AttendanceSummaryRow>();
+    const rowFor = (emp: (typeof records)[number]['employee']) => {
+      let row = byEmployee.get(emp.id);
+      if (!row) {
+        row = emptySummaryRow(emp);
+        byEmployee.set(emp.id, row);
+      }
+      return row;
+    };
     const totals = {
       present: 0,
       late: 0,
@@ -263,30 +296,7 @@ export class AttendanceService {
       lopLeave: 0,
     };
     for (const record of records) {
-      const emp = record.employee;
-      let row = byEmployee.get(emp.id);
-      if (!row) {
-        row = {
-          employeeId: emp.id,
-          employeeCode: emp.employeeCode,
-          name:
-            emp.displayName ||
-            [emp.firstName, emp.lastName].filter(Boolean).join(' '),
-          department: emp.department?.name ?? null,
-          shift: emp.shift?.name ?? null,
-          present: 0,
-          late: 0,
-          earlyCheckout: 0,
-          absent: 0,
-          workMinutes: 0,
-          breakMinutes: 0,
-          lateMinutes: 0,
-          permissionLeave: 0,
-          halfDayPermission: 0,
-          lopLeave: 0,
-        };
-        byEmployee.set(emp.id, row);
-      }
+      const row = rowFor(record.employee);
       if (record.status === AttendanceStatus.PRESENT) row.present += 1;
       else if (record.status === AttendanceStatus.LATE) row.late += 1;
       else if (record.status === AttendanceStatus.EARLY_CHECKOUT)
@@ -297,41 +307,50 @@ export class AttendanceService {
       row.lateMinutes += record.lateMinutes;
     }
 
-    const rows = [...byEmployee.values()].sort((a, b) =>
-      a.name.localeCompare(b.name),
-    );
-
-    // Approved leave in the period, for the people already in the report.
-    const leaves = rows.length
-      ? await this.prisma.leaveRequest.findMany({
-          where: {
-            employeeId: { in: rows.map((r) => r.employeeId) },
-            status: LeaveStatus.APPROVED,
-            startDate: { lte: new Date(to) },
-            endDate: { gte: new Date(from) },
+    // Approved leave in the period: for the people already in the report, and for
+    // anyone else it covers, since a whole period on leave leaves no attendance.
+    const leaves = await this.prisma.leaveRequest.findMany({
+      where: {
+        status: LeaveStatus.APPROVED,
+        startDate: { lte: new Date(to) },
+        endDate: { gte: new Date(from) },
+        OR: [
+          { employeeId: { in: [...byEmployee.keys()] } },
+          {
+            employeeId: isElevated
+              ? query.employeeId
+              : (ownEmployeeId ?? undefined),
+            employee: {
+              departmentId: query.departmentId,
+              shiftId: query.shiftId,
+            },
           },
-          select: {
-            employeeId: true,
-            startDate: true,
-            endDate: true,
-            isHalfDay: true,
-            startHalfDay: true,
-            endHalfDay: true,
-            leaveType: { select: { name: true, code: true, isPaid: true } },
-          },
-        })
-      : [];
-    for (const row of rows) {
-      row.permissionLeave = 0;
-      row.halfDayPermission = 0;
-      row.lopLeave = 0;
-    }
-    const rowById = new Map(rows.map((r) => [r.employeeId, r]));
+        ],
+      },
+      select: {
+        employeeId: true,
+        startDate: true,
+        endDate: true,
+        isHalfDay: true,
+        startHalfDay: true,
+        endHalfDay: true,
+        leaveType: { select: { name: true, code: true, isPaid: true } },
+        employee: { select: SUMMARY_EMPLOYEE_SELECT },
+      },
+    });
     for (const leave of leaves) {
-      const row = rowById.get(leave.employeeId);
-      if (!row) continue;
       const days = leaveDaysInRange(leave, from, to);
       if (days === 0) continue;
+      const isPermission = /permission/i.test(
+        `${leave.leaveType.name} ${leave.leaveType.code}`,
+      );
+      // Only permission and unpaid leave have a column; other paid leave alone
+      // would add an all-zero row.
+      const hasColumn = isPermission || !leave.leaveType.isPaid;
+      const row = hasColumn
+        ? rowFor(leave.employee)
+        : byEmployee.get(leave.employeeId);
+      if (!row) continue;
       // A day that was marked absent but is now covered by approved leave
       // (e.g. HR approved it after the date) is leave, not an absence.
       const leaveStart = leave.startDate.toISOString().slice(0, 10);
@@ -353,9 +372,6 @@ export class AttendanceService {
           row.absent = Math.max(row.absent - 1, 0);
         }
       }
-      const isPermission = /permission/i.test(
-        `${leave.leaveType.name} ${leave.leaveType.code}`,
-      );
       if (isPermission) {
         if (leave.isHalfDay) row.halfDayPermission += days;
         else row.permissionLeave += days;
@@ -363,6 +379,9 @@ export class AttendanceService {
       if (!leave.leaveType.isPaid) row.lopLeave += days;
     }
 
+    const rows = [...byEmployee.values()].sort((a, b) =>
+      a.name.localeCompare(b.name),
+    );
     for (const row of rows) {
       totals.present += row.present;
       totals.late += row.late;
