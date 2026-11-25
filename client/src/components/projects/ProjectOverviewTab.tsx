@@ -11,6 +11,7 @@ import { api, getApiErrorMessage } from '../../lib/api'
 import type { Project, ProjectSummary } from '../../types/api'
 import { formatDate, formatEnum } from '../../lib/format'
 import ProjectStatusDot from './ProjectStatusDot'
+import { projectPace } from '../../lib/projectPace'
 import { employeePhotoSrc } from '../../lib/employeePhoto'
 import { GrowBar } from '../anim/GrowBar'
 
@@ -76,8 +77,7 @@ const ProjectOverviewTab = ({ project, onOpenTab }: { project: Project; onOpenTa
   const timeline = timelineOf(project)
   const isClosed = project.status === 'COMPLETED' || project.status === 'CANCELLED'
   const hasTasks = tasks.total > 0
-  // Behind when the clock is more than 10 points ahead of the work done.
-  const pace = hasTasks && timeline && !isClosed ? tasks.percent - timeline.elapsedPercent : null
+  const pace = hasTasks && timeline && !isClosed ? projectPace(tasks.percent, timeline.elapsedPercent) : null
   const overdueProject = Boolean(timeline && !isClosed && timeline.daysLeft < 0)
 
   const openColumns = summary.byStatus.filter((status) => !status.isDone)
@@ -120,13 +120,13 @@ const ProjectOverviewTab = ({ project, onOpenTab }: { project: Project; onOpenTa
               title="Progress"
               subtitle="Work done compared with time used."
               action={
-                pace === null ? null : pace >= -10 ? (
+                pace === null ? null : pace.state !== 'behind' ? (
                   <span className="whitespace-nowrap rounded-full bg-success/10 px-2.5 py-1 text-xs font-semibold text-success-text">
-                    {pace > 10 ? 'Ahead of schedule' : 'On pace'}
+                    {pace.state === 'ahead' ? 'Ahead of schedule' : 'On pace'}
                   </span>
                 ) : (
                   <span className="whitespace-nowrap rounded-full bg-danger/10 px-2.5 py-1 text-xs font-semibold text-danger-text">
-                    Behind by {-pace}%
+                    Behind by {-pace.gap}%
                   </span>
                 )
               }
