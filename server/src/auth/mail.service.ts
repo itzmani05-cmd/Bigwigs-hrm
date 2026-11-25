@@ -85,8 +85,12 @@ export class MailService {
   async sendPasswordResetEmail(to: string, resetUrl: string): Promise<void> {
     const transporter = this.getTransporter();
     if (!transporter) {
+      // The link signs its holder in, so it is only printed on a developer's
+      // machine and never into production logs.
+      const link =
+        process.env.NODE_ENV === 'production' ? '(hidden)' : resetUrl;
       this.logger.log(
-        `SMTP not configured; password reset link for ${to}: ${resetUrl}`,
+        `SMTP not configured; password reset link for ${to}: ${link}`,
       );
       return;
     }
