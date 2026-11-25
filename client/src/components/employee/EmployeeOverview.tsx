@@ -3,7 +3,9 @@ import { addMonths, endOfMonth, format, getDate, getDay, isSameMonth, startOfMon
 import { ChevronLeft, ChevronRight } from 'lucide-react'
 import { useMemo, useState } from 'react'
 import { useAuth } from '../../context/AuthContext'
+import { useApprovedLeaveDays } from '../../hooks/useApprovedLeaveDays'
 import { fetchAttendanceForMonth, todayKeyInCompanyZone } from '../../lib/attendanceQueries'
+import { isAbsenceCoveredByLeave } from '../../lib/attendanceRules'
 import { formatMinutes } from '../../lib/duration'
 import type { Attendance, Employee } from '../../types/api'
 import { minutesOf, shiftLengthMinutes, timeOf } from '../companySetup/shiftTime'
@@ -51,7 +53,8 @@ const EmployeeOverview = ({ employee, onOpenAttendance }: { employee: Employee; 
     queryFn: () => fetchAttendanceForMonth(employee.id, month),
     enabled: canAttendance,
   })
-  const records = useMemo(() => attendance ?? [], [attendance])
+  const { leaveDays } = useApprovedLeaveDays(employee.id, month.getFullYear(), canAttendance)
+  const records = useMemo(() => (attendance ?? []).filter((record) => !isAbsenceCoveredByLeave(record, leaveDays)), [attendance, leaveDays])
   const byDay = useMemo(() => new Map(records.map((record) => [record.attendanceDate.slice(0, 10), record])), [records])
   const count = (status: string) => records.filter((record) => record.status === status).length
   const totalWorked = records.reduce((sum, record) => sum + record.totalWorkMinutes, 0)
@@ -73,7 +76,7 @@ const EmployeeOverview = ({ employee, onOpenAttendance }: { employee: Employee; 
   const leading = (getDay(first) + 6) % 7
   const days = Array.from({ length: getDate(endOfMonth(month)) }, (_, index) => index + 1)
   const stats = [
-    { label: 'Present', value: String(count('PRESENT')), dot: 'bg-accent' },
+    { label: 'Present', value: String(records.filter((record) => record.checkInAt).length), dot: 'bg-accent' },
     { label: 'Late', value: String(count('LATE')), dot: 'bg-warning-dot' },
     { label: 'Absent', value: String(count('ABSENT')), dot: 'bg-danger-dot' },
     { label: 'Worked', value: formatMinutes(totalWorked), dot: 'bg-outline' },

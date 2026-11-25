@@ -14,7 +14,8 @@ import { ChevronLeft, ChevronRight } from 'lucide-react'
 import { useMemo, useState } from 'react'
 import { useAuth } from '../../context/AuthContext'
 import { fetchAttendanceHistory } from '../../lib/attendanceQueries'
-import { fetchCalendarYear } from '../../lib/calendarApi'
+import { useApprovedLeaveDays } from '../../hooks/useApprovedLeaveDays'
+import { isAbsenceCoveredByLeave } from '../../lib/attendanceRules'
 
 const WEEKDAYS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun']
 
@@ -25,6 +26,7 @@ const STATUS_STYLE: Record<string, { label: string; cell: string; dot: string }>
   ABSENT: { label: 'Absent', cell: 'bg-danger/10 text-danger-text', dot: 'bg-danger' },
 }
 const HOLIDAY_STYLE = { label: 'Holiday', cell: 'bg-tertiary/15 text-on-surface', dot: 'bg-tertiary' }
+const LEAVE_STYLE = { label: 'Leave', cell: 'bg-success/10 text-success-text', dot: 'bg-success' }
 
 /** A month grid of the signed-in employee's own attendance, with company holidays marked. */
 interface AttendanceCalendarProps {
@@ -46,14 +48,10 @@ const AttendanceCalendar = ({ employeeId: employeeIdProp, title = 'My calendar',
     queryFn: () => fetchAttendanceHistory({ employeeId: employeeId!, month, page: 1, limit: 100 }),
     enabled: Boolean(employeeId),
   })
-  const { data: calendar } = useQuery({
-    queryKey: ['calendar', 'year', month.getFullYear()],
-    queryFn: () => fetchCalendarYear(month.getFullYear()),
-    staleTime: 5 * 60_000,
-  })
+  const { calendar, leaveDays } = useApprovedLeaveDays(employeeId, month.getFullYear())
 
-  const statusByDay = useMemo(
-    () => new Map((history?.items ?? []).map((record) => [record.attendanceDate.slice(0, 10), record.status])),
+  const recordByDay = useMemo(
+    () => new Map((history?.items ?? []).map((record) => [record.attendanceDate.slice(0, 10), record])),
     [history],
   )
   const holidayByDay = useMemo(
@@ -109,10 +107,13 @@ const AttendanceCalendar = ({ employeeId: employeeIdProp, title = 'My calendar',
         {days.map((day) => {
           const key = format(day, 'yyyy-MM-dd')
           const inMonth = isSameMonth(day, month)
-          const status = statusByDay.get(key)
+          const record = recordByDay.get(key)
+          // Approved leave shows as leave, unless the person did check in that day.
+          const onLeave = record ? isAbsenceCoveredByLeave(record, leaveDays) : leaveDays.all.has(key)
+          const statusStyle = onLeave ? LEAVE_STYLE : record ? STATUS_STYLE[record.status] : undefined
           const holiday = holidayByDay.get(key)
-          const style = status ? STATUS_STYLE[status] : holiday ? HOLIDAY_STYLE : undefined
-          const title = [holiday, status ? STATUS_STYLE[status]?.label : undefined].filter(Boolean).join(' · ')
+          const style = statusStyle ?? (holiday ? HOLIDAY_STYLE : undefined)
+          const title = [holiday, statusStyle?.label].filter(Boolean).join(' · ')
           return (
             <div
               key={key}
@@ -128,7 +129,7 @@ const AttendanceCalendar = ({ employeeId: employeeIdProp, title = 'My calendar',
       </div>
 
       <ul className="mt-3 grid grid-cols-3 gap-x-2 gap-y-1.5 border-t border-border-base pt-3 text-[11px] text-on-surface-variant" aria-label="Legend">
-        {[...Object.values(STATUS_STYLE).filter((s, i, a) => a.findIndex((x) => x.label === s.label) === i), HOLIDAY_STYLE].map((s) => (
+        {[...Object.values(STATUS_STYLE).filter((s, i, a) => a.findIndex((x) => x.label === s.label) === i), LEAVE_STYLE, HOLIDAY_STYLE].map((s) => (
           <li key={s.label} className="flex items-center gap-1.5 whitespace-nowrap">
             <span className={`h-2.5 w-2.5 shrink-0 rounded-sm ${s.dot}`} aria-hidden="true" />
             {s.label}

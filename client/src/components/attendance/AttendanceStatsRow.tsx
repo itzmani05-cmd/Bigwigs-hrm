@@ -1,7 +1,9 @@
 import { useQuery } from '@tanstack/react-query'
 import { format } from 'date-fns'
 import { formatHm } from '../../lib/duration'
+import { useApprovedLeaveDays } from '../../hooks/useApprovedLeaveDays'
 import { fetchAttendanceForMonth } from '../../lib/attendanceQueries'
+import { averageWorkedMinutes, isAbsenceCoveredByLeave } from '../../lib/attendanceRules'
 import { useAuth } from '../../context/AuthContext'
 import StatStrip from '../ui/StatStrip'
 
@@ -18,7 +20,9 @@ const AttendanceStatsRow = () => {
     enabled: Boolean(employeeId),
   })
 
-  const records = data ?? []
+  const { leaveDays } = useApprovedLeaveDays(employeeId, new Date().getFullYear(), Boolean(employeeId))
+
+  const records = (data ?? []).filter((record) => !isAbsenceCoveredByLeave(record, leaveDays))
   const present = records.filter((record) => Boolean(record.checkInAt))
   const absent = records.filter((record) => record.status === 'ABSENT')
   const late = records.filter((record) => record.status === 'LATE')
@@ -29,6 +33,7 @@ const AttendanceStatsRow = () => {
   const latest = <T extends { attendanceDate: string }>(rows: T[]) => [...rows].sort((a, b) => b.attendanceDate.localeCompare(a.attendanceDate))[0]
   const lastAbsent = latest(absent)
   const lastLate = latest(late)
+  const averageMinutes = averageWorkedMinutes(records)
 
   return (
     <StatStrip
@@ -55,7 +60,7 @@ const AttendanceStatsRow = () => {
           label: 'Worked',
           value: totalWorkedMinutes,
           format: 'duration',
-          note: present.length ? `avg ${formatHm(Math.round(totalWorkedMinutes / present.length))} per day` : undefined,
+          note: averageMinutes ? `avg ${formatHm(averageMinutes)} per day` : undefined,
         },
       ]}
     />

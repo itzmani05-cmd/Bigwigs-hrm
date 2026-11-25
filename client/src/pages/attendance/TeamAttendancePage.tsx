@@ -18,7 +18,8 @@ import { useAuth } from '../../context/AuthContext'
 import { toast } from 'sonner'
 import { api, getApiErrorMessage, toastApiError } from '../../lib/api'
 import { downloadReportCsv, fetchAttendanceReport, type AttendanceReportRow } from '../../lib/attendanceReport'
-import { shiftIdOfRecord } from '../../lib/attendanceRules'
+import { employeesOnWholeDayLeave, shiftIdOfRecord } from '../../lib/attendanceRules'
+import { fetchCalendarDay } from '../../lib/calendarApi'
 import { fetchTeamAttendance, monthRange, timeInCompanyZone, todayKeyInCompanyZone } from '../../lib/attendanceQueries'
 import { formatMinutes } from '../../lib/duration'
 import type { Attendance, Department, Employee, PaginatedResult, Shift } from '../../types/api'
@@ -235,14 +236,22 @@ const TeamAttendancePageContent = () => {
     enabled: view === 'day' && Boolean(shiftId),
   })
   const rosterIds = new Set(shiftRoster.data ?? [])
+  // People on approved leave that day are not expected in, so they are not "not checked in".
+  const dayCalendar = useQuery({
+    queryKey: ['calendar', 'day', dayKey],
+    queryFn: () => fetchCalendarDay(dayKey),
+    enabled: view === 'day',
+  })
+  const onLeaveIds = employeesOnWholeDayLeave(dayCalendar.data?.leaves ?? [], dayKey)
   const [notCheckedInShown, setNotCheckedInShown] = useState(NOT_CHECKED_IN_STEP)
   const rosterReady = !shiftId || Boolean(shiftRoster.data)
   const notCheckedInAll =
-    view === 'day' && dayRecords.data && rosterReady
+    view === 'day' && dayRecords.data && rosterReady && !dayCalendar.isLoading
       ? (employees ?? []).filter(
           (employee) =>
             employee.employmentStatus === 'ACTIVE' &&
             !recordedIds.has(employee.id) &&
+            !onLeaveIds.has(employee.id) &&
             (!departmentId || employee.departmentId === departmentId) &&
             (!shiftId || rosterIds.has(employee.id)) &&
             (!employeeId || employee.id === employeeId) &&

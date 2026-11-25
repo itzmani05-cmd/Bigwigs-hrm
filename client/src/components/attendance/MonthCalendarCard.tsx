@@ -14,8 +14,9 @@ import {
 import { ChevronLeft, ChevronRight, Download } from 'lucide-react'
 import { useMemo, useState } from 'react'
 import { useAuth } from '../../context/AuthContext'
+import { useApprovedLeaveDays } from '../../hooks/useApprovedLeaveDays'
 import { fetchAttendanceHistory } from '../../lib/attendanceQueries'
-import { fetchCalendarYear } from '../../lib/calendarApi'
+import { isAbsenceCoveredByLeave } from '../../lib/attendanceRules'
 import { formatHm } from '../../lib/duration'
 
 const WEEKDAYS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun']
@@ -56,28 +57,14 @@ const MonthCalendarCard = () => {
     queryFn: () => fetchAttendanceHistory({ employeeId: employeeId!, month, page: 1, limit: 100 }),
     enabled: Boolean(employeeId),
   })
-  const { data: calendar } = useQuery({
-    queryKey: ['calendar', 'year', month.getFullYear()],
-    queryFn: () => fetchCalendarYear(month.getFullYear()),
-    staleTime: 5 * 60_000,
-  })
+  // Approved leave days for this person (the calendar feed can include teammates).
+  const { calendar, leaveDays } = useApprovedLeaveDays(employeeId, month.getFullYear())
 
   const byDay = useMemo(() => new Map((history?.items ?? []).map((record) => [record.attendanceDate.slice(0, 10), record])), [history])
   const holidays = useMemo(
     () => new Map((calendar?.holidays ?? []).filter((holiday) => holiday.isActive).map((holiday) => [holiday.holidayDate.slice(0, 10), holiday.name])),
     [calendar],
   )
-  // Approved leave days for this person (the calendar feed can include teammates).
-  const leaveDays = useMemo(() => {
-    const days = new Set<string>()
-    for (const leave of calendar?.leaves ?? []) {
-      if (leave.employeeId !== employeeId) continue
-      for (const day of eachDayOfInterval({ start: new Date(leave.startDate.slice(0, 10)), end: new Date(leave.endDate.slice(0, 10)) })) {
-        days.add(format(day, 'yyyy-MM-dd'))
-      }
-    }
-    return days
-  }, [calendar, employeeId])
 
   const today = startOfDay(new Date())
   const todayKey = format(today, 'yyyy-MM-dd')
@@ -88,10 +75,11 @@ const MonthCalendarCard = () => {
   const describe = (day: Date): { kind: Kind; label?: string } => {
     const key = format(day, 'yyyy-MM-dd')
     const record = byDay.get(key)
+    if (record && isAbsenceCoveredByLeave(record, leaveDays)) return { kind: 'leave', label: 'Leave' }
     if (record?.status === 'ABSENT') return { kind: 'absent', label: 'Absent' }
     if (record?.status === 'LATE') return { kind: 'late', label: 'Late' }
     if (record?.checkInAt) return { kind: 'present', label: record.totalWorkMinutes > 0 ? formatHm(record.totalWorkMinutes) : 'In' }
-    if (leaveDays.has(key)) return { kind: 'leave', label: 'Leave' }
+    if (leaveDays.all.has(key)) return { kind: 'leave', label: 'Leave' }
     if (holidays.has(key)) return { kind: 'holiday', label: holidays.get(key) }
     if (isWeekend(day)) return { kind: 'weekend' }
     if (isAfter(day, today)) return { kind: 'future' }
