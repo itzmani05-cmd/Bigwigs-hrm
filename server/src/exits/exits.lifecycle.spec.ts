@@ -4,16 +4,12 @@ import {
   ForbiddenException,
   NotFoundException,
 } from '@nestjs/common';
+import { companyTodayKey } from '../common/timezone.util';
 import { ExitsService } from './exits.service';
 
 const DAY_MS = 24 * 60 * 60 * 1000;
-const day = (offset: number) => {
-  const d = new Date();
-  return new Date(
-    Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate()) +
-      offset * DAY_MS,
-  );
-};
+const day = (offset: number) =>
+  new Date(Date.parse(`${companyTodayKey()}T00:00:00.000Z`) + offset * DAY_MS);
 
 const exitRow = (over: Record<string, unknown> = {}) => ({
   id: 'x1',

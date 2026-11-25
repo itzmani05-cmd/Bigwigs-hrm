@@ -13,6 +13,7 @@ import type {
 } from '../../generated/prisma/client';
 import { PrismaService } from '../prisma/prisma.service';
 import { ChecklistAutoChecksService } from './checklist-auto-checks.service';
+import { companyTodayKey } from '../common/timezone.util';
 import { DEFAULT_ITEMS, DEFAULT_TEMPLATE_NAMES } from './checklist.defaults';
 
 const CHECKLIST_INCLUDE = {
@@ -325,7 +326,7 @@ export class ChecklistsService {
   private present(checklist: ChecklistRow) {
     const required = checklist.items.filter((item) => item.isRequired);
     const done = required.filter((item) => isClosed(item.status)).length;
-    const today = new Date().toISOString().slice(0, 10);
+    const today = companyTodayKey();
 
     return {
       ...checklist,

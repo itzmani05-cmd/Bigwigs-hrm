@@ -11,6 +11,7 @@ import { ChecklistsService } from '../checklists/checklists.service';
 import { NotificationEventsService } from '../notifications/notification-events.service';
 import { PrismaService } from '../prisma/prisma.service';
 import { RbacService } from '../rbac/rbac.service';
+import { companyTodayKey } from '../common/timezone.util';
 import type {
   ApproveExitDto,
   CreateExitDto,
@@ -194,7 +195,7 @@ export class ExitsService {
       throw new BadRequestException('This employee is no longer active');
     }
 
-    const today = utcDay(new Date());
+    const today = utcDay(companyTodayKey());
     const noticeDays = noticeDefault();
     const requestedLastDay = dto.requestedLastDay
       ? utcDay(dto.requestedLastDay)
@@ -274,7 +275,7 @@ export class ExitsService {
       throw new ConflictException('This exit is not waiting for approval');
     }
 
-    const today = utcDay(new Date());
+    const today = utcDay(companyTodayKey());
     const noticeDays = dto.noticeDays ?? row.noticeDays;
     const lastDay = dto.lastWorkingDay
       ? utcDay(dto.lastWorkingDay)
@@ -333,7 +334,7 @@ export class ExitsService {
       );
     }
     const lastDay = utcDay(lastWorkingDay);
-    if (lastDay < utcDay(new Date())) {
+    if (lastDay < utcDay(companyTodayKey())) {
       throw new BadRequestException(
         'The last working day cannot be in the past',
       );
@@ -345,7 +346,9 @@ export class ExitsService {
         data: { approvedLastDay: lastDay },
       });
       if (moved.count === 0) {
-        throw new ConflictException('This exit is no longer in its notice period');
+        throw new ConflictException(
+          'This exit is no longer in its notice period',
+        );
       }
       await tx.employee.update({
         where: { id: row.employeeId },
@@ -450,7 +453,7 @@ export class ExitsService {
       throw new ForbiddenException('You cannot revoke your own access');
     }
 
-    const today = utcDay(new Date());
+    const today = utcDay(companyTodayKey());
     if (row.approvedLastDay && today < row.approvedLastDay && !early) {
       throw new BadRequestException(
         'The last working day has not arrived. Confirm to revoke access early.',
@@ -522,7 +525,7 @@ export class ExitsService {
     meta: { early: boolean; automatic?: boolean; open?: string[] },
   ) {
     const id = row.id;
-    const today = utcDay(new Date());
+    const today = utcDay(companyTodayKey());
     const now = new Date();
     await this.prisma.$transaction(async (tx) => {
       const moved = await tx.employeeExit.updateMany({

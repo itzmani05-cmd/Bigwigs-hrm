@@ -1,6 +1,7 @@
 import { BadRequestException, ConflictException } from '@nestjs/common';
 import { Prisma } from '../../generated/prisma/client';
 import { dateToKey } from '../common/calendar-days';
+import { companyTodayKey } from '../common/timezone.util';
 import type { PrismaService } from '../prisma/prisma.service';
 
 export const num = (value: Prisma.Decimal | number | null | undefined) =>
@@ -15,7 +16,7 @@ export const dateKeyOrNull = (value: Date | null | undefined) =>
 export const toDate = (key: string) =>
   new Date(`${key.slice(0, 10)}T00:00:00.000Z`);
 
-export const todayKey = () => dateToKey(new Date());
+export const todayKey = () => companyTodayKey();
 
 export const EMPLOYEE_BRIEF_SELECT = {
   id: true,

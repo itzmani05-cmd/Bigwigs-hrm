@@ -4,16 +4,12 @@ import {
   ForbiddenException,
   NotFoundException,
 } from '@nestjs/common';
+import { companyTodayKey } from '../common/timezone.util';
 import { ExitsService } from './exits.service';
 
 const DAY_MS = 24 * 60 * 60 * 1000;
-const day = (offset: number) => {
-  const d = new Date();
-  return new Date(
-    Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate()) +
-      offset * DAY_MS,
-  );
-};
+const day = (offset: number) =>
+  new Date(Date.parse(`${companyTodayKey()}T00:00:00.000Z`) + offset * DAY_MS);
 
 const exitRow = (over: Record<string, unknown> = {}) => ({
   id: 'x1',
@@ -250,14 +246,20 @@ describe('ExitsService', () => {
     });
 
     it('only works during the notice period', async () => {
-      prisma.employeeExit.findUnique.mockResolvedValue(inNotice({ status: 'SUBMITTED' }));
-      await expect(service.changeLastDay('x1', '2030-02-01', 'u-hr')).rejects.toBeInstanceOf(ConflictException);
+      prisma.employeeExit.findUnique.mockResolvedValue(
+        inNotice({ status: 'SUBMITTED' }),
+      );
+      await expect(
+        service.changeLastDay('x1', '2030-02-01', 'u-hr'),
+      ).rejects.toBeInstanceOf(ConflictException);
       expect(tx.employeeExit.updateMany).not.toHaveBeenCalled();
     });
 
     it('refuses a date in the past', async () => {
       prisma.employeeExit.findUnique.mockResolvedValue(inNotice());
-      await expect(service.changeLastDay('x1', '2020-01-01', 'u-hr')).rejects.toBeInstanceOf(BadRequestException);
+      await expect(
+        service.changeLastDay('x1', '2020-01-01', 'u-hr'),
+      ).rejects.toBeInstanceOf(BadRequestException);
     });
 
     it('moves the exit and the employee exit date together', async () => {

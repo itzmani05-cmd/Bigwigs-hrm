@@ -22,6 +22,14 @@ export function toDateKey(instant: Date, timeZone: string): string {
   }).format(instant);
 }
 
+/**
+ * Today's YYYY-MM-DD in the company timezone. Use this wherever a rule says
+ * "today": the UTC date is still yesterday until 05:30 in India.
+ */
+export function companyTodayKey(now: Date = new Date()): string {
+  return toDateKey(now, getCompanyTimeZone());
+}
+
 /** Milliseconds to add to a UTC instant to get the local wall-clock time in `timeZone`. */
 function getTimeZoneOffsetMs(timeZone: string, instant: Date): number {
   const parts = new Intl.DateTimeFormat('en-US', {
