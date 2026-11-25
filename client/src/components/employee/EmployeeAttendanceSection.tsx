@@ -9,6 +9,7 @@ import { useMemo, useState } from 'react'
 import { getApiErrorMessage } from '../../lib/api'
 import { fetchAttendanceReport, type AttendanceReport } from '../../lib/attendanceReport'
 import { formatMinutes } from '../../lib/duration'
+import { attendedDayCount } from '../../lib/attendanceRules'
 import AttendanceCalendar from '../attendance/AttendanceCalendar'
 import { Card, CardHeader } from '../ui/Card'
 import { TableSkeleton } from '../ui/Skeleton'
@@ -20,7 +21,7 @@ const MONTHS_BACK = 6
 
 /** Share of recorded working days the person turned up (present, late or left early) rather than absent. */
 const attendanceRate = (totals: AttendanceReport['totals']) => {
-  const attended = totals.present + totals.late + totals.earlyCheckout
+  const attended = attendedDayCount(totals)
   const recorded = attended + totals.absent
   return recorded === 0 ? null : Math.round((attended / recorded) * 100)
 }
@@ -53,7 +54,7 @@ const EmployeeAttendanceSection = ({ employeeId }: { employeeId: string }) => {
 
   const totals = data?.totals
   const rate = totals ? attendanceRate(totals) : null
-  const workedDays = totals ? totals.present + totals.late + totals.earlyCheckout : 0
+  const workedDays = totals ? attendedDayCount(totals) : 0
   const avgMinutes = totals && workedDays > 0 ? Math.round(totals.workMinutes / workedDays) : 0
 
   return (
@@ -96,7 +97,7 @@ const EmployeeAttendanceSection = ({ employeeId }: { employeeId: string }) => {
           <StatStrip
             items={[
               { label: 'Attendance rate', value: rateText(rate), note: 'Of recorded working days' },
-              { label: 'Present', value: totals.present, note: totals.present ? undefined : 'No days present' },
+              { label: 'Present', value: workedDays, note: workedDays ? undefined : 'No days present' },
               {
                 label: 'Late',
                 value: totals.late,
