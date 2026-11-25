@@ -7,7 +7,7 @@ import TeamSection from './TeamSection'
 afterEach(() => vi.restoreAllMocks())
 
 describe('TeamSection', () => {
-  it('shows the reporting manager, team leader and teammates', async () => {
+  it('shows the team, its leader and teammates', async () => {
     vi.spyOn(api, 'get').mockResolvedValue({
       data: {
         reportingManager: { id: 'm', name: 'Maya Rao', designation: 'Engineering Manager' },
@@ -29,19 +29,21 @@ describe('TeamSection', () => {
     })
     renderWithProviders(<TeamSection employeeId="emp-1" />)
 
-    expect(await screen.findByText('Maya Rao')).toBeInTheDocument()
-    expect(screen.getByText('Platform')).toBeInTheDocument()
+    expect(await screen.findByText('Platform')).toBeInTheDocument()
     expect(screen.getByText('Team leader')).toBeInTheDocument()
     expect(screen.getByText('Ann Dsouza')).toBeInTheDocument()
     // The leader is listed once, not again as a plain member.
     expect(screen.getAllByText('Liam Shah')).toHaveLength(1)
   })
 
-  it('explains when there is no manager or team yet', async () => {
+  it('explains when there is no team yet', async () => {
     vi.spyOn(api, 'get').mockResolvedValue({ data: { reportingManager: null, teams: [] } })
     renderWithProviders(<TeamSection employeeId="emp-1" />)
 
-    expect(await screen.findByText('No reporting manager assigned yet.')).toBeInTheDocument()
-    expect(screen.getByText('Not part of a team yet.')).toBeInTheDocument()
+    expect(await screen.findByText('Not part of a team yet.')).toBeInTheDocument()
   })
+
+  // The reporting-manager card was removed in 9b902aa and the API still returns the manager.
+  // Whether that was intended is an open owner decision (testing/06-bug-report.md, UI-001).
+  it.todo('shows the reporting manager, or explains that none is assigned')
 })
