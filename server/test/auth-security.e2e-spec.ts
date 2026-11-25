@@ -339,6 +339,8 @@ suite('Auth & access control (e2e)', () => {
     // Intentionally public routes; everything else must answer 401.
     const PUBLIC = new Set([
       'GET /api/v1',
+      // The sign-up form lists the roles a new person may ask for.
+      'GET /api/v1/auth/signup-roles',
       'POST /api/v1/auth/register',
       'POST /api/v1/auth/login',
       'POST /api/v1/auth/forgot-password',
