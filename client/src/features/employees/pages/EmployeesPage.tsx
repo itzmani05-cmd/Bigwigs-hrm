@@ -1,7 +1,6 @@
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { format } from 'date-fns'
-import { ChevronDown, MoreHorizontal, Pencil, Search, UserPlus } from 'lucide-react'
-import { useEffect, useRef, useState } from 'react'
+import { ChevronDown, Pencil, Search, UserPlus } from 'lucide-react'
+import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { toast } from 'sonner'
 import PendingBankChanges from '@/features/employees/components/PendingBankChanges'
@@ -13,169 +12,15 @@ import { EmptyState, ErrorState, emptyActionClass, emptyLinkClass } from '@/shar
 import { TableSkeleton } from '@/shared/components/ui/Skeleton'
 import { useAuth } from '@/shared/context/AuthContext'
 import { api, getApiErrorMessage, toastApiError } from '@/shared/api/client'
-import { fetchTeamAttendance, todayKeyInCompanyZone } from '@/features/attendance/api/attendanceQueries'
 import type { Department, Designation, Employee, PaginatedResult } from '@/shared/types/api'
-import { minutesOf, shiftLengthMinutes, timeOf } from '@/features/companySetup/utils/shiftTime'
 import Avatar from '@/shared/components/ui/Avatar'
 import { tableBusyClass } from '@/shared/components/ui/tableStyles'
 import { employeePhotoSrc } from '@/shared/utils/employeePhoto'
 import PageHeader from '@/shared/components/ui/PageHeader'
-
-const roleNames = (employee: Employee) => (employee.user.userRoles ?? []).map((grant) => grant.role.name)
-
-const PAGE_SIZES = [10, 30, 50]
-
-const STATUSES = ['ACTIVE', 'INACTIVE', 'ON_LEAVE', 'TERMINATED']
-
-const controlClass =
-  'h-10 rounded-full border border-border-base bg-header px-4 text-[13px] text-on-surface transition-colors hover:border-outline focus:border-sidebar-accent focus:outline-none focus:ring-[3px] focus:ring-sidebar-active'
-const selectClass = `${controlClass} appearance-none pr-9 font-medium`
-
-/** A pill for a role: Admin is solid dark, HR is purple, managers are blue, everyone else is grey. */
-const rolePillClass = (role: string) => {
-  const name = role.toLowerCase()
-  if (name.includes('admin')) return 'bg-ink text-on-accent'
-  if (name === 'hr' || name.includes('human')) return 'bg-sidebar-active text-sidebar-accent'
-  if (name.includes('manager') || name.includes('leader')) return 'bg-info/10 text-info-text'
-  return 'bg-surface-container text-on-surface-variant'
-}
-
-const STATUS_PILL: Record<string, string> = {
-  ACTIVE: 'bg-success/10 text-success-text',
-  ON_LEAVE: 'bg-warning/10 text-warning-text',
-  INACTIVE: 'bg-surface-container text-on-surface-variant',
-  TERMINATED: 'bg-danger/10 text-danger-text',
-}
-
-const thCell = 'px-4 py-3 text-[11px] font-semibold uppercase tracking-[0.07em] text-ink-muted'
-const tdCell = 'px-4 py-3.5 align-middle'
-
-const employeeName = (employee: Employee) =>
-  employee.displayName || [employee.firstName, employee.lastName].filter(Boolean).join(' ')
-
-const formatStatusLabel = (status: string) =>
-  status
-    .toLowerCase()
-    .split('_')
-    .map((part) => part.charAt(0).toUpperCase() + part.slice(1))
-    .join('')
-
-/** Today's attendance records, one cached request shared with the dashboard. */
-const useTodayRecords = (enabled: boolean) => {
-  const todayKey = todayKeyInCompanyZone()
-  return useQuery({
-    queryKey: ['attendance', 'dashboard-today', todayKey],
-    queryFn: () => fetchTeamAttendance({ range: { fromDate: todayKey, toDate: todayKey }, page: 1, limit: 500 }),
-    enabled,
-  })
-}
-
-/** Only the headcount is needed, so ask for one row and read the total. */
-const useEmployeeCount = (employmentStatus?: string) =>
-  useQuery({
-    queryKey: ['employees', 'count', employmentStatus ?? 'all'],
-    queryFn: async () =>
-      (await api.get<PaginatedResult<Employee>>('/employees', { params: { limit: 1, employmentStatus } })).data.total,
-    staleTime: 60_000,
-  })
-
-const timeLabel = (iso: string | null | undefined) => (iso ? format(new Date(iso), 'HH:mm') : '')
-
-/** The"Today" cell: a coloured dot and a short phrase. */
-const todayState = (employee: Employee, record: { status: string; checkInAt: string | null } | undefined) => {
-  if (employee.employmentStatus === 'ON_LEAVE') return { dot: 'bg-outline', text: 'On leave' }
-  if (employee.employmentStatus !== 'ACTIVE') return { dot: 'bg-outline-variant', text: '—' }
-  if (!record) return { dot: 'bg-danger', text: 'Not checked in' }
-  if (record.status === 'ABSENT') return { dot: 'bg-danger', text: 'Absent' }
-  if (record.status === 'LATE') return { dot: 'bg-warning', text: `Late · ${timeLabel(record.checkInAt)}` }
-  if (record.checkInAt) return { dot: 'bg-success', text: `Checked in ${timeLabel(record.checkInAt)}` }
-  return { dot: 'bg-danger', text: 'Not checked in' }
-}
-
-const RowActionsMenu = ({
-  employee,
-  onToggleStatus,
-  isMutating,
-}: {
-  employee: Employee
-  onToggleStatus: (employee: Employee) => void
-  isMutating: boolean
-}) => {
-  const { hasPermission } = useAuth()
-  const [open, setOpen] = useState(false)
-  const ref = useRef<HTMLDivElement>(null)
-  const isActive = employee.employmentStatus === 'ACTIVE'
-  const canToggle = hasPermission(isActive ? 'employees:deactivate' : 'employees:activate')
-
-  useEffect(() => {
-    if (!open) return
-    const onClickOutside = (event: MouseEvent) => {
-      if (ref.current && !ref.current.contains(event.target as Node)) setOpen(false)
-    }
-    document.addEventListener('mousedown', onClickOutside)
-    return () => document.removeEventListener('mousedown', onClickOutside)
-  }, [open])
-
-  return (
-    <div className="relative inline-block text-left" ref={ref}>
-      <button
-        type="button"
-        onClick={() => setOpen((v) => !v)}
-        className="flex h-8 w-8 items-center justify-center rounded-full text-on-surface-variant transition hover:bg-page hover:text-on-surface"
-        aria-label="Row actions"
-      >
-        <MoreHorizontal size={16} />
-      </button>
-      {open && (
-        <div className="absolute right-0 z-10 mt-1 w-44 rounded-[14px] border border-border-base bg-surface-container-lowest p-1.5 shadow-[0_8px_24px_rgba(20,22,26,0.10)]">
-          <Link
-            to={`/employees/${employee.id}`}
-            className="block rounded-[10px] px-3 py-2 text-sm text-on-surface hover:bg-page"
-            onClick={() => setOpen(false)}
-          >
-            View profile
-          </Link>
-          {canToggle && (
-            <button
-              type="button"
-              disabled={isMutating}
-              onClick={() => {
-                setOpen(false)
-                onToggleStatus(employee)
-              }}
-              className="block w-full rounded-[10px] px-3 py-2 text-left text-sm text-on-surface hover:bg-page disabled:opacity-60"
-            >
-              {isActive ? 'Deactivate' : 'Activate'}
-            </button>
-          )}
-        </div>
-      )}
-    </div>
-  )
-}
-
-/** The shift as a name, its hours and a bar showing where in the 24-hour day it sits. */
-const ShiftCell = ({ shift }: { shift: Employee['shift'] }) => {
-  if (!shift) return <span className="text-on-surface-variant">—</span>
-  const start = minutesOf(timeOf(shift.startTime))
-  const length = Math.min(shiftLengthMinutes(shift), 1440 - start)
-  return (
-    <div className="w-44">
-      <p className="whitespace-nowrap text-[13px]">
-        <span className="font-semibold text-on-surface">{shift.name}</span>{' '}
-        <span className="tabular-nums text-on-surface-variant">
-          {timeOf(shift.startTime)}–{timeOf(shift.endTime)}
-        </span>
-      </p>
-      <div className="mt-1.5 h-1 w-full rounded-full bg-surface-container" aria-hidden="true">
-        <div
-          className="h-full rounded-full bg-sidebar-accent/60"
-          style={{ marginLeft: `${(start / 1440) * 100}%`, width: `${Math.max((length / 1440) * 100, 3)}%` }}
-        />
-      </div>
-    </div>
-  )
-}
+import { RowActionsMenu } from '@/features/employees/components/EmployeeRowActionsMenu'
+import { ShiftCell } from '@/features/employees/components/ShiftCell'
+import { useEmployeeCount, useTodayRecords } from '@/features/employees/hooks/useEmployeeStats'
+import { PAGE_SIZES, STATUSES, STATUS_PILL, controlClass, employeeName, formatStatusLabel, roleNames, rolePillClass, selectClass, tdCell, thCell, todayState } from '@/features/employees/utils/employeeList'
 
 const EmployeesPageContent = () => {
   const { hasPermission } = useAuth()

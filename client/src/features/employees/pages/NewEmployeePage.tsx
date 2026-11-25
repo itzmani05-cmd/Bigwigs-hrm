@@ -2,121 +2,18 @@ import { zodResolver } from '@hookform/resolvers/zod'
 import { useMutation, useQuery } from '@tanstack/react-query'
 import { format } from 'date-fns'
 import { Briefcase, Check, Copy, Eye, EyeOff, Lock, RefreshCw, User } from 'lucide-react'
-import { useEffect, useRef, useState, type ReactNode } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { useForm, useWatch } from 'react-hook-form'
 import { Link, useNavigate } from 'react-router-dom'
 import { toast } from 'sonner'
-import { z } from 'zod'
 import RequirePermission from '@/features/layout/components/RequirePermission'
 import PageHeader from '@/shared/components/ui/PageHeader'
 import { api, toastApiError } from '@/shared/api/client'
 import type { Department, Designation, Employee, Shift } from '@/shared/types/api'
 import { shiftLabel, shiftLengthMinutes, minutesOf, timeOf } from '@/features/companySetup/utils/shiftTime'
 import { initialsOf } from '@/shared/utils/profileName'
-
-const schema = z.object({
-  email: z.string().min(1, 'Email is required').email('Enter a valid email address'),
-  password: z.string().min(8, 'Must be at least 8 characters long.'),
-  employeeCode: z.string().min(2, 'Employee code is required'),
-  firstName: z.string().min(1, 'First name is required'),
-  lastName: z.string().optional(),
-  displayName: z.string().optional(),
-  departmentId: z.string().optional(),
-  designationId: z.string().optional(),
-  shiftId: z.string().optional(),
-  employmentType: z.string().optional(),
-  joiningDate: z.string().min(1, 'Joining date is required'),
-  roleId: z.string().min(1, 'Select a role'),
-})
-
-interface AssignableRole {
-  id: string
-  name: string
-  description: string | null
-}
-
-const DEFAULT_ROLE_NAME = 'Employee'
-
-const EMPLOYMENT_TYPES = [
-  { value: 'FULL_TIME', label: 'Full-time' },
-  { value: 'PART_TIME', label: 'Part-time' },
-  { value: 'CONTRACT', label: 'Contract' },
-  { value: 'INTERN', label: 'Intern' },
-]
-
-type FormValues = z.infer<typeof schema>
-
-const fieldClass =
-  'h-12 w-full rounded-[14px] border border-border-base bg-header px-4 text-sm text-on-surface transition-colors placeholder:text-outline hover:border-outline focus:border-sidebar-accent focus:outline-none focus:ring-[3px] focus:ring-sidebar-active'
-
-const Field = ({
-  label,
-  required,
-  error,
-  hint,
-  className = '',
-  children,
-}: {
-  label: string
-  required?: boolean
-  error?: string
-  hint?: ReactNode
-  className?: string
-  children: ReactNode
-}) => (
-  <label className={`block ${className}`}>
-    <span className="mb-1.5 block text-sm font-semibold text-on-surface">
-      {label}
-      {required && <span className="text-danger-text"> *</span>}
-    </span>
-    {children}
-    {error ? (
-      <span className="mt-1.5 block text-xs text-danger-text">{error}</span>
-    ) : (
-      hint && <span className="mt-1.5 block text-xs text-ink-muted">{hint}</span>
-    )}
-  </label>
-)
-
-const Section = ({ icon: Icon, title, subtitle, children }: { icon: typeof Lock; title: string; subtitle: string; children: ReactNode }) => (
-  <section className="rounded-[20px] border border-border-soft bg-surface-container-lowest p-5 sm:p-6">
-    <header className="mb-5 flex items-center gap-3">
-      <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-[12px] bg-sidebar-active text-sidebar-accent">
-        <Icon size={18} strokeWidth={1.8} aria-hidden="true" />
-      </span>
-      <div>
-        <h2 className="text-base font-semibold leading-tight text-on-surface">{title}</h2>
-        <p className="text-[13px] text-ink-muted">{subtitle}</p>
-      </div>
-    </header>
-    {children}
-  </section>
-)
-
-const generatePassword = () => {
-  const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789!@#$%'
-  const bytes = new Uint32Array(14)
-  crypto.getRandomValues(bytes)
-  return Array.from(bytes, (n) => chars[n % chars.length]).join('')
-}
-
-/** 0–4: length and variety of characters. Only a hint for whoever sets the password. */
-const passwordStrength = (value: string) => {
-  if (!value) return 0
-  let score = 0
-  if (value.length >= 8) score += 1
-  if (value.length >= 12) score += 1
-  if (/[a-z]/.test(value) && /[A-Z]/.test(value)) score += 1
-  if (/\d/.test(value) && /[^A-Za-z0-9]/.test(value)) score += 1
-  return Math.max(score, 1)
-}
-const STRENGTH = [
-  { label: '', color: '' },
-  { label: 'Weak', color: 'bg-danger text-danger-text' },
-  { label: 'Fair', color: 'bg-warning text-warning-text' },
-  { label: 'Good', color: 'bg-success text-success-text' },
-  { label: 'Strong', color: 'bg-success text-success-text' },
-]
+import { Field, Section, fieldClass } from '@/features/employees/components/newEmployeeLayout'
+import { DEFAULT_ROLE_NAME, EMPLOYMENT_TYPES, STRENGTH, generatePassword, passwordStrength, schema, type AssignableRole, type FormValues } from '@/features/employees/utils/newEmployeeForm'
 
 const NewEmployeePageContent = () => {
   const navigate = useNavigate()

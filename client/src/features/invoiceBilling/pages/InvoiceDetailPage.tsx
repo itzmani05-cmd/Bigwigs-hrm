@@ -1,212 +1,27 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import axios from 'axios'
-import { differenceInCalendarDays } from 'date-fns'
-import {
-  AlertTriangle,
-  Ban,
-  CheckCircle2,
-  CreditCard,
-  Download,
-  FileText,
-  Info,
-  Mail,
-  MoreHorizontal,
-  Pencil,
-  Phone,
-  Send,
-  Trash2,
-  type LucideIcon,
-} from 'lucide-react'
-import { useState, type ReactNode } from 'react'
+import { Ban, CreditCard, Download, FileText, Mail, Pencil, Phone, Send, Trash2 } from 'lucide-react'
+import { useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import { toast } from 'sonner'
 import { Card } from '@/shared/components/ui/Card'
 import Badge from '@/shared/components/ui/Badge'
-import { buttonClass } from '@/shared/components/ui/Button'
-import { Modal } from '@/shared/components/ui/Modal'
 import { useBillingAccess } from '@/features/invoiceBilling/hooks/useBillingAccess'
 import { ErrorState } from '@/shared/components/ui/States'
 import { DetailPageSkeleton } from '@/shared/components/ui/Skeleton'
 import InvoiceFormModal from '@/features/invoiceBilling/components/InvoiceFormModal'
 import InvoiceAuditTrail from '@/features/invoiceBilling/components/InvoiceAuditTrail'
 import RecordPaymentModal from '@/features/invoiceBilling/components/RecordPaymentModal'
-import { billingInputClass } from '@/features/invoiceBilling/utils/formStyles'
 import { useConfirm } from '@/shared/context/confirmContext'
 import { getApiErrorMessage, toastApiError } from '@/shared/api/client'
-import {
-  PAYMENT_METHOD_LABEL,
-  cancelInvoice,
-  deleteInvoice,
-  fetchInvoice,
-  formatInr,
-  invalidateBilling,
-  invoiceQueryKey,
-  openInvoicePdf,
-  sendInvoice,
-  type InvoiceDetail,
-} from '@/features/invoiceBilling/api/billing'
+import { PAYMENT_METHOD_LABEL, cancelInvoice, deleteInvoice, fetchInvoice, formatInr, invalidateBilling, invoiceQueryKey, openInvoicePdf, sendInvoice } from '@/features/invoiceBilling/api/billing'
 import { formatDate, formatDateTime } from '@/shared/utils/format'
 import PageHeader from '@/shared/components/ui/PageHeader'
 import { GrowBar } from '@/shared/components/anim/GrowBar'
-
-const outlineButton = buttonClass('secondary')
-const primaryButton = buttonClass()
-
-const CancelInvoiceModal = ({
-  invoiceNo,
-  pending,
-  onConfirm,
-  onClose,
-}: {
-  invoiceNo: string
-  pending: boolean
-  onConfirm: (reason: string) => void
-  onClose: () => void
-}) => {
-  const [reason, setReason] = useState('')
-  return (
-    <Modal title={`Cancel ${invoiceNo}?`} subtitle="The invoice stays on record but no longer counts as billed." onClose={onClose}>
-      <label className="mb-1 block text-xs font-semibold text-on-surface-variant">Reason (optional)</label>
-      <textarea rows={3} value={reason} onChange={(e) => setReason(e.target.value)} className={billingInputClass} />
-      <div className="mt-5 flex justify-end gap-2">
-        <button
-          type="button"
-          onClick={onClose}
-          className="rounded-control px-4 py-2 text-sm font-semibold text-on-surface-variant transition hover:bg-surface-container-low"
-        >
-          Keep Invoice
-        </button>
-        <button
-          type="button"
-          onClick={() => onConfirm(reason.trim())}
-          disabled={pending}
-          className="rounded-control bg-danger px-4 py-2 text-sm font-semibold text-on-primary transition disabled:opacity-50"
-        >
-          {pending ? 'Cancelling...' : 'Cancel Invoice'}
-        </button>
-      </div>
-    </Modal>
-  )
-}
-
-interface MenuItem {
-  label: string
-  icon: LucideIcon
-  onClick: () => void
-  danger?: boolean
-  disabled?: boolean
-}
-
-/** Small "⋯" menu for the less common actions. */
-const MoreMenu = ({ items }: { items: MenuItem[] }) => {
-  const [open, setOpen] = useState(false)
-  if (items.length === 0) return null
-  return (
-    <div className="relative">
-      <button
-        type="button"
-        onClick={() => setOpen((v) => !v)}
-        className={`${outlineButton} px-2.5`}
-        aria-label="More actions"
-        aria-expanded={open}
-      >
-        <MoreHorizontal size={16} />
-      </button>
-      {open && (
-        <>
-          <div className="fixed inset-0 z-30" onClick={() => setOpen(false)} aria-hidden="true" />
-          <div className="menu-pop absolute right-0 z-40 mt-1 w-48 overflow-hidden rounded-control border border-border-base bg-surface py-1 shadow-lg">
-            {items.map((item) => (
-              <button
-                key={item.label}
-                type="button"
-                disabled={item.disabled}
-                onClick={() => {
-                  setOpen(false)
-                  item.onClick()
-                }}
-                className={`flex w-full items-center gap-2 px-3 py-2 text-left text-sm transition hover:bg-surface-container-low disabled:opacity-50 ${
-                  item.danger ? 'text-danger-text' : 'text-on-surface'
-                }`}
-              >
-                <item.icon size={15} />
-                {item.label}
-              </button>
-            ))}
-          </div>
-        </>
-      )}
-    </div>
-  )
-}
-
-const BANNER_TONES = {
-  info: 'border-info/20 bg-info/5 text-info-text',
-  danger: 'border-danger/20 bg-danger/5 text-danger-text',
-  success: 'border-success/20 bg-success/5 text-success-text',
-  neutral: 'border-border-base bg-surface-container-low text-on-surface-variant',
-} as const
-
-const Banner = ({ tone, icon: Icon, children }: { tone: keyof typeof BANNER_TONES; icon: LucideIcon; children: ReactNode }) => (
-  <div className={`flex items-start gap-2.5 rounded-surface border px-4 py-3 text-sm ${BANNER_TONES[tone]}`}>
-    <Icon size={18} className="mt-0.5 shrink-0" />
-    <div className="min-w-0">{children}</div>
-  </div>
-)
-
-/** One line telling the user where this invoice stands and what to do next. */
-const StatusBanner = ({ invoice }: { invoice: InvoiceDetail }) => {
-  switch (invoice.status) {
-    case 'DRAFT':
-      return (
-        <Banner tone="info" icon={Info}>
-          <span className="font-semibold">This invoice is a draft.</span> It doesn't count in your totals yet. Click{' '}
-          <span className="font-semibold">Send</span> once it's ready to bill the client.
-        </Banner>
-      )
-    case 'OVERDUE':
-      return (
-        <Banner tone="danger" icon={AlertTriangle}>
-          <span className="font-semibold">
-            Overdue by {invoice.daysOverdue} {invoice.daysOverdue === 1 ? 'day' : 'days'}.
-          </span>{' '}
-          {formatInr(invoice.balanceDue)} is still due since {formatDate(invoice.dueDate)}.
-        </Banner>
-      )
-    case 'PAID':
-      return (
-        <Banner tone="success" icon={CheckCircle2}>
-          <span className="font-semibold">Paid in full</span>
-          {invoice.paidAt ? ` on ${formatDate(invoice.paidAt)}.` : '.'}
-        </Banner>
-      )
-    case 'CANCELLED':
-      return (
-        <Banner tone="neutral" icon={Ban}>
-          <span className="font-semibold">Cancelled{invoice.cancelledAt ? ` on ${formatDate(invoice.cancelledAt)}` : ''}.</span>{' '}
-          {invoice.cancellationReason ? `Reason: ${invoice.cancellationReason}` : 'It no longer counts as billed.'}
-        </Banner>
-      )
-    default:
-      return null
-  }
-}
-
-const dueLabel = (invoice: InvoiceDetail) => {
-  if (invoice.status === 'PAID') return { text: 'Paid', tone: 'text-success-text' }
-  if (invoice.status === 'CANCELLED') return { text: 'Cancelled', tone: 'text-on-surface-variant' }
-  if (invoice.daysOverdue > 0) return { text: `${invoice.daysOverdue} days overdue`, tone: 'text-danger-text' }
-  const days = differenceInCalendarDays(new Date(`${invoice.dueDate}T00:00:00`), new Date())
-  if (days === 0) return { text: 'Due today', tone: 'text-warning-text' }
-  if (days > 0) return { text: `Due in ${days} ${days === 1 ? 'day' : 'days'}`, tone: days <= 3 ? 'text-warning-text' : 'text-on-surface-variant' }
-  return { text: 'Past due', tone: 'text-danger-text' }
-}
-
-const TIMELINE_DOT: Record<'success' | 'info' | 'danger', string> = {
-  success: 'bg-success',
-  info: 'bg-info',
-  danger: 'bg-danger',
-}
+import { CancelInvoiceModal } from '@/features/invoiceBilling/components/CancelInvoiceModal'
+import { MoreMenu, type MenuItem } from '@/features/invoiceBilling/components/InvoiceMoreMenu'
+import { StatusBanner } from '@/features/invoiceBilling/components/InvoiceStatusBanner'
+import { TIMELINE_DOT, dueLabel, outlineButton, primaryButton } from '@/features/invoiceBilling/utils/invoiceDetail'
 
 const InvoiceDetailPage = () => {
   const { invoiceNo = '' } = useParams<{ invoiceNo: string }>()
