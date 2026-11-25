@@ -1,6 +1,6 @@
 import { useQuery } from '@tanstack/react-query'
 import { useAuth } from '../context/AuthContext'
-import type { AuditLog, LeaveRequest, Role } from '../types/api'
+import type { LeaveRequest, Role } from '../types/api'
 import { api } from './api'
 import { fetchAssetRequests, fetchAssets } from './assetsApi'
 import { fetchAuditFlagSummary } from './auditFlagsApi'
@@ -69,17 +69,6 @@ export const useAuditFlagSummary = () => {
     queryKey: ['dash', 'audit-flag-summary'],
     queryFn: fetchAuditFlagSummary,
     enabled: hasPermission('audit-flags:read'),
-    staleTime: 60_000,
-    retry: false,
-  })
-}
-
-export const useRecentAdminActivity = (limit = 6) => {
-  const { hasPermission } = useAuth()
-  return useQuery({
-    queryKey: ['dash', 'audit-logs', limit],
-    queryFn: async () => (await api.get<AuditLog[]>('/audit-logs', { params: { limit } })).data,
-    enabled: hasPermission('audit-logs:read'),
     staleTime: 60_000,
     retry: false,
   })

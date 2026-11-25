@@ -557,9 +557,3 @@ export const todayKey = () => {
   const dd = String(now.getDate()).padStart(2, '0')
   return `${now.getFullYear()}-${mm}-${dd}`
 }
-
-/** Trend arrow props for a period-over-period change. */
-export const trendOf = (changePct: number) => ({
-  direction: changePct > 0 ? ('up' as const) : changePct < 0 ? ('down' as const) : ('flat' as const),
-  value: `${Math.abs(changePct)}%`,
-})

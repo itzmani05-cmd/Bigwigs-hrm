@@ -34,8 +34,6 @@ export const ease = {
 
 /** Fade-up distance in px. */
 export const distance = 8
-/** Route change rise, in px. */
-export const routeDistance = 6
 
 export const stagger = 0.04
 /** Past this many items the stagger is dropped: a long cascade feels slow, not calm. */
@@ -48,24 +46,10 @@ export const staggerDelay = (index: number, count: number, step: number = stagge
 /** Shared-layout pill (tabs, segmented controls). */
 export const spring = { type: 'spring', stiffness: 500, damping: 40 } as const
 
-/** Motion variants. */
-export const fadeUp = {
-  initial: { opacity: 0, y: distance },
-  animate: { opacity: 1, y: 0, transition: { duration: duration.slow, ease: ease.out } },
-  exit: { opacity: 0, transition: { duration: duration.fast } },
-}
-
 export const fadeOnly = {
   initial: { opacity: 0 },
   animate: { opacity: 1, transition: { duration: duration.fast } },
   exit: { opacity: 0, transition: { duration: duration.fast } },
-}
-
-/** Dropdowns, popovers, the notification panel: scale 0.98 -> 1 from the trigger, quick out. */
-export const popIn = {
-  initial: { opacity: 0, scale: 0.98 },
-  animate: { opacity: 1, scale: 1, transition: { duration: duration.fast, ease: ease.out } },
-  exit: { opacity: 0, scale: 0.98, transition: { duration: 0.1 } },
 }
 
 /** A list row coming in and collapsing out; the rows around it close the gap via `layout`. */
@@ -74,6 +58,3 @@ export const listItem = {
   animate: { opacity: 1, y: 0, transition: { duration: duration.base, ease: ease.out } },
   exit: { opacity: 0, height: 0, transition: { duration: duration.base, ease: ease.out } },
 }
-
-/** Opacity-only version used when the person asked for reduced motion (<= 0.15s). */
-export const reducedFade = { duration: duration.fast }

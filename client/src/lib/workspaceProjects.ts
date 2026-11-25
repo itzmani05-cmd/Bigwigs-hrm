@@ -20,14 +20,6 @@ export const loadFavoriteIds = (): Set<string> => {
   }
 }
 
-export const saveFavoriteIds = (ids: Set<string>) => {
-  try {
-    localStorage.setItem(FAVORITES_KEY, JSON.stringify([...ids]))
-  } catch {
-    // ignore write failures (private browsing, storage disabled, etc.)
-  }
-}
-
 export const loadWorkspaceSort = (): WorkspaceSort => {
   try {
     const raw = localStorage.getItem(SORT_KEY) as WorkspaceSort | null
