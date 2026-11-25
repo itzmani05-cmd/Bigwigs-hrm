@@ -366,7 +366,8 @@ suite('Auth & access control (e2e)', () => {
     it('test safety: the booted app has no SMTP transport, whatever .env contains', async () => {
       const { MailService } = await import('../src/auth/mail.service.js');
       const mail = h.app.get(MailService);
-      expect(mail.getTransporter()).toBeNull();
+      // Reaching into a private method is the point: it is what would send real mail.
+      expect(mail['getTransporter']()).toBeNull();
       expect(process.env.SMTP_HOST).toBe('');
     });
 

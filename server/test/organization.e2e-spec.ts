@@ -19,7 +19,6 @@ suite('Organization and employees (e2e)', () => {
   let h: Harness;
   let prisma: any;
   let admin: Agent;
-  let hr: Agent;
   let eve: Agent;
   let tl: Agent;
   const emp: Record<string, any> = {};
@@ -37,7 +36,6 @@ suite('Organization and employees (e2e)', () => {
       user[w] = made.user;
     }
     admin = await h.signIn(`adm-${stamp}@e2e.test`);
-    hr = await h.signIn(`hr-${stamp}@e2e.test`);
     eve = await h.signIn(`eve-${stamp}@e2e.test`);
     tl = await h.signIn(`tl-${stamp}@e2e.test`);
   }, 120_000);

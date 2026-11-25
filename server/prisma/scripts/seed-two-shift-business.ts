@@ -17,9 +17,6 @@ import 'dotenv/config';
 import { PrismaPg } from '@prisma/adapter-pg';
 import { randomUUID } from 'node:crypto';
 import { Prisma, PrismaClient } from '../../generated/prisma/client';
-
-const DEMO_DOMAIN = 'bigwigs-demo.test';
-const DEMO_PASSWORD = 'Demo@12345';
 const TIMEZONE = 'Asia/Kolkata';
 
 // --- tiny helpers ------------------------------------------------------------
@@ -29,12 +26,6 @@ const added = (table: string, count: number) => {
   if (count > 0) tally[table] = (tally[table] ?? 0) + count;
 };
 const log = (message = '') => console.log(message);
-
-const chunk = <T>(rows: T[], size = 400): T[][] => {
-  const out: T[][] = [];
-  for (let i = 0; i < rows.length; i += size) out.push(rows.slice(i, i + size));
-  return out;
-};
 
 const hash = (text: string) => {
   let h = 2166136261;
@@ -65,27 +56,11 @@ const addDays = (key: string, n: number) => {
   d.setUTCDate(d.getUTCDate() + n);
   return ymd(d);
 };
-const dow = (key: string) => new Date(`${key}T00:00:00Z`).getUTCDay();
-const isWeekday = (key: string) => dow(key) >= 1 && dow(key) <= 5;
-const nextWeekday = (key: string) => {
-  let k = key;
-  while (!isWeekday(k)) k = addDays(k, 1);
-  return k;
-};
-/** The date `count` weekdays after `key` (key itself counts as day 1). */
-const weekdaysFrom = (key: string, count: number) => {
-  let k = nextWeekday(key);
-  for (let i = 1; i < count; i += 1) k = nextWeekday(addDays(k, 1));
-  return k;
-};
 const dateOnly = (key: string) => new Date(`${key}T00:00:00Z`);
 /** `minutes` after midnight (Asia/Kolkata) on the given day. */
 const at = (key: string, minutes: number) =>
   new Date(new Date(`${key}T00:00:00+05:30`).getTime() + minutes * 60_000);
-const timeOnly = (hhmm: string) => new Date(`1970-01-01T${hhmm}:00Z`);
 const money = (n: number) => Math.round(n * 100) / 100;
-const pick = <T>(r: () => number, items: T[]) =>
-  items[Math.floor(r() * items.length)];
 
 // --- projects ----------------------------------------------------------------
 
@@ -551,7 +526,7 @@ async function seed(prisma: PrismaClient) {
     added('task_comments', commentRows.length);
 
     // Project chat room, like the one the app creates for every project.
-    const channel = await prisma.chatChannel.create({ data: { type: 'PROJECT', projectId: project.id, name: spec.name } });
+    await prisma.chatChannel.create({ data: { type: 'PROJECT', projectId: project.id, name: spec.name } });
     added('chat_channels', 1);
   }
 
