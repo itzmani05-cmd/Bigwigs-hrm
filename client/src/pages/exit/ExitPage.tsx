@@ -1,3 +1,4 @@
+import { todayKeyInCompanyZone } from '../../lib/attendanceQueries'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { addDays, format } from 'date-fns'
 import { useState } from 'react'
@@ -29,7 +30,7 @@ const DEFAULT_NOTICE_DAYS = 30
 const WITHDRAWABLE = ['SUBMITTED', 'MANAGER_APPROVED', 'NOTICE_PERIOD']
 
 const ResignForm = ({ onDone }: { onDone: () => void }) => {
-  const minDay = format(new Date(), 'yyyy-MM-dd')
+  const minDay = todayKeyInCompanyZone()
   const [reason, setReason] = useState('')
   const [lastDay, setLastDay] = useState(format(addDays(new Date(), DEFAULT_NOTICE_DAYS), 'yyyy-MM-dd'))
 

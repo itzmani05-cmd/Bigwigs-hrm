@@ -1,3 +1,4 @@
+import { todayKeyInCompanyZone } from '../../lib/attendanceQueries'
 import { useQuery } from '@tanstack/react-query'
 import { format } from 'date-fns'
 import { Link } from 'react-router-dom'
@@ -49,7 +50,7 @@ const LeaveBalances = ({ employeeId }: { employeeId: string }) => {
   const all = data ?? []
   // Show this year's balances; fall back to everything if none are for the current year.
   const balances = all.some((balance) => balance.year === year) ? all.filter((balance) => balance.year === year) : all
-  const today = new Date().toISOString().slice(0, 10)
+  const today = todayKeyInCompanyZone()
   const next = (holidays.data ?? [])
     .filter((holiday) => holiday.isActive && holiday.holidayDate.slice(0, 10) >= today)
     .sort((a, b) => a.holidayDate.localeCompare(b.holidayDate))[0]

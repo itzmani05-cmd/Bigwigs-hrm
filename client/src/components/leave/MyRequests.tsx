@@ -1,3 +1,4 @@
+import { todayKeyInCompanyZone } from '../../lib/attendanceQueries'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { format } from 'date-fns'
 import { useState } from 'react'
@@ -51,7 +52,7 @@ const MyRequests = () => {
   const all = data ?? []
   const countOf = (value: Filter) => (value === 'ALL' ? all.length : all.filter((request) => request.status === value).length)
   const shown = filter === 'ALL' ? all : all.filter((request) => request.status === filter)
-  const today = new Date().toISOString().slice(0, 10)
+  const today = todayKeyInCompanyZone()
   const upcoming = (holidays.data ?? [])
     .filter((holiday) => holiday.isActive && holiday.holidayDate.slice(0, 10) >= today)
     .sort((a, b) => a.holidayDate.localeCompare(b.holidayDate))

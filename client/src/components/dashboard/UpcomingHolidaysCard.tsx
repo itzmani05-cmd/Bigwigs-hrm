@@ -1,3 +1,4 @@
+import { todayKeyInCompanyZone } from '../../lib/attendanceQueries'
 import { useQuery } from '@tanstack/react-query'
 import { CalendarDays } from 'lucide-react'
 import EntryRow from '../calendar/EntryRow'
@@ -22,7 +23,7 @@ const UpcomingHolidaysCard = () => {
   if (!canHolidays) return null
 
   const now = new Date()
-  const today = now.toISOString().slice(0, 10)
+  const today = todayKeyInCompanyZone()
   const upcomingHolidays = (holidays.data ?? [])
     .filter((holiday) => holiday.holidayDate.slice(0, 10) >= today)
     .slice(0, 5)

@@ -13,7 +13,7 @@ import {
 import { ChevronLeft, ChevronRight } from 'lucide-react'
 import { useMemo, useState } from 'react'
 import { useAuth } from '../../context/AuthContext'
-import { fetchAttendanceHistory } from '../../lib/attendanceQueries'
+import { fetchAttendanceHistory, todayKeyInCompanyZone } from '../../lib/attendanceQueries'
 import { useApprovedLeaveDays } from '../../hooks/useApprovedLeaveDays'
 import { isAbsenceCoveredByLeave } from '../../lib/attendanceRules'
 
@@ -66,7 +66,7 @@ const AttendanceCalendar = ({ employeeId: employeeIdProp, title = 'My calendar',
     start: startOfWeek(startOfMonth(month), { weekStartsOn: 1 }),
     end: endOfWeek(endOfMonth(month), { weekStartsOn: 1 }),
   })
-  const todayKey = format(new Date(), 'yyyy-MM-dd')
+  const todayKey = todayKeyInCompanyZone()
 
   return (
     <div className="w-full max-w-[19rem] rounded-surface border border-border-base bg-surface-container-lowest p-3">

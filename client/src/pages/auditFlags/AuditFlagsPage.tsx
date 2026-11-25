@@ -1,3 +1,4 @@
+import { todayKeyInCompanyZone } from '../../lib/attendanceQueries'
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { CheckCircle2, Download, ListFilter, RefreshCw, ScanSearch } from 'lucide-react'
 import { useEffect, useState } from 'react'
@@ -68,7 +69,7 @@ const exportToCsv = (flags: AuditFlag[]) => {
   const url = URL.createObjectURL(blob)
   const link = document.createElement('a')
   link.href = url
-  link.download = `audit-flags-${new Date().toISOString().slice(0, 10)}.csv`
+  link.download = `audit-flags-${todayKeyInCompanyZone()}.csv`
   link.click()
   URL.revokeObjectURL(url)
 }
