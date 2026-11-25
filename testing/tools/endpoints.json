@@ -1010,6 +1010,14 @@
  {
   "module": "auth",
   "file": "auth/auth.controller.ts",
+  "method": "GET",
+  "route": "/api/v1/auth/signup-roles",
+  "handler": "signupRoles",
+  "auth": ""
+ },
+ {
+  "module": "auth",
+  "file": "auth/auth.controller.ts",
   "method": "POST",
   "route": "/api/v1/auth/register",
   "handler": "register",
@@ -1075,9 +1083,17 @@
   "module": "auth",
   "file": "auth/auth.controller.ts",
   "method": "POST",
+  "route": "/api/v1/auth/me/complete-setup",
+  "handler": "completeSetup",
+  "auth": "@UseGuards(JwtAuthGuard) @Throttle(AUTH_THROTTLE) @HttpCode(HttpStatus.OK)"
+ },
+ {
+  "module": "auth",
+  "file": "auth/auth.controller.ts",
+  "method": "POST",
   "route": "/api/v1/auth/forgot-password",
   "handler": "forgotPassword",
-  "auth": "@Throttle(AUTH_THROTTLE) @HttpCode(HttpStatus.OK)",
+  "auth": "@HttpCode(HttpStatus.OK)",
   "e2e": true,
   "ctrlSpec": true,
   "moduleSpecs": 6,
@@ -2942,6 +2958,14 @@
    "beyond401": false,
    "success2xx": false
   }
+ },
+ {
+  "module": "exits",
+  "file": "exits/exits.controller.ts",
+  "method": "PATCH",
+  "route": "/api/v1/exits/:id/last-day",
+  "handler": "changeLastDay",
+  "auth": "@UseGuards(JwtAuthGuard, PermissionsGuard) @RequirePermissions('exit:manage')"
  },
  {
   "module": "exits",
@@ -4915,6 +4939,22 @@
   "module": "policies",
   "file": "policies/policies.controller.ts",
   "method": "GET",
+  "route": "/api/v1/policies/acknowledgements/me",
+  "handler": "myAcknowledgements",
+  "auth": "@UseGuards(JwtAuthGuard, PermissionsGuard) @RequirePermissions('policies:read')"
+ },
+ {
+  "module": "policies",
+  "file": "policies/policies.controller.ts",
+  "method": "POST",
+  "route": "/api/v1/policies/:id/acknowledge",
+  "handler": "acknowledge",
+  "auth": "@UseGuards(JwtAuthGuard, PermissionsGuard) @RequirePermissions('policies:read')"
+ },
+ {
+  "module": "policies",
+  "file": "policies/policies.controller.ts",
+  "method": "GET",
   "route": "/api/v1/policies/:id/url",
   "handler": "url",
   "auth": "@UseGuards(JwtAuthGuard, PermissionsGuard) @RequirePermissions('policies:read')",
@@ -5310,6 +5350,30 @@
    "beyond401": false,
    "success2xx": false
   }
+ },
+ {
+  "module": "rbac",
+  "file": "rbac/user-roles.controller.ts",
+  "method": "GET",
+  "route": "/api/v1/users/role-requests",
+  "handler": "list",
+  "auth": "@UseGuards(JwtAuthGuard, PermissionsGuard) @RequirePermissions('user-roles:assign')"
+ },
+ {
+  "module": "rbac",
+  "file": "rbac/user-roles.controller.ts",
+  "method": "POST",
+  "route": "/api/v1/users/role-requests/:userId/approve",
+  "handler": "approve",
+  "auth": "@UseGuards(JwtAuthGuard, PermissionsGuard) @RequirePermissions('user-roles:assign')"
+ },
+ {
+  "module": "rbac",
+  "file": "rbac/user-roles.controller.ts",
+  "method": "DELETE",
+  "route": "/api/v1/users/role-requests/:userId",
+  "handler": "reject",
+  "auth": "@UseGuards(JwtAuthGuard, PermissionsGuard) @RequirePermissions('user-roles:assign')"
  },
  {
   "module": "shift-assignments",

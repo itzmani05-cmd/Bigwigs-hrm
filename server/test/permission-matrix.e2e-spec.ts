@@ -114,17 +114,12 @@ suite('Permission matrix: every role x every route (e2e)', () => {
       });
       keysByRole.set(role, new Set(rows.map((r: any) => `${r.permission.module}:${r.permission.action}`)));
     }
-    // A signed-in user who holds no role at all.
-    const bare = await prisma.user.create({
-      data: {
-        email: `norole-${stamp}@e2e.test`,
-        passwordHash: (await prisma.user.findFirstOrThrow({ where: { email: `employee-${stamp}@e2e.test` } })).passwordHash,
-        fullName: 'No Role',
-        isVerified: true,
-      },
-    });
-    expect(bare.id).toBeDefined();
+    // A signed-in user who holds no role at all. Signing in without a role is
+    // refused (the account is waiting for approval), so the role is revoked
+    // after the session starts.
+    const bare = await h.makeUser(`norole-${stamp}@e2e.test`, 'Employee');
     agents.set('(no role)', await h.signIn(`norole-${stamp}@e2e.test`));
+    await prisma.userRole.updateMany({ where: { userId: bare.user.id }, data: { revokedAt: new Date() } });
     keysByRole.set('(no role)', new Set());
   }, 180_000);
 

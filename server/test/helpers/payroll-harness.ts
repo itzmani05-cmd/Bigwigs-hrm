@@ -186,6 +186,9 @@ export const bootstrap = async (
           lastName: 'E2E',
           employmentType: 'FULL_TIME',
           joiningDate: new Date(`${emp.joining}T00:00:00Z`),
+          // Test people are already working in the app; only brand-new hires
+          // are sent through the first-login account setup.
+          setupCompletedAt: new Date(),
           exitDate: emp.exit ? new Date(`${emp.exit}T00:00:00Z`) : null,
           personalInfo: { create: { state: emp.state ?? null } },
         },
