@@ -1,6 +1,6 @@
 import { useQuery } from '@tanstack/react-query'
 import { Box, CalendarDays, Clock, TriangleAlert, Wallet } from 'lucide-react'
-import { useMemo } from 'react'
+import { useMemo, type ReactElement } from 'react'
 import { Link } from 'react-router-dom'
 import {
   ActionLink,
@@ -131,7 +131,7 @@ const HrDashboard = () => {
     })
     .slice(0, 3)
 
-  const attention: Array<{ key: string; node: JSX.Element }> = []
+  const attention: Array<{ key: string; node: ReactElement }> = []
   if (notIn > 0 && !attendance.isLoading) {
     attention.push({
       key: 'notin',
