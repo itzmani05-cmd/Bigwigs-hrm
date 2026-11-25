@@ -44,13 +44,14 @@ const PayrollOverviewContent = () => {
     placeholderData: keepPreviousData,
   })
 
+  const stepperRef = useRef<HTMLOListElement>(null)
+  useStepperFill(stepperRef)
+
   if (error) return <ErrorState message={getApiErrorMessage(error, 'Could not load the payroll overview.')} />
 
   const stats = data?.stats
   const run = data?.currentRun
   const currentIndex = data ? data.timeline.steps.indexOf(data.timeline.current) : 0
-  const stepperRef = useRef<HTMLOListElement>(null)
-  useStepperFill(stepperRef)
   const completed = data?.timeline.current === 'COMPLETED'
 
   return (
