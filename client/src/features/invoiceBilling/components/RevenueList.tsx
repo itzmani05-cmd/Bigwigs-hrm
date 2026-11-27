@@ -10,7 +10,6 @@ interface RevenueListProps {
   icon: typeof Users
   rows: RevenueRow[] | undefined
   loading: boolean
-  /** Where a row's name links to. */
   linkTo?: (row: RevenueRow) => string
   emptyTitle: string
   emptyHint: string

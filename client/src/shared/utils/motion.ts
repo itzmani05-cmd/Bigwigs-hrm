@@ -27,7 +27,6 @@ export const duration = {
 export const ease = {
   /** Motion: cubic-bezier(0.22, 1, 0.36, 1). */
   out: [0.22, 1, 0.36, 1] as [number, number, number, number],
-  /** GSAP. */
   gsapOut: 'power3.out',
   gsapBack: 'back.out(1.7)',
 } as const

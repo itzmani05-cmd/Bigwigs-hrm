@@ -48,7 +48,6 @@ export const useExits = () => {
   })
 }
 
-/** Newest payroll run. */
 export const useLatestPayrollRun = () => {
   const { hasPermission } = useAuth()
   return useQuery({

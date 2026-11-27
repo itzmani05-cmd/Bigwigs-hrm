@@ -204,7 +204,6 @@ const EmployeeDetailContent = ({ employeeId }: { employeeId: string }) => {
 
   return (
     <div className="space-y-6">
-      {/* Profile header */}
       <section>
         <div className="flex flex-col gap-5 md:flex-row md:items-start md:justify-between">
           <div className="flex min-w-0 flex-col items-center gap-4 text-center md:flex-row md:items-center md:text-left">
@@ -298,7 +297,6 @@ const EmployeeDetailContent = ({ employeeId }: { employeeId: string }) => {
           </div>
         </div>
 
-        {/* Facts */}
         <div className="stat-strip mt-6">
           <div className="stat-strip-grid" style={{ '--cols': 5, '--cols-md': 3 } as React.CSSProperties}>
             <Fact label="Department" value={employee.department?.name ?? '—'} sub={employee.designation?.name} />
@@ -330,7 +328,6 @@ const EmployeeDetailContent = ({ employeeId }: { employeeId: string }) => {
         </div>
       </section>
 
-      {/* Tabs */}
       <div role="tablist" className="inline-flex max-w-full flex-wrap gap-1 rounded-[14px] bg-page p-1">
         {inlineTabs.map((item) => (
           <button
@@ -379,7 +376,6 @@ const EmployeeDetailContent = ({ employeeId }: { employeeId: string }) => {
       </div>
 
       <div className="profile-soft flex flex-col gap-6 xl:flex-row xl:items-start">
-        {/* Main column */}
         <div className="flex min-w-0 flex-1 flex-col">
           {tab === 'Overview' && (
             <EmployeeOverview
@@ -407,7 +403,6 @@ const EmployeeDetailContent = ({ employeeId }: { employeeId: string }) => {
           </Suspense>
         </div>
 
-        {/* Side column */}
         {tab !== 'Attendance' && (
           <aside className="flex w-full flex-col gap-5 xl:w-[22rem] xl:shrink-0">
             <ContactCard

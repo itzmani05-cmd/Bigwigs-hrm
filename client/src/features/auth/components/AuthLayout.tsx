@@ -188,7 +188,6 @@ const AuthLayout = ({ title, subtitle, children, footer, titleAccessory, compact
       <div
         className={`relative mx-auto grid w-full max-w-[1430px] flex-1 px-4 py-4 sm:px-8 sm:py-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,455px)] lg:content-center lg:gap-x-10 lg:px-12 xl:px-16 ${compact ? 'lg:py-2' : 'lg:py-10'}`}
       >
-        {/* Sign-in panel */}
         <motion.section
           initial={reduce ? false : { opacity: 0, x: 70 }}
           animate={{ opacity: 1, x: 0 }}
@@ -245,7 +244,6 @@ const AuthLayout = ({ title, subtitle, children, footer, titleAccessory, compact
           </div>
         </motion.section>
 
-        {/* Headline + product cards */}
         <aside className="mt-8 flex min-w-0 flex-col justify-center gap-6 lg:mt-0">
           <motion.div
             initial={reduce ? false : { opacity: 0, y: 10 }}

@@ -215,7 +215,6 @@ const InvoiceDetailPage = () => {
 
       <StatusBanner invoice={invoice} />
 
-      {/* Amounts at a glance */}
       <Card className="p-0">
         <div className="grid grid-cols-2 divide-border-base lg:grid-cols-4 lg:divide-x">
           {[
@@ -252,7 +251,6 @@ const InvoiceDetailPage = () => {
       </Card>
 
       <div className="grid grid-cols-1 items-start gap-gutter lg:grid-cols-12">
-        {/* The invoice itself */}
         <Card className="p-0 lg:col-span-8">
           <div className="grid grid-cols-1 gap-5 border-b border-border-base p-5 sm:grid-cols-2">
             <div className="min-w-0">
@@ -315,7 +313,6 @@ const InvoiceDetailPage = () => {
             </dl>
           </div>
 
-          {/* Line items */}
           <div className="overflow-x-auto table-scroll">
             <table className="w-full text-sm">
               <thead className="border-b border-border-base bg-surface-container-low text-label-caps uppercase text-on-surface-variant">
@@ -361,7 +358,6 @@ const InvoiceDetailPage = () => {
             </table>
           </div>
 
-          {/* Totals + notes */}
           <div className="flex flex-col-reverse gap-5 border-t border-border-base p-5 sm:flex-row sm:items-start sm:justify-between">
             <div className="min-w-0 space-y-3 text-sm sm:max-w-[55%]">
               {invoice.notes && (
@@ -413,7 +409,6 @@ const InvoiceDetailPage = () => {
         </Card>
 
         <div className="flex flex-col gap-gutter lg:col-span-4">
-          {/* Payments */}
           <Card className="p-0">
             <div className="flex items-center justify-between gap-2 border-b border-border-base px-5 py-3.5">
               <h2 className="text-section-heading text-on-surface">Payments</h2>
@@ -470,7 +465,6 @@ const InvoiceDetailPage = () => {
             )}
           </Card>
 
-          {/* Activity */}
           <Card className="p-0">
             <div className="border-b border-border-base px-5 py-3.5">
               <h2 className="text-section-heading text-on-surface">Activity</h2>

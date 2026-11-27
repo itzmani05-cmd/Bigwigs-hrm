@@ -6,8 +6,6 @@ import { afterEach, vi } from 'vitest'
 // while every test file runs in parallel. A genuinely missing element still fails.
 configure({ asyncUtilTimeout: 5000 })
 
-// jsdom has no canvas, so the real Lottie player crashes when it draws.
-
 afterEach(() => {
   cleanup()
   vi.restoreAllMocks()

@@ -249,7 +249,6 @@ export function calculatePayrollItem(
   }
   monthTaxable = Math.max(0, round2(monthTaxable));
 
-  // Statutory contributions.
   const contributions: ContributionDraft[] = [
     ...(input.statutory.pf ? computePf(pfWage, input.statutory.pf) : []),
     ...(input.statutory.esi

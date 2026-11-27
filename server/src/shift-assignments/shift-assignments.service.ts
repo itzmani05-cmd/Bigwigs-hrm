@@ -230,7 +230,6 @@ export class ShiftAssignmentsService
     }));
   }
 
-  /** Ids of the employees assigned to `shiftId` on `day`. */
   async employeeIdsOnShift(shiftId: string, day: string): Promise<string[]> {
     const covering = await this.prisma.employeeShiftAssignment.findMany({
       where: {
