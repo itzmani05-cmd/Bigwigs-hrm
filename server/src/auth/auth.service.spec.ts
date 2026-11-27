@@ -379,31 +379,53 @@ describe('AuthService', () => {
     it('holds a new employee at the setup but never an Admin or Super Admin', async () => {
       const { service, prisma } = makeService();
       prisma.employee.findUnique.mockResolvedValue(employee());
-      prisma.userRole.findMany.mockResolvedValue([{ role: { name: 'Employee' } }]);
-      expect((await service.getCurrentUserProfile(user)).setupRequired).toBe(true);
+      prisma.userRole.findMany.mockResolvedValue([
+        { role: { name: 'Employee' } },
+      ]);
+      expect((await service.getCurrentUserProfile(user)).setupRequired).toBe(
+        true,
+      );
 
       prisma.userRole.findMany.mockResolvedValue([{ role: { name: 'Admin' } }]);
-      expect((await service.getCurrentUserProfile(user)).setupRequired).toBe(false);
+      expect((await service.getCurrentUserProfile(user)).setupRequired).toBe(
+        false,
+      );
     });
 
     it('lets an employee who finished the setup straight in', async () => {
       const { service, prisma } = makeService();
-      prisma.employee.findUnique.mockResolvedValue(employee({ setupCompletedAt: new Date() }));
-      prisma.userRole.findMany.mockResolvedValue([{ role: { name: 'Employee' } }]);
-      expect((await service.getCurrentUserProfile(user)).setupRequired).toBe(false);
+      prisma.employee.findUnique.mockResolvedValue(
+        employee({ setupCompletedAt: new Date() }),
+      );
+      prisma.userRole.findMany.mockResolvedValue([
+        { role: { name: 'Employee' } },
+      ]);
+      expect((await service.getCurrentUserProfile(user)).setupRequired).toBe(
+        false,
+      );
     });
 
     it('refuses to complete while required details are missing', async () => {
       const { service, prisma } = makeService();
-      prisma.employee.findUnique.mockResolvedValue(employee({ personalInfo: null }));
-      await expect(service.completeSetup(user)).rejects.toBeInstanceOf(BadRequestException);
+      prisma.employee.findUnique.mockResolvedValue(
+        employee({ personalInfo: null }),
+      );
+      await expect(service.completeSetup(user)).rejects.toBeInstanceOf(
+        BadRequestException,
+      );
 
-      prisma.employee.findUnique.mockResolvedValue(employee({ emergencyContacts: [] }));
-      await expect(service.completeSetup(user)).rejects.toBeInstanceOf(BadRequestException);
+      prisma.employee.findUnique.mockResolvedValue(
+        employee({ emergencyContacts: [] }),
+      );
+      await expect(service.completeSetup(user)).rejects.toBeInstanceOf(
+        BadRequestException,
+      );
 
       prisma.employee.findUnique.mockResolvedValue(employee());
       prisma.bankDetailChangeRequest.count.mockResolvedValue(0);
-      await expect(service.completeSetup(user)).rejects.toBeInstanceOf(BadRequestException);
+      await expect(service.completeSetup(user)).rejects.toBeInstanceOf(
+        BadRequestException,
+      );
       expect(prisma.employee.update).not.toHaveBeenCalled();
     });
 
@@ -412,7 +434,9 @@ describe('AuthService', () => {
       prisma.employee.findUnique.mockResolvedValue(employee());
       prisma.bankDetailChangeRequest.count.mockResolvedValue(1);
       prisma.policyDocument.count.mockResolvedValueOnce(2);
-      await expect(service.completeSetup(user)).rejects.toBeInstanceOf(BadRequestException);
+      await expect(service.completeSetup(user)).rejects.toBeInstanceOf(
+        BadRequestException,
+      );
       expect(prisma.employee.update).not.toHaveBeenCalled();
     });
 
@@ -425,6 +449,46 @@ describe('AuthService', () => {
         where: { id: 'e1' },
         data: { setupCompletedAt: expect.any(Date) as Date },
       });
+    });
+
+    it.each(Object.keys(completeInfo))(
+      'requires the personal detail %s',
+      async (field) => {
+        const { service, prisma } = makeService();
+        prisma.employee.findUnique.mockResolvedValue(
+          employee({ personalInfo: { ...completeInfo, [field]: null } }),
+        );
+        prisma.bankDetailChangeRequest.count.mockResolvedValue(1);
+
+        await expect(service.completeSetup(user)).rejects.toThrow(
+          /personal details/,
+        );
+        expect(prisma.employee.update).not.toHaveBeenCalled();
+      },
+    );
+
+    it('accepts bank details that HR has already approved', async () => {
+      const { service, prisma } = makeService();
+      prisma.employee.findUnique.mockResolvedValue(
+        employee({ bankDetail: { id: 'b1' } }),
+      );
+      prisma.bankDetailChangeRequest.count.mockResolvedValue(0);
+
+      await service.completeSetup(user);
+
+      expect(prisma.employee.update).toHaveBeenCalledTimes(1);
+    });
+
+    // `prisma` has no document tables here, so reading one would throw: the
+    // setup completes without any identity or employment document on file.
+    it('does not require any uploaded document', async () => {
+      const { service, prisma } = makeService();
+      prisma.employee.findUnique.mockResolvedValue(
+        employee({ bankDetail: { id: 'b1' } }),
+      );
+      prisma.bankDetailChangeRequest.count.mockResolvedValue(0);
+
+      await expect(service.completeSetup(user)).resolves.toBeUndefined();
     });
   });
 });

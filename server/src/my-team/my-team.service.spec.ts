@@ -254,4 +254,72 @@ describe('MyTeamService', () => {
       overdueTasks: 1,
     });
   });
+
+  describe('project health boundaries', () => {
+    // Today is 7 October 2026. Half the tasks are done in every case.
+    const health = async (overrides: Record<string, unknown>) => {
+      const task = (id: string, isDone: boolean) => ({
+        id,
+        title: id,
+        dueDate: null,
+        group: { isDone },
+      });
+      prisma.team.findMany.mockResolvedValue([]);
+      prisma.employee.findMany.mockResolvedValue([]);
+      prisma.project.findMany.mockResolvedValue([
+        {
+          id: 'p',
+          name: 'p',
+          projectCode: 'P',
+          status: 'ACTIVE',
+          priority: 'MEDIUM',
+          startDate: day('2026-08-08'),
+          endDate: day('2026-11-16'),
+          client: null,
+          members: [],
+          tasks: [task('open', false), task('done', true)],
+          ...overrides,
+        },
+      ]);
+      const [row] = (await service.projects('user-1')).projects;
+      return [row.health, row.healthReason];
+    };
+
+    it('stays on track while work trails the clock by ten points', async () => {
+      // 60 of 100 days gone, 50% done.
+      await expect(health({})).resolves.toEqual(['ON_TRACK', 'On track']);
+    });
+
+    it('is at risk from the eleventh point', async () => {
+      await expect(
+        health({
+          startDate: day('2026-08-07'),
+          endDate: day('2026-11-15'),
+        }),
+      ).resolves.toEqual(['AT_RISK', 'Behind schedule by 11%']);
+    });
+
+    it('is not delayed on its end date, only after it', async () => {
+      const [onTheDay] = await health({
+        status: 'ACTIVE',
+        startDate: null,
+        endDate: day('2026-10-07'),
+      });
+      expect(onTheDay).toBe('ON_TRACK');
+      await expect(health({ endDate: day('2026-10-06') })).resolves.toEqual([
+        'DELAYED',
+        'Past its end date',
+      ]);
+    });
+
+    it('reports on hold as at risk, and completed as completed even when late', async () => {
+      await expect(health({ status: 'ON_HOLD' })).resolves.toEqual([
+        'AT_RISK',
+        'On hold',
+      ]);
+      await expect(
+        health({ status: 'COMPLETED', endDate: day('2026-10-01') }),
+      ).resolves.toEqual(['COMPLETED', 'Completed']);
+    });
+  });
 });

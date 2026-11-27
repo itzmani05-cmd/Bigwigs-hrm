@@ -591,3 +591,140 @@ describe('LeaveRequestsService.pendingApprovals', () => {
     expect(out.find((r) => r.id === 'r-new')?.isOverdue).toBe(false);
   });
 });
+
+describe('Leave balance after a decision', () => {
+  const numbers = (row: any) => ({
+    used: num(row.usedDays),
+    pending: num(row.pendingDays),
+    remaining: num(row.remainingDays),
+  });
+
+  it('a half-day moves exactly 0.5 from pending to used on approval', async () => {
+    const { service, world } = build({ balances: [balance()] });
+
+    const request = await service.apply(
+      'user-1',
+      apply({ isHalfDay: true, halfDayType: 'FIRST_HALF' }),
+    );
+    expect(numbers(world.balances[0])).toEqual({
+      used: 0,
+      pending: 0.5,
+      remaining: 11.5,
+    });
+
+    await service.approve(request.id, 'hr-user', {});
+    expect(numbers(world.balances[0])).toEqual({
+      used: 0.5,
+      pending: 0,
+      remaining: 11.5,
+    });
+  });
+
+  it('an approved week charges only its working days, less a half-day edge', async () => {
+    const { service, world } = build({
+      balances: [balance()],
+      holidays: [{ holidayDate: new Date('2026-11-25T00:00:00.000Z') }],
+    });
+
+    // Mon 23 to Fri 27, Wednesday a holiday, Friday only half a day: 3.5 days.
+    const request = await service.apply(
+      'user-1',
+      apply({ endDate: '2026-11-27', endHalfDay: true }),
+    );
+    await service.approve(request.id, 'hr-user', {});
+
+    expect(numbers(world.balances[0])).toEqual({
+      used: 3.5,
+      pending: 0,
+      remaining: 8.5,
+    });
+  });
+
+  it('cancelling an approved half-day gives the 0.5 back', async () => {
+    const { service, world } = build({ balances: [balance()] });
+    const request = await service.apply(
+      'user-1',
+      apply({ isHalfDay: true, halfDayType: 'SECOND_HALF' }),
+    );
+    await service.approve(request.id, 'hr-user', {});
+
+    await service.cancel(request.id, 'user-1');
+
+    expect(numbers(world.balances[0])).toEqual({
+      used: 0,
+      pending: 0,
+      remaining: 12,
+    });
+  });
+});
+
+describe('Leave overlap boundaries', () => {
+  const booked = async () => {
+    const world = build({ balances: [balance()] });
+    // Mon 23 to Wed 25 November.
+    await world.service.apply('user-1', apply({ endDate: '2026-11-25' }));
+    return world;
+  };
+
+  it('refuses a request that only touches the last booked day', async () => {
+    const { service, world } = await booked();
+
+    await expect(
+      service.apply(
+        'user-1',
+        apply({ startDate: '2026-11-25', endDate: '2026-11-26' }),
+      ),
+    ).rejects.toThrow(/overlaps/);
+    expect(world.requests).toHaveLength(1);
+  });
+
+  it('accepts a request starting the day after', async () => {
+    const { service, world } = await booked();
+
+    await service.apply(
+      'user-1',
+      apply({ startDate: '2026-11-26', endDate: '2026-11-26' }),
+    );
+
+    expect(world.requests).toHaveLength(2);
+  });
+
+  it('refuses the same half of a day twice', async () => {
+    const { service, world } = build({ balances: [balance()] });
+    const morning = apply({ isHalfDay: true, halfDayType: 'FIRST_HALF' });
+    await service.apply('user-1', morning);
+
+    await expect(service.apply('user-1', morning)).rejects.toThrow(/overlaps/);
+    expect(world.requests).toHaveLength(1);
+  });
+});
+
+describe('Cancelling leave that has already been taken', () => {
+  // NOT ENFORCED TODAY (testing/06-bug-report.md, OBS-004): cancel() looks at
+  // the status only, so approved leave from the past can still be cancelled and
+  // its days returned. `it.failing` records the intended rule without changing
+  // behaviour; once cancel() enforces it, Jest reports this test and it should
+  // become a plain `it`.
+  it.failing('is refused, and the used days stay used', async () => {
+    const { service, world } = build({
+      balances: [balance({ year: 2020, usedDays: 1, remainingDays: 11 })],
+      requests: [
+        {
+          id: 'taken',
+          employeeId: 'emp-1',
+          leaveTypeId: 'lt-casual',
+          status: 'APPROVED',
+          startDate: new Date('2020-01-06T00:00:00.000Z'),
+          endDate: new Date('2020-01-06T00:00:00.000Z'),
+          durationDays: 1,
+          approvals: [],
+        },
+      ],
+    });
+
+    await expect(service.cancel('taken', 'user-1')).rejects.toBeInstanceOf(
+      BadRequestException,
+    );
+    expect(num(world.balances[0].usedDays)).toBe(1);
+  });
+});

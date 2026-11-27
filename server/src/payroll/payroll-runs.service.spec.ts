@@ -629,3 +629,60 @@ describe('PayrollRunsService taking turns', () => {
     ).rejects.toBeInstanceOf(ConflictException);
   });
 });
+
+describe('PayrollRunsService finalize rules', () => {
+  it.each(['DRAFT', 'CALCULATED', 'FINALIZED', 'CANCELLED'])(
+    'refuses to finalize a %s run and queues no money',
+    async (status) => {
+      const { service, prisma } = makeService({ ...RUN, status });
+
+      await expect(
+        service.finalize('run-1', undefined, 'u1'),
+      ).rejects.toBeInstanceOf(ConflictException);
+      expect(prisma.payrollItem.findMany).not.toHaveBeenCalled();
+      expect(prisma.payrollRun.update).not.toHaveBeenCalled();
+    },
+  );
+});
+
+describe('PayrollRunsService net pay totals', () => {
+  it('turns the database sums of each run into numbers', async () => {
+    const { service, prisma } = makeService();
+    prisma.payrollItem.groupBy = jest.fn().mockResolvedValue([
+      {
+        payrollRunId: 'run-1',
+        _count: { _all: 2 },
+        _sum: {
+          grossEarnings: new Prisma.Decimal('90000.50'),
+          totalEarnings: new Prisma.Decimal('91500.50'),
+          totalDeductions: new Prisma.Decimal('13000.25'),
+          totalEmployerContributions: new Prisma.Decimal('5400'),
+          netSalary: new Prisma.Decimal('78500.25'),
+          employerCost: new Prisma.Decimal('96900.50'),
+        },
+      },
+    ]);
+
+    const totals = await service.runTotals(['run-1', 'run-empty']);
+
+    expect(totals.get('run-1')).toEqual({
+      employees: 2,
+      grossEarnings: 90000.5,
+      totalEarnings: 91500.5,
+      totalDeductions: 13000.25,
+      totalEmployerContributions: 5400,
+      netSalary: 78500.25,
+      employerCost: 96900.5,
+    });
+    // A run with no items has no entry; callers fall back to emptyTotals().
+    expect(totals.has('run-empty')).toBe(false);
+  });
+
+  it('does not query when there are no runs', async () => {
+    const { service, prisma } = makeService();
+    prisma.payrollItem.groupBy = jest.fn();
+
+    await expect(service.runTotals([])).resolves.toEqual(new Map());
+    expect(prisma.payrollItem.groupBy).not.toHaveBeenCalled();
+  });
+});
