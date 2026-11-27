@@ -1,11 +1,19 @@
 # Dependencies and build output
 node_modules
 dist
+*.tsbuildinfo
+__pycache__/
 
-# Environment files (client/.env* only holds the public API URL and is tracked on purpose)
+# Test output
+coverage/
+testing/results/browser/
+
+# Environment files. client/.env.production is tracked on purpose: it holds only the
+# public API URL, which the production build needs. server/.env.example is the template.
 .env
-.env.local
-server/.env
+.env.*
+!.env.example
+!client/.env.production
 
 # Logs
 *.log
@@ -14,6 +22,9 @@ npm-debug.log*
 # OS and editor files
 .DS_Store
 Thumbs.db
+desktop.ini
+*.swp
+*~
 .idea
 .vscode/*
 !.vscode/extensions.json
