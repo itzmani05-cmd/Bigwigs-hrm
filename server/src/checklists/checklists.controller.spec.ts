@@ -15,16 +15,13 @@ const UUID = '1b4e28ba-2fa1-41d2-883f-0016d3cca427';
 
 describe('ChecklistsController (HTTP)', () => {
   const checklists = {
-    mine: jest.fn().mockResolvedValue(null),
-    updateOwnItem: jest.fn().mockResolvedValue({}),
-    get: jest.fn().mockResolvedValue(null),
-    start: jest.fn().mockResolvedValue({ employeeId: UUID }),
-    updateItem: jest.fn().mockResolvedValue({ employeeId: UUID }),
+    mine: jest.fn(),
+    updateOwnItem: jest.fn(),
+    get: jest.fn(),
+    start: jest.fn(),
+    updateItem: jest.fn(),
   };
-  const templates = {
-    list: jest.fn().mockResolvedValue({}),
-    replaceItems: jest.fn().mockResolvedValue({}),
-  };
+  const templates = { list: jest.fn(), replaceItems: jest.fn() };
   const rbac = { getUserPermissionKeys: jest.fn() };
   const audit = { log: jest.fn() };
   let app: INestApplication<App>;
@@ -65,6 +62,15 @@ describe('ChecklistsController (HTTP)', () => {
   afterAll(() => app.close());
   beforeEach(() => {
     jest.clearAllMocks();
+    // Set before every test: the describe below resets all mocks, which in a
+    // different test order would wipe defaults given at declaration.
+    checklists.mine.mockResolvedValue(null);
+    checklists.updateOwnItem.mockResolvedValue({});
+    checklists.get.mockResolvedValue(null);
+    checklists.start.mockResolvedValue({ employeeId: UUID });
+    checklists.updateItem.mockResolvedValue({ employeeId: UUID });
+    templates.list.mockResolvedValue({});
+    templates.replaceItems.mockResolvedValue({});
     grant();
   });
 

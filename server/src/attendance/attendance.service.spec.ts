@@ -42,27 +42,44 @@ describe('AttendanceService', () => {
 
   // Stands in for the shift-assignment lookup: the shift an employee has is
   // whatever the test put on the mocked employee row.
-  const shifts = {
-    shiftOn: jest.fn(
-      async () =>
-        ((await employeeFindUnique()) as { shift?: unknown } | undefined)
-          ?.shift ?? null,
-    ),
-  } as any;
+  const shiftFromEmployee = async () =>
+    ((await employeeFindUnique()) as { shift?: unknown } | undefined)?.shift ??
+    null;
+  const shifts = { shiftOn: jest.fn() } as any;
 
   let service: AttendanceService;
   const originalTimeZone = process.env.COMPANY_TIMEZONE;
 
   beforeEach(() => {
     jest.clearAllMocks();
+    // clearAllMocks keeps return values, so one test's rows would feed the next.
+    for (const mock of [
+      employeeFindUnique,
+      attendanceFindUnique,
+      attendanceCreate,
+      attendanceUpdate,
+      attendanceFindMany,
+      attendanceCount,
+      attendanceGroupBy,
+      workSessionFindMany,
+      workSessionUpdate,
+    ]) {
+      mock.mockReset();
+    }
     access.requireEmployeeId.mockResolvedValue('emp-1');
+    // Set before every test: clearAllMocks keeps a test's own override.
+    shifts.shiftOn.mockImplementation(shiftFromEmployee);
     process.env.COMPANY_TIMEZONE = 'UTC';
     service = new AttendanceService(prisma, access, shifts);
   });
 
+  // Restores the clock even when a test fails before doing it itself.
+  afterEach(() => {
+    jest.useRealTimers();
+  });
+
   afterAll(() => {
     process.env.COMPANY_TIMEZONE = originalTimeZone;
-    jest.useRealTimers();
   });
 
   describe('checkIn', () => {
