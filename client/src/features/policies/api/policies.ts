@@ -44,7 +44,7 @@ export const fetchPolicies = () => api.get<Policy[]>('/policies').then((r) => r.
 
 export const fetchPolicyCategories = () => api.get<string[]>('/policies/categories').then((r) => r.data)
 
-export interface PolicyInput {
+interface PolicyInput {
   title: string
   category: string
   description: string
@@ -73,7 +73,7 @@ export const deletePolicy = (id: string) => api.delete(`/policies/${id}`).then((
 export const fetchPolicyUrl = (id: string) =>
   api.get<{ url: string }>(`/policies/${id}/url`).then((r) => r.data.url)
 
-export interface PolicyAcknowledgement {
+interface PolicyAcknowledgement {
   policyId: string
   acknowledgedAt: string
 }

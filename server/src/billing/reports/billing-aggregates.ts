@@ -13,7 +13,7 @@ import {
 // Pure aggregation helpers behind the billing reports. They take rows the
 // service already fetched, so they are unit-tested without a database.
 
-export type GroupBy = 'day' | 'week' | 'month' | 'quarter';
+type GroupBy = 'day' | 'week' | 'month' | 'quarter';
 
 export interface DateRange {
   from: string; // YYYY-MM-DD, inclusive
@@ -162,12 +162,12 @@ export function enumerateBuckets(range: DateRange, groupBy: GroupBy) {
   }));
 }
 
-export interface TrendInvoice {
+interface TrendInvoice {
   invoiceDate: Date;
   grandTotal: DecimalValue;
 }
 
-export interface TrendPayment {
+interface TrendPayment {
   paymentDate: Date;
   amount: DecimalValue;
 }
@@ -272,7 +272,7 @@ const finish = (rows: Iterable<Accumulator>, limit?: number): RevenueRow[] =>
     )
     .slice(0, limit);
 
-export interface RevenueInvoice {
+interface RevenueInvoice {
   id: string;
   grandTotal: DecimalValue;
   amountPaid: DecimalValue;
@@ -347,9 +347,9 @@ const AGING_BUCKETS = [
   { key: '90_plus', label: '90+ days', min: 91, max: Infinity },
 ] as const;
 
-export type AgingKey = (typeof AGING_BUCKETS)[number]['key'];
+type AgingKey = (typeof AGING_BUCKETS)[number]['key'];
 
-export interface AgingInvoice {
+interface AgingInvoice {
   id: string;
   dueDate: Date;
   grandTotal: DecimalValue;

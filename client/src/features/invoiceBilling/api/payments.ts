@@ -40,7 +40,7 @@ export interface PaymentDetail extends Payment {
   recentFromClient: Payment[]
 }
 
-export interface PaymentListResult extends PaginatedResult<Payment> {
+interface PaymentListResult extends PaginatedResult<Payment> {
   summary: {
     totalReceived: number
     pendingAmount: number
@@ -49,7 +49,7 @@ export interface PaymentListResult extends PaginatedResult<Payment> {
   }
 }
 
-export interface OpenInvoice {
+interface OpenInvoice {
   id: string
   invoiceNo: string
   invoiceDate: string
@@ -60,7 +60,7 @@ export interface OpenInvoice {
   balanceDue: number
 }
 
-export interface PaymentPayload {
+interface PaymentPayload {
   clientId: string
   paymentDate: string
   amount: number
@@ -71,7 +71,7 @@ export interface PaymentPayload {
   allocations?: { invoiceId: string; amount: number }[]
 }
 
-export interface PaymentQuery {
+interface PaymentQuery {
   page: number
   limit: number
   search?: string

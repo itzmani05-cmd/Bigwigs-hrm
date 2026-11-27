@@ -2,7 +2,7 @@ import { Injectable } from '@nestjs/common';
 import PDFDocument from 'pdfkit';
 import { displayDate, type LetterContent } from './letter-content';
 
-export interface LetterMeta {
+interface LetterMeta {
   referenceNo: string;
   issuedAt: Date;
 }

@@ -47,10 +47,10 @@ export const DETAIL_INCLUDE = {
   createdByUser: { select: { id: true, email: true } },
 } as const satisfies Prisma.InvoiceInclude;
 
-export type ListRow = Prisma.InvoiceGetPayload<{
+type ListRow = Prisma.InvoiceGetPayload<{
   include: typeof LIST_INCLUDE;
 }>;
-export type DetailRow = Prisma.InvoiceGetPayload<{
+type DetailRow = Prisma.InvoiceGetPayload<{
   include: typeof DETAIL_INCLUDE;
 }>;
 

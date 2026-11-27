@@ -23,7 +23,7 @@ interface PayrollEmployeeRow extends EmployeeBrief {
   inPayroll: boolean
 }
 
-export interface PayrollEmployeeList extends Paginated<PayrollEmployeeRow> {
+interface PayrollEmployeeList extends Paginated<PayrollEmployeeRow> {
   stats: { total: number; inPayroll: number; notInPayroll: number; active: number; onLeave: number; inactive: number }
 }
 
@@ -45,7 +45,7 @@ export interface PayrollEmployeeDetail extends EmployeeBrief {
   }>
 }
 
-export interface AssignSalaryInput {
+interface AssignSalaryInput {
   salaryStructureId: string
   monthlyGross: number
   monthlyCtc?: number

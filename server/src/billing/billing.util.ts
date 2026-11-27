@@ -34,14 +34,14 @@ export const round2 = (value: Decimal) =>
 export const money = (value: DecimalValue | null | undefined) =>
   round2(dec(value)).toNumber();
 
-export interface LineInput {
+interface LineInput {
   quantity: number;
   unitRate: number;
   discount?: number;
   taxRate?: number;
 }
 
-export interface LineAmounts {
+interface LineAmounts {
   quantity: Decimal;
   unitRate: Decimal;
   discount: Decimal;
@@ -84,7 +84,7 @@ export function computeLine(line: LineInput): LineAmounts {
   };
 }
 
-export interface InvoiceTotals {
+interface InvoiceTotals {
   subtotal: Decimal;
   discountTotal: Decimal;
   taxTotal: Decimal;

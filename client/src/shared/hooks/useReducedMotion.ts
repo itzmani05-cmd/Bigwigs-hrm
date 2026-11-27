@@ -34,7 +34,7 @@ query?.addEventListener?.('change', sync)
 if (typeof document !== 'undefined') sync()
 
 /** Turns the "Reduce animations" switch on or off. */
-export const setReduceAnimations = (on: boolean) => {
+const setReduceAnimations = (on: boolean) => {
   userPreference = on
   try {
     if (on) localStorage.setItem(STORAGE_KEY, '1')

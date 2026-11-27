@@ -42,10 +42,10 @@ export interface HistoryEvent {
   detail?: string | null;
 }
 
-export type HistoryAssignment = Prisma.AssetAssignmentGetPayload<{
+type HistoryAssignment = Prisma.AssetAssignmentGetPayload<{
   include: { employee: { select: typeof EMPLOYEE_SUMMARY_SELECT } };
 }>;
-export type HistoryMaintenance = Prisma.AssetMaintenanceGetPayload<{
+type HistoryMaintenance = Prisma.AssetMaintenanceGetPayload<{
   include: { vendor: typeof ID_NAME };
 }>;
 

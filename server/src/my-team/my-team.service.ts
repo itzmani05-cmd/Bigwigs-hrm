@@ -20,7 +20,7 @@ import {
   weekStart,
 } from '../common/calendar-days';
 
-export type MemberStatus =
+type MemberStatus =
   'PRESENT' | 'LATE' | 'ON_LEAVE' | 'ABSENT' | 'NOT_CHECKED_IN' | 'OFF';
 
 type WeekCell = 'P' | 'L' | 'A' | 'LV' | 'H' | '-';

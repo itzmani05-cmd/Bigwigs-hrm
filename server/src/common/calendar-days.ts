@@ -32,7 +32,7 @@ export const isoWeek = (key: string) => {
   return Math.ceil(((thursday.getTime() - yearStart) / DAY_MS + 1) / 7);
 };
 
-export interface LeaveSpan {
+interface LeaveSpan {
   startDate: Date;
   endDate: Date;
 }
@@ -48,7 +48,7 @@ export const leaveDayKeys = (leaves: LeaveSpan[], from: string, to: string) => {
   return keys;
 };
 
-export interface ExpectedDayRules {
+interface ExpectedDayRules {
   holidays: Set<string>;
   leaveDays: Set<string>;
   joinedOn: string;

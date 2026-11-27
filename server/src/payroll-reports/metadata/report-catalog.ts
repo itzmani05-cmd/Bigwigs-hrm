@@ -5,7 +5,7 @@ import {
 
 type ReportCategory = 'PAYROLL' | 'STATUTORY' | 'FINANCE';
 
-export interface PayrollReportMetadata {
+interface PayrollReportMetadata {
   id: string;
   name: string;
   description: string;

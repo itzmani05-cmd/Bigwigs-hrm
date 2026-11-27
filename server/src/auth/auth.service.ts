@@ -36,7 +36,7 @@ const getDummyHash = () =>
 
 const SETUP_EXEMPT_ROLES = ['Super Admin', 'Admin'];
 
-export type SafeUser = Omit<User, 'passwordHash'>;
+type SafeUser = Omit<User, 'passwordHash'>;
 
 export interface CurrentUserProfile {
   user: SafeUser;

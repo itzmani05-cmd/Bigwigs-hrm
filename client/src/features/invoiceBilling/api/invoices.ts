@@ -27,7 +27,7 @@ export interface InvoiceListItem {
   createdAt: string
 }
 
-export interface InvoiceListResult extends PaginatedResult<InvoiceListItem> {
+interface InvoiceListResult extends PaginatedResult<InvoiceListItem> {
   statusCounts: Partial<Record<InvoiceStatus | 'ALL', number>>
   summary: {
     issuedCount: number
@@ -107,7 +107,7 @@ export interface InvoicePayload {
   terms?: string
 }
 
-export interface InvoiceQuery {
+interface InvoiceQuery {
   page: number
   limit: number
   search?: string

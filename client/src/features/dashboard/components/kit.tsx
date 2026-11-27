@@ -15,7 +15,7 @@ const TONE_PILL: Record<Tone, string> = {
   neutral: 'bg-surface-container-high text-on-surface-variant',
 }
 
-export const TONE_BAR: Record<Tone, string> = {
+const TONE_BAR: Record<Tone, string> = {
   good: 'bg-success',
   warn: 'bg-warning',
   bad: 'bg-danger',

@@ -17,9 +17,9 @@ import {
 import { differenceInCalendarDays, isToday, isYesterday } from 'date-fns'
 import type { AppNotification } from '@/features/notifications/api/notifications'
 
-export type NotificationTone = 'primary' | 'info' | 'good' | 'warn' | 'bad' | 'neutral'
+type NotificationTone = 'primary' | 'info' | 'good' | 'warn' | 'bad' | 'neutral'
 
-export interface NotificationMeta {
+interface NotificationMeta {
   /** Category shown on the row and used by the page's filter chips. */
   category: string
   icon: LucideIcon
@@ -62,7 +62,7 @@ export const TONE_TILE: Record<NotificationTone, string> = {
   neutral: 'bg-surface-container-high text-on-surface-variant',
 }
 
-export type NotificationGroup = { label: string; items: AppNotification[] }
+type NotificationGroup = { label: string; items: AppNotification[] }
 
 /** Newest-first list split into Today / Yesterday / This week / Earlier. */
 export const groupByDay = (items: AppNotification[], now = new Date()): NotificationGroup[] => {

@@ -36,7 +36,7 @@ export async function generateProfessionalTaxReport(
   return { items: rows, total, page, limit };
 }
 
-export type ProfessionalTaxReportRow = Awaited<
+type ProfessionalTaxReportRow = Awaited<
   ReturnType<typeof generateProfessionalTaxReport>
 >['items'][number];
 

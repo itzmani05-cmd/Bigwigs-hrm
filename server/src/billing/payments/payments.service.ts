@@ -52,7 +52,7 @@ const PAYMENT_INCLUDE = {
 
 type PaymentRow = Prisma.PaymentGetPayload<{ include: typeof PAYMENT_INCLUDE }>;
 
-export interface AllocationInput {
+interface AllocationInput {
   invoiceId: string;
   amount: Prisma.Decimal;
 }

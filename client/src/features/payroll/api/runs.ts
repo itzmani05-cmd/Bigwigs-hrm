@@ -209,7 +209,7 @@ export interface AdjustmentInput {
   reason?: string
 }
 
-export interface RunList extends Paginated<RunSummary> {
+interface RunList extends Paginated<RunSummary> {
   stats: { total: number; draft: number; calculated: number; approved: number; finalized: number; cancelled: number }
 }
 

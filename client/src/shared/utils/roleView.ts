@@ -1,6 +1,6 @@
 import { useAuth } from '@/shared/context/AuthContext'
 
-export type RoleView = 'project-manager' | 'team-leader' | 'default'
+type RoleView = 'project-manager' | 'team-leader' | 'default'
 
 /** Roles that already get the org-wide admin experience, even if they also hold PM/TL. */
 const ORG_WIDE_ROLES = ['Super Admin', 'Admin', 'HR']

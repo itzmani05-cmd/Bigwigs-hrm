@@ -10,9 +10,9 @@ interface Presence {
   currentPath: string | null
 }
 
-export type UserActivity = Presence
+type UserActivity = Presence
 
-export interface ActivitySession {
+interface ActivitySession {
   id: string
   startedAt: string
   lastActiveAt: string

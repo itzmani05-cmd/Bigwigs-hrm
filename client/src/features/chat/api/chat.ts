@@ -37,12 +37,12 @@ export interface ChatChannelUnread {
   unreadCount: number
 }
 
-export interface ChatMessagePage {
+interface ChatMessagePage {
   items: ChatMessage[]
   hasMore: boolean
 }
 
-export type ChatEventType = 'message.created' | 'message.updated' | 'message.deleted'
+type ChatEventType = 'message.created' | 'message.updated' | 'message.deleted'
 
 export const CHAT_EVENT_TYPES: ChatEventType[] = ['message.created', 'message.updated', 'message.deleted']
 

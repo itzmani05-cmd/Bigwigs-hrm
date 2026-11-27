@@ -88,7 +88,7 @@ export async function generateLeaveLopReport(
   return { items: rows, total, page, limit };
 }
 
-export type LeaveLopReportRow = Awaited<
+type LeaveLopReportRow = Awaited<
   ReturnType<typeof generateLeaveLopReport>
 >['items'][number];
 

@@ -46,11 +46,11 @@ export interface BillingClient {
   updatedAt: string
 }
 
-export interface ClientListResult extends PaginatedResult<BillingClient> {
+interface ClientListResult extends PaginatedResult<BillingClient> {
   activeCount: number
 }
 
-export interface ClientDetail extends BillingClient {
+interface ClientDetail extends BillingClient {
   notes: string | null
   projectList: { id: string; name: string; projectCode: string; status: string }[]
   recentInvoices: {
@@ -93,7 +93,7 @@ export interface ClientPayload {
   notes?: string | null
 }
 
-export interface ClientQuery {
+interface ClientQuery {
   page: number
   limit: number
   search?: string

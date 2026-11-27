@@ -91,7 +91,7 @@ export async function generateCtcReport(
   return { items: rows, total, page, limit };
 }
 
-export type CtcReportRow = Awaited<
+type CtcReportRow = Awaited<
   ReturnType<typeof generateCtcReport>
 >['items'][number];
 

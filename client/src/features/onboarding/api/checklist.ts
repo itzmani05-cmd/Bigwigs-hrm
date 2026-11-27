@@ -7,7 +7,7 @@ export const fetchMyOnboarding = async () => (await api.get<Checklist | null>('/
 export const updateMyOnboardingItem = async (itemId: string, status: ChecklistItemStatus) =>
   (await api.patch<Checklist>(`/checklists/mine/items/${itemId}`, { status })).data
 
-export type TemplateType = 'ONBOARDING' | 'OFFBOARDING'
+type TemplateType = 'ONBOARDING' | 'OFFBOARDING'
 
 export interface ChecklistSummary {
   id: string

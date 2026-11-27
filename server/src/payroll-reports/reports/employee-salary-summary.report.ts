@@ -84,7 +84,7 @@ export async function generateEmployeeSalarySummary(
   return { items: rows, total, page, limit };
 }
 
-export type EmployeeSalarySummaryRow = Awaited<
+type EmployeeSalarySummaryRow = Awaited<
   ReturnType<typeof generateEmployeeSalarySummary>
 >['items'][number];
 

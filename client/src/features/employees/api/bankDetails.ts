@@ -1,7 +1,7 @@
 import { api } from '@/shared/api/client'
 
 type BankAccountType = 'SAVINGS' | 'CURRENT'
-export type BankChangeStatus = 'PENDING' | 'APPROVED' | 'REJECTED' | 'CANCELLED'
+type BankChangeStatus = 'PENDING' | 'APPROVED' | 'REJECTED' | 'CANCELLED'
 
 /** Bank details as every screen sees them: the account number is only ever masked. */
 export interface MaskedBankDetails {
@@ -27,7 +27,7 @@ export interface EmployeeBankDetails {
   history: BankChangeRequestView[]
 }
 
-export interface BankChangeInput {
+interface BankChangeInput {
   accountHolderName: string
   bankName: string
   branchName?: string
@@ -36,7 +36,7 @@ export interface BankChangeInput {
   accountType: BankAccountType
 }
 
-export interface BankApprovalRow extends BankChangeRequestView {
+interface BankApprovalRow extends BankChangeRequestView {
   employeeId?: string
   employee: {
     id: string

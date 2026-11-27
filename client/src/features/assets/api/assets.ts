@@ -125,12 +125,12 @@ export interface AssetDetail extends AssetListItem {
 
 export type AssetStatusCounts = Record<AssetStatus | 'ALL', number>
 
-export interface AssetListResult extends PaginatedResult<AssetListItem> {
+interface AssetListResult extends PaginatedResult<AssetListItem> {
   statusCounts: AssetStatusCounts
   stats: AssetStatusCounts
 }
 
-export interface AssetQuery {
+interface AssetQuery {
   page?: number
   limit?: number
   search?: string
@@ -178,7 +178,7 @@ export interface AssetRequestItem {
   reviewComments: string | null
 }
 
-export interface AssetRequestListResult extends PaginatedResult<AssetRequestItem> {
+interface AssetRequestListResult extends PaginatedResult<AssetRequestItem> {
   pendingCount: number
 }
 

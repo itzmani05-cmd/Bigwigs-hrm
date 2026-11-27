@@ -96,7 +96,7 @@ export async function fetchWorkSessions(attendanceId: string): Promise<WorkSessi
   return data
 }
 
-export interface MonthRange {
+interface MonthRange {
   fromDate: string
   toDate: string
 }
@@ -114,7 +114,7 @@ export async function fetchAttendanceForMonth(employeeId: string, month: Date): 
   return data.items
 }
 
-export interface AttendanceHistoryQuery {
+interface AttendanceHistoryQuery {
   employeeId: string
   month: Date
   page: number
@@ -130,7 +130,7 @@ export async function fetchAttendanceHistory(query: AttendanceHistoryQuery): Pro
   return data
 }
 
-export interface DailyAttendanceSummary {
+interface DailyAttendanceSummary {
   date: string
   checkedIn: number
   late: number
@@ -155,7 +155,7 @@ export async function fetchDailyAttendanceSummary(query: {
   return data.days
 }
 
-export interface TeamAttendanceQuery {
+interface TeamAttendanceQuery {
   range: MonthRange
   page: number
   limit: number

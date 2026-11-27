@@ -54,7 +54,7 @@ export const DEFAULT_SCAN_CONFIG: ScanConfig = {
   toleranceMinutes: 5,
 };
 
-export interface DetectedFlag {
+interface DetectedFlag {
   type: AuditFlagType;
   priority: AuditFlagPriority;
   fingerprint: string;

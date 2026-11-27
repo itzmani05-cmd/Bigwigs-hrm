@@ -55,7 +55,7 @@ const toRequestView = (request: BankDetailChangeRequest) => ({
   ...toMasked(request),
 });
 
-export interface PayrollBankDetails {
+interface PayrollBankDetails {
   accountHolderName: string;
   bankName: string;
   branchName: string | null;

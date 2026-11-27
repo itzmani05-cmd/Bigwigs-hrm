@@ -27,7 +27,7 @@ const applySchema = z
 
 type ApplyFormValues = z.infer<typeof applySchema>
 
-export const NEW_LEAVE_REQUEST_FORM_ID = 'new-leave-request-form'
+const NEW_LEAVE_REQUEST_FORM_ID = 'new-leave-request-form'
 
 const fieldClass =
   'h-12 w-full rounded-[14px] border border-border-base bg-header px-4 text-sm text-on-surface transition-colors hover:border-outline focus:border-sidebar-accent focus:outline-none focus:ring-[3px] focus:ring-sidebar-active'

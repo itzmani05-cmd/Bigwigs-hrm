@@ -1,6 +1,6 @@
 import type { ChecklistType } from '../../generated/prisma/client';
 
-export interface DefaultChecklistItem {
+interface DefaultChecklistItem {
   title: string;
   description?: string;
   kind: 'MANUAL' | 'AUTO';

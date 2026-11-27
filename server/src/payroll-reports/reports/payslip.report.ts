@@ -193,7 +193,7 @@ export async function generatePayslipReport(
   return { items: rows, total, page, limit };
 }
 
-export type PayslipReportRow = Awaited<
+type PayslipReportRow = Awaited<
   ReturnType<typeof generatePayslipReport>
 >['items'][number];
 

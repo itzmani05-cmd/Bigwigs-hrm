@@ -1,9 +1,9 @@
 /** Further ahead of the clock than this many percentage points reads as "ahead of schedule". */
 const AHEAD_MARGIN_POINTS = 10
 
-export type PaceState = 'ahead' | 'on-pace' | 'behind'
+type PaceState = 'ahead' | 'on-pace' | 'behind'
 
-export interface Pace {
+interface Pace {
   state: PaceState
   /** Percentage points between work done and time used; negative when the work trails. */
   gap: number

@@ -51,7 +51,7 @@ export async function generatePfReport(
   return { items: rows, total, page, limit };
 }
 
-export type PfReportRow = Awaited<
+type PfReportRow = Awaited<
   ReturnType<typeof generatePfReport>
 >['items'][number];
 

@@ -3,7 +3,7 @@ import { api } from '@/shared/api/client'
 
 // --- Overview -------------------------------------------------------------------
 
-export interface PayrollOverview {
+interface PayrollOverview {
   month: number
   year: number
   label: string

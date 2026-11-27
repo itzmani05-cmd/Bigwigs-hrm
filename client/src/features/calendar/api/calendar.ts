@@ -17,7 +17,7 @@ export interface CalendarLeave {
   halfDayType: string | null
 }
 
-export interface CalendarRangeData {
+interface CalendarRangeData {
   from: string
   to: string
   leaveScope: 'COMPANY' | 'TEAM'

@@ -98,7 +98,7 @@ export interface AuditFlagFilters {
   limit: number
 }
 
-export interface AuditScanResult {
+interface AuditScanResult {
   fromDate: string
   toDate: string
   attendanceRecords: number
@@ -109,7 +109,7 @@ export interface AuditScanResult {
   finishedAt: string
 }
 
-export interface AuditFlagSummary {
+interface AuditFlagSummary {
   openCount: number
   highPriorityOpenCount: number
   resolvedThisMonthCount: number
@@ -117,7 +117,7 @@ export interface AuditFlagSummary {
   lastScan: AuditScanResult | null
 }
 
-export interface AuditFlagFilterOptions {
+interface AuditFlagFilterOptions {
   departments: { id: string; name: string }[]
   assignees: { id: string; name: string }[]
 }

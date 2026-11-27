@@ -201,7 +201,7 @@ export async function generatePayrollRegister(
   };
 }
 
-export type PayrollRegisterRow = Awaited<
+type PayrollRegisterRow = Awaited<
   ReturnType<typeof generatePayrollRegister>
 >['items'][number];
 

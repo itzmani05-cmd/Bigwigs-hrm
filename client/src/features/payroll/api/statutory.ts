@@ -27,7 +27,7 @@ export interface StatutoryRuleRow {
   notes: string | null
 }
 
-export interface StatutoryRuleInput {
+interface StatutoryRuleInput {
   type: Exclude<StatutoryType, 'PROFESSIONAL_TAX'>
   name: string
   ruleVersion: string
@@ -40,7 +40,7 @@ export interface StatutoryRuleInput {
   notes?: string
 }
 
-export interface ProfessionalTaxInput {
+interface ProfessionalTaxInput {
   stateCode: string
   authorityName?: string
   effectiveFrom: string

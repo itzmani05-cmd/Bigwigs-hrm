@@ -1,4 +1,4 @@
-export type LetterType = 'RELIEVING' | 'EXPERIENCE';
+type LetterType = 'RELIEVING' | 'EXPERIENCE';
 
 export interface LetterData {
   company: string;

@@ -19,7 +19,7 @@ const MAX_LEAVE_SPAN_DAYS = 366;
 const DEFAULT_LIST_LIMIT = 200;
 const MAX_LIST_LIMIT = 500;
 
-export interface LeavePaging {
+interface LeavePaging {
   page?: number;
   limit?: number;
 }

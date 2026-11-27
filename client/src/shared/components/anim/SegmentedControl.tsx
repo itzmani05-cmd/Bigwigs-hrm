@@ -2,7 +2,7 @@ import { m } from 'motion/react'
 import { useId, type ReactNode } from 'react'
 import { spring } from '@/shared/utils/motion'
 
-export interface SegmentOption<T extends string> {
+interface SegmentOption<T extends string> {
   id: T
   label: ReactNode
   /** A small count after the label. */
@@ -29,7 +29,7 @@ interface SegmentedControlProps<T extends string> {
  * (Motion shared layout, spring stiffness 500 / damping 40). Reduced motion: the pill just
  * appears under the new option.
  */
-export const SegmentedControl = <T extends string>({
+const SegmentedControl = <T extends string>({
   options,
   value,
   onChange,

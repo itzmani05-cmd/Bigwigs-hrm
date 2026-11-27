@@ -11,7 +11,7 @@ import {
 } from '../auth/mail.service';
 import { PrismaService } from '../prisma/prisma.service';
 
-export interface NotificationInput {
+interface NotificationInput {
   type: string;
   title: string;
   body?: string | null;
@@ -23,7 +23,7 @@ export interface NotificationInput {
   email?: boolean;
 }
 
-export interface NotificationView {
+interface NotificationView {
   id: string;
   type: string;
   title: string;
@@ -33,7 +33,7 @@ export interface NotificationView {
   createdAt: Date;
 }
 
-export type NotificationStreamEvent =
+type NotificationStreamEvent =
   | { type: 'notification'; data: NotificationView }
   | { type: 'ping'; data: { at: string } };
 
@@ -236,7 +236,7 @@ export class NotificationsService implements OnModuleDestroy {
 }
 
 /** Subject prefix, lead-in sentence and button label for each emailed event. */
-export const EMAIL_OPTIONS: Record<string, NotificationEmailOptions> = {
+const EMAIL_OPTIONS: Record<string, NotificationEmailOptions> = {
   ROLE_REQUESTED: {
     category: 'Action required',
     intro: 'A new user signed up and is waiting for a role.',

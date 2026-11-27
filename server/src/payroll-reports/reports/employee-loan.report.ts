@@ -91,7 +91,7 @@ export async function generateEmployeeLoanReport(
   };
 }
 
-export type EmployeeLoanReportRow = Awaited<
+type EmployeeLoanReportRow = Awaited<
   ReturnType<typeof generateEmployeeLoanReport>
 >['items'][number];
 

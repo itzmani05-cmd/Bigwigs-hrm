@@ -4,7 +4,7 @@ import type { ChatMessageResponse } from './chat.types';
 
 type ChatEventType = 'message.created' | 'message.updated' | 'message.deleted';
 
-export interface ChatEvent {
+interface ChatEvent {
   type: ChatEventType;
   channelId: string;
   message: ChatMessageResponse;

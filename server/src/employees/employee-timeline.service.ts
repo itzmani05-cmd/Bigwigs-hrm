@@ -2,7 +2,7 @@ import { Injectable, NotFoundException } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service';
 import type { FieldChange } from './employee-changes';
 
-export type TimelineKind =
+type TimelineKind =
   | 'EMPLOYMENT'
   | 'PROFILE'
   | 'ROLE'
@@ -25,7 +25,7 @@ export interface TimelineEvent {
 }
 
 /** What the viewer may see; the sources they cannot see are never queried. */
-export interface TimelineAccess {
+interface TimelineAccess {
   isSelf: boolean;
   has: (key: string) => boolean;
 }

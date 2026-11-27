@@ -113,7 +113,7 @@ export const rangesOverlap = (
   bTo: string | null,
 ) => aFrom <= (bTo ?? '9999-12-31') && bFrom <= (aTo ?? '9999-12-31');
 
-export interface AuditActorEntry {
+interface AuditActorEntry {
   action: string;
   at: Date;
   actorId: string | null;

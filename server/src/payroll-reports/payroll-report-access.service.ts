@@ -16,7 +16,7 @@ import { RbacService } from '../rbac/rbac.service';
 export const PAYROLL_REPORTS_READ_PERMISSION = 'payroll-reports:read';
 export const PAYROLL_REPORTS_READ_ALL_PERMISSION = 'payroll-reports:read-all';
 
-export interface PayrollReportAccess {
+interface PayrollReportAccess {
   employeeId: string | null;
   isElevated: boolean;
 }

@@ -74,7 +74,7 @@ const slabTax = (income: number, regime: TaxRegime) => {
   return tax;
 };
 
-export interface AnnualTax {
+interface AnnualTax {
   taxBeforeRebate: number;
   rebate: number;
   surcharge: number;
@@ -135,7 +135,7 @@ export interface DeclarationAmounts {
   otherExemptions: number;
 }
 
-export interface TaxableIncomeInput {
+interface TaxableIncomeInput {
   regime: TaxRegime;
   annualGross: number;
   annualBasic: number;
@@ -146,7 +146,7 @@ export interface TaxableIncomeInput {
   declaration: DeclarationAmounts | null;
 }
 
-export interface TaxableIncome {
+interface TaxableIncome {
   exemptions: number;
   deductions: number;
   taxableIncome: number;

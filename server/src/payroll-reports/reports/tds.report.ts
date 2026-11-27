@@ -95,7 +95,7 @@ export async function generateTdsReport(
   return { items: rows, total, page, limit };
 }
 
-export type TdsReportRow = Awaited<
+type TdsReportRow = Awaited<
   ReturnType<typeof generateTdsReport>
 >['items'][number];
 

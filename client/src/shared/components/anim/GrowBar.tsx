@@ -163,5 +163,3 @@ export const GrowRing = ({ size, stroke, fraction, color, trackColor, children, 
     </span>
   )
 }
-
-export default GrowBar

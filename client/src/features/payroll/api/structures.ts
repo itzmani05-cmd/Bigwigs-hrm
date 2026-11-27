@@ -49,7 +49,7 @@ export interface StructureDetail {
   >
 }
 
-export interface StructureInput {
+interface StructureInput {
   name: string
   code: string
   description?: string
@@ -65,7 +65,7 @@ export interface SalaryBreakdown {
   totals: { earnings: number; deductions: number; employerContributions: number }
 }
 
-export interface StructureList extends Paginated<StructureSummary> {
+interface StructureList extends Paginated<StructureSummary> {
   stats: { total: number; active: number; inactive: number; assignedEmployees: number }
 }
 

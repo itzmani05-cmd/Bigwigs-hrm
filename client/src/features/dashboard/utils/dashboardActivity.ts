@@ -10,7 +10,7 @@ import {
   type LucideIcon,
 } from 'lucide-react'
 
-export interface ActionMeta {
+interface ActionMeta {
   title: string
   verb: string
   icon: LucideIcon

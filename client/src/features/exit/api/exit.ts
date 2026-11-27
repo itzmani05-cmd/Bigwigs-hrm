@@ -36,7 +36,7 @@ export interface EmployeeExit {
   }
 }
 
-export interface EmployeeExitDetail extends EmployeeExit {
+interface EmployeeExitDetail extends EmployeeExit {
   checklist: Checklist | null
 }
 
@@ -157,7 +157,7 @@ export interface ExitTask {
   }
 }
 
-export interface ExitTasksSummary {
+interface ExitTasksSummary {
   roles: ExitTaskRole[]
   tasks: Record<ExitTaskRole, ExitTask[]>
   overdue: number
@@ -179,7 +179,7 @@ export interface HandoverPreview {
 
 export type HandoverKind = 'reports' | 'teams' | 'projects' | 'tasks' | 'approvals'
 
-export interface HandoverResult {
+interface HandoverResult {
   reports: number
   teams: number
   projects: number

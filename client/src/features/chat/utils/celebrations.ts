@@ -12,7 +12,7 @@ const EMOJI_BY_KEYWORD: Array<[RegExp, string]> = [
   [/dussehra|navratri|durga|ganesh|rakhi|raksha/i, '🙏'],
 ]
 
-export interface Celebration {
+interface Celebration {
   key: string
   emoji: string
   text: string

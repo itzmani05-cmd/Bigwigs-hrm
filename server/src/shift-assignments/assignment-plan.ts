@@ -9,13 +9,13 @@ export interface AssignmentRange {
   to: string | null;
 }
 
-export interface NewAssignment {
+interface NewAssignment {
   shiftId: string;
   from: string;
   to: string | null;
 }
 
-export interface AssignmentPlan {
+interface AssignmentPlan {
   /** Existing rows whose end date moves earlier. */
   shorten: { id: string; to: string }[];
   /** Existing rows replaced outright (they started on the same day). */

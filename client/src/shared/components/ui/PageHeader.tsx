@@ -14,7 +14,7 @@ interface PageHeaderProps {
 }
 
 /** A tab bar a parent page hands to the PageHeader of the page it hosts, so the tabs sit under the title. */
-export const PageTabsContext = createContext<ReactNode>(null)
+const PageTabsContext = createContext<ReactNode>(null)
 
 /** The one page-title layout: h1 + subtitle on the left, actions on the right (tabs underneath when hosted). */
 const PageHeader = ({ title, subtitle, actions, breadcrumb, eyebrow, display = false }: PageHeaderProps) => {

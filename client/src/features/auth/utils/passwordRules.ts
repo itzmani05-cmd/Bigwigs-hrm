@@ -11,7 +11,7 @@ export const newPasswordSchema = z
   .regex(/[A-Za-z]/, 'Must contain a letter.')
   .regex(/\d/, 'Must contain a number.')
 
-export type PasswordStrength = { score: 0 | 1 | 2 | 3 | 4; label: string }
+type PasswordStrength = { score: 0 | 1 | 2 | 3 | 4; label: string }
 
 /** A rough 0–4 strength estimate for the meter; the real rules are enforced by newPasswordSchema. */
 export const getPasswordStrength = (password: string): PasswordStrength => {

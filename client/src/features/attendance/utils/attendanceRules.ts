@@ -4,7 +4,7 @@ import type { CalendarLeave } from '@/features/calendar/api/calendar'
 
 /** Pure attendance rules shared by the attendance screens, so every screen counts a day the same way. */
 
-export interface ApprovedLeaveDays {
+interface ApprovedLeaveDays {
   /** Every YYYY-MM-DD covered by approved leave, half days included. */
   all: Set<string>
   /** Only whole days off. A half-day leave still expects the person to turn up. */

@@ -13,7 +13,7 @@ export interface StickyNote {
   updatedAt: string
 }
 
-export interface StickyNoteList {
+interface StickyNoteList {
   notes: StickyNote[]
   archivedCount: number
 }

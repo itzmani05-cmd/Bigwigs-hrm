@@ -7,7 +7,7 @@ import { api } from '@/shared/api/client'
 // Reports
 // ---------------------------------------------------------------------------
 
-export interface DateRange {
+interface DateRange {
   from: string
   to: string
 }
@@ -18,7 +18,7 @@ interface Metric {
   changePct: number
 }
 
-export interface BillingSummary {
+interface BillingSummary {
   range: DateRange
   previousRange: DateRange
   totalInvoiced: Metric & { count: number; previousCount: number }
@@ -29,7 +29,7 @@ export interface BillingSummary {
   clients: { active: number; new: Metric }
 }
 
-export interface TrendPoint {
+interface TrendPoint {
   period: string
   label: string
   invoiced: number
@@ -60,13 +60,13 @@ interface UpcomingDue {
   balanceDue: number
 }
 
-export interface AgingReport {
+interface AgingReport {
   asOf: string
   buckets: { key: string; label: string; count: number; amount: number }[]
   total: number
 }
 
-export interface BillingOverview {
+interface BillingOverview {
   summary: BillingSummary
   revenueTrend: { range: DateRange; groupBy: string; items: TrendPoint[] }
   statusBreakdown: StatusBreakdown & { range: DateRange }

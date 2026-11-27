@@ -131,7 +131,7 @@ export async function generateBankTransferReport(
   };
 }
 
-export type BankTransferRow = Awaited<
+type BankTransferRow = Awaited<
   ReturnType<typeof generateBankTransferReport>
 >['items'][number];
 

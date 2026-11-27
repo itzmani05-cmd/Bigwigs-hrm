@@ -10,7 +10,7 @@ const permissions = { create: MANAGE, update: MANAGE, delete: MANAGE }
 // The register's filter dropdowns and add/edit forms read these lists too.
 const relatedQueryKeys = [['assets', 'filters']]
 
-export interface AssetCategoryRow extends AssetCount {
+interface AssetCategoryRow extends AssetCount {
   id: string
   name: string
   code: string

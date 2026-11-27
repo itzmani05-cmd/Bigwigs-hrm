@@ -1,7 +1,7 @@
 export type StatFormat = 'number' | 'percent' | 'currency' | 'duration' | 'decimal'
 
 /** Minutes -> "7h 30m". */
-export const formatDuration = (minutes: number) => {
+const formatDuration = (minutes: number) => {
   const total = Math.max(0, Math.round(minutes))
   const hours = Math.floor(total / 60)
   const rest = total % 60

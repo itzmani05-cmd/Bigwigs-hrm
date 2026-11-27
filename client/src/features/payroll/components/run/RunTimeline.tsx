@@ -59,7 +59,7 @@ export const Timeline = ({ run }: { run: RunDetail }) => {
   )
 }
 
-export const StepDot = ({ state, index }: { state: 'done' | 'current' | 'upcoming'; index: number }) => (
+const StepDot = ({ state, index }: { state: 'done' | 'current' | 'upcoming'; index: number }) => (
   <span
     data-fill={state === 'done' ? 'dot' : undefined}
     className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-xs font-bold ${

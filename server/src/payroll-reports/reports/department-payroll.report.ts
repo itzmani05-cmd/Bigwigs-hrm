@@ -170,7 +170,7 @@ export async function generateDepartmentPayroll(
   };
 }
 
-export type DepartmentPayrollRow = Awaited<
+type DepartmentPayrollRow = Awaited<
   ReturnType<typeof generateDepartmentPayroll>
 >['items'][number];
 

@@ -45,7 +45,7 @@ export const soonLabel = (request: LeaveRequest, today: Date) => {
   return { text: `In ${Math.round(days / 7)} weeks`, tone: 'later' as const }
 }
 
-export const TYPE_TONES = ['bg-primary/10 text-primary', 'bg-success/10 text-success-text', 'bg-warning/15 text-warning-text', 'bg-info/10 text-info-text']
+const TYPE_TONES = ['bg-primary/10 text-primary', 'bg-success/10 text-success-text', 'bg-warning/15 text-warning-text', 'bg-info/10 text-info-text']
 
 export const typeTone = (name: string) => {
   const lower = name.toLowerCase()

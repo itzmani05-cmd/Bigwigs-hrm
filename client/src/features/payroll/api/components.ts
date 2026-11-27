@@ -60,7 +60,7 @@ export type SalaryComponentInput = Partial<
   >
 > & { description?: string }
 
-export interface ComponentList extends Paginated<SalaryComponent> {
+interface ComponentList extends Paginated<SalaryComponent> {
   stats: { total: number; earning: number; deduction: number; employerContribution: number; reimbursement: number }
 }
 

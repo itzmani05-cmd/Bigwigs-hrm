@@ -43,7 +43,7 @@ export async function generateEsiReport(
   return { items: rows, total, page, limit };
 }
 
-export type EsiReportRow = Awaited<
+type EsiReportRow = Awaited<
   ReturnType<typeof generateEsiReport>
 >['items'][number];
 
