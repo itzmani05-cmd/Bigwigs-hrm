@@ -67,7 +67,7 @@ for (const node of sf.statements) {
 }
 
 // Used by hand-written frames even when the source never imported them.
-for (const [name, module, type] of [['ReactNode', 'react', true], ['useState', 'react', false], ['useRef', 'react', false], ['useMemo', 'react', false], ['useEffect', 'react', false]]) if (!registry.has(name)) registry.set(name, { module, kind: 'named', type });
+for (const [name, module, type] of [['ReactNode', 'react', true], ['useState', 'react', false], ['useRef', 'react', false], ['useMemo', 'react', false], ['useEffect', 'react', false], ['Dispatch', 'react', true], ['SetStateAction', 'react', true]]) if (!registry.has(name)) registry.set(name, { module, kind: 'named', type });
 
 const declNames = (node) => {
   if (ts.isVariableStatement(node)) return node.declarationList.declarations.flatMap((d) => ts.isIdentifier(d.name) ? [d.name.text] : d.name.elements.map((e) => e.name.getText(sf)));
