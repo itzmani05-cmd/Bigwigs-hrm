@@ -26,7 +26,9 @@ const TONE_BAR: Record<Tone, string> = {
 
 /** Small rounded status label. */
 export const Pill = ({ tone = 'neutral', children }: { tone?: Tone; children: ReactNode }) => (
-  <span className={`inline-flex shrink-0 items-center whitespace-nowrap rounded-full px-2 py-0.5 text-[11px] font-semibold ${TONE_PILL[tone]}`}>
+  <span
+    className={`inline-flex shrink-0 items-center whitespace-nowrap rounded-full px-2 py-0.5 text-[11px] font-semibold ${TONE_PILL[tone]}`}
+  >
     {children}
   </span>
 )
@@ -149,7 +151,10 @@ export const MeterRow = ({
       <span className="shrink-0 text-xs text-on-surface-variant">{caption}</span>
     </div>
     <div className="mt-1.5 h-1.5 w-full overflow-hidden rounded-full bg-surface-container-high">
-      <div className={`h-full rounded-full ${TONE_BAR[tone]}`} style={{ width: `${max ? Math.min(100, (value / max) * 100) : 0}%` }} />
+      <div
+        className={`h-full rounded-full ${TONE_BAR[tone]}`}
+        style={{ width: `${max ? Math.min(100, (value / max) * 100) : 0}%` }}
+      />
     </div>
   </div>
 )

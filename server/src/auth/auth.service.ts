@@ -261,7 +261,8 @@ export class AuthService {
       user: this.toSafeUser(user),
       employeeId: employee?.id ?? null,
       employeeCode: employee?.employeeCode ?? null,
-      setupRequired: Boolean(employee) && !employee?.setupCompletedAt && !exempt,
+      setupRequired:
+        Boolean(employee) && !employee?.setupCompletedAt && !exempt,
       permissions: Array.from(permissionKeys),
       roles,
       displayName: employee

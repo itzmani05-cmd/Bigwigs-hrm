@@ -26,9 +26,7 @@ export function useActivityTracking() {
   useEffect(() => {
     const sessionId = sessionIdRef.current
     const sendHeartbeat = () => {
-      api
-        .post('/activity/heartbeat', { sessionId, currentPath: window.location.pathname })
-        .catch(() => {})
+      api.post('/activity/heartbeat', { sessionId, currentPath: window.location.pathname }).catch(() => {})
     }
     let interval: ReturnType<typeof setInterval> | undefined
     const start = () => {

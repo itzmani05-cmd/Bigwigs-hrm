@@ -29,7 +29,6 @@ const schema = z.object({
 
 type FormValues = z.infer<typeof schema>
 
-
 const Field = ({
   label,
   required,
@@ -52,7 +51,9 @@ const Field = ({
     </span>
     {children}
     {error ? (
-      <span role="alert" className="mt-1.5 block text-xs text-danger-text">{error}</span>
+      <span role="alert" className="mt-1.5 block text-xs text-danger-text">
+        {error}
+      </span>
     ) : hint ? (
       <span className="mt-1.5 block text-xs text-on-surface-variant">{hint}</span>
     ) : null}
@@ -93,7 +94,10 @@ const NewProjectPageContent = () => {
     <div className="mx-auto max-w-3xl space-y-4">
       <PageHeader
         breadcrumb={
-          <Link to="/projects" className="inline-flex items-center gap-1 text-sm text-on-surface-variant hover:text-on-surface">
+          <Link
+            to="/projects"
+            className="inline-flex items-center gap-1 text-sm text-on-surface-variant hover:text-on-surface"
+          >
             <ArrowLeft size={14} /> Projects
           </Link>
         }

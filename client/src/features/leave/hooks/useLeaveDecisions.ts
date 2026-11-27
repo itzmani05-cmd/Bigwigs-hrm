@@ -21,22 +21,24 @@ export const useLeaveDecisions = ({ comments, visible, setChecked, setSelectedId
   const decide = useMutation({
     mutationFn: async ({ id, action }: { id: string; action: LeaveDecision }) =>
       api.post(`/leave-requests/${id}/${action}`, { comments: comments[id] || undefined }),
-      onSuccess: (_data, { id, action }) => {
-        setDecided((previous) => ({ ...previous, [id]: action }))
-        queryClient.invalidateQueries({ queryKey: ['leave-requests-pending'] })
-        queryClient.invalidateQueries({ queryKey: ['leave-requests-all'] })
-        setChecked((previous) => {
-          const next = new Set(previous)
-          next.delete(id)
-          return next
-        })
-        // Move on to the next request in the list.
-        const index = visible.findIndex((request) => request.id === id)
-        setSelectedId(visible[index + 1]?.id ?? visible[index - 1]?.id ?? null)
-        toast.success(`Leave request ${action === 'approve' ? 'approved' : action === 'reject' ? 'rejected' : 'sent back'}`)
-      },
-      onError: (err) => toastApiError(err, 'Could not update leave request.'),
-    })
+    onSuccess: (_data, { id, action }) => {
+      setDecided((previous) => ({ ...previous, [id]: action }))
+      queryClient.invalidateQueries({ queryKey: ['leave-requests-pending'] })
+      queryClient.invalidateQueries({ queryKey: ['leave-requests-all'] })
+      setChecked((previous) => {
+        const next = new Set(previous)
+        next.delete(id)
+        return next
+      })
+      // Move on to the next request in the list.
+      const index = visible.findIndex((request) => request.id === id)
+      setSelectedId(visible[index + 1]?.id ?? visible[index - 1]?.id ?? null)
+      toast.success(
+        `Leave request ${action === 'approve' ? 'approved' : action === 'reject' ? 'rejected' : 'sent back'}`,
+      )
+    },
+    onError: (err) => toastApiError(err, 'Could not update leave request.'),
+  })
 
   const approveSelected = useMutation({
     mutationFn: async (ids: string[]) => {

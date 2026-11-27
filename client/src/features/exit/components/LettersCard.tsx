@@ -33,7 +33,11 @@ const LettersCard = ({ exitId, canIssue }: { exitId: string; canIssue: boolean }
   const queryClient = useQueryClient()
   const queryKey = ['exit', exitId, 'letters']
 
-  const { data: issued = [], isLoading, error } = useQuery({
+  const {
+    data: issued = [],
+    isLoading,
+    error,
+  } = useQuery({
     queryKey,
     queryFn: async () => (await api.get<IssuedLetter[]>(`/exits/${exitId}/letters`)).data,
   })

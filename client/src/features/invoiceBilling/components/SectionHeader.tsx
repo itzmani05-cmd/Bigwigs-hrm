@@ -7,7 +7,11 @@ export const ViewAllLink = ({ to, onClick }: { to?: string; onClick?: () => void
       View All
     </Link>
   ) : (
-    <button type="button" onClick={onClick} className="shrink-0 text-caption font-semibold text-primary hover:underline">
+    <button
+      type="button"
+      onClick={onClick}
+      className="shrink-0 text-caption font-semibold text-primary hover:underline"
+    >
       View All
     </button>
   )

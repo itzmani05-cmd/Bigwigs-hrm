@@ -82,7 +82,12 @@ const HolidayForm = ({ holiday, onSaved, onCancel }: HolidayFormProps) => {
         <input type="checkbox" {...register('isOptional')} />
         Optional holiday (not counted as a day off for leave and attendance)
       </label>
-      <textarea className={`${inputClass} resize-none`} rows={2} placeholder="Description (optional)" {...register('description')} />
+      <textarea
+        className={`${inputClass} resize-none`}
+        rows={2}
+        placeholder="Description (optional)"
+        {...register('description')}
+      />
       {(errors.name || errors.holidayDate || errors.holidayType) && (
         <p className="text-sm text-danger-text">
           {errors.name?.message || errors.holidayDate?.message || errors.holidayType?.message}

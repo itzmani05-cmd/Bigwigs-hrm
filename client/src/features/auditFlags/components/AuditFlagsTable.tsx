@@ -27,11 +27,7 @@ const AuditFlagsTable = ({ flags, onSelect }: { flags: AuditFlag[]; onSelect: (f
         </thead>
         <tbody className="divide-y divide-border-base">
           {flags.map((flag) => (
-            <tr
-              key={flag.id}
-              onClick={() => onSelect(flag)}
-              className="cursor-pointer hover:bg-surface-container-low"
-            >
+            <tr key={flag.id} onClick={() => onSelect(flag)} className="cursor-pointer hover:bg-surface-container-low">
               <td className="whitespace-nowrap px-5 py-3 font-semibold text-on-surface">{flag.reference}</td>
               <td className="px-5 py-3">
                 <p className="font-semibold text-on-surface">{flag.employeeName}</p>

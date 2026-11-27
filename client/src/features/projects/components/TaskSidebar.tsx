@@ -51,8 +51,7 @@ const TaskSidebar = ({ task, members, canUpdate, canManageAssignees, actions, sh
 
       {showDates && (
         <p className="text-[11px] text-on-surface-variant">
-          Created {formatDate(task.createdAt)} · Updated{' '}
-          {formatDate(task.updatedAt)}
+          Created {formatDate(task.createdAt)} · Updated {formatDate(task.updatedAt)}
         </p>
       )}
     </div>

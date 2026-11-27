@@ -2,13 +2,7 @@ import type { Checklist } from '@/features/onboarding/components/ChecklistCard'
 import { api } from '@/shared/api/client'
 
 export type ExitStatus =
-  | 'SUBMITTED'
-  | 'MANAGER_APPROVED'
-  | 'REJECTED'
-  | 'WITHDRAWN'
-  | 'NOTICE_PERIOD'
-  | 'CLEARED'
-  | 'CLOSED'
+  'SUBMITTED' | 'MANAGER_APPROVED' | 'REJECTED' | 'WITHDRAWN' | 'NOTICE_PERIOD' | 'CLEARED' | 'CLOSED'
 
 export type ExitType = 'RESIGNATION' | 'TERMINATION' | 'RETIREMENT' | 'END_OF_CONTRACT'
 
@@ -76,10 +70,12 @@ export const fetchExit = async (id: string) => (await api.get<EmployeeExitDetail
 
 export const submitExit = async (body: { reason: string; requestedLastDay?: string }) =>
   (await api.post<EmployeeExit>('/exits', body)).data
-export const managerApproveExit = async (id: string) => (await api.post<EmployeeExit>(`/exits/${id}/manager-approve`)).data
+export const managerApproveExit = async (id: string) =>
+  (await api.post<EmployeeExit>(`/exits/${id}/manager-approve`)).data
 export const approveExit = async (id: string, body: { lastWorkingDay?: string; noticeDays?: number }) =>
   (await api.post<EmployeeExitDetail>(`/exits/${id}/approve`, body)).data
-export const rejectExit = async (id: string, note: string) => (await api.post<EmployeeExit>(`/exits/${id}/reject`, { note })).data
+export const rejectExit = async (id: string, note: string) =>
+  (await api.post<EmployeeExit>(`/exits/${id}/reject`, { note })).data
 export const withdrawExit = async (id: string) => (await api.post<EmployeeExit>(`/exits/${id}/withdraw`)).data
 export const revokeExitAccess = async (id: string, early: boolean) =>
   (await api.post<EmployeeExitDetail>(`/exits/${id}/revoke-access`, { early })).data

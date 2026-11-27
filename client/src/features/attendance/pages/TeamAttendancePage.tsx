@@ -72,7 +72,13 @@ const TeamAttendancePageContent = () => {
 
   return (
     <div className="space-y-5">
-      <PageHeader display eyebrow={eyebrow} title="Team attendance" subtitle={subtitle} actions={<div className="hidden xl:block">{controls}</div>} />
+      <PageHeader
+        display
+        eyebrow={eyebrow}
+        title="Team attendance"
+        subtitle={subtitle}
+        actions={<div className="hidden xl:block">{controls}</div>}
+      />
 
       <div className="xl:hidden">{controls}</div>
 

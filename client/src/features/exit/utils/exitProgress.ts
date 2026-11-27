@@ -24,7 +24,13 @@ export const STATUS_PILL: Record<ExitStatus, { className: string; dot: string }>
   WITHDRAWN: { className: 'bg-on-surface-variant/10 text-on-surface-variant', dot: 'var(--neutral-dot)' },
 }
 
-export const ROLE_LABEL: Record<string, string> = { HR: 'HR', IT: 'IT', MANAGER: 'Manager', EMPLOYEE: 'Employee', FINANCE: 'Payroll' }
+export const ROLE_LABEL: Record<string, string> = {
+  HR: 'HR',
+  IT: 'IT',
+  MANAGER: 'Manager',
+  EMPLOYEE: 'Employee',
+  FINANCE: 'Payroll',
+}
 
 export const day = (value: string) => parseISO(value.slice(0, 10))
 
@@ -60,7 +66,14 @@ export const stepsOf = (exit: EmployeeExit): Step[] => {
     {
       label: 'Manager',
       state: status === 'SUBMITTED' ? 'current' : exit.managerApprovedAt ? 'done' : approved ? 'skipped' : 'todo',
-      sub: status === 'SUBMITTED' ? 'Waiting' : exit.managerApprovedAt ? `Approved ${shortDate(exit.managerApprovedAt)}` : approved ? 'Skipped' : '',
+      sub:
+        status === 'SUBMITTED'
+          ? 'Waiting'
+          : exit.managerApprovedAt
+            ? `Approved ${shortDate(exit.managerApprovedAt)}`
+            : approved
+              ? 'Skipped'
+              : '',
     },
     {
       label: 'HR',
@@ -80,6 +93,11 @@ export const stepsOf = (exit: EmployeeExit): Step[] => {
   ]
 }
 
-export const SEGMENT_COLOR: Record<StepState, string> = { done: 'var(--success-dot)', current: 'var(--accent)', todo: 'var(--chart-track)', skipped: 'var(--neutral-dot)' }
+export const SEGMENT_COLOR: Record<StepState, string> = {
+  done: 'var(--success-dot)',
+  current: 'var(--accent)',
+  todo: 'var(--chart-track)',
+  skipped: 'var(--neutral-dot)',
+}
 
 export const pillButton = 'h-11 rounded-full px-5 text-sm font-semibold transition disabled:opacity-60'

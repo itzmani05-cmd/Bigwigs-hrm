@@ -27,7 +27,10 @@ const LINE_WIDTHS = ['w-full', 'w-11/12', 'w-4/5', 'w-2/3', 'w-3/4', 'w-1/2']
 export const SkeletonText = ({ lines = 3, className = '' }: { lines?: number; className?: string }) => (
   <div className={`flex flex-col gap-2 ${className}`}>
     {Array.from({ length: lines }, (_, index) => (
-      <Skeleton key={index} className={`h-3.5 ${index === lines - 1 && lines > 1 ? 'w-1/2' : LINE_WIDTHS[index % LINE_WIDTHS.length]}`} />
+      <Skeleton
+        key={index}
+        className={`h-3.5 ${index === lines - 1 && lines > 1 ? 'w-1/2' : LINE_WIDTHS[index % LINE_WIDTHS.length]}`}
+      />
     ))}
   </div>
 )
@@ -57,7 +60,11 @@ export const TableSkeleton = ({
       )}
       <div className="divide-y divide-border-base">
         {Array.from({ length: rows }, (_, row) => (
-          <div key={row} className="anim-fade grid items-center gap-4 px-5 py-3.5" style={{ ...template, animationDelay: `${row * 45}ms` }}>
+          <div
+            key={row}
+            className="anim-fade grid items-center gap-4 px-5 py-3.5"
+            style={{ ...template, animationDelay: `${row * 45}ms` }}
+          >
             {Array.from({ length: columns }, (_, column) =>
               column === 0 ? (
                 <div key={column} className="flex min-w-0 items-center gap-3">
@@ -100,7 +107,11 @@ export const ListSkeleton = ({
         key={index}
         className={`flex items-center gap-3 ${variant === 'boxed' ? 'rounded-control bg-bg-subtle p-3' : 'py-2.5 first:pt-0 last:pb-0'}`}
       >
-        {avatar && <Skeleton className={variant === 'boxed' ? 'h-12 w-12 shrink-0 rounded-control' : 'h-9 w-9 shrink-0 rounded-full'} />}
+        {avatar && (
+          <Skeleton
+            className={variant === 'boxed' ? 'h-12 w-12 shrink-0 rounded-control' : 'h-9 w-9 shrink-0 rounded-full'}
+          />
+        )}
         <div className="min-w-0 flex-1 space-y-1.5">
           <Skeleton className={`h-3.5 ${COLUMN_WIDTHS[index % COLUMN_WIDTHS.length]}`} />
           <Skeleton className="h-3 w-1/3" />
@@ -147,7 +158,13 @@ export const CardSkeleton = ({
 
 const BAR_HEIGHTS = ['h-2/5', 'h-3/5', 'h-1/2', 'h-4/5', 'h-3/4', 'h-2/3']
 
-export const ChartSkeleton = ({ className = 'h-64', label = 'Loading chart' }: { className?: string; label?: string }) => (
+export const ChartSkeleton = ({
+  className = 'h-64',
+  label = 'Loading chart',
+}: {
+  className?: string
+  label?: string
+}) => (
   <SkeletonRegion label={label} className={`flex items-end gap-3 px-2 ${className}`}>
     {BAR_HEIGHTS.map((height, index) => (
       <div key={index} className="flex h-full flex-1 items-end gap-1">
@@ -175,13 +192,7 @@ export const ChatSkeleton = ({ rows = 6 }: { rows?: number }) => (
   </SkeletonRegion>
 )
 
-export const DetailPageSkeleton = ({
-  tiles = 0,
-  label = 'Loading page',
-}: {
-  tiles?: number
-  label?: string
-}) => (
+export const DetailPageSkeleton = ({ tiles = 0, label = 'Loading page' }: { tiles?: number; label?: string }) => (
   <SkeletonRegion label={label} className="flex flex-col gap-6">
     <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
       <div className="flex items-center gap-3">
@@ -199,7 +210,10 @@ export const DetailPageSkeleton = ({
     {tiles > 0 && (
       <div className="grid grid-cols-2 gap-gutter lg:grid-cols-4">
         {Array.from({ length: tiles }, (_, index) => (
-          <div key={index} className="flex items-start gap-3 rounded-surface border border-border-base bg-surface-container-lowest shadow-sm p-4">
+          <div
+            key={index}
+            className="flex items-start gap-3 rounded-surface border border-border-base bg-surface-container-lowest shadow-sm p-4"
+          >
             <Skeleton className="h-11 w-11 shrink-0 rounded-control" />
             <div className="flex-1 space-y-2 pt-1">
               <Skeleton className="h-6 w-16" />

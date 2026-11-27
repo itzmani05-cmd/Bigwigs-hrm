@@ -14,10 +14,22 @@ interface InvoiceStatusPanelProps {
 }
 
 /** The invoice-status donut, or "No invoices yet" when there are none to count. */
-const InvoiceStatusPanel = ({ data, total, heightClass = 'h-44', innerRadius, outerRadius }: InvoiceStatusPanelProps) =>
+const InvoiceStatusPanel = ({
+  data,
+  total,
+  heightClass = 'h-44',
+  innerRadius,
+  outerRadius,
+}: InvoiceStatusPanelProps) =>
   total > 0 ? (
     <LazyChart heightClass={heightClass}>
-      <InvoiceStatusDonut data={data} total={total} heightClass={heightClass} innerRadius={innerRadius} outerRadius={outerRadius} />
+      <InvoiceStatusDonut
+        data={data}
+        total={total}
+        heightClass={heightClass}
+        innerRadius={innerRadius}
+        outerRadius={outerRadius}
+      />
     </LazyChart>
   ) : (
     <>

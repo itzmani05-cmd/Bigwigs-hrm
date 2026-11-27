@@ -28,7 +28,10 @@ vi.mock('@/shared/api/client', async (importOriginal) => ({
 vi.mock('sonner', () => ({ toast: { success: vi.fn(), info: vi.fn(), error: vi.fn() } }))
 
 const FULL = {
-  reports: [{ id: 'r1', name: 'Ravi' }, { id: 'r2', name: 'Sita' }],
+  reports: [
+    { id: 'r1', name: 'Ravi' },
+    { id: 'r2', name: 'Sita' },
+  ],
   teams: [{ id: 't1', name: 'Platform' }],
   projects: [{ id: 'p1', name: 'HRM' }],
   openTasks: 4,
@@ -43,7 +46,15 @@ const chooseManager = async () => {
 describe('HandoverCard', () => {
   beforeEach(() => {
     handover.mockReset()
-    handover.mockResolvedValue({ reports: 2, teams: 1, projects: 1, tasks: 4, approvals: 2, skippedApprovals: 0, newManager: 'Meera S' })
+    handover.mockResolvedValue({
+      reports: 2,
+      teams: 1,
+      projects: 1,
+      tasks: 4,
+      approvals: 2,
+      skippedApprovals: 0,
+      newManager: 'Meera S',
+    })
     state.preview = FULL
   })
 

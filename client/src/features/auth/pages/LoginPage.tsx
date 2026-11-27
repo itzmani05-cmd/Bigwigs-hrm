@@ -90,7 +90,10 @@ const LoginPage = () => {
           }}
         />
         <div className="-mt-1 flex justify-end">
-          <Link to="/forgot-password" className="text-sm font-medium text-on-surface transition-colors hover:text-primary hover:underline">
+          <Link
+            to="/forgot-password"
+            className="text-sm font-medium text-on-surface transition-colors hover:text-primary hover:underline"
+          >
             Forgot Password?
           </Link>
         </div>
@@ -110,7 +113,10 @@ const LoginPage = () => {
       </form>
       <p className="mt-6 text-center text-sm text-on-surface">
         Don&apos;t have an account?{' '}
-        <Link to="/signup" className="font-semibold text-primary transition-colors hover:text-surface-tint hover:underline">
+        <Link
+          to="/signup"
+          className="font-semibold text-primary transition-colors hover:text-surface-tint hover:underline"
+        >
           Sign up
         </Link>
       </p>

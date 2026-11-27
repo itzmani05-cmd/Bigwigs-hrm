@@ -57,11 +57,23 @@ const RateCell = ({ rate }: { rate: number | null }) => (
   </div>
 )
 
-const MemberDrawer = ({ member, weekDays, onClose }: { member: TeamMember; weekDays: string[]; onClose: () => void }) => (
+const MemberDrawer = ({
+  member,
+  weekDays,
+  onClose,
+}: {
+  member: TeamMember
+  weekDays: string[]
+  onClose: () => void
+}) => (
   <Drawer
     title={
       <span className="flex items-center gap-3">
-        <Avatar name={member.name} src={employeePhotoSrc(member.id, member.profilePhotoUrl)} seed={seedFor(member.id)} />
+        <Avatar
+          name={member.name}
+          src={employeePhotoSrc(member.id, member.profilePhotoUrl)}
+          seed={seedFor(member.id)}
+        />
         <span>
           <span className="block">{member.name}</span>
           <span className="block text-sm font-normal text-on-surface-variant">
@@ -114,7 +126,10 @@ const MemberDrawer = ({ member, weekDays, onClose }: { member: TeamMember; weekD
       <section className="space-y-3">
         <h3 className="text-xs font-semibold uppercase text-on-surface-variant">Last 30 days</h3>
         <ProgressBar label={`Attendance ${rateLabel(member.attendanceRate)}`} percent={member.attendanceRate ?? 0} />
-        <ProgressBar label={`On-time check-ins ${rateLabel(member.punctualityRate)}`} percent={member.punctualityRate ?? 0} />
+        <ProgressBar
+          label={`On-time check-ins ${rateLabel(member.punctualityRate)}`}
+          percent={member.punctualityRate ?? 0}
+        />
       </section>
 
       <section>
@@ -179,9 +194,12 @@ const MyTeamPageContent = () => {
       filter === 'ALL' || (filter === 'WORKING' ? isWorkingToday(member.status) : member.status === filter)
     const matchesSearch =
       !query ||
-      [member.name, member.designation ?? '', member.employeeCode, ...member.projects.map((project) => project.name)].some(
-        (field) => field.toLowerCase().includes(query),
-      )
+      [
+        member.name,
+        member.designation ?? '',
+        member.employeeCode,
+        ...member.projects.map((project) => project.name),
+      ].some((field) => field.toLowerCase().includes(query))
     return matchesFilter && matchesSearch
   })
   const selected = data.members.find((member) => member.id === selectedId) ?? null
@@ -232,9 +250,15 @@ const MyTeamPageContent = () => {
         </div>
 
         {data.members.length === 0 ? (
-          <EmptyState message="Nobody reports to you yet." hint="Team members appear here when you lead a team, have direct reports, or manage a project." />
+          <EmptyState
+            message="Nobody reports to you yet."
+            hint="Team members appear here when you lead a team, have direct reports, or manage a project."
+          />
         ) : members.length === 0 ? (
-          <EmptyState message="No team members match these filters." hint="Try a different search, or clear the filters." />
+          <EmptyState
+            message="No team members match these filters."
+            hint="Try a different search, or clear the filters."
+          />
         ) : (
           <div className="overflow-x-auto table-scroll">
             <table className="w-full min-w-[820px] text-left text-sm">
@@ -251,10 +275,19 @@ const MyTeamPageContent = () => {
               </thead>
               <tbody className="divide-y divide-border-base">
                 {members.map((member) => (
-                  <tr key={member.id} onClick={() => setSelectedId(member.id)} className="cursor-pointer hover:bg-surface-container-low">
+                  <tr
+                    key={member.id}
+                    onClick={() => setSelectedId(member.id)}
+                    className="cursor-pointer hover:bg-surface-container-low"
+                  >
                     <td className="px-5 py-3">
                       <div className="flex items-center gap-3">
-                        <Avatar name={member.name} src={employeePhotoSrc(member.id, member.profilePhotoUrl)} seed={seedFor(member.id)} size="sm" />
+                        <Avatar
+                          name={member.name}
+                          src={employeePhotoSrc(member.id, member.profilePhotoUrl)}
+                          seed={seedFor(member.id)}
+                          size="sm"
+                        />
                         <div className="min-w-0">
                           <button
                             type="button"
@@ -266,7 +299,9 @@ const MyTeamPageContent = () => {
                           >
                             {member.name}
                           </button>
-                          <p className="truncate text-xs text-on-surface-variant">{member.designation ?? member.employeeCode}</p>
+                          <p className="truncate text-xs text-on-surface-variant">
+                            {member.designation ?? member.employeeCode}
+                          </p>
                         </div>
                       </div>
                     </td>

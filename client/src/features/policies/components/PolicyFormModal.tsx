@@ -18,7 +18,6 @@ import {
 import { Modal } from '@/shared/components/ui/Modal'
 import { inputClass } from '@/shared/components/ui/formStyles'
 
-
 const schema = (isEdit: boolean) =>
   z.object({
     title: z.string().trim().min(1, 'Title is required').max(200, 'Title must be 200 characters or fewer'),
@@ -86,11 +85,20 @@ const PolicyFormModal = ({ policy, onClose }: PolicyFormModalProps) => {
   })
 
   return (
-    <Modal title={isEdit ? 'Edit policy' : 'Upload policy'} subtitle={isEdit ? 'Change the details, or replace the document.' : 'Add a document everyone can read.'} onClose={onClose} widthClassName="max-w-xl">
+    <Modal
+      title={isEdit ? 'Edit policy' : 'Upload policy'}
+      subtitle={isEdit ? 'Change the details, or replace the document.' : 'Add a document everyone can read.'}
+      onClose={onClose}
+      widthClassName="max-w-xl"
+    >
       <form className="space-y-5" onSubmit={handleSubmit((values) => save.mutate(values))} noValidate>
         <label className="block">
           <span className="mb-1.5 block text-sm font-semibold text-on-surface">Title</span>
-          <input className={`${inputClass} h-11 rounded-[12px]`} placeholder="e.g. Leave policy 2026" {...register('title')} />
+          <input
+            className={`${inputClass} h-11 rounded-[12px]`}
+            placeholder="e.g. Leave policy 2026"
+            {...register('title')}
+          />
           {errors.title && <span className="mt-1 block text-xs text-danger-text">{errors.title.message}</span>}
         </label>
 
@@ -121,7 +129,9 @@ const PolicyFormModal = ({ policy, onClose }: PolicyFormModalProps) => {
             placeholder="What this policy covers and who it applies to"
             {...register('description')}
           />
-          {errors.description && <span className="mt-1 block text-xs text-danger-text">{errors.description.message}</span>}
+          {errors.description && (
+            <span className="mt-1 block text-xs text-danger-text">{errors.description.message}</span>
+          )}
         </label>
 
         <label className="block">
@@ -132,10 +142,20 @@ const PolicyFormModal = ({ policy, onClose }: PolicyFormModalProps) => {
             </span>
           </span>
           <span className="flex cursor-pointer flex-col items-center gap-1 rounded-[12px] border border-dashed border-outline bg-page/50 px-4 py-6 text-center transition hover:border-accent hover:bg-accent-tint-2">
-            {picked ? <FileText size={24} className="text-accent" aria-hidden="true" /> : <UploadCloud size={24} className="text-accent" aria-hidden="true" />}
-            <span className="text-sm font-semibold text-on-surface">{picked ? picked.name : isEdit ? 'Click to choose a replacement' : 'Click to choose a file'}</span>
+            {picked ? (
+              <FileText size={24} className="text-accent" aria-hidden="true" />
+            ) : (
+              <UploadCloud size={24} className="text-accent" aria-hidden="true" />
+            )}
+            <span className="text-sm font-semibold text-on-surface">
+              {picked ? picked.name : isEdit ? 'Click to choose a replacement' : 'Click to choose a file'}
+            </span>
             <span className="text-xs text-on-surface-variant">
-              {picked ? `${(picked.size / 1024 / 1024).toFixed(picked.size > 1024 * 1024 ? 1 : 2)} MB` : isEdit && policy?.fileName ? `Current file: ${policy.fileName}` : 'Drag and drop works too'}
+              {picked
+                ? `${(picked.size / 1024 / 1024).toFixed(picked.size > 1024 * 1024 ? 1 : 2)} MB`
+                : isEdit && policy?.fileName
+                  ? `Current file: ${policy.fileName}`
+                  : 'Drag and drop works too'}
             </span>
             <input type="file" accept={POLICY_FILE_ACCEPT} className="sr-only" {...register('file')} />
           </span>
@@ -148,7 +168,11 @@ const PolicyFormModal = ({ policy, onClose }: PolicyFormModalProps) => {
         </label>
 
         <div className="flex justify-end gap-2 border-t border-border-base pt-4">
-          <button type="button" onClick={onClose} className="h-11 rounded-full px-5 text-sm font-semibold text-on-surface-variant hover:bg-page">
+          <button
+            type="button"
+            onClick={onClose}
+            className="h-11 rounded-full px-5 text-sm font-semibold text-on-surface-variant hover:bg-page"
+          >
             Cancel
           </button>
           <button

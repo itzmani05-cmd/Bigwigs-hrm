@@ -103,10 +103,17 @@ const AddToProjectModal = ({
   })
 
   return (
-    <Modal title="Add to project" subtitle="Pick a project and the role this employee will have on it." onClose={onClose}>
+    <Modal
+      title="Add to project"
+      subtitle="Pick a project and the role this employee will have on it."
+      onClose={onClose}
+    >
       <div className="flex flex-col gap-4">
         <label className="relative block">
-          <Search size={15} className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-on-surface-variant" />
+          <Search
+            size={15}
+            className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-on-surface-variant"
+          />
           <input
             autoFocus
             value={search}
@@ -117,7 +124,11 @@ const AddToProjectModal = ({
           />
         </label>
 
-        <div className="max-h-64 overflow-y-auto rounded-control border border-border-base" role="listbox" aria-label="Projects">
+        <div
+          className="max-h-64 overflow-y-auto rounded-control border border-border-base"
+          role="listbox"
+          aria-label="Projects"
+        >
           {isLoading ? (
             <p className="px-4 py-6 text-center text-sm text-on-surface-variant">Loading projects…</p>
           ) : candidates.length === 0 ? (
@@ -214,13 +225,18 @@ const StintRow = ({ stint }: { stint: ProjectStint }) => {
     <li className="flex flex-col gap-3 py-4 first:pt-0 last:pb-0 sm:flex-row sm:items-start sm:justify-between">
       <div className="min-w-0">
         <div className="flex flex-wrap items-center gap-2">
-          <Link to={`/projects/${project.id}`} className="truncate text-sm font-semibold text-on-surface hover:text-primary hover:underline">
+          <Link
+            to={`/projects/${project.id}`}
+            className="truncate text-sm font-semibold text-on-surface hover:text-primary hover:underline"
+          >
             {project.name}
           </Link>
           <span className="text-caption rounded-control border border-border-base bg-surface-container-high px-2 py-0.5 text-on-surface-variant">
             {project.projectCode}
           </span>
-          <span className="rounded-full bg-primary/10 px-2 py-0.5 text-xs font-semibold text-primary">{formatEnum(stint.role)}</span>
+          <span className="rounded-full bg-primary/10 px-2 py-0.5 text-xs font-semibold text-primary">
+            {formatEnum(stint.role)}
+          </span>
           {project.isArchived && (
             <span className="rounded-full bg-outline/10 px-2 py-0.5 text-xs font-semibold text-outline">Archived</span>
           )}
@@ -233,9 +249,7 @@ const StintRow = ({ stint }: { stint: ProjectStint }) => {
       </div>
       <div className="flex shrink-0 flex-wrap items-center gap-x-4 gap-y-1 text-xs text-on-surface-variant sm:justify-end">
         <ProjectStatusDot status={project.status} showLabel />
-        <span>
-          {assigned === 0 ? 'No tasks' : `${completed}/${assigned} task${assigned === 1 ? '' : 's'} done`}
-        </span>
+        <span>{assigned === 0 ? 'No tasks' : `${completed}/${assigned} task${assigned === 1 ? '' : 's'} done`}</span>
       </div>
     </li>
   )

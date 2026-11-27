@@ -44,7 +44,11 @@ const EmployeePicker = ({ value, onChange }: { value: string[]; onChange: (ids: 
           aria-label="Search employees"
           className={inputClass}
         />
-        <button type="button" onClick={toggleVisible} className="shrink-0 text-xs font-semibold text-primary hover:underline">
+        <button
+          type="button"
+          onClick={toggleVisible}
+          className="shrink-0 text-xs font-semibold text-primary hover:underline"
+        >
           {allVisibleSelected ? 'Clear shown' : 'Select shown'}
         </button>
       </div>
@@ -62,7 +66,9 @@ const EmployeePicker = ({ value, onChange }: { value: string[]; onChange: (ids: 
             </label>
           </li>
         ))}
-        {!isLoading && visible.length === 0 && <li className="px-3 py-2 text-sm text-on-surface-variant">No employees match.</li>}
+        {!isLoading && visible.length === 0 && (
+          <li className="px-3 py-2 text-sm text-on-surface-variant">No employees match.</li>
+        )}
       </ul>
       <p className="border-t border-border-base px-3 py-1.5 text-xs text-on-surface-variant">{value.length} selected</p>
     </div>

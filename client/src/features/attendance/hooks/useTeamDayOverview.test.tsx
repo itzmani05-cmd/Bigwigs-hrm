@@ -21,7 +21,16 @@ vi.mock('@/features/calendar/api/calendar', async (importOriginal) => ({
 }))
 
 const person = (id: string, over: Partial<Employee> = {}) =>
-  ({ id, firstName: id, lastName: '', displayName: null, employeeCode: `BW-${id}`, employmentStatus: 'ACTIVE', departmentId: 'dev', ...over }) as Employee
+  ({
+    id,
+    firstName: id,
+    lastName: '',
+    displayName: null,
+    employeeCode: `BW-${id}`,
+    employmentStatus: 'ACTIVE',
+    departmentId: 'dev',
+    ...over,
+  }) as Employee
 
 const everyone = [
   person('present'),
@@ -33,7 +42,14 @@ const everyone = [
   person('left', { employmentStatus: 'TERMINATED' }),
 ]
 
-const noFilters = { view: 'day', status: '', departmentId: '', shiftId: '', employeeId: '', debouncedSearch: '' } as unknown as TeamAttendanceFiltersState
+const noFilters = {
+  view: 'day',
+  status: '',
+  departmentId: '',
+  shiftId: '',
+  employeeId: '',
+  debouncedSearch: '',
+} as unknown as TeamAttendanceFiltersState
 
 const day = periodOf('day', new Date(2026, 9, 7))
 
@@ -41,7 +57,9 @@ const day = periodOf('day', new Date(2026, 9, 7))
 const notCheckedIn = async (filters: Partial<TeamAttendanceFiltersState> = {}) => {
   const queryClient = createTestQueryClient()
   const { result } = renderHook(() => useTeamDayOverview({ ...noFilters, ...filters }, day, everyone), {
-    wrapper: ({ children }: { children: ReactNode }) => <QueryClientProvider client={queryClient}>{children}</QueryClientProvider>,
+    wrapper: ({ children }: { children: ReactNode }) => (
+      <QueryClientProvider client={queryClient}>{children}</QueryClientProvider>
+    ),
   })
   await waitFor(() => expect(queryClient.isFetching()).toBe(0))
   await waitFor(() => expect(result.current.loading.records).toBe(false))

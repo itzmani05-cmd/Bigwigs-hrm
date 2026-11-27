@@ -103,7 +103,8 @@ export const useProjectStatuses = () => {
   return useQuery({
     queryKey: ['dash', 'projects'],
     queryFn: async () =>
-      (await api.get<{ items: Array<{ id: string; status: string }> }>('/projects', { params: { limit: 200 } })).data.items,
+      (await api.get<{ items: Array<{ id: string; status: string }> }>('/projects', { params: { limit: 200 } })).data
+        .items,
     enabled: hasPermission('projects:read'),
     staleTime: 60_000,
     retry: false,

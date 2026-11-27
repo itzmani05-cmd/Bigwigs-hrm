@@ -93,7 +93,11 @@ const MonthGrid = ({
                     onClick={() => onSelectItem(item)}
                     className={`truncate rounded-control px-1 py-0.5 text-left text-[11px] font-semibold transition hover:opacity-80 ${itemChipClass(item).chip}`}
                   >
-                    {item.kind === 'birthday' ? `${item.birthday.name}'s birthday` : item.kind === 'leave' ? `${item.leave.employeeName}` : itemTitle(item)}
+                    {item.kind === 'birthday'
+                      ? `${item.birthday.name}'s birthday`
+                      : item.kind === 'leave'
+                        ? `${item.leave.employeeName}`
+                        : itemTitle(item)}
                   </button>
                 ))}
                 {hidden > 0 && (
@@ -130,7 +134,9 @@ const MiniMonth = ({
   const days = eachDayOfInterval({ start: startOfWeek(startOfMonth(month)), end: endOfWeek(endOfMonth(month)) })
 
   return (
-    <div className={`rounded-control border p-3 transition-colors ${selected ? 'border-primary bg-primary/5' : 'border-border-base'}`}>
+    <div
+      className={`rounded-control border p-3 transition-colors ${selected ? 'border-primary bg-primary/5' : 'border-border-base'}`}
+    >
       <button type="button" onClick={onSelect} className="mb-2 text-body-semibold text-on-surface hover:text-primary">
         {format(month, 'MMMM')}
       </button>
@@ -146,7 +152,13 @@ const MiniMonth = ({
           const first = items.find((item) => item.kind !== 'leave' && item.kind !== 'birthday') ?? items[0]
           const hasBirthday = items.some((item) => item.kind === 'birthday')
           const fill =
-            first?.kind === 'birthday' ? BIRTHDAY_FILL : first?.kind === 'leave' ? 'bg-info/15 text-info-text' : first ? itemChipClass(first).chip : ''
+            first?.kind === 'birthday'
+              ? BIRTHDAY_FILL
+              : first?.kind === 'leave'
+                ? 'bg-info/15 text-info-text'
+                : first
+                  ? itemChipClass(first).chip
+                  : ''
 
           return (
             <div
@@ -161,7 +173,9 @@ const MiniMonth = ({
               >
                 {format(day, 'd')}
               </span>
-              {hasBirthday && fill !== BIRTHDAY_FILL && <span className="absolute -bottom-0.5 h-1 w-1 rounded-full bg-secondary" />}
+              {hasBirthday && fill !== BIRTHDAY_FILL && (
+                <span className="absolute -bottom-0.5 h-1 w-1 rounded-full bg-secondary" />
+              )}
             </div>
           )
         })}
@@ -170,7 +184,15 @@ const MiniMonth = ({
   )
 }
 
-const CalendarView = ({ anchor, onAnchorChange, dayMap, birthdayMap, loading, onSelectItem, onSelectDay }: CalendarViewProps) => {
+const CalendarView = ({
+  anchor,
+  onAnchorChange,
+  dayMap,
+  birthdayMap,
+  loading,
+  onSelectItem,
+  onSelectDay,
+}: CalendarViewProps) => {
   const yearListRef = useRef<HTMLDivElement>(null)
   const monthRefs = useRef<Map<number, HTMLDivElement>>(new Map())
 
@@ -199,7 +221,9 @@ const CalendarView = ({ anchor, onAnchorChange, dayMap, birthdayMap, loading, on
             >
               <ChevronLeft size={20} />
             </button>
-            <h3 className="min-w-[9rem] text-center text-section-heading text-on-surface">{format(anchor, 'MMMM yyyy')}</h3>
+            <h3 className="min-w-[9rem] text-center text-section-heading text-on-surface">
+              {format(anchor, 'MMMM yyyy')}
+            </h3>
             <button
               type="button"
               onClick={() => onAnchorChange(addMonths(anchor, 1))}
@@ -217,7 +241,13 @@ const CalendarView = ({ anchor, onAnchorChange, dayMap, birthdayMap, loading, on
             </button>
             {loading && <span className="text-xs text-on-surface-variant">Loading…</span>}
           </div>
-          <MonthGrid anchor={anchor} dayMap={dayMap} birthdayMap={birthdayMap} onSelectItem={onSelectItem} onSelectDay={onSelectDay} />
+          <MonthGrid
+            anchor={anchor}
+            dayMap={dayMap}
+            birthdayMap={birthdayMap}
+            onSelectItem={onSelectItem}
+            onSelectDay={onSelectDay}
+          />
         </div>
 
         <div className="relative flex min-h-[420px] flex-col lg:border-l lg:border-border-base lg:pl-5">
@@ -241,7 +271,10 @@ const CalendarView = ({ anchor, onAnchorChange, dayMap, birthdayMap, loading, on
             </button>
           </div>
           <div className="relative flex-1">
-            <div ref={yearListRef} className="flex max-h-[420px] flex-col gap-3 overflow-y-auto pr-1 lg:absolute lg:inset-0 lg:max-h-none">
+            <div
+              ref={yearListRef}
+              className="flex max-h-[420px] flex-col gap-3 overflow-y-auto pr-1 lg:absolute lg:inset-0 lg:max-h-none"
+            >
               {months.map((month) => (
                 <div
                   key={month.toISOString()}

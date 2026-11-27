@@ -21,16 +21,33 @@ const clockMinutes = (time: string) => {
   return match ? Number(match[1]) * 60 + Number(match[2]) : 0
 }
 
-export const DayBar = ({ record, shift, live, index }: { record: Attendance; shift: Shift | undefined; live: boolean; index: number }) => {
+export const DayBar = ({
+  record,
+  shift,
+  live,
+  index,
+}: {
+  record: Attendance
+  shift: Shift | undefined
+  live: boolean
+  index: number
+}) => {
   const start = record.checkInAt ? minutesOfDay(record.checkInAt) : null
   const running = live && Boolean(record.checkInAt) && !record.checkOutAt
-  const end = record.checkOutAt ? minutesOfDay(record.checkOutAt) : running ? minutesOfDay(new Date().toISOString()) : start
+  const end = record.checkOutAt
+    ? minutesOfDay(record.checkOutAt)
+    : running
+      ? minutesOfDay(new Date().toISOString())
+      : start
   return (
     <div className="relative h-2.5 rounded-full bg-page" aria-hidden="true">
       {shift && (
         <span
           className="absolute inset-y-0 rounded-full border border-border-base"
-          style={{ left: `${trackPct(clockMinutes(shift.startTime))}%`, width: `${trackPct(clockMinutes(shift.endTime)) - trackPct(clockMinutes(shift.startTime))}%` }}
+          style={{
+            left: `${trackPct(clockMinutes(shift.startTime))}%`,
+            width: `${trackPct(clockMinutes(shift.endTime)) - trackPct(clockMinutes(shift.startTime))}%`,
+          }}
         />
       )}
       {start !== null && end !== null && (
@@ -46,7 +63,12 @@ export const DayBar = ({ record, shift, live, index }: { record: Attendance; shi
             }}
           />
           {/* Still checked in today: a soft "now" marker at the end of the block. */}
-          {running && <span className="live-pulse absolute top-1/2 h-2 w-2 -translate-x-1/2 -translate-y-1/2 rounded-full bg-accent" style={{ left: `${trackPct(end)}%` }} />}
+          {running && (
+            <span
+              className="live-pulse absolute top-1/2 h-2 w-2 -translate-x-1/2 -translate-y-1/2 rounded-full bg-accent"
+              style={{ left: `${trackPct(end)}%` }}
+            />
+          )}
         </>
       )}
     </div>

@@ -108,13 +108,25 @@ const SpreadsheetEditor = ({ initialData, onChange, readOnly = false, className 
         'div',
         { className: 'flex items-center gap-2' },
         !readOnly &&
-          createElement('button', { type: 'button', className: buttonClass, onClick: () => actionsRef.current.onNew() },
-            createElement(FilePlus2, { size: 14 }), 'New'),
+          createElement(
+            'button',
+            { type: 'button', className: buttonClass, onClick: () => actionsRef.current.onNew() },
+            createElement(FilePlus2, { size: 14 }),
+            'New',
+          ),
         !readOnly &&
-          createElement('button', { type: 'button', className: buttonClass, onClick: () => actionsRef.current.onOpen() },
-            createElement(Upload, { size: 14 }), 'Open .xlsx'),
-        createElement('button', { type: 'button', className: buttonClass, onClick: () => actionsRef.current.onDownload() },
-          createElement(Download, { size: 14 }), 'Download .xlsx'),
+          createElement(
+            'button',
+            { type: 'button', className: buttonClass, onClick: () => actionsRef.current.onOpen() },
+            createElement(Upload, { size: 14 }),
+            'Open .xlsx',
+          ),
+        createElement(
+          'button',
+          { type: 'button', className: buttonClass, onClick: () => actionsRef.current.onDownload() },
+          createElement(Download, { size: 14 }),
+          'Download .xlsx',
+        ),
       )
     const headerPart = univerAPI.registerUIPart(univerAPI.Enum.BuiltInUIPart.HEADER_MENU, HeaderActions)
 
@@ -221,9 +233,11 @@ const SpreadsheetEditor = ({ initialData, onChange, readOnly = false, className 
       const fileName = `${(snapshot.name || 'spreadsheet').replace(/\.xlsx$/i, '')}.xlsx`
       const blob = await buildXlsx(snapshot)
 
-      const picker = (window as unknown as {
-        showSaveFilePicker?: (options: unknown) => Promise<FileHandle>
-      }).showSaveFilePicker
+      const picker = (
+        window as unknown as {
+          showSaveFilePicker?: (options: unknown) => Promise<FileHandle>
+        }
+      ).showSaveFilePicker
       if (picker) {
         try {
           const handle = await picker({

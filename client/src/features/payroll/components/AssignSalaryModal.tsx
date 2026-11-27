@@ -14,7 +14,13 @@ export const AssignSalaryModal = ({
   employee,
   onClose,
 }: {
-  employee: { id: string; name: string; currentStructureId?: string; currentGross?: number; joiningDate?: string } | null
+  employee: {
+    id: string
+    name: string
+    currentStructureId?: string
+    currentGross?: number
+    joiningDate?: string
+  } | null
   onClose: () => void
 }) => {
   const queryClient = useQueryClient()
@@ -22,7 +28,9 @@ export const AssignSalaryModal = ({
   const [structureId, setStructureId] = useState(employee?.currentStructureId ?? '')
   const [gross, setGross] = useState(employee?.currentGross ? String(employee.currentGross) : '')
   const [ctc, setCtc] = useState('')
-  const [effectiveFrom, setEffectiveFrom] = useState(employee?.currentGross ? firstOfNextMonth() : (employee?.joiningDate ?? ''))
+  const [effectiveFrom, setEffectiveFrom] = useState(
+    employee?.currentGross ? firstOfNextMonth() : (employee?.joiningDate ?? ''),
+  )
   const [reason, setReason] = useState('')
 
   const { data: candidates } = useQuery({
@@ -75,7 +83,11 @@ export const AssignSalaryModal = ({
       <div className="space-y-3">
         {!employee && (
           <Field label="Employee">
-            <select value={employeeId} onChange={(e) => setEmployeeId(e.target.value)} className={`${payrollSelectClass} w-full`}>
+            <select
+              value={employeeId}
+              onChange={(e) => setEmployeeId(e.target.value)}
+              className={`${payrollSelectClass} w-full`}
+            >
               <option value="">Select an employee…</option>
               {(candidates?.items ?? []).map((e) => (
                 <option key={e.id} value={e.id}>
@@ -86,8 +98,14 @@ export const AssignSalaryModal = ({
           </Field>
         )}
         <Field label="Salary structure">
-          <select value={effectiveStructure} onChange={(e) => setStructureId(e.target.value)} className={`${payrollSelectClass} w-full`}>
-            {(structures?.items ?? []).length === 0 && <option value="">No active structures — create one first</option>}
+          <select
+            value={effectiveStructure}
+            onChange={(e) => setStructureId(e.target.value)}
+            className={`${payrollSelectClass} w-full`}
+          >
+            {(structures?.items ?? []).length === 0 && (
+              <option value="">No active structures — create one first</option>
+            )}
             {(structures?.items ?? []).map((s) => (
               <option key={s.id} value={s.id}>
                 {s.name} ({s.code})
@@ -97,17 +115,33 @@ export const AssignSalaryModal = ({
         </Field>
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
           <Field label="Monthly gross">
-            <input value={gross} onChange={(e) => setGross(e.target.value)} className={inputClass} inputMode="decimal" placeholder="50000" />
+            <input
+              value={gross}
+              onChange={(e) => setGross(e.target.value)}
+              className={inputClass}
+              inputMode="decimal"
+              placeholder="50000"
+            />
           </Field>
           <Field label="Monthly CTC (optional)" hint="Defaults to gross + employer components">
             <input value={ctc} onChange={(e) => setCtc(e.target.value)} className={inputClass} inputMode="decimal" />
           </Field>
         </div>
         <Field label="Effective from">
-          <input type="date" value={effectiveFrom} onChange={(e) => setEffectiveFrom(e.target.value)} className={inputClass} />
+          <input
+            type="date"
+            value={effectiveFrom}
+            onChange={(e) => setEffectiveFrom(e.target.value)}
+            className={inputClass}
+          />
         </Field>
         <Field label="Reason (optional)">
-          <input value={reason} onChange={(e) => setReason(e.target.value)} className={inputClass} placeholder="Annual appraisal" />
+          <input
+            value={reason}
+            onChange={(e) => setReason(e.target.value)}
+            className={inputClass}
+            placeholder="Annual appraisal"
+          />
         </Field>
       </div>
       <ModalActions

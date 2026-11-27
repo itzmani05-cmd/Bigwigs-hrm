@@ -46,7 +46,6 @@ const schema = z
 type FormInput = z.input<typeof schema>
 type FormValues = z.output<typeof schema>
 
-
 const Field = ({
   id,
   label,
@@ -239,7 +238,9 @@ const BankDetailsSection = ({ employeeId, canRequest }: { employeeId: string; ca
                   {revealed ? <EyeOff size={14} /> : <Eye size={14} />}
                   {revealed ? 'Hide full account number' : 'Show full account number'}
                 </button>
-                <span className="text-xs text-on-surface-variant">Viewing the full number is recorded in the audit log.</span>
+                <span className="text-xs text-on-surface-variant">
+                  Viewing the full number is recorded in the audit log.
+                </span>
               </div>
               <input
                 className={inputClass}
@@ -283,7 +284,10 @@ const BankDetailsSection = ({ employeeId, canRequest }: { employeeId: string; ca
       )}
 
       {showRejected && (
-        <div role="status" className="mb-4 rounded-control border border-danger/40 bg-danger/10 p-3 text-sm text-on-surface">
+        <div
+          role="status"
+          className="mb-4 rounded-control border border-danger/40 bg-danger/10 p-3 text-sm text-on-surface"
+        >
           <strong>Your last change was not approved.</strong>
           {lastRejected.decisionNote ? ` Reason: ${lastRejected.decisionNote}` : ''}
         </div>
@@ -295,35 +299,64 @@ const BankDetailsSection = ({ employeeId, canRequest }: { employeeId: string; ca
           onSubmit={handleSubmit((values) => requestMutation.mutate(values))}
           noValidate
         >
-          <Field id="bank-holder" label="Account holder name" error={errors.accountHolderName?.message} hint="As printed on the bank account">
-            <input className={inputClass} autoComplete="off" autoFocus id="bank-holder"
+          <Field
+            id="bank-holder"
+            label="Account holder name"
+            error={errors.accountHolderName?.message}
+            hint="As printed on the bank account"
+          >
+            <input
+              className={inputClass}
+              autoComplete="off"
+              autoFocus
+              id="bank-holder"
               aria-invalid={errors.accountHolderName ? true : undefined}
               aria-describedby={errors.accountHolderName ? 'bank-holder-message' : undefined}
-              {...register('accountHolderName')} />
+              {...register('accountHolderName')}
+            />
           </Field>
           <Field id="bank-name" label="Bank name" error={errors.bankName?.message}>
-            <input className={inputClass} autoComplete="off" placeholder="e.g. HDFC Bank" id="bank-name"
+            <input
+              className={inputClass}
+              autoComplete="off"
+              placeholder="e.g. HDFC Bank"
+              id="bank-name"
               aria-invalid={errors.bankName ? true : undefined}
               aria-describedby={errors.bankName ? 'bank-name-message' : undefined}
-              {...register('bankName')} />
+              {...register('bankName')}
+            />
           </Field>
           <Field id="bank-branch" label="Branch (optional)" error={errors.branchName?.message}>
-            <input className={inputClass} autoComplete="off" id="bank-branch"
+            <input
+              className={inputClass}
+              autoComplete="off"
+              id="bank-branch"
               aria-invalid={errors.branchName ? true : undefined}
               aria-describedby={errors.branchName ? 'bank-branch-message' : undefined}
-              {...register('branchName')} />
+              {...register('branchName')}
+            />
           </Field>
           <Field id="bank-ifsc" label="IFSC" error={errors.ifsc?.message} hint="11 characters, e.g. HDFC0001234">
-            <input className={`${inputClass} uppercase`} autoComplete="off" maxLength={11} id="bank-ifsc"
+            <input
+              className={`${inputClass} uppercase`}
+              autoComplete="off"
+              maxLength={11}
+              id="bank-ifsc"
               aria-invalid={errors.ifsc ? true : undefined}
               aria-describedby={errors.ifsc ? 'bank-ifsc-message' : undefined}
-              {...register('ifsc')} />
+              {...register('ifsc')}
+            />
           </Field>
           <Field id="bank-account" label="Account number" error={errors.accountNumber?.message} hint="9 to 18 digits">
-            <input className={inputClass} inputMode="numeric" autoComplete="off" id="bank-account"
+            <input
+              className={inputClass}
+              inputMode="numeric"
+              autoComplete="off"
+              id="bank-account"
               aria-invalid={errors.accountNumber ? true : undefined}
               aria-describedby={errors.accountNumber ? 'bank-account-message' : undefined}
-              {...register('accountNumber')} />
+              {...register('accountNumber')}
+            />
           </Field>
           <Field id="bank-account-confirm" label="Confirm account number" error={errors.confirmAccountNumber?.message}>
             <input

@@ -47,7 +47,10 @@ const MyAssetCard = ({
   return (
     <article className="flex flex-col rounded-[20px] border border-border-soft bg-surface-container-lowest p-5">
       <header className="flex items-start gap-3.5">
-        <span className="flex h-14 w-14 shrink-0 items-center justify-center rounded-[16px] bg-sidebar-active text-sidebar-accent" aria-hidden="true">
+        <span
+          className="flex h-14 w-14 shrink-0 items-center justify-center rounded-[16px] bg-sidebar-active text-sidebar-accent"
+          aria-hidden="true"
+        >
           <Icon size={24} strokeWidth={1.7} />
         </span>
         <div className="min-w-0 flex-1">
@@ -58,7 +61,9 @@ const MyAssetCard = ({
             {asset.serialNumber ? ` · S/N ${asset.serialNumber}` : ''}
           </p>
         </div>
-        <span className={`flex shrink-0 items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-semibold ${status.style}`}>
+        <span
+          className={`flex shrink-0 items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-semibold ${status.style}`}
+        >
           <span className={`h-1.5 w-1.5 rounded-full ${STATUS_DOT[status.label] ?? 'bg-outline'}`} aria-hidden="true" />
           {status.label}
         </span>
@@ -78,7 +83,12 @@ const MyAssetCard = ({
           <Wrench size={14} strokeWidth={1.8} />
           Report issue
         </button>
-        <button type="button" onClick={() => onAction('replacement', asset.id)} disabled={!canAct} className={pillButton}>
+        <button
+          type="button"
+          onClick={() => onAction('replacement', asset.id)}
+          disabled={!canAct}
+          className={pillButton}
+        >
           <RotateCcw size={14} strokeWidth={1.8} />
           Replace
         </button>
@@ -86,7 +96,11 @@ const MyAssetCard = ({
           <Undo2 size={14} strokeWidth={1.8} />
           Return
         </button>
-        <button type="button" onClick={() => onDetails(asset.id)} className="ml-auto text-sm font-semibold text-sidebar-accent hover:underline">
+        <button
+          type="button"
+          onClick={() => onDetails(asset.id)}
+          className="ml-auto text-sm font-semibold text-sidebar-accent hover:underline"
+        >
           Details →
         </button>
       </footer>

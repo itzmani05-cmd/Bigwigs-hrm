@@ -73,7 +73,17 @@ const UserProfileSettingsPage = () => {
   // Everyone can see who they report to through their team.
   const { data: team } = useQuery({
     queryKey: ['employee-team', employeeId],
-    queryFn: async () => (await api.get<{ reportingManager: { id: string; firstName: string; lastName: string | null; displayName: string | null } | null }>(`/employees/${employeeId}/team`)).data,
+    queryFn: async () =>
+      (
+        await api.get<{
+          reportingManager: {
+            id: string
+            firstName: string
+            lastName: string | null
+            displayName: string | null
+          } | null
+        }>(`/employees/${employeeId}/team`)
+      ).data,
     enabled: Boolean(employeeId) && !canEmployee,
   })
 
@@ -118,7 +128,9 @@ const UserProfileSettingsPage = () => {
   if (employee) jobRows.push(['Joined', formatDate(employee.joiningDate)])
   if (!employee && profile.roles?.length) jobRows.unshift(['Role', profile.roles.join(', ')])
 
-  const subline = [employee?.designation?.name, employee?.department?.name, profile.user.email].filter(Boolean).join(' · ')
+  const subline = [employee?.designation?.name, employee?.department?.name, profile.user.email]
+    .filter(Boolean)
+    .join(' · ')
 
   return (
     <div className="profile-soft flex flex-col gap-6">
@@ -133,7 +145,9 @@ const UserProfileSettingsPage = () => {
             <p className="text-[11px] font-semibold uppercase tracking-[0.08em] text-ink-muted">
               Profile &amp; settings{employee ? ` · ${employee.employeeCode}` : ''}
             </p>
-            <h1 className="mt-1 break-words text-[28px] font-medium leading-[1.1] tracking-[-0.025em] text-on-surface sm:text-[36px]">{name}</h1>
+            <h1 className="mt-1 break-words text-[28px] font-medium leading-[1.1] tracking-[-0.025em] text-on-surface sm:text-[36px]">
+              {name}
+            </h1>
             <p className="mt-1.5 break-words text-sm text-ink-3">{subline}</p>
           </div>
         </div>
@@ -141,14 +155,30 @@ const UserProfileSettingsPage = () => {
         {loaded && checks.length > 0 && (
           <div className="w-full shrink-0 rounded-[20px] bg-sidebar-active p-4 lg:w-[360px]">
             <div className="flex items-baseline justify-between gap-3">
-              <p className="text-sm font-semibold text-on-surface">Profile <CountUp value={percent} />% complete</p>
-              {missing.length > 0 && <span className="text-sm font-semibold text-sidebar-accent">{missing.length} left</span>}
+              <p className="text-sm font-semibold text-on-surface">
+                Profile <CountUp value={percent} />% complete
+              </p>
+              {missing.length > 0 && (
+                <span className="text-sm font-semibold text-sidebar-accent">{missing.length} left</span>
+              )}
             </div>
-            <div className="mt-2.5 h-1.5 w-full rounded-full bg-surface-container-lowest/70" role="progressbar" aria-valuenow={percent} aria-valuemin={0} aria-valuemax={100} aria-label="Profile completeness">
-              <GrowBar className="h-full rounded-full bg-accent transition-all duration-500" style={{ width: `${percent}%` }} />
+            <div
+              className="mt-2.5 h-1.5 w-full rounded-full bg-surface-container-lowest/70"
+              role="progressbar"
+              aria-valuenow={percent}
+              aria-valuemin={0}
+              aria-valuemax={100}
+              aria-label="Profile completeness"
+            >
+              <GrowBar
+                className="h-full rounded-full bg-accent transition-all duration-500"
+                style={{ width: `${percent}%` }}
+              />
             </div>
             <p className="mt-2.5 text-[13px] text-ink-muted">
-              {missing.length > 0 ? `Add ${listOf(missing.slice(0, 3).map((item) => item.label))}` : 'Everything is filled in. Nice work.'}
+              {missing.length > 0
+                ? `Add ${listOf(missing.slice(0, 3).map((item) => item.label))}`
+                : 'Everything is filled in. Nice work.'}
             </p>
           </div>
         )}
@@ -170,7 +200,10 @@ const UserProfileSettingsPage = () => {
       {tab === 'personal-info' && (
         <div className="grid grid-cols-1 items-start gap-6 xl:grid-cols-[minmax(0,1fr)_340px]">
           <div className="flex min-w-0 flex-col gap-6">
-            <PersonalInfoSection employeeId={profile.employeeId} canEdit={hasPermission('employee-personal-info:update')} />
+            <PersonalInfoSection
+              employeeId={profile.employeeId}
+              canEdit={hasPermission('employee-personal-info:update')}
+            />
             <EmergencyContactsSection employeeId={profile.employeeId} />
           </div>
           <aside className="flex flex-col gap-5">

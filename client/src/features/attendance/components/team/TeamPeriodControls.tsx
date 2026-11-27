@@ -48,10 +48,19 @@ export const TeamPeriodControls = ({ filters, period, onExport }: TeamPeriodCont
         </button>
         {view === 'day' ? (
           <span className="relative">
-            <button type="button" onClick={openDatePicker} aria-label="Attendance date" className="flex h-10 items-center gap-2 px-1 text-sm font-semibold text-on-surface">
+            <button
+              type="button"
+              onClick={openDatePicker}
+              aria-label="Attendance date"
+              className="flex h-10 items-center gap-2 px-1 text-sm font-semibold text-on-surface"
+            >
               <CalendarDays size={15} className="text-on-surface-variant" aria-hidden="true" />
               {format(anchor, 'EEE, d MMM yyyy')}
-              {isToday && <span className="rounded-full bg-primary/10 px-2 py-0.5 text-[11px] font-semibold text-primary">Today</span>}
+              {isToday && (
+                <span className="rounded-full bg-primary/10 px-2 py-0.5 text-[11px] font-semibold text-primary">
+                  Today
+                </span>
+              )}
             </button>
             <input
               ref={datePicker}

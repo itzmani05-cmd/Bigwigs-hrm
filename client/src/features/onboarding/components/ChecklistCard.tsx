@@ -44,7 +44,14 @@ interface ChecklistCardProps {
 }
 
 /** Progress bar plus the item list, shared by the onboarding and offboarding checklists. */
-const ChecklistCard = ({ title, checklist, canUpdate, allowSkip = true, updating = false, onUpdate }: ChecklistCardProps) => {
+const ChecklistCard = ({
+  title,
+  checklist,
+  canUpdate,
+  allowSkip = true,
+  updating = false,
+  onUpdate,
+}: ChecklistCardProps) => {
   const { progress } = checklist
 
   return (
@@ -104,10 +111,14 @@ const ChecklistCard = ({ title, checklist, canUpdate, allowSkip = true, updating
                 </span>
 
                 <div className="min-w-0 flex-1">
-                  <p className={`text-sm font-semibold ${closed ? 'text-on-surface-variant line-through' : 'text-on-surface'}`}>
+                  <p
+                    className={`text-sm font-semibold ${closed ? 'text-on-surface-variant line-through' : 'text-on-surface'}`}
+                  >
                     {item.title}
                   </p>
-                  {item.description && <p className="mt-0.5 text-caption text-on-surface-variant">{item.description}</p>}
+                  {item.description && (
+                    <p className="mt-0.5 text-caption text-on-surface-variant">{item.description}</p>
+                  )}
                   <div className="mt-1.5 flex flex-wrap items-center gap-1.5 text-caption">
                     {item.assigneeRole && (
                       <span className="rounded-full bg-surface-container px-2 py-0.5 font-medium text-on-surface-variant">
@@ -115,12 +126,16 @@ const ChecklistCard = ({ title, checklist, canUpdate, allowSkip = true, updating
                       </span>
                     )}
                     {!item.isRequired && (
-                      <span className="rounded-full bg-surface-container px-2 py-0.5 text-on-surface-variant">Optional</span>
+                      <span className="rounded-full bg-surface-container px-2 py-0.5 text-on-surface-variant">
+                        Optional
+                      </span>
                     )}
                     {item.dueDate && (
                       <span
                         className={`rounded-full px-2 py-0.5 font-medium ${
-                          item.overdue && !closed ? 'bg-danger/10 text-danger-text' : 'bg-surface-container text-on-surface-variant'
+                          item.overdue && !closed
+                            ? 'bg-danger/10 text-danger-text'
+                            : 'bg-surface-container text-on-surface-variant'
                         }`}
                       >
                         {item.overdue && !closed ? 'Overdue · ' : 'Due '}

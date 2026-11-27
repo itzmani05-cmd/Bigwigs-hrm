@@ -161,7 +161,10 @@ export const useChatChannel = (channelId: string) => {
     [channelId, apply],
   )
 
-  const edit = useCallback(async (messageId: string, body: string) => apply([await editMessage(messageId, body)]), [apply])
+  const edit = useCallback(
+    async (messageId: string, body: string) => apply([await editMessage(messageId, body)]),
+    [apply],
+  )
 
   const remove = useCallback(async (messageId: string) => apply([await deleteMessage(messageId)]), [apply])
 

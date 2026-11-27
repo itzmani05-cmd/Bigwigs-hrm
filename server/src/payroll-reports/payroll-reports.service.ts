@@ -35,7 +35,9 @@ export class PayrollReportsService {
   ) {}
 
   /** Current shift name for each employee code, used to add a Shift column to every export. */
-  async shiftNamesByEmployeeCode(codes: string[]): Promise<Map<string, string>> {
+  async shiftNamesByEmployeeCode(
+    codes: string[],
+  ): Promise<Map<string, string>> {
     const unique = [...new Set(codes.filter(Boolean))];
     if (!unique.length) return new Map();
     const employees = await this.prisma.employee.findMany({

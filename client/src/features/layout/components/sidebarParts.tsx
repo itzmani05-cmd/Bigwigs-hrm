@@ -26,4 +26,3 @@ export const Divider = () => (
     <span className="h-px w-7 bg-sidebar-border" />
   </div>
 )
-

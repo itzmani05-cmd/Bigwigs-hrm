@@ -6,12 +6,7 @@ import { api } from '@/shared/api/client'
 export type ComponentType = 'EARNING' | 'DEDUCTION' | 'EMPLOYER_CONTRIBUTION' | 'REIMBURSEMENT'
 
 export type CalculationType =
-  | 'FIXED'
-  | 'PERCENTAGE_OF_BASIC'
-  | 'PERCENTAGE_OF_GROSS'
-  | 'PERCENTAGE_OF_COMPONENT'
-  | 'BALANCE'
-  | 'MANUAL'
+  'FIXED' | 'PERCENTAGE_OF_BASIC' | 'PERCENTAGE_OF_GROSS' | 'PERCENTAGE_OF_COMPONENT' | 'BALANCE' | 'MANUAL'
 
 export const COMPONENT_TYPES: ComponentType[] = ['EARNING', 'DEDUCTION', 'EMPLOYER_CONTRIBUTION', 'REIMBURSEMENT']
 

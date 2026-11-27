@@ -52,7 +52,10 @@ const CollapsibleSection = ({
           <span className="block text-base font-bold text-on-surface">{title}</span>
           {hint && <span className="block text-sm text-on-surface-variant">{hint}</span>}
         </span>
-        <ChevronDown size={18} className={`shrink-0 text-on-surface-variant transition-transform ${open ? 'rotate-180' : ''}`} />
+        <ChevronDown
+          size={18}
+          className={`shrink-0 text-on-surface-variant transition-transform ${open ? 'rotate-180' : ''}`}
+        />
       </button>
       {open && <div className="mt-gutter">{children}</div>}
     </section>

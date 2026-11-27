@@ -19,7 +19,16 @@ const pending = {
   reason: 'Family function',
   status: 'PENDING',
   approvals: [],
-  employee: { id: 'e-1', employeeCode: 'EMP001', firstName: 'Priya', lastName: 'Raman', displayName: null, departmentId: null, department: null, designation: { name: 'Analyst' } },
+  employee: {
+    id: 'e-1',
+    employeeCode: 'EMP001',
+    firstName: 'Priya',
+    lastName: 'Raman',
+    displayName: null,
+    departmentId: null,
+    department: null,
+    designation: { name: 'Analyst' },
+  },
   leaveType: { name: 'Casual Leave' },
 } as unknown as LeaveRequest
 

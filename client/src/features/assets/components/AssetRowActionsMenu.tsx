@@ -61,33 +61,35 @@ const AssetRowActionsMenu = ({ actions, onView, onAction }: AssetRowActionsMenuP
       {open &&
         position &&
         createPortal(
-        <div
-          ref={menuRef}
-          style={{ position: 'fixed', top: position.top, right: position.right }}
-          className="z-50 w-48 rounded-control border border-border-base bg-surface-container-lowest py-1 shadow-lg"
-        >
-          <button
-            type="button"
-            onClick={pick(onView)}
-            className="block w-full px-3 py-2 text-left text-sm text-on-surface hover:bg-surface-container-low"
+          <div
+            ref={menuRef}
+            style={{ position: 'fixed', top: position.top, right: position.right }}
+            className="z-50 w-48 rounded-control border border-border-base bg-surface-container-lowest py-1 shadow-lg"
           >
-            View details
-          </button>
-          {actions.map((action) => (
             <button
-              key={action}
               type="button"
-              onClick={pick(() => onAction(action))}
-              className={`block w-full px-3 py-2 text-left text-sm ${
-                action === 'retire' ? 'text-danger-text hover:bg-danger/10' : 'text-on-surface hover:bg-surface-container-low'
-              }`}
+              onClick={pick(onView)}
+              className="block w-full px-3 py-2 text-left text-sm text-on-surface hover:bg-surface-container-low"
             >
-              {ACTION_LABEL[action]}
+              View details
             </button>
-          ))}
-        </div>,
-        document.body,
-      )}
+            {actions.map((action) => (
+              <button
+                key={action}
+                type="button"
+                onClick={pick(() => onAction(action))}
+                className={`block w-full px-3 py-2 text-left text-sm ${
+                  action === 'retire'
+                    ? 'text-danger-text hover:bg-danger/10'
+                    : 'text-on-surface hover:bg-surface-container-low'
+                }`}
+              >
+                {ACTION_LABEL[action]}
+              </button>
+            ))}
+          </div>,
+          document.body,
+        )}
     </div>
   )
 }

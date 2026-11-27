@@ -12,12 +12,34 @@ import RevenueTrend from '@/features/invoiceBilling/components/RevenueTrend'
 import { selectClass } from '@/features/invoiceBilling/components/InvoiceFilterBar'
 import SectionHeader from '@/features/invoiceBilling/components/SectionHeader'
 import { api, getApiErrorMessage, toastApiError } from '@/shared/api/client'
-import { INVOICE_STATUS_LABEL, downloadCsv, fetchAging, fetchBillingSummary, fetchClientOptions, fetchRevenueByClient, fetchRevenueByProject, fetchRevenueTrend, fetchStatusBreakdown, formatInr, todayKey, type GroupBy, type InvoiceStatus, type ReportQuery } from '@/features/invoiceBilling/api/billing'
+import {
+  INVOICE_STATUS_LABEL,
+  downloadCsv,
+  fetchAging,
+  fetchBillingSummary,
+  fetchClientOptions,
+  fetchRevenueByClient,
+  fetchRevenueByProject,
+  fetchRevenueTrend,
+  fetchStatusBreakdown,
+  formatInr,
+  todayKey,
+  type GroupBy,
+  type InvoiceStatus,
+  type ReportQuery,
+} from '@/features/invoiceBilling/api/billing'
 import type { PaginatedResult, Project } from '@/shared/types/api'
 import PageHeader from '@/shared/components/ui/PageHeader'
 import { GrowBar } from '@/shared/components/anim/GrowBar'
 import { RevenueList } from '@/features/invoiceBilling/components/RevenueList'
-import { EXPORTS, GROUP_BY_OPTIONS, PRESETS, labelClass, presetRange, type Preset } from '@/features/invoiceBilling/utils/reportPresets'
+import {
+  EXPORTS,
+  GROUP_BY_OPTIONS,
+  PRESETS,
+  labelClass,
+  presetRange,
+  type Preset,
+} from '@/features/invoiceBilling/utils/reportPresets'
 
 const InvoiceReportsPage = () => {
   const can = useBillingAccess()
@@ -48,9 +70,21 @@ const InvoiceReportsPage = () => {
   }
 
   const common = { enabled: rangeValid, placeholderData: keepPreviousData }
-  const summaryQ = useQuery({ queryKey: ['billing-reports', 'summary', query], queryFn: () => fetchBillingSummary(query), ...common })
-  const trendQ = useQuery({ queryKey: ['billing-reports', 'trend', query], queryFn: () => fetchRevenueTrend(query), ...common })
-  const statusQ = useQuery({ queryKey: ['billing-reports', 'status', query], queryFn: () => fetchStatusBreakdown(query), ...common })
+  const summaryQ = useQuery({
+    queryKey: ['billing-reports', 'summary', query],
+    queryFn: () => fetchBillingSummary(query),
+    ...common,
+  })
+  const trendQ = useQuery({
+    queryKey: ['billing-reports', 'trend', query],
+    queryFn: () => fetchRevenueTrend(query),
+    ...common,
+  })
+  const statusQ = useQuery({
+    queryKey: ['billing-reports', 'status', query],
+    queryFn: () => fetchStatusBreakdown(query),
+    ...common,
+  })
   const byClientQ = useQuery({
     queryKey: ['billing-reports', 'by-client', query],
     queryFn: () => fetchRevenueByClient({ ...query, limit: 10 }),
@@ -73,7 +107,8 @@ const InvoiceReportsPage = () => {
   })
   const { data: projects = [] } = useQuery({
     queryKey: ['projects', 'invoice-options'],
-    queryFn: () => api.get<PaginatedResult<Project>>('/projects', { params: { limit: 500 } }).then((res) => res.data.items),
+    queryFn: () =>
+      api.get<PaginatedResult<Project>>('/projects', { params: { limit: 500 } }).then((res) => res.data.items),
     enabled: can.readProjects,
   })
 
@@ -85,7 +120,11 @@ const InvoiceReportsPage = () => {
   const exportReport = async () => {
     setExporting(true)
     try {
-      await downloadCsv('/billing/reports/export', { ...query, type: exportType }, `billing-${exportType}-${todayKey()}.csv`)
+      await downloadCsv(
+        '/billing/reports/export',
+        { ...query, type: exportType },
+        `billing-${exportType}-${todayKey()}.csv`,
+      )
     } catch (err) {
       toastApiError(err, 'Could not export the report.')
     } finally {
@@ -126,7 +165,12 @@ const InvoiceReportsPage = () => {
         <div className="filter-bar filter-bar--compact grid grid-cols-2 gap-3 lg:grid-cols-7">
           <div className="col-span-2 lg:col-span-1">
             <label className={labelClass}>Period</label>
-            <select value={preset} onChange={(e) => choosePreset(e.target.value as Preset)} aria-label="Period" className={`${selectClass} w-full`}>
+            <select
+              value={preset}
+              onChange={(e) => choosePreset(e.target.value as Preset)}
+              aria-label="Period"
+              className={`${selectClass} w-full`}
+            >
               {PRESETS.map((p) => (
                 <option key={p} value={p}>
                   {p}
@@ -163,7 +207,12 @@ const InvoiceReportsPage = () => {
           </div>
           <div>
             <label className={labelClass}>Client</label>
-            <select value={clientId} onChange={(e) => setClientId(e.target.value)} aria-label="Client" className={`${selectClass} w-full`}>
+            <select
+              value={clientId}
+              onChange={(e) => setClientId(e.target.value)}
+              aria-label="Client"
+              className={`${selectClass} w-full`}
+            >
               <option value="">All</option>
               {clients.map((c) => (
                 <option key={c.id} value={c.id}>
@@ -174,7 +223,12 @@ const InvoiceReportsPage = () => {
           </div>
           <div>
             <label className={labelClass}>Project</label>
-            <select value={projectId} onChange={(e) => setProjectId(e.target.value)} aria-label="Project" className={`${selectClass} w-full`}>
+            <select
+              value={projectId}
+              onChange={(e) => setProjectId(e.target.value)}
+              aria-label="Project"
+              className={`${selectClass} w-full`}
+            >
               <option value="">All</option>
               {projects.map((p) => (
                 <option key={p.id} value={p.id}>
@@ -201,7 +255,12 @@ const InvoiceReportsPage = () => {
           </div>
           <div>
             <label className={labelClass}>Group By</label>
-            <select value={groupBy} onChange={(e) => setGroupBy(e.target.value as GroupBy)} aria-label="Group by" className={`${selectClass} w-full`}>
+            <select
+              value={groupBy}
+              onChange={(e) => setGroupBy(e.target.value as GroupBy)}
+              aria-label="Group by"
+              className={`${selectClass} w-full`}
+            >
               {GROUP_BY_OPTIONS.map((g) => (
                 <option key={g.value} value={g.value}>
                   {g.label}
@@ -210,7 +269,9 @@ const InvoiceReportsPage = () => {
             </select>
           </div>
         </div>
-        {!rangeValid && <p className="mt-2 text-sm text-danger-text">Pick a valid date range (From must be on or before To).</p>}
+        {!rangeValid && (
+          <p className="mt-2 text-sm text-danger-text">Pick a valid date range (From must be on or before To).</p>
+        )}
       </div>
 
       {firstError && <ErrorState message={getApiErrorMessage(firstError, 'Could not load the report.')} />}
@@ -235,8 +296,14 @@ const InvoiceReportsPage = () => {
             label: 'Outstanding today',
             value: summary?.outstanding.value ?? 0,
             format: 'currency',
-            chip: (summary?.overdue.count ?? 0) > 0 ? { text: `${summary?.overdue.count} overdue`, tone: 'bad' } : undefined,
-            note: (summary?.overdue.count ?? 0) > 0 ? `${formatInr(summary?.overdue.value ?? 0)} overdue` : 'Nothing overdue',
+            chip:
+              (summary?.overdue.count ?? 0) > 0
+                ? { text: `${summary?.overdue.count} overdue`, tone: 'bad' }
+                : undefined,
+            note:
+              (summary?.overdue.count ?? 0) > 0
+                ? `${formatInr(summary?.overdue.value ?? 0)} overdue`
+                : 'Nothing overdue',
           },
         ]}
       />
@@ -266,7 +333,9 @@ const InvoiceReportsPage = () => {
                 <div key={entry.id}>
                   <div className="flex items-center justify-between text-sm">
                     <span className="truncate pr-2 text-on-surface-variant">{entry.name}</span>
-                    <span className="shrink-0 font-semibold tabular-nums text-on-surface">{formatInr(entry.totalInvoiced)}</span>
+                    <span className="shrink-0 font-semibold tabular-nums text-on-surface">
+                      {formatInr(entry.totalInvoiced)}
+                    </span>
                   </div>
                   <div className="mt-1.5 h-2 rounded-full bg-surface-container-high">
                     <GrowBar

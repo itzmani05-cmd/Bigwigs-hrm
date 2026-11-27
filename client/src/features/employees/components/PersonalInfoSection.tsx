@@ -41,7 +41,6 @@ const schema = z.object({
 
 type FormValues = z.infer<typeof schema>
 
-
 const Field = ({
   label,
   error,
@@ -56,7 +55,9 @@ const Field = ({
   <label className={`block ${readOnly ? 'border-b border-border-soft py-3.5' : ''}`}>
     <span
       className={`block ${
-        readOnly ? 'mb-1 text-[11px] font-semibold uppercase tracking-[0.07em] text-ink-muted' : 'mb-1 text-sm font-semibold text-on-surface'
+        readOnly
+          ? 'mb-1 text-[11px] font-semibold uppercase tracking-[0.07em] text-ink-muted'
+          : 'mb-1 text-sm font-semibold text-on-surface'
       }`}
     >
       {label}
@@ -199,13 +200,31 @@ const PersonalInfoSection = ({ employeeId, canEdit }: { employeeId: string; canE
           </select>
         </Field>
         <Field readOnly={!isEditing} label="Personal Email" error={errors.personalEmail?.message}>
-          <input type="email" className={inputClass} disabled={!isEditing} placeholder={isEditing ? undefined : 'Not added'} {...register('personalEmail')} />
+          <input
+            type="email"
+            className={inputClass}
+            disabled={!isEditing}
+            placeholder={isEditing ? undefined : 'Not added'}
+            {...register('personalEmail')}
+          />
         </Field>
         <Field readOnly={!isEditing} label="Phone">
-          <input type="tel" className={inputClass} disabled={!isEditing} placeholder={isEditing ? undefined : 'Not added'} {...register('phone')} />
+          <input
+            type="tel"
+            className={inputClass}
+            disabled={!isEditing}
+            placeholder={isEditing ? undefined : 'Not added'}
+            {...register('phone')}
+          />
         </Field>
         <Field readOnly={!isEditing} label="Alternate Phone">
-          <input type="tel" className={inputClass} disabled={!isEditing} placeholder={isEditing ? undefined : 'Not added'} {...register('alternatePhone')} />
+          <input
+            type="tel"
+            className={inputClass}
+            disabled={!isEditing}
+            placeholder={isEditing ? undefined : 'Not added'}
+            {...register('alternatePhone')}
+          />
         </Field>
         <Field readOnly={!isEditing} label="PAN" error={errors.panNumber?.message}>
           <input
@@ -218,22 +237,52 @@ const PersonalInfoSection = ({ employeeId, canEdit }: { employeeId: string; canE
           />
         </Field>
         <Field readOnly={!isEditing} label="Address Line 1">
-          <input className={inputClass} disabled={!isEditing} placeholder={isEditing ? undefined : 'Not added'} {...register('addressLine1')} />
+          <input
+            className={inputClass}
+            disabled={!isEditing}
+            placeholder={isEditing ? undefined : 'Not added'}
+            {...register('addressLine1')}
+          />
         </Field>
         <Field readOnly={!isEditing} label="Address Line 2">
-          <input className={inputClass} disabled={!isEditing} placeholder={isEditing ? undefined : 'Not added'} {...register('addressLine2')} />
+          <input
+            className={inputClass}
+            disabled={!isEditing}
+            placeholder={isEditing ? undefined : 'Not added'}
+            {...register('addressLine2')}
+          />
         </Field>
         <Field readOnly={!isEditing} label="City">
-          <input className={inputClass} disabled={!isEditing} placeholder={isEditing ? undefined : 'Not added'} {...register('city')} />
+          <input
+            className={inputClass}
+            disabled={!isEditing}
+            placeholder={isEditing ? undefined : 'Not added'}
+            {...register('city')}
+          />
         </Field>
         <Field readOnly={!isEditing} label="State">
-          <input className={inputClass} disabled={!isEditing} placeholder={isEditing ? undefined : 'Not added'} {...register('state')} />
+          <input
+            className={inputClass}
+            disabled={!isEditing}
+            placeholder={isEditing ? undefined : 'Not added'}
+            {...register('state')}
+          />
         </Field>
         <Field readOnly={!isEditing} label="Country">
-          <input className={inputClass} disabled={!isEditing} placeholder={isEditing ? undefined : 'Not added'} {...register('country')} />
+          <input
+            className={inputClass}
+            disabled={!isEditing}
+            placeholder={isEditing ? undefined : 'Not added'}
+            {...register('country')}
+          />
         </Field>
         <Field readOnly={!isEditing} label="Postal Code">
-          <input className={inputClass} disabled={!isEditing} placeholder={isEditing ? undefined : 'Not added'} {...register('postalCode')} />
+          <input
+            className={inputClass}
+            disabled={!isEditing}
+            placeholder={isEditing ? undefined : 'Not added'}
+            {...register('postalCode')}
+          />
         </Field>
 
         {canEdit && isEditing && (

@@ -14,9 +14,19 @@ interface AttendanceRecordCardProps {
 }
 
 /** Phones: one card per record instead of a clipped table. */
-export const AttendanceRecordCard = ({ record, index, canCorrect, onEdit: setManualTarget }: AttendanceRecordCardProps) => (
+export const AttendanceRecordCard = ({
+  record,
+  index,
+  canCorrect,
+  onEdit: setManualTarget,
+}: AttendanceRecordCardProps) => (
   <li key={record.id} className="flex items-start gap-3 px-4 py-3">
-    <Avatar name={record.employee ? employeeName(record.employee) : '?'} src={employeePhotoSrc(record.employee?.id, record.employee?.profilePhotoUrl)} seed={index} size="sm" />
+    <Avatar
+      name={record.employee ? employeeName(record.employee) : '?'}
+      src={employeePhotoSrc(record.employee?.id, record.employee?.profilePhotoUrl)}
+      seed={index}
+      size="sm"
+    />
     <div className="min-w-0 flex-1">
       <div className="flex items-center justify-between gap-2">
         <p className="truncate font-semibold text-on-surface">

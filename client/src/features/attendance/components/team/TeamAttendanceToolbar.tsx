@@ -26,8 +26,29 @@ const statusOption = (value: string, label: string, count: number, dot?: string)
 })
 
 /** Status chips (day view), search, department and shift filters. */
-export const TeamAttendanceToolbar = ({ filters, counts, departments, shifts, chipEmployee }: TeamAttendanceToolbarProps) => {
-  const { view, status, setStatus, setPage, employeeId, setEmployeeId, search, setSearch, departmentId, setDepartmentId, shiftId, setShiftId, hasFilters, resetFilters } = filters
+export const TeamAttendanceToolbar = ({
+  filters,
+  counts,
+  departments,
+  shifts,
+  chipEmployee,
+}: TeamAttendanceToolbarProps) => {
+  const {
+    view,
+    status,
+    setStatus,
+    setPage,
+    employeeId,
+    setEmployeeId,
+    search,
+    setSearch,
+    departmentId,
+    setDepartmentId,
+    shiftId,
+    setShiftId,
+    hasFilters,
+    resetFilters,
+  } = filters
   const { present: presentCount, late: lateCount, early: earlyCount, absent: absentCount } = counts
 
   return (
@@ -52,7 +73,9 @@ export const TeamAttendanceToolbar = ({ filters, counts, departments, shifts, ch
         />
       ) : (
         <div className="flex flex-wrap items-center gap-2">
-          <h2 className="text-sm font-semibold text-on-surface">{employeeId ? 'Days' : view === 'week' ? 'This week' : 'This month'}</h2>
+          <h2 className="text-sm font-semibold text-on-surface">
+            {employeeId ? 'Days' : view === 'week' ? 'This week' : 'This month'}
+          </h2>
           {chipEmployee && (
             <button
               type="button"
@@ -70,7 +93,10 @@ export const TeamAttendanceToolbar = ({ filters, counts, departments, shifts, ch
       )}
       <div className="flex flex-wrap items-center gap-2">
         <label className="relative block w-full sm:w-60">
-          <Search size={15} className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-on-surface-variant" />
+          <Search
+            size={15}
+            className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-on-surface-variant"
+          />
           <input
             type="search"
             value={search}
@@ -116,7 +142,11 @@ export const TeamAttendanceToolbar = ({ filters, counts, departments, shifts, ch
           ))}
         </select>
         {hasFilters && (
-          <button type="button" onClick={resetFilters} className="h-10 rounded-full px-3 text-sm font-semibold text-on-surface-variant transition hover:bg-page hover:text-danger-text">
+          <button
+            type="button"
+            onClick={resetFilters}
+            className="h-10 rounded-full px-3 text-sm font-semibold text-on-surface-variant transition hover:bg-page hover:text-danger-text"
+          >
             Clear
           </button>
         )}

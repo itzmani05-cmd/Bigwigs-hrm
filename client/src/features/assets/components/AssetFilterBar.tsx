@@ -48,7 +48,11 @@ const FilterSelect = ({
           </option>
         ))}
       </select>
-      <ChevronDown size={15} className={`pointer-events-none absolute right-3.5 top-1/2 -translate-y-1/2 ${active ? 'text-accent' : 'text-on-surface-variant'}`} aria-hidden="true" />
+      <ChevronDown
+        size={15}
+        className={`pointer-events-none absolute right-3.5 top-1/2 -translate-y-1/2 ${active ? 'text-accent' : 'text-on-surface-variant'}`}
+        aria-hidden="true"
+      />
     </div>
   )
 }
@@ -68,7 +72,10 @@ const AssetFilterBar = ({
 }: AssetFilterBarProps) => (
   <div className="flex flex-wrap items-center gap-2 border-t border-border-base pt-3">
     <label className="relative block min-w-[220px] flex-1 lg:max-w-sm">
-      <Search size={16} className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-on-surface-variant" />
+      <Search
+        size={16}
+        className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-on-surface-variant"
+      />
       <input
         type="search"
         value={search}

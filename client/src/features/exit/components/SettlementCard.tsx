@@ -105,7 +105,12 @@ const AddLineDialog = ({
           <label htmlFor="line-type" className="mb-1 block text-sm font-semibold text-on-surface">
             Type
           </label>
-          <select id="line-type" value={type} onChange={(e) => setType(e.target.value as NewLine['type'])} className={inputClass}>
+          <select
+            id="line-type"
+            value={type}
+            onChange={(e) => setType(e.target.value as NewLine['type'])}
+            className={inputClass}
+          >
             <option value="EARNING">Earning (company pays)</option>
             <option value="DEDUCTION">Deduction (employee owes)</option>
           </select>
@@ -114,7 +119,13 @@ const AddLineDialog = ({
           <label htmlFor="line-label" className="mb-1 block text-sm font-semibold text-on-surface">
             Description
           </label>
-          <input id="line-label" value={label} maxLength={200} onChange={(e) => setLabel(e.target.value)} className={inputClass} />
+          <input
+            id="line-label"
+            value={label}
+            maxLength={200}
+            onChange={(e) => setLabel(e.target.value)}
+            className={inputClass}
+          />
         </div>
         <div>
           <label htmlFor="line-amount" className="mb-1 block text-sm font-semibold text-on-surface">
@@ -131,7 +142,11 @@ const AddLineDialog = ({
           />
         </div>
         <div className="flex justify-end gap-2">
-          <button type="button" onClick={onClose} className="rounded-control px-4 py-2 text-sm font-semibold text-on-surface-variant hover:bg-surface-container-low">
+          <button
+            type="button"
+            onClick={onClose}
+            className="rounded-control px-4 py-2 text-sm font-semibold text-on-surface-variant hover:bg-surface-container-low"
+          >
             Cancel
           </button>
           <button type="submit" disabled={!valid || pending} className={primaryButton}>
@@ -177,7 +192,11 @@ const ReferenceDialog = ({
           />
         </div>
         <div className="flex justify-end gap-2">
-          <button type="button" onClick={onClose} className="rounded-control px-4 py-2 text-sm font-semibold text-on-surface-variant hover:bg-surface-container-low">
+          <button
+            type="button"
+            onClick={onClose}
+            className="rounded-control px-4 py-2 text-sm font-semibold text-on-surface-variant hover:bg-surface-container-low"
+          >
             Cancel
           </button>
           <button type="submit" disabled={reference.trim().length < 2 || pending} className={primaryButton}>
@@ -256,7 +275,12 @@ const SettlementCard = ({ exitId, canPrepare }: { exitId: string; canPrepare: bo
       <Card>
         <CardHeader title="Full & final settlement" subtitle="Not prepared yet." />
         {canPrepare && (
-          <button type="button" disabled={generate.isPending} onClick={() => generate.mutate()} className={primaryButton}>
+          <button
+            type="button"
+            disabled={generate.isPending}
+            onClick={() => generate.mutate()}
+            className={primaryButton}
+          >
             {generate.isPending ? 'Preparing…' : 'Prepare settlement'}
           </button>
         )}
@@ -296,9 +320,15 @@ const SettlementCard = ({ exitId, canPrepare }: { exitId: string; canPrepare: bo
                 <p className="text-on-surface">{line.label}</p>
                 {line.note && <p className="text-caption text-on-surface-variant">{line.note}</p>}
               </td>
-              <td className={`whitespace-nowrap py-2 text-right ${line.type === 'DEDUCTION' ? 'text-danger-text' : 'text-on-surface'}`}>
+              <td
+                className={`whitespace-nowrap py-2 text-right ${line.type === 'DEDUCTION' ? 'text-danger-text' : 'text-on-surface'}`}
+              >
                 {line.type === 'DEDUCTION' && '− '}
-                <AmountCell value={line.amount} editable={editable} onSave={(amount) => edit.mutate({ id: line.id, amount })} />
+                <AmountCell
+                  value={line.amount}
+                  editable={editable}
+                  onSave={(amount) => edit.mutate({ id: line.id, amount })}
+                />
               </td>
               {editable && (
                 <td className="w-8 py-2 pl-2 text-right">
@@ -324,7 +354,9 @@ const SettlementCard = ({ exitId, canPrepare }: { exitId: string; canPrepare: bo
         </tbody>
         <tfoot>
           <tr className="border-t-2 border-border-base">
-            <td className="py-3 font-semibold text-on-surface">{owed ? 'Employee owes the company' : 'Net payable to employee'}</td>
+            <td className="py-3 font-semibold text-on-surface">
+              {owed ? 'Employee owes the company' : 'Net payable to employee'}
+            </td>
             <td className={`py-3 text-right font-semibold ${owed ? 'text-danger-text' : 'text-on-surface'}`}>
               {formatInr(Math.abs(data.netAmount))}
             </td>
@@ -361,8 +393,16 @@ const SettlementCard = ({ exitId, canPrepare }: { exitId: string; canPrepare: bo
         </div>
       )}
 
-      {adding && <AddLineDialog pending={add.isPending} onClose={() => setAdding(false)} onSubmit={(body) => add.mutate(body)} />}
-      {paying && <ReferenceDialog pending={pay.isPending} onClose={() => setPaying(false)} onSubmit={(reference) => pay.mutate(reference)} />}
+      {adding && (
+        <AddLineDialog pending={add.isPending} onClose={() => setAdding(false)} onSubmit={(body) => add.mutate(body)} />
+      )}
+      {paying && (
+        <ReferenceDialog
+          pending={pay.isPending}
+          onClose={() => setPaying(false)}
+          onSubmit={(reference) => pay.mutate(reference)}
+        />
+      )}
     </Card>
   )
 }

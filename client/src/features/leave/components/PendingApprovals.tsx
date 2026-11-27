@@ -25,7 +25,10 @@ const PendingApprovals = () => {
   const [checked, setChecked] = useState<Set<string>>(new Set())
   const [comments, setComments] = useState<Record<string, string>>({})
 
-  const { pending, all, directory, today, clashesWith, isLoading, error } = usePendingRequests({ canReadAll, canReadPeople })
+  const { pending, all, directory, today, clashesWith, isLoading, error } = usePendingRequests({
+    canReadAll,
+    canReadPeople,
+  })
   const filters = useRequestFilters(pending)
   const { visible } = filters
   const selected = visible.find((request) => request.id === selectedId) ?? visible[0] ?? null
@@ -47,7 +50,10 @@ const PendingApprovals = () => {
 
   if (isLoading) {
     return (
-      <SkeletonRegion label="Loading approvals" className="grid grid-cols-1 gap-4 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
+      <SkeletonRegion
+        label="Loading approvals"
+        className="grid grid-cols-1 gap-4 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]"
+      >
         <div className="rounded-surface border border-border-base bg-surface-container-lowest p-5">
           <SkeletonText lines={6} />
         </div>
@@ -63,15 +69,27 @@ const PendingApprovals = () => {
       <div className="space-y-5">
         <StatStrip items={stats} />
         <div className="rounded-surface border border-dashed border-border-base bg-surface-container-lowest">
-          <EmptyState icon={CheckCircle2} message="You're all caught up." hint="Leave requests from your team appear here for your decision." />
+          <EmptyState
+            icon={CheckCircle2}
+            message="You're all caught up."
+            hint="Leave requests from your team appear here for your decision."
+          />
         </div>
       </div>
     )
   }
 
-  const selectedBalance = selected ? balances.data?.find((balance) => balance.leaveTypeId === selected.leaveTypeId && balance.year === startOf(selected).getFullYear()) ?? balances.data?.find((balance) => balance.leaveTypeId === selected.leaveTypeId) : undefined
+  const selectedBalance = selected
+    ? (balances.data?.find(
+        (balance) => balance.leaveTypeId === selected.leaveTypeId && balance.year === startOf(selected).getFullYear(),
+      ) ?? balances.data?.find((balance) => balance.leaveTypeId === selected.leaveTypeId))
+    : undefined
   const clashes = selected ? clashesWith(selected) : []
-  const teamSize = selected?.employee.departmentId ? (directory.data ?? []).filter((person) => person.departmentId === selected.employee.departmentId && person.employmentStatus === 'ACTIVE').length : 0
+  const teamSize = selected?.employee.departmentId
+    ? (directory.data ?? []).filter(
+        (person) => person.departmentId === selected.employee.departmentId && person.employmentStatus === 'ACTIVE',
+      ).length
+    : 0
 
   return (
     <div className="space-y-5">

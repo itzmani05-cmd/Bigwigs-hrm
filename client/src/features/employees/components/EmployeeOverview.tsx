@@ -54,7 +54,10 @@ const EmployeeOverview = ({ employee, onOpenAttendance }: { employee: Employee; 
     enabled: canAttendance,
   })
   const { leaveDays } = useApprovedLeaveDays(employee.id, month.getFullYear(), canAttendance)
-  const records = useMemo(() => (attendance ?? []).filter((record) => !isAbsenceCoveredByLeave(record, leaveDays)), [attendance, leaveDays])
+  const records = useMemo(
+    () => (attendance ?? []).filter((record) => !isAbsenceCoveredByLeave(record, leaveDays)),
+    [attendance, leaveDays],
+  )
   const byDay = useMemo(() => new Map(records.map((record) => [record.attendanceDate.slice(0, 10), record])), [records])
   const count = (status: string) => records.filter((record) => record.status === status).length
   const totalWorked = records.reduce((sum, record) => sum + record.totalWorkMinutes, 0)
@@ -93,11 +96,18 @@ const EmployeeOverview = ({ employee, onOpenAttendance }: { employee: Employee; 
             <div>
               <h2 className="text-base font-semibold text-on-surface">Attendance · {format(month, 'MMMM yyyy')}</h2>
               <p className="mt-0.5 text-[13px] text-ink-muted">
-                {records.length ? `${records.length} ${records.length === 1 ? 'day' : 'days'} recorded` : 'No attendance recorded yet'}
+                {records.length
+                  ? `${records.length} ${records.length === 1 ? 'day' : 'days'} recorded`
+                  : 'No attendance recorded yet'}
               </p>
             </div>
             <div className="flex items-center gap-2">
-              <button type="button" onClick={() => setMonth((value) => addMonths(value, -1))} className={navButton} aria-label="Previous month">
+              <button
+                type="button"
+                onClick={() => setMonth((value) => addMonths(value, -1))}
+                className={navButton}
+                aria-label="Previous month"
+              >
                 <ChevronLeft size={16} />
               </button>
               <button
@@ -110,7 +120,11 @@ const EmployeeOverview = ({ employee, onOpenAttendance }: { employee: Employee; 
                 <ChevronRight size={16} />
               </button>
               {onOpenAttendance && (
-                <button type="button" onClick={onOpenAttendance} className="ml-1 text-sm font-semibold text-sidebar-accent hover:underline">
+                <button
+                  type="button"
+                  onClick={onOpenAttendance}
+                  className="ml-1 text-sm font-semibold text-sidebar-accent hover:underline"
+                >
                   Full log →
                 </button>
               )}
@@ -132,7 +146,9 @@ const EmployeeOverview = ({ employee, onOpenAttendance }: { employee: Employee; 
                       <span className={`h-2 w-2 rounded-full ${item.dot}`} aria-hidden="true" />
                       {item.label}
                     </dt>
-                    <dd className="mt-1 text-[28px] font-medium leading-none tracking-[-0.02em] tabular-nums text-on-surface">{item.value}</dd>
+                    <dd className="mt-1 text-[28px] font-medium leading-none tracking-[-0.02em] tabular-nums text-on-surface">
+                      {item.value}
+                    </dd>
                   </div>
                 ))}
               </dl>
@@ -199,7 +215,9 @@ const EmployeeOverview = ({ employee, onOpenAttendance }: { employee: Employee; 
                       </div>
                       <div className="flex justify-between gap-3">
                         <dt className="text-ink-muted">{today?.checkOutAt ? 'Worked' : 'Worked so far'}</dt>
-                        <dd className="font-semibold tabular-nums text-on-surface">{today?.checkInAt ? formatMinutes(worked) : '—'}</dd>
+                        <dd className="font-semibold tabular-nums text-on-surface">
+                          {today?.checkInAt ? formatMinutes(worked) : '—'}
+                        </dd>
                       </div>
                     </dl>
                     {shift && today?.checkInAt && (

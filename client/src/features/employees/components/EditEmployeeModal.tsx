@@ -24,8 +24,17 @@ const schema = z.object({
 
 type FormValues = z.infer<typeof schema>
 
-
-const Field = ({ label, error, children, wide }: { label: string; error?: string; children: ReactNode; wide?: boolean }) => (
+const Field = ({
+  label,
+  error,
+  children,
+  wide,
+}: {
+  label: string
+  error?: string
+  children: ReactNode
+  wide?: boolean
+}) => (
   <label className={`block ${wide ? 'sm:col-span-2' : ''}`}>
     <span className="mb-1 block text-sm font-semibold text-on-surface">{label}</span>
     {children}
@@ -72,8 +81,10 @@ const EditEmployeeModal = ({ employee, onClose }: { employee: Employee; onClose:
     queryFn: async () => (await api.get<Shift[]>('/shifts')).data,
   })
   // Keep the current selection visible even if it has since been deactivated.
-  const activeOrCurrent = <T extends { id: string; isActive: boolean }>(rows: T[] | undefined, currentId: string | null) =>
-    (rows ?? []).filter((row) => row.isActive || row.id === currentId)
+  const activeOrCurrent = <T extends { id: string; isActive: boolean }>(
+    rows: T[] | undefined,
+    currentId: string | null,
+  ) => (rows ?? []).filter((row) => row.isActive || row.id === currentId)
 
   const mutation = useMutation({
     mutationFn: async (values: FormValues) => {
@@ -99,7 +110,12 @@ const EditEmployeeModal = ({ employee, onClose }: { employee: Employee; onClose:
   })
 
   return (
-    <Modal title={`Edit ${nameOf(employee)}`} subtitle={`Employee ID ${employee.employeeCode}`} onClose={onClose} widthClassName="max-w-2xl">
+    <Modal
+      title={`Edit ${nameOf(employee)}`}
+      subtitle={`Employee ID ${employee.employeeCode}`}
+      onClose={onClose}
+      widthClassName="max-w-2xl"
+    >
       <form
         className="grid grid-cols-1 gap-4 sm:grid-cols-2"
         onSubmit={handleSubmit((values) => mutation.mutate(values))}

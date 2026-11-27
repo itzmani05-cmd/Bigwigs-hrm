@@ -4,11 +4,21 @@ import { hasAttendanceTrend, hasPayrollSummary, hasRevenue } from './chartData'
 describe('hasRevenue', () => {
   it('is false with no months, or months that are all zero', () => {
     expect(hasRevenue([])).toBe(false)
-    expect(hasRevenue([{ invoiced: 0, paid: 0 }, { invoiced: 0, paid: 0 }])).toBe(false)
+    expect(
+      hasRevenue([
+        { invoiced: 0, paid: 0 },
+        { invoiced: 0, paid: 0 },
+      ]),
+    ).toBe(false)
   })
 
   it('is true as soon as one month has anything invoiced or received', () => {
-    expect(hasRevenue([{ invoiced: 0, paid: 0 }, { invoiced: 5000, paid: 0 }])).toBe(true)
+    expect(
+      hasRevenue([
+        { invoiced: 0, paid: 0 },
+        { invoiced: 5000, paid: 0 },
+      ]),
+    ).toBe(true)
     expect(hasRevenue([{ invoiced: 0, paid: 1200 }])).toBe(true)
   })
 })

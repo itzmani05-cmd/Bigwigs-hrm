@@ -20,7 +20,12 @@ export type LifecycleMode = 'assign' | 'return' | 'repair' | 'fixed'
 
 interface AssetLifecycleModalProps {
   mode: LifecycleMode
-  asset: { id: string; name: string; assetTag: string; currentAssignment: { assignedDate: string; employee: { name: string } } | null }
+  asset: {
+    id: string
+    name: string
+    assetTag: string
+    currentAssignment: { assignedDate: string; employee: { name: string } } | null
+  }
   filters: AssetFilters | undefined
   onClose: () => void
   onDone: (asset: AssetDetail) => void
@@ -102,7 +107,11 @@ const AssetLifecycleModal = ({ mode, asset, filters, onClose, onDone }: AssetLif
   const conditionPicker = (
     <div>
       <label className={labelClass}>Condition (optional)</label>
-      <select value={condition} onChange={(e) => setCondition(e.target.value as '' | AssetCondition)} className={`${selectClass} w-full`}>
+      <select
+        value={condition}
+        onChange={(e) => setCondition(e.target.value as '' | AssetCondition)}
+        className={`${selectClass} w-full`}
+      >
         <option value="">Unchanged</option>
         {Object.entries(ASSET_CONDITION_LABEL).map(([value, label]) => (
           <option key={value} value={value}>
@@ -128,7 +137,9 @@ const AssetLifecycleModal = ({ mode, asset, filters, onClose, onDone }: AssetLif
               />
               <ul className="mt-2 max-h-48 overflow-y-auto rounded-control border border-border-base">
                 {employees.length === 0 ? (
-                  <li className="px-3 py-2 text-sm text-on-surface-variant">{searching ? 'Searching...' : 'No matching employees'}</li>
+                  <li className="px-3 py-2 text-sm text-on-surface-variant">
+                    {searching ? 'Searching...' : 'No matching employees'}
+                  </li>
                 ) : (
                   employees.map((employee) => (
                     <li key={employee.id}>
@@ -142,10 +153,14 @@ const AssetLifecycleModal = ({ mode, asset, filters, onClose, onDone }: AssetLif
                         <span className="min-w-0">
                           <span className="block truncate font-medium text-on-surface">{employee.name}</span>
                           <span className="block truncate text-xs text-on-surface-variant">
-                            {[employee.employeeCode, employee.designation?.name, employee.department?.name].filter(Boolean).join(' · ')}
+                            {[employee.employeeCode, employee.designation?.name, employee.department?.name]
+                              .filter(Boolean)
+                              .join(' · ')}
                           </span>
                         </span>
-                        {employee.id === employeeId && <span className="text-xs font-semibold text-primary">Selected</span>}
+                        {employee.id === employeeId && (
+                          <span className="text-xs font-semibold text-primary">Selected</span>
+                        )}
                       </button>
                     </li>
                   ))
@@ -159,7 +174,11 @@ const AssetLifecycleModal = ({ mode, asset, filters, onClose, onDone }: AssetLif
               </div>
               <div>
                 <label className={labelClass}>Location</label>
-                <select value={locationId} onChange={(e) => setLocationId(e.target.value)} className={`${selectClass} w-full`}>
+                <select
+                  value={locationId}
+                  onChange={(e) => setLocationId(e.target.value)}
+                  className={`${selectClass} w-full`}
+                >
                   <option value="">—</option>
                   {(filters?.locations ?? []).map((l) => (
                     <option key={l.id} value={l.id}>
@@ -175,8 +194,9 @@ const AssetLifecycleModal = ({ mode, asset, filters, onClose, onDone }: AssetLif
         {mode === 'return' && asset.currentAssignment && (
           <>
             <p className="text-sm text-on-surface-variant">
-              Taking this asset back from <span className="font-semibold text-on-surface">{asset.currentAssignment.employee.name}</span>,
-              assigned on {formatDate(asset.currentAssignment.assignedDate)}.
+              Taking this asset back from{' '}
+              <span className="font-semibold text-on-surface">{asset.currentAssignment.employee.name}</span>, assigned
+              on {formatDate(asset.currentAssignment.assignedDate)}.
             </p>
             {conditionPicker}
           </>
@@ -200,7 +220,12 @@ const AssetLifecycleModal = ({ mode, asset, filters, onClose, onDone }: AssetLif
           <>
             <div>
               <label className={labelClass}>Service Cost (₹, optional)</label>
-              <input value={cost} onChange={(e) => setCost(e.target.value)} inputMode="decimal" className={inputClass} />
+              <input
+                value={cost}
+                onChange={(e) => setCost(e.target.value)}
+                inputMode="decimal"
+                className={inputClass}
+              />
               {!costValid && <p className="mt-1 text-xs text-danger-text">Enter an amount like 1500 or 1500.50</p>}
             </div>
             {conditionPicker}
@@ -209,7 +234,11 @@ const AssetLifecycleModal = ({ mode, asset, filters, onClose, onDone }: AssetLif
 
         <div>
           <label className={labelClass}>
-            {mode === 'repair' ? 'Issue Description' : mode === 'fixed' ? 'Resolution Notes (optional)' : 'Notes (optional)'}
+            {mode === 'repair'
+              ? 'Issue Description'
+              : mode === 'fixed'
+                ? 'Resolution Notes (optional)'
+                : 'Notes (optional)'}
           </label>
           <textarea
             value={notes}

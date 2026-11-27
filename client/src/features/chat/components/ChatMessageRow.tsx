@@ -124,7 +124,9 @@ const ChatMessageRow = memo(function ChatMessageRow({
               <p
                 title={continued ? formatTime(sentAt) : undefined}
                 className={`whitespace-pre-wrap break-words rounded-bubble px-3.5 py-2 text-sm ${
-                  mine ? 'rounded-tr-md bg-primary text-on-primary' : 'rounded-tl-md bg-surface-container-low text-on-surface'
+                  mine
+                    ? 'rounded-tr-md bg-primary text-on-primary'
+                    : 'rounded-tl-md bg-surface-container-low text-on-surface'
                 }`}
               >
                 {message.body}

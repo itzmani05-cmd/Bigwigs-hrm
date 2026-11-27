@@ -5,7 +5,16 @@ import { Link, useSearchParams } from 'react-router-dom'
 import { buttonClass } from '@/shared/components/ui/Button'
 import Tabs from '@/shared/components/ui/Tabs'
 import type { FilterChip } from '@/shared/components/ui/FilterBar'
-import { tableBusyClass, tableClass, tableFrameClass, tbodyClass, tdClass, thClass, theadClass, trClass } from '@/shared/components/ui/tableStyles'
+import {
+  tableBusyClass,
+  tableClass,
+  tableFrameClass,
+  tbodyClass,
+  tdClass,
+  thClass,
+  theadClass,
+  trClass,
+} from '@/shared/components/ui/tableStyles'
 import Badge from '@/shared/components/ui/Badge'
 import TableFooter from '@/shared/components/ui/TableFooter'
 import InvoiceFilterBar, { selectClass as baseSelectClass } from '@/features/invoiceBilling/components/InvoiceFilterBar'
@@ -100,9 +109,24 @@ const InvoicesPage = () => {
   const statusLabel = STATUS_TABS.find((tab) => tab.value === status)?.label
   const clientName = clients.find((client) => client.id === clientId)?.name
   const filterChips: FilterChip[] = []
-  if (search) filterChips.push({ label: `Search: ${search}`, onRemove: () => { setSearch(''); setDebouncedSearch(''); setPage(1) } })
+  if (search)
+    filterChips.push({
+      label: `Search: ${search}`,
+      onRemove: () => {
+        setSearch('')
+        setDebouncedSearch('')
+        setPage(1)
+      },
+    })
   if (status && statusLabel) filterChips.push({ label: `Status: ${statusLabel}`, onRemove: () => selectTab('') })
-  if (clientId && clientName) filterChips.push({ label: `Client: ${clientName}`, onRemove: () => { setClientId(''); setPage(1) } })
+  if (clientId && clientName)
+    filterChips.push({
+      label: `Client: ${clientName}`,
+      onRemove: () => {
+        setClientId('')
+        setPage(1)
+      },
+    })
 
   const resetFilters = () => {
     setSearch('')
@@ -195,7 +219,10 @@ const InvoicesPage = () => {
       </InvoiceFilterBar>
 
       <Tabs
-        tabs={STATUS_TABS.map((t) => ({ id: t.value, label: `${t.label} (${data?.statusCounts[t.value || 'ALL'] ?? 0})` }))}
+        tabs={STATUS_TABS.map((t) => ({
+          id: t.value,
+          label: `${t.label} (${data?.statusCounts[t.value || 'ALL'] ?? 0})`,
+        }))}
         value={status}
         onChange={selectTab}
       />
@@ -236,13 +263,18 @@ const InvoicesPage = () => {
               {items.map((invoice) => (
                 <li key={invoice.id} className="px-4 py-3">
                   <div className="flex items-start justify-between gap-3">
-                    <Link to={`/invoice-billing/invoices/${invoice.invoiceNo}`} className="font-semibold text-primary hover:underline">
+                    <Link
+                      to={`/invoice-billing/invoices/${invoice.invoiceNo}`}
+                      className="font-semibold text-primary hover:underline"
+                    >
                       {invoice.invoiceNo}
                     </Link>
                     <Badge status={invoice.status} />
                   </div>
                   <p className="mt-0.5 text-sm text-on-surface">{invoice.client.name}</p>
-                  <p className="text-xs text-on-surface-variant">{invoice.projects.map((p) => p.name).join(', ') || '—'}</p>
+                  <p className="text-xs text-on-surface-variant">
+                    {invoice.projects.map((p) => p.name).join(', ') || '—'}
+                  </p>
                   <dl className="mt-2 grid grid-cols-2 gap-x-4 gap-y-1 text-xs tabular-nums">
                     <div>
                       <dt className="text-on-surface-variant">Amount</dt>
@@ -281,20 +313,37 @@ const InvoicesPage = () => {
                 <tbody className={tbodyClass}>
                   {items.map((invoice, index) => (
                     <tr key={invoice.id} className={trClass}>
-                      <td className={`${tdClass} tabular-nums text-on-surface-variant`}>{(currentPage - 1) * PAGE_SIZE + index + 1}</td>
+                      <td className={`${tdClass} tabular-nums text-on-surface-variant`}>
+                        {(currentPage - 1) * PAGE_SIZE + index + 1}
+                      </td>
                       <td className={`${tdClass} whitespace-nowrap`}>
-                        <Link to={`/invoice-billing/invoices/${invoice.invoiceNo}`} className="font-semibold tabular-nums text-primary hover:underline">
+                        <Link
+                          to={`/invoice-billing/invoices/${invoice.invoiceNo}`}
+                          className="font-semibold tabular-nums text-primary hover:underline"
+                        >
                           {invoice.invoiceNo}
                         </Link>
                       </td>
                       <td className={tdClass}>
                         <div className="text-on-surface">{invoice.client.name}</div>
-                        <div className="text-xs text-on-surface-variant">{invoice.projects.map((p) => p.name).join(', ') || '—'}</div>
+                        <div className="text-xs text-on-surface-variant">
+                          {invoice.projects.map((p) => p.name).join(', ') || '—'}
+                        </div>
                       </td>
-                      <td className={`${tdClass} whitespace-nowrap tabular-nums text-on-surface-variant`}>{formatDate(invoice.invoiceDate)}</td>
-                      <td className={`${tdClass} whitespace-nowrap tabular-nums text-on-surface-variant`}>{formatDate(invoice.dueDate)}</td>
-                      <td className={`${tdClass} whitespace-nowrap text-right font-semibold tabular-nums text-on-surface`}>{formatInr(invoice.grandTotal)}</td>
-                      <td className={`${tdClass} whitespace-nowrap text-right tabular-nums text-on-surface-variant`}>{formatInr(invoice.balanceDue)}</td>
+                      <td className={`${tdClass} whitespace-nowrap tabular-nums text-on-surface-variant`}>
+                        {formatDate(invoice.invoiceDate)}
+                      </td>
+                      <td className={`${tdClass} whitespace-nowrap tabular-nums text-on-surface-variant`}>
+                        {formatDate(invoice.dueDate)}
+                      </td>
+                      <td
+                        className={`${tdClass} whitespace-nowrap text-right font-semibold tabular-nums text-on-surface`}
+                      >
+                        {formatInr(invoice.grandTotal)}
+                      </td>
+                      <td className={`${tdClass} whitespace-nowrap text-right tabular-nums text-on-surface-variant`}>
+                        {formatInr(invoice.balanceDue)}
+                      </td>
                       <td className={tdClass}>
                         <Badge status={invoice.status} />
                       </td>
@@ -318,7 +367,9 @@ const InvoicesPage = () => {
         />
       </div>
 
-      {showCreate && can.createInvoice && <InvoiceFormModal initialClientId={createForClientId} onClose={() => setShowCreate(false)} />}
+      {showCreate && can.createInvoice && (
+        <InvoiceFormModal initialClientId={createForClientId} onClose={() => setShowCreate(false)} />
+      )}
     </div>
   )
 }

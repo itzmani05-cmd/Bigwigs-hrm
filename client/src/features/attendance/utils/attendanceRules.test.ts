@@ -39,7 +39,10 @@ const record = (overrides: Partial<Attendance> = {}) =>
 
 describe('approved leave', () => {
   it('lists each covered day for that person only', () => {
-    const days = approvedLeaveDays([leave(), leave({ employeeId: 'emp-2', startDate: '2026-11-12', endDate: '2026-11-12' })], 'emp-1')
+    const days = approvedLeaveDays(
+      [leave(), leave({ employeeId: 'emp-2', startDate: '2026-11-12', endDate: '2026-11-12' })],
+      'emp-1',
+    )
     expect([...days.all]).toEqual(['2026-11-09', '2026-11-10'])
   })
 
@@ -53,12 +56,18 @@ describe('approved leave', () => {
     const days = approvedLeaveDays([leave()], 'emp-1')
     expect(isAbsenceCoveredByLeave(record({ status: 'ABSENT', checkInAt: null }), days)).toBe(true)
     expect(isAbsenceCoveredByLeave(record(), days)).toBe(false)
-    expect(isAbsenceCoveredByLeave(record({ status: 'ABSENT', attendanceDate: '2026-11-11T00:00:00.000Z' }), days)).toBe(false)
+    expect(
+      isAbsenceCoveredByLeave(record({ status: 'ABSENT', attendanceDate: '2026-11-11T00:00:00.000Z' }), days),
+    ).toBe(false)
   })
 
   it('finds who is off for the whole of a given day', () => {
     const off = employeesOnWholeDayLeave(
-      [leave(), leave({ employeeId: 'emp-2', isHalfDay: true }), leave({ employeeId: 'emp-3', startDate: '2026-11-20', endDate: '2026-11-20' })],
+      [
+        leave(),
+        leave({ employeeId: 'emp-2', isHalfDay: true }),
+        leave({ employeeId: 'emp-3', startDate: '2026-11-20', endDate: '2026-11-20' }),
+      ],
       '2026-11-10',
     )
     expect([...off]).toEqual(['emp-1'])

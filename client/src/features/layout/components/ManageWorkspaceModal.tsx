@@ -119,7 +119,11 @@ const ManageWorkspaceModal = ({ canEdit, canDelete, onEdit, onClose }: ManageWor
             <li className="px-5 py-8 text-center text-sm text-on-surface-variant">Loading projects...</li>
           ) : visible.length === 0 ? (
             <li className="px-5 py-8 text-center text-sm text-on-surface-variant">
-              {term ? `No projects match "${search}".` : view === 'archived' ? 'No archived projects.' : 'No projects yet.'}
+              {term
+                ? `No projects match "${search}".`
+                : view === 'archived'
+                  ? 'No archived projects.'
+                  : 'No projects yet.'}
             </li>
           ) : (
             visible.map((project) => (

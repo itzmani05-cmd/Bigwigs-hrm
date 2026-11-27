@@ -4,7 +4,10 @@ import { PayrollReportsController } from './payroll-reports.controller';
 describe('PayrollReportsController', () => {
   const generatePayslipReport = jest.fn();
   const shiftNamesByEmployeeCode = jest.fn().mockResolvedValue(new Map());
-  const reportsService = { generatePayslipReport, shiftNamesByEmployeeCode } as any;
+  const reportsService = {
+    generatePayslipReport,
+    shiftNamesByEmployeeCode,
+  } as any;
 
   const log = jest.fn().mockResolvedValue(undefined);
   const auditService = { log } as any;

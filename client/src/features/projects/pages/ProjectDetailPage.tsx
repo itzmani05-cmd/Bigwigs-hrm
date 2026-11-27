@@ -121,14 +121,22 @@ const ProjectDetailContent = ({ projectId }: { projectId: string }) => {
             <p className="text-[11px] font-semibold uppercase tracking-[0.08em] text-ink-muted">
               {[project.projectCode, project.client?.name].filter(Boolean).join(' · ')}
             </p>
-            <h1 className="mt-1 truncate text-[28px] font-medium leading-[1.1] tracking-[-0.025em] text-on-surface sm:text-[36px]">{project.name}</h1>
+            <h1 className="mt-1 truncate text-[28px] font-medium leading-[1.1] tracking-[-0.025em] text-on-surface sm:text-[36px]">
+              {project.name}
+            </h1>
             <div className="mt-2 flex flex-wrap items-center gap-2">
               <span className={`${pill} flex items-center gap-1.5 ${status.className}`}>
                 <span className={`h-2 w-2 rounded-full ${status.dot}`} aria-hidden="true" />
                 {formatEnum(project.status)}
               </span>
-              <span className={`${pill} bg-sidebar-active text-sidebar-accent`}>{formatEnum(project.priority)} priority</span>
-              {project.endDate && <span className={`${pill} bg-surface-container text-on-surface-variant`}>Due {formatDate(project.endDate)}</span>}
+              <span className={`${pill} bg-sidebar-active text-sidebar-accent`}>
+                {formatEnum(project.priority)} priority
+              </span>
+              {project.endDate && (
+                <span className={`${pill} bg-surface-container text-on-surface-variant`}>
+                  Due {formatDate(project.endDate)}
+                </span>
+              )}
             </div>
           </div>
         </div>
@@ -187,8 +195,13 @@ const ProjectDetailContent = ({ projectId }: { projectId: string }) => {
           <div className="min-w-0 flex-1">
             <p className="text-sm font-semibold text-on-surface">This project is on hold</p>
             <p className="text-[13px] text-on-surface-variant">
-              {summary?.lastCompletedAt ? `No task completed since ${formatDate(summary.lastCompletedAt)}` : 'No task has been completed yet'}
-              {daysLeft !== null && (daysLeft >= 0 ? ` · deadline in ${daysLeft} ${daysLeft === 1 ? 'day' : 'days'}` : ` · deadline passed ${-daysLeft} ${daysLeft === -1 ? 'day' : 'days'} ago`)}
+              {summary?.lastCompletedAt
+                ? `No task completed since ${formatDate(summary.lastCompletedAt)}`
+                : 'No task has been completed yet'}
+              {daysLeft !== null &&
+                (daysLeft >= 0
+                  ? ` · deadline in ${daysLeft} ${daysLeft === 1 ? 'day' : 'days'}`
+                  : ` · deadline passed ${-daysLeft} ${daysLeft === -1 ? 'day' : 'days'} ago`)}
             </p>
           </div>
           {canUpdate && (
@@ -222,7 +235,9 @@ const ProjectDetailContent = ({ projectId }: { projectId: string }) => {
               aria-selected={active}
               onClick={() => setTab(item)}
               className={`flex h-9 items-center gap-2 whitespace-nowrap rounded-[10px] px-4 text-sm font-semibold transition-colors duration-150 ${
-                active ? 'bg-surface-container-lowest text-on-surface shadow-[0_1px_2px_rgba(20,22,26,0.06)]' : 'text-on-surface-variant hover:text-on-surface'
+                active
+                  ? 'bg-surface-container-lowest text-on-surface shadow-[0_1px_2px_rgba(20,22,26,0.06)]'
+                  : 'text-on-surface-variant hover:text-on-surface'
               }`}
             >
               {item}
@@ -243,7 +258,11 @@ const ProjectDetailContent = ({ projectId }: { projectId: string }) => {
       <Suspense fallback={<CardSkeleton lines={6} label="Loading tab" />}>
         {tab === 'Overview' && <ProjectOverviewTab project={project} onOpenTab={setTab} />}
         {tab === 'Tasks' && (
-          <ProjectTasksTab projectId={projectId} startCreating={newTaskRequested} onCreatingStarted={() => setNewTaskRequested(false)} />
+          <ProjectTasksTab
+            projectId={projectId}
+            startCreating={newTaskRequested}
+            onCreatingStarted={() => setNewTaskRequested(false)}
+          />
         )}
         {tab === 'Sheet' && <ProjectSheetTab key={projectId} projectId={projectId} />}
         {tab === 'Chat' && <ProjectChatTab key={project.id} project={project} />}

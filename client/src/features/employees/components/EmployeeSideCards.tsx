@@ -14,7 +14,17 @@ const cardClass = 'rounded-[20px] border border-border-soft bg-surface-container
 const personName = (person: Pick<Employee, 'displayName' | 'firstName' | 'lastName'>) =>
   person.displayName || [person.firstName, person.lastName].filter(Boolean).join(' ')
 
-const ContactRow = ({ icon: Icon, label, children, action }: { icon: typeof Mail; label: string; children: ReactNode; action?: ReactNode }) => (
+const ContactRow = ({
+  icon: Icon,
+  label,
+  children,
+  action,
+}: {
+  icon: typeof Mail
+  label: string
+  children: ReactNode
+  action?: ReactNode
+}) => (
   <div className="flex items-center gap-3">
     <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-[12px] bg-page text-ink-3">
       <Icon size={18} strokeWidth={1.8} aria-hidden="true" />
@@ -147,7 +157,10 @@ export const OnboardingCard = ({ employeeId, onOpen }: { employeeId: string; onO
         {data.items.map((item) => {
           const done = item.status === 'DONE'
           return (
-            <li key={item.id} className="flex items-center gap-3 rounded-[12px] bg-surface-container-lowest px-3 py-2.5 text-sm text-on-surface">
+            <li
+              key={item.id}
+              className="flex items-center gap-3 rounded-[12px] bg-surface-container-lowest px-3 py-2.5 text-sm text-on-surface"
+            >
               <span
                 className={`flex h-5 w-5 shrink-0 items-center justify-center rounded-full border ${
                   done ? 'border-success bg-success text-on-accent' : 'border-border-base'
@@ -156,10 +169,18 @@ export const OnboardingCard = ({ employeeId, onOpen }: { employeeId: string; onO
               >
                 {done && <Check size={12} strokeWidth={3} />}
               </span>
-              <span className={`min-w-0 flex-1 truncate ${item.status === 'SKIPPED' ? 'text-ink-muted line-through' : ''}`}>{item.title}</span>
+              <span
+                className={`min-w-0 flex-1 truncate ${item.status === 'SKIPPED' ? 'text-ink-muted line-through' : ''}`}
+              >
+                {item.title}
+              </span>
               <span className="sr-only">{done ? 'Done' : 'Not done'}</span>
               {!done && onOpen && (
-                <button type="button" onClick={onOpen} className="shrink-0 text-xs font-semibold text-sidebar-accent hover:underline">
+                <button
+                  type="button"
+                  onClick={onOpen}
+                  className="shrink-0 text-xs font-semibold text-sidebar-accent hover:underline"
+                >
                   Start
                 </button>
               )}
@@ -198,11 +219,15 @@ export const LeaveBalanceCard = ({ employeeId }: { employeeId: string }) => {
               <div className="flex items-baseline justify-between gap-3 text-sm">
                 <span className="font-semibold text-on-surface">{balance.leaveType.name}</span>
                 <span className="tabular-nums text-on-surface">
-                  <strong className="font-semibold">{balance.remainingDays}</strong> <span className="text-ink-muted">of {total} left</span>
+                  <strong className="font-semibold">{balance.remainingDays}</strong>{' '}
+                  <span className="text-ink-muted">of {total} left</span>
                 </span>
               </div>
               <div className="mt-1.5 h-1.5 w-full rounded-full bg-surface-container" aria-hidden="true">
-                <GrowBar className={`h-full rounded-full ${index % 2 === 0 ? 'bg-accent' : 'bg-success'}`} style={{ width: `${percent}%` }} />
+                <GrowBar
+                  className={`h-full rounded-full ${index % 2 === 0 ? 'bg-accent' : 'bg-success'}`}
+                  style={{ width: `${percent}%` }}
+                />
               </div>
             </li>
           )

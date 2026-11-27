@@ -16,7 +16,9 @@ vi.mock('@/shared/context/AuthContext', () => ({
     logout: auth.logout,
   }),
 }))
-vi.mock('@/features/chat/hooks/useChatUnread', () => ({ useChatUnread: () => ({ company: 3, byProject: new Map(), hasUnread: true, total: 3 }) }))
+vi.mock('@/features/chat/hooks/useChatUnread', () => ({
+  useChatUnread: () => ({ company: 3, byProject: new Map(), hasUnread: true, total: 3 }),
+}))
 vi.mock('@/features/onboarding/api/checklist', () => ({
   MY_ONBOARDING_KEY: ['checklist', 'mine'],
   fetchMyOnboarding: vi.fn().mockResolvedValue(null),
@@ -113,13 +115,7 @@ describe('Sidebar', () => {
 
     it('puts people-management pages together under People, with Payroll', () => {
       render()
-      expect(links('People')).toEqual([
-        'Team Attendance',
-        'People',
-        'Leave Approvals',
-        'Offboarding',
-        'Payroll',
-      ])
+      expect(links('People')).toEqual(['Team Attendance', 'People', 'Leave Approvals', 'Offboarding', 'Payroll'])
       expect(group('People').getByRole('link', { name: 'Payroll' })).toHaveAttribute('href', '/payroll')
     })
 
@@ -143,7 +139,10 @@ describe('Sidebar', () => {
   })
 
   describe('placeholders', () => {
-    it.each([['Employee', EMPLOYEE], ['Super Admin', ADMIN]])('are not shown to a %s', (role, permissions) => {
+    it.each([
+      ['Employee', EMPLOYEE],
+      ['Super Admin', ADMIN],
+    ])('are not shown to a %s', (role, permissions) => {
       auth.roles = [role]
       auth.permissions = new Set(permissions)
       render()
@@ -227,7 +226,10 @@ describe('Sidebar', () => {
         removeEventListener: () => undefined,
       })) as unknown as typeof window.matchMedia
       // Room for three icons (44px + 6px gap) plus the More button.
-      Object.defineProperty(HTMLElement.prototype, 'clientHeight', { configurable: true, get: () => 44 * 4 + 6 * 3 + 13 })
+      Object.defineProperty(HTMLElement.prototype, 'clientHeight', {
+        configurable: true,
+        get: () => 44 * 4 + 6 * 3 + 13,
+      })
       auth.permissions = new Set([...EMPLOYEE, 'roles:read'])
       render()
       const nav = screen.getByRole('navigation', { name: 'Main' })

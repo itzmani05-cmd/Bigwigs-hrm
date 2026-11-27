@@ -56,7 +56,11 @@ const DetailRow = ({ label, children }: { label: string; children: ReactNode }) 
 )
 
 const ProjectOverviewTab = ({ project, onOpenTab }: { project: Project; onOpenTab: (tab: 'Members') => void }) => {
-  const { data: summary, isLoading, error } = useQuery({
+  const {
+    data: summary,
+    isLoading,
+    error,
+  } = useQuery({
     queryKey: ['project', project.id, 'summary'],
     queryFn: async () => (await api.get<ProjectSummary>(`/projects/${project.id}/summary`)).data,
   })
@@ -96,7 +100,9 @@ const ProjectOverviewTab = ({ project, onOpenTab }: { project: Project; onOpenTa
           {
             label: 'Open tasks',
             value: tasks.open,
-            note: tasks.unassignedOpen ? `${tasks.unassignedOpen} unassigned` : `${tasks.dueNext7Days} due in the next 7 days`,
+            note: tasks.unassignedOpen
+              ? `${tasks.unassignedOpen} unassigned`
+              : `${tasks.dueNext7Days} due in the next 7 days`,
           },
           {
             label: 'Overdue',
@@ -149,15 +155,25 @@ const ProjectOverviewTab = ({ project, onOpenTab }: { project: Project; onOpenTa
                 <div className="space-y-4">
                   <ProgressBar percent={tasks.percent} label={`Tasks done — ${tasks.completed} of ${tasks.total}`} />
                   {timeline ? (
-                    <ProgressBar percent={timeline.elapsedPercent} label={`Time used — ${timeline.totalDays}-day plan`} />
+                    <ProgressBar
+                      percent={timeline.elapsedPercent}
+                      label={`Time used — ${timeline.totalDays}-day plan`}
+                    />
                   ) : (
-                    <p className="text-sm text-on-surface-variant">Add a start and end date to compare progress with the timeline.</p>
+                    <p className="text-sm text-on-surface-variant">
+                      Add a start and end date to compare progress with the timeline.
+                    </p>
                   )}
                 </div>
 
                 <div>
-                  <p className="mb-2 text-caption font-semibold uppercase tracking-wide text-on-surface-variant">Tasks by status</p>
-                  <div className="flex h-3 w-full overflow-hidden rounded-full bg-surface-container-high" aria-hidden="true">
+                  <p className="mb-2 text-caption font-semibold uppercase tracking-wide text-on-surface-variant">
+                    Tasks by status
+                  </p>
+                  <div
+                    className="flex h-3 w-full overflow-hidden rounded-full bg-surface-container-high"
+                    aria-hidden="true"
+                  >
                     {summary.byStatus
                       .filter((status) => status.count > 0)
                       .map((status, index) => (
@@ -175,17 +191,24 @@ const ProjectOverviewTab = ({ project, onOpenTab }: { project: Project; onOpenTa
                         <span className={`h-2.5 w-2.5 rounded-full ${fillFor(status)}`} aria-hidden="true" />
                         {status.name}
                         <span className="font-semibold text-on-surface">{status.count}</span>
-                        {status.isDone && <CheckCircle2 size={13} className="text-success-text" aria-label="Done column" />}
+                        {status.isDone && (
+                          <CheckCircle2 size={13} className="text-success-text" aria-label="Done column" />
+                        )}
                       </li>
                     ))}
                   </ul>
                 </div>
 
                 <div>
-                  <p className="mb-2 text-caption font-semibold uppercase tracking-wide text-on-surface-variant">By priority</p>
+                  <p className="mb-2 text-caption font-semibold uppercase tracking-wide text-on-surface-variant">
+                    By priority
+                  </p>
                   <ul className="grid grid-cols-2 gap-2 sm:grid-cols-4">
                     {(['URGENT', 'HIGH', 'MEDIUM', 'LOW'] as const).map((priority) => (
-                      <li key={priority} className="flex items-center justify-between rounded-control bg-surface-container-low px-3 py-2 text-sm">
+                      <li
+                        key={priority}
+                        className="flex items-center justify-between rounded-control bg-surface-container-low px-3 py-2 text-sm"
+                      >
                         <span className="flex items-center gap-1.5 text-on-surface-variant">
                           <span className={`h-2 w-2 rounded-full ${PRIORITY_DOTS[priority]}`} aria-hidden="true" />
                           {priority.charAt(0) + priority.slice(1).toLowerCase()}
@@ -234,9 +257,17 @@ const ProjectOverviewTab = ({ project, onOpenTab }: { project: Project; onOpenTa
                   const name = personName(member.employee)
                   const percent = member.assigned ? Math.round((member.completed / member.assigned) * 100) : 0
                   return (
-                    <li key={member.employee.id} className="flex flex-wrap items-center gap-x-4 gap-y-2 px-5 py-3 sm:flex-nowrap">
+                    <li
+                      key={member.employee.id}
+                      className="flex flex-wrap items-center gap-x-4 gap-y-2 px-5 py-3 sm:flex-nowrap"
+                    >
                       <div className="flex min-w-0 flex-1 items-center gap-3">
-                        <Avatar name={name} src={employeePhotoSrc(member.employee.id, member.employee.profilePhotoUrl)} seed={seedFor(member.employee.id)} size="sm" />
+                        <Avatar
+                          name={name}
+                          src={employeePhotoSrc(member.employee.id, member.employee.profilePhotoUrl)}
+                          seed={seedFor(member.employee.id)}
+                          size="sm"
+                        />
                         <div className="min-w-0">
                           <p className="truncate text-sm font-semibold text-on-surface">{name}</p>
                           <p className="truncate text-xs text-on-surface-variant">
@@ -287,7 +318,9 @@ const ProjectOverviewTab = ({ project, onOpenTab }: { project: Project; onOpenTa
                 {formatDate(project.endDate)}
                 {timeline && !isClosed && timeline.daysLeft >= 0 && (
                   <span className="block text-xs font-normal text-on-surface-variant">
-                    {timeline.daysLeft === 0 ? 'Due today' : `${timeline.daysLeft} day${timeline.daysLeft === 1 ? '' : 's'} left`}
+                    {timeline.daysLeft === 0
+                      ? 'Due today'
+                      : `${timeline.daysLeft} day${timeline.daysLeft === 1 ? '' : 's'} left`}
                   </span>
                 )}
               </DetailRow>
@@ -311,14 +344,23 @@ const ProjectOverviewTab = ({ project, onOpenTab }: { project: Project; onOpenTa
               </DetailRow>
               <DetailRow label="Priority">
                 <span className="inline-flex items-center gap-1.5">
-                  <span className={`h-2 w-2 rounded-full ${PRIORITY_DOTS[project.priority as keyof typeof PRIORITY_DOTS] ?? 'bg-outline'}`} aria-hidden="true" />
+                  <span
+                    className={`h-2 w-2 rounded-full ${PRIORITY_DOTS[project.priority as keyof typeof PRIORITY_DOTS] ?? 'bg-outline'}`}
+                    aria-hidden="true"
+                  />
                   {formatEnum(project.priority)}
                 </span>
               </DetailRow>
               <DetailRow label="Owner">
                 {project.owner ? (
                   <span className="inline-flex items-center gap-2">
-                    <Avatar name={personName(project.owner)} src={employeePhotoSrc(project.owner.id, project.owner.profilePhotoUrl)} seed={seedFor(project.owner.id)} size="sm" className="h-6 w-6 text-[11px]" />
+                    <Avatar
+                      name={personName(project.owner)}
+                      src={employeePhotoSrc(project.owner.id, project.owner.profilePhotoUrl)}
+                      seed={seedFor(project.owner.id)}
+                      size="sm"
+                      className="h-6 w-6 text-[11px]"
+                    />
                     {personName(project.owner)}
                   </span>
                 ) : (

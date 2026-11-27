@@ -19,7 +19,9 @@ const ProjectStatusDot = ({
   const label = status.toLowerCase().replace(/_/g, ' ')
   if (showLabel) {
     return (
-      <span className={`inline-flex items-center gap-1.5 text-sm font-semibold capitalize text-on-surface ${className ?? ''}`}>
+      <span
+        className={`inline-flex items-center gap-1.5 text-sm font-semibold capitalize text-on-surface ${className ?? ''}`}
+      >
         <span className={`h-2 w-2 shrink-0 rounded-full ${STATUS_COLORS[status] ?? 'bg-info'}`} aria-hidden="true" />
         {label}
       </span>

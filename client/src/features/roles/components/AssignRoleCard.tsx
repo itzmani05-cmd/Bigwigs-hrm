@@ -9,7 +9,6 @@ import { EmptyState, ErrorState } from '@/shared/components/ui/States'
 import { Skeleton, SkeletonRegion } from '@/shared/components/ui/Skeleton'
 import { inputInlineClass as inputClass } from '@/shared/components/ui/formStyles'
 
-
 const employeeName = (employee: Employee) =>
   employee.displayName || [employee.firstName, employee.lastName].filter(Boolean).join(' ')
 
@@ -20,7 +19,8 @@ const AssignRoleCard = ({ roles }: { roles: Role[] }) => {
 
   const { data: employees } = useQuery({
     queryKey: ['employees', 'directory'],
-    queryFn: async () => (await api.get<PaginatedResult<Employee>>('/employees', { params: { limit: 200 } })).data.items,
+    queryFn: async () =>
+      (await api.get<PaginatedResult<Employee>>('/employees', { params: { limit: 200 } })).data.items,
   })
 
   const employee = employees?.find((candidate) => candidate.id === employeeId)
@@ -62,10 +62,7 @@ const AssignRoleCard = ({ roles }: { roles: Role[] }) => {
 
   return (
     <Card className="flex flex-col gap-4">
-      <CardHeader
-        title="Assign Roles"
-        subtitle="Grant or revoke roles for a specific employee's account."
-      />
+      <CardHeader title="Assign Roles" subtitle="Grant or revoke roles for a specific employee's account." />
 
       <select
         value={employeeId}
@@ -121,7 +118,11 @@ const AssignRoleCard = ({ roles }: { roles: Role[] }) => {
           </div>
 
           <div className="flex items-center gap-2">
-            <select value={roleId} onChange={(event) => setRoleId(event.target.value)} className={`${inputClass} flex-1`}>
+            <select
+              value={roleId}
+              onChange={(event) => setRoleId(event.target.value)}
+              className={`${inputClass} flex-1`}
+            >
               <option value="">Select a role to add...</option>
               {availableRoles.map((role) => (
                 <option key={role.id} value={role.id}>

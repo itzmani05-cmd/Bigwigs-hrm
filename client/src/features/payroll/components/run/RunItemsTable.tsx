@@ -7,7 +7,14 @@ import { getApiErrorMessage } from '@/shared/api/client'
 import { TableSkeleton } from '@/shared/components/ui/Skeleton'
 import { EmptyState, ErrorState } from '@/shared/components/ui/States'
 import TableFooter from '@/shared/components/ui/TableFooter'
-import { tableBusyClass, tableClass, tableFrameClass, tbodyClass, thClass, theadClass } from '@/shared/components/ui/tableStyles'
+import {
+  tableBusyClass,
+  tableClass,
+  tableFrameClass,
+  tbodyClass,
+  thClass,
+  theadClass,
+} from '@/shared/components/ui/tableStyles'
 
 interface RunItemsTableProps {
   run: RunDetail
@@ -44,7 +51,10 @@ export const RunItemsTable = ({ run, list, onSelect }: RunItemsTableProps) => {
               <RunItemCard key={item.id} item={item} index={index} isFinalized={isFinalized} onSelect={onSelect} />
             ))}
           </ul>
-          <div className={`hidden overflow-x-auto table-scroll transition-opacity xl:block ${itemsQuery.isPlaceholderData ? tableBusyClass : ''}`} aria-busy={itemsQuery.isPlaceholderData}>
+          <div
+            className={`hidden overflow-x-auto table-scroll transition-opacity xl:block ${itemsQuery.isPlaceholderData ? tableBusyClass : ''}`}
+            aria-busy={itemsQuery.isPlaceholderData}
+          >
             <table className={tableClass}>
               <thead className={theadClass}>
                 <tr>
@@ -61,14 +71,29 @@ export const RunItemsTable = ({ run, list, onSelect }: RunItemsTableProps) => {
               </thead>
               <tbody className={tbodyClass}>
                 {items.map((item, index) => (
-                  <RunItemTableRow key={item.id} item={item} index={index} isFinalized={isFinalized} onSelect={onSelect} />
+                  <RunItemTableRow
+                    key={item.id}
+                    item={item}
+                    index={index}
+                    isFinalized={isFinalized}
+                    onSelect={onSelect}
+                  />
                 ))}
               </tbody>
             </table>
           </div>
         </>
       )}
-      <TableFooter total={total} rangeStart={rangeStart} rangeEnd={rangeEnd} noun="employees" page={page} totalPages={totalPages} onPageChange={setPage} compact />
+      <TableFooter
+        total={total}
+        rangeStart={rangeStart}
+        rangeEnd={rangeEnd}
+        noun="employees"
+        page={page}
+        totalPages={totalPages}
+        onPageChange={setPage}
+        compact
+      />
     </div>
   )
 }

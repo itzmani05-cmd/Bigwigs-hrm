@@ -29,7 +29,11 @@ const NotificationBell = () => {
   const [sound, setSound] = useNotificationSound()
   const { open: openNotification, markRead, markAllRead, markingAll } = useNotificationActions(() => setOpen(false))
 
-  const { data: items = [], isLoading, error } = useQuery({
+  const {
+    data: items = [],
+    isLoading,
+    error,
+  } = useQuery({
     queryKey: NOTIFICATIONS_RECENT_KEY,
     queryFn: () => fetchNotifications({ limit: RECENT_COUNT }),
     enabled: open,

@@ -5,7 +5,11 @@ import ChannelChat from '@/features/chat/components/ChannelChat'
 import { fetchCompanyChannel } from '@/features/chat/api/chat'
 
 const CompanyChatPage = () => {
-  const { data: channel, isLoading, error } = useQuery({
+  const {
+    data: channel,
+    isLoading,
+    error,
+  } = useQuery({
     queryKey: ['chat', 'channel', 'company'],
     queryFn: fetchCompanyChannel,
   })

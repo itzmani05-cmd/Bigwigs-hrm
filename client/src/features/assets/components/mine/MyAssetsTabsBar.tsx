@@ -22,12 +22,16 @@ const MyAssetsTabsBar = ({
           aria-selected={active}
           onClick={() => onChange(t)}
           className={`flex h-9 shrink-0 items-center gap-2 whitespace-nowrap rounded-[10px] px-4 text-sm font-semibold transition-colors duration-150 ${
-            active ? 'bg-surface-container-lowest text-on-surface shadow-[0_1px_2px_rgba(20,22,26,0.06)]' : 'text-on-surface-variant hover:text-on-surface'
+            active
+              ? 'bg-surface-container-lowest text-on-surface shadow-[0_1px_2px_rgba(20,22,26,0.06)]'
+              : 'text-on-surface-variant hover:text-on-surface'
           }`}
         >
           {t}
           {count !== undefined && count > 0 && (
-            <span className={`rounded-full px-1.5 py-px text-[11px] font-semibold tabular-nums ${active ? 'bg-sidebar-active text-sidebar-accent' : 'bg-surface-container text-on-surface-variant'}`}>
+            <span
+              className={`rounded-full px-1.5 py-px text-[11px] font-semibold tabular-nums ${active ? 'bg-sidebar-active text-sidebar-accent' : 'bg-surface-container text-on-surface-variant'}`}
+            >
               {count}
             </span>
           )}

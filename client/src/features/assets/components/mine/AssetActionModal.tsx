@@ -1,6 +1,12 @@
 import { useState } from 'react'
 import { Check } from 'lucide-react'
-import { URGENCY_LABEL, type AssetCategoryOption, type MyAsset, type NewAssetRequest, type Urgency } from '@/features/assets/api/assets'
+import {
+  URGENCY_LABEL,
+  type AssetCategoryOption,
+  type MyAsset,
+  type NewAssetRequest,
+  type Urgency,
+} from '@/features/assets/api/assets'
 import { Modal } from '@/shared/components/ui/Modal'
 import { categoryMeta, inputClass } from '@/features/assets/constants/mine'
 import type { ActionModalMode } from '@/features/assets/types/mine'
@@ -17,7 +23,10 @@ interface AssetActionModalProps {
   onSubmit: (data: NewAssetRequest) => void
 }
 
-const MODE_COPY: Record<ActionModalMode, { title: string; subtitle: string; submitLabel: string; reasonLabel: string }> = {
+const MODE_COPY: Record<
+  ActionModalMode,
+  { title: string; subtitle: string; submitLabel: string; reasonLabel: string }
+> = {
   new: {
     title: 'Request New Asset',
     subtitle: 'Tell us what you need and why.',
@@ -58,7 +67,16 @@ const REQUEST_TYPE: Record<ActionModalMode, NewAssetRequest['requestType']> = {
   return: 'RETURN',
 }
 
-const AssetActionModal = ({ mode, assets, categories, presetAssetId, presetCategoryId, submitting, onClose, onSubmit }: AssetActionModalProps) => {
+const AssetActionModal = ({
+  mode,
+  assets,
+  categories,
+  presetAssetId,
+  presetCategoryId,
+  submitting,
+  onClose,
+  onSubmit,
+}: AssetActionModalProps) => {
   const copy = MODE_COPY[mode]
   const needsAssetPicker = mode !== 'new'
   const presetAsset = presetAssetId ? assets.find((a) => a.id === presetAssetId) : undefined
@@ -104,15 +122,33 @@ const AssetActionModal = ({ mode, assets, categories, presetAssetId, presetCateg
                   <label
                     key={category.id}
                     className={`relative flex cursor-pointer items-center gap-2.5 rounded-[12px] border px-3 py-3 text-sm font-semibold transition focus-within:ring-[3px] focus-within:ring-primary/15 ${
-                      selected ? 'border-accent bg-accent-tint-2 text-accent-on-tint' : 'border-border-base text-on-surface hover:border-outline'
+                      selected
+                        ? 'border-accent bg-accent-tint-2 text-accent-on-tint'
+                        : 'border-border-base text-on-surface hover:border-outline'
                     }`}
                   >
-                    <input type="radio" name="asset-category" value={category.id} checked={selected} onChange={() => setCategoryId(category.id)} className="sr-only" />
-                    <span className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-[10px] ${selected ? 'bg-surface-container-lowest text-accent' : 'bg-page text-on-surface-variant'}`}>
+                    <input
+                      type="radio"
+                      name="asset-category"
+                      value={category.id}
+                      checked={selected}
+                      onChange={() => setCategoryId(category.id)}
+                      className="sr-only"
+                    />
+                    <span
+                      className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-[10px] ${selected ? 'bg-surface-container-lowest text-accent' : 'bg-page text-on-surface-variant'}`}
+                    >
                       <Icon size={16} strokeWidth={1.8} aria-hidden="true" />
                     </span>
                     <span className="min-w-0 truncate">{category.name}</span>
-                    {selected && <Check size={14} strokeWidth={3} className="absolute right-2.5 top-2.5 text-accent" aria-hidden="true" />}
+                    {selected && (
+                      <Check
+                        size={14}
+                        strokeWidth={3}
+                        className="absolute right-2.5 top-2.5 text-accent"
+                        aria-hidden="true"
+                      />
+                    )}
                   </label>
                 )
               })}
@@ -152,7 +188,13 @@ const AssetActionModal = ({ mode, assets, categories, presetAssetId, presetCateg
             onChange={(e) => setReason(e.target.value)}
             rows={4}
             maxLength={500}
-            placeholder={mode === 'return' ? 'Any notes for IT...' : mode === 'new' ? 'e.g. My laptop is too slow for the new project' : 'Describe your request...'}
+            placeholder={
+              mode === 'return'
+                ? 'Any notes for IT...'
+                : mode === 'new'
+                  ? 'e.g. My laptop is too slow for the new project'
+                  : 'Describe your request...'
+            }
             className="w-full resize-y rounded-[12px] border border-border-base bg-surface-container-lowest px-3.5 py-3 text-sm text-on-surface transition placeholder:text-outline hover:border-outline focus:border-primary focus:outline-none focus:ring-[3px] focus:ring-primary/15"
           />
           <p className="mt-1 text-right text-xs text-on-surface-variant">{reason.length}/500</p>
@@ -161,15 +203,28 @@ const AssetActionModal = ({ mode, assets, categories, presetAssetId, presetCateg
         {mode !== 'return' && (
           <fieldset>
             <legend className={fieldLabel}>How urgent is it?</legend>
-            <div className="grid grid-cols-2 gap-1 rounded-[12px] bg-page p-1 sm:grid-cols-4" role="radiogroup" aria-label="Urgency">
+            <div
+              className="grid grid-cols-2 gap-1 rounded-[12px] bg-page p-1 sm:grid-cols-4"
+              role="radiogroup"
+              aria-label="Urgency"
+            >
               {(Object.entries(URGENCY_LABEL) as [Urgency, string][]).map(([value, label]) => (
                 <label
                   key={value}
                   className={`flex cursor-pointer items-center justify-center gap-1.5 rounded-[9px] py-2 text-sm font-semibold transition focus-within:ring-2 focus-within:ring-primary/30 ${
-                    urgency === value ? 'bg-surface-container-lowest text-on-surface shadow-sm' : 'text-on-surface-variant hover:text-on-surface'
+                    urgency === value
+                      ? 'bg-surface-container-lowest text-on-surface shadow-sm'
+                      : 'text-on-surface-variant hover:text-on-surface'
                   }`}
                 >
-                  <input type="radio" name="asset-urgency" value={value} checked={urgency === value} onChange={() => setUrgency(value)} className="sr-only" />
+                  <input
+                    type="radio"
+                    name="asset-urgency"
+                    value={value}
+                    checked={urgency === value}
+                    onChange={() => setUrgency(value)}
+                    className="sr-only"
+                  />
                   <span aria-hidden="true" className={`h-2 w-2 rounded-full ${URGENCY_DOT[value]}`} />
                   {label}
                 </label>
@@ -180,7 +235,11 @@ const AssetActionModal = ({ mode, assets, categories, presetAssetId, presetCateg
       </div>
 
       <div className="mt-6 flex justify-end gap-2 border-t border-border-base pt-4">
-        <button type="button" onClick={onClose} className="h-11 rounded-full px-5 text-sm font-semibold text-on-surface-variant transition hover:bg-page">
+        <button
+          type="button"
+          onClick={onClose}
+          className="h-11 rounded-full px-5 text-sm font-semibold text-on-surface-variant transition hover:bg-page"
+        >
           Cancel
         </button>
         <button

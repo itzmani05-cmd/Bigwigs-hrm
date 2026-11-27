@@ -106,7 +106,8 @@ const StickyNotesPopover = () => {
     mutationFn: ({ id, input }: { id: string; input: StickyNoteInput }) => updateStickyNote(id, input),
     onSuccess: (note, { input }) => {
       refresh()
-      if (input.isArchived !== undefined) toast.success(input.isArchived ? `Archived "${note.title}"` : `Restored "${note.title}"`)
+      if (input.isArchived !== undefined)
+        toast.success(input.isArchived ? `Archived "${note.title}"` : `Restored "${note.title}"`)
     },
     onError: (err) => toastApiError(err, 'Could not update the note.'),
   })
@@ -164,7 +165,9 @@ const StickyNotesPopover = () => {
                   <ArrowLeft size={15} />
                 </button>
               )}
-              <h3 className="text-sm font-semibold text-on-surface">{showArchived ? 'Archived Notes' : 'Sticky Notes'}</h3>
+              <h3 className="text-sm font-semibold text-on-surface">
+                {showArchived ? 'Archived Notes' : 'Sticky Notes'}
+              </h3>
             </div>
             {!showArchived && (
               <button
@@ -188,7 +191,9 @@ const StickyNotesPopover = () => {
                 <ListSkeleton rows={4} avatar={false} label="Loading notes" />
               </div>
             ) : error ? (
-              <p className="px-3.5 py-6 text-center text-xs text-danger-text">{getApiErrorMessage(error, 'Could not load your notes.')}</p>
+              <p className="px-3.5 py-6 text-center text-xs text-danger-text">
+                {getApiErrorMessage(error, 'Could not load your notes.')}
+              </p>
             ) : notes.length === 0 ? (
               <p className="px-3.5 py-6 text-center text-xs text-on-surface-variant">
                 {showArchived ? 'No archived notes.' : 'No sticky notes yet. Use + to add one.'}
@@ -205,7 +210,10 @@ const StickyNotesPopover = () => {
                   }}
                   className="group flex cursor-pointer items-start gap-2.5 px-3.5 py-2.5 transition hover:bg-surface-container-low"
                 >
-                  <span className={`mt-1.5 h-2 w-2 shrink-0 rounded-full ${NOTE_COLORS[note.color]}`} aria-hidden="true" />
+                  <span
+                    className={`mt-1.5 h-2 w-2 shrink-0 rounded-full ${NOTE_COLORS[note.color]}`}
+                    aria-hidden="true"
+                  />
                   <div className="min-w-0 flex-1">
                     <div className="flex items-center gap-1.5">
                       <p className="truncate text-sm font-semibold text-on-surface">{note.title}</p>
@@ -235,15 +243,27 @@ const StickyNotesPopover = () => {
                           Edit
                         </button>
                         {note.isArchived ? (
-                          <button type="button" onClick={() => change(note, { isArchived: false })} className={menuItemClass}>
+                          <button
+                            type="button"
+                            onClick={() => change(note, { isArchived: false })}
+                            className={menuItemClass}
+                          >
                             Restore
                           </button>
                         ) : (
                           <>
-                            <button type="button" onClick={() => change(note, { isPinned: !note.isPinned })} className={menuItemClass}>
+                            <button
+                              type="button"
+                              onClick={() => change(note, { isPinned: !note.isPinned })}
+                              className={menuItemClass}
+                            >
                               {note.isPinned ? 'Unpin' : 'Pin'}
                             </button>
-                            <button type="button" onClick={() => change(note, { isArchived: true })} className={menuItemClass}>
+                            <button
+                              type="button"
+                              onClick={() => change(note, { isArchived: true })}
+                              className={menuItemClass}
+                            >
                               Archive
                             </button>
                           </>

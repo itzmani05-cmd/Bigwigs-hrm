@@ -6,5 +6,10 @@ import { employeePhotoSrc } from '@/shared/utils/employeePhoto'
 const seedFor = (id: string) => [...id].reduce((sum, char) => sum + char.charCodeAt(0), 0)
 
 export const PersonAvatar = ({ employee, size = 'sm' }: { employee: Employee; size?: 'xs' | 'sm' | 'md' | 'lg' }) => (
-  <Avatar name={nameOf(employee)} src={employeePhotoSrc(employee.id, employee.profilePhotoUrl)} seed={seedFor(employee.id)} size={size} />
+  <Avatar
+    name={nameOf(employee)}
+    src={employeePhotoSrc(employee.id, employee.profilePhotoUrl)}
+    seed={seedFor(employee.id)}
+    size={size}
+  />
 )

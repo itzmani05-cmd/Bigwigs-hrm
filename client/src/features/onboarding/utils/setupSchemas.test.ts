@@ -38,12 +38,20 @@ describe('personal details step', () => {
     expect(personalSchema.safeParse(personal).success).toBe(true)
   })
 
-  it.each(['dateOfBirth', 'gender', 'phone', 'addressLine1', 'city', 'state', 'postalCode', 'ecName', 'ecRelationship', 'ecPhone'])(
-    'requires %s',
-    (field) => {
-      expect(failingFields(personalSchema.safeParse({ ...personal, [field]: '' }))).toContain(field)
-    },
-  )
+  it.each([
+    'dateOfBirth',
+    'gender',
+    'phone',
+    'addressLine1',
+    'city',
+    'state',
+    'postalCode',
+    'ecName',
+    'ecRelationship',
+    'ecPhone',
+  ])('requires %s', (field) => {
+    expect(failingFields(personalSchema.safeParse({ ...personal, [field]: '' }))).toContain(field)
+  })
 
   it('asks for the permanent address only when it differs', () => {
     expect(failingFields(personalSchema.safeParse({ ...personal, sameAddress: false }))).toEqual(['permanentAddress'])
@@ -52,7 +60,11 @@ describe('personal details step', () => {
 
 describe('bank details step', () => {
   it('tidies spacing and capitals before saving', () => {
-    expect(bankSchema.parse(bank)).toMatchObject({ accountNumber: '123456789012', ifsc: 'HDFC0001234', panNumber: 'ABCDE1234F' })
+    expect(bankSchema.parse(bank)).toMatchObject({
+      accountNumber: '123456789012',
+      ifsc: 'HDFC0001234',
+      panNumber: 'ABCDE1234F',
+    })
   })
 
   it.each(['accountHolderName', 'bankName', 'accountNumber', 'ifsc', 'panNumber'])('requires %s', (field) => {
@@ -60,6 +72,8 @@ describe('bank details step', () => {
   })
 
   it('refuses account numbers that do not match', () => {
-    expect(failingFields(bankSchema.safeParse({ ...bank, confirmAccountNumber: '999999999999' }))).toEqual(['confirmAccountNumber'])
+    expect(failingFields(bankSchema.safeParse({ ...bank, confirmAccountNumber: '999999999999' }))).toEqual([
+      'confirmAccountNumber',
+    ])
   })
 })

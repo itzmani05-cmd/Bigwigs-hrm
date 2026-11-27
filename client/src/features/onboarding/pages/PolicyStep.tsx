@@ -21,7 +21,11 @@ const ghostButton =
 /** Policies and their acknowledgement state, shared by the step and the setup page's progress. */
 export const usePolicyProgress = (enabled: boolean) => {
   const policies = useQuery({ queryKey: ['policies', 'setup'], queryFn: fetchPolicies, enabled })
-  const acknowledged = useQuery({ queryKey: POLICY_ACKNOWLEDGEMENTS_KEY, queryFn: fetchMyPolicyAcknowledgements, enabled })
+  const acknowledged = useQuery({
+    queryKey: POLICY_ACKNOWLEDGEMENTS_KEY,
+    queryFn: fetchMyPolicyAcknowledgements,
+    enabled,
+  })
   const ackById = new Map((acknowledged.data ?? []).map((row) => [row.policyId, row.acknowledgedAt]))
   const list = policies.data ?? []
   const remaining = list.filter((policy) => !ackById.has(policy.id)).length
@@ -81,9 +85,13 @@ const PolicyRow = ({
   const done = Boolean(acknowledgedAt)
 
   return (
-    <li className={`rounded-[14px] border p-4 transition ${done ? 'border-success/30 bg-success/5' : 'border-border-base'}`}>
+    <li
+      className={`rounded-[14px] border p-4 transition ${done ? 'border-success/30 bg-success/5' : 'border-border-base'}`}
+    >
       <div className="flex items-start gap-3">
-        <span className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl ${done ? 'bg-success text-on-accent' : 'bg-page text-on-surface-variant'}`}>
+        <span
+          className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl ${done ? 'bg-success text-on-accent' : 'bg-page text-on-surface-variant'}`}
+        >
           {done ? <Check size={18} strokeWidth={3} /> : <FileText size={18} />}
         </span>
         <div className="min-w-0 flex-1">
@@ -92,7 +100,9 @@ const PolicyRow = ({
             {policy.category}
             {policy.fileSize ? ` · ${formatFileSize(policy.fileSize)}` : ''}
           </p>
-          {policy.description && <p className="mt-1 line-clamp-2 text-xs text-on-surface-variant">{policy.description}</p>}
+          {policy.description && (
+            <p className="mt-1 line-clamp-2 text-xs text-on-surface-variant">{policy.description}</p>
+          )}
         </div>
         <button
           type="button"
@@ -107,7 +117,9 @@ const PolicyRow = ({
         <p className="mt-3 text-xs font-semibold text-success-text">Acknowledged on {formatDate(acknowledgedAt)}</p>
       ) : (
         <div className="mt-3 flex flex-wrap items-center justify-between gap-3 border-t border-border-soft pt-3">
-          <label className={`flex items-center gap-2 text-[13px] ${opened ? 'text-on-surface' : 'text-on-surface-variant'}`}>
+          <label
+            className={`flex items-center gap-2 text-[13px] ${opened ? 'text-on-surface' : 'text-on-surface-variant'}`}
+          >
             <input
               type="checkbox"
               checked={agreed}
@@ -149,7 +161,11 @@ const PolicyStep = ({
 
   if (progress.isLoading) return <p className="py-16 text-center text-sm text-on-surface-variant">Loading…</p>
   if (progress.error) {
-    return <p className="py-10 text-center text-sm text-danger-text">{getApiErrorMessage(progress.error, 'Could not load the policies.')}</p>
+    return (
+      <p className="py-10 text-center text-sm text-danger-text">
+        {getApiErrorMessage(progress.error, 'Could not load the policies.')}
+      </p>
+    )
   }
 
   return (

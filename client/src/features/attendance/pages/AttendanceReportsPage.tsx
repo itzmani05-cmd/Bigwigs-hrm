@@ -4,7 +4,16 @@ import { ChevronLeft, ChevronRight, Download } from 'lucide-react'
 import { useState } from 'react'
 import { buttonClass } from '@/shared/components/ui/Button'
 import FilterBar from '@/shared/components/ui/FilterBar'
-import { tableBusyClass, tableClass, tableFrameClass, tbodyClass, tdClass, thClass, theadClass, trClass } from '@/shared/components/ui/tableStyles'
+import {
+  tableBusyClass,
+  tableClass,
+  tableFrameClass,
+  tbodyClass,
+  tdClass,
+  thClass,
+  theadClass,
+  trClass,
+} from '@/shared/components/ui/tableStyles'
 import { EmptyState, ErrorState } from '@/shared/components/ui/States'
 import { TableSkeleton } from '@/shared/components/ui/Skeleton'
 import DayWiseAttendance from '@/features/attendance/components/DayWiseAttendance'
@@ -22,7 +31,11 @@ const PERIOD_TABS: Array<{ id: ReportPeriod; label: string }> = [
 ]
 
 const stepDate = (date: Date, period: ReportPeriod, direction: -1 | 1) =>
-  period === 'daily' ? addDays(date, direction) : period === 'weekly' ? addWeeks(date, direction) : addMonths(date, direction)
+  period === 'daily'
+    ? addDays(date, direction)
+    : period === 'weekly'
+      ? addWeeks(date, direction)
+      : addMonths(date, direction)
 
 const AttendanceReportsPage = () => {
   // /attendance is always the signed-in person's own attendance; the whole-company view lives on /attendance/team.
@@ -50,7 +63,9 @@ const AttendanceReportsPage = () => {
     : ''
   const canGoForward = data ? data.toDate < todayKey : false
 
-  const count = (value: number) => <span className={value === 0 ? 'text-on-surface-variant' : 'text-on-surface'}>{value}</span>
+  const count = (value: number) => (
+    <span className={value === 0 ? 'text-on-surface-variant' : 'text-on-surface'}>{value}</span>
+  )
 
   return (
     <div className="space-y-4">
@@ -85,7 +100,9 @@ const AttendanceReportsPage = () => {
           >
             <ChevronLeft size={16} />
           </button>
-          <span className="min-w-44 px-2 text-center text-[13px] font-semibold tabular-nums text-on-surface">{label || '…'}</span>
+          <span className="min-w-44 px-2 text-center text-[13px] font-semibold tabular-nums text-on-surface">
+            {label || '…'}
+          </span>
           <button
             type="button"
             aria-label="Next period"
@@ -114,18 +131,24 @@ const AttendanceReportsPage = () => {
                   <li key={row.employeeId} className="px-4 py-3">
                     <div className="flex items-center justify-between gap-3">
                       <span className="text-sm font-medium text-on-surface">Total hours</span>
-                      <span className="shrink-0 text-sm font-semibold tabular-nums text-on-surface">{formatMinutes(row.workMinutes)}</span>
+                      <span className="shrink-0 text-sm font-semibold tabular-nums text-on-surface">
+                        {formatMinutes(row.workMinutes)}
+                      </span>
                     </div>
                     <p className="mt-1.5 pl-11 text-xs tabular-nums text-on-surface-variant">
                       Present {row.present} · Late {row.late} · Early out {row.earlyCheckout} · Absent {row.absent}
                     </p>
                     <p className="mt-0.5 pl-11 text-xs tabular-nums text-on-surface-variant">
-                      Permission {row.permissionLeave} · Half-day permission {row.halfDayPermission} · LOP {row.lopLeave}
+                      Permission {row.permissionLeave} · Half-day permission {row.halfDayPermission} · LOP{' '}
+                      {row.lopLeave}
                     </p>
                   </li>
                 ))}
               </ul>
-              <div className={`hidden overflow-x-auto table-scroll transition-opacity lg:block ${isPlaceholderData ? tableBusyClass : ''}`} aria-busy={isPlaceholderData}>
+              <div
+                className={`hidden overflow-x-auto table-scroll transition-opacity lg:block ${isPlaceholderData ? tableBusyClass : ''}`}
+                aria-busy={isPlaceholderData}
+              >
                 <table className={tableClass}>
                   <thead className={theadClass}>
                     <tr>
@@ -149,7 +172,9 @@ const AttendanceReportsPage = () => {
                         <td className={`${tdClass} text-right tabular-nums`}>{count(row.permissionLeave)}</td>
                         <td className={`${tdClass} text-right tabular-nums`}>{count(row.halfDayPermission)}</td>
                         <td className={`${tdClass} text-right tabular-nums`}>{count(row.lopLeave)}</td>
-                        <td className={`${tdClass} text-right font-semibold tabular-nums text-on-surface`}>{formatMinutes(row.workMinutes)}</td>
+                        <td className={`${tdClass} text-right font-semibold tabular-nums text-on-surface`}>
+                          {formatMinutes(row.workMinutes)}
+                        </td>
                       </tr>
                     ))}
                   </tbody>
@@ -160,7 +185,9 @@ const AttendanceReportsPage = () => {
         </>
       ) : null}
 
-      {data && period !== 'daily' && <DayWiseAttendance fromDate={data.fromDate} toDate={data.toDate} paginate={period === 'monthly'} />}
+      {data && period !== 'daily' && (
+        <DayWiseAttendance fromDate={data.fromDate} toDate={data.toDate} paginate={period === 'monthly'} />
+      )}
     </div>
   )
 }

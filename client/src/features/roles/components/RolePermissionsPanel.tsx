@@ -8,7 +8,6 @@ import { Card, CardHeader } from '@/shared/components/ui/Card'
 import { useConfirm } from '@/shared/context/confirmContext'
 import { inputClass } from '@/shared/components/ui/formStyles'
 
-
 const moduleLabel = (module: string) => module.replace(/-/g, ' ')
 
 const RolePermissionsPanel = ({
@@ -122,19 +121,25 @@ const RolePermissionsPanel = ({
               </button>
             )}
             {!isSuperAdmin && (
-            <button
-              type="button"
-              onClick={async () => {
-                if (await confirm({ title: `Delete the "${role.name}" role?`, message: 'This cannot be undone.', confirmLabel: 'Delete' })) {
-                  deleteMutation.mutate()
-                }
-              }}
-              disabled={deleteMutation.isPending}
-              className="rounded-control p-2 text-on-surface-variant transition hover:bg-danger/10 hover:text-danger-text disabled:opacity-60"
-              aria-label="Delete role"
-            >
-              <Trash2 size={16} />
-            </button>
+              <button
+                type="button"
+                onClick={async () => {
+                  if (
+                    await confirm({
+                      title: `Delete the "${role.name}" role?`,
+                      message: 'This cannot be undone.',
+                      confirmLabel: 'Delete',
+                    })
+                  ) {
+                    deleteMutation.mutate()
+                  }
+                }}
+                disabled={deleteMutation.isPending}
+                className="rounded-control p-2 text-on-surface-variant transition hover:bg-danger/10 hover:text-danger-text disabled:opacity-60"
+                aria-label="Delete role"
+              >
+                <Trash2 size={16} />
+              </button>
             )}
           </div>
         }
@@ -143,7 +148,12 @@ const RolePermissionsPanel = ({
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
         <label className="block">
           <span className="mb-1 block text-body-semibold text-on-surface">Name</span>
-          <input value={name} disabled={!editing} onChange={(event) => setName(event.target.value)} className={inputClass} />
+          <input
+            value={name}
+            disabled={!editing}
+            onChange={(event) => setName(event.target.value)}
+            className={inputClass}
+          />
         </label>
         <label className="flex items-end gap-2 pb-2">
           <input
@@ -241,24 +251,24 @@ const RolePermissionsPanel = ({
 
       {/* Pinned so Save is reachable without scrolling past every module. */}
       {editing && (
-      <div className="sticky bottom-0 -mx-5 -mb-5 flex items-center justify-end gap-3 rounded-b-xl border-t border-border-base bg-surface-container-lowest px-5 py-3">
-        <button
-          type="button"
-          onClick={cancelEdit}
-          disabled={saveMutation.isPending}
-          className="rounded-control border border-border-base px-4 py-2 text-sm font-semibold text-on-surface hover:bg-surface-container-low disabled:opacity-50"
-        >
-          Cancel
-        </button>
-        <button
-          type="button"
-          onClick={() => saveMutation.mutate()}
-          disabled={saveMutation.isPending || !name.trim()}
-          className="rounded-control bg-primary px-4 py-2 text-sm font-semibold text-on-primary transition hover:bg-primary-container disabled:opacity-50"
-        >
-          {saveMutation.isPending ? 'Saving...' : 'Save Role'}
-        </button>
-      </div>
+        <div className="sticky bottom-0 -mx-5 -mb-5 flex items-center justify-end gap-3 rounded-b-xl border-t border-border-base bg-surface-container-lowest px-5 py-3">
+          <button
+            type="button"
+            onClick={cancelEdit}
+            disabled={saveMutation.isPending}
+            className="rounded-control border border-border-base px-4 py-2 text-sm font-semibold text-on-surface hover:bg-surface-container-low disabled:opacity-50"
+          >
+            Cancel
+          </button>
+          <button
+            type="button"
+            onClick={() => saveMutation.mutate()}
+            disabled={saveMutation.isPending || !name.trim()}
+            className="rounded-control bg-primary px-4 py-2 text-sm font-semibold text-on-primary transition hover:bg-primary-container disabled:opacity-50"
+          >
+            {saveMutation.isPending ? 'Saving...' : 'Save Role'}
+          </button>
+        </div>
       )}
     </Card>
   )

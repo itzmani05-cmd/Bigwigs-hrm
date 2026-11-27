@@ -49,7 +49,8 @@ const SuperAdminDashboardPage = () => {
   // One designed dashboard per admin role; any other org-wide role keeps the general view below.
   if (hasPermission('roles:create')) return <OrganisationDashboard />
   if (profile?.roles?.includes('Admin')) return <AdminDashboard />
-  if (profile?.roles?.includes('HR') && hasPermission('attendance:read-all') && hasPermission('employees:read')) return <HrDashboard />
+  if (profile?.roles?.includes('HR') && hasPermission('attendance:read-all') && hasPermission('employees:read'))
+    return <HrDashboard />
 
   const canAudit = hasPermission('audit-logs:read')
 

@@ -16,7 +16,9 @@ const EntryRow = ({ date, accent, title, badgeLabel, badgeClass, trailing }: Ent
     <DateBadge date={date} accent={accent} />
     <div className="min-w-0 flex-1">
       <p className="truncate text-body-semibold text-on-surface">{title}</p>
-      <span className={`mt-1 inline-flex w-fit items-center rounded-full px-2 py-0.5 text-[11px] font-bold uppercase tracking-wide ${badgeClass}`}>
+      <span
+        className={`mt-1 inline-flex w-fit items-center rounded-full px-2 py-0.5 text-[11px] font-bold uppercase tracking-wide ${badgeClass}`}
+      >
         {badgeLabel}
       </span>
     </div>

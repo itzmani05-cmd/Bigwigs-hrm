@@ -125,8 +125,7 @@ interface AuditFlagFilterOptions {
 export const fetchAuditFlags = (filters: AuditFlagFilters) =>
   api.get<PaginatedResult<AuditFlag>>('/audit-flags', { params: filters }).then((res) => res.data)
 
-export const fetchAuditFlagSummary = () =>
-  api.get<AuditFlagSummary>('/audit-flags/summary').then((res) => res.data)
+export const fetchAuditFlagSummary = () => api.get<AuditFlagSummary>('/audit-flags/summary').then((res) => res.data)
 
 export const fetchAuditFlagFilterOptions = () =>
   api.get<AuditFlagFilterOptions>('/audit-flags/filters').then((res) => res.data)

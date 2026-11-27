@@ -24,7 +24,16 @@ interface AttendanceTableProps {
 }
 
 /** The day-by-day records, with paging and the day timeline legend. */
-export const AttendanceTable = ({ filters, records, departments, shifts, isToday, canCorrect, toolbar, onEdit }: AttendanceTableProps) => {
+export const AttendanceTable = ({
+  filters,
+  records,
+  departments,
+  shifts,
+  isToday,
+  canCorrect,
+  toolbar,
+  onEdit,
+}: AttendanceTableProps) => {
   const { view, page, setPage } = filters
   const { data, isLoading, error, isPlaceholderData, totalPages, rangeStart, rangeEnd } = records
   const departmentName = (id: string | null | undefined) => departments?.find((item) => item.id === id)?.name
@@ -43,10 +52,19 @@ export const AttendanceTable = ({ filters, records, departments, shifts, isToday
         <>
           <ul className="divide-y divide-border-base lg:hidden">
             {data.items.map((record, index) => (
-              <AttendanceRecordCard key={record.id} record={record} index={index} canCorrect={canCorrect} onEdit={onEdit} />
+              <AttendanceRecordCard
+                key={record.id}
+                record={record}
+                index={index}
+                canCorrect={canCorrect}
+                onEdit={onEdit}
+              />
             ))}
           </ul>
-          <div className={`hidden overflow-x-auto table-scroll transition-opacity lg:block ${isPlaceholderData ? tableBusyClass : ''}`} aria-busy={isPlaceholderData}>
+          <div
+            className={`hidden overflow-x-auto table-scroll transition-opacity lg:block ${isPlaceholderData ? tableBusyClass : ''}`}
+            aria-busy={isPlaceholderData}
+          >
             <table className={`${tableClass} min-w-[860px]`}>
               <thead className="border-b border-border-base bg-page/70 text-[11px] font-semibold uppercase tracking-wide text-on-surface-variant">
                 <tr>
@@ -57,18 +75,23 @@ export const AttendanceTable = ({ filters, records, departments, shifts, isToday
                   <th className={thClass}>Check out</th>
                   <th className={`${thClass} w-[22%]`}>
                     <span className="flex items-center justify-between">
-                      Day <span className="font-medium normal-case tracking-normal text-outline">06 · 12 · 18 · 22</span>
+                      Day{' '}
+                      <span className="font-medium normal-case tracking-normal text-outline">06 · 12 · 18 · 22</span>
                     </span>
                   </th>
                   <th className={`${thClass} text-right`}>Worked</th>
-                  {canCorrect && <th className={`${thClass} text-right`}>
-                    <span className="sr-only">Actions</span>
-                  </th>}
+                  {canCorrect && (
+                    <th className={`${thClass} text-right`}>
+                      <span className="sr-only">Actions</span>
+                    </th>
+                  )}
                 </tr>
               </thead>
               <tbody className={tbodyClass}>
                 {[...data.items]
-                  .sort((a, b) => (view === 'day' ? (ATTENTION_RANK[a.status] ?? 3) - (ATTENTION_RANK[b.status] ?? 3) : 0))
+                  .sort((a, b) =>
+                    view === 'day' ? (ATTENTION_RANK[a.status] ?? 3) - (ATTENTION_RANK[b.status] ?? 3) : 0,
+                  )
                   .map((record, index) => (
                     <AttendanceRow
                       key={record.id}

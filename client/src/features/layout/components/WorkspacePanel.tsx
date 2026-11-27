@@ -1,13 +1,4 @@
-import {
-  ArrowUpDown,
-  Check,
-  ChevronLeft,
-  ChevronRight,
-  Plus,
-  Search,
-  Settings,
-  Star,
-} from 'lucide-react'
+import { ArrowUpDown, Check, ChevronLeft, ChevronRight, Plus, Search, Settings, Star } from 'lucide-react'
 import { lazy, Suspense, useEffect, useRef, useState } from 'react'
 import { Link, useLocation } from 'react-router-dom'
 import UnreadBadge from '@/features/chat/components/UnreadBadge'
@@ -59,7 +50,11 @@ const WorkspaceProjectRow = ({
     >
       <span className="min-w-0 flex-1">
         <span className="flex items-center gap-1.5">
-          <span className={`truncate text-[13px] uppercase tracking-wide ${isActive ? 'font-semibold text-sidebar-accent' : 'font-medium text-on-surface'}`}>{project.name}</span>
+          <span
+            className={`truncate text-[13px] uppercase tracking-wide ${isActive ? 'font-semibold text-sidebar-accent' : 'font-medium text-on-surface'}`}
+          >
+            {project.name}
+          </span>
           {isFavorite && <Star size={10} className="shrink-0 fill-warning text-warning-text" />}
         </span>
       </span>
@@ -75,7 +70,9 @@ const WorkspacePanel = () => {
   const location = useLocation()
 
   // Tablets are too narrow for a 260px panel beside the content: start it collapsed there.
-  const [collapsed, setCollapsed] = useState(() => typeof window.matchMedia === 'function' && window.matchMedia('(max-width: 1023px)').matches)
+  const [collapsed, setCollapsed] = useState(
+    () => typeof window.matchMedia === 'function' && window.matchMedia('(max-width: 1023px)').matches,
+  )
   const [search, setSearch] = useState('')
   const [sort, setSort] = useState<WorkspaceSort>(loadWorkspaceSort)
   const [sortMenuOpen, setSortMenuOpen] = useState(false)
@@ -128,7 +125,9 @@ const WorkspacePanel = () => {
     <>
       <aside className="profile-soft hidden w-workspace-panel shrink-0 flex-col border-r border-border-soft bg-surface-container-lowest py-5 md:flex">
         <div className="mb-3 flex items-center justify-between px-5">
-          <h2 className="text-[11px] font-semibold uppercase tracking-[0.08em] text-ink-muted">Projects{projects ? ` · ${projects.length}` : ''}</h2>
+          <h2 className="text-[11px] font-semibold uppercase tracking-[0.08em] text-ink-muted">
+            Projects{projects ? ` · ${projects.length}` : ''}
+          </h2>
           <div className="flex items-center gap-1">
             {hasPermission('projects:create') && (
               <button

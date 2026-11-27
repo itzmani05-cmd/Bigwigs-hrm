@@ -8,7 +8,9 @@ const RequestFacts = ({ request, balance }: { request: PendingRequest; balance: 
     <div className="px-4 py-3">
       <dt className="text-[11px] font-semibold uppercase tracking-wide text-on-surface-variant">Leave</dt>
       <dd className="mt-1 text-sm font-semibold text-on-surface">{request.leaveType.name}</dd>
-      <dd className="text-xs text-on-surface-variant">{Number(request.durationDays)} {Number(request.durationDays) === 1 ? 'day' : 'days'}</dd>
+      <dd className="text-xs text-on-surface-variant">
+        {Number(request.durationDays)} {Number(request.durationDays) === 1 ? 'day' : 'days'}
+      </dd>
     </div>
     <div className="px-4 py-3">
       <dt className="text-[11px] font-semibold uppercase tracking-wide text-on-surface-variant">Dates</dt>
@@ -22,7 +24,9 @@ const RequestFacts = ({ request, balance }: { request: PendingRequest; balance: 
     <div className="px-4 py-3">
       <dt className="text-[11px] font-semibold uppercase tracking-wide text-on-surface-variant">Balance after</dt>
       <dd className="mt-1 text-sm font-semibold text-on-surface">
-        {balance ? `${Number(balance.remainingDays)} of ${Number(balance.allocatedDays) + Number(balance.carriedForwardDays)}` : '—'}
+        {balance
+          ? `${Number(balance.remainingDays)} of ${Number(balance.allocatedDays) + Number(balance.carriedForwardDays)}`
+          : '—'}
       </dd>
       <dd className="text-xs text-on-surface-variant">{request.leaveType.name} left</dd>
     </div>

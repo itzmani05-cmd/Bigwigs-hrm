@@ -4,7 +4,14 @@ import PageSummary from './PageSummary'
 
 describe('PageSummary', () => {
   it('lists only the figures that are not zero', () => {
-    render(<PageSummary items={[{ label: 'awaiting review', value: 4 }, { label: 'rejected', value: 0 }]} />)
+    render(
+      <PageSummary
+        items={[
+          { label: 'awaiting review', value: 4 },
+          { label: 'rejected', value: 0 },
+        ]}
+      />,
+    )
     expect(screen.getByText(/awaiting review/)).toBeInTheDocument()
     expect(screen.queryByText(/rejected/)).not.toBeInTheDocument()
   })

@@ -29,7 +29,10 @@ const PendingApprovalsCard = () => {
         title="Pending Approvals"
         subtitle={data && data.length > 0 ? `${data.length} waiting for your decision` : undefined}
         action={
-          <Link to="/leave/approvals" className="flex shrink-0 items-center gap-0.5 text-sm font-semibold text-primary hover:underline">
+          <Link
+            to="/leave/approvals"
+            className="flex shrink-0 items-center gap-0.5 text-sm font-semibold text-primary hover:underline"
+          >
             View all
             <ChevronRight size={14} />
           </Link>
@@ -45,9 +48,14 @@ const PendingApprovalsCard = () => {
         <ul className="flex flex-col gap-3">
           {data.slice(0, 4).map((request) => {
             const sameDay = request.startDate.slice(0, 10) === request.endDate.slice(0, 10)
-            const days = request.isHalfDay ? 'Half day' : `${request.durationDays} day${request.durationDays === 1 ? '' : 's'}`
+            const days = request.isHalfDay
+              ? 'Half day'
+              : `${request.durationDays} day${request.durationDays === 1 ? '' : 's'}`
             return (
-              <li key={request.id} className="rounded-control border border-border-base p-3 transition-colors hover:bg-bg-subtle">
+              <li
+                key={request.id}
+                className="rounded-control border border-border-base p-3 transition-colors hover:bg-bg-subtle"
+              >
                 <div className="flex items-start justify-between gap-2">
                   <div className="min-w-0">
                     <p className="truncate text-body-semibold text-on-surface">{employeeLabel(request.employee)}</p>
@@ -58,9 +66,13 @@ const PendingApprovalsCard = () => {
                   </span>
                 </div>
                 <p className="mt-1 text-xs text-on-surface-variant">
-                  {sameDay ? formatDate(request.startDate) : `${formatDate(request.startDate)} – ${formatDate(request.endDate)}`}
+                  {sameDay
+                    ? formatDate(request.startDate)
+                    : `${formatDate(request.startDate)} – ${formatDate(request.endDate)}`}
                 </p>
-                {request.reason && <p className="mt-1 line-clamp-2 text-xs italic text-on-surface-variant">“{request.reason}”</p>}
+                {request.reason && (
+                  <p className="mt-1 line-clamp-2 text-xs italic text-on-surface-variant">“{request.reason}”</p>
+                )}
                 <div className="mt-3 flex gap-2">
                   {confirmingId === request.id ? (
                     <>

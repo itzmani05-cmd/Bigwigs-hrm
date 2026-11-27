@@ -5,7 +5,11 @@ import type { StatItem } from '@/shared/components/ui/StatStrip'
 import type { Employee } from '@/shared/types/api'
 
 /** The figures strip above the day view. */
-export const teamDayStats = (overview: TeamDayOverview, employees: Employee[] | undefined, isToday: boolean): StatItem[] => {
+export const teamDayStats = (
+  overview: TeamDayOverview,
+  employees: Employee[] | undefined,
+  isToday: boolean,
+): StatItem[] => {
   const { counts, loading, dayItems, notCheckedInAll } = overview
   const activeCount = (employees ?? []).filter((employee) => employee.employmentStatus === 'ACTIVE').length
   const firstLate = dayItems.find((record) => record.status === 'LATE')
@@ -16,7 +20,10 @@ export const teamDayStats = (overview: TeamDayOverview, employees: Employee[] | 
       dot: 'var(--success-dot)',
       value: counts.present,
       loading: loading.present,
-      chip: activeCount && counts.present ? { text: `${Math.round((counts.present / activeCount) * 100)}%`, tone: 'good' } : undefined,
+      chip:
+        activeCount && counts.present
+          ? { text: `${Math.round((counts.present / activeCount) * 100)}%`, tone: 'good' }
+          : undefined,
       note: activeCount ? `of ${activeCount} active employees` : 'No one present yet',
     },
     {
@@ -25,9 +32,17 @@ export const teamDayStats = (overview: TeamDayOverview, employees: Employee[] | 
       value: counts.late,
       loading: loading.late,
       chip: firstLate?.employee ? { text: shortName(firstLate.employee), tone: 'warn' } : undefined,
-      note: firstLate?.checkInAt ? `in at ${timeInCompanyZone(firstLate.checkInAt)} · ${firstLate.lateMinutes} min late${counts.late > 1 ? ` (+${counts.late - 1} more)` : ''}` : 'no late check-ins',
+      note: firstLate?.checkInAt
+        ? `in at ${timeInCompanyZone(firstLate.checkInAt)} · ${firstLate.lateMinutes} min late${counts.late > 1 ? ` (+${counts.late - 1} more)` : ''}`
+        : 'no late check-ins',
     },
-    { label: 'Early checkout', dot: 'var(--neutral-dot)', value: counts.early, loading: loading.early, note: counts.early ? 'left before shift end' : 'no one left before shift end' },
+    {
+      label: 'Early checkout',
+      dot: 'var(--neutral-dot)',
+      value: counts.early,
+      loading: loading.early,
+      note: counts.early ? 'left before shift end' : 'no one left before shift end',
+    },
     {
       label: 'Absent',
       dot: 'var(--danger-dot)',

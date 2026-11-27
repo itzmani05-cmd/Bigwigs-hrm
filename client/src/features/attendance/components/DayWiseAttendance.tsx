@@ -12,7 +12,15 @@ import Badge from '@/shared/components/ui/Badge'
 import TableFooter from '@/shared/components/ui/TableFooter'
 import { TableSkeleton } from '@/shared/components/ui/Skeleton'
 import { ErrorState } from '@/shared/components/ui/States'
-import { tableClass, tableFrameClass, tbodyClass, tdClass, thClass, theadClass, trClass } from '@/shared/components/ui/tableStyles'
+import {
+  tableClass,
+  tableFrameClass,
+  tbodyClass,
+  tdClass,
+  thClass,
+  theadClass,
+  trClass,
+} from '@/shared/components/ui/tableStyles'
 
 /** Every day of a weekly or monthly report period, with the signed-in employee's own attendance for each. */
 const PAGE_SIZE = 10
@@ -52,9 +60,13 @@ const DayWiseAttendance = ({
     staleTime: 5 * 60_000,
   })
 
-  const byDay = useMemo(() => new Map((data ?? []).map((record) => [record.attendanceDate.slice(0, 10), record])), [data])
+  const byDay = useMemo(
+    () => new Map((data ?? []).map((record) => [record.attendanceDate.slice(0, 10), record])),
+    [data],
+  )
   const holidays = useMemo(
-    () => new Map((calendar?.holidays ?? []).filter((h) => h.isActive).map((h) => [h.holidayDate.slice(0, 10), h.name])),
+    () =>
+      new Map((calendar?.holidays ?? []).filter((h) => h.isActive).map((h) => [h.holidayDate.slice(0, 10), h.name])),
     [calendar],
   )
 
@@ -94,8 +106,12 @@ const DayWiseAttendance = ({
                       <span className="font-semibold text-on-surface">{format(day, 'd MMM yyyy')}</span>
                       <span className="ml-2 text-xs text-on-surface-variant">{format(day, 'EEE')}</span>
                     </td>
-                    <td className={`${tdClass} text-on-surface-variant`}>{record ? formatTime(record.checkInAt) : '—'}</td>
-                    <td className={`${tdClass} text-on-surface-variant`}>{record ? formatTime(record.checkOutAt) : '—'}</td>
+                    <td className={`${tdClass} text-on-surface-variant`}>
+                      {record ? formatTime(record.checkInAt) : '—'}
+                    </td>
+                    <td className={`${tdClass} text-on-surface-variant`}>
+                      {record ? formatTime(record.checkOutAt) : '—'}
+                    </td>
                     <td className={`${tdClass} text-right tabular-nums`}>
                       {record?.checkInAt ? formatMinutes(record.totalWorkMinutes) : '—'}
                     </td>

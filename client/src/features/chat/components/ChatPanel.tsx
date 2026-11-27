@@ -80,7 +80,10 @@ const ChatPanel = ({
 
     if (previous.firstId && firstId !== previous.firstId && lastId === previous.lastId) {
       list.scrollTop += list.scrollHeight - previous.scrollHeight
-    } else if (lastId !== previous.lastId && (previous.nearBottom || last?.author.id === currentUserId || !previous.lastId)) {
+    } else if (
+      lastId !== previous.lastId &&
+      (previous.nearBottom || last?.author.id === currentUserId || !previous.lastId)
+    ) {
       list.scrollTop = list.scrollHeight
     }
 
@@ -178,7 +181,12 @@ const ChatPanel = ({
         )}
       </header>
 
-      <div ref={listRef} onScroll={onScroll} className="slim-scrollbar min-h-0 flex-1 overflow-y-auto px-4 py-4" aria-live="polite">
+      <div
+        ref={listRef}
+        onScroll={onScroll}
+        className="slim-scrollbar min-h-0 flex-1 overflow-y-auto px-4 py-4"
+        aria-live="polite"
+      >
         {loading ? (
           <ChatSkeleton />
         ) : messages.length === 0 ? (

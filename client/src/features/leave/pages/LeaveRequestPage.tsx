@@ -34,7 +34,9 @@ const LeaveRequestPage = () => {
           {hasPermission('leave-balances:read') && <LeaveBalances employeeId={profile.employeeId} />}
 
           <div className="grid grid-cols-1 items-start gap-6 xl:grid-cols-[minmax(0,1fr)_380px]">
-            <div>{hasPermission('leave-requests:apply') && <NewLeaveRequestForm employeeId={profile.employeeId} />}</div>
+            <div>
+              {hasPermission('leave-requests:apply') && <NewLeaveRequestForm employeeId={profile.employeeId} />}
+            </div>
             <div>{hasPermission('leave-requests:apply') && <MyRequests />}</div>
           </div>
         </>

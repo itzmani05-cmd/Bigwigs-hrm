@@ -56,4 +56,10 @@ export const seedFor = (id: string) => [...id].reduce((sum, char) => sum + char.
 export const rateLabel = (rate: number | null) => (rate === null ? '—' : `${rate}%`)
 
 export const rateTone = (rate: number | null) =>
-  rate === null ? 'text-on-surface-variant' : rate >= 90 ? 'text-success-text' : rate >= 75 ? 'text-warning-text' : 'text-danger-text'
+  rate === null
+    ? 'text-on-surface-variant'
+    : rate >= 90
+      ? 'text-success-text'
+      : rate >= 75
+        ? 'text-warning-text'
+        : 'text-danger-text'

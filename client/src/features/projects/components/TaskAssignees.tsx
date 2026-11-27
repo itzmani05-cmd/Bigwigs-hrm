@@ -22,9 +22,7 @@ const TaskAssignees = ({ task, members, canManage, actions }: Props) => {
     <div>
       <p className="mb-2 text-label-caps uppercase text-on-surface-variant">Assignees</p>
       <div className="space-y-2">
-        {task.assignees.length === 0 && (
-          <p className="text-xs text-on-surface-variant">No one assigned yet.</p>
-        )}
+        {task.assignees.length === 0 && <p className="text-xs text-on-surface-variant">No one assigned yet.</p>}
         {task.assignees.map((assignee) => (
           <div key={assignee.id} className="flex items-center justify-between gap-2">
             <div className="flex items-center gap-2">

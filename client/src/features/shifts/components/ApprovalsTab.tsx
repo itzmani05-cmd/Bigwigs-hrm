@@ -26,7 +26,11 @@ const RejectModal = ({
 }) => {
   const [note, setNote] = useState('')
   return (
-    <Modal title="Reject this request?" subtitle={`${request.requester.name} will be told it was rejected.`} onClose={onClose}>
+    <Modal
+      title="Reject this request?"
+      subtitle={`${request.requester.name} will be told it was rejected.`}
+      onClose={onClose}
+    >
       <form
         onSubmit={(event) => {
           event.preventDefault()
@@ -83,7 +87,10 @@ const ApprovalsTab = () => {
 
   return (
     <Card>
-      <CardHeader title="Waiting for your approval" subtitle="Approving writes the change into the schedule straight away." />
+      <CardHeader
+        title="Waiting for your approval"
+        subtitle="Approving writes the change into the schedule straight away."
+      />
       {isLoading ? (
         <ListSkeleton label="Loading requests" />
       ) : error ? (

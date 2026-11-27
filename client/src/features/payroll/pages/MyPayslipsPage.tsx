@@ -184,7 +184,6 @@ const MyPayslipsPageContent = () => {
                 ))}
               </select>
             </div>
-        
           </>
         }
       />
@@ -200,7 +199,11 @@ const MyPayslipsPageContent = () => {
                   <h2 className="text-section-heading text-on-surface">Payslip History</h2>
                   <p className="mt-1 text-caption text-on-surface-variant">View and download your monthly payslips.</p>
                 </div>
-                <select value={statusFilter} onChange={(event) => handleStatusChange(event.target.value)} className={payrollSelectClass}>
+                <select
+                  value={statusFilter}
+                  onChange={(event) => handleStatusChange(event.target.value)}
+                  className={payrollSelectClass}
+                >
                   <option value="">All Status</option>
                   <option value="PAID">Paid</option>
                   <option value="PENDING">Pending</option>
@@ -243,7 +246,10 @@ const MyPayslipsPageContent = () => {
                             <td className="px-5 py-3 text-on-surface-variant">{formatInr(row.totalDeductions)}</td>
                             <td className="px-5 py-3 font-semibold text-on-surface">{formatInr(row.netSalary)}</td>
                             <td className="px-5 py-3">
-                              <Badge status={badgeStatusFor(row)} label={badgeStatusFor(row) === 'PAID' ? 'Paid' : 'Pending'} />
+                              <Badge
+                                status={badgeStatusFor(row)}
+                                label={badgeStatusFor(row) === 'PAID' ? 'Paid' : 'Pending'}
+                              />
                             </td>
                             <td className="px-5 py-3">
                               <RowMenu
@@ -296,7 +302,11 @@ const MyPayslipsPageContent = () => {
                 <div className="mt-4 grid grid-cols-1 gap-3 md:grid-cols-3">
                   <LineTotals title="Earnings" lines={latest.earnings} total={latest.grossEarnings} />
                   <LineTotals title="Deductions" lines={latest.deductions} total={latest.totalDeductions} />
-                  <LineTotals title="Employer Contributions" lines={latest.employerContributions} total={latest.totalEmployerContributions} />
+                  <LineTotals
+                    title="Employer Contributions"
+                    lines={latest.employerContributions}
+                    total={latest.totalEmployerContributions}
+                  />
                 </div>
               )}
               {latest && (
@@ -328,7 +338,9 @@ const MyPayslipsPageContent = () => {
                 <dd className="text-on-surface-variant">
                   {bank.current.ifsc} · {bank.current.accountType === 'SAVINGS' ? 'Savings' : 'Current'}
                 </dd>
-                {bank.pending && <dd className="pt-1 text-xs text-warning-text">A change is waiting for HR approval.</dd>}
+                {bank.pending && (
+                  <dd className="pt-1 text-xs text-warning-text">A change is waiting for HR approval.</dd>
+                )}
               </dl>
             ) : (
               <p className="mt-3 text-sm text-on-surface-variant">

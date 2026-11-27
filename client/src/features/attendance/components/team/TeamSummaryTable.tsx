@@ -8,7 +8,16 @@ import PersonCell from '@/shared/components/ui/PersonCell'
 import { TableSkeleton } from '@/shared/components/ui/Skeleton'
 import { EmptyState, ErrorState } from '@/shared/components/ui/States'
 import TableFooter from '@/shared/components/ui/TableFooter'
-import { tableBusyClass, tableClass, tableFrameClass, tbodyClass, tdClass, thClass, theadClass, trClass } from '@/shared/components/ui/tableStyles'
+import {
+  tableBusyClass,
+  tableClass,
+  tableFrameClass,
+  tbodyClass,
+  tdClass,
+  thClass,
+  theadClass,
+  trClass,
+} from '@/shared/components/ui/tableStyles'
 import type { Employee } from '@/shared/types/api'
 import { formatMinutes } from '@/shared/utils/duration'
 import { employeePhotoSrc } from '@/shared/utils/employeePhoto'
@@ -36,7 +45,10 @@ export const TeamSummaryTable = ({ filters, summary, employees, toolbar }: TeamS
       ) : weekRows.length === 0 ? (
         <EmptyState message={`No attendance for this ${view}.`} />
       ) : (
-        <div className={`table-scroll overflow-x-auto transition-opacity ${weekReport.isPlaceholderData ? tableBusyClass : ''}`} aria-busy={weekReport.isPlaceholderData}>
+        <div
+          className={`table-scroll overflow-x-auto transition-opacity ${weekReport.isPlaceholderData ? tableBusyClass : ''}`}
+          aria-busy={weekReport.isPlaceholderData}
+        >
           <table className={tableClass}>
             <thead className={theadClass}>
               <tr>
@@ -72,15 +84,23 @@ export const TeamSummaryTable = ({ filters, summary, employees, toolbar }: TeamS
                     {row.present + row.late + row.earlyCheckout}
                   </td>
                   {[row.late, row.earlyCheckout].map((value, i) => (
-                    <td key={i} className={`${tdClass} text-right tabular-nums ${value > 0 ? 'text-on-surface' : 'text-on-surface-variant'}`}>
+                    <td
+                      key={i}
+                      className={`${tdClass} text-right tabular-nums ${value > 0 ? 'text-on-surface' : 'text-on-surface-variant'}`}
+                    >
                       {value}
                     </td>
                   ))}
-                  <td className={`${tdClass} text-right tabular-nums ${row.absent > 0 ? 'font-semibold text-danger-text' : 'text-on-surface-variant'}`}>
+                  <td
+                    className={`${tdClass} text-right tabular-nums ${row.absent > 0 ? 'font-semibold text-danger-text' : 'text-on-surface-variant'}`}
+                  >
                     {row.absent}
                   </td>
                   {[row.permissionLeave, row.halfDayPermission, row.lopLeave].map((value, i) => (
-                    <td key={i} className={`${tdClass} text-right tabular-nums ${value > 0 ? 'text-on-surface' : 'text-on-surface-variant'}`}>
+                    <td
+                      key={i}
+                      className={`${tdClass} text-right tabular-nums ${value > 0 ? 'text-on-surface' : 'text-on-surface-variant'}`}
+                    >
                       {value ?? 0}
                     </td>
                   ))}

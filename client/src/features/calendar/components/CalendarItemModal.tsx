@@ -97,9 +97,13 @@ const CalendarItemModal = ({ item, onClose }: { item: CalendarItem; onClose: () 
       <div className="space-y-3">
         {item.kind === 'holiday' && (
           <>
-            <Row icon={<CalendarDays size={16} />}>{format(new Date(`${item.holiday.holidayDate.slice(0, 10)}T00:00:00`), 'EEEE, d MMMM yyyy')}</Row>
+            <Row icon={<CalendarDays size={16} />}>
+              {format(new Date(`${item.holiday.holidayDate.slice(0, 10)}T00:00:00`), 'EEEE, d MMMM yyyy')}
+            </Row>
             <div className="flex flex-wrap gap-1.5">
-              <span className={`rounded-full px-2 py-0.5 text-[11px] font-bold uppercase tracking-wide ${holidayTypeBadgeClass(item.holiday.holidayType)}`}>
+              <span
+                className={`rounded-full px-2 py-0.5 text-[11px] font-bold uppercase tracking-wide ${holidayTypeBadgeClass(item.holiday.holidayType)}`}
+              >
                 {item.holiday.holidayType}
               </span>
               {item.holiday.isOptional && (
@@ -108,7 +112,9 @@ const CalendarItemModal = ({ item, onClose }: { item: CalendarItem; onClose: () 
                 </span>
               )}
             </div>
-            {item.holiday.description && <p className="whitespace-pre-wrap text-sm text-on-surface-variant">{item.holiday.description}</p>}
+            {item.holiday.description && (
+              <p className="whitespace-pre-wrap text-sm text-on-surface-variant">{item.holiday.description}</p>
+            )}
           </>
         )}
 
@@ -118,7 +124,12 @@ const CalendarItemModal = ({ item, onClose }: { item: CalendarItem; onClose: () 
             {item.event.location && (
               <Row icon={<MapPin size={16} />}>
                 {/^https?:\/\//.test(item.event.location) ? (
-                  <a href={item.event.location} target="_blank" rel="noreferrer" className="break-all text-primary hover:underline">
+                  <a
+                    href={item.event.location}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="break-all text-primary hover:underline"
+                  >
                     {item.event.location}
                   </a>
                 ) : (
@@ -126,7 +137,9 @@ const CalendarItemModal = ({ item, onClose }: { item: CalendarItem; onClose: () 
                 )}
               </Row>
             )}
-            {item.event.description && <p className="whitespace-pre-wrap text-sm text-on-surface-variant">{item.event.description}</p>}
+            {item.event.description && (
+              <p className="whitespace-pre-wrap text-sm text-on-surface-variant">{item.event.description}</p>
+            )}
             <EventAttendees eventId={item.event.id} />
           </>
         )}

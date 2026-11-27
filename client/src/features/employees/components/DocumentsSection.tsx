@@ -1,6 +1,16 @@
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { AlertTriangle, CheckCircle2, Clock, ExternalLink, FileText, Plus, ShieldCheck, Trash2, UploadCloud } from 'lucide-react'
+import {
+  AlertTriangle,
+  CheckCircle2,
+  Clock,
+  ExternalLink,
+  FileText,
+  Plus,
+  ShieldCheck,
+  Trash2,
+  UploadCloud,
+} from 'lucide-react'
 import { useState } from 'react'
 import { useForm } from 'react-hook-form'
 import { toast } from 'sonner'
@@ -30,7 +40,6 @@ const schema = z.object({
 
 type FormValues = z.infer<typeof schema>
 
-
 const documentTypeOptions = [
   { value: '10TH_CERTIFICATE', label: '10th Certificate' },
   { value: '12TH_CERTIFICATE', label: '12th Certificate' },
@@ -39,8 +48,7 @@ const documentTypeOptions = [
   { value: 'PAN_CARD', label: 'PAN Card' },
 ]
 
-const documentTypeLabel = (type: string) =>
-  documentTypeOptions.find((option) => option.value === type)?.label ?? type
+const documentTypeLabel = (type: string) => documentTypeOptions.find((option) => option.value === type)?.label ?? type
 
 /** Sends a tab opened with window.open to `url`, cutting it off from this page first. */
 const pointTabAt = (tab: Window, url: string) => {
@@ -52,7 +60,11 @@ const formatDate = (value?: string | null) =>
   value ? new Date(value).toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' }) : ''
 
 const formatSize = (bytes?: number | null) =>
-  !bytes ? '' : bytes < 1024 * 1024 ? `${Math.max(1, Math.round(bytes / 1024))} KB` : `${(bytes / 1024 / 1024).toFixed(1)} MB`
+  !bytes
+    ? ''
+    : bytes < 1024 * 1024
+      ? `${Math.max(1, Math.round(bytes / 1024))} KB`
+      : `${(bytes / 1024 / 1024).toFixed(1)} MB`
 
 type Pill = { label: string; className: string; icon: typeof ShieldCheck }
 
@@ -60,7 +72,8 @@ const documentPill = (doc: EmployeeDocument): Pill => {
   if (doc.expiresAt) {
     const days = Math.ceil((new Date(doc.expiresAt).getTime() - Date.now()) / 86_400_000)
     if (days < 0) return { label: 'Expired', className: 'bg-danger/10 text-danger-text', icon: AlertTriangle }
-    if (days <= 30) return { label: `Expires in ${days}d`, className: 'bg-warning/10 text-warning-text', icon: AlertTriangle }
+    if (days <= 30)
+      return { label: `Expires in ${days}d`, className: 'bg-warning/10 text-warning-text', icon: AlertTriangle }
   }
   return doc.isVerified
     ? { label: 'Verified', className: 'bg-success/10 text-success-text', icon: ShieldCheck }
@@ -138,8 +151,7 @@ const DocumentsSection = ({ employeeId }: { employeeId: string }) => {
   }
 
   const verifyMutation = useMutation({
-    mutationFn: (documentId: string) =>
-      api.patch(`/employees/${employeeId}/documents/${documentId}/verify`),
+    mutationFn: (documentId: string) => api.patch(`/employees/${employeeId}/documents/${documentId}/verify`),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey })
       toast.success('Document verified')
@@ -195,16 +207,27 @@ const DocumentsSection = ({ employeeId }: { employeeId: string }) => {
             </select>
           </label>
           <label className="block sm:col-span-2">
-            <span className="mb-1 block text-xs font-semibold text-on-surface">File <span className="font-normal text-on-surface-variant">(PDF, PNG, JPEG or WebP, max {MAX_UPLOAD_LABEL})</span></span>
+            <span className="mb-1 block text-xs font-semibold text-on-surface">
+              File{' '}
+              <span className="font-normal text-on-surface-variant">
+                (PDF, PNG, JPEG or WebP, max {MAX_UPLOAD_LABEL})
+              </span>
+            </span>
             <span className="flex cursor-pointer flex-col items-center gap-1 rounded-control border border-dashed border-border-base bg-surface-container-lowest px-4 py-5 text-center transition hover:border-primary hover:bg-primary/5">
               <UploadCloud size={22} className="text-primary" aria-hidden="true" />
-              <span className="text-sm font-semibold text-on-surface">{pickedFile ? pickedFile.name : 'Click to choose a file'}</span>
-              <span className="text-xs text-on-surface-variant">{pickedFile ? formatSize(pickedFile.size) : 'Choose the scan or photo to upload'}</span>
+              <span className="text-sm font-semibold text-on-surface">
+                {pickedFile ? pickedFile.name : 'Click to choose a file'}
+              </span>
+              <span className="text-xs text-on-surface-variant">
+                {pickedFile ? formatSize(pickedFile.size) : 'Choose the scan or photo to upload'}
+              </span>
               <input type="file" accept={ACCEPTED_FILE_TYPES} className="sr-only" {...register('file')} />
             </span>
           </label>
           <label className="block">
-            <span className="mb-1 block text-xs font-semibold text-on-surface">Expires on <span className="font-normal text-on-surface-variant">(optional)</span></span>
+            <span className="mb-1 block text-xs font-semibold text-on-surface">
+              Expires on <span className="font-normal text-on-surface-variant">(optional)</span>
+            </span>
             <input type="date" className={inputClass} {...register('expiresAt')} />
           </label>
           {(errors.documentType || errors.file) && (
@@ -238,92 +261,101 @@ const DocumentsSection = ({ employeeId }: { employeeId: string }) => {
       ) : !data || data.length === 0 ? (
         <EmptyState
           message={
-            canCreate
-              ? 'No documents uploaded yet. Use "Add Document" to upload one.'
-              : 'No documents uploaded yet.'
+            canCreate ? 'No documents uploaded yet. Use "Add Document" to upload one.' : 'No documents uploaded yet.'
           }
         />
       ) : (
         <>
           <p className="mb-3 text-xs text-on-surface-variant">
-            {data.length} {data.length === 1 ? 'document' : 'documents'} · {data.filter((doc) => doc.isVerified).length} verified
+            {data.length} {data.length === 1 ? 'document' : 'documents'} · {data.filter((doc) => doc.isVerified).length}{' '}
+            verified
           </p>
           <ul className="space-y-2.5">
             <AnimatePresence initial={false} mode="popLayout">
-            {data.map((doc) => {
-              const pill = documentPill(doc)
-              const PillIcon = pill.icon
-              const meta = [
-                doc.uploadedAt && `Uploaded ${formatDate(doc.uploadedAt)}`,
-                formatSize(doc.fileSize),
-                doc.expiresAt && `Expires ${formatDate(doc.expiresAt)}`,
-              ].filter(Boolean)
-              return (
-                <m.li
-                  key={doc.id}
-                  layout
-                  variants={listItem}
-                  initial="initial"
-                  animate="animate"
-                  exit="exit"
-                  className="flex flex-wrap items-center justify-between gap-3 overflow-hidden rounded-surface border border-border-base bg-surface-container-lowest p-3.5 transition-colors hover:border-primary/40"
-                >
-                  <div className="flex min-w-0 items-center gap-3">
-                    <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-control bg-primary/10 text-primary">
-                      <FileText size={18} />
-                    </span>
-                    <div className="min-w-0">
+              {data.map((doc) => {
+                const pill = documentPill(doc)
+                const PillIcon = pill.icon
+                const meta = [
+                  doc.uploadedAt && `Uploaded ${formatDate(doc.uploadedAt)}`,
+                  formatSize(doc.fileSize),
+                  doc.expiresAt && `Expires ${formatDate(doc.expiresAt)}`,
+                ].filter(Boolean)
+                return (
+                  <m.li
+                    key={doc.id}
+                    layout
+                    variants={listItem}
+                    initial="initial"
+                    animate="animate"
+                    exit="exit"
+                    className="flex flex-wrap items-center justify-between gap-3 overflow-hidden rounded-surface border border-border-base bg-surface-container-lowest p-3.5 transition-colors hover:border-primary/40"
+                  >
+                    <div className="flex min-w-0 items-center gap-3">
+                      <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-control bg-primary/10 text-primary">
+                        <FileText size={18} />
+                      </span>
+                      <div className="min-w-0">
+                        <button
+                          type="button"
+                          onClick={() => openDocument(doc.id)}
+                          className="truncate text-left text-sm font-semibold text-on-surface hover:text-primary hover:underline"
+                        >
+                          {documentTypeLabel(doc.documentType)}
+                        </button>
+                        {meta.length > 0 && (
+                          <p className="mt-0.5 text-xs text-on-surface-variant">{meta.join(' · ')}</p>
+                        )}
+                      </div>
+                    </div>
+                    <div className="flex items-center gap-2">
+                      <span
+                        className={`inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-xs font-semibold ${pill.className}`}
+                      >
+                        <PillIcon size={13} /> {pill.label}
+                      </span>
+                      {!doc.isVerified && canVerify && (
+                        <button
+                          type="button"
+                          onClick={() => verifyMutation.mutate(doc.id)}
+                          className="flex items-center gap-1 rounded-control border border-border-base px-2.5 py-1 text-xs font-semibold text-primary hover:bg-primary/5"
+                        >
+                          <CheckCircle2 size={14} /> Verify
+                        </button>
+                      )}
                       <button
                         type="button"
                         onClick={() => openDocument(doc.id)}
-                        className="truncate text-left text-sm font-semibold text-on-surface hover:text-primary hover:underline"
+                        className="rounded-control p-2 text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface"
+                        aria-label={`View ${documentTypeLabel(doc.documentType)}`}
+                        title="View"
                       >
-                        {documentTypeLabel(doc.documentType)}
+                        <ExternalLink size={16} />
                       </button>
-                      {meta.length > 0 && <p className="mt-0.5 text-xs text-on-surface-variant">{meta.join(' · ')}</p>}
+                      {canDeleteDoc(doc) && (
+                        <button
+                          type="button"
+                          onClick={async () => {
+                            if (
+                              await confirm({
+                                title: 'Delete this document?',
+                                message: 'You can upload it again afterwards.',
+                                confirmLabel: 'Delete',
+                              })
+                            ) {
+                              deleteMutation.mutate(doc.id)
+                            }
+                          }}
+                          className="rounded-control p-2 text-on-surface-variant hover:bg-danger/10 hover:text-danger-text"
+                          aria-label="Delete document"
+                          title="Delete"
+                        >
+                          <Trash2 size={16} />
+                        </button>
+                      )}
                     </div>
-                  </div>
-                  <div className="flex items-center gap-2">
-                    <span className={`inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-xs font-semibold ${pill.className}`}>
-                      <PillIcon size={13} /> {pill.label}
-                    </span>
-                    {!doc.isVerified && canVerify && (
-                      <button
-                        type="button"
-                        onClick={() => verifyMutation.mutate(doc.id)}
-                        className="flex items-center gap-1 rounded-control border border-border-base px-2.5 py-1 text-xs font-semibold text-primary hover:bg-primary/5"
-                      >
-                        <CheckCircle2 size={14} /> Verify
-                      </button>
-                    )}
-                    <button
-                      type="button"
-                      onClick={() => openDocument(doc.id)}
-                      className="rounded-control p-2 text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface"
-                      aria-label={`View ${documentTypeLabel(doc.documentType)}`}
-                      title="View"
-                    >
-                      <ExternalLink size={16} />
-                    </button>
-                    {canDeleteDoc(doc) && (
-                      <button
-                        type="button"
-                        onClick={async () => {
-                          if (await confirm({ title: 'Delete this document?', message: 'You can upload it again afterwards.', confirmLabel: 'Delete' })) {
-                            deleteMutation.mutate(doc.id)
-                          }
-                        }}
-                        className="rounded-control p-2 text-on-surface-variant hover:bg-danger/10 hover:text-danger-text"
-                        aria-label="Delete document"
-                        title="Delete"
-                      >
-                        <Trash2 size={16} />
-                      </button>
-                    )}
-                  </div>
-                </m.li>
-              )
-            })}
+                  </m.li>
+                )
+              })}
             </AnimatePresence>
           </ul>
         </>

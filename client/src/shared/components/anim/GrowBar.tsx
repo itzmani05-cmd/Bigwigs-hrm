@@ -32,7 +32,15 @@ interface GrowBarProps extends HTMLAttributes<HTMLDivElement> {
  * bar's own edge), so layout never moves and nothing is animated that causes reflow. will-change is
  * only set while it runs. With reduced motion (or no IntersectionObserver) it is simply drawn.
  */
-export const GrowBar = ({ axis = 'x', delay = 0, duration: seconds = duration.grow, style, className, children, ...rest }: GrowBarProps) => {
+export const GrowBar = ({
+  axis = 'x',
+  delay = 0,
+  duration: seconds = duration.grow,
+  style,
+  className,
+  children,
+  ...rest
+}: GrowBarProps) => {
   const ref = useRef<HTMLDivElement>(null)
   const [armed] = useState(() => canAnimate())
 
@@ -144,7 +152,12 @@ export const GrowRing = ({ size, stroke, fraction, color, trackColor, children, 
   }, [armed, fraction, circumference])
 
   return (
-    <span ref={root} className={`relative flex shrink-0 items-center justify-center ${className}`} style={{ width: size, height: size }} aria-hidden="true">
+    <span
+      ref={root}
+      className={`relative flex shrink-0 items-center justify-center ${className}`}
+      style={{ width: size, height: size }}
+      aria-hidden="true"
+    >
       <svg width={size} height={size} className="-rotate-90">
         <circle cx={size / 2} cy={size / 2} r={radius} fill="none" stroke={trackColor} strokeWidth={stroke} />
         <circle

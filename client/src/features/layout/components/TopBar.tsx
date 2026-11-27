@@ -29,13 +29,16 @@ const TopBar = ({ onMenuClick, scrolled = false }: { onMenuClick?: () => void; s
   const { data: activeCount } = useQuery({
     queryKey: ['employees', 'active-count'],
     queryFn: async () =>
-      (await api.get<PaginatedResult<Employee>>('/employees', { params: { limit: 1, employmentStatus: 'ACTIVE' } })).data.total,
+      (await api.get<PaginatedResult<Employee>>('/employees', { params: { limit: 1, employmentStatus: 'ACTIVE' } }))
+        .data.total,
     enabled: canCount,
     staleTime: 5 * 60 * 1000,
   })
 
   return (
-    <header className={`sticky top-0 z-10 flex min-h-[72px] shrink-0 items-center justify-between gap-2.5 border-b bg-header px-4 py-2 transition-colors sm:px-6 md:px-8 ${scrolled ? 'border-sidebar-border' : 'border-transparent'}`}>
+    <header
+      className={`sticky top-0 z-10 flex min-h-[72px] shrink-0 items-center justify-between gap-2.5 border-b bg-header px-4 py-2 transition-colors sm:px-6 md:px-8 ${scrolled ? 'border-sidebar-border' : 'border-transparent'}`}
+    >
       <div className="flex min-w-0 items-center gap-2 sm:gap-3">
         <button
           type="button"
@@ -61,9 +64,13 @@ const TopBar = ({ onMenuClick, scrolled = false }: { onMenuClick?: () => void; s
               <Activity size={16} strokeWidth={1.8} aria-hidden="true" />
             </span>
             <span className="hidden items-baseline gap-1.5 min-[1100px]:flex">
-              {canCount && activeCount !== undefined && <span className="font-medium text-on-surface">Tracking {activeCount}</span>}
+              {canCount && activeCount !== undefined && (
+                <span className="font-medium text-on-surface">Tracking {activeCount}</span>
+              )}
               {approvals > 0 ? (
-                <span className="font-semibold text-accent">· {approvals} {approvals === 1 ? 'approval' : 'approvals'}</span>
+                <span className="font-semibold text-accent">
+                  · {approvals} {approvals === 1 ? 'approval' : 'approvals'}
+                </span>
               ) : (
                 <span className="font-medium text-ink-muted">· All caught up</span>
               )}

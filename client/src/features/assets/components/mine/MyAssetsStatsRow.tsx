@@ -17,10 +17,19 @@ const MyAssetsStatsRow = ({ stats }: { stats: MyAssetsStats }) => (
       {
         label: 'Assigned',
         value: stats.totalAssigned,
-        chip: stats.totalAssigned > 0 && stats.inUse === stats.totalAssigned ? { text: 'All in use', tone: 'good' } : undefined,
-        note: stats.categories.length ? stats.categories.map((name) => name.toLowerCase()).join(' + ') : 'Nothing assigned to you',
+        chip:
+          stats.totalAssigned > 0 && stats.inUse === stats.totalAssigned
+            ? { text: 'All in use', tone: 'good' }
+            : undefined,
+        note: stats.categories.length
+          ? stats.categories.map((name) => name.toLowerCase()).join(' + ')
+          : 'Nothing assigned to you',
       },
-      { label: 'Under service', value: stats.underService, note: stats.underService ? 'being repaired' : 'nothing being repaired' },
+      {
+        label: 'Under service',
+        value: stats.underService,
+        note: stats.underService ? 'being repaired' : 'nothing being repaired',
+      },
       {
         label: 'Open requests',
         value: stats.openRequests,

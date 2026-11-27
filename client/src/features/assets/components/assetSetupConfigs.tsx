@@ -29,8 +29,21 @@ export const assetCategoriesConfig: SetupConfig<AssetCategoryRow> = {
   relatedQueryKeys,
   fields: [
     { key: 'name', label: 'Name', type: 'text', required: true, placeholder: 'e.g. Laptop', half: true },
-    { key: 'code', label: 'Code', type: 'text', required: true, placeholder: 'Auto from name', half: true, hint: '2–10 letters or digits; LAP gives tags like BW-LAP-001.' },
-    { key: 'description', label: 'Description', type: 'textarea', placeholder: 'What belongs in this category (optional)' },
+    {
+      key: 'code',
+      label: 'Code',
+      type: 'text',
+      required: true,
+      placeholder: 'Auto from name',
+      half: true,
+      hint: '2–10 letters or digits; LAP gives tags like BW-LAP-001.',
+    },
+    {
+      key: 'description',
+      label: 'Description',
+      type: 'textarea',
+      placeholder: 'What belongs in this category (optional)',
+    },
   ],
   columns: [
     {

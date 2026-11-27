@@ -7,7 +7,6 @@ import { inputClass } from '@/shared/components/ui/formStyles'
 
 const DISMISS_REASONS = ['Not an issue', 'Expected behavior', 'Duplicate flag', 'Insufficient evidence', 'Other']
 
-
 const DismissFlagModal = ({
   flag,
   onClose,

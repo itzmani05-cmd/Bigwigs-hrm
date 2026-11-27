@@ -19,12 +19,54 @@ import RolesPermissionsContent from '@/features/roles/pages/RolesPermissionsPage
 
 type SectionId = 'departments' | 'designations' | 'shifts' | 'leave' | 'roles'
 
-const SECTIONS: Array<{ id: SectionId; label: string; hint: string; icon: LucideIcon; endpoint: string; queryKey: string }> = [
-  { id: 'departments', label: 'Departments', hint: 'Teams people belong to', icon: Building2, endpoint: '/departments', queryKey: 'departments' },
-  { id: 'designations', label: 'Designations', hint: 'Job titles', icon: Briefcase, endpoint: '/designations', queryKey: 'designations' },
-  { id: 'shifts', label: 'Shifts & timings', hint: 'Working hours', icon: Clock, endpoint: '/shifts', queryKey: 'shifts' },
-  { id: 'leave', label: 'Leave policy', hint: 'Leave types & allowance', icon: CalendarRange, endpoint: '/leave-types', queryKey: 'leave-types' },
-  { id: 'roles', label: 'Roles & permissions', hint: 'Who can do what', icon: ShieldCheck, endpoint: '/roles', queryKey: 'roles' },
+const SECTIONS: Array<{
+  id: SectionId
+  label: string
+  hint: string
+  icon: LucideIcon
+  endpoint: string
+  queryKey: string
+}> = [
+  {
+    id: 'departments',
+    label: 'Departments',
+    hint: 'Teams people belong to',
+    icon: Building2,
+    endpoint: '/departments',
+    queryKey: 'departments',
+  },
+  {
+    id: 'designations',
+    label: 'Designations',
+    hint: 'Job titles',
+    icon: Briefcase,
+    endpoint: '/designations',
+    queryKey: 'designations',
+  },
+  {
+    id: 'shifts',
+    label: 'Shifts & timings',
+    hint: 'Working hours',
+    icon: Clock,
+    endpoint: '/shifts',
+    queryKey: 'shifts',
+  },
+  {
+    id: 'leave',
+    label: 'Leave policy',
+    hint: 'Leave types & allowance',
+    icon: CalendarRange,
+    endpoint: '/leave-types',
+    queryKey: 'leave-types',
+  },
+  {
+    id: 'roles',
+    label: 'Roles & permissions',
+    hint: 'Who can do what',
+    icon: ShieldCheck,
+    endpoint: '/roles',
+    queryKey: 'roles',
+  },
 ]
 
 /** Count for the section list — same query key as the section itself, so it's one shared request. */
@@ -52,7 +94,9 @@ const SectionNavItem = ({
       onClick={onSelect}
       aria-current={active ? 'page' : undefined}
       className={`flex w-full items-center gap-3 rounded-control px-3 py-2.5 text-left transition ${
-        active ? 'bg-primary/10 text-primary' : 'text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface'
+        active
+          ? 'bg-primary/10 text-primary'
+          : 'text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface'
       }`}
     >
       <Icon size={18} className="shrink-0" />
@@ -87,13 +131,23 @@ const CompanySetupContent = () => {
       />
 
       {/* Phones: tabs. Desktop: a section list beside the content. */}
-      <Tabs className="lg:hidden" tabs={sections.map((item) => ({ id: item.id, label: item.label }))} value={section} onChange={select} />
+      <Tabs
+        className="lg:hidden"
+        tabs={sections.map((item) => ({ id: item.id, label: item.label }))}
+        value={section}
+        onChange={select}
+      />
 
       <div className="grid grid-cols-1 items-start gap-gutter lg:grid-cols-[16rem_1fr]">
         <Card className="hidden p-2 lg:sticky lg:top-0 lg:block">
           <nav className="flex flex-col gap-0.5" aria-label="Company setup sections">
             {sections.map((item) => (
-              <SectionNavItem key={item.id} section={item} active={section === item.id} onSelect={() => select(item.id)} />
+              <SectionNavItem
+                key={item.id}
+                section={item}
+                active={section === item.id}
+                onSelect={() => select(item.id)}
+              />
             ))}
           </nav>
         </Card>

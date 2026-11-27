@@ -51,8 +51,10 @@ const HolidaysEventsPage = () => {
       <PageHeader
         title="Holidays &amp; Company Events"
         subtitle={
-          <>Company holidays, events and {data?.leaveScope === 'COMPANY' ? 'everyone’s' : 'your team’s'} approved leave. Click any
-            item for details.</>
+          <>
+            Company holidays, events and {data?.leaveScope === 'COMPANY' ? 'everyone’s' : 'your team’s'} approved leave.
+            Click any item for details.
+          </>
         }
         actions={
           <>

@@ -23,7 +23,20 @@ const CATEGORY_META: Record<ReportType['category'], { label: string; icon: typeo
   FINANCE: { label: 'Finance', icon: Landmark, iconClass: 'bg-warning/10 text-warning-text' },
 }
 
-const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December']
+const MONTHS = [
+  'January',
+  'February',
+  'March',
+  'April',
+  'May',
+  'June',
+  'July',
+  'August',
+  'September',
+  'October',
+  'November',
+  'December',
+]
 
 /** Indian financial year (April–March) that a calendar month falls in, e.g. "2026-2027". */
 const financialYearOf = (month: number, year: number) => {
@@ -95,14 +108,24 @@ const PayrollReportsPageContent = () => {
       />
 
       <PayrollFilterBar searchValue={search} onSearchChange={setSearch} searchPlaceholder="Search reports...">
-        <select value={month} onChange={(e) => setMonth(Number(e.target.value))} aria-label="Payroll month" className={payrollSelectClass}>
+        <select
+          value={month}
+          onChange={(e) => setMonth(Number(e.target.value))}
+          aria-label="Payroll month"
+          className={payrollSelectClass}
+        >
           {MONTHS.map((name, i) => (
             <option key={name} value={i + 1}>
               {name}
             </option>
           ))}
         </select>
-        <select value={year} onChange={(e) => setYear(Number(e.target.value))} aria-label="Payroll year" className={payrollSelectClass}>
+        <select
+          value={year}
+          onChange={(e) => setYear(Number(e.target.value))}
+          aria-label="Payroll year"
+          className={payrollSelectClass}
+        >
           {years.map((y) => (
             <option key={y} value={y}>
               {y}
@@ -111,8 +134,11 @@ const PayrollReportsPageContent = () => {
         </select>
       </PayrollFilterBar>
       <p className="-mt-3 text-xs text-on-surface-variant">
-        Reports are generated for <span className="font-semibold text-on-surface">{MONTHS[month - 1]} {year}</span>. The TDS report covers financial year{' '}
-        {financialYearOf(month, year)}.
+        Reports are generated for{' '}
+        <span className="font-semibold text-on-surface">
+          {MONTHS[month - 1]} {year}
+        </span>
+        . The TDS report covers financial year {financialYearOf(month, year)}.
       </p>
 
       <Card className="p-0">
@@ -140,7 +166,9 @@ const PayrollReportsPageContent = () => {
                     <tr key={report.id} className="hover:bg-primary/5">
                       <td className="px-5 py-3">
                         <div className="flex items-center gap-3">
-                          <span className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-control ${meta.iconClass}`}>
+                          <span
+                            className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-control ${meta.iconClass}`}
+                          >
                             <meta.icon size={16} />
                           </span>
                           <span className="font-semibold text-on-surface">{report.name}</span>

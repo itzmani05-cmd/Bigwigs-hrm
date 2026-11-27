@@ -42,8 +42,19 @@ const AllLeaveRequests = () => {
   return (
     <div className="rounded-surface border border-border-base bg-surface-container-lowest shadow-sm">
       <div className="filter-bar flex flex-col gap-3 border-b border-border-base p-4 sm:flex-row sm:items-center">
-        <SearchInput value={search} onChange={setSearch} placeholder="Search by name or employee ID" aria-label="Search leave requests" className="sm:max-w-sm" />
-        <select className={`${filterFieldClass} sm:w-48`} value={status} onChange={(event) => setStatus(event.target.value)} aria-label="Status">
+        <SearchInput
+          value={search}
+          onChange={setSearch}
+          placeholder="Search by name or employee ID"
+          aria-label="Search leave requests"
+          className="sm:max-w-sm"
+        />
+        <select
+          className={`${filterFieldClass} sm:w-48`}
+          value={status}
+          onChange={(event) => setStatus(event.target.value)}
+          aria-label="Status"
+        >
           {STATUSES.map((option) => (
             <option key={option.value} value={option.value}>
               {option.label}
@@ -88,8 +99,12 @@ const AllLeaveRequests = () => {
                       ? formatDate(request.startDate)
                       : `${formatDate(request.startDate)} – ${formatDate(request.endDate)}`}
                   </td>
-                  <td className="px-5 py-3 text-on-surface">{request.isHalfDay ? '½' : Number(request.durationDays)}</td>
-                  <td className="whitespace-nowrap px-5 py-3 text-on-surface-variant">{formatDate(request.appliedAt)}</td>
+                  <td className="px-5 py-3 text-on-surface">
+                    {request.isHalfDay ? '½' : Number(request.durationDays)}
+                  </td>
+                  <td className="whitespace-nowrap px-5 py-3 text-on-surface-variant">
+                    {formatDate(request.appliedAt)}
+                  </td>
                   <td className="px-5 py-3">
                     <Badge status={request.status} />
                   </td>

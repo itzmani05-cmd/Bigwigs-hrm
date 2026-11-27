@@ -249,7 +249,12 @@ const ExitPage = ({ embedded = false }: { embedded?: boolean }) => {
       )}
 
       {active?.checklist && (
-        <ChecklistCard title="Exit checklist" checklist={active.checklist} canUpdate={false} onUpdate={() => undefined} />
+        <ChecklistCard
+          title="Exit checklist"
+          checklist={active.checklist}
+          canUpdate={false}
+          onUpdate={() => undefined}
+        />
       )}
 
       <TeamExits />

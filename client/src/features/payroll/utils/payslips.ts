@@ -84,8 +84,18 @@ const fileNameFrom = (header: unknown) =>
   typeof header === 'string' ? /filename="([^"]+)"/.exec(header)?.[1] : undefined
 
 const MONTH_NAMES = [
-  'January', 'February', 'March', 'April', 'May', 'June',
-  'July', 'August', 'September', 'October', 'November', 'December',
+  'January',
+  'February',
+  'March',
+  'April',
+  'May',
+  'June',
+  'July',
+  'August',
+  'September',
+  'October',
+  'November',
+  'December',
 ]
 
 export const monthLabel = (payrollMonth: number, payrollYear: number) =>

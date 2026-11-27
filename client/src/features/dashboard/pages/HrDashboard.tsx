@@ -36,10 +36,22 @@ import { usePendingApprovals } from '@/features/leave/api/pendingApprovals'
 const rupees = (value: number) =>
   value >= 100_000 ? `₹${(value / 100_000).toFixed(2)}L` : `₹${Math.round(value).toLocaleString('en-IN')}`
 
-const RUN_TONE: Record<string, Tone> = { DRAFT: 'neutral', CALCULATED: 'warn', APPROVED: 'info', FINALIZED: 'good', CANCELLED: 'bad' }
+const RUN_TONE: Record<string, Tone> = {
+  DRAFT: 'neutral',
+  CALCULATED: 'warn',
+  APPROVED: 'info',
+  FINALIZED: 'good',
+  CANCELLED: 'bad',
+}
 const RUN_STEPS = ['Created', 'Calculated', 'Approved', 'Paid'] as const
 const RUN_STEP_DONE: Record<string, number> = { DRAFT: 1, CALCULATED: 2, APPROVED: 3, FINALIZED: 4, CANCELLED: 0 }
-const RUN_ACTION: Record<string, string> = { DRAFT: 'Open run', CALCULATED: 'Review & finalize', APPROVED: 'Finalize', FINALIZED: 'View run', CANCELLED: 'View run' }
+const RUN_ACTION: Record<string, string> = {
+  DRAFT: 'Open run',
+  CALCULATED: 'Review & finalize',
+  APPROVED: 'Finalize',
+  FINALIZED: 'View run',
+  CANCELLED: 'View run',
+}
 
 const monthName = (month: number) => new Date(2000, month - 1, 1).toLocaleString('en-US', { month: 'long' })
 
@@ -71,7 +83,9 @@ const HrDashboard = () => {
   const assetWaiting = assets.data?.pendingCount ?? assets.data?.items.length ?? 0
   const approvals = leaveWaiting + assetWaiting
 
-  const openExits = (exits.data ?? []).filter((exit) => exit.status === 'SUBMITTED' || exit.status === 'MANAGER_APPROVED')
+  const openExits = (exits.data ?? []).filter(
+    (exit) => exit.status === 'SUBMITTED' || exit.status === 'MANAGER_APPROVED',
+  )
   const leaving = (exits.data ?? []).filter((exit) => exit.status === 'NOTICE_PERIOD')
   const duplicateExit = (() => {
     const counts = new Map<string, { name: string; count: number }>()
@@ -118,7 +132,9 @@ const HrDashboard = () => {
     const days = (today.getTime() - new Date(employee.joiningDate).getTime()) / 86_400_000
     return days >= 0 && days <= 30
   })
-  const nextLeaving = [...leaving].sort((a, b) => (a.approvedLastDay ?? a.requestedLastDay).localeCompare(b.approvedLastDay ?? b.requestedLastDay))[0]
+  const nextLeaving = [...leaving].sort((a, b) =>
+    (a.approvedLastDay ?? a.requestedLastDay).localeCompare(b.approvedLastDay ?? b.requestedLastDay),
+  )[0]
 
   const weekBirthdays = (birthdays.data ?? [])
     .filter((birthday) => {
@@ -172,7 +188,10 @@ const HrDashboard = () => {
           tone="primary"
           title={`${monthName(payroll.payrollMonth)} payroll is ${payroll.status.toLowerCase()}`}
           detail={`${rupees(payroll.netSalary)} net${payroll.payDate ? ` · payday ${formatDate(payroll.payDate)}` : ''}`}
-          action={{ label: payroll.status === 'CALCULATED' ? 'Approve' : 'Finalize', to: `/payroll/runs/${payroll.id}` }}
+          action={{
+            label: payroll.status === 'CALCULATED' ? 'Approve' : 'Finalize',
+            to: `/payroll/runs/${payroll.id}`,
+          }}
         />
       ),
     })
@@ -223,7 +242,13 @@ const HrDashboard = () => {
   }
 
   const items: StatItem[] = [
-    { label: 'Active employees', value: active.length, href: '/employees', note: `${departments.length} ${departments.length === 1 ? 'department' : 'departments'}`, loading: employees.isLoading },
+    {
+      label: 'Active employees',
+      value: active.length,
+      href: '/employees',
+      note: `${departments.length} ${departments.length === 1 ? 'department' : 'departments'}`,
+      loading: employees.isLoading,
+    },
     {
       label: 'Present',
       value: present,
@@ -240,7 +265,13 @@ const HrDashboard = () => {
       href: '/attendance/team',
       loading: attendance.isLoading || employees.isLoading,
     },
-    { label: 'Late', value: late, note: late ? 'arrived after shift start' : 'no late check-ins', href: '/attendance/team?status=LATE', loading: attendance.isLoading },
+    {
+      label: 'Late',
+      value: late,
+      note: late ? 'arrived after shift start' : 'no late check-ins',
+      href: '/attendance/team?status=LATE',
+      loading: attendance.isLoading,
+    },
     {
       label: 'Approvals',
       value: approvals,
@@ -254,7 +285,9 @@ const HrDashboard = () => {
     items.push({
       label: payroll ? `Payroll · ${monthName(payroll.payrollMonth).slice(0, 3)}` : 'Payroll',
       value: payroll ? rupees(payroll.netSalary) : '—',
-      note: payroll ? `${payroll.status.toLowerCase()}${payroll.payDate ? ` · payday ${formatDate(payroll.payDate)}` : ''}` : 'no payroll run yet',
+      note: payroll
+        ? `${payroll.status.toLowerCase()}${payroll.payDate ? ` · payday ${formatDate(payroll.payDate)}` : ''}`
+        : 'no payroll run yet',
       href: payroll ? `/payroll/runs/${payroll.id}` : '/payroll',
       loading: run.isLoading,
     })
@@ -291,7 +324,9 @@ const HrDashboard = () => {
             {attendance.isLoading || employees.isLoading ? (
               <p className="px-5 pb-5 text-sm text-on-surface-variant">Loading…</p>
             ) : attention.length === 0 ? (
-              <p className="border-t border-border-soft px-5 py-8 text-center text-sm text-on-surface-variant">Nothing is waiting on you.</p>
+              <p className="border-t border-border-soft px-5 py-8 text-center text-sm text-on-surface-variant">
+                Nothing is waiting on you.
+              </p>
             ) : (
               <ul>{attention.map((row) => row.node)}</ul>
             )}
@@ -300,18 +335,38 @@ const HrDashboard = () => {
 
         <div className="min-w-0 lg:col-span-5">
           <Panel title="Today by department" meta={`${active.length} active`} className="h-full">
-            <div className="flex h-2 w-full overflow-hidden rounded-full bg-surface-container-high" role="img" aria-label={`${present} of ${active.length} present`}>
+            <div
+              className="flex h-2 w-full overflow-hidden rounded-full bg-surface-container-high"
+              role="img"
+              aria-label={`${present} of ${active.length} present`}
+            >
               {barSegments.map((segment, index) =>
                 segment.count > 0 && active.length ? (
-                  <span key={index} className={segment.tone} style={{ width: `${(segment.count / active.length) * 100}%` }} />
+                  <span
+                    key={index}
+                    className={segment.tone}
+                    style={{ width: `${(segment.count / active.length) * 100}%` }}
+                  />
                 ) : null,
               )}
             </div>
             <p className="mt-2 flex flex-wrap gap-x-3 text-[11px] text-on-surface-variant">
-              <span><span className="mr-1 inline-block h-2 w-2 rounded-[2px] bg-success" />Present {present}</span>
-              <span><span className="mr-1 inline-block h-2 w-2 rounded-[2px] bg-warning" />Late {late}</span>
-              <span><span className="mr-1 inline-block h-2 w-2 rounded-[2px] bg-danger" />Absent {absent}</span>
-              <span><span className="mr-1 inline-block h-2 w-2 rounded-[2px] bg-outline-variant" />Not in {notIn}</span>
+              <span>
+                <span className="mr-1 inline-block h-2 w-2 rounded-[2px] bg-success" />
+                Present {present}
+              </span>
+              <span>
+                <span className="mr-1 inline-block h-2 w-2 rounded-[2px] bg-warning" />
+                Late {late}
+              </span>
+              <span>
+                <span className="mr-1 inline-block h-2 w-2 rounded-[2px] bg-danger" />
+                Absent {absent}
+              </span>
+              <span>
+                <span className="mr-1 inline-block h-2 w-2 rounded-[2px] bg-outline-variant" />
+                Not in {notIn}
+              </span>
             </p>
             <div className="mt-5 space-y-4">
               {departments.length === 0 ? (
@@ -324,7 +379,11 @@ const HrDashboard = () => {
                     value={entry.in}
                     max={entry.total}
                     tone={entry.in / entry.total >= 0.7 ? 'primary' : 'warn'}
-                    caption={<><strong className="text-on-surface">{entry.in}</strong> of {entry.total} in</>}
+                    caption={
+                      <>
+                        <strong className="text-on-surface">{entry.in}</strong> of {entry.total} in
+                      </>
+                    }
                   />
                 ))
               )}
@@ -335,7 +394,11 @@ const HrDashboard = () => {
 
       <div className="grid grid-cols-1 gap-gutter lg:grid-cols-12">
         <div className="min-w-0 lg:col-span-4">
-          <Panel title="Who’s away · next 3 weeks" meta={<PanelLink to="/leave/approvals">Leave</PanelLink>} className="h-full">
+          <Panel
+            title="Who’s away · next 3 weeks"
+            meta={<PanelLink to="/leave/approvals">Leave</PanelLink>}
+            className="h-full"
+          >
             {away.length === 0 ? (
               <ListEmpty>No one is away in the next 3 weeks.</ListEmpty>
             ) : (
@@ -347,10 +410,15 @@ const HrDashboard = () => {
                       <p className="truncate text-sm font-semibold text-on-surface">{personName(request.employee)}</p>
                       <p className="truncate text-xs text-on-surface-variant">
                         {shortDay(request.startDate)}
-                        {request.startDate.slice(0, 10) !== request.endDate.slice(0, 10) ? ` – ${shortDay(request.endDate)}` : ''} · {request.leaveType?.name}
+                        {request.startDate.slice(0, 10) !== request.endDate.slice(0, 10)
+                          ? ` – ${shortDay(request.endDate)}`
+                          : ''}{' '}
+                        · {request.leaveType?.name}
                       </p>
                     </div>
-                    <Pill tone={request.status === 'PENDING' ? 'neutral' : 'good'}>{request.status === 'PENDING' ? 'Pending' : 'Approved'}</Pill>
+                    <Pill tone={request.status === 'PENDING' ? 'neutral' : 'good'}>
+                      {request.status === 'PENDING' ? 'Pending' : 'Approved'}
+                    </Pill>
                   </li>
                 ))}
               </ul>
@@ -361,11 +429,19 @@ const HrDashboard = () => {
         <div className="min-w-0 lg:col-span-4">
           <Panel title="Joiners & leavers" meta={<PanelLink to="/offboarding">Open</PanelLink>} className="h-full">
             <div className="grid grid-cols-2 gap-3">
-              <MiniStat label="Joined · 30 days" value={joinedRecently.length} note={joinedRecently[0] ? personName(joinedRecently[0]) : 'no new joiners'} />
+              <MiniStat
+                label="Joined · 30 days"
+                value={joinedRecently.length}
+                note={joinedRecently[0] ? personName(joinedRecently[0]) : 'no new joiners'}
+              />
               <MiniStat
                 label="Leaving"
                 value={leaving.length}
-                note={nextLeaving ? `${nextLeaving.employee.name.split(' ')[0]} · ${formatDate(nextLeaving.approvedLastDay ?? nextLeaving.requestedLastDay)}` : 'no one on notice'}
+                note={
+                  nextLeaving
+                    ? `${nextLeaving.employee.name.split(' ')[0]} · ${formatDate(nextLeaving.approvedLastDay ?? nextLeaving.requestedLastDay)}`
+                    : 'no one on notice'
+                }
               />
             </div>
             {duplicateExit && (
@@ -373,12 +449,17 @@ const HrDashboard = () => {
                 {duplicateExit.name} has {duplicateExit.count} open resignations. Resolve the duplicate.
               </p>
             )}
-            <p className="mt-4 text-[10px] font-semibold uppercase tracking-[0.08em] text-ink-muted">Birthdays this week</p>
+            <p className="mt-4 text-[10px] font-semibold uppercase tracking-[0.08em] text-ink-muted">
+              Birthdays this week
+            </p>
             <p className="mt-1 text-sm text-on-surface">
               {weekBirthdays.length === 0
                 ? 'None this week'
                 : weekBirthdays
-                    .map((birthday) => `${birthday.name.split(' ')[0]} · ${birthday.day === today.getDate() && birthday.month === today.getMonth() + 1 ? 'today' : `${birthday.day}/${birthday.month}`}`)
+                    .map(
+                      (birthday) =>
+                        `${birthday.name.split(' ')[0]} · ${birthday.day === today.getDate() && birthday.month === today.getMonth() + 1 ? 'today' : `${birthday.day}/${birthday.month}`}`,
+                    )
                     .join(', ')}
             </p>
           </Panel>
@@ -386,16 +467,37 @@ const HrDashboard = () => {
 
         <div className="min-w-0 lg:col-span-4">
           {hasPermission('payroll-reports:read-all') && (
-            <Panel title={payroll ? `${monthName(payroll.payrollMonth)} payroll` : 'Payroll'} meta={payroll && <Pill tone={RUN_TONE[payroll.status] ?? 'neutral'}>{payroll.status[0] + payroll.status.slice(1).toLowerCase()}</Pill>} tinted className="h-full">
+            <Panel
+              title={payroll ? `${monthName(payroll.payrollMonth)} payroll` : 'Payroll'}
+              meta={
+                payroll && (
+                  <Pill tone={RUN_TONE[payroll.status] ?? 'neutral'}>
+                    {payroll.status[0] + payroll.status.slice(1).toLowerCase()}
+                  </Pill>
+                )
+              }
+              tinted
+              className="h-full"
+            >
               {payroll ? (
                 <>
-                  <p className="text-[34px] font-medium leading-none tracking-tight tabular-nums text-on-surface">{rupees(payroll.netSalary)}</p>
+                  <p className="text-[34px] font-medium leading-none tracking-tight tabular-nums text-on-surface">
+                    {rupees(payroll.netSalary)}
+                  </p>
                   <p className="mt-2 text-xs text-on-surface-variant">
-                    net pay · {payroll.employees} employees{payroll.payDate ? ` · payday ${formatDate(payroll.payDate)}` : ''}
+                    net pay · {payroll.employees} employees
+                    {payroll.payDate ? ` · payday ${formatDate(payroll.payDate)}` : ''}
                   </p>
                   <p className="mt-4 flex flex-wrap items-center gap-x-2 text-xs">
                     {RUN_STEPS.map((step, index) => (
-                      <span key={step} className={index < (RUN_STEP_DONE[payroll.status] ?? 0) ? 'font-semibold text-success-text' : 'text-on-surface-variant'}>
+                      <span
+                        key={step}
+                        className={
+                          index < (RUN_STEP_DONE[payroll.status] ?? 0)
+                            ? 'font-semibold text-success-text'
+                            : 'text-on-surface-variant'
+                        }
+                      >
                         {index < (RUN_STEP_DONE[payroll.status] ?? 0) ? '✓ ' : ''}
                         {step}
                       </span>
@@ -409,7 +511,10 @@ const HrDashboard = () => {
                 </>
               ) : (
                 <ListEmpty>
-                  No payroll run yet. <Link to="/payroll" className="font-semibold text-primary hover:underline">Open payroll</Link>
+                  No payroll run yet.{' '}
+                  <Link to="/payroll" className="font-semibold text-primary hover:underline">
+                    Open payroll
+                  </Link>
                 </ListEmpty>
               )}
             </Panel>

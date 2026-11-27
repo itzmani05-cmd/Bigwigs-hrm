@@ -13,9 +13,30 @@ import { PrismaClient } from '../../generated/prisma/client';
 const PASSWORD = 'Demo@12345';
 
 const ACCOUNTS = [
-  { email: 'admin@company.com', role: 'Super Admin', fullName: 'Super Admin', first: 'Super', last: 'Admin', code: 'EMP001' },
-  { email: 'hr.user@company.com', role: 'HR', fullName: 'Hema Raman', first: 'Hema', last: 'Raman', code: 'EMP002' },
-  { email: 'pm.user@company.com', role: 'Project Manager', fullName: 'Pranav Menon', first: 'Pranav', last: 'Menon', code: 'EMP003' },
+  {
+    email: 'admin@company.com',
+    role: 'Super Admin',
+    fullName: 'Super Admin',
+    first: 'Super',
+    last: 'Admin',
+    code: 'EMP001',
+  },
+  {
+    email: 'hr.user@company.com',
+    role: 'HR',
+    fullName: 'Hema Raman',
+    first: 'Hema',
+    last: 'Raman',
+    code: 'EMP002',
+  },
+  {
+    email: 'pm.user@company.com',
+    role: 'Project Manager',
+    fullName: 'Pranav Menon',
+    first: 'Pranav',
+    last: 'Menon',
+    code: 'EMP003',
+  },
 ];
 
 async function main() {
@@ -26,20 +47,38 @@ async function main() {
     const passwordHash = await bcrypt.hash(PASSWORD, 10);
     let firstUserId: string | null = null;
     for (const account of ACCOUNTS) {
-      const existing = await prisma.user.findUnique({ where: { email: account.email } });
+      const existing = await prisma.user.findUnique({
+        where: { email: account.email },
+      });
       if (existing) {
         firstUserId ??= existing.id;
         console.log(`${account.email} already exists.`);
         continue;
       }
-      const role = await prisma.role.findUnique({ where: { name: account.role } });
-      if (!role) throw new Error(`"${account.role}" role missing; run the base seed first.`);
+      const role = await prisma.role.findUnique({
+        where: { name: account.role },
+      });
+      if (!role)
+        throw new Error(
+          `"${account.role}" role missing; run the base seed first.`,
+        );
       const user = await prisma.user.create({
-        data: { email: account.email, passwordHash, fullName: account.fullName, isVerified: true, isActive: true },
+        data: {
+          email: account.email,
+          passwordHash,
+          fullName: account.fullName,
+          isVerified: true,
+          isActive: true,
+        },
       });
       firstUserId ??= user.id;
       await prisma.userRole.create({
-        data: { userId: user.id, roleId: role.id, assignedBy: firstUserId, assignedAt: new Date() },
+        data: {
+          userId: user.id,
+          roleId: role.id,
+          assignedBy: firstUserId,
+          assignedAt: new Date(),
+        },
       });
       const joined = new Date();
       joined.setUTCMonth(joined.getUTCMonth() - 6, 1);

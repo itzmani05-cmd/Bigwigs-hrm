@@ -1,4 +1,26 @@
-import { Box, CalendarCheck2, CalendarDays, ClipboardCheck, ClipboardList, Flag, Building2, Fingerprint, FolderKanban, LayoutDashboard, MessagesSquare, ScrollText, PackageCheck, Receipt, ArrowLeftRight, ListChecks, UsersRound, Users, Wallet, X, UserPlus } from 'lucide-react'
+import {
+  Box,
+  CalendarCheck2,
+  CalendarDays,
+  ClipboardCheck,
+  ClipboardList,
+  Flag,
+  Building2,
+  Fingerprint,
+  FolderKanban,
+  LayoutDashboard,
+  MessagesSquare,
+  ScrollText,
+  PackageCheck,
+  Receipt,
+  ArrowLeftRight,
+  ListChecks,
+  UsersRound,
+  Users,
+  Wallet,
+  X,
+  UserPlus,
+} from 'lucide-react'
 import { useQuery } from '@tanstack/react-query'
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { Link, useLocation } from 'react-router-dom'
@@ -99,7 +121,13 @@ const Sidebar = ({ mobileOpen = false, onClose }: { mobileOpen?: boolean; onClos
       show: hasPermission('projects:read'),
     },
     { to: '/assets', label: 'Assets', icon: Box, section: 'company', show: canManageAssets(hasPermission) },
-    { to: '/my-assets', label: 'My Assets', icon: PackageCheck, section: 'mine', show: canUseMyAssets(hasPermission, profile) },
+    {
+      to: '/my-assets',
+      label: 'My Assets',
+      icon: PackageCheck,
+      section: 'mine',
+      show: canUseMyAssets(hasPermission, profile),
+    },
     {
       to: '/onboarding',
       section: 'mine',
@@ -143,7 +171,14 @@ const Sidebar = ({ mobileOpen = false, onClose }: { mobileOpen?: boolean; onClos
     { to: '/calendar', label: 'Holidays & Events', icon: CalendarDays, section: 'company' },
     { to: '/policies', label: 'Policies', icon: ScrollText, section: 'company', show: hasPermission('policies:read') },
     // Company-wide chat; each project's chat lives on its project page.
-    { to: '/chat', label: 'Chat', icon: MessagesSquare, section: 'work', show: hasPermission('chat:read'), badge: chatUnread.total },
+    {
+      to: '/chat',
+      label: 'Chat',
+      icon: MessagesSquare,
+      section: 'work',
+      show: hasPermission('chat:read'),
+      badge: chatUnread.total,
+    },
   ]
 
   const visibleItems = navItems
@@ -166,7 +201,14 @@ const Sidebar = ({ mobileOpen = false, onClose }: { mobileOpen?: boolean; onClos
       })
     }
     if (id === 'people' && hasPermission('payroll-reports:read-all')) {
-      entries.push({ key: 'payroll-admin', to: '/payroll', label: 'Payroll', icon: Wallet, section: id, area: '/payroll' })
+      entries.push({
+        key: 'payroll-admin',
+        to: '/payroll',
+        label: 'Payroll',
+        icon: Wallet,
+        section: id,
+        area: '/payroll',
+      })
     }
     if (id === 'company' && canUseBilling(hasPermission)) {
       entries.push({
@@ -244,19 +286,15 @@ const Sidebar = ({ mobileOpen = false, onClose }: { mobileOpen?: boolean; onClos
   }
 
   // Group the shown entries back into sections, each preceded by a divider (rail) or a label (drawer).
-  const groups = SECTIONS.map(({ id, label }) => ({ id, label, items: shown.filter((entry) => entry.section === id) })).filter(
-    (group) => group.items.length > 0,
-  )
+  const groups = SECTIONS.map(({ id, label }) => ({
+    id,
+    label,
+    items: shown.filter((entry) => entry.section === id),
+  })).filter((group) => group.items.length > 0)
 
   return (
     <>
-      {mobileOpen && (
-        <div
-          className="fixed inset-0 z-30 bg-scrim/50 md:hidden"
-          onClick={onClose}
-          aria-hidden="true"
-        />
-      )}
+      {mobileOpen && <div className="fixed inset-0 z-30 bg-scrim/50 md:hidden" onClick={onClose} aria-hidden="true" />}
       <aside
         style={{ ['--rail-gap' as string]: `${sizes.gap}px`, ['--rail-item' as string]: `${sizes.item}px` }}
         className={`fixed inset-y-0 left-0 z-40 flex w-64 max-w-[calc(var(--app-vw)*80)] min-h-0 -translate-x-full flex-col border-r border-sidebar-border bg-sidebar transition-[transform,width] duration-200 ease-in-out md:relative md:z-20 md:flex md:w-sidebar-collapsed md:shrink-0 md:translate-x-0 md:rounded-[20px] md:border-0 md:shadow-[0_1px_2px_rgba(20,22,26,0.06)] ${
@@ -314,7 +352,12 @@ const Sidebar = ({ mobileOpen = false, onClose }: { mobileOpen?: boolean; onClos
           {groups.map(({ id, label, items }, index) => (
             <div key={id} className="contents">
               {index > 0 && sizes.showDividers && <Divider />}
-              <div role="group" aria-label={label ?? 'Main'} className="flex flex-col" style={{ gap: 'var(--rail-gap)' }}>
+              <div
+                role="group"
+                aria-label={label ?? 'Main'}
+                className="flex flex-col"
+                style={{ gap: 'var(--rail-gap)' }}
+              >
                 {label && (
                   <p className="px-3 pb-1.5 pt-4 text-[10.5px] font-semibold uppercase tracking-[0.1em] text-sidebar-muted/80 md:hidden">
                     {label}
@@ -338,9 +381,7 @@ const Sidebar = ({ mobileOpen = false, onClose }: { mobileOpen?: boolean; onClos
         {/* 3 · Bottom: Organisation + account (fixed, always visible) */}
         <div className="flex shrink-0 flex-col items-stretch px-3 pb-3 pt-2 md:px-0 md:pb-4" style={{ gap: sizes.gap }}>
           {organisation && renderIcon(organisation)}
-          {profile && (
-            <AccountMenu name={name} profile={profile} size={sizes.avatar} onNavigate={onClose} />
-          )}
+          {profile && <AccountMenu name={name} profile={profile} size={sizes.avatar} onNavigate={onClose} />}
         </div>
       </aside>
     </>

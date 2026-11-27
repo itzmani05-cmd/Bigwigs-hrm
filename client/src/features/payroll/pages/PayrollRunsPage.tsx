@@ -8,7 +8,16 @@ import PayrollPageHeader from '@/features/payroll/components/PayrollPageHeader'
 import CreateRunModal from '@/features/payroll/components/CreateRunModal'
 import { buttonClass } from '@/shared/components/ui/Button'
 import type { FilterChip } from '@/shared/components/ui/FilterBar'
-import { tableBusyClass, tableClass, tableFrameClass, tbodyClass, tdClass, thClass, theadClass, trClass } from '@/shared/components/ui/tableStyles'
+import {
+  tableBusyClass,
+  tableClass,
+  tableFrameClass,
+  tbodyClass,
+  tdClass,
+  thClass,
+  theadClass,
+  trClass,
+} from '@/shared/components/ui/tableStyles'
 import { PAGE_SIZE, pageRange, useDebounced } from '@/features/payroll/utils/payrollHelpers'
 import Badge from '@/shared/components/ui/Badge'
 import { TableSkeleton } from '@/shared/components/ui/Skeleton'
@@ -33,7 +42,8 @@ const PayrollRunsPageContent = () => {
 
   const { data, isLoading, error, isPlaceholderData } = useQuery({
     queryKey: ['payroll', 'runs', { search: debouncedSearch, status, page }],
-    queryFn: () => fetchRuns({ search: debouncedSearch || undefined, status: status || undefined, page, limit: PAGE_SIZE }),
+    queryFn: () =>
+      fetchRuns({ search: debouncedSearch || undefined, status: status || undefined, page, limit: PAGE_SIZE }),
     placeholderData: keepPreviousData,
   })
 
@@ -43,8 +53,22 @@ const PayrollRunsPageContent = () => {
   const { rangeStart, rangeEnd, totalPages } = pageRange(page, PAGE_SIZE, total)
 
   const filterChips: FilterChip[] = []
-  if (search) filterChips.push({ label: `Search: ${search}`, onRemove: () => { setSearch(''); setPage(1) } })
-  if (status) filterChips.push({ label: `Status: ${humanize(status)}`, onRemove: () => { setStatus(''); setPage(1) } })
+  if (search)
+    filterChips.push({
+      label: `Search: ${search}`,
+      onRemove: () => {
+        setSearch('')
+        setPage(1)
+      },
+    })
+  if (status)
+    filterChips.push({
+      label: `Status: ${humanize(status)}`,
+      onRemove: () => {
+        setStatus('')
+        setPage(1)
+      },
+    })
 
   return (
     <div className="space-y-4">
@@ -162,7 +186,10 @@ const PayrollRunsPageContent = () => {
                   </li>
                 ))}
               </ul>
-              <div className={`hidden overflow-x-auto table-scroll transition-opacity xl:block ${isPlaceholderData ? tableBusyClass : ''}`} aria-busy={isPlaceholderData}>
+              <div
+                className={`hidden overflow-x-auto table-scroll transition-opacity xl:block ${isPlaceholderData ? tableBusyClass : ''}`}
+                aria-busy={isPlaceholderData}
+              >
                 <table className={tableClass}>
                   <thead className={theadClass}>
                     <tr>
@@ -178,17 +205,33 @@ const PayrollRunsPageContent = () => {
                   </thead>
                   <tbody className={tbodyClass}>
                     {items.map((run) => (
-                      <tr key={run.id} onClick={() => navigate(`/payroll/runs/${run.id}`)} className={`${trClass} cursor-pointer`}>
+                      <tr
+                        key={run.id}
+                        onClick={() => navigate(`/payroll/runs/${run.id}`)}
+                        className={`${trClass} cursor-pointer`}
+                      >
                         <td className={`${tdClass} whitespace-nowrap font-semibold text-on-surface`}>{run.label}</td>
                         <td className={`${tdClass} whitespace-nowrap tabular-nums text-on-surface-variant`}>
                           {formatDate(run.periodStart)} – {formatDate(run.periodEnd)}
                         </td>
-                        <td className={tdClass}><Badge status={run.status} /></td>
-                        <td className={`${tdClass} text-right tabular-nums text-on-surface-variant`}>{run.employees}</td>
-                        <td className={`${tdClass} whitespace-nowrap text-right font-semibold tabular-nums text-on-surface`}>{formatInr(run.netSalary)}</td>
-                        <td className={`${tdClass} whitespace-nowrap text-right tabular-nums text-on-surface-variant`}>{formatInr(run.totalDeductions)}</td>
+                        <td className={tdClass}>
+                          <Badge status={run.status} />
+                        </td>
+                        <td className={`${tdClass} text-right tabular-nums text-on-surface-variant`}>
+                          {run.employees}
+                        </td>
+                        <td
+                          className={`${tdClass} whitespace-nowrap text-right font-semibold tabular-nums text-on-surface`}
+                        >
+                          {formatInr(run.netSalary)}
+                        </td>
+                        <td className={`${tdClass} whitespace-nowrap text-right tabular-nums text-on-surface-variant`}>
+                          {formatInr(run.totalDeductions)}
+                        </td>
                         <td className={`${tdClass} text-on-surface-variant`}>{run.createdBy ?? '—'}</td>
-                        <td className={`${tdClass} whitespace-nowrap tabular-nums text-on-surface-variant`}>{formatDateTime(run.createdAt)}</td>
+                        <td className={`${tdClass} whitespace-nowrap tabular-nums text-on-surface-variant`}>
+                          {formatDateTime(run.createdAt)}
+                        </td>
                       </tr>
                     ))}
                   </tbody>

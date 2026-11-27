@@ -47,7 +47,9 @@ export const AccountMenu = ({
   }, [open])
 
   const onMenuKeyDown = (event: ReactKeyboardEvent) => {
-    const rows = Array.from(wrapRef.current?.querySelectorAll<HTMLElement>('[role="menuitem"], [role="menuitemcheckbox"]') ?? [])
+    const rows = Array.from(
+      wrapRef.current?.querySelectorAll<HTMLElement>('[role="menuitem"], [role="menuitemcheckbox"]') ?? [],
+    )
     const current = rows.indexOf(document.activeElement as HTMLElement)
     if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
       event.preventDefault()
@@ -114,7 +116,15 @@ export const AccountMenu = ({
   )
 }
 
-const Avatar = ({ name, profile, size }: { name: string; profile: ReturnType<typeof useAuth>['profile']; size: number }) => (
+const Avatar = ({
+  name,
+  profile,
+  size,
+}: {
+  name: string
+  profile: ReturnType<typeof useAuth>['profile']
+  size: number
+}) => (
   <span
     title={name}
     style={{ width: size, height: size }}

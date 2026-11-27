@@ -32,7 +32,11 @@ export const Modal = ({
 
   return createPortal(
     <div className="fixed inset-0 z-50 flex items-center justify-center p-2 sm:p-4">
-      <div className={`anim-fade absolute inset-0 ${dimBackdrop ? 'bg-scrim/50' : ''}`} onClick={onClose} aria-hidden="true" />
+      <div
+        className={`anim-fade absolute inset-0 ${dimBackdrop ? 'bg-scrim/50' : ''}`}
+        onClick={onClose}
+        aria-hidden="true"
+      />
       <div
         className={`anim-pop relative flex max-h-[calc(var(--app-vh)*90)] w-full ${widthClassName} flex-col overflow-hidden rounded-surface border border-border-base bg-surface shadow-xl`}
         role="dialog"

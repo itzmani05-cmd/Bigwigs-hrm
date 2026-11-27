@@ -6,7 +6,15 @@ import { Card } from '@/shared/components/ui/Card'
 import Badge from '@/shared/components/ui/Badge'
 import { buttonClass } from '@/shared/components/ui/Button'
 import type { FilterChip } from '@/shared/components/ui/FilterBar'
-import { tableBusyClass, tableClass, tableFrameClass, tbodyClass, tdClass, thClass, theadClass } from '@/shared/components/ui/tableStyles'
+import {
+  tableBusyClass,
+  tableClass,
+  tableFrameClass,
+  tbodyClass,
+  tdClass,
+  thClass,
+  theadClass,
+} from '@/shared/components/ui/tableStyles'
 import TableFooter from '@/shared/components/ui/TableFooter'
 import InvoiceFilterBar from '@/features/invoiceBilling/components/InvoiceFilterBar'
 import RecordPaymentModal from '@/features/invoiceBilling/components/RecordPaymentModal'
@@ -14,7 +22,16 @@ import { useBillingAccess } from '@/features/invoiceBilling/hooks/useBillingAcce
 import { EmptyState, ErrorState, emptyActionClass, emptyLinkClass } from '@/shared/components/ui/States'
 import { TableSkeleton } from '@/shared/components/ui/Skeleton'
 import { getApiErrorMessage, toastApiError } from '@/shared/api/client'
-import { PAYMENT_METHOD_LABEL, downloadCsv, fetchClientOptions, fetchPayments, formatInr, todayKey, type PaymentMethod, type PaymentStatus } from '@/features/invoiceBilling/api/billing'
+import {
+  PAYMENT_METHOD_LABEL,
+  downloadCsv,
+  fetchClientOptions,
+  fetchPayments,
+  formatInr,
+  todayKey,
+  type PaymentMethod,
+  type PaymentStatus,
+} from '@/features/invoiceBilling/api/billing'
 import { formatDate } from '@/shared/utils/format'
 import PageHeader from '@/shared/components/ui/PageHeader'
 import { PaymentDetailPanel } from '@/features/invoiceBilling/components/PaymentDetailPanel'
@@ -73,10 +90,39 @@ const PaymentsPage = () => {
 
   const clientName = clients.find((client) => client.id === clientId)?.name
   const filterChips: FilterChip[] = []
-  if (search) filterChips.push({ label: `Search: ${search}`, onRemove: () => { setSearch(''); setDebouncedSearch(''); setPage(1) } })
-  if (status) filterChips.push({ label: `Status: ${STATUS_LABEL[status]}`, onRemove: () => { setStatus(''); setPage(1) } })
-  if (method) filterChips.push({ label: `Method: ${PAYMENT_METHOD_LABEL[method] ?? method}`, onRemove: () => { setMethod(''); setPage(1) } })
-  if (clientId && clientName) filterChips.push({ label: `Client: ${clientName}`, onRemove: () => { setClientId(''); setPage(1) } })
+  if (search)
+    filterChips.push({
+      label: `Search: ${search}`,
+      onRemove: () => {
+        setSearch('')
+        setDebouncedSearch('')
+        setPage(1)
+      },
+    })
+  if (status)
+    filterChips.push({
+      label: `Status: ${STATUS_LABEL[status]}`,
+      onRemove: () => {
+        setStatus('')
+        setPage(1)
+      },
+    })
+  if (method)
+    filterChips.push({
+      label: `Method: ${PAYMENT_METHOD_LABEL[method] ?? method}`,
+      onRemove: () => {
+        setMethod('')
+        setPage(1)
+      },
+    })
+  if (clientId && clientName)
+    filterChips.push({
+      label: `Client: ${clientName}`,
+      onRemove: () => {
+        setClientId('')
+        setPage(1)
+      },
+    })
 
   const resetFilters = () => {
     setSearch('')
@@ -227,7 +273,9 @@ const PaymentsPage = () => {
                         <div className="flex items-start justify-between gap-3">
                           <div className="min-w-0">
                             <p className="font-semibold tabular-nums text-on-surface">{payment.paymentNo}</p>
-                            <p className="text-xs tabular-nums text-on-surface-variant">{formatDate(payment.paymentDate)}</p>
+                            <p className="text-xs tabular-nums text-on-surface-variant">
+                              {formatDate(payment.paymentDate)}
+                            </p>
                           </div>
                           <Badge status={badge.status} label={badge.label} />
                         </div>
@@ -235,7 +283,10 @@ const PaymentsPage = () => {
                         <p className="truncate text-xs text-on-surface-variant">
                           {payment.allocations.map((a) => a.invoiceNo).join(', ') || 'Not applied yet'}
                           {payment.allocations.length > 0 && payment.unallocatedAmount > 0 && (
-                            <span className="text-warning-text"> · {formatInr(payment.unallocatedAmount)} unapplied</span>
+                            <span className="text-warning-text">
+                              {' '}
+                              · {formatInr(payment.unallocatedAmount)} unapplied
+                            </span>
                           )}
                         </p>
                         <div className="mt-1.5 flex items-baseline justify-between gap-3 text-xs">
@@ -243,7 +294,9 @@ const PaymentsPage = () => {
                             {PAYMENT_METHOD_LABEL[payment.method] ?? payment.method}
                             {payment.referenceNo ? ` · ${payment.referenceNo}` : ''}
                           </span>
-                          <span className="text-sm font-semibold tabular-nums text-on-surface">{formatInr(payment.amount)}</span>
+                          <span className="text-sm font-semibold tabular-nums text-on-surface">
+                            {formatInr(payment.amount)}
+                          </span>
                         </div>
                       </li>
                     )
@@ -273,22 +326,35 @@ const PaymentsPage = () => {
                           >
                             <td className={`${tdClass} whitespace-nowrap`}>
                               <p className="font-semibold tabular-nums text-on-surface">{payment.paymentNo}</p>
-                              <p className="text-xs tabular-nums text-on-surface-variant">{formatDate(payment.paymentDate)}</p>
+                              <p className="text-xs tabular-nums text-on-surface-variant">
+                                {formatDate(payment.paymentDate)}
+                              </p>
                             </td>
                             <td className={`${tdClass} max-w-[240px]`}>
                               <p className="truncate text-on-surface">{payment.client.name}</p>
                               <p className="truncate text-xs text-on-surface-variant">
                                 {payment.allocations.map((a) => a.invoiceNo).join(', ') || 'Not applied yet'}
                                 {payment.allocations.length > 0 && payment.unallocatedAmount > 0 && (
-                                  <span className="text-warning-text"> · {formatInr(payment.unallocatedAmount)} unapplied</span>
+                                  <span className="text-warning-text">
+                                    {' '}
+                                    · {formatInr(payment.unallocatedAmount)} unapplied
+                                  </span>
                                 )}
                               </p>
                             </td>
                             <td className={`${tdClass} whitespace-nowrap`}>
-                              <p className="text-on-surface">{PAYMENT_METHOD_LABEL[payment.method] ?? payment.method}</p>
-                              {payment.referenceNo && <p className="font-mono text-xs tabular-nums text-on-surface-variant">{payment.referenceNo}</p>}
+                              <p className="text-on-surface">
+                                {PAYMENT_METHOD_LABEL[payment.method] ?? payment.method}
+                              </p>
+                              {payment.referenceNo && (
+                                <p className="font-mono text-xs tabular-nums text-on-surface-variant">
+                                  {payment.referenceNo}
+                                </p>
+                              )}
                             </td>
-                            <td className={`${tdClass} whitespace-nowrap text-right font-semibold tabular-nums text-on-surface`}>
+                            <td
+                              className={`${tdClass} whitespace-nowrap text-right font-semibold tabular-nums text-on-surface`}
+                            >
                               {formatInr(payment.amount)}
                             </td>
                             <td className={tdClass}>

@@ -60,7 +60,13 @@ const AssetStatsRow = ({ counts }: { counts: AssetStatusCounts | undefined }) =>
           {segments
             .filter((segment) => segment.value > 0)
             .map((segment, index) => (
-              <GrowBar key={segment.label} className="h-full" style={{ flexGrow: segment.value, backgroundColor: segment.color }} title={`${segment.label}: ${segment.value}`} delay={index * 0.12} />
+              <GrowBar
+                key={segment.label}
+                className="h-full"
+                style={{ flexGrow: segment.value, backgroundColor: segment.color }}
+                title={`${segment.label}: ${segment.value}`}
+                delay={index * 0.12}
+              />
             ))}
         </div>
       )}

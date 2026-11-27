@@ -53,7 +53,6 @@ export const orderWorkspaceProjects = (projects: Project[], favoriteIds: Set<str
 export const useWorkspaceProjects = (enabled = true) =>
   useQuery({
     queryKey: ['projects', 'workspace-panel'],
-    queryFn: async () =>
-      (await api.get<PaginatedResult<Project>>('/projects', { params: { limit: 100 } })).data.items,
+    queryFn: async () => (await api.get<PaginatedResult<Project>>('/projects', { params: { limit: 100 } })).data.items,
     enabled,
   })

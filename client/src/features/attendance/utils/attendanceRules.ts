@@ -11,7 +11,10 @@ interface ApprovedLeaveDays {
   wholeDays: Set<string>
 }
 
-export const approvedLeaveDays = (leaves: CalendarLeave[], employeeId: string | null | undefined): ApprovedLeaveDays => {
+export const approvedLeaveDays = (
+  leaves: CalendarLeave[],
+  employeeId: string | null | undefined,
+): ApprovedLeaveDays => {
   const all = new Set<string>()
   const wholeDays = new Set<string>()
   for (const leave of leaves) {
@@ -31,7 +34,9 @@ export const approvedLeaveDays = (leaves: CalendarLeave[], employeeId: string | 
 export const employeesOnWholeDayLeave = (leaves: CalendarLeave[], dateKey: string): Set<string> =>
   new Set(
     leaves
-      .filter((leave) => !leave.isHalfDay && leave.startDate.slice(0, 10) <= dateKey && leave.endDate.slice(0, 10) >= dateKey)
+      .filter(
+        (leave) => !leave.isHalfDay && leave.startDate.slice(0, 10) <= dateKey && leave.endDate.slice(0, 10) >= dateKey,
+      )
       .map((leave) => leave.employeeId),
   )
 
@@ -54,4 +59,5 @@ export const averageWorkedMinutes = (records: Attendance[]): number => {
  * The shift a record was judged against: the one saved on it, which stays right after the
  * employee changes shift. Older rows have none and fall back to the current shift.
  */
-export const shiftIdOfRecord = (record: Attendance): string | null | undefined => record.shiftId ?? record.employee?.shiftId
+export const shiftIdOfRecord = (record: Attendance): string | null | undefined =>
+  record.shiftId ?? record.employee?.shiftId

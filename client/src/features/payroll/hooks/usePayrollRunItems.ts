@@ -13,13 +13,33 @@ export const usePayrollRunItems = (runId: string) => {
 
   const itemsQuery = useQuery({
     queryKey: ['payroll', 'run-items', runId, { search: debouncedSearch, status, page }],
-    queryFn: () => fetchRunItems(runId, { search: debouncedSearch || undefined, status: status || undefined, page, limit: PAGE_SIZE }),
+    queryFn: () =>
+      fetchRunItems(runId, {
+        search: debouncedSearch || undefined,
+        status: status || undefined,
+        page,
+        limit: PAGE_SIZE,
+      }),
     placeholderData: keepPreviousData,
   })
 
   const filterChips: FilterChip[] = []
-  if (search) filterChips.push({ label: `Search: ${search}`, onRemove: () => { setSearch(''); setPage(1) } })
-  if (status) filterChips.push({ label: `Status: ${status === 'HOLD' ? 'On hold' : 'Calculated'}`, onRemove: () => { setStatus(''); setPage(1) } })
+  if (search)
+    filterChips.push({
+      label: `Search: ${search}`,
+      onRemove: () => {
+        setSearch('')
+        setPage(1)
+      },
+    })
+  if (status)
+    filterChips.push({
+      label: `Status: ${status === 'HOLD' ? 'On hold' : 'Calculated'}`,
+      onRemove: () => {
+        setStatus('')
+        setPage(1)
+      },
+    })
 
   const items = itemsQuery.data?.items ?? []
   const total = itemsQuery.data?.total ?? 0

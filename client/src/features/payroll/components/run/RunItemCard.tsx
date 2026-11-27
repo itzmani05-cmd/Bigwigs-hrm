@@ -12,7 +12,10 @@ interface RunItemCardProps {
 
 /** Below desktop width: one tappable card per employee instead of a cut-off table. */
 export const RunItemCard = ({ item, index, isFinalized, onSelect }: RunItemCardProps) => (
-  <li onClick={() => onSelect(item.id)} className="cursor-pointer px-4 py-3 transition-colors hover:bg-surface-container-low">
+  <li
+    onClick={() => onSelect(item.id)}
+    className="cursor-pointer px-4 py-3 transition-colors hover:bg-surface-container-low"
+  >
     <div className="flex items-start justify-between gap-3">
       <div className="min-w-0">
         <EmployeeCell name={item.employee.name} sub={item.employee.employeeCode} index={index} />
@@ -43,7 +46,9 @@ export const RunItemCard = ({ item, index, isFinalized, onSelect }: RunItemCardP
         <dt className="text-on-surface-variant">Net salary</dt>
         <dd className="font-semibold text-on-surface">
           {formatInr(item.netSalary)}
-          {item.adjustmentCount > 0 && <span className="ml-1 font-normal text-info-text">+{item.adjustmentCount} adj.</span>}
+          {item.adjustmentCount > 0 && (
+            <span className="ml-1 font-normal text-info-text">+{item.adjustmentCount} adj.</span>
+          )}
         </dd>
       </div>
     </dl>

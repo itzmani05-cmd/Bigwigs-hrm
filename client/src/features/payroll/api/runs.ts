@@ -218,8 +218,10 @@ export const fetchRuns = (params: { search?: string; status?: string; year?: num
 
 export const fetchRun = (id: string) => api.get<RunDetail>(`/payroll/runs/${id}`).then((r) => r.data)
 
-export const fetchRunItems = (id: string, params: { search?: string; status?: string; page?: number; limit?: number }) =>
-  api.get<Paginated<RunItemRow>>(`/payroll/runs/${id}/items`, { params }).then((r) => r.data)
+export const fetchRunItems = (
+  id: string,
+  params: { search?: string; status?: string; page?: number; limit?: number },
+) => api.get<Paginated<RunItemRow>>(`/payroll/runs/${id}/items`, { params }).then((r) => r.data)
 
 export const exportRun = async (id: string, fileName: string) => {
   const { data } = await api.get<Blob>(`/payroll/runs/${id}/export`, { responseType: 'blob' })

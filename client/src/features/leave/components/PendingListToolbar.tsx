@@ -35,30 +35,30 @@ const PendingListToolbar = ({ filters, checkedCount, allChecked, onToggleAll, ap
           <select
             value={typeFilter}
             onChange={(event) => filterByType(event.target.value)}
-              aria-label="Leave type"
-              className="h-8 rounded-control border border-border-base bg-surface-container-lowest px-2.5 text-xs font-medium text-on-surface"
-            >
-              <option value="">Leave type</option>
-              {typeOptions.map((type) => (
-                <option key={type} value={type}>
-                  {type}
-                </option>
-              ))}
-            </select>
+            aria-label="Leave type"
+            className="h-8 rounded-control border border-border-base bg-surface-container-lowest px-2.5 text-xs font-medium text-on-surface"
+          >
+            <option value="">Leave type</option>
+            {typeOptions.map((type) => (
+              <option key={type} value={type}>
+                {type}
+              </option>
+            ))}
+          </select>
           {teamOptions.length > 0 && (
             <select
               value={teamFilter}
               onChange={(event) => filterByTeam(event.target.value)}
-                aria-label="Team"
-                className="h-8 rounded-control border border-border-base bg-surface-container-lowest px-2.5 text-xs font-medium text-on-surface"
-              >
-                <option value="">Team</option>
-                {teamOptions.map(([id, name]) => (
-                  <option key={id} value={id ?? ''}>
-                    {name}
-                  </option>
-                ))}
-              </select>
+              aria-label="Team"
+              className="h-8 rounded-control border border-border-base bg-surface-container-lowest px-2.5 text-xs font-medium text-on-surface"
+            >
+              <option value="">Team</option>
+              {teamOptions.map(([id, name]) => (
+                <option key={id} value={id ?? ''}>
+                  {name}
+                </option>
+              ))}
+            </select>
           )}
         </div>
       )}

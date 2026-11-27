@@ -8,8 +8,18 @@ export const useRequestFilters = (pending: PendingRequest[]) => {
   const [shown, setShown] = useState(PAGE)
 
   const typeOptions = [...new Set(pending.map((request) => request.leaveType.name))]
-  const teamOptions = [...new Map(pending.filter((request) => request.employee.department).map((request) => [request.employee.departmentId, request.employee.department!.name])).entries()]
-  const visible = pending.filter((request) => (!typeFilter || request.leaveType.name === typeFilter) && (!teamFilter || request.employee.departmentId === teamFilter))
+  const teamOptions = [
+    ...new Map(
+      pending
+        .filter((request) => request.employee.department)
+        .map((request) => [request.employee.departmentId, request.employee.department!.name]),
+    ).entries(),
+  ]
+  const visible = pending.filter(
+    (request) =>
+      (!typeFilter || request.leaveType.name === typeFilter) &&
+      (!teamFilter || request.employee.departmentId === teamFilter),
+  )
   const page = visible.slice(0, shown)
 
   const filterByType = (value: string) => {

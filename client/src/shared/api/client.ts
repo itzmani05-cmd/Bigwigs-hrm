@@ -8,7 +8,14 @@ export const api = axios.create({
 
 // Auth endpoints answer 401 for ordinary reasons (wrong password, not signed in
 // yet), which are handled where they happen, not as an expired session.
-const AUTH_PATHS = ['/auth/login', '/auth/register', '/auth/me', '/auth/logout', '/auth/forgot-password', '/auth/reset-password']
+const AUTH_PATHS = [
+  '/auth/login',
+  '/auth/register',
+  '/auth/me',
+  '/auth/logout',
+  '/auth/forgot-password',
+  '/auth/reset-password',
+]
 
 let onUnauthorized: (() => void) | null = null
 

@@ -61,7 +61,14 @@ interface StructureInput {
 
 export interface SalaryBreakdown {
   monthlyGross: number
-  lines: Array<{ componentId: string; code: string; name: string; type: ComponentType; calculation: CalculationType; amount: number }>
+  lines: Array<{
+    componentId: string
+    code: string
+    name: string
+    type: ComponentType
+    calculation: CalculationType
+    amount: number
+  }>
   totals: { earnings: number; deductions: number; employerContributions: number }
 }
 
@@ -76,9 +83,7 @@ export const fetchStructure = (id: string) =>
   api.get<StructureDetail>(`/payroll/salary-structures/${id}`).then((r) => r.data)
 
 export const previewStructure = (id: string, monthlyGross: number) =>
-  api
-    .get<SalaryBreakdown>(`/payroll/salary-structures/${id}/preview`, { params: { monthlyGross } })
-    .then((r) => r.data)
+  api.get<SalaryBreakdown>(`/payroll/salary-structures/${id}/preview`, { params: { monthlyGross } }).then((r) => r.data)
 
 export const createStructure = (input: StructureInput) =>
   api.post<StructureDetail>('/payroll/salary-structures', input).then((r) => r.data)

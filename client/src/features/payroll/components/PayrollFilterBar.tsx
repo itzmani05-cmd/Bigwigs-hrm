@@ -26,7 +26,9 @@ const PayrollFilterBar = ({
   compact,
 }: PayrollFilterBarProps) => (
   <FilterBar
-    search={onSearchChange ? { value: searchValue, onChange: onSearchChange, placeholder: searchPlaceholder } : undefined}
+    search={
+      onSearchChange ? { value: searchValue, onChange: onSearchChange, placeholder: searchPlaceholder } : undefined
+    }
     onReset={onReset}
     hasFilters={hasFilters}
     chips={chips}

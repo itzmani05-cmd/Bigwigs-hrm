@@ -120,7 +120,8 @@ export const invoicePath = (invoiceNo: string) => `/invoices/${encodeURIComponen
 export const fetchInvoices = (params: InvoiceQuery) =>
   api.get<InvoiceListResult>('/invoices', { params }).then((res) => res.data)
 
-export const fetchInvoice = (invoiceNo: string) => api.get<InvoiceDetail>(invoicePath(invoiceNo)).then((res) => res.data)
+export const fetchInvoice = (invoiceNo: string) =>
+  api.get<InvoiceDetail>(invoicePath(invoiceNo)).then((res) => res.data)
 
 export const createInvoice = (payload: InvoicePayload & { send?: boolean }) =>
   api.post<InvoiceDetail>('/invoices', payload).then((res) => res.data)

@@ -186,7 +186,10 @@ const AssetManagementPage = () => {
     <AssetTabsBar
       tab={tab}
       counts={tabCounts}
-      hiddenTabs={[...(can.reviewRequests ? [] : (['Requests'] as const)), ...(can.manageSetup ? [] : (['Setup'] as const))]}
+      hiddenTabs={[
+        ...(can.reviewRequests ? [] : (['Requests'] as const)),
+        ...(can.manageSetup ? [] : (['Setup'] as const)),
+      ]}
       onChange={(t) => {
         setTab(t)
         setPage(1)
@@ -315,48 +318,48 @@ const AssetManagementPage = () => {
 
       {addOpen && (
         <Suspense fallback={null}>
-        <AddAssetModal
-          filters={filters}
-          onClose={() => setAddOpen(false)}
-          onSaved={(asset) => {
-            invalidateAssets(queryClient)
-            toast.success(`${asset.name} added as ${asset.assetTag}`)
-            setAddOpen(false)
-            setPage(1)
-            selectAsset(asset.id)
-          }}
-        />
+          <AddAssetModal
+            filters={filters}
+            onClose={() => setAddOpen(false)}
+            onSaved={(asset) => {
+              invalidateAssets(queryClient)
+              toast.success(`${asset.name} added as ${asset.assetTag}`)
+              setAddOpen(false)
+              setPage(1)
+              selectAsset(asset.id)
+            }}
+          />
         </Suspense>
       )}
 
       {editingAsset && (
         <Suspense fallback={null}>
-        <AddAssetModal
-          filters={filters}
-          asset={editingAsset}
-          onClose={() => setEditingAsset(null)}
-          onSaved={(asset) => {
-            invalidateAssets(queryClient)
-            toast.success(`${asset.name} updated`)
-            setEditingAsset(null)
-          }}
-        />
+          <AddAssetModal
+            filters={filters}
+            asset={editingAsset}
+            onClose={() => setEditingAsset(null)}
+            onSaved={(asset) => {
+              invalidateAssets(queryClient)
+              toast.success(`${asset.name} updated`)
+              setEditingAsset(null)
+            }}
+          />
         </Suspense>
       )}
 
       {lifecycle && (
         <Suspense fallback={null}>
-        <AssetLifecycleModal
-          mode={lifecycle.mode}
-          asset={lifecycle.asset}
-          filters={filters}
-          onClose={() => setLifecycle(null)}
-          onDone={(asset) => {
-            invalidateAssets(queryClient)
-            toast.success(`${asset.name} updated`)
-            setLifecycle(null)
-          }}
-        />
+          <AssetLifecycleModal
+            mode={lifecycle.mode}
+            asset={lifecycle.asset}
+            filters={filters}
+            onClose={() => setLifecycle(null)}
+            onDone={(asset) => {
+              invalidateAssets(queryClient)
+              toast.success(`${asset.name} updated`)
+              setLifecycle(null)
+            }}
+          />
         </Suspense>
       )}
     </div>

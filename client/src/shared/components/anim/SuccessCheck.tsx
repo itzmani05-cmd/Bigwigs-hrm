@@ -11,7 +11,17 @@ const CHECK_LENGTH = 34
  * the text fades up, and the action appears last. One GSAP timeline, about 1.1s, played once;
  * no loops. Reduced motion (or no IntersectionObserver): everything is simply there.
  */
-const SuccessCheck = ({ title, subtitle, children, compact = false }: { title: string; subtitle?: string; children?: ReactNode; compact?: boolean }) => {
+const SuccessCheck = ({
+  title,
+  subtitle,
+  children,
+  compact = false,
+}: {
+  title: string
+  subtitle?: string
+  children?: ReactNode
+  compact?: boolean
+}) => {
   const root = useRef<HTMLDivElement>(null)
   const [armed] = useState(() => canAnimate())
 
@@ -46,7 +56,13 @@ const SuccessCheck = ({ title, subtitle, children, compact = false }: { title: s
 
   return (
     <div ref={root} role="status" className="flex flex-col items-center text-center">
-      <svg width={compact ? 72 : 88} height={compact ? 72 : 88} viewBox="0 0 72 72" aria-hidden="true" className="overflow-visible">
+      <svg
+        width={compact ? 72 : 88}
+        height={compact ? 72 : 88}
+        viewBox="0 0 72 72"
+        aria-hidden="true"
+        className="overflow-visible"
+      >
         <circle
           data-sc="disc"
           cx="36"
@@ -80,7 +96,11 @@ const SuccessCheck = ({ title, subtitle, children, compact = false }: { title: s
           strokeDashoffset={armed ? CHECK_LENGTH : 0}
         />
       </svg>
-      <div data-sc="text" className="mt-4" style={hidden({ opacity: 0, transform: 'translateY(8px)' }) as React.CSSProperties}>
+      <div
+        data-sc="text"
+        className="mt-4"
+        style={hidden({ opacity: 0, transform: 'translateY(8px)' }) as React.CSSProperties}
+      >
         <h2 className="text-xl font-semibold tracking-tight text-on-surface">{title}</h2>
         {subtitle && <p className="mt-1 text-sm text-on-surface-variant">{subtitle}</p>}
       </div>

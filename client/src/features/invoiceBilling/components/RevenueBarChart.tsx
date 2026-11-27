@@ -29,7 +29,12 @@ const RevenueBarChart = ({ title, data, heightClass = 'h-72', barSize = 14 }: Re
       <ResponsiveContainer width="100%" height="100%">
         <BarChart data={data} barGap={4} barSize={barSize}>
           <CartesianGrid strokeDasharray="3 3" stroke="var(--color-border-base)" vertical={false} />
-          <XAxis dataKey="label" tick={{ fontSize: 11, fill: 'var(--color-on-surface-variant)' }} axisLine={false} tickLine={false} />
+          <XAxis
+            dataKey="label"
+            tick={{ fontSize: 11, fill: 'var(--color-on-surface-variant)' }}
+            axisLine={false}
+            tickLine={false}
+          />
           <YAxis
             tickFormatter={chartFormatter}
             tick={{ fontSize: 11, fill: 'var(--color-on-surface-variant)' }}
@@ -37,7 +42,10 @@ const RevenueBarChart = ({ title, data, heightClass = 'h-72', barSize = 14 }: Re
             tickLine={false}
             width={40}
           />
-          <Tooltip formatter={(value) => formatInr(Number(value))} contentStyle={{ borderRadius: 8, borderColor: 'var(--color-border-base)', fontSize: 12 }} />
+          <Tooltip
+            formatter={(value) => formatInr(Number(value))}
+            contentStyle={{ borderRadius: 8, borderColor: 'var(--color-border-base)', fontSize: 12 }}
+          />
           <Bar dataKey="invoiced" fill="var(--color-primary)" name="Invoiced" radius={[4, 4, 0, 0]} />
           <Bar dataKey="paid" fill="var(--color-tertiary)" name="Paid" radius={[4, 4, 0, 0]} />
         </BarChart>

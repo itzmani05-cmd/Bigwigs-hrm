@@ -9,4 +9,3 @@ export const MAX_MONTHLY_AMOUNT = 10_000_000;
 
 /** A one-off adjustment: bonus, arrear, recovery, advance (₹10 crore). */
 export const MAX_ADJUSTMENT_AMOUNT = 100_000_000;
-

@@ -29,7 +29,9 @@ const PageHeader = ({ title, subtitle, actions, breadcrumb, eyebrow, display = f
         <div className="min-w-0">
           {breadcrumb && <div className="mb-1">{breadcrumb}</div>}
           {eyebrow && (
-            <p className="mb-1.5 text-[11px] font-semibold uppercase leading-none tracking-[0.08em] text-ink-muted">{eyebrow}</p>
+            <p className="mb-1.5 text-[11px] font-semibold uppercase leading-none tracking-[0.08em] text-ink-muted">
+              {eyebrow}
+            </p>
           )}
           <h1
             className={
@@ -40,7 +42,9 @@ const PageHeader = ({ title, subtitle, actions, breadcrumb, eyebrow, display = f
           >
             {title}
           </h1>
-          {subtitle && <p className={`mt-1.5 text-sm ${display ? 'text-ink-3' : 'text-on-surface-variant'}`}>{subtitle}</p>}
+          {subtitle && (
+            <p className={`mt-1.5 text-sm ${display ? 'text-ink-3' : 'text-on-surface-variant'}`}>{subtitle}</p>
+          )}
         </div>
         {actions && <div className="flex shrink-0 flex-wrap items-center gap-2">{actions}</div>}
       </header>

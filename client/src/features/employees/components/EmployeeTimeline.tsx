@@ -119,7 +119,10 @@ const EmployeeTimeline = ({ employeeId }: { employeeId: string }) => {
             return (
               <li key={event.id} className="relative flex gap-4 pb-6 last:pb-0">
                 {index < shown.length - 1 && (
-                  <span className="absolute left-[17px] top-9 h-[calc(100%-2.25rem)] w-px bg-border-base" aria-hidden="true" />
+                  <span
+                    className="absolute left-[17px] top-9 h-[calc(100%-2.25rem)] w-px bg-border-base"
+                    aria-hidden="true"
+                  />
                 )}
                 <span
                   className={`z-10 flex h-9 w-9 shrink-0 items-center justify-center rounded-full ${TONE_CLASS[event.tone ?? 'neutral']}`}
@@ -141,7 +144,10 @@ const EmployeeTimeline = ({ employeeId }: { employeeId: string }) => {
                   {event.changes && (
                     <ul className="mt-1.5 space-y-1">
                       {event.changes.map((change) => (
-                        <li key={change.field} className="flex flex-wrap items-center gap-1.5 text-sm text-on-surface-variant">
+                        <li
+                          key={change.field}
+                          className="flex flex-wrap items-center gap-1.5 text-sm text-on-surface-variant"
+                        >
                           <span className="font-medium text-on-surface">{change.label}:</span>
                           <span>{change.from ?? '—'}</span>
                           <ArrowRight size={12} aria-hidden="true" />

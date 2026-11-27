@@ -28,19 +28,31 @@ export const ResolveDuplicateDialog = ({ group, onClose }: { group: EmployeeExit
   })
 
   return (
-    <Modal title="Resolve duplicate resignations" subtitle={`${group[0].employee.name} has ${group.length} open resignations. Choose the one to keep.`} onClose={onClose}>
+    <Modal
+      title="Resolve duplicate resignations"
+      subtitle={`${group[0].employee.name} has ${group.length} open resignations. Choose the one to keep.`}
+      onClose={onClose}
+    >
       <div className="space-y-2" role="radiogroup" aria-label="Resignation to keep">
         {group.map((exit) => (
           <label
             key={exit.id}
             className={`flex cursor-pointer items-center gap-3 rounded-surface border px-4 py-3 transition ${keepId === exit.id ? 'border-accent bg-accent-tint-2' : 'border-border-base hover:border-outline'}`}
           >
-            <input type="radio" name="keep-exit" checked={keepId === exit.id} onChange={() => setKeepId(exit.id)} className="h-4 w-4 accent-accent" />
+            <input
+              type="radio"
+              name="keep-exit"
+              checked={keepId === exit.id}
+              onChange={() => setKeepId(exit.id)}
+              className="h-4 w-4 accent-accent"
+            />
             <span className="min-w-0 flex-1">
               <span className="block text-sm font-semibold text-on-surface">
                 Last day {format(day(lastDayOf(exit)), 'd MMM yyyy')} · {EXIT_STATUS_LABEL[exit.status]}
               </span>
-              <span className="block truncate text-xs text-on-surface-variant">Submitted {formatDate(exit.submittedAt)} · {exit.reason}</span>
+              <span className="block truncate text-xs text-on-surface-variant">
+                Submitted {formatDate(exit.submittedAt)} · {exit.reason}
+              </span>
             </span>
           </label>
         ))}
@@ -49,8 +61,15 @@ export const ResolveDuplicateDialog = ({ group, onClose }: { group: EmployeeExit
         <button type="button" onClick={onClose} className={`${pillButton} text-on-surface-variant hover:bg-page`}>
           Cancel
         </button>
-        <button type="button" disabled={resolve.isPending} onClick={() => resolve.mutate()} className={`${pillButton} bg-accent text-on-accent hover:bg-accent-hover`}>
-          {resolve.isPending ? 'Withdrawing…' : `Keep this one, withdraw ${group.length - 1 === 1 ? 'the other' : 'the others'}`}
+        <button
+          type="button"
+          disabled={resolve.isPending}
+          onClick={() => resolve.mutate()}
+          className={`${pillButton} bg-accent text-on-accent hover:bg-accent-hover`}
+        >
+          {resolve.isPending
+            ? 'Withdrawing…'
+            : `Keep this one, withdraw ${group.length - 1 === 1 ? 'the other' : 'the others'}`}
         </button>
       </div>
     </Modal>

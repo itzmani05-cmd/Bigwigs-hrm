@@ -24,7 +24,6 @@ const allocateSchema = z.object({
 
 type AllocateFormValues = z.infer<typeof allocateSchema>
 
-
 const LeaveBalancesSection = ({ employeeId }: { employeeId: string }) => {
   const queryClient = useQueryClient()
   const { hasPermission } = useAuth()
@@ -116,9 +115,7 @@ const LeaveBalancesSection = ({ employeeId }: { employeeId: string }) => {
     })
   }
 
-  const balances = [...(data ?? [])].sort(
-    (a, b) => b.year - a.year || a.leaveType.name.localeCompare(b.leaveType.name),
-  )
+  const balances = [...(data ?? [])].sort((a, b) => b.year - a.year || a.leaveType.name.localeCompare(b.leaveType.name))
 
   return (
     <Card>
@@ -200,7 +197,10 @@ const LeaveBalancesSection = ({ employeeId }: { employeeId: string }) => {
       ) : error ? (
         <ErrorState message={getApiErrorMessage(error, 'Could not load leave balances.')} />
       ) : balances.length === 0 ? (
-        <EmptyState message="No leave balances yet." hint="Balances appear here once HR allocates leave for the year." />
+        <EmptyState
+          message="No leave balances yet."
+          hint="Balances appear here once HR allocates leave for the year."
+        />
       ) : (
         <div className="overflow-x-auto table-scroll">
           <table className="w-full text-left text-sm">
@@ -240,9 +240,7 @@ const LeaveBalancesSection = ({ employeeId }: { employeeId: string }) => {
                           min="0"
                           className={`${inputClass} w-20 py-1`}
                           value={editValues.carriedForwardDays}
-                          onChange={(e) =>
-                            setEditValues((prev) => ({ ...prev, carriedForwardDays: e.target.value }))
-                          }
+                          onChange={(e) => setEditValues((prev) => ({ ...prev, carriedForwardDays: e.target.value }))}
                         />
                       </td>
                     </>

@@ -14,7 +14,13 @@ const task = (over: Record<string, unknown> = {}) => ({
   isRequired: true,
   status: 'PENDING',
   kind: 'MANUAL',
-  exit: { id: 'x1', status: 'NOTICE_PERIOD', lastWorkingDay: '2026-11-30T00:00:00.000Z', employeeId: 'e1', employeeName: 'Arun' },
+  exit: {
+    id: 'x1',
+    status: 'NOTICE_PERIOD',
+    lastWorkingDay: '2026-11-30T00:00:00.000Z',
+    employeeId: 'e1',
+    employeeName: 'Arun',
+  },
   ...over,
 })
 
@@ -66,7 +72,12 @@ describe('ExitTasksPage', () => {
   })
 
   it('OFF-DASH-UI-04 flags overdue steps and counts them in the subtitle', async () => {
-    state.summary = { roles: ['MANAGER'], tasks: { ...empty, MANAGER: [task({ overdue: true })] }, overdue: 1, total: 1 }
+    state.summary = {
+      roles: ['MANAGER'],
+      tasks: { ...empty, MANAGER: [task({ overdue: true })] },
+      overdue: 1,
+      total: 1,
+    }
     renderWithProviders(<ExitTasksPage />)
     expect(await screen.findByText('overdue', { selector: 'span' })).toBeInTheDocument()
     expect(screen.getByText('1 open, 1 overdue')).toBeInTheDocument()
@@ -82,7 +93,12 @@ describe('ExitTasksPage', () => {
   })
 
   it('OFF-DASH-UI-06 a system-verified step has no button and says it completes by itself', async () => {
-    state.summary = { roles: ['IT'], tasks: { ...empty, IT: [task({ role: 'IT', kind: 'AUTO' })] }, overdue: 0, total: 1 }
+    state.summary = {
+      roles: ['IT'],
+      tasks: { ...empty, IT: [task({ role: 'IT', kind: 'AUTO' })] },
+      overdue: 0,
+      total: 1,
+    }
     renderWithProviders(<ExitTasksPage />)
     expect(await screen.findByText('Completes automatically')).toBeInTheDocument()
     expect(screen.queryByRole('button', { name: 'Mark done' })).not.toBeInTheDocument()

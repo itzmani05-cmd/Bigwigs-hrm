@@ -14,11 +14,24 @@ interface NotCheckedInListProps {
   onMark: (employeeId: string) => void
 }
 
-export const NotCheckedInList = ({ employees, shown, onShowMore, isToday, canCorrect, onMark }: NotCheckedInListProps) => (
-  <section aria-label="Not checked in" className="overflow-hidden rounded-surface border border-warning-dot/40 bg-warning-bg">
+export const NotCheckedInList = ({
+  employees,
+  shown,
+  onShowMore,
+  isToday,
+  canCorrect,
+  onMark,
+}: NotCheckedInListProps) => (
+  <section
+    aria-label="Not checked in"
+    className="overflow-hidden rounded-surface border border-warning-dot/40 bg-warning-bg"
+  >
     <div className="px-4 py-3">
       <h2 className="flex items-center gap-2 text-sm font-semibold text-on-surface">
-        Not checked in <span className="rounded-full bg-warning/20 px-2 py-0.5 text-xs font-semibold text-warning-text">{employees.length}</span>
+        Not checked in{' '}
+        <span className="rounded-full bg-warning/20 px-2 py-0.5 text-xs font-semibold text-warning-text">
+          {employees.length}
+        </span>
       </h2>
       <p className="mt-0.5 text-xs text-on-surface-variant">
         Active employees with no check-in and no attendance marked {isToday ? 'today' : 'on this day'}.

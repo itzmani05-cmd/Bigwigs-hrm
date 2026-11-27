@@ -20,7 +20,20 @@ import PageHeader from '@/shared/components/ui/PageHeader'
 import { RowActionsMenu } from '@/features/employees/components/EmployeeRowActionsMenu'
 import { ShiftCell } from '@/features/employees/components/ShiftCell'
 import { useEmployeeCount, useTodayRecords } from '@/features/employees/hooks/useEmployeeStats'
-import { PAGE_SIZES, STATUSES, STATUS_PILL, controlClass, employeeName, formatStatusLabel, roleNames, rolePillClass, selectClass, tdCell, thCell, todayState } from '@/features/employees/utils/employeeList'
+import {
+  PAGE_SIZES,
+  STATUSES,
+  STATUS_PILL,
+  controlClass,
+  employeeName,
+  formatStatusLabel,
+  roleNames,
+  rolePillClass,
+  selectClass,
+  tdCell,
+  thCell,
+  todayState,
+} from '@/features/employees/utils/employeeList'
 
 const EmployeesPageContent = () => {
   const { hasPermission } = useAuth()
@@ -118,7 +131,12 @@ const EmployeesPageContent = () => {
   const inactiveCount = useEmployeeCount('INACTIVE')
   const activePercent = allCount.data ? Math.round(((activeCount.data ?? 0) / allCount.data) * 100) : 0
   const statItems: StatItem[] = [
-    { label: 'Total employees', value: allCount.data ?? 0, loading: allCount.isLoading, note: 'across the organisation' },
+    {
+      label: 'Total employees',
+      value: allCount.data ?? 0,
+      loading: allCount.isLoading,
+      note: 'across the organisation',
+    },
     {
       label: 'Active',
       value: activeCount.data ?? 0,
@@ -179,7 +197,11 @@ const EmployeesPageContent = () => {
       <section className="overflow-hidden rounded-[20px] border border-border-soft bg-surface-container-lowest">
         <div className="flex flex-wrap items-center gap-2.5 px-4 py-4 sm:px-5">
           <div className="relative min-w-[200px] flex-1 sm:max-w-[320px]">
-            <Search size={16} className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-ink-muted" aria-hidden="true" />
+            <Search
+              size={16}
+              className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-ink-muted"
+              aria-hidden="true"
+            />
             <input
               type="search"
               value={search}
@@ -204,7 +226,11 @@ const EmployeesPageContent = () => {
                   </option>
                 ))}
               </select>
-              <ChevronDown size={14} className="pointer-events-none absolute right-3.5 top-1/2 -translate-y-1/2 text-ink-muted" aria-hidden="true" />
+              <ChevronDown
+                size={14}
+                className="pointer-events-none absolute right-3.5 top-1/2 -translate-y-1/2 text-ink-muted"
+                aria-hidden="true"
+              />
             </div>
             <div className="relative">
               <select
@@ -220,7 +246,11 @@ const EmployeesPageContent = () => {
                   </option>
                 ))}
               </select>
-              <ChevronDown size={14} className="pointer-events-none absolute right-3.5 top-1/2 -translate-y-1/2 text-ink-muted" aria-hidden="true" />
+              <ChevronDown
+                size={14}
+                className="pointer-events-none absolute right-3.5 top-1/2 -translate-y-1/2 text-ink-muted"
+                aria-hidden="true"
+              />
             </div>
             <div className="relative">
               <select
@@ -236,10 +266,18 @@ const EmployeesPageContent = () => {
                   </option>
                 ))}
               </select>
-              <ChevronDown size={14} className="pointer-events-none absolute right-3.5 top-1/2 -translate-y-1/2 text-ink-muted" aria-hidden="true" />
+              <ChevronDown
+                size={14}
+                className="pointer-events-none absolute right-3.5 top-1/2 -translate-y-1/2 text-ink-muted"
+                aria-hidden="true"
+              />
             </div>
             {hasFilters && (
-              <button type="button" onClick={resetFilters} className="px-2 text-sm font-semibold text-sidebar-accent hover:underline">
+              <button
+                type="button"
+                onClick={resetFilters}
+                className="px-2 text-sm font-semibold text-sidebar-accent hover:underline"
+              >
                 Clear
               </button>
             )}
@@ -284,10 +322,18 @@ const EmployeesPageContent = () => {
             <ul className="divide-y divide-border-base border-t border-border-soft xl:hidden">
               {items.map((employee, index) => (
                 <li key={employee.id} className="flex items-start gap-3 px-4 py-3">
-                  <Avatar name={employeeName(employee)} src={employeePhotoSrc(employee.id, employee.profilePhotoUrl)} seed={index} size="sm" />
+                  <Avatar
+                    name={employeeName(employee)}
+                    src={employeePhotoSrc(employee.id, employee.profilePhotoUrl)}
+                    seed={index}
+                    size="sm"
+                  />
                   <div className="min-w-0 flex-1">
                     <div className="flex items-center justify-between gap-2">
-                      <Link to={`/employees/${employee.id}`} className="truncate font-semibold text-on-surface hover:text-primary">
+                      <Link
+                        to={`/employees/${employee.id}`}
+                        className="truncate font-semibold text-on-surface hover:text-primary"
+                      >
                         {employeeName(employee)}
                       </Link>
                       <Badge status={employee.employmentStatus} dot={false} />
@@ -295,7 +341,9 @@ const EmployeesPageContent = () => {
                     <p className="truncate text-xs text-on-surface-variant">
                       {roleNames(employee).join(', ') || 'No role'} · {employee.department?.name ?? 'No department'}
                     </p>
-                    <p className="truncate text-xs text-on-surface-variant">{employee.shift ? employee.shift.name : 'No shift'}</p>
+                    <p className="truncate text-xs text-on-surface-variant">
+                      {employee.shift ? employee.shift.name : 'No shift'}
+                    </p>
                     <p className="truncate text-xs text-on-surface-variant">{employee.employeeCode}</p>
                   </div>
                 </li>
@@ -328,9 +376,17 @@ const EmployeesPageContent = () => {
                       <tr key={employee.id} className="transition-colors hover:bg-page/60">
                         <td className={tdCell}>
                           <div className="flex items-center gap-3">
-                            <Avatar name={employeeName(employee)} src={employeePhotoSrc(employee.id, employee.profilePhotoUrl)} seed={index} size="md" />
+                            <Avatar
+                              name={employeeName(employee)}
+                              src={employeePhotoSrc(employee.id, employee.profilePhotoUrl)}
+                              seed={index}
+                              size="md"
+                            />
                             <div className="min-w-0">
-                              <Link to={`/employees/${employee.id}`} className="block truncate text-sm font-semibold text-on-surface hover:text-sidebar-accent">
+                              <Link
+                                to={`/employees/${employee.id}`}
+                                className="block truncate text-sm font-semibold text-on-surface hover:text-sidebar-accent"
+                              >
                                 {employeeName(employee)}
                               </Link>
                               <p className="truncate text-xs text-on-surface-variant">
@@ -343,7 +399,10 @@ const EmployeesPageContent = () => {
                           {roles.length ? (
                             <div className="flex flex-wrap gap-1">
                               {roles.map((role) => (
-                                <span key={role} className={`whitespace-nowrap rounded-full px-2.5 py-1 text-xs font-semibold ${rolePillClass(role)}`}>
+                                <span
+                                  key={role}
+                                  className={`whitespace-nowrap rounded-full px-2.5 py-1 text-xs font-semibold ${rolePillClass(role)}`}
+                                >
                                   {role}
                                 </span>
                               ))}
@@ -354,7 +413,9 @@ const EmployeesPageContent = () => {
                         </td>
                         <td className={`${tdCell} whitespace-nowrap`}>
                           <span className="block text-on-surface">{employee.department?.name ?? '—'}</span>
-                          <span className="block text-xs text-on-surface-variant">{employee.designation?.name ?? '—'}</span>
+                          <span className="block text-xs text-on-surface-variant">
+                            {employee.designation?.name ?? '—'}
+                          </span>
                         </td>
                         <td className={tdCell}>
                           <ShiftCell shift={employee.shift} />
@@ -383,7 +444,11 @@ const EmployeesPageContent = () => {
                             >
                               <Pencil size={15} />
                             </Link>
-                            <RowActionsMenu employee={employee} isMutating={statusMutation.isPending} onToggleStatus={toggleStatus} />
+                            <RowActionsMenu
+                              employee={employee}
+                              isMutating={statusMutation.isPending}
+                              onToggleStatus={toggleStatus}
+                            />
                           </div>
                         </td>
                       </tr>
@@ -398,7 +463,11 @@ const EmployeesPageContent = () => {
         {total > 0 && (
           <div className="flex flex-col gap-3 border-t border-border-soft px-4 py-3 text-[13px] text-on-surface-variant sm:flex-row sm:items-center sm:justify-between sm:px-5">
             <span>
-              Showing <strong className="font-semibold text-on-surface">{rangeStart}–{rangeEnd}</strong> of {total} {total === 1 ? 'employee' : 'employees'}
+              Showing{' '}
+              <strong className="font-semibold text-on-surface">
+                {rangeStart}–{rangeEnd}
+              </strong>{' '}
+              of {total} {total === 1 ? 'employee' : 'employees'}
             </span>
             <div className="flex flex-wrap items-center gap-3">
               <label className="flex items-center gap-2">

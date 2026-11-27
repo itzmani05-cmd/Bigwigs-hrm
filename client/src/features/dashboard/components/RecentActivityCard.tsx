@@ -28,7 +28,10 @@ const RecentActivityCard = () => {
         title="Recent Activity"
         subtitle="Latest actions across your workspace."
         action={
-          <Link to="/audit-flags" className="flex shrink-0 items-center gap-0.5 text-sm font-semibold text-primary hover:underline">
+          <Link
+            to="/audit-flags"
+            className="flex shrink-0 items-center gap-0.5 text-sm font-semibold text-primary hover:underline"
+          >
             View all
             <ChevronRight size={14} />
           </Link>
@@ -39,7 +42,10 @@ const RecentActivityCard = () => {
       ) : auditLogs.error ? (
         <ErrorState message="Could not load recent activity." />
       ) : !auditLogs.data || auditLogs.data.length === 0 ? (
-        <EmptyState message="No activity yet." hint="Approvals, payroll runs and other changes are listed here as they happen." />
+        <EmptyState
+          message="No activity yet."
+          hint="Approvals, payroll runs and other changes are listed here as they happen."
+        />
       ) : (
         <ul className="flex flex-col divide-y divide-border-base">
           {auditLogs.data.map((log) => {
@@ -58,7 +64,8 @@ const RecentActivityCard = () => {
                   <div className="min-w-0">
                     <p className="text-body-semibold text-on-surface">{title}</p>
                     <p className="truncate text-caption text-on-surface-variant">
-                      <span className="font-semibold text-on-surface-variant">{log.actor?.email ?? 'System'}</span> {verb}
+                      <span className="font-semibold text-on-surface-variant">{log.actor?.email ?? 'System'}</span>{' '}
+                      {verb}
                     </p>
                   </div>
                 </div>

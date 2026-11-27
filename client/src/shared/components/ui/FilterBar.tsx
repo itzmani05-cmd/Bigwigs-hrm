@@ -20,9 +20,19 @@ interface FilterSearchProps extends Omit<InputHTMLAttributes<HTMLInputElement>, 
 }
 
 /** Search field with a leading icon. Full width on small screens, a fixed width on large ones. */
-const FilterSearch = ({ value, onChange, placeholder = 'Search...', className = 'lg:w-80', compact = false, ...rest }: FilterSearchProps) => (
+const FilterSearch = ({
+  value,
+  onChange,
+  placeholder = 'Search...',
+  className = 'lg:w-80',
+  compact = false,
+  ...rest
+}: FilterSearchProps) => (
   <div className={`relative w-full ${className}`}>
-    <Search size={compact ? 15 : 18} className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-on-surface-variant" />
+    <Search
+      size={compact ? 15 : 18}
+      className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-on-surface-variant"
+    />
     <input
       type="search"
       aria-label={rest['aria-label'] ?? placeholder}
@@ -36,7 +46,15 @@ const FilterSearch = ({ value, onChange, placeholder = 'Search...', className = 
 )
 export const SearchInput = FilterSearch
 
-const FilterResetButton = ({ onClick, disabled, compact = false }: { onClick: () => void; disabled: boolean; compact?: boolean }) => (
+const FilterResetButton = ({
+  onClick,
+  disabled,
+  compact = false,
+}: {
+  onClick: () => void
+  disabled: boolean
+  compact?: boolean
+}) => (
   <button
     type="button"
     onClick={onClick}
@@ -69,13 +87,29 @@ interface FilterBarProps {
 }
 
 /** The one filter container: search, filters, Reset on the far right, optional active-filter chips underneath. */
-const FilterBar = ({ search, children, onReset, hasFilters = false, chips = [], trailing, compact = false }: FilterBarProps) => (
-  <div className={`filter-bar ${compact ? 'filter-bar--compact' : ''} flex flex-col gap-3 ${compact ? '' : 'border-b border-outline-variant pb-4'}`}>
-    <div className={compact ? 'flex flex-wrap items-center gap-2' : 'flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center'}>
+const FilterBar = ({
+  search,
+  children,
+  onReset,
+  hasFilters = false,
+  chips = [],
+  trailing,
+  compact = false,
+}: FilterBarProps) => (
+  <div
+    className={`filter-bar ${compact ? 'filter-bar--compact' : ''} flex flex-col gap-3 ${compact ? '' : 'border-b border-outline-variant pb-4'}`}
+  >
+    <div
+      className={
+        compact ? 'flex flex-wrap items-center gap-2' : 'flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center'
+      }
+    >
       {search && <FilterSearch {...search} compact={compact} />}
       {children}
       {(onReset || trailing) && (
-        <div className={`flex items-center gap-3 sm:ml-auto ${compact ? '' : 'max-sm:w-full max-sm:flex-col max-sm:items-stretch'}`}>
+        <div
+          className={`flex items-center gap-3 sm:ml-auto ${compact ? '' : 'max-sm:w-full max-sm:flex-col max-sm:items-stretch'}`}
+        >
           {trailing}
           {onReset && <FilterResetButton onClick={onReset} disabled={!hasFilters} compact={compact} />}
         </div>

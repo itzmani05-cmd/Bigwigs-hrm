@@ -21,7 +21,6 @@ const PRIORITY_DOT: Record<string, string> = {
   URGENT: 'bg-danger',
 }
 
-
 const NewTaskModal = ({
   groups,
   submitting,
@@ -52,11 +51,18 @@ const NewTaskModal = ({
   }
 
   return (
-    <Modal title="New task" subtitle="Add a task to the board. You can assign people and add details afterwards." onClose={onClose}>
+    <Modal
+      title="New task"
+      subtitle="Add a task to the board. You can assign people and add details afterwards."
+      onClose={onClose}
+    >
       <form onSubmit={handleSubmit} className="flex flex-col gap-5">
         <label className="flex flex-col gap-1.5 text-sm font-semibold text-on-surface">
           <span>
-            Title <span className="text-danger-text" aria-hidden="true">*</span>
+            Title{' '}
+            <span className="text-danger-text" aria-hidden="true">
+              *
+            </span>
           </span>
           <input
             autoFocus
@@ -120,7 +126,12 @@ const NewTaskModal = ({
           </label>
           <label className="flex flex-col gap-1.5 text-sm font-semibold text-on-surface">
             Due date
-            <input type="date" value={dueDate} onChange={(event) => setDueDate(event.target.value)} className={inputClass} />
+            <input
+              type="date"
+              value={dueDate}
+              onChange={(event) => setDueDate(event.target.value)}
+              className={inputClass}
+            />
           </label>
         </div>
 

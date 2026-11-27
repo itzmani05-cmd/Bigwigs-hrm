@@ -126,9 +126,7 @@ const AttendanceHistoryCard = ({ children }: { children?: ReactNode }) => {
                 return (
                   <tr key={record.id} className="hover:bg-primary/5">
                     <td className="px-5 py-3">
-                      <p className="font-semibold text-on-surface">
-                        {formatDate(date)}
-                      </p>
+                      <p className="font-semibold text-on-surface">{formatDate(date)}</p>
                       <p className="text-xs text-on-surface-variant">
                         {date.toLocaleDateString(undefined, { weekday: 'long' })}
                       </p>

@@ -60,9 +60,17 @@ const MonthCalendarCard = () => {
   // Approved leave days for this person (the calendar feed can include teammates).
   const { calendar, leaveDays } = useApprovedLeaveDays(employeeId, month.getFullYear())
 
-  const byDay = useMemo(() => new Map((history?.items ?? []).map((record) => [record.attendanceDate.slice(0, 10), record])), [history])
+  const byDay = useMemo(
+    () => new Map((history?.items ?? []).map((record) => [record.attendanceDate.slice(0, 10), record])),
+    [history],
+  )
   const holidays = useMemo(
-    () => new Map((calendar?.holidays ?? []).filter((holiday) => holiday.isActive).map((holiday) => [holiday.holidayDate.slice(0, 10), holiday.name])),
+    () =>
+      new Map(
+        (calendar?.holidays ?? [])
+          .filter((holiday) => holiday.isActive)
+          .map((holiday) => [holiday.holidayDate.slice(0, 10), holiday.name]),
+      ),
     [calendar],
   )
 
@@ -78,7 +86,8 @@ const MonthCalendarCard = () => {
     if (record && isAbsenceCoveredByLeave(record, leaveDays)) return { kind: 'leave', label: 'Leave' }
     if (record?.status === 'ABSENT') return { kind: 'absent', label: 'Absent' }
     if (record?.status === 'LATE') return { kind: 'late', label: 'Late' }
-    if (record?.checkInAt) return { kind: 'present', label: record.totalWorkMinutes > 0 ? formatHm(record.totalWorkMinutes) : 'In' }
+    if (record?.checkInAt)
+      return { kind: 'present', label: record.totalWorkMinutes > 0 ? formatHm(record.totalWorkMinutes) : 'In' }
     if (leaveDays.all.has(key)) return { kind: 'leave', label: 'Leave' }
     if (holidays.has(key)) return { kind: 'holiday', label: holidays.get(key) }
     if (isWeekend(day)) return { kind: 'weekend' }
@@ -95,19 +104,35 @@ const MonthCalendarCard = () => {
         <div>
           <h2 className="text-lg font-semibold leading-tight text-on-surface">{format(month, 'MMMM yyyy')}</h2>
           <p className="mt-0.5 text-[13px] text-ink-muted">
-            {isCurrent ? `${workingDaysSoFar} working days so far` : `${days.filter((day) => !isWeekend(day)).length} working days`} · Mon–Fri
+            {isCurrent
+              ? `${workingDaysSoFar} working days so far`
+              : `${days.filter((day) => !isWeekend(day)).length} working days`}{' '}
+            · Mon–Fri
           </p>
         </div>
         <div className="flex items-center gap-2">
-          <button type="button" onClick={() => setMonth((value) => subMonths(value, 1))} className={navButton} aria-label="Previous month">
+          <button
+            type="button"
+            onClick={() => setMonth((value) => subMonths(value, 1))}
+            className={navButton}
+            aria-label="Previous month"
+          >
             <ChevronLeft size={16} />
           </button>
-          <button type="button" onClick={() => setMonth((value) => addMonths(value, 1))} disabled={isCurrent} className={navButton} aria-label="Next month">
+          <button
+            type="button"
+            onClick={() => setMonth((value) => addMonths(value, 1))}
+            disabled={isCurrent}
+            className={navButton}
+            aria-label="Next month"
+          >
             <ChevronRight size={16} />
           </button>
           <button
             type="button"
-            onClick={() => document.getElementById(ATTENDANCE_REPORT_ID)?.scrollIntoView({ behavior: 'smooth', block: 'start' })}
+            onClick={() =>
+              document.getElementById(ATTENDANCE_REPORT_ID)?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+            }
             className="flex h-9 items-center gap-2 rounded-full border border-border-base bg-header px-4 text-sm font-semibold text-on-surface transition-colors hover:bg-page"
           >
             <Download size={15} strokeWidth={1.8} />

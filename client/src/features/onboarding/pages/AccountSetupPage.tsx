@@ -64,10 +64,13 @@ const AccountSetupPage = () => {
   // Let the check-circle moment (about 1.1s) play before handing over to the dashboard.
   useEffect(() => {
     if (!finished) return
-    const timer = window.setTimeout(() => {
-      queryClient.setQueryData(ME_QUERY_KEY, finished)
-      navigate('/dashboard', { replace: true })
-    }, reducedMotion ? 400 : 1500)
+    const timer = window.setTimeout(
+      () => {
+        queryClient.setQueryData(ME_QUERY_KEY, finished)
+        navigate('/dashboard', { replace: true })
+      },
+      reducedMotion ? 400 : 1500,
+    )
     return () => window.clearTimeout(timer)
   }, [finished, navigate, queryClient, reducedMotion])
 
@@ -83,7 +86,14 @@ const AccountSetupPage = () => {
 
   const saved = info.data
   const personalDone = Boolean(
-    saved?.dateOfBirth && saved.gender && saved.phone && saved.addressLine1 && saved.city && saved.state && saved.postalCode && (contacts.data?.length ?? 0) > 0,
+    saved?.dateOfBirth &&
+    saved.gender &&
+    saved.phone &&
+    saved.addressLine1 &&
+    saved.city &&
+    saved.state &&
+    saved.postalCode &&
+    (contacts.data?.length ?? 0) > 0,
   )
   const bankDone = Boolean(bank.data?.current || bank.data?.pending)
   const documentsDone = (documents.data?.length ?? 0) > 0
@@ -93,19 +103,68 @@ const AccountSetupPage = () => {
   const current: Step = chosen ?? (personalDone ? (bankDone ? (policiesDone ? 4 : 3) : 2) : 1)
   const percent = Math.round(([personalDone, bankDone, policiesDone, documentsDone].filter(Boolean).length / 4) * 100)
   const canOpen = personalDone && bankDone && policiesDone
-  const initials = (profile.displayName ?? profile.user.email).split(/\s+/).map((part) => part[0]).join('').slice(0, 2).toUpperCase()
+  const initials = (profile.displayName ?? profile.user.email)
+    .split(/\s+/)
+    .map((part) => part[0])
+    .join('')
+    .slice(0, 2)
+    .toUpperCase()
 
-  const steps: { id: Step; title: string; hint: string; kind: 'required' | 'optional'; done: boolean; reachable: boolean }[] = [
-    { id: 1, title: 'Personal details', hint: 'About you, address, emergency contact', kind: 'required', done: personalDone, reachable: true },
-    { id: 2, title: 'Bank details', hint: 'Salary account and PAN', kind: 'required', done: bankDone, reachable: personalDone },
-    { id: 3, title: 'Company policies', hint: 'Read and acknowledge', kind: 'required', done: policiesDone, reachable: personalDone && bankDone },
-    { id: 4, title: 'Documents', hint: 'Upload now or later', kind: 'optional', done: documentsDone, reachable: canOpen },
+  const steps: {
+    id: Step
+    title: string
+    hint: string
+    kind: 'required' | 'optional'
+    done: boolean
+    reachable: boolean
+  }[] = [
+    {
+      id: 1,
+      title: 'Personal details',
+      hint: 'About you, address, emergency contact',
+      kind: 'required',
+      done: personalDone,
+      reachable: true,
+    },
+    {
+      id: 2,
+      title: 'Bank details',
+      hint: 'Salary account and PAN',
+      kind: 'required',
+      done: bankDone,
+      reachable: personalDone,
+    },
+    {
+      id: 3,
+      title: 'Company policies',
+      hint: 'Read and acknowledge',
+      kind: 'required',
+      done: policiesDone,
+      reachable: personalDone && bankDone,
+    },
+    {
+      id: 4,
+      title: 'Documents',
+      hint: 'Upload now or later',
+      kind: 'optional',
+      done: documentsDone,
+      reachable: canOpen,
+    },
   ]
   const heading = {
-    1: { title: 'Personal details', text: 'As per your Aadhaar. Your address and an emergency contact are part of this step.' },
+    1: {
+      title: 'Personal details',
+      text: 'As per your Aadhaar. Your address and an emergency contact are part of this step.',
+    },
     2: { title: 'Bank details', text: 'The account your salary will be paid into, and your PAN.' },
-    3: { title: 'Company policies', text: 'Read each policy and confirm you agree. You can reopen them any time from Policies.' },
-    4: { title: 'Documents', text: 'Upload your identity and education documents now, or add them later from Settings.' },
+    3: {
+      title: 'Company policies',
+      text: 'Read each policy and confirm you agree. You can reopen them any time from Policies.',
+    },
+    4: {
+      title: 'Documents',
+      text: 'Upload your identity and education documents now, or add them later from Settings.',
+    },
   }[current]
 
   return (
@@ -113,7 +172,9 @@ const AccountSetupPage = () => {
       <header className="mb-3 flex items-center justify-between gap-3 rounded-[20px] border border-border-base bg-surface-container-lowest px-4 py-3 sm:px-5">
         <div className="flex items-center gap-4">
           <img src={logo} alt="Bigwigs" width={274} height={128} className="h-9 w-auto object-contain" />
-          <span className="hidden border-l border-border-base pl-4 text-sm font-medium text-on-surface-variant sm:block">Account setup</span>
+          <span className="hidden border-l border-border-base pl-4 text-sm font-medium text-on-surface-variant sm:block">
+            Account setup
+          </span>
         </div>
         <div className="flex items-center gap-3">
           <button
@@ -124,7 +185,9 @@ const AccountSetupPage = () => {
             <Headphones size={15} /> Contact HR
           </button>
           <div className="flex items-center gap-2.5">
-            <span className="flex h-9 w-9 items-center justify-center rounded-full bg-accent text-xs font-semibold text-on-accent">{initials}</span>
+            <span className="flex h-9 w-9 items-center justify-center rounded-full bg-accent text-xs font-semibold text-on-accent">
+              {initials}
+            </span>
             <div className="hidden text-left leading-tight sm:block">
               <p className="text-sm font-semibold text-on-surface">{profile.displayName ?? profile.user.email}</p>
               {profile.employeeCode && <p className="text-xs text-on-surface-variant">{profile.employeeCode}</p>}
@@ -145,15 +208,28 @@ const AccountSetupPage = () => {
 
       <div className="grid grid-cols-1 gap-3 lg:grid-cols-[260px_1fr]">
         <aside className="self-start rounded-[20px] border border-border-base bg-surface-container-lowest p-5">
-          <p className="text-[11px] font-semibold uppercase tracking-[0.08em] text-on-surface-variant">Welcome to Bigwigs</p>
+          <p className="text-[11px] font-semibold uppercase tracking-[0.08em] text-on-surface-variant">
+            Welcome to Bigwigs
+          </p>
           <h1 className="mt-1 text-xl font-semibold tracking-tight text-on-surface">Set up your account</h1>
-          <p className="mt-1.5 text-sm text-on-surface-variant">Three required steps and you&apos;re in. Takes about 5 minutes.</p>
+          <p className="mt-1.5 text-sm text-on-surface-variant">
+            Three required steps and you&apos;re in. Takes about 5 minutes.
+          </p>
           <div className="mt-5 flex items-center justify-between text-xs font-semibold text-on-surface">
             <span>Step {current} of 4</span>
             <span className="text-on-surface-variant">{percent}%</span>
           </div>
-          <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-page" role="progressbar" aria-valuenow={percent} aria-valuemin={0} aria-valuemax={100}>
-            <GrowBar className="h-full rounded-full bg-accent transition-all duration-300" style={{ width: `${percent}%` }} />
+          <div
+            className="mt-2 h-1.5 overflow-hidden rounded-full bg-page"
+            role="progressbar"
+            aria-valuenow={percent}
+            aria-valuemin={0}
+            aria-valuemax={100}
+          >
+            <GrowBar
+              className="h-full rounded-full bg-accent transition-all duration-300"
+              style={{ width: `${percent}%` }}
+            />
           </div>
 
           <ol className="mt-5 space-y-1">
@@ -168,13 +244,19 @@ const AccountSetupPage = () => {
                 >
                   <span
                     className={`mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-xs font-semibold ${
-                      step.done ? 'bg-success text-on-accent' : current === step.id ? 'bg-accent text-on-accent' : 'border border-border-base text-on-surface-variant'
+                      step.done
+                        ? 'bg-success text-on-accent'
+                        : current === step.id
+                          ? 'bg-accent text-on-accent'
+                          : 'border border-border-base text-on-surface-variant'
                     }`}
                   >
                     {step.done ? <Check size={13} strokeWidth={3} /> : step.id}
                   </span>
                   <span className="min-w-0">
-                    <span className={`flex flex-wrap items-center gap-1.5 text-sm font-semibold ${step.reachable ? 'text-on-surface' : 'text-on-surface-variant'}`}>
+                    <span
+                      className={`flex flex-wrap items-center gap-1.5 text-sm font-semibold ${step.reachable ? 'text-on-surface' : 'text-on-surface-variant'}`}
+                    >
                       {step.title} <StepBadge kind={step.kind} />
                     </span>
                     <span className="block text-xs text-on-surface-variant">{step.hint}</span>
@@ -196,7 +278,9 @@ const AccountSetupPage = () => {
                   <span className="flex items-center gap-1.5 text-sm font-semibold text-on-surface-variant">
                     Open WorkOS {!canOpen && <StepBadge kind="locked" />}
                   </span>
-                  <span className="block text-xs text-on-surface-variant">{canOpen ? 'You are ready — open the app' : 'Unlocks after steps 1 to 3'}</span>
+                  <span className="block text-xs text-on-surface-variant">
+                    {canOpen ? 'You are ready — open the app' : 'Unlocks after steps 1 to 3'}
+                  </span>
                 </span>
               </button>
             </li>
@@ -234,11 +318,21 @@ const AccountSetupPage = () => {
                 </button>
                 <div className="flex items-center gap-2">
                   {!documentsDone && (
-                    <button type="button" disabled={complete.isPending} onClick={() => complete.mutate()} className={ghostButton}>
+                    <button
+                      type="button"
+                      disabled={complete.isPending}
+                      onClick={() => complete.mutate()}
+                      className={ghostButton}
+                    >
                       Skip for now
                     </button>
                   )}
-                  <button type="button" disabled={complete.isPending} onClick={() => complete.mutate()} className={primaryButton}>
+                  <button
+                    type="button"
+                    disabled={complete.isPending}
+                    onClick={() => complete.mutate()}
+                    className={primaryButton}
+                  >
                     {complete.isPending ? 'Opening…' : 'Finish and open WorkOS'} <ArrowRight size={16} />
                   </button>
                 </div>

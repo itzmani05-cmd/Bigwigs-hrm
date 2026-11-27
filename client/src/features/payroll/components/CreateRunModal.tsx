@@ -8,7 +8,13 @@ import { Modal } from '@/shared/components/ui/Modal'
 import { payrollSelectClass } from './PayrollFilterBar'
 import { Field, inputClass, ModalActions } from './ui'
 
-const CreateRunModal = ({ onClose, initialMonth }: { onClose: () => void; initialMonth?: { month: number; year: number } }) => {
+const CreateRunModal = ({
+  onClose,
+  initialMonth,
+}: {
+  onClose: () => void
+  initialMonth?: { month: number; year: number }
+}) => {
   const navigate = useNavigate()
   const queryClient = useQueryClient()
   const now = new Date()
@@ -38,11 +44,19 @@ const CreateRunModal = ({ onClose, initialMonth }: { onClose: () => void; initia
   })
 
   return (
-    <Modal title="Create Payroll Run" subtitle="One run per month. Calculate it once salaries and attendance are ready." onClose={onClose}>
+    <Modal
+      title="Create Payroll Run"
+      subtitle="One run per month. Calculate it once salaries and attendance are ready."
+      onClose={onClose}
+    >
       <div className="space-y-3">
         <div className="grid grid-cols-2 gap-3">
           <Field label="Month">
-            <select value={month} onChange={(e) => setMonth(Number(e.target.value))} className={`${payrollSelectClass} w-full`}>
+            <select
+              value={month}
+              onChange={(e) => setMonth(Number(e.target.value))}
+              className={`${payrollSelectClass} w-full`}
+            >
               {MONTHS.map((name, i) => (
                 <option key={name} value={i + 1}>
                   {name}
@@ -51,7 +65,11 @@ const CreateRunModal = ({ onClose, initialMonth }: { onClose: () => void; initia
             </select>
           </Field>
           <Field label="Year">
-            <select value={year} onChange={(e) => setYear(Number(e.target.value))} className={`${payrollSelectClass} w-full`}>
+            <select
+              value={year}
+              onChange={(e) => setYear(Number(e.target.value))}
+              className={`${payrollSelectClass} w-full`}
+            >
               {years.map((y) => (
                 <option key={y} value={y}>
                   {y}
@@ -61,7 +79,11 @@ const CreateRunModal = ({ onClose, initialMonth }: { onClose: () => void; initia
           </Field>
         </div>
         <Field label="Loss-of-pay basis" hint="Monthly salary is divided by this many days to price each unpaid day.">
-          <select value={method} onChange={(e) => setMethod(e.target.value as LopMethod)} className={`${payrollSelectClass} w-full`}>
+          <select
+            value={method}
+            onChange={(e) => setMethod(e.target.value as LopMethod)}
+            className={`${payrollSelectClass} w-full`}
+          >
             {Object.entries(LOP_METHOD_LABEL).map(([value, label]) => (
               <option key={value} value={value}>
                 {label}
@@ -76,10 +98,14 @@ const CreateRunModal = ({ onClose, initialMonth }: { onClose: () => void; initia
           <textarea value={notes} onChange={(e) => setNotes(e.target.value)} rows={2} className={inputClass} />
         </Field>
       </div>
-      <ModalActions onCancel={onClose} onSubmit={() => mutation.mutate()} submitLabel="Create Run" pending={mutation.isPending} />
+      <ModalActions
+        onCancel={onClose}
+        onSubmit={() => mutation.mutate()}
+        submitLabel="Create Run"
+        pending={mutation.isPending}
+      />
     </Modal>
   )
 }
-
 
 export default CreateRunModal

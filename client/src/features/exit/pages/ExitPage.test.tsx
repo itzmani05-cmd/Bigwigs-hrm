@@ -42,11 +42,14 @@ describe('ExitPage: one open resignation at a time', () => {
     expect(form()).toBeInTheDocument()
   })
 
-  it.each(['SUBMITTED', 'MANAGER_APPROVED', 'NOTICE_PERIOD', 'CLEARED'])('hides the form while one is %s', async (status) => {
-    await renderWith(exit(status))
+  it.each(['SUBMITTED', 'MANAGER_APPROVED', 'NOTICE_PERIOD', 'CLEARED'])(
+    'hides the form while one is %s',
+    async (status) => {
+      await renderWith(exit(status))
 
-    expect(form()).not.toBeInTheDocument()
-  })
+      expect(form()).not.toBeInTheDocument()
+    },
+  )
 
   it.each(['REJECTED', 'WITHDRAWN', 'CLOSED'])('offers the form again after one is %s', async (status) => {
     await renderWith(exit(status))

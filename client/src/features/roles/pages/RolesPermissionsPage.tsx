@@ -14,7 +14,6 @@ import { api, getApiErrorMessage, toastApiError } from '@/shared/api/client'
 import type { Permission, Role } from '@/shared/types/api'
 import { inputClass } from '@/shared/components/ui/formStyles'
 
-
 const PAGE_TABS = [
   { id: 'roles', label: 'Roles & permissions' },
   { id: 'assign', label: 'Assign roles' },

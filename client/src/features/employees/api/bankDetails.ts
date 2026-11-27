@@ -66,9 +66,11 @@ export const fetchBankApprovals = async (status?: BankChangeStatus) =>
   (await api.get<BankApprovalRow[]>('/bank-detail-requests', { params: { status } })).data
 
 export const revealBankRequest = async (requestId: string) =>
-  (await api.get<BankChangeRequestView & { accountNumber: string; employeeId: string }>(
-    `/bank-detail-requests/${requestId}/reveal`,
-  )).data
+  (
+    await api.get<BankChangeRequestView & { accountNumber: string; employeeId: string }>(
+      `/bank-detail-requests/${requestId}/reveal`,
+    )
+  ).data
 
 export const decideBankRequest = async (requestId: string, action: 'approve' | 'reject', note?: string) =>
   api.post(`/bank-detail-requests/${requestId}/${action}`, { note: note || undefined })

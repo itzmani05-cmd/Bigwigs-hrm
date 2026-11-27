@@ -33,7 +33,17 @@ export const Field = ({
   </label>
 )
 
-export const Section = ({ icon: Icon, title, subtitle, children }: { icon: typeof Lock; title: string; subtitle: string; children: ReactNode }) => (
+export const Section = ({
+  icon: Icon,
+  title,
+  subtitle,
+  children,
+}: {
+  icon: typeof Lock
+  title: string
+  subtitle: string
+  children: ReactNode
+}) => (
   <section className="rounded-[20px] border border-border-soft bg-surface-container-lowest p-5 sm:p-6">
     <header className="mb-5 flex items-center gap-3">
       <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-[12px] bg-sidebar-active text-sidebar-accent">

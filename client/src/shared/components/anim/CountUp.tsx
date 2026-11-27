@@ -36,7 +36,8 @@ const CountUp = ({ value, format = 'number', decimals = 1, className = '' }: Cou
 
   // The first paint of the animating span shows the starting number, never an empty box.
   useLayoutEffect(() => {
-    if (animating && textRef.current && !started.current) textRef.current.textContent = formatTween(shown.current, format, decimals)
+    if (animating && textRef.current && !started.current)
+      textRef.current.textContent = formatTween(shown.current, format, decimals)
   }, [animating, format, decimals])
 
   useEffect(() => {

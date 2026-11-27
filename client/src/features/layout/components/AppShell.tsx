@@ -31,7 +31,11 @@ const AppShell = () => {
           <TopBar onMenuClick={() => setMobileNavOpen(true)} scrolled={scrolled} />
           <div className="flex min-h-0 flex-1 overflow-hidden">
             <WorkspacePanel />
-            <main ref={mainRef} onScroll={(event) => setScrolled(event.currentTarget.scrollTop > 0)} className="flex min-w-0 flex-1 flex-col overflow-y-auto overflow-x-hidden">
+            <main
+              ref={mainRef}
+              onScroll={(event) => setScrolled(event.currentTarget.scrollTop > 0)}
+              className="flex min-w-0 flex-1 flex-col overflow-y-auto overflow-x-hidden"
+            >
               <div className="flex min-h-full flex-1 flex-col">
                 <div className="flex-1 p-4 pt-2 md:px-8 md:pb-8 md:pt-2">
                   <div key={pathname} className="route-enter mx-auto flex h-full w-full max-w-7xl flex-col">

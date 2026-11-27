@@ -248,14 +248,22 @@ const permissionCatalog: Array<{
     description: 'Cancel a leave request',
   },
 
-  { module: 'projects', action: 'read', description: 'View projects you belong to' },
+  {
+    module: 'projects',
+    action: 'read',
+    description: 'View projects you belong to',
+  },
   {
     module: 'projects',
     action: 'read-all',
     description: 'View every project regardless of membership',
   },
   { module: 'projects', action: 'create', description: 'Create projects' },
-  { module: 'projects', action: 'update', description: 'Update project details' },
+  {
+    module: 'projects',
+    action: 'update',
+    description: 'Update project details',
+  },
   { module: 'projects', action: 'delete', description: 'Delete projects' },
 
   {
@@ -278,7 +286,11 @@ const permissionCatalog: Array<{
 
   { module: 'tasks', action: 'read', description: 'View tasks' },
   { module: 'tasks', action: 'create', description: 'Create tasks' },
-  { module: 'tasks', action: 'update', description: 'Update, move or reorder tasks' },
+  {
+    module: 'tasks',
+    action: 'update',
+    description: 'Update, move or reorder tasks',
+  },
   { module: 'tasks', action: 'delete', description: 'Delete tasks' },
 
   {
@@ -292,7 +304,11 @@ const permissionCatalog: Array<{
     description: 'Assign or remove task assignees',
   },
 
-  { module: 'task-comments', action: 'read', description: 'View task comments' },
+  {
+    module: 'task-comments',
+    action: 'read',
+    description: 'View task comments',
+  },
   {
     module: 'task-comments',
     action: 'create',
@@ -328,7 +344,7 @@ const permissionCatalog: Array<{
   {
     module: 'attendance',
     action: 'read-all',
-    description: 'View any employee\'s attendance',
+    description: "View any employee's attendance",
   },
   {
     module: 'attendance',
@@ -343,7 +359,7 @@ const permissionCatalog: Array<{
   {
     module: 'attendance',
     action: 'correct',
-    description: 'Correct any employee\'s attendance record',
+    description: "Correct any employee's attendance record",
   },
 
   {
@@ -354,7 +370,7 @@ const permissionCatalog: Array<{
   {
     module: 'work-sessions',
     action: 'read-all',
-    description: 'View any employee\'s work sessions',
+    description: "View any employee's work sessions",
   },
   {
     module: 'work-sessions',
@@ -370,7 +386,7 @@ const permissionCatalog: Array<{
   {
     module: 'activity',
     action: 'read-all',
-    description: 'View any user\'s real-time activity and presence',
+    description: "View any user's real-time activity and presence",
   },
 
   {
@@ -388,8 +404,7 @@ const permissionCatalog: Array<{
   {
     module: 'payroll',
     action: 'read',
-    description:
-      'View payroll runs, employee salaries, salary setup',
+    description: 'View payroll runs, employee salaries, salary setup',
   },
   {
     module: 'payroll',
@@ -409,8 +424,16 @@ const permissionCatalog: Array<{
   },
 
   { module: 'clients', action: 'read', description: 'View billing clients' },
-  { module: 'clients', action: 'create', description: 'Create billing clients' },
-  { module: 'clients', action: 'update', description: 'Update billing clients' },
+  {
+    module: 'clients',
+    action: 'create',
+    description: 'Create billing clients',
+  },
+  {
+    module: 'clients',
+    action: 'update',
+    description: 'Update billing clients',
+  },
   {
     module: 'clients',
     action: 'delete',
@@ -422,12 +445,28 @@ const permissionCatalog: Array<{
     description: 'Create, update and delete client industries',
   },
 
-  { module: 'invoices', action: 'read', description: 'View invoices and download invoice PDFs' },
+  {
+    module: 'invoices',
+    action: 'read',
+    description: 'View invoices and download invoice PDFs',
+  },
   { module: 'invoices', action: 'create', description: 'Create invoices' },
   { module: 'invoices', action: 'update', description: 'Edit invoices' },
-  { module: 'invoices', action: 'delete', description: 'Delete draft invoices' },
-  { module: 'invoices', action: 'send', description: 'Issue (send) invoices to clients' },
-  { module: 'invoices', action: 'cancel', description: 'Cancel issued invoices' },
+  {
+    module: 'invoices',
+    action: 'delete',
+    description: 'Delete draft invoices',
+  },
+  {
+    module: 'invoices',
+    action: 'send',
+    description: 'Issue (send) invoices to clients',
+  },
+  {
+    module: 'invoices',
+    action: 'cancel',
+    description: 'Cancel issued invoices',
+  },
 
   { module: 'payments', action: 'read', description: 'View client payments' },
   {
@@ -452,9 +491,21 @@ const permissionCatalog: Array<{
     description: 'View invoice & billing reports and the billing overview',
   },
 
-  { module: 'assets', action: 'read', description: 'View the company asset register' },
-  { module: 'assets', action: 'create', description: 'Add assets to the register' },
-  { module: 'assets', action: 'update', description: 'Edit assets and manage their documents' },
+  {
+    module: 'assets',
+    action: 'read',
+    description: 'View the company asset register',
+  },
+  {
+    module: 'assets',
+    action: 'create',
+    description: 'Add assets to the register',
+  },
+  {
+    module: 'assets',
+    action: 'update',
+    description: 'Edit assets and manage their documents',
+  },
   {
     module: 'assets',
     action: 'delete',
@@ -470,7 +521,11 @@ const permissionCatalog: Array<{
     action: 'maintain',
     description: 'Send assets for repair and close repair jobs',
   },
-  { module: 'assets', action: 'retire', description: 'Retire and restore assets' },
+  {
+    module: 'assets',
+    action: 'retire',
+    description: 'Retire and restore assets',
+  },
   {
     module: 'asset-setup',
     action: 'manage',
@@ -481,11 +536,16 @@ const permissionCatalog: Array<{
     action: 'review',
     description: 'Approve or reject employee asset requests',
   },
-  { module: 'my-assets', action: 'read', description: 'View the assets assigned to you' },
+  {
+    module: 'my-assets',
+    action: 'read',
+    description: 'View the assets assigned to you',
+  },
   {
     module: 'my-assets',
     action: 'request',
-    description: 'Request assets, report issues and ask for returns or replacements',
+    description:
+      'Request assets, report issues and ask for returns or replacements',
   },
 
   {
@@ -515,8 +575,16 @@ const permissionCatalog: Array<{
     description: 'Approve exits, run offboarding and revoke access',
   },
 
-  { module: 'chat', action: 'read', description: 'Read company and project chat' },
-  { module: 'chat', action: 'post', description: 'Post and edit your own chat messages' },
+  {
+    module: 'chat',
+    action: 'read',
+    description: 'Read company and project chat',
+  },
+  {
+    module: 'chat',
+    action: 'post',
+    description: 'Post and edit your own chat messages',
+  },
   {
     module: 'chat',
     action: 'moderate',
@@ -531,7 +599,8 @@ const permissionCatalog: Array<{
   {
     module: 'audit-flags',
     action: 'manage',
-    description: 'Review, assign, resolve and dismiss audit flags and run scans',
+    description:
+      'Review, assign, resolve and dismiss audit flags and run scans',
   },
 ];
 
@@ -1005,7 +1074,11 @@ async function main() {
     });
 
     const existingMembership = await prisma.projectMember.findFirst({
-      where: { projectId: project.id, employeeId: seedEmployee.id, isActive: true },
+      where: {
+        projectId: project.id,
+        employeeId: seedEmployee.id,
+        isActive: true,
+      },
     });
     if (!existingMembership) {
       await prisma.projectMember.create({
@@ -1032,7 +1105,11 @@ async function main() {
       'Test authentication',
     ];
 
-    for (const [index, name] of ['Development', 'Design', 'Marketing'].entries()) {
+    for (const [index, name] of [
+      'Development',
+      'Design',
+      'Marketing',
+    ].entries()) {
       const existingBoard = await prisma.board.findFirst({
         where: { projectId: project.id, name },
       });
@@ -1041,7 +1118,12 @@ async function main() {
       }
 
       const board = await prisma.board.create({
-        data: { projectId: project.id, name, position: index, createdBy: seedEmployee.userId },
+        data: {
+          projectId: project.id,
+          name,
+          position: index,
+          createdBy: seedEmployee.userId,
+        },
       });
 
       const groups = await Promise.all(
@@ -1070,7 +1152,9 @@ async function main() {
       }
     }
 
-    console.log(`Seeded sample project "${project.name}" with boards and tasks`);
+    console.log(
+      `Seeded sample project "${project.name}" with boards and tasks`,
+    );
   }
 
   await prisma.$disconnect();

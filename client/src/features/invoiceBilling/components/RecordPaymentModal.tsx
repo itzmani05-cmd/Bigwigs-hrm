@@ -15,7 +15,10 @@ import {
   type PaymentMethod,
 } from '@/features/invoiceBilling/api/billing'
 import { formatDate } from '@/shared/utils/format'
-import { billingInputClass as inputClass, billingLabelClass as labelClass } from '@/features/invoiceBilling/utils/formStyles'
+import {
+  billingInputClass as inputClass,
+  billingLabelClass as labelClass,
+} from '@/features/invoiceBilling/utils/formStyles'
 
 const round2 = (value: number) => Math.round(value * 100) / 100
 const num = (value: string) => {
@@ -130,7 +133,12 @@ const RecordPaymentModal = ({ initialClientId, initialInvoiceId, onClose, onReco
   const clients = clientsQuery.data ?? []
 
   return (
-    <Modal title="Record Payment" subtitle="Log money received from a client." onClose={onClose} widthClassName="max-w-2xl">
+    <Modal
+      title="Record Payment"
+      subtitle="Log money received from a client."
+      onClose={onClose}
+      widthClassName="max-w-2xl"
+    >
       <div className="space-y-4">
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
           <div>
@@ -151,7 +159,12 @@ const RecordPaymentModal = ({ initialClientId, initialInvoiceId, onClose, onReco
           </div>
           <div>
             <label className={labelClass}>Payment Date</label>
-            <input type="date" value={paymentDate} onChange={(e) => setPaymentDate(e.target.value)} className={inputClass} />
+            <input
+              type="date"
+              value={paymentDate}
+              onChange={(e) => setPaymentDate(e.target.value)}
+              className={inputClass}
+            />
           </div>
           <div>
             <label className={labelClass}>Amount Received (₹)</label>

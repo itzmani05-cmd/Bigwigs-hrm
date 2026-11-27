@@ -12,7 +12,13 @@ interface AssetDetailDrawerProps {
   onReturn: () => void
 }
 
-const AssetDetailDrawer = ({ asset, onClose, onReportIssue, onRequestReplacement, onReturn }: AssetDetailDrawerProps) => {
+const AssetDetailDrawer = ({
+  asset,
+  onClose,
+  onReportIssue,
+  onRequestReplacement,
+  onReturn,
+}: AssetDetailDrawerProps) => {
   const meta = categoryMeta(asset.category.code)
   const CategoryIcon = meta.icon
   const status = myAssetStatus(asset)
@@ -60,7 +66,9 @@ const AssetDetailDrawer = ({ asset, onClose, onReportIssue, onRequestReplacement
         <span className={`flex h-14 w-14 shrink-0 items-center justify-center rounded-control ${meta.tone}`}>
           <CategoryIcon size={26} />
         </span>
-        <span className={`inline-flex items-center rounded-full px-2.5 py-1 text-xs font-semibold ${status.style}`}>{status.label}</span>
+        <span className={`inline-flex items-center rounded-full px-2.5 py-1 text-xs font-semibold ${status.style}`}>
+          {status.label}
+        </span>
       </div>
 
       <dl className="mt-5 space-y-2.5 text-sm">

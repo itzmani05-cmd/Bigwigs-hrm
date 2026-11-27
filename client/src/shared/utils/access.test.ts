@@ -2,7 +2,10 @@ import { describe, expect, it } from 'vitest'
 import type { CurrentUserProfile } from '@/shared/types/api'
 import { BILLING_PAGE_PERMISSIONS, canManageAssets, canUseBilling, canUseCompanySetup, canUseMyAssets } from './access'
 
-const has = (...keys: string[]) => (key: string) => keys.includes(key)
+const has =
+  (...keys: string[]) =>
+  (key: string) =>
+    keys.includes(key)
 const profile = (over: Partial<CurrentUserProfile> = {}) =>
   ({ employeeId: 'emp-1', roles: ['Employee'], permissions: [], ...over }) as CurrentUserProfile
 

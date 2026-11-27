@@ -8,7 +8,6 @@ import { Modal } from '@/shared/components/ui/Modal'
 import { formatDate } from '@/shared/utils/format'
 import { inputClass } from '@/shared/components/ui/formStyles'
 
-
 const labelClass = 'mb-1 block text-sm font-semibold text-on-surface'
 
 const employeeName = (employee: { firstName: string; lastName: string | null; displayName?: string | null }) =>
@@ -30,12 +29,20 @@ interface ManualAttendanceModalProps {
  * Lets HR record a check-in and/or check-out on an employee's behalf when they
  * forgot. Times are entered as company-timezone wall-clock times.
  */
-const ManualAttendanceModal = ({ record, employees, defaultDate, defaultEmployeeId, onClose }: ManualAttendanceModalProps) => {
+const ManualAttendanceModal = ({
+  record,
+  employees,
+  defaultDate,
+  defaultEmployeeId,
+  onClose,
+}: ManualAttendanceModalProps) => {
   const queryClient = useQueryClient()
   const isEdit = Boolean(record)
 
   const [employeeId, setEmployeeId] = useState(record?.employeeId ?? defaultEmployeeId ?? '')
-  const [date, setDate] = useState(record ? record.attendanceDate.slice(0, 10) : (defaultDate ?? todayKeyInCompanyZone()))
+  const [date, setDate] = useState(
+    record ? record.attendanceDate.slice(0, 10) : (defaultDate ?? todayKeyInCompanyZone()),
+  )
   const [checkIn, setCheckIn] = useState(record?.checkInAt ? timeInCompanyZone(record.checkInAt) : '')
   const [checkOut, setCheckOut] = useState(record?.checkOutAt ? timeInCompanyZone(record.checkOutAt) : '')
   const [reason, setReason] = useState('')
@@ -71,7 +78,11 @@ const ManualAttendanceModal = ({ record, employees, defaultDate, defaultEmployee
   const canSubmit =
     Boolean(employeeId && date && checkIn) && reason.trim().length >= 3 && !checkOutBeforeIn && !mutation.isPending
 
-  const title = !record ? 'Mark Attendance' : record.checkInAt && !record.checkOutAt ? 'Check Out Employee' : 'Edit Attendance'
+  const title = !record
+    ? 'Mark Attendance'
+    : record.checkInAt && !record.checkOutAt
+      ? 'Check Out Employee'
+      : 'Edit Attendance'
   // Who and which day are already known when the form opens, so the subtitle says it instead of asking again.
   const chosen = employees?.find((employee) => employee.id === employeeId)
   const subtitle = record?.employee
@@ -82,7 +93,9 @@ const ManualAttendanceModal = ({ record, employees, defaultDate, defaultEmployee
 
   const durationMinutes =
     checkIn && checkOut && !checkOutBeforeIn
-      ? (Number(checkOut.slice(0, 2)) * 60 + Number(checkOut.slice(3)) - (Number(checkIn.slice(0, 2)) * 60 + Number(checkIn.slice(3))))
+      ? Number(checkOut.slice(0, 2)) * 60 +
+        Number(checkOut.slice(3)) -
+        (Number(checkIn.slice(0, 2)) * 60 + Number(checkIn.slice(3)))
       : null
   const REASONS = ['Forgot to check in', 'Forgot to check out', 'System issue', 'Worked off-site']
 
@@ -159,10 +172,15 @@ const ManualAttendanceModal = ({ record, employees, defaultDate, defaultEmployee
                 className={inputClass}
               />
             </div>
-            {checkOutBeforeIn && <p className="col-span-2 text-xs text-danger-text">Check-out must be after check-in.</p>}
+            {checkOutBeforeIn && (
+              <p className="col-span-2 text-xs text-danger-text">Check-out must be after check-in.</p>
+            )}
             {durationMinutes !== null && (
               <p className="col-span-2 text-xs text-on-surface-variant">
-                Total time: <span className="font-semibold text-on-surface">{Math.floor(durationMinutes / 60)}h {durationMinutes % 60}m</span>
+                Total time:{' '}
+                <span className="font-semibold text-on-surface">
+                  {Math.floor(durationMinutes / 60)}h {durationMinutes % 60}m
+                </span>
               </p>
             )}
           </div>

@@ -24,7 +24,11 @@ const OnboardingList = () => {
   const [filter, setFilter] = useState<Filter>('ALL')
   const [open, setOpen] = useState<ChecklistSummary | null>(null)
 
-  const { data = [], isLoading, error } = useQuery({
+  const {
+    data = [],
+    isLoading,
+    error,
+  } = useQuery({
     queryKey: ['checklists', 'list', 'ONBOARDING'],
     queryFn: () => fetchChecklists('ONBOARDING'),
   })
@@ -103,7 +107,10 @@ const OnboardingList = () => {
                           aria-valuemax={100}
                           aria-label={`${row.employee.name} onboarding progress`}
                         >
-                          <GrowBar className="h-full rounded-full bg-primary" style={{ width: `${row.progress.percent}%` }} />
+                          <GrowBar
+                            className="h-full rounded-full bg-primary"
+                            style={{ width: `${row.progress.percent}%` }}
+                          />
                         </div>
                         <span className="text-caption font-semibold tabular-nums text-on-surface">
                           {row.progress.done}/{row.progress.total}
@@ -116,7 +123,10 @@ const OnboardingList = () => {
                       </div>
                     </td>
                     <td className="px-5 py-3">
-                      <Badge status={row.status === 'COMPLETED' ? 'COMPLETED' : 'IN_PROGRESS'} label={row.status === 'COMPLETED' ? 'Completed' : 'In progress'} />
+                      <Badge
+                        status={row.status === 'COMPLETED' ? 'COMPLETED' : 'IN_PROGRESS'}
+                        label={row.status === 'COMPLETED' ? 'Completed' : 'In progress'}
+                      />
                     </td>
                   </tr>
                 ))}

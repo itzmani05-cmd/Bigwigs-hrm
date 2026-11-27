@@ -1,4 +1,17 @@
-import { Archive, Armchair, Box, Keyboard, LampDesk, Laptop, Monitor, MousePointer2, Printer, RectangleHorizontal, Smartphone, type LucideIcon } from 'lucide-react'
+import {
+  Archive,
+  Armchair,
+  Box,
+  Keyboard,
+  LampDesk,
+  Laptop,
+  Monitor,
+  MousePointer2,
+  Printer,
+  RectangleHorizontal,
+  Smartphone,
+  type LucideIcon,
+} from 'lucide-react'
 import type { AssetRequestStatus, AssetStatus } from '@/features/assets/api/assets'
 
 // Categories are kinds of thing, not states, so they use the neutral/categorical
@@ -22,8 +35,7 @@ const CATEGORY_META: Record<string, { icon: LucideIcon; tone: string }> = {
   CAB: { icon: Archive, tone: FURNITURE },
 }
 
-export const categoryMeta = (code: string | undefined) =>
-  (code && CATEGORY_META[code]) || { icon: Box, tone: OFFICE }
+export const categoryMeta = (code: string | undefined) => (code && CATEGORY_META[code]) || { icon: Box, tone: OFFICE }
 
 export const STATUS_STYLES: Record<AssetStatus, string> = {
   ASSIGNED: 'bg-primary/10 text-primary',

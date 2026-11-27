@@ -12,38 +12,17 @@ interface FormFieldProps extends InputHTMLAttributes<HTMLInputElement> {
 }
 
 const FormField = forwardRef<HTMLInputElement, FormFieldProps>(
-  (
-    {
-      label,
-      required,
-      icon,
-      error,
-      hint,
-      labelRight,
-      rightElement,
-      className,
-      id,
-      ...props
-    },
-    ref,
-  ) => {
+  ({ label, required, icon, error, hint, labelRight, rightElement, className, id, ...props }, ref) => {
     const messageId = id ? `${id}-message` : undefined
 
     return (
       <div>
         <div className="flex items-center justify-between gap-3">
-          <label
-            htmlFor={id}
-            className="flex items-center gap-1 text-base font-semibold text-on-surface"
-          >
+          <label htmlFor={id} className="flex items-center gap-1 text-base font-semibold text-on-surface">
             {label}
 
             {required && (
-              <span
-                className="text-danger-text"
-                title="Required"
-                aria-hidden="true"
-              >
+              <span className="text-danger-text" title="Required" aria-hidden="true">
                 *
               </span>
             )}
@@ -54,7 +33,11 @@ const FormField = forwardRef<HTMLInputElement, FormFieldProps>(
 
         <div className="relative mt-1.5">
           {icon && (
-            <span className={`pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 ${error ? 'text-danger-text' : 'text-outline'}`}>{icon}</span>
+            <span
+              className={`pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 ${error ? 'text-danger-text' : 'text-outline'}`}
+            >
+              {icon}
+            </span>
           )}
 
           <input
@@ -70,15 +53,15 @@ const FormField = forwardRef<HTMLInputElement, FormFieldProps>(
             }`}
           />
 
-          {rightElement && (
-            <span className="absolute right-3 top-1/2 -translate-y-1/2">
-              {rightElement}
-            </span>
-          )}
+          {rightElement && <span className="absolute right-3 top-1/2 -translate-y-1/2">{rightElement}</span>}
         </div>
 
         {error ? (
-          <p id={messageId} role="alert" className="mt-1.5 flex items-center gap-1.5 text-sm font-medium text-danger-text">
+          <p
+            id={messageId}
+            role="alert"
+            className="mt-1.5 flex items-center gap-1.5 text-sm font-medium text-danger-text"
+          >
             <CircleAlert size={13} strokeWidth={2} aria-hidden="true" className="shrink-0" />
             {error}
           </p>

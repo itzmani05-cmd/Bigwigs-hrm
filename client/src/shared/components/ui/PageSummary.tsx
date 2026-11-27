@@ -14,7 +14,9 @@ interface SummaryItem {
  * the line only appears when there is something worth reading.
  */
 const PageSummary = ({ items, className = '' }: { items: SummaryItem[]; className?: string }) => {
-  const shown = items.filter((item) => item.value !== 0 && item.value !== '0' && item.value !== undefined && item.value !== null)
+  const shown = items.filter(
+    (item) => item.value !== 0 && item.value !== '0' && item.value !== undefined && item.value !== null,
+  )
   if (shown.length === 0) return null
   return (
     <p className={`text-sm text-on-surface-variant ${className}`}>

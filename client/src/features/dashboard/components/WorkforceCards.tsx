@@ -177,7 +177,13 @@ export const TodayAttendanceSummaryCard = () => {
             {STATUS_ROWS.map((row, index) => {
               const count = statusCounts.get(row.key) ?? 0
               return count && activeCount ? (
-                <GrowBar key={row.key} className={row.dot} style={{ width: `${(count / activeCount) * 100}%` }} title={`${row.label}: ${count}`} delay={index * 0.1} />
+                <GrowBar
+                  key={row.key}
+                  className={row.dot}
+                  style={{ width: `${(count / activeCount) * 100}%` }}
+                  title={`${row.label}: ${count}`}
+                  delay={index * 0.1}
+                />
               ) : null
             })}
           </div>
@@ -191,7 +197,9 @@ export const TodayAttendanceSummaryCard = () => {
                     to={`/attendance/team?status=${row.key}`}
                     className="block h-full rounded-control border border-transparent bg-surface-container-low px-3 py-2.5 transition hover:bg-surface-container"
                   >
-                    <p className={`text-xl font-bold tabular-nums ${count ? 'text-on-surface' : 'text-outline'}`}>{count}</p>
+                    <p className={`text-xl font-bold tabular-nums ${count ? 'text-on-surface' : 'text-outline'}`}>
+                      {count}
+                    </p>
                     <p className="mt-0.5 text-xs text-on-surface-variant">{row.label}</p>
                   </Link>
                 </li>
@@ -202,7 +210,9 @@ export const TodayAttendanceSummaryCard = () => {
                 to="/attendance/team"
                 className="block h-full rounded-control border border-dashed border-border-base px-3 py-2.5 transition hover:bg-surface-container-low"
               >
-                <p className={`text-xl font-bold tabular-nums ${notCheckedIn ? 'text-on-surface' : 'text-outline'}`}>{notCheckedIn}</p>
+                <p className={`text-xl font-bold tabular-nums ${notCheckedIn ? 'text-on-surface' : 'text-outline'}`}>
+                  {notCheckedIn}
+                </p>
                 <p className="mt-0.5 text-xs text-on-surface-variant">Not checked in</p>
               </Link>
             </li>
@@ -221,13 +231,15 @@ export const NewJoinersCard = () => {
 
   if (!allowed) return null
 
-  const joiners = [...(employees.data ?? [])]
-    .sort((a, b) => b.joiningDate.localeCompare(a.joiningDate))
-    .slice(0, 5)
+  const joiners = [...(employees.data ?? [])].sort((a, b) => b.joiningDate.localeCompare(a.joiningDate)).slice(0, 5)
 
   return (
     <Card>
-      <CardHeader title="New Joiners" subtitle="Most recent people to join the company." action={<ViewAll to="/employees" />} />
+      <CardHeader
+        title="New Joiners"
+        subtitle="Most recent people to join the company."
+        action={<ViewAll to="/employees" />}
+      />
       {employees.isLoading ? (
         <ListSkeleton rows={5} label="Loading new joiners" />
       ) : joiners.length === 0 ? (
@@ -237,7 +249,12 @@ export const NewJoinersCard = () => {
           {joiners.map((employee, index) => (
             <li key={employee.id}>
               <Link to={`/employees/${employee.id}`} className="flex items-center gap-3 py-2.5 hover:text-primary">
-                <Avatar name={personName(employee)} src={employeePhotoSrc(employee.id, employee.profilePhotoUrl)} seed={index} size="sm" />
+                <Avatar
+                  name={personName(employee)}
+                  src={employeePhotoSrc(employee.id, employee.profilePhotoUrl)}
+                  seed={index}
+                  size="sm"
+                />
                 <div className="min-w-0 flex-1">
                   <p className="truncate text-sm font-semibold text-on-surface">{personName(employee)}</p>
                   <p className="truncate text-xs text-on-surface-variant">

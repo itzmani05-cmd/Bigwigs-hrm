@@ -52,7 +52,9 @@ const thresholdText = (rule: StatutoryRuleRow) => {
       : `${formatInr(rule.minimumSalary ?? 0)} and above`
   }
   if (rule.wageCeiling === null) return '—'
-  return rule.type === 'ESI' ? `Gross up to ${formatInr(rule.wageCeiling)}` : `${formatInr(rule.wageCeiling)} wage ceiling`
+  return rule.type === 'ESI'
+    ? `Gross up to ${formatInr(rule.wageCeiling)}`
+    : `${formatInr(rule.wageCeiling)} wage ceiling`
 }
 
 const RuleModal = ({ rule, onClose }: { rule: StatutoryRuleRow | null; onClose: () => void }) => {
@@ -65,7 +67,9 @@ const RuleModal = ({ rule, onClose }: { rule: StatutoryRuleRow | null; onClose: 
   const [employerRate, setEmployerRate] = useState(rule?.employerRate?.toString() ?? '')
   const [wageCeiling, setWageCeiling] = useState(rule?.wageCeiling?.toString() ?? '')
   const [stateCode, setStateCode] = useState(rule?.stateCode ?? '')
-  const [authorityName, setAuthorityName] = useState(rule?.source === 'PROFESSIONAL_TAX' ? rule.name.replace('Professional Tax - ', '') : '')
+  const [authorityName, setAuthorityName] = useState(
+    rule?.source === 'PROFESSIONAL_TAX' ? rule.name.replace('Professional Tax - ', '') : '',
+  )
   const [minimumSalary, setMinimumSalary] = useState(rule?.minimumSalary?.toString() ?? '')
   const [maximumSalary, setMaximumSalary] = useState(rule?.maximumSalary?.toString() ?? '')
   const [taxAmount, setTaxAmount] = useState(rule?.taxAmount?.toString() ?? '')
@@ -147,25 +151,54 @@ const RuleModal = ({ rule, onClose }: { rule: StatutoryRuleRow | null; onClose: 
           <>
             <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
               <Field label="State code" hint="Matched against the employee's state">
-                <input value={stateCode} onChange={(e) => setStateCode(e.target.value.toUpperCase())} className={inputClass} placeholder="TN" />
+                <input
+                  value={stateCode}
+                  onChange={(e) => setStateCode(e.target.value.toUpperCase())}
+                  className={inputClass}
+                  placeholder="TN"
+                />
               </Field>
               <Field label="State name">
-                <input value={authorityName} onChange={(e) => setAuthorityName(e.target.value)} className={inputClass} placeholder="Tamil Nadu" />
+                <input
+                  value={authorityName}
+                  onChange={(e) => setAuthorityName(e.target.value)}
+                  className={inputClass}
+                  placeholder="Tamil Nadu"
+                />
               </Field>
             </div>
             <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
               <Field label="Min. monthly gross">
-                <input value={minimumSalary} onChange={(e) => setMinimumSalary(e.target.value)} className={inputClass} inputMode="decimal" />
+                <input
+                  value={minimumSalary}
+                  onChange={(e) => setMinimumSalary(e.target.value)}
+                  className={inputClass}
+                  inputMode="decimal"
+                />
               </Field>
               <Field label="Max. (optional)">
-                <input value={maximumSalary} onChange={(e) => setMaximumSalary(e.target.value)} className={inputClass} inputMode="decimal" />
+                <input
+                  value={maximumSalary}
+                  onChange={(e) => setMaximumSalary(e.target.value)}
+                  className={inputClass}
+                  inputMode="decimal"
+                />
               </Field>
               <Field label="Tax amount">
-                <input value={taxAmount} onChange={(e) => setTaxAmount(e.target.value)} className={inputClass} inputMode="decimal" />
+                <input
+                  value={taxAmount}
+                  onChange={(e) => setTaxAmount(e.target.value)}
+                  className={inputClass}
+                  inputMode="decimal"
+                />
               </Field>
             </div>
             <Field label="Collected" hint="Half-yearly is deducted in September and March; yearly in March.">
-              <select value={frequency} onChange={(e) => setFrequency(e.target.value as 'MONTHLY')} className={`${payrollSelectClass} w-full`}>
+              <select
+                value={frequency}
+                onChange={(e) => setFrequency(e.target.value as 'MONTHLY')}
+                className={`${payrollSelectClass} w-full`}
+              >
                 <option value="MONTHLY">Monthly</option>
                 <option value="HALF_YEARLY">Half-yearly</option>
                 <option value="YEARLY">Yearly</option>
@@ -176,28 +209,54 @@ const RuleModal = ({ rule, onClose }: { rule: StatutoryRuleRow | null; onClose: 
           <>
             <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
               <Field label="Name">
-                <input value={name} onChange={(e) => setName(e.target.value)} className={inputClass} placeholder="Employees' Provident Fund" />
+                <input
+                  value={name}
+                  onChange={(e) => setName(e.target.value)}
+                  className={inputClass}
+                  placeholder="Employees' Provident Fund"
+                />
               </Field>
               <Field label="Rule version">
-                <input value={ruleVersion} onChange={(e) => setRuleVersion(e.target.value)} className={inputClass} placeholder="EPF-2025" />
+                <input
+                  value={ruleVersion}
+                  onChange={(e) => setRuleVersion(e.target.value)}
+                  className={inputClass}
+                  placeholder="EPF-2025"
+                />
               </Field>
             </div>
             {type !== 'TDS' && (
               <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
                 <Field label="Employee rate %">
-                  <input value={employeeRate} onChange={(e) => setEmployeeRate(e.target.value)} className={inputClass} inputMode="decimal" />
+                  <input
+                    value={employeeRate}
+                    onChange={(e) => setEmployeeRate(e.target.value)}
+                    className={inputClass}
+                    inputMode="decimal"
+                  />
                 </Field>
                 <Field label="Employer rate %">
-                  <input value={employerRate} onChange={(e) => setEmployerRate(e.target.value)} className={inputClass} inputMode="decimal" />
+                  <input
+                    value={employerRate}
+                    onChange={(e) => setEmployerRate(e.target.value)}
+                    className={inputClass}
+                    inputMode="decimal"
+                  />
                 </Field>
                 <Field label={type === 'ESI' ? 'Gross ceiling' : 'Wage ceiling'}>
-                  <input value={wageCeiling} onChange={(e) => setWageCeiling(e.target.value)} className={inputClass} inputMode="decimal" />
+                  <input
+                    value={wageCeiling}
+                    onChange={(e) => setWageCeiling(e.target.value)}
+                    className={inputClass}
+                    inputMode="decimal"
+                  />
                 </Field>
               </div>
             )}
             {type === 'TDS' && (
               <p className="rounded-control bg-info/5 px-3 py-2 text-xs text-info-text">
-                TDS uses the income-tax slabs built into payroll. While this rule is active, TDS is deducted every month.
+                TDS uses the income-tax slabs built into payroll. While this rule is active, TDS is deducted every
+                month.
               </p>
             )}
           </>
@@ -205,10 +264,20 @@ const RuleModal = ({ rule, onClose }: { rule: StatutoryRuleRow | null; onClose: 
 
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
           <Field label="Effective from">
-            <input type="date" value={effectiveFrom} onChange={(e) => setEffectiveFrom(e.target.value)} className={inputClass} />
+            <input
+              type="date"
+              value={effectiveFrom}
+              onChange={(e) => setEffectiveFrom(e.target.value)}
+              className={inputClass}
+            />
           </Field>
           <Field label="Effective to (optional)">
-            <input type="date" value={effectiveTo} onChange={(e) => setEffectiveTo(e.target.value)} className={inputClass} />
+            <input
+              type="date"
+              value={effectiveTo}
+              onChange={(e) => setEffectiveTo(e.target.value)}
+              className={inputClass}
+            />
           </Field>
         </div>
         {!isPt && (
@@ -341,20 +410,35 @@ const StatutoryRulesPageContent = () => {
                         <p className="font-semibold text-on-surface">{rule.name}</p>
                         {rule.ruleVersion && <p className="text-xs text-on-surface-variant">{rule.ruleVersion}</p>}
                       </td>
-                      <td className="px-5 py-3"><Badge status={rule.type} /></td>
+                      <td className="px-5 py-3">
+                        <Badge status={rule.type} />
+                      </td>
                       <td className="px-5 py-3 text-on-surface-variant">{thresholdText(rule)}</td>
                       <td className="px-5 py-3 text-on-surface-variant">{rateText(rule)}</td>
                       <td className="px-5 py-3 text-on-surface-variant">{formatDate(rule.effectiveFrom)}</td>
                       <td className="px-5 py-3 text-on-surface-variant">{formatDate(rule.effectiveTo)}</td>
-                      <td className="px-5 py-3"><Badge status={rule.status} /></td>
+                      <td className="px-5 py-3">
+                        <Badge status={rule.status} />
+                      </td>
                       {canManage && (
                         <td className="px-5 py-3">
                           <div className="flex justify-end">
                             <RowMenu
                               label={`Actions for ${rule.name}`}
                               items={[
-                                { label: 'Edit', icon: Pencil, onSelect: () => setEditing(rule), ariaLabel: `Edit ${rule.name}` },
-                                { label: 'Delete', icon: Trash2, danger: true, onSelect: () => remove(rule), ariaLabel: `Delete ${rule.name}` },
+                                {
+                                  label: 'Edit',
+                                  icon: Pencil,
+                                  onSelect: () => setEditing(rule),
+                                  ariaLabel: `Edit ${rule.name}`,
+                                },
+                                {
+                                  label: 'Delete',
+                                  icon: Trash2,
+                                  danger: true,
+                                  onSelect: () => remove(rule),
+                                  ariaLabel: `Delete ${rule.name}`,
+                                },
                               ]}
                             />
                           </div>

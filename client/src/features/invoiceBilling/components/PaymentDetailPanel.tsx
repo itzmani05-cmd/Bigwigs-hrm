@@ -1,4 +1,12 @@
-import { PAYMENT_METHOD_LABEL, deletePayment, fetchPayment, formatInr, invalidateBilling, type PaymentStatus, updatePaymentStatus } from '@/features/invoiceBilling/api/billing'
+import {
+  PAYMENT_METHOD_LABEL,
+  deletePayment,
+  fetchPayment,
+  formatInr,
+  invalidateBilling,
+  type PaymentStatus,
+  updatePaymentStatus,
+} from '@/features/invoiceBilling/api/billing'
 import ApplyAdvanceModal from '@/features/invoiceBilling/components/ApplyAdvanceModal'
 import { useBillingAccess } from '@/features/invoiceBilling/hooks/useBillingAccess'
 import { STATUS_LABEL, statusBadge } from '@/features/invoiceBilling/utils/paymentStatus'
@@ -19,7 +27,11 @@ export const PaymentDetailPanel = ({ paymentNo, onDeleted }: { paymentNo: string
   const confirm = useConfirm()
   const can = useBillingAccess()
   const [applying, setApplying] = useState(false)
-  const { data: payment, isLoading, error } = useQuery({
+  const {
+    data: payment,
+    isLoading,
+    error,
+  } = useQuery({
     queryKey: ['payments', 'detail', paymentNo],
     queryFn: () => fetchPayment(paymentNo),
   })
@@ -45,7 +57,12 @@ export const PaymentDetailPanel = ({ paymentNo, onDeleted }: { paymentNo: string
     onError: (err) => toastApiError(err, 'Could not delete the payment.'),
   })
 
-  if (isLoading) return <CardSkeleton label="Loading payment"><DetailRowsSkeleton label="Loading payment" /></CardSkeleton>
+  if (isLoading)
+    return (
+      <CardSkeleton label="Loading payment">
+        <DetailRowsSkeleton label="Loading payment" />
+      </CardSkeleton>
+    )
   if (!payment) return <ErrorState message={getApiErrorMessage(error, 'Could not load this payment.')} />
 
   const badge = statusBadge(payment.status)
@@ -59,7 +76,8 @@ export const PaymentDetailPanel = ({ paymentNo, onDeleted }: { paymentNo: string
   const markFailed = async () => {
     const ok = await confirm({
       title: `Mark ${payment.paymentNo} as failed?`,
-      message: 'Use this when the money never arrived, e.g. a bounced cheque. This is final and cannot be changed later.',
+      message:
+        'Use this when the money never arrived, e.g. a bounced cheque. This is final and cannot be changed later.',
       confirmLabel: 'Mark Failed',
     })
     if (ok) statusMutation.mutate('FAILED')
@@ -124,54 +142,55 @@ export const PaymentDetailPanel = ({ paymentNo, onDeleted }: { paymentNo: string
           </div>
         )}
 
-        {(can.updatePayment || can.deletePayment) && (payment.status === 'PENDING' || payment.status === 'COMPLETED') && (
-          <div className="mt-4 flex flex-wrap gap-2 border-t border-border-base pt-4">
-            {payment.status === 'PENDING' && (
-              <>
-                {can.updatePayment && (
-                  <button
-                    type="button"
-                    disabled={busy}
-                    onClick={() => statusMutation.mutate('COMPLETED')}
-                    className="rounded-control bg-primary px-3 py-1.5 text-sm font-semibold text-on-primary transition hover:bg-primary-container disabled:opacity-50"
-                  >
-                    Mark Cleared
-                  </button>
-                )}
-                {can.updatePayment && (
-                  <button
-                    type="button"
-                    disabled={busy}
-                    onClick={markFailed}
-                    className="rounded-control border border-border-base px-3 py-1.5 text-sm font-semibold text-on-surface disabled:opacity-50"
-                  >
-                    Mark Failed
-                  </button>
-                )}
-                {can.deletePayment && (
-                  <button
-                    type="button"
-                    disabled={busy}
-                    onClick={removePayment}
-                    className="rounded-control border border-danger/30 px-3 py-1.5 text-sm font-semibold text-danger-text transition hover:bg-danger/10 disabled:opacity-50"
-                  >
-                    Delete
-                  </button>
-                )}
-              </>
-            )}
-            {payment.status === 'COMPLETED' && can.updatePayment && (
-              <button
-                type="button"
-                disabled={busy}
-                onClick={reversePayment}
-                className="rounded-control border border-danger/30 px-3 py-1.5 text-sm font-semibold text-danger-text transition hover:bg-danger/10 disabled:opacity-50"
-              >
-                Reverse Payment
-              </button>
-            )}
-          </div>
-        )}
+        {(can.updatePayment || can.deletePayment) &&
+          (payment.status === 'PENDING' || payment.status === 'COMPLETED') && (
+            <div className="mt-4 flex flex-wrap gap-2 border-t border-border-base pt-4">
+              {payment.status === 'PENDING' && (
+                <>
+                  {can.updatePayment && (
+                    <button
+                      type="button"
+                      disabled={busy}
+                      onClick={() => statusMutation.mutate('COMPLETED')}
+                      className="rounded-control bg-primary px-3 py-1.5 text-sm font-semibold text-on-primary transition hover:bg-primary-container disabled:opacity-50"
+                    >
+                      Mark Cleared
+                    </button>
+                  )}
+                  {can.updatePayment && (
+                    <button
+                      type="button"
+                      disabled={busy}
+                      onClick={markFailed}
+                      className="rounded-control border border-border-base px-3 py-1.5 text-sm font-semibold text-on-surface disabled:opacity-50"
+                    >
+                      Mark Failed
+                    </button>
+                  )}
+                  {can.deletePayment && (
+                    <button
+                      type="button"
+                      disabled={busy}
+                      onClick={removePayment}
+                      className="rounded-control border border-danger/30 px-3 py-1.5 text-sm font-semibold text-danger-text transition hover:bg-danger/10 disabled:opacity-50"
+                    >
+                      Delete
+                    </button>
+                  )}
+                </>
+              )}
+              {payment.status === 'COMPLETED' && can.updatePayment && (
+                <button
+                  type="button"
+                  disabled={busy}
+                  onClick={reversePayment}
+                  className="rounded-control border border-danger/30 px-3 py-1.5 text-sm font-semibold text-danger-text transition hover:bg-danger/10 disabled:opacity-50"
+                >
+                  Reverse Payment
+                </button>
+              )}
+            </div>
+          )}
       </div>
 
       <section className="border-t border-border-base px-5 py-4">

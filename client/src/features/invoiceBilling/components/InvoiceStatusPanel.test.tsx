@@ -33,6 +33,8 @@ describe('InvoiceStatusPanel', () => {
     donut.mockClear()
     render(<InvoiceStatusPanel data={ENTRIES} total={3} heightClass="h-40" innerRadius={50} outerRadius={70} />)
     await screen.findByTestId('status-donut')
-    expect(donut).toHaveBeenCalledWith(expect.objectContaining({ heightClass: 'h-40', innerRadius: 50, outerRadius: 70 }))
+    expect(donut).toHaveBeenCalledWith(
+      expect.objectContaining({ heightClass: 'h-40', innerRadius: 50, outerRadius: 70 }),
+    )
   })
 })

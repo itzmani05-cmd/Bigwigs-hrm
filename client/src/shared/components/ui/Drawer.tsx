@@ -45,7 +45,9 @@ export const Drawer = ({
       >
         <div className="flex items-start justify-between gap-2 border-b border-border-base px-5 py-3">
           <div className="min-w-0">
-            <h2 id={titleId} className="text-base font-bold text-on-surface">{title}</h2>
+            <h2 id={titleId} className="text-base font-bold text-on-surface">
+              {title}
+            </h2>
             {subtitle && <div className="mt-0.5 text-sm text-on-surface-variant">{subtitle}</div>}
           </div>
           <div className="flex shrink-0 items-center gap-1">

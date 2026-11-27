@@ -13,7 +13,12 @@ interface DayItemsModalProps {
 }
 
 const DayItemsModal = ({ date, items, onSelect, onClose }: DayItemsModalProps) => (
-  <Modal title={format(date, 'EEEE, d MMMM yyyy')} subtitle={`${items.length} item${items.length === 1 ? '' : 's'}`} onClose={onClose} widthClassName="max-w-md">
+  <Modal
+    title={format(date, 'EEEE, d MMMM yyyy')}
+    subtitle={`${items.length} item${items.length === 1 ? '' : 's'}`}
+    onClose={onClose}
+    widthClassName="max-w-md"
+  >
     <ul className="space-y-1.5">
       {items.map((item) => (
         <li key={item.key}>

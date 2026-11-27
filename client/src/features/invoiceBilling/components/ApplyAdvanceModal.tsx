@@ -84,7 +84,8 @@ const ApplyAdvanceModal = ({ payment, onClose }: { payment: PaymentDetail; onClo
     for (const inv of openInvoices) {
       const value = num(applied[inv.id] ?? '')
       if (value < 0) return `${inv.invoiceNo}: amount cannot be negative.`
-      if (value > maxFor(inv.id, inv.balanceDue)) return `${inv.invoiceNo} has only ${formatInr(maxFor(inv.id, inv.balanceDue))} due.`
+      if (value > maxFor(inv.id, inv.balanceDue))
+        return `${inv.invoiceNo} has only ${formatInr(maxFor(inv.id, inv.balanceDue))} due.`
     }
     if (remaining < 0) return 'Applied amounts add up to more than the payment.'
     return null
@@ -108,7 +109,8 @@ const ApplyAdvanceModal = ({ payment, onClose }: { payment: PaymentDetail; onClo
       <div className="space-y-4">
         {fixed.length > 0 && (
           <p className="rounded-control bg-surface-container-low px-3 py-2 text-sm text-on-surface-variant">
-            Already applied to {fixed.map((a) => a.invoiceNo).join(', ')} ({formatInr(fixedTotal)}). That stays as it is.
+            Already applied to {fixed.map((a) => a.invoiceNo).join(', ')} ({formatInr(fixedTotal)}). That stays as it
+            is.
           </p>
         )}
 
@@ -130,7 +132,8 @@ const ApplyAdvanceModal = ({ payment, onClose }: { payment: PaymentDetail; onClo
             <p className="text-sm text-on-surface-variant">Loading invoices...</p>
           ) : openInvoices.length === 0 ? (
             <p className="rounded-control bg-surface-container-low px-3 py-3 text-sm text-on-surface-variant">
-              This client has no unpaid invoices right now. Create and send an invoice first, then apply this advance to it.
+              This client has no unpaid invoices right now. Create and send an invoice first, then apply this advance to
+              it.
             </p>
           ) : (
             <div className="divide-y divide-border-base rounded-control border border-border-base">
@@ -163,7 +166,9 @@ const ApplyAdvanceModal = ({ payment, onClose }: { payment: PaymentDetail; onClo
             </span>
             <span>
               Left as advance{' '}
-              <span className={`font-semibold ${remaining < 0 ? 'text-danger-text' : 'text-on-surface'}`}>{formatInr(remaining)}</span>
+              <span className={`font-semibold ${remaining < 0 ? 'text-danger-text' : 'text-on-surface'}`}>
+                {formatInr(remaining)}
+              </span>
             </span>
           </div>
         </div>

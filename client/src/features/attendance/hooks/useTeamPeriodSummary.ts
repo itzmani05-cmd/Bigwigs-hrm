@@ -17,7 +17,13 @@ export const useTeamPeriodSummary = (filters: TeamAttendanceFiltersState, period
     queryKey: ['attendance', 'period-report', view, range.fromDate, departmentId, shiftId],
     enabled: weekSummaryMode,
     placeholderData: keepPreviousData,
-    queryFn: () => fetchAttendanceReport({ period: view === 'month' ? 'monthly' : 'weekly', date: range.fromDate, departmentId: departmentId || undefined, shiftId: shiftId || undefined }),
+    queryFn: () =>
+      fetchAttendanceReport({
+        period: view === 'month' ? 'monthly' : 'weekly',
+        date: range.fromDate,
+        departmentId: departmentId || undefined,
+        shiftId: shiftId || undefined,
+      }),
   })
   const weekRows = (weekReport.data?.rows ?? []).filter((row) => {
     if (debouncedSearch) {

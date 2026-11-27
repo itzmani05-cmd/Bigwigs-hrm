@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 
 export const PAGE_SIZE = 10
 
-export const useDebounced = <T,>(value: T, delay = 300) => {
+export const useDebounced = <T>(value: T, delay = 300) => {
   const [debounced, setDebounced] = useState(value)
   useEffect(() => {
     const timer = setTimeout(() => setDebounced(value), delay)

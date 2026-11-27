@@ -13,7 +13,15 @@ const optionalText = (values: FormValues, key: string) => text(values, key) || u
 
 const nameCodeFields = (namePlaceholder: string) => [
   { key: 'name', label: 'Name', type: 'text' as const, required: true, placeholder: namePlaceholder, half: true },
-  { key: 'code', label: 'Code', type: 'text' as const, required: true, placeholder: 'Auto from name', half: true, hint: 'Short unique code, e.g. ENG.' },
+  {
+    key: 'code',
+    label: 'Code',
+    type: 'text' as const,
+    required: true,
+    placeholder: 'Auto from name',
+    half: true,
+    hint: 'Short unique code, e.g. ENG.',
+  },
   { key: 'description', label: 'Description', type: 'textarea' as const, placeholder: 'What this covers (optional)' },
 ]
 
@@ -26,10 +34,19 @@ export const departmentsConfig: SetupConfig<Department> = {
   icon: Building2,
   permissions: { create: 'departments:create', update: 'departments:update', delete: 'departments:delete' },
   fields: nameCodeFields('e.g. Engineering'),
-  columns: [{ label: 'Department', render: (row) => <NameCell name={row.name} code={row.code} description={row.description} /> }],
+  columns: [
+    {
+      label: 'Department',
+      render: (row) => <NameCell name={row.name} code={row.code} description={row.description} />,
+    },
+  ],
   emptyValues: { name: '', code: '', description: '' },
   toForm: (row) => ({ name: row.name, code: row.code, description: row.description ?? '' }),
-  toPayload: (values) => ({ name: text(values, 'name'), code: text(values, 'code'), description: optionalText(values, 'description') }),
+  toPayload: (values) => ({
+    name: text(values, 'name'),
+    code: text(values, 'code'),
+    description: optionalText(values, 'description'),
+  }),
 }
 
 export const designationsConfig: SetupConfig<Designation> = {
@@ -41,10 +58,19 @@ export const designationsConfig: SetupConfig<Designation> = {
   icon: Briefcase,
   permissions: { create: 'designations:create', update: 'designations:update', delete: 'designations:delete' },
   fields: nameCodeFields('e.g. Software Engineer'),
-  columns: [{ label: 'Designation', render: (row) => <NameCell name={row.name} code={row.code} description={row.description} /> }],
+  columns: [
+    {
+      label: 'Designation',
+      render: (row) => <NameCell name={row.name} code={row.code} description={row.description} />,
+    },
+  ],
   emptyValues: { name: '', code: '', description: '' },
   toForm: (row) => ({ name: row.name, code: row.code, description: row.description ?? '' }),
-  toPayload: (values) => ({ name: text(values, 'name'), code: text(values, 'code'), description: optionalText(values, 'description') }),
+  toPayload: (values) => ({
+    name: text(values, 'name'),
+    code: text(values, 'code'),
+    description: optionalText(values, 'description'),
+  }),
 }
 
 // ---------------------------------------------------------------------------
@@ -107,7 +133,15 @@ export const shiftsConfig: SetupConfig<Shift> = {
       ),
     },
   ],
-  emptyValues: { name: '', code: '', startTime: '09:00', endTime: '18:00', breakDurationMinutes: '60', lateGraceMinutes: '10', isOvernight: false },
+  emptyValues: {
+    name: '',
+    code: '',
+    startTime: '09:00',
+    endTime: '18:00',
+    breakDurationMinutes: '60',
+    lateGraceMinutes: '10',
+    isOvernight: false,
+  },
   toForm: (row) => ({
     name: row.name,
     code: row.code,
@@ -143,14 +177,29 @@ export const leaveTypesConfig: SetupConfig<LeaveType> = {
   fields: [
     { key: 'name', label: 'Name', type: 'text', required: true, placeholder: 'e.g. Casual Leave', half: true },
     { key: 'code', label: 'Code', type: 'text', required: true, placeholder: 'Auto from name', half: true },
-    { key: 'defaultDaysPerYear', label: 'Days per year', type: 'number', required: true, placeholder: '12', half: true },
-    { key: 'description', label: 'Description', type: 'textarea', placeholder: 'When this leave can be used (optional)' },
+    {
+      key: 'defaultDaysPerYear',
+      label: 'Days per year',
+      type: 'number',
+      required: true,
+      placeholder: '12',
+      half: true,
+    },
+    {
+      key: 'description',
+      label: 'Description',
+      type: 'textarea',
+      placeholder: 'When this leave can be used (optional)',
+    },
     { key: 'isPaid', label: 'Paid leave', type: 'checkbox', hint: 'Unpaid leave counts as loss of pay in payroll.' },
     { key: 'allowHalfDay', label: 'Allow half-day', type: 'checkbox' },
     { key: 'requiresAttachment', label: 'Requires attachment', type: 'checkbox', hint: 'e.g. a medical certificate.' },
   ],
   columns: [
-    { label: 'Leave type', render: (row) => <NameCell name={row.name} code={row.code} description={row.description} /> },
+    {
+      label: 'Leave type',
+      render: (row) => <NameCell name={row.name} code={row.code} description={row.description} />,
+    },
     {
       label: 'Days / year',
       render: (row) => <span className="text-base font-bold text-on-surface">{Number(row.defaultDaysPerYear)}</span>,
@@ -166,7 +215,15 @@ export const leaveTypesConfig: SetupConfig<LeaveType> = {
       ),
     },
   ],
-  emptyValues: { name: '', code: '', defaultDaysPerYear: '12', description: '', isPaid: true, allowHalfDay: true, requiresAttachment: false },
+  emptyValues: {
+    name: '',
+    code: '',
+    defaultDaysPerYear: '12',
+    description: '',
+    isPaid: true,
+    allowHalfDay: true,
+    requiresAttachment: false,
+  },
   toForm: (row) => ({
     name: row.name,
     code: row.code,
@@ -191,7 +248,8 @@ export const leaveTypesConfig: SetupConfig<LeaveType> = {
     return (
       <p className="text-sm text-on-surface-variant">
         Each employee gets <span className="font-bold text-on-surface">{paidDays} paid days</span> a year across{' '}
-        <span className="font-bold text-on-surface">{active.length}</span> active leave type{active.length === 1 ? '' : 's'}.
+        <span className="font-bold text-on-surface">{active.length}</span> active leave type
+        {active.length === 1 ? '' : 's'}.
       </p>
     )
   },

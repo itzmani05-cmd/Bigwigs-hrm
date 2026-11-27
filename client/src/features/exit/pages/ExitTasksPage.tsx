@@ -71,7 +71,10 @@ const ExitTasksPage = () => {
       {error && <ErrorState message={getApiErrorMessage(error, 'Could not load your exit tasks.')} />}
       {data && data.total === 0 && (
         <Card>
-          <EmptyState message="Nothing to do" hint="Steps for people who are leaving show up here when they are assigned to you." />
+          <EmptyState
+            message="Nothing to do"
+            hint="Steps for people who are leaving show up here when they are assigned to you."
+          />
         </Card>
       )}
       {data?.roles.map((role) => (

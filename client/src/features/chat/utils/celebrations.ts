@@ -43,11 +43,15 @@ export const celebrationsForDay = (todayKey: string, holidays: Holiday[], birthd
   const names = birthdays
     .filter(
       (birthday) =>
-        (birthday.month === month && birthday.day === day) || (leapFallback && birthday.month === 2 && birthday.day === 29),
+        (birthday.month === month && birthday.day === day) ||
+        (leapFallback && birthday.month === 2 && birthday.day === 29),
     )
     .map((birthday) => birthday.name)
 
   return names.length
-    ? [...festivals, { key: `birthday-${todayKey}-${names.join()}`, emoji: '🎂', text: `Happy Birthday, ${joinNames(names)}!` }]
+    ? [
+        ...festivals,
+        { key: `birthday-${todayKey}-${names.join()}`, emoji: '🎂', text: `Happy Birthday, ${joinNames(names)}!` },
+      ]
     : festivals
 }

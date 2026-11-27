@@ -7,7 +7,15 @@ import { Card } from '@/shared/components/ui/Card'
 import Badge from '@/shared/components/ui/Badge'
 import { buttonClass } from '@/shared/components/ui/Button'
 import Tabs from '@/shared/components/ui/Tabs'
-import { tableClass, tableFrameClass, tbodyClass, tdClass, thClass, theadClass, trClass } from '@/shared/components/ui/tableStyles'
+import {
+  tableClass,
+  tableFrameClass,
+  tbodyClass,
+  tdClass,
+  thClass,
+  theadClass,
+  trClass,
+} from '@/shared/components/ui/tableStyles'
 import StatStrip, { StatStripSkeleton, changeChip } from '@/shared/components/ui/StatStrip'
 import PageHeader from '@/shared/components/ui/PageHeader'
 import { useBillingAccess } from '@/features/invoiceBilling/hooks/useBillingAccess'
@@ -25,7 +33,10 @@ type Tab = (typeof TABS)[number]
 const InvoiceOverviewPage = () => {
   const [tab, setTab] = useState<Tab>('Recent Invoices')
   const can = useBillingAccess()
-  const { data, isLoading, error } = useQuery({ queryKey: ['billing-reports', 'overview'], queryFn: fetchBillingOverview })
+  const { data, isLoading, error } = useQuery({
+    queryKey: ['billing-reports', 'overview'],
+    queryFn: fetchBillingOverview,
+  })
 
   const header = (
     <PageHeader
@@ -82,8 +93,20 @@ const InvoiceOverviewPage = () => {
 
       <StatStrip
         items={[
-          { label: 'Invoiced this month', value: summary.totalInvoiced.value, format: 'currency', chip: changeChip(summary.totalInvoiced.changePct), note: 'vs last month' },
-          { label: 'Received this month', value: summary.totalPaid.value, format: 'currency', chip: changeChip(summary.totalPaid.changePct), note: 'vs last month' },
+          {
+            label: 'Invoiced this month',
+            value: summary.totalInvoiced.value,
+            format: 'currency',
+            chip: changeChip(summary.totalInvoiced.changePct),
+            note: 'vs last month',
+          },
+          {
+            label: 'Received this month',
+            value: summary.totalPaid.value,
+            format: 'currency',
+            chip: changeChip(summary.totalPaid.changePct),
+            note: 'vs last month',
+          },
           {
             label: 'Outstanding',
             value: summary.outstanding.value,
@@ -118,8 +141,12 @@ const InvoiceOverviewPage = () => {
                   className="flex items-center gap-3 py-3 first:pt-0 last:pb-0 hover:opacity-80"
                 >
                   <div className="flex h-12 w-12 shrink-0 flex-col items-center justify-center rounded-control bg-surface-container-high">
-                    <span className="text-sm font-bold leading-tight tabular-nums text-on-surface">{format(new Date(due.dueDate), 'dd')}</span>
-                    <span className="text-[11px] uppercase text-on-surface-variant">{format(new Date(due.dueDate), 'MMM')}</span>
+                    <span className="text-sm font-bold leading-tight tabular-nums text-on-surface">
+                      {format(new Date(due.dueDate), 'dd')}
+                    </span>
+                    <span className="text-[11px] uppercase text-on-surface-variant">
+                      {format(new Date(due.dueDate), 'MMM')}
+                    </span>
                   </div>
                   <div className="min-w-0 flex-1">
                     <p className="truncate text-body-semibold text-on-surface">{due.client.name}</p>
@@ -143,12 +170,7 @@ const InvoiceOverviewPage = () => {
 
       <div className={tableFrameClass}>
         <div className="flex flex-wrap items-end justify-between gap-x-3 border-b border-border-base px-4">
-          <Tabs
-            className="border-b-0"
-            tabs={TABS.map((t) => ({ id: t, label: t }))}
-            value={tab}
-            onChange={setTab}
-          />
+          <Tabs className="border-b-0" tabs={TABS.map((t) => ({ id: t, label: t }))} value={tab} onChange={setTab} />
           <Link
             to={tab === 'Recent Payments' ? '/invoice-billing/payments' : '/invoice-billing/invoices'}
             className="pb-3 text-caption font-semibold text-primary hover:underline"
@@ -175,7 +197,9 @@ const InvoiceOverviewPage = () => {
                       <span className="tabular-nums">
                         {formatDate(payment.paymentDate)} · {PAYMENT_METHOD_LABEL[payment.method] ?? payment.method}
                       </span>
-                      <span className="text-sm font-semibold tabular-nums text-on-surface">{formatInr(payment.amount)}</span>
+                      <span className="text-sm font-semibold tabular-nums text-on-surface">
+                        {formatInr(payment.amount)}
+                      </span>
                     </div>
                   </li>
                 ))}
@@ -195,11 +219,21 @@ const InvoiceOverviewPage = () => {
                   <tbody className={tbodyClass}>
                     {data.recentPayments.map((payment) => (
                       <tr key={payment.id} className={trClass}>
-                        <td className={`${tdClass} whitespace-nowrap font-semibold tabular-nums text-on-surface`}>{payment.paymentNo}</td>
+                        <td className={`${tdClass} whitespace-nowrap font-semibold tabular-nums text-on-surface`}>
+                          {payment.paymentNo}
+                        </td>
                         <td className={`${tdClass} text-on-surface`}>{payment.client.name}</td>
-                        <td className={`${tdClass} whitespace-nowrap tabular-nums text-on-surface-variant`}>{formatDate(payment.paymentDate)}</td>
-                        <td className={`${tdClass} text-on-surface-variant`}>{PAYMENT_METHOD_LABEL[payment.method] ?? payment.method}</td>
-                        <td className={`${tdClass} whitespace-nowrap text-right font-semibold tabular-nums text-on-surface`}>{formatInr(payment.amount)}</td>
+                        <td className={`${tdClass} whitespace-nowrap tabular-nums text-on-surface-variant`}>
+                          {formatDate(payment.paymentDate)}
+                        </td>
+                        <td className={`${tdClass} text-on-surface-variant`}>
+                          {PAYMENT_METHOD_LABEL[payment.method] ?? payment.method}
+                        </td>
+                        <td
+                          className={`${tdClass} whitespace-nowrap text-right font-semibold tabular-nums text-on-surface`}
+                        >
+                          {formatInr(payment.amount)}
+                        </td>
                         <td className={tdClass}>
                           <Badge status={payment.status} />
                         </td>
@@ -220,16 +254,23 @@ const InvoiceOverviewPage = () => {
               {invoiceRows.map((invoice) => (
                 <li key={invoice.id} className="px-4 py-3">
                   <div className="flex items-start justify-between gap-3">
-                    <Link to={`/invoice-billing/invoices/${invoice.invoiceNo}`} className="font-semibold tabular-nums text-primary hover:underline">
+                    <Link
+                      to={`/invoice-billing/invoices/${invoice.invoiceNo}`}
+                      className="font-semibold tabular-nums text-primary hover:underline"
+                    >
                       {invoice.invoiceNo}
                     </Link>
                     <Badge status={invoice.status} />
                   </div>
                   <p className="text-sm text-on-surface">{invoice.client.name}</p>
-                  <p className="text-xs text-on-surface-variant">{invoice.projects.map((p) => p.name).join(', ') || '—'}</p>
+                  <p className="text-xs text-on-surface-variant">
+                    {invoice.projects.map((p) => p.name).join(', ') || '—'}
+                  </p>
                   <div className="mt-1 flex items-baseline justify-between gap-3 text-xs text-on-surface-variant">
                     <span className="tabular-nums">Due {formatDate(invoice.dueDate)}</span>
-                    <span className="text-sm font-semibold tabular-nums text-on-surface">{formatInr(invoice.grandTotal)}</span>
+                    <span className="text-sm font-semibold tabular-nums text-on-surface">
+                      {formatInr(invoice.grandTotal)}
+                    </span>
                   </div>
                 </li>
               ))}
@@ -251,15 +292,28 @@ const InvoiceOverviewPage = () => {
                   {invoiceRows.map((invoice) => (
                     <tr key={invoice.id} className={trClass}>
                       <td className={`${tdClass} whitespace-nowrap`}>
-                        <Link to={`/invoice-billing/invoices/${invoice.invoiceNo}`} className="font-semibold tabular-nums text-primary hover:underline">
+                        <Link
+                          to={`/invoice-billing/invoices/${invoice.invoiceNo}`}
+                          className="font-semibold tabular-nums text-primary hover:underline"
+                        >
                           {invoice.invoiceNo}
                         </Link>
                       </td>
                       <td className={`${tdClass} text-on-surface`}>{invoice.client.name}</td>
-                      <td className={`${tdClass} text-on-surface-variant`}>{invoice.projects.map((p) => p.name).join(', ') || '—'}</td>
-                      <td className={`${tdClass} whitespace-nowrap tabular-nums text-on-surface-variant`}>{formatDate(invoice.invoiceDate)}</td>
-                      <td className={`${tdClass} whitespace-nowrap tabular-nums text-on-surface-variant`}>{formatDate(invoice.dueDate)}</td>
-                      <td className={`${tdClass} whitespace-nowrap text-right font-semibold tabular-nums text-on-surface`}>{formatInr(invoice.grandTotal)}</td>
+                      <td className={`${tdClass} text-on-surface-variant`}>
+                        {invoice.projects.map((p) => p.name).join(', ') || '—'}
+                      </td>
+                      <td className={`${tdClass} whitespace-nowrap tabular-nums text-on-surface-variant`}>
+                        {formatDate(invoice.invoiceDate)}
+                      </td>
+                      <td className={`${tdClass} whitespace-nowrap tabular-nums text-on-surface-variant`}>
+                        {formatDate(invoice.dueDate)}
+                      </td>
+                      <td
+                        className={`${tdClass} whitespace-nowrap text-right font-semibold tabular-nums text-on-surface`}
+                      >
+                        {formatInr(invoice.grandTotal)}
+                      </td>
                       <td className={tdClass}>
                         <Badge status={invoice.status} />
                       </td>

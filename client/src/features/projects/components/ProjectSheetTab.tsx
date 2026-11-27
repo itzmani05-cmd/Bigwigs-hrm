@@ -47,7 +47,12 @@ const ProjectSheetTab = ({ projectId }: { projectId: string }) => {
   })
 
   // The copy the editor was opened with; the editor only reloads when the person asks.
-  const [base, setBase] = useState<{ data: unknown | null; version: number; canEdit: boolean; generation: number } | null>(null)
+  const [base, setBase] = useState<{
+    data: unknown | null
+    version: number
+    canEdit: boolean
+    generation: number
+  } | null>(null)
   const versionRef = useRef(0)
   const chainRef = useRef<Promise<void>>(Promise.resolve())
   const discardRef = useRef(false)

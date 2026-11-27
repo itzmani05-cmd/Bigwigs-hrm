@@ -23,8 +23,10 @@ interface AddAssetModalProps {
 }
 
 /** Includes an inactive current value so editing never silently drops it. */
-const withCurrent = <T extends { id: string; name: string }>(options: T[], current: { id: string; name: string } | null | undefined) =>
-  current && !options.some((option) => option.id === current.id) ? [...options, current as T] : options
+const withCurrent = <T extends { id: string; name: string }>(
+  options: T[],
+  current: { id: string; name: string } | null | undefined,
+) => (current && !options.some((option) => option.id === current.id) ? [...options, current as T] : options)
 
 const AddAssetModal = ({ filters, asset, onClose, onSaved }: AddAssetModalProps) => {
   const isEdit = Boolean(asset)
@@ -99,12 +101,21 @@ const AddAssetModal = ({ filters, asset, onClose, onSaved }: AddAssetModalProps)
       <div className="space-y-3">
         <div>
           <label className={labelClass}>Asset Name</label>
-          <input value={name} onChange={(e) => setName(e.target.value)} placeholder='e.g. MacBook Pro 16"' className={inputClass} />
+          <input
+            value={name}
+            onChange={(e) => setName(e.target.value)}
+            placeholder='e.g. MacBook Pro 16"'
+            className={inputClass}
+          />
         </div>
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
           <div>
             <label className={labelClass}>Category</label>
-            <select value={effectiveCategoryId} onChange={(e) => setCategoryId(e.target.value)} className={`${selectClass} w-full`}>
+            <select
+              value={effectiveCategoryId}
+              onChange={(e) => setCategoryId(e.target.value)}
+              className={`${selectClass} w-full`}
+            >
               {categories.length === 0 && <option value="">No categories set up</option>}
               {categories.map((c) => (
                 <option key={c.id} value={c.id}>
@@ -115,7 +126,11 @@ const AddAssetModal = ({ filters, asset, onClose, onSaved }: AddAssetModalProps)
           </div>
           <div>
             <label className={labelClass}>Condition</label>
-            <select value={condition} onChange={(e) => setCondition(e.target.value as AssetCondition)} className={`${selectClass} w-full`}>
+            <select
+              value={condition}
+              onChange={(e) => setCondition(e.target.value as AssetCondition)}
+              className={`${selectClass} w-full`}
+            >
               {Object.entries(ASSET_CONDITION_LABEL).map(([value, label]) => (
                 <option key={value} value={value}>
                   {label}
@@ -150,7 +165,12 @@ const AddAssetModal = ({ filters, asset, onClose, onSaved }: AddAssetModalProps)
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
           <div>
             <label className={labelClass}>Purchase Date</label>
-            <input type="date" value={purchaseDate} onChange={(e) => setPurchaseDate(e.target.value)} className={inputClass} />
+            <input
+              type="date"
+              value={purchaseDate}
+              onChange={(e) => setPurchaseDate(e.target.value)}
+              className={inputClass}
+            />
           </div>
           <div>
             <label className={labelClass}>Purchase Cost (₹)</label>
@@ -166,7 +186,12 @@ const AddAssetModal = ({ filters, asset, onClose, onSaved }: AddAssetModalProps)
         </div>
         <div>
           <label className={labelClass}>Warranty Expiry</label>
-          <input type="date" value={warrantyExpiresAt} onChange={(e) => setWarrantyExpiresAt(e.target.value)} className={inputClass} />
+          <input
+            type="date"
+            value={warrantyExpiresAt}
+            onChange={(e) => setWarrantyExpiresAt(e.target.value)}
+            className={inputClass}
+          />
           {!warrantyValid && <p className="mt-1 text-xs text-danger-text">Must be after the purchase date</p>}
         </div>
       </div>

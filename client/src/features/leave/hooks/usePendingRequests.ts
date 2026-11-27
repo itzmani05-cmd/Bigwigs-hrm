@@ -18,13 +18,20 @@ export const usePendingRequests = ({ canReadAll, canReadPeople }: { canReadAll: 
   })
   const directory = useQuery({
     queryKey: ['employees', 'directory'],
-    queryFn: async () => (await api.get<PaginatedResult<Employee>>('/employees', { params: { limit: 200 } })).data.items,
+    queryFn: async () =>
+      (await api.get<PaginatedResult<Employee>>('/employees', { params: { limit: 200 } })).data.items,
     enabled: canReadPeople,
   })
 
   const today = useMemo(() => new Date(new Date().setHours(0, 0, 0, 0)), [])
 
-  const pending = useMemo(() => [...(data ?? [])].sort((a, b) => dayKey(a.startDate).localeCompare(dayKey(b.startDate)) || a.appliedAt.localeCompare(b.appliedAt)), [data])
+  const pending = useMemo(
+    () =>
+      [...(data ?? [])].sort(
+        (a, b) => dayKey(a.startDate).localeCompare(dayKey(b.startDate)) || a.appliedAt.localeCompare(b.appliedAt),
+      ),
+    [data],
+  )
 
   // Pending and approved leave of everyone, one entry per request, for overlap checks.
   const planned = useMemo(() => {

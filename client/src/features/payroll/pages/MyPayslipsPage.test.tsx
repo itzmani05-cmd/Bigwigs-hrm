@@ -66,7 +66,8 @@ const ROWS = [
 
 const respond = (items: PayslipRow[] = ROWS) =>
   vi.spyOn(api, 'get').mockImplementation((url: string) => {
-    if (url === '/payroll/reports/payslips') return Promise.resolve({ data: { items, total: items.length, page: 1, limit: 100 } })
+    if (url === '/payroll/reports/payslips')
+      return Promise.resolve({ data: { items, total: items.length, page: 1, limit: 100 } })
     return Promise.reject(new Error(`unexpected GET ${url}`))
   })
 
@@ -112,7 +113,8 @@ describe('MyPayslipsPage', () => {
   describe('downloading the PDF', () => {
     const openMenu = async (month: string) =>
       userEvent.click(await screen.findByRole('button', { name: new RegExp(`Actions for ${month}`) }))
-    const pdfItem = (month: string) => screen.findByRole('menuitem', { name: new RegExp(`Download payslip PDF for ${month}`) })
+    const pdfItem = (month: string) =>
+      screen.findByRole('menuitem', { name: new RegExp(`Download payslip PDF for ${month}`) })
 
     it('saves the PDF for the row clicked', async () => {
       respond()

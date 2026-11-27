@@ -16,7 +16,8 @@ export const RunActions = ({ run, actions }: RunActionsProps) => {
   const canProcess = hasPermission('payroll:process')
   const canApprove = hasPermission('payroll:approve')
   const confirm = useConfirm()
-  const { calculateMutation, actionMutation, payMutation, publishMutation, deleteMutation, exportMutation, busy } = actions
+  const { calculateMutation, actionMutation, payMutation, publishMutation, deleteMutation, exportMutation, busy } =
+    actions
 
   const confirmThen = async (options: Parameters<typeof confirm>[0], action: () => void) => {
     if (await confirm(options)) action()
@@ -25,26 +26,46 @@ export const RunActions = ({ run, actions }: RunActionsProps) => {
   return (
     <>
       {run.employees > 0 && run.status !== 'DRAFT' && (
-        <button type="button" disabled={exportMutation.isPending} onClick={() => exportMutation.mutate()} className={secondaryButtonClass}>
+        <button
+          type="button"
+          disabled={exportMutation.isPending}
+          onClick={() => exportMutation.mutate()}
+          className={secondaryButtonClass}
+        >
           <Download size={16} />
           {exportMutation.isPending ? 'Exporting…' : 'Export'}
         </button>
       )}
       {canProcess && (run.status === 'DRAFT' || run.status === 'CALCULATED') && (
-        <button type="button" disabled={busy} onClick={() => calculateMutation.mutate()} className={run.status === 'DRAFT' ? primaryButtonClass : secondaryButtonClass}>
+        <button
+          type="button"
+          disabled={busy}
+          onClick={() => calculateMutation.mutate()}
+          className={run.status === 'DRAFT' ? primaryButtonClass : secondaryButtonClass}
+        >
           <Calculator size={16} />
           {calculateMutation.isPending ? 'Calculating…' : run.status === 'DRAFT' ? 'Calculate Payroll' : 'Recalculate'}
         </button>
       )}
       {canApprove && run.status === 'CALCULATED' && (
-        <button type="button" disabled={busy || run.employees === 0} onClick={() => actionMutation.mutate('approve')} className={primaryButtonClass}>
+        <button
+          type="button"
+          disabled={busy || run.employees === 0}
+          onClick={() => actionMutation.mutate('approve')}
+          className={primaryButtonClass}
+        >
           <CheckCircle2 size={16} />
           Approve
         </button>
       )}
       {canApprove && run.status === 'APPROVED' && (
         <>
-          <button type="button" disabled={busy} onClick={() => actionMutation.mutate('reopen')} className={secondaryButtonClass}>
+          <button
+            type="button"
+            disabled={busy}
+            onClick={() => actionMutation.mutate('reopen')}
+            className={secondaryButtonClass}
+          >
             <RotateCcw size={16} />
             Reopen
           </button>
@@ -89,7 +110,12 @@ export const RunActions = ({ run, actions }: RunActionsProps) => {
         </button>
       )}
       {canApprove && run.status === 'FINALIZED' && run.payslips.generated > 0 && (
-        <button type="button" disabled={busy} onClick={() => publishMutation.mutate()} className={run.payments.pending ? secondaryButtonClass : primaryButtonClass}>
+        <button
+          type="button"
+          disabled={busy}
+          onClick={() => publishMutation.mutate()}
+          className={run.payments.pending ? secondaryButtonClass : primaryButtonClass}
+        >
           <Send size={16} />
           Publish Payslips
         </button>
@@ -102,7 +128,8 @@ export const RunActions = ({ run, actions }: RunActionsProps) => {
             confirmThen(
               {
                 title: `Cancel ${run.label} payroll?`,
-                message: 'All calculated amounts and adjustments for this run are discarded. You can create the month again later.',
+                message:
+                  'All calculated amounts and adjustments for this run are discarded. You can create the month again later.',
                 confirmLabel: 'Cancel run',
                 tone: 'danger',
               },
@@ -120,7 +147,9 @@ export const RunActions = ({ run, actions }: RunActionsProps) => {
           type="button"
           disabled={busy}
           onClick={() =>
-            confirmThen({ title: `Delete ${run.label} payroll run?`, confirmLabel: 'Delete', tone: 'danger' }, () => deleteMutation.mutate())
+            confirmThen({ title: `Delete ${run.label} payroll run?`, confirmLabel: 'Delete', tone: 'danger' }, () =>
+              deleteMutation.mutate(),
+            )
           }
           className={dangerButtonClass}
         >

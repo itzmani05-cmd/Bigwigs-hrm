@@ -29,7 +29,12 @@ const item = (paymentStatus: string): RunItemDetail =>
   ({
     id: 'item-1',
     payrollRunId: 'run-1',
-    employee: { id: 'emp-1', employeeCode: 'BW-001', name: 'Priya Raman', department: { id: 'd', name: 'Engineering' } },
+    employee: {
+      id: 'emp-1',
+      employeeCode: 'BW-001',
+      name: 'Priya Raman',
+      department: { id: 'd', name: 'Engineering' },
+    },
     status: 'PROCESSED',
     attendance: {
       calendarDays: 31,
@@ -131,7 +136,10 @@ describe('PayrollItemDrawer — mark payment as failed', () => {
 
 describe('PayrollItemDrawer — payslip PDF', () => {
   const withPayslip = (status = 'PUBLISHED') =>
-    ({ ...item('PAID'), payslip: { id: 'ps-1', payslipNumber: 'PS-202610-BW-001', status, publishedAt: null } }) as unknown as RunItemDetail
+    ({
+      ...item('PAID'),
+      payslip: { id: 'ps-1', payslipNumber: 'PS-202610-BW-001', status, publishedAt: null },
+    }) as unknown as RunItemDetail
 
   beforeEach(() => {
     permissions.clear()

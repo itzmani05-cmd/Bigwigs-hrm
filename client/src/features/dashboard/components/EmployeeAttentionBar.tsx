@@ -20,7 +20,11 @@ interface Attention {
 const EmployeeAttentionBar = () => {
   const { hasPermission } = useAuth()
 
-  const { data: onboarding } = useQuery({ queryKey: MY_ONBOARDING_KEY, queryFn: fetchMyOnboarding, staleTime: 5 * 60_000 })
+  const { data: onboarding } = useQuery({
+    queryKey: MY_ONBOARDING_KEY,
+    queryFn: fetchMyOnboarding,
+    staleTime: 5 * 60_000,
+  })
   const { data: myExit } = useQuery({ queryKey: ['exit', 'mine'], queryFn: fetchMyExit, staleTime: 5 * 60_000 })
   const { data: exitTasks } = useQuery({
     queryKey: EXIT_TASKS_KEY,
@@ -50,7 +54,10 @@ const EmployeeAttentionBar = () => {
       urgent: exitTasks.overdue > 0,
     })
   }
-  if (myExit && (myExit.status === 'NOTICE_PERIOD' || myExit.status === 'MANAGER_APPROVED' || myExit.status === 'SUBMITTED')) {
+  if (
+    myExit &&
+    (myExit.status === 'NOTICE_PERIOD' || myExit.status === 'MANAGER_APPROVED' || myExit.status === 'SUBMITTED')
+  ) {
     items.push({
       key: 'my-exit',
       to: '/settings?tab=resignation',

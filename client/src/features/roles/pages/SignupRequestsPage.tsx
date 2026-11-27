@@ -17,7 +17,10 @@ const SignupRequestsPage = () => {
   return (
     <RequireAccess allowed={hasPermission('user-roles:assign')}>
       <div className="flex flex-col gap-6">
-        <PageHeader title="Sign-up requests" subtitle="New people waiting for access. Approve to let them sign in, or reject." />
+        <PageHeader
+          title="Sign-up requests"
+          subtitle="New people waiting for access. Approve to let them sign in, or reject."
+        />
         <RoleRequestsCard roles={roles ?? []} />
       </div>
     </RequireAccess>

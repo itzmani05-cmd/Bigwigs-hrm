@@ -61,7 +61,10 @@ const AttendancePage = () => {
       <AttendanceHistoryCard />
 
       {showReport && (
-        <section id={ATTENDANCE_REPORT_ID} className="rounded-[20px] border border-border-soft bg-surface-container-lowest">
+        <section
+          id={ATTENDANCE_REPORT_ID}
+          className="rounded-[20px] border border-border-soft bg-surface-container-lowest"
+        >
           <div className="border-b border-border-soft px-5 py-4 sm:px-6">
             <h2 className="text-lg font-semibold text-on-surface">Attendance report</h2>
             <p className="text-[13px] text-ink-muted">Daily, weekly and monthly totals.</p>

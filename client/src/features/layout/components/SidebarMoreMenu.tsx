@@ -2,7 +2,14 @@ import { itemClass } from '@/features/layout/utils/railItemClass'
 import { isEntryActive, type Entry } from '@/features/layout/utils/sidebarNav'
 import { MoreHorizontal } from 'lucide-react'
 import { Link } from 'react-router-dom'
-import { type KeyboardEvent as ReactKeyboardEvent, useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
+import {
+  type KeyboardEvent as ReactKeyboardEvent,
+  useCallback,
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+} from 'react'
 
 /** The rail's last slot when pages don't fit: a ⋯ button with a popover listing the rest. */
 export const MoreMenu = ({
@@ -86,7 +93,12 @@ export const MoreMenu = ({
         <span className="truncate md:pointer-events-none md:absolute md:left-full md:z-50 md:ml-2 md:whitespace-nowrap md:rounded-full md:bg-ink md:px-3 md:py-1.5 md:text-xs md:font-medium md:text-on-accent md:opacity-0 md:shadow-md md:transition-opacity md:duration-100 md:group-hover:opacity-100 md:group-hover:delay-300 md:group-focus-visible:opacity-100">
           More pages
         </span>
-        {hasBadge && <span aria-label="Unread in more pages" className="absolute right-1.5 top-1.5 h-2 w-2 rounded-full bg-danger-dot" />}
+        {hasBadge && (
+          <span
+            aria-label="Unread in more pages"
+            className="absolute right-1.5 top-1.5 h-2 w-2 rounded-full bg-danger-dot"
+          />
+        )}
       </button>
       {open && (
         <div
@@ -101,7 +113,9 @@ export const MoreMenu = ({
             const active = isEntryActive(entry, pathname)
             return (
               <div key={entry.key}>
-                {index > 0 && entry.section !== entries[index - 1].section && <div role="separator" className="mx-1 my-1.5 h-px bg-border-soft" />}
+                {index > 0 && entry.section !== entries[index - 1].section && (
+                  <div role="separator" className="mx-1 my-1.5 h-px bg-border-soft" />
+                )}
                 <Link
                   to={entry.to}
                   role="menuitem"

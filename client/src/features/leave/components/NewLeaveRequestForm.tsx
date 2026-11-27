@@ -81,7 +81,9 @@ const NewLeaveRequestForm = ({ employeeId }: { employeeId: string }) => {
     (balances ?? []).find((balance) => balance.leaveTypeId === typeId)
 
   // An estimate for the summary bar: Monday–Friday days in the range that are not company holidays.
-  const holidayDays = new Set((holidays ?? []).filter((holiday) => holiday.isActive).map((holiday) => holiday.holidayDate.slice(0, 10)))
+  const holidayDays = new Set(
+    (holidays ?? []).filter((holiday) => holiday.isActive).map((holiday) => holiday.holidayDate.slice(0, 10)),
+  )
   const workingDays =
     startDate && endDate && endDate >= startDate
       ? eachDayOfInterval({ start: parseISO(startDate), end: parseISO(endDate) }).filter(
@@ -97,7 +99,9 @@ const NewLeaveRequestForm = ({ employeeId }: { employeeId: string }) => {
   const rangeLabel =
     startDate && endDate && endDate >= startDate
       ? `${days} working ${days === 1 ? 'day' : 'days'} · ${
-          startDate === endDate ? format(parseISO(startDate), 'EEE d MMM') : `${format(parseISO(startDate), 'EEE d')} – ${format(parseISO(endDate), 'EEE d MMM')}`
+          startDate === endDate
+            ? format(parseISO(startDate), 'EEE d MMM')
+            : `${format(parseISO(startDate), 'EEE d')} – ${format(parseISO(endDate), 'EEE d MMM')}`
         }`
       : 'Pick your dates'
 
@@ -128,11 +132,18 @@ const NewLeaveRequestForm = ({ employeeId }: { employeeId: string }) => {
   const label = 'mb-1.5 block text-sm font-semibold text-on-surface'
 
   return (
-    <section id={NEW_LEAVE_REQUEST_FORM_ID} className="rounded-[20px] border border-border-soft bg-surface-container-lowest p-5 sm:p-6">
+    <section
+      id={NEW_LEAVE_REQUEST_FORM_ID}
+      className="rounded-[20px] border border-border-soft bg-surface-container-lowest p-5 sm:p-6"
+    >
       <h2 className="text-lg font-semibold leading-tight text-on-surface">Request time off</h2>
       <p className="mt-0.5 text-[13px] text-ink-muted">Your request goes to your approver.</p>
 
-      <form className="mt-5 flex flex-col gap-5" onSubmit={handleSubmit((values) => mutation.mutate(values))} noValidate>
+      <form
+        className="mt-5 flex flex-col gap-5"
+        onSubmit={handleSubmit((values) => mutation.mutate(values))}
+        noValidate
+      >
         <fieldset>
           <legend className={label}>
             Leave type<span className="text-danger-text"> *</span>
@@ -150,7 +161,9 @@ const NewLeaveRequestForm = ({ employeeId }: { employeeId: string }) => {
                 >
                   <input type="radio" value={type.id} className="sr-only" {...register('leaveTypeId')} />
                   <span className="pr-6 text-sm font-semibold text-on-surface">{type.name}</span>
-                  <span className="text-[13px] text-ink-muted">{balance ? `${Number(balance.remainingDays)} days left` : 'No balance set'}</span>
+                  <span className="text-[13px] text-ink-muted">
+                    {balance ? `${Number(balance.remainingDays)} days left` : 'No balance set'}
+                  </span>
                   <span
                     aria-hidden="true"
                     className={`absolute right-3.5 top-4 flex h-5 w-5 items-center justify-center rounded-full border-2 bg-surface-container-lowest ${checked ? 'border-sidebar-accent' : 'border-outline'}`}
@@ -186,7 +199,8 @@ const NewLeaveRequestForm = ({ employeeId }: { employeeId: string }) => {
             <legend className={label}>Half days</legend>
             <div className="flex flex-col gap-2 rounded-[14px] bg-page p-4">
               <p className="text-[13px] text-ink-muted">
-                Count 0.5 day instead of 1 at either end (1.5, 2.5 days…). The first and last dates must be working days (not weekends or holidays).
+                Count 0.5 day instead of 1 at either end (1.5, 2.5 days…). The first and last dates must be working days
+                (not weekends or holidays).
               </p>
               <label className="flex items-center gap-2 text-sm text-on-surface">
                 <input type="checkbox" {...register('startHalfDay')} />
@@ -208,7 +222,9 @@ const NewLeaveRequestForm = ({ employeeId }: { employeeId: string }) => {
                   <label
                     key={part.value}
                     className={`flex h-10 cursor-pointer items-center rounded-[10px] px-4 text-sm font-semibold transition-colors focus-within:ring-[3px] focus-within:ring-sidebar-active ${
-                      checked ? 'bg-surface-container-lowest text-on-surface shadow-[0_1px_2px_rgba(20,22,26,0.06)]' : 'text-on-surface-variant hover:text-on-surface'
+                      checked
+                        ? 'bg-surface-container-lowest text-on-surface shadow-[0_1px_2px_rgba(20,22,26,0.06)]'
+                        : 'text-on-surface-variant hover:text-on-surface'
                     }`}
                   >
                     <input type="radio" value={part.value} className="sr-only" {...register('dayPart')} />
@@ -240,9 +256,7 @@ const NewLeaveRequestForm = ({ employeeId }: { employeeId: string }) => {
 
         <div className="flex flex-wrap items-center justify-between gap-4 rounded-[16px] bg-sidebar-active px-5 py-4">
           <div className="min-w-0">
-            <p className="text-[15px] font-semibold text-on-surface">
-              {rangeLabel}
-            </p>
+            <p className="text-[15px] font-semibold text-on-surface">{rangeLabel}</p>
             <p className="text-[13px] text-ink-muted">
               {selectedType && leftAfter !== undefined
                 ? `${selectedType.name} leave: ${leftAfter} ${leftAfter === 1 ? 'day' : 'days'} left after this`

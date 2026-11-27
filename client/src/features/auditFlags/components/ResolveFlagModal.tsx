@@ -13,7 +13,6 @@ const RESOLUTION_TYPES = [
   'Other',
 ]
 
-
 const ResolveFlagModal = ({
   flag,
   onClose,
@@ -53,7 +52,11 @@ const ResolveFlagModal = ({
       <div className="flex flex-col gap-4">
         <label className="block">
           <span className="text-body-semibold mb-1 block text-on-surface">Resolution</span>
-          <select className={inputClass} value={resolutionType} onChange={(event) => setResolutionType(event.target.value)}>
+          <select
+            className={inputClass}
+            value={resolutionType}
+            onChange={(event) => setResolutionType(event.target.value)}
+          >
             {RESOLUTION_TYPES.map((type) => (
               <option key={type} value={type}>
                 {type}

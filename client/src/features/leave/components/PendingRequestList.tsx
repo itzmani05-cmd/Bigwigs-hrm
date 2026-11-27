@@ -21,7 +21,18 @@ type Props = {
 }
 
 /** The left-hand list of requests waiting for a decision. */
-const PendingRequestList = ({ filters, today, selectedId, onSelect, checked, setChecked, decided, hasClash, approving, onApproveChecked }: Props) => {
+const PendingRequestList = ({
+  filters,
+  today,
+  selectedId,
+  onSelect,
+  checked,
+  setChecked,
+  decided,
+  hasClash,
+  approving,
+  onApproveChecked,
+}: Props) => {
   const { visible, page, loadMore } = filters
   const allChecked = page.length > 0 && page.every((request) => checked.has(request.id))
   const toggleAll = () => setChecked(allChecked ? new Set() : new Set(page.map((request) => request.id)))
@@ -33,7 +44,10 @@ const PendingRequestList = ({ filters, today, selectedId, onSelect, checked, set
     })
 
   return (
-    <section aria-label="Pending requests" className="overflow-hidden rounded-surface border border-border-base bg-surface-container-lowest shadow-sm">
+    <section
+      aria-label="Pending requests"
+      className="overflow-hidden rounded-surface border border-border-base bg-surface-container-lowest shadow-sm"
+    >
       <PendingListToolbar
         filters={filters}
         checkedCount={checked.size}
@@ -44,42 +58,44 @@ const PendingRequestList = ({ filters, today, selectedId, onSelect, checked, set
       />
 
       {visible.length === 0 ? (
-        <p className="px-4 py-10 text-center text-sm text-on-surface-variant">No pending requests match these filters.</p>
+        <p className="px-4 py-10 text-center text-sm text-on-surface-variant">
+          No pending requests match these filters.
+        </p>
       ) : (
         <ul className="divide-y divide-border-base">
           <AnimatePresence initial={false} mode="popLayout">
-          {page.map((request) => {
-            const isSelected = request.id === selectedId
-            return (
-              <m.li
-                key={request.id}
-                layout
-                variants={listItem}
-                initial="initial"
-                animate="animate"
-                exit="exit"
-                className={`flex items-start gap-3 overflow-hidden border-l-[3px] px-4 py-3.5 transition-colors duration-200 ${
-                  decided[request.id] === 'approve'
-                    ? 'border-success bg-success-bg'
-                    : decided[request.id]
-                      ? 'border-danger bg-danger-bg'
-                      : isSelected
-                        ? 'border-accent bg-accent-tint-2'
-                        : 'border-transparent hover:bg-page/60'
-                }`}
-              >
-                <PendingRequestRow
-                  request={request}
-                  today={today}
-                  isSelected={isSelected}
-                  isChecked={checked.has(request.id)}
-                  hasClash={hasClash(request)}
-                  onToggle={() => toggleOne(request.id)}
-                  onSelect={() => onSelect(request.id)}
-                />
-              </m.li>
-            )
-          })}
+            {page.map((request) => {
+              const isSelected = request.id === selectedId
+              return (
+                <m.li
+                  key={request.id}
+                  layout
+                  variants={listItem}
+                  initial="initial"
+                  animate="animate"
+                  exit="exit"
+                  className={`flex items-start gap-3 overflow-hidden border-l-[3px] px-4 py-3.5 transition-colors duration-200 ${
+                    decided[request.id] === 'approve'
+                      ? 'border-success bg-success-bg'
+                      : decided[request.id]
+                        ? 'border-danger bg-danger-bg'
+                        : isSelected
+                          ? 'border-accent bg-accent-tint-2'
+                          : 'border-transparent hover:bg-page/60'
+                  }`}
+                >
+                  <PendingRequestRow
+                    request={request}
+                    today={today}
+                    isSelected={isSelected}
+                    isChecked={checked.has(request.id)}
+                    hasClash={hasClash(request)}
+                    onToggle={() => toggleOne(request.id)}
+                    onSelect={() => onSelect(request.id)}
+                  />
+                </m.li>
+              )
+            })}
           </AnimatePresence>
         </ul>
       )}

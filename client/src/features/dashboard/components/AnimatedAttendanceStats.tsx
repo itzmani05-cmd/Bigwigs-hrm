@@ -125,7 +125,9 @@ const AnimatedAttendanceStats = () => {
                   <Tooltip
                     cursor={{ stroke: 'var(--color-primary)', strokeWidth: 1, strokeDasharray: '4 4' }}
                     content={
-                      <ChartTooltip title={(label) => series.find((d) => d.label === label)?.fullLabel ?? String(label ?? '')} />
+                      <ChartTooltip
+                        title={(label) => series.find((d) => d.label === label)?.fullLabel ?? String(label ?? '')}
+                      />
                     }
                   />
                   <Area
@@ -161,7 +163,13 @@ const AnimatedAttendanceStats = () => {
                       props.index === series.length - 1 ? (
                         <g key="today">
                           <circle cx={props.cx} cy={props.cy} r={4} fill="var(--color-primary)" />
-                          <circle cx={props.cx} cy={props.cy} r={4} fill="var(--color-primary)" className="spark-ping" />
+                          <circle
+                            cx={props.cx}
+                            cy={props.cy}
+                            r={4}
+                            fill="var(--color-primary)"
+                            className="spark-ping"
+                          />
                         </g>
                       ) : (
                         <g key={props.index} />

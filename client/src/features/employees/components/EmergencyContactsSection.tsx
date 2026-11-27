@@ -26,8 +26,15 @@ const schema = z.object({
 
 type FormValues = z.infer<typeof schema>
 
-
-const Field = ({ label, className = '', children }: { label: string; className?: string; children: React.ReactNode }) => (
+const Field = ({
+  label,
+  className = '',
+  children,
+}: {
+  label: string
+  className?: string
+  children: React.ReactNode
+}) => (
   <label className={`block ${className}`}>
     <span className="mb-1 block text-xs font-semibold text-on-surface">{label}</span>
     {children}
@@ -112,8 +119,7 @@ const EmergencyContactsSection = ({ employeeId }: { employeeId: string }) => {
   })
 
   const deleteMutation = useMutation({
-    mutationFn: (contactId: string) =>
-      api.delete(`/employees/${employeeId}/emergency-contacts/${contactId}`),
+    mutationFn: (contactId: string) => api.delete(`/employees/${employeeId}/emergency-contacts/${contactId}`),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey })
       toast.success('Emergency contact deleted')
@@ -218,7 +224,9 @@ const EmergencyContactsSection = ({ employeeId }: { employeeId: string }) => {
                 <p className="flex flex-wrap items-center gap-2 text-[15px] font-semibold text-on-surface">
                   {contact.name}
                   {contact.isPrimary && (
-                    <span className="rounded-full bg-sidebar-active px-2 py-0.5 text-xs font-semibold text-sidebar-accent">Primary</span>
+                    <span className="rounded-full bg-sidebar-active px-2 py-0.5 text-xs font-semibold text-sidebar-accent">
+                      Primary
+                    </span>
                   )}
                 </p>
                 <p className="text-[13px] text-ink-muted">{contact.relationship}</p>

@@ -21,7 +21,16 @@ interface AttendanceRowProps {
   onEdit: (record: Attendance) => void
 }
 
-export const AttendanceRow = ({ record, index, showDate, canCorrect, departmentName, shift, isToday, onEdit: setManualTarget }: AttendanceRowProps) => {
+export const AttendanceRow = ({
+  record,
+  index,
+  showDate,
+  canCorrect,
+  departmentName,
+  shift,
+  isToday,
+  onEdit: setManualTarget,
+}: AttendanceRowProps) => {
   const pill = STATUS_VIEW[record.status]
   const needsCheckout = Boolean(record.checkInAt && !record.checkOutAt)
   const noCheckIn = !record.checkInAt
@@ -42,28 +51,42 @@ export const AttendanceRow = ({ record, index, showDate, canCorrect, departmentN
       <td className={tdClass}>
         {pill ? (
           <>
-            <span className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-xs font-semibold ${pill.className}`}>
+            <span
+              className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-xs font-semibold ${pill.className}`}
+            >
               <span className="h-1.5 w-1.5 rounded-full" style={{ backgroundColor: pill.dot }} aria-hidden="true" />
               {pill.label}
             </span>
-            {record.status === 'LATE' && record.lateMinutes > 0 && <p className="mt-0.5 text-xs text-on-surface-variant">Late by {formatMinutes(record.lateMinutes)}</p>}
+            {record.status === 'LATE' && record.lateMinutes > 0 && (
+              <p className="mt-0.5 text-xs text-on-surface-variant">Late by {formatMinutes(record.lateMinutes)}</p>
+            )}
             {record.status === 'ABSENT' && <p className="mt-0.5 text-xs text-on-surface-variant">Marked absent</p>}
           </>
         ) : (
           <Badge status={record.status} dot={false} />
         )}
       </td>
-      {showDate && <td className={`${tdClass} whitespace-nowrap tabular-nums text-on-surface-variant`}>{formatDate(record.attendanceDate)}</td>}
-      <td className={`${tdClass} whitespace-nowrap tabular-nums ${record.status === 'LATE' ? 'font-semibold text-warning-text' : record.checkInAt ? 'text-on-surface' : 'text-on-surface-variant'}`}>
+      {showDate && (
+        <td className={`${tdClass} whitespace-nowrap tabular-nums text-on-surface-variant`}>
+          {formatDate(record.attendanceDate)}
+        </td>
+      )}
+      <td
+        className={`${tdClass} whitespace-nowrap tabular-nums ${record.status === 'LATE' ? 'font-semibold text-warning-text' : record.checkInAt ? 'text-on-surface' : 'text-on-surface-variant'}`}
+      >
         {record.checkInAt ? formatTime(record.checkInAt) : '—'}
       </td>
-      <td className={`${tdClass} whitespace-nowrap tabular-nums ${record.checkOutAt ? 'text-on-surface' : 'text-on-surface-variant'}`}>
+      <td
+        className={`${tdClass} whitespace-nowrap tabular-nums ${record.checkOutAt ? 'text-on-surface' : 'text-on-surface-variant'}`}
+      >
         {record.checkOutAt ? formatTime(record.checkOutAt) : '—'}
       </td>
       <td className={tdClass}>
         <DayBar record={record} shift={shift} live={isToday} index={index} />
       </td>
-      <td className={`${tdClass} whitespace-nowrap text-right tabular-nums ${record.checkInAt ? 'font-semibold text-on-surface' : 'text-on-surface-variant'}`}>
+      <td
+        className={`${tdClass} whitespace-nowrap text-right tabular-nums ${record.checkInAt ? 'font-semibold text-on-surface' : 'text-on-surface-variant'}`}
+      >
         {record.checkInAt ? formatMinutes(record.totalWorkMinutes) : '—'}
       </td>
       {canCorrect && (
@@ -74,7 +97,9 @@ export const AttendanceRow = ({ record, index, showDate, canCorrect, departmentN
               onClick={() => setManualTarget(record)}
               title={needsCheckout ? 'Record the check-out time' : 'Mark check-in'}
               className={`h-9 whitespace-nowrap rounded-full px-4 text-sm font-semibold transition ${
-                needsCheckout ? 'bg-accent text-on-accent hover:bg-accent-hover' : 'bg-accent-tint text-accent-on-tint hover:bg-accent-border'
+                needsCheckout
+                  ? 'bg-accent text-on-accent hover:bg-accent-hover'
+                  : 'bg-accent-tint text-accent-on-tint hover:bg-accent-border'
               }`}
             >
               {needsCheckout ? 'Check out' : 'Mark attendance'}

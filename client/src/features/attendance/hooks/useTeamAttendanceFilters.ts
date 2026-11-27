@@ -26,7 +26,11 @@ export const useTeamAttendanceFilters = () => {
 
   const step = (direction: -1 | 1) => {
     setAnchor((current) =>
-      view === 'day' ? addDays(current, direction) : view === 'week' ? addWeeks(current, direction) : addMonths(current, direction),
+      view === 'day'
+        ? addDays(current, direction)
+        : view === 'week'
+          ? addWeeks(current, direction)
+          : addMonths(current, direction),
     )
     setPage(1)
   }

@@ -25,16 +25,7 @@ const schema = z.object({
 
 type FormValues = z.infer<typeof schema>
 
-
-const Field = ({
-  label,
-  error,
-  children,
-}: {
-  label: string
-  error?: string
-  children: React.ReactNode
-}) => (
+const Field = ({ label, error, children }: { label: string; error?: string; children: React.ReactNode }) => (
   <label className="block">
     <span className="mb-1 block text-body-semibold text-on-surface">{label}</span>
     {children}

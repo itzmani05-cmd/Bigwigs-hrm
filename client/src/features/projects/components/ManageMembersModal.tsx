@@ -84,13 +84,17 @@ export const ManageMembersModal = ({
           >
             <ArrowLeft size={14} /> Back to members
           </button>
-          <AddMemberForm projectId={projectId} existingIds={new Set(members.map((member) => member.employeeId))} onClose={() => setView('list')} />
+          <AddMemberForm
+            projectId={projectId}
+            existingIds={new Set(members.map((member) => member.employeeId))}
+            onClose={() => setView('list')}
+          />
         </div>
       ) : removing ? (
         <div className="flex flex-col gap-4">
           <p className="text-sm text-on-surface-variant">
-            Remove <span className="font-semibold text-on-surface">{personName(removing.employee)}</span> from this project? They will lose
-            access to the project and its chat.
+            Remove <span className="font-semibold text-on-surface">{personName(removing.employee)}</span> from this
+            project? They will lose access to the project and its chat.
           </p>
           <div className="flex justify-end gap-2">
             <button
@@ -114,7 +118,10 @@ export const ManageMembersModal = ({
         <div className="flex flex-col gap-3">
           <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
             <label className="relative block sm:w-64">
-              <Search size={15} className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-on-surface-variant" />
+              <Search
+                size={15}
+                className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-on-surface-variant"
+              />
               <input
                 value={search}
                 onChange={(event) => setSearch(event.target.value)}
@@ -144,11 +151,20 @@ export const ManageMembersModal = ({
                 const isMe = Boolean(profile?.employeeId) && member.employeeId === profile?.employeeId
                 return (
                   <li key={member.id} className="flex items-center gap-3 px-3 py-2.5">
-                    <Avatar name={name} src={employeePhotoSrc(member.employeeId, member.employee.profilePhotoUrl)} seed={seedFor(member.employeeId)} size="sm" />
+                    <Avatar
+                      name={name}
+                      src={employeePhotoSrc(member.employeeId, member.employee.profilePhotoUrl)}
+                      seed={seedFor(member.employeeId)}
+                      size="sm"
+                    />
                     <div className="min-w-0 flex-1">
                       <p className="flex items-center gap-2 text-sm font-semibold text-on-surface">
                         <span className="truncate">{name}</span>
-                        {isMe && <span className="shrink-0 rounded-full bg-primary/10 px-1.5 py-0.5 text-[11px] font-semibold uppercase text-primary">You</span>}
+                        {isMe && (
+                          <span className="shrink-0 rounded-full bg-primary/10 px-1.5 py-0.5 text-[11px] font-semibold uppercase text-primary">
+                            You
+                          </span>
+                        )}
                       </p>
                       <p className="truncate text-xs text-on-surface-variant">
                         {[member.employee.designation?.name, member.employee.employeeCode].filter(Boolean).join(' · ')}

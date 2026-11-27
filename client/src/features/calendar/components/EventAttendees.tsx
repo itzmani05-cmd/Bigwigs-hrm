@@ -31,7 +31,11 @@ const EventAttendees = ({ eventId }: { eventId: string }) => {
   const [employeeId, setEmployeeId] = useState('')
 
   const queryKey = ['events', eventId, 'attendees']
-  const { data: attendees, isLoading, error } = useQuery({
+  const {
+    data: attendees,
+    isLoading,
+    error,
+  } = useQuery({
     queryKey,
     queryFn: async () => (await api.get<Attendee[]>(`/events/${eventId}/attendees`)).data,
   })
@@ -39,7 +43,8 @@ const EventAttendees = ({ eventId }: { eventId: string }) => {
   const { data: directory } = useQuery({
     queryKey: ['employees', 'directory', 'active'],
     queryFn: async () =>
-      (await api.get<PaginatedResult<Employee>>('/employees', { params: { limit: 500, employmentStatus: 'ACTIVE' } })).data.items,
+      (await api.get<PaginatedResult<Employee>>('/employees', { params: { limit: 500, employmentStatus: 'ACTIVE' } }))
+        .data.items,
     enabled: canManage,
   })
 
@@ -77,7 +82,12 @@ const EventAttendees = ({ eventId }: { eventId: string }) => {
             if (employeeId) add.mutate(employeeId)
           }}
         >
-          <select className={selectClass} value={employeeId} onChange={(e) => setEmployeeId(e.target.value)} aria-label="Employee to add">
+          <select
+            className={selectClass}
+            value={employeeId}
+            onChange={(e) => setEmployeeId(e.target.value)}
+            aria-label="Employee to add"
+          >
             <option value="">Add an attendee…</option>
             {candidates.map((employee) => (
               <option key={employee.id} value={employee.id}>

@@ -86,7 +86,6 @@ const PayrollOverviewContent = () => {
                 </button>
               )
             )}
-        
           </>
         }
       />
@@ -139,7 +138,9 @@ const PayrollOverviewContent = () => {
                     <div className="flex items-center justify-between gap-2">
                       <p className="text-body-semibold text-on-surface">{TIMELINE_LABEL[step]?.label ?? step}</p>
                       {state === 'current' && (
-                        <span className="shrink-0 rounded-full bg-primary/10 px-2.5 py-0.5 text-xs font-semibold text-primary">Current</span>
+                        <span className="shrink-0 rounded-full bg-primary/10 px-2.5 py-0.5 text-xs font-semibold text-primary">
+                          Current
+                        </span>
                       )}
                     </div>
                     <p className="text-caption text-on-surface-variant">{TIMELINE_LABEL[step]?.description}</p>
@@ -153,7 +154,9 @@ const PayrollOverviewContent = () => {
         <Card className="lg:col-span-8">
           <div className="flex items-center justify-between">
             <h2 className="text-section-heading text-on-surface">Payroll Summary</h2>
-            <span className="rounded-control border border-border-base px-3 py-1.5 text-caption font-semibold text-on-surface-variant">Last 6 Months</span>
+            <span className="rounded-control border border-border-base px-3 py-1.5 text-caption font-semibold text-on-surface-variant">
+              Last 6 Months
+            </span>
           </div>
           <div className="mt-4 h-72">
             {isLoading ? (
@@ -214,9 +217,15 @@ const PayrollOverviewContent = () => {
                 </thead>
                 <tbody className="divide-y divide-border-base">
                   {data?.recentRuns.map((r) => (
-                    <tr key={r.id} onClick={() => navigate(`/payroll/runs/${r.id}`)} className="cursor-pointer hover:bg-surface-container-low">
+                    <tr
+                      key={r.id}
+                      onClick={() => navigate(`/payroll/runs/${r.id}`)}
+                      className="cursor-pointer hover:bg-surface-container-low"
+                    >
                       <td className="px-5 py-3 font-semibold text-on-surface">{r.label}</td>
-                      <td className="px-5 py-3"><Badge status={r.status} /></td>
+                      <td className="px-5 py-3">
+                        <Badge status={r.status} />
+                      </td>
                       <td className="px-5 py-3 text-on-surface-variant">{r.employees}</td>
                       <td className="px-5 py-3 text-on-surface-variant">{formatInr(r.netSalary)}</td>
                       <td className="px-5 py-3 text-on-surface-variant">{formatDateTime(r.createdAt)}</td>
@@ -238,7 +247,11 @@ const PayrollOverviewContent = () => {
                 const style = REMINDER_STYLE[reminder.type] ?? REMINDER_STYLE.RUN_IN_PROGRESS
                 const Icon = style.icon
                 return (
-                  <Link key={reminder.type} to={style.to} className="flex items-start gap-3 py-3 first:pt-0 last:pb-0 hover:opacity-80">
+                  <Link
+                    key={reminder.type}
+                    to={style.to}
+                    className="flex items-start gap-3 py-3 first:pt-0 last:pb-0 hover:opacity-80"
+                  >
                     <span className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-control ${style.tone}`}>
                       <Icon size={16} />
                     </span>

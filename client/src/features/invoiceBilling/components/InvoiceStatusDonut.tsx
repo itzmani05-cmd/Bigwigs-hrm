@@ -16,13 +16,27 @@ interface InvoiceStatusDonutProps {
   outerRadius?: number
 }
 
-const InvoiceStatusDonut = ({ data, total, heightClass = 'h-44', innerRadius = 55, outerRadius = 78 }: InvoiceStatusDonutProps) => (
+const InvoiceStatusDonut = ({
+  data,
+  total,
+  heightClass = 'h-44',
+  innerRadius = 55,
+  outerRadius = 78,
+}: InvoiceStatusDonutProps) => (
   <>
     <h2 className="text-section-heading text-on-surface">Invoice Status</h2>
     <div className={`relative mt-2 ${heightClass}`}>
       <ResponsiveContainer width="100%" height="100%">
         <PieChart>
-          <Pie data={data} dataKey="count" nameKey="label" innerRadius={innerRadius} outerRadius={outerRadius} paddingAngle={2} stroke="none">
+          <Pie
+            data={data}
+            dataKey="count"
+            nameKey="label"
+            innerRadius={innerRadius}
+            outerRadius={outerRadius}
+            paddingAngle={2}
+            stroke="none"
+          >
             {data.map((entry) => (
               <Cell key={entry.label} fill={entry.colorVar} />
             ))}

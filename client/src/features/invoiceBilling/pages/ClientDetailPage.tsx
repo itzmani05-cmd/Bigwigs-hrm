@@ -40,7 +40,11 @@ const ClientDetailPage = () => {
   const [showEdit, setShowEdit] = useState(false)
   const [showPayment, setShowPayment] = useState(false)
 
-  const { data: client, isLoading, error } = useQuery({
+  const {
+    data: client,
+    isLoading,
+    error,
+  } = useQuery({
     queryKey: ['clients', 'detail', clientId],
     queryFn: () => fetchClient(clientId),
     enabled: Boolean(clientId),
@@ -78,12 +82,17 @@ const ClientDetailPage = () => {
     )
   }
 
-  const canDelete = client.totalInvoices === 0 && client.recentInvoices.length === 0 && client.recentPayments.length === 0
+  const canDelete =
+    client.totalInvoices === 0 && client.recentInvoices.length === 0 && client.recentPayments.length === 0
   const newInvoiceLink = `/invoice-billing/invoices?new=1&clientId=${client.id}`
   const isActive = client.status === 'ACTIVE'
 
   const infoRows: { icon: typeof User; label: string; value: string | null }[] = [
-    { icon: User, label: 'Contact Person', value: [client.contactPerson, client.contactRole].filter(Boolean).join(' · ') || null },
+    {
+      icon: User,
+      label: 'Contact Person',
+      value: [client.contactPerson, client.contactRole].filter(Boolean).join(' · ') || null,
+    },
     { icon: Mail, label: 'Email', value: client.email },
     { icon: Phone, label: 'Phone', value: client.phone },
     { icon: Building2, label: 'Company', value: client.name },
@@ -150,7 +159,8 @@ const ClientDetailPage = () => {
                 onClick={async () => {
                   const ok = await confirm({
                     title: `Delete ${client.name}?`,
-                    message: 'The client will be removed permanently and unlinked from its projects. This cannot be undone.',
+                    message:
+                      'The client will be removed permanently and unlinked from its projects. This cannot be undone.',
                     confirmLabel: 'Delete Client',
                   })
                   if (ok) deleteMutation.mutate()
@@ -162,28 +172,17 @@ const ClientDetailPage = () => {
               </button>
             )}
             {can.updateClient && (
-              <button
-                type="button"
-                onClick={() => setShowEdit(true)}
-                className={buttonClass('secondary')}
-              >
+              <button type="button" onClick={() => setShowEdit(true)} className={buttonClass('secondary')}>
                 Edit
               </button>
             )}
             {can.createPayment && (
-              <button
-                type="button"
-                onClick={() => setShowPayment(true)}
-                className={buttonClass('secondary')}
-              >
+              <button type="button" onClick={() => setShowPayment(true)} className={buttonClass('secondary')}>
                 Record Payment
               </button>
             )}
             {isActive && can.createInvoice && (
-              <Link
-                to={newInvoiceLink}
-                className={buttonClass()}
-              >
+              <Link to={newInvoiceLink} className={buttonClass()}>
                 Create Invoice
               </Link>
             )}
@@ -198,7 +197,9 @@ const ClientDetailPage = () => {
             type="button"
             onClick={() => setTab(t)}
             className={`shrink-0 border-b-2 pb-3 font-semibold transition-colors ${
-              tab === t ? 'border-primary text-primary' : 'border-transparent text-on-surface-variant hover:text-on-surface'
+              tab === t
+                ? 'border-primary text-primary'
+                : 'border-transparent text-on-surface-variant hover:text-on-surface'
             }`}
           >
             {t}
@@ -241,7 +242,10 @@ const ClientDetailPage = () => {
 
       {tab === 'Payments' && (
         <Card>
-          <SectionHeader title="Latest Payments" action={<ViewAllLink to={`/invoice-billing/payments?clientId=${client.id}`} />} />
+          <SectionHeader
+            title="Latest Payments"
+            action={<ViewAllLink to={`/invoice-billing/payments?clientId=${client.id}`} />}
+          />
           <div className="mt-3 overflow-x-auto">{paymentsTable}</div>
         </Card>
       )}
@@ -283,10 +287,7 @@ const ClientDetailPage = () => {
               <div className="mt-3 overflow-x-auto">{invoicesTable}</div>
               {isActive && can.createInvoice && (
                 <div className="mt-4 flex items-center gap-2 border-t border-border-base pt-4">
-                  <Link
-                    to={newInvoiceLink}
-                    className={`${buttonClass()} flex-1`}
-                  >
+                  <Link to={newInvoiceLink} className={`${buttonClass()} flex-1`}>
                     Create Invoice
                   </Link>
                 </div>

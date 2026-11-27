@@ -50,7 +50,8 @@ const MyRequests = () => {
   })
 
   const all = data ?? []
-  const countOf = (value: Filter) => (value === 'ALL' ? all.length : all.filter((request) => request.status === value).length)
+  const countOf = (value: Filter) =>
+    value === 'ALL' ? all.length : all.filter((request) => request.status === value).length
   const shown = filter === 'ALL' ? all : all.filter((request) => request.status === filter)
   const today = todayKeyInCompanyZone()
   const upcoming = (holidays.data ?? [])
@@ -76,7 +77,9 @@ const MyRequests = () => {
                 aria-selected={active}
                 onClick={() => setFilter(item.value)}
                 className={`flex flex-col items-center rounded-[10px] px-1 py-1.5 text-xs font-semibold leading-tight transition-colors ${
-                  active ? 'bg-surface-container-lowest text-on-surface shadow-[0_1px_2px_rgba(20,22,26,0.06)]' : 'text-on-surface-variant hover:text-on-surface'
+                  active
+                    ? 'bg-surface-container-lowest text-on-surface shadow-[0_1px_2px_rgba(20,22,26,0.06)]'
+                    : 'text-on-surface-variant hover:text-on-surface'
                 }`}
               >
                 {item.label}
@@ -95,7 +98,9 @@ const MyRequests = () => {
         </div>
       ) : shown.length === 0 ? (
         <p className="border-t border-border-soft px-5 py-8 text-center text-sm text-ink-muted">
-          {all.length === 0 ? "You haven't requested any leave yet." : `No ${FILTERS.find((item) => item.value === filter)?.label.toLowerCase()} requests.`}
+          {all.length === 0
+            ? "You haven't requested any leave yet."
+            : `No ${FILTERS.find((item) => item.value === filter)?.label.toLowerCase()} requests.`}
         </p>
       ) : (
         <ul className="max-h-[28rem] divide-y divide-border-soft overflow-y-auto border-t border-border-soft">
@@ -105,26 +110,38 @@ const MyRequests = () => {
             const sameDay = request.startDate.slice(0, 10) === request.endDate.slice(0, 10)
             const status = STATUS_PILL[request.status] ?? STATUS_PILL.CANCELLED
             const canCancel = hasPermission('leave-requests:cancel') && ['PENDING', 'APPROVED'].includes(request.status)
-            const halves = [request.isHalfDay && 'Half day', request.startHalfDay && 'First day half', request.endHalfDay && 'Last day half'].filter(Boolean)
+            const halves = [
+              request.isHalfDay && 'Half day',
+              request.startHalfDay && 'First day half',
+              request.endHalfDay && 'Last day half',
+            ].filter(Boolean)
             return (
               <li key={request.id} className="flex items-start gap-3 px-5 py-4">
                 <span className="flex h-12 w-12 shrink-0 flex-col items-center justify-center rounded-[12px] bg-page">
-                  <span className="text-[10px] font-semibold uppercase leading-none tracking-wide text-ink-muted">{format(start, 'MMM')}</span>
-                  <span className="mt-0.5 text-lg font-semibold leading-none text-on-surface">{format(start, 'dd')}</span>
+                  <span className="text-[10px] font-semibold uppercase leading-none tracking-wide text-ink-muted">
+                    {format(start, 'MMM')}
+                  </span>
+                  <span className="mt-0.5 text-lg font-semibold leading-none text-on-surface">
+                    {format(start, 'dd')}
+                  </span>
                 </span>
                 <div className="min-w-0 flex-1">
                   <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
                     <p className="text-sm font-semibold text-on-surface">
                       {request.leaveType.name} leave · {days} {days === 1 ? 'day' : 'days'}
                     </p>
-                    <span className={`flex items-center gap-1.5 rounded-full px-2 py-0.5 text-xs font-semibold ${status.className}`}>
+                    <span
+                      className={`flex items-center gap-1.5 rounded-full px-2 py-0.5 text-xs font-semibold ${status.className}`}
+                    >
                       <span className={`h-1.5 w-1.5 rounded-full ${status.dot}`} aria-hidden="true" />
                       {status.label}
                     </span>
                   </div>
                   <p className="mt-0.5 text-[13px] text-ink-muted">
-                    {sameDay ? format(start, 'EEE, d MMM yyyy') : `${formatDate(request.startDate)} → ${formatDate(request.endDate)}`} · requested{' '}
-                    {formatDate(request.appliedAt)}
+                    {sameDay
+                      ? format(start, 'EEE, d MMM yyyy')
+                      : `${formatDate(request.startDate)} → ${formatDate(request.endDate)}`}{' '}
+                    · requested {formatDate(request.appliedAt)}
                   </p>
                   {halves.length > 0 && <p className="text-[13px] text-ink-muted">{halves.join(' · ')}</p>}
                   {canCancel && (

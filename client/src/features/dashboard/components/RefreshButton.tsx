@@ -3,7 +3,15 @@ import { RefreshCw } from 'lucide-react'
 import { useNowTick } from '@/shared/hooks/useNowTick'
 
 /** Query roots that feed the dashboards; refreshed together by the button. */
-const DASHBOARD_KEYS = ['attendance', 'employees', 'leave-requests-pending', 'audit-logs-recent', 'my-team', 'holidays', 'dash']
+const DASHBOARD_KEYS = [
+  'attendance',
+  'employees',
+  'leave-requests-pending',
+  'audit-logs-recent',
+  'my-team',
+  'holidays',
+  'dash',
+]
 
 const isDashboardQuery = (query: { queryKey: readonly unknown[] }) => DASHBOARD_KEYS.includes(String(query.queryKey[0]))
 
@@ -28,8 +36,7 @@ const RefreshButton = () => {
       .map((query) => query.state.dataUpdatedAt),
   )
 
-  const refresh = () =>
-    queryClient.invalidateQueries({ predicate: isDashboardQuery })
+  const refresh = () => queryClient.invalidateQueries({ predicate: isDashboardQuery })
 
   return (
     <button

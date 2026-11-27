@@ -133,7 +133,9 @@ const SignupPage = () => {
               ))}
             </select>
             {errors.requestedRoleId ? (
-              <p role="alert" className="mt-0.5 text-xs text-danger-text">{errors.requestedRoleId.message}</p>
+              <p role="alert" className="mt-0.5 text-xs text-danger-text">
+                {errors.requestedRoleId.message}
+              </p>
             ) : (
               <p className="mt-0.5 text-xs text-on-surface-variant">Needs administrator approval.</p>
             )}
@@ -163,17 +165,16 @@ const SignupPage = () => {
           error={errors.confirmPassword?.message}
           {...register('confirmPassword')}
         />
-        <AuthButton
-          loading={isSubmitting}
-          loadingText="Creating account..."
-          className="mt-3"
-        >
+        <AuthButton loading={isSubmitting} loadingText="Creating account..." className="mt-3">
           Sign Up
         </AuthButton>
       </form>
       <p className="mt-3 text-center text-sm text-on-surface">
         Already have an account?{' '}
-        <Link to="/login" className="font-semibold text-primary transition-colors hover:text-surface-tint hover:underline">
+        <Link
+          to="/login"
+          className="font-semibold text-primary transition-colors hover:text-surface-tint hover:underline"
+        >
           Log in
         </Link>
       </p>

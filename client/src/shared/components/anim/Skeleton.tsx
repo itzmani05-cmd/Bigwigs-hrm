@@ -7,7 +7,17 @@ import { fadeOnly } from '@/shared/utils/motion'
  * size as the content so nothing jumps. `initial` is off, so content that is already loaded when the
  * page opens just appears.
  */
-export const Crossfade = ({ loading, skeleton, children, className }: { loading: boolean; skeleton: ReactNode; children: ReactNode; className?: string }) => (
+export const Crossfade = ({
+  loading,
+  skeleton,
+  children,
+  className,
+}: {
+  loading: boolean
+  skeleton: ReactNode
+  children: ReactNode
+  className?: string
+}) => (
   <AnimatePresence mode="wait" initial={false}>
     {loading ? (
       <m.div key="skeleton" className={className} {...fadeOnly} transition={{ duration: 0.2 }}>

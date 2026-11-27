@@ -67,8 +67,13 @@ export const RecentActivity = ({
       <ol className="mt-4 space-y-4">
         {events.slice(0, 4).map((event, index, shown) => (
           <li key={event.id} className="relative flex gap-3">
-            {index < shown.length - 1 && <span className="absolute left-[15px] top-9 h-[calc(100%-12px)] w-px bg-border-soft" aria-hidden="true" />}
-            <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-success/10 text-success-text" aria-hidden="true">
+            {index < shown.length - 1 && (
+              <span className="absolute left-[15px] top-9 h-[calc(100%-12px)] w-px bg-border-soft" aria-hidden="true" />
+            )}
+            <span
+              className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-success/10 text-success-text"
+              aria-hidden="true"
+            >
               <Check size={15} strokeWidth={2.2} />
             </span>
             <div className="min-w-0">

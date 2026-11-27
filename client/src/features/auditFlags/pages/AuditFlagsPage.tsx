@@ -37,7 +37,6 @@ const FLAG_TYPE_OPTIONS = Object.entries(FLAG_TYPE_LABELS) as [AuditFlagType, st
 const PRIORITY_OPTIONS: AuditFlagPriority[] = ['HIGH', 'MEDIUM', 'LOW']
 const STATUS_OPTIONS: AuditFlagStatus[] = ['OPEN', 'UNDER_REVIEW', 'RESOLVED', 'DISMISSED']
 
-
 const fetchAllForExport = async (filters: Omit<AuditFlagFilters, 'page' | 'limit'>) => {
   const rows: AuditFlag[] = []
   for (let page = 1; rows.length < EXPORT_MAX_ROWS; page++) {
@@ -49,7 +48,18 @@ const fetchAllForExport = async (filters: Omit<AuditFlagFilters, 'page' | 'limit
 }
 
 const exportToCsv = (flags: AuditFlag[]) => {
-  const header = ['Flag', 'Employee', 'Employee Code', 'Department', 'Date', 'Type', 'Priority', 'Status', 'Assigned To', 'Reason']
+  const header = [
+    'Flag',
+    'Employee',
+    'Employee Code',
+    'Department',
+    'Date',
+    'Type',
+    'Priority',
+    'Status',
+    'Assigned To',
+    'Reason',
+  ]
   const rows = flags.map((flag) => [
     flag.reference,
     flag.employeeName,

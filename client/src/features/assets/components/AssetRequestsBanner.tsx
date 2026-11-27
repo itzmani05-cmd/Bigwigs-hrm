@@ -10,7 +10,9 @@ const summarise = (requests: AssetRequestItem[]) => {
     const what = (request.category?.name ?? request.asset?.name ?? 'asset').toLowerCase()
     counts.set(what, (counts.get(what) ?? 0) + 1)
   }
-  return [...counts].map(([name, count]) => `${count} ${count > 1 && !name.endsWith('s') ? `${name}s` : name}`).join(', ')
+  return [...counts]
+    .map(([name, count]) => `${count} ${count > 1 && !name.endsWith('s') ? `${name}s` : name}`)
+    .join(', ')
 }
 
 /** Tells the asset manager that requests are waiting, with who asked and a button into the review list. */
@@ -27,7 +29,10 @@ const AssetRequestsBanner = ({
 }) => {
   if (pendingCount === 0) return null
   const people = [...new Map(requests.map((request) => [request.employee.id, request.employee])).values()]
-  const oldest = requests.reduce<string | null>((min, request) => (!min || request.requestedAt < min ? request.requestedAt : min), null)
+  const oldest = requests.reduce<string | null>(
+    (min, request) => (!min || request.requestedAt < min ? request.requestedAt : min),
+    null,
+  )
   const details = [
     requests.length ? summarise(requests) : null,
     oldest ? `oldest from ${formatDate(oldest).replace(/ \d{4}$/, '')}` : null,
@@ -41,7 +46,13 @@ const AssetRequestsBanner = ({
     >
       <div className="flex -space-x-2">
         {people.slice(0, 3).map((person) => (
-          <Avatar key={person.id} name={person.name} src={employeePhotoSrc(person.id, person.profilePhotoUrl)} size="xs" className="border-2 border-panel" />
+          <Avatar
+            key={person.id}
+            name={person.name}
+            src={employeePhotoSrc(person.id, person.profilePhotoUrl)}
+            size="xs"
+            className="border-2 border-panel"
+          />
         ))}
         {people.length > 3 && (
           <span className="flex h-8 w-8 items-center justify-center rounded-full border-2 border-panel bg-surface-container-lowest text-[11px] font-semibold text-on-surface-variant">

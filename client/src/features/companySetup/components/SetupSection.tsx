@@ -63,7 +63,6 @@ const invalidateSetup = (
   config.relatedQueryKeys?.forEach((queryKey) => queryClient.invalidateQueries({ queryKey }))
 }
 
-
 /** "Software Engineer" -> "SE", "Engineering" -> "ENG" — a starting point the user can edit. */
 const suggestCode = (name: string) => {
   const words = name.trim().split(/\s+/).filter(Boolean)
@@ -76,7 +75,17 @@ const suggestCode = (name: string) => {
     .toUpperCase()
 }
 
-const Switch = ({ checked, onChange, label, disabled }: { checked: boolean; onChange: (value: boolean) => void; label: string; disabled?: boolean }) => (
+const Switch = ({
+  checked,
+  onChange,
+  label,
+  disabled,
+}: {
+  checked: boolean
+  onChange: (value: boolean) => void
+  label: string
+  disabled?: boolean
+}) => (
   <button
     type="button"
     role="switch"
@@ -145,12 +154,19 @@ function SetupForm<T extends { id: string; name: string; isActive: boolean }>({
           const id = `setup-${config.queryKey}-${field.key}`
           if (field.type === 'checkbox') {
             return (
-              <label key={field.key} className="col-span-2 flex items-center justify-between gap-3 rounded-control border border-border-base px-3 py-2.5">
+              <label
+                key={field.key}
+                className="col-span-2 flex items-center justify-between gap-3 rounded-control border border-border-base px-3 py-2.5"
+              >
                 <span>
                   <span className="block text-sm font-semibold text-on-surface">{field.label}</span>
                   {field.hint && <span className="block text-xs text-on-surface-variant">{field.hint}</span>}
                 </span>
-                <Switch checked={Boolean(values[field.key])} onChange={(value) => set(field.key, value)} label={field.label} />
+                <Switch
+                  checked={Boolean(values[field.key])}
+                  onChange={(value) => set(field.key, value)}
+                  label={field.label}
+                />
               </label>
             )
           }
@@ -213,7 +229,11 @@ function SetupForm<T extends { id: string; name: string; isActive: boolean }>({
 const capitalize = (value: string) => value.charAt(0).toUpperCase() + value.slice(1)
 
 /** One company-setup list: header, optional summary, table with edit / active switch / delete. */
-function SetupSection<T extends { id: string; name: string; isActive: boolean }>({ config }: { config: SetupConfig<T> }) {
+function SetupSection<T extends { id: string; name: string; isActive: boolean }>({
+  config,
+}: {
+  config: SetupConfig<T>
+}) {
   const queryClient = useQueryClient()
   const confirm = useConfirm()
   const { hasPermission } = useAuth()
@@ -222,13 +242,18 @@ function SetupSection<T extends { id: string; name: string; isActive: boolean }>
   const canUpdate = hasPermission(config.permissions.update)
   const canDelete = hasPermission(config.permissions.delete)
 
-  const { data: rows, isLoading, error } = useQuery({
+  const {
+    data: rows,
+    isLoading,
+    error,
+  } = useQuery({
     queryKey: [config.queryKey],
     queryFn: async () => (await api.get<T[]>(config.endpoint, { params: config.listParams })).data,
   })
 
   const toggle = useMutation({
-    mutationFn: ({ id, isActive }: { id: string; isActive: boolean }) => api.patch(`${config.endpoint}/${id}`, { isActive }),
+    mutationFn: ({ id, isActive }: { id: string; isActive: boolean }) =>
+      api.patch(`${config.endpoint}/${id}`, { isActive }),
     onSuccess: (_data, { isActive }) => {
       invalidateSetup(queryClient, config)
       toast.success(`${capitalize(config.noun)} ${isActive ? 'activated' : 'deactivated'}`)
@@ -347,7 +372,13 @@ function SetupSection<T extends { id: string; name: string; isActive: boolean }>
                           <button
                             type="button"
                             onClick={async () => {
-                              if (await confirm({ title: `Delete ${config.noun} "${row.name}"?`, message: 'This cannot be undone.', confirmLabel: 'Delete' })) {
+                              if (
+                                await confirm({
+                                  title: `Delete ${config.noun} "${row.name}"?`,
+                                  message: 'This cannot be undone.',
+                                  confirmLabel: 'Delete',
+                                })
+                              ) {
                                 remove.mutate(row.id)
                               }
                             }}
@@ -368,7 +399,9 @@ function SetupSection<T extends { id: string; name: string; isActive: boolean }>
         </div>
       )}
 
-      {editing && <SetupForm config={config} row={editing === 'new' ? null : editing} onClose={() => setEditing(null)} />}
+      {editing && (
+        <SetupForm config={config} row={editing === 'new' ? null : editing} onClose={() => setEditing(null)} />
+      )}
     </Card>
   )
 }

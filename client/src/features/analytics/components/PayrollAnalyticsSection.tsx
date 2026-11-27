@@ -47,7 +47,12 @@ const PayrollAnalyticsSection = ({ month, year }: { month: number; year: number 
 
   const current = data?.trend[data.trend.length - 1]
   const noRun = !isLoading && !data?.runId
-  const noRunEmpty = noRun ? { message: `No payroll run for ${data?.label ?? 'this month'}`, hint: 'Create and calculate the run to see this chart.' } : null
+  const noRunEmpty = noRun
+    ? {
+        message: `No payroll run for ${data?.label ?? 'this month'}`,
+        hint: 'Create and calculate the run to see this chart.',
+      }
+    : null
   const hasTrend = Boolean(data?.trend.some((t) => t.hasRun))
 
   return (
@@ -55,10 +60,34 @@ const PayrollAnalyticsSection = ({ month, year }: { month: number; year: number 
       <StatStrip
         loading={isLoading}
         items={[
-          { label: 'Gross pay', value: current?.gross ?? 0, format: 'currency', chip: changeChip(data?.changes.gross), note: 'vs last month' },
-          { label: 'Net pay', value: current?.net ?? 0, format: 'currency', chip: changeChip(data?.changes.net), note: 'vs last month' },
-          { label: 'Deductions', value: current?.deductions ?? 0, format: 'currency', chip: changeChip(data?.changes.deductions, false), note: 'vs last month' },
-          { label: 'Employer cost', value: current?.employerCost ?? 0, format: 'currency', chip: changeChip(data?.changes.employerCost, false), note: 'vs last month' },
+          {
+            label: 'Gross pay',
+            value: current?.gross ?? 0,
+            format: 'currency',
+            chip: changeChip(data?.changes.gross),
+            note: 'vs last month',
+          },
+          {
+            label: 'Net pay',
+            value: current?.net ?? 0,
+            format: 'currency',
+            chip: changeChip(data?.changes.net),
+            note: 'vs last month',
+          },
+          {
+            label: 'Deductions',
+            value: current?.deductions ?? 0,
+            format: 'currency',
+            chip: changeChip(data?.changes.deductions, false),
+            note: 'vs last month',
+          },
+          {
+            label: 'Employer cost',
+            value: current?.employerCost ?? 0,
+            format: 'currency',
+            chip: changeChip(data?.changes.employerCost, false),
+            note: 'vs last month',
+          },
         ]}
       />
 
@@ -66,7 +95,14 @@ const PayrollAnalyticsSection = ({ month, year }: { month: number; year: number 
         title="12-month payroll trend"
         insight={insightFor(data)}
         loading={isLoading}
-        empty={!hasTrend ? { message: 'No payroll yet', hint: 'Monthly gross, net and employer cost appear once runs are calculated.' } : null}
+        empty={
+          !hasTrend
+            ? {
+                message: 'No payroll yet',
+                hint: 'Monthly gross, net and employer cost appear once runs are calculated.',
+              }
+            : null
+        }
         heightClass="h-80"
       >
         <ResponsiveContainer width="100%" height="100%">
@@ -88,9 +124,30 @@ const PayrollAnalyticsSection = ({ month, year }: { month: number; year: number 
             <YAxis tickFormatter={compactInr} tick={axisTick} axisLine={false} tickLine={false} width={52} />
             <Tooltip formatter={(v) => formatInr(Number(v))} contentStyle={tooltipStyle} />
             <Legend wrapperStyle={{ fontSize: 12 }} />
-            <Area type="monotone" dataKey="employerCost" name="Employer cost" stroke={SERIES.warning} strokeWidth={2} fill="url(#fill-cost)" />
-            <Area type="monotone" dataKey="gross" name="Gross" stroke={SERIES.primary} strokeWidth={2} fill="url(#fill-gross)" />
-            <Area type="monotone" dataKey="net" name="Net" stroke={SERIES.success} strokeWidth={2} fill="url(#fill-net)" />
+            <Area
+              type="monotone"
+              dataKey="employerCost"
+              name="Employer cost"
+              stroke={SERIES.warning}
+              strokeWidth={2}
+              fill="url(#fill-cost)"
+            />
+            <Area
+              type="monotone"
+              dataKey="gross"
+              name="Gross"
+              stroke={SERIES.primary}
+              strokeWidth={2}
+              fill="url(#fill-gross)"
+            />
+            <Area
+              type="monotone"
+              dataKey="net"
+              name="Net"
+              stroke={SERIES.success}
+              strokeWidth={2}
+              fill="url(#fill-net)"
+            />
           </AreaChart>
         </ResponsiveContainer>
       </ChartCard>
@@ -106,7 +163,15 @@ const PayrollAnalyticsSection = ({ month, year }: { month: number; year: number 
         >
           <ResponsiveContainer width="100%" height="100%">
             <PieChart>
-              <Pie data={data?.composition} dataKey="value" nameKey="name" innerRadius="58%" outerRadius="82%" paddingAngle={2} stroke="none">
+              <Pie
+                data={data?.composition}
+                dataKey="value"
+                nameKey="name"
+                innerRadius="58%"
+                outerRadius="82%"
+                paddingAngle={2}
+                stroke="none"
+              >
                 {data?.composition.map((_, i) => (
                   <Cell key={i} fill={DONUT_COLORS[i % DONUT_COLORS.length]} />
                 ))}
@@ -121,9 +186,13 @@ const PayrollAnalyticsSection = ({ month, year }: { month: number; year: number 
             <Users size={16} className="text-on-surface-variant" />
             <h2 className="text-section-heading text-on-surface">Highest loss of pay</h2>
           </div>
-          <p className="mt-0.5 text-xs text-on-surface-variant">Employees with the most LOP days in {data?.label ?? 'the month'}.</p>
+          <p className="mt-0.5 text-xs text-on-surface-variant">
+            Employees with the most LOP days in {data?.label ?? 'the month'}.
+          </p>
           {isLoading ? null : !data?.topLop.length ? (
-            <p className="mt-6 text-sm text-on-surface-variant">{noRun ? 'No run for this month.' : 'No loss of pay this month. '}</p>
+            <p className="mt-6 text-sm text-on-surface-variant">
+              {noRun ? 'No run for this month.' : 'No loss of pay this month. '}
+            </p>
           ) : (
             <ul className="mt-4 space-y-3">
               {data.topLop.map((p) => (
@@ -137,7 +206,10 @@ const PayrollAnalyticsSection = ({ month, year }: { month: number; year: number 
                     </span>
                   </div>
                   <div className="mt-1 h-1.5 overflow-hidden rounded-full bg-surface-container-high">
-                    <GrowBar className="h-full rounded-full bg-danger" style={{ width: `${(p.days / data.topLop[0].days) * 100}%` }} />
+                    <GrowBar
+                      className="h-full rounded-full bg-danger"
+                      style={{ width: `${(p.days / data.topLop[0].days) * 100}%` }}
+                    />
                   </div>
                 </li>
               ))}

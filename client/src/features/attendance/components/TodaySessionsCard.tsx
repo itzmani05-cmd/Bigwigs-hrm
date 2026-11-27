@@ -109,7 +109,9 @@ const TodaySessionsCard = () => {
   const gapAfter = (index: number) => {
     const current = list[index]
     const next = list[index + 1]
-    return current?.endedAt && next ? Math.max(0, Math.round((new Date(next.startedAt).getTime() - new Date(current.endedAt).getTime()) / 60_000)) : 0
+    return current?.endedAt && next
+      ? Math.max(0, Math.round((new Date(next.startedAt).getTime() - new Date(current.endedAt).getTime()) / 60_000))
+      : 0
   }
   const breakTotal = list.reduce((sum, _session, index) => sum + gapAfter(index), 0)
 
@@ -136,7 +138,9 @@ const TodaySessionsCard = () => {
       ) : list.length === 0 ? (
         <div className="flex flex-1 flex-col items-center justify-center gap-1 px-5 pb-8 text-center">
           <h3 className="text-sm font-semibold text-on-surface">No work sessions yet</h3>
-          <p className="max-w-[220px] text-[13px] text-ink-muted">Check in, then add a work session to track the time spent on your work.</p>
+          <p className="max-w-[220px] text-[13px] text-ink-muted">
+            Check in, then add a work session to track the time spent on your work.
+          </p>
         </div>
       ) : (
         <ol className="flex-1 px-5 pb-4">
@@ -157,10 +161,15 @@ const TodaySessionsCard = () => {
                     <div className="min-w-0 flex-1">
                       <p className="text-sm font-semibold tabular-nums text-on-surface">
                         {clock(session.startedAt)} &rarr;{' '}
-                        {session.endedAt ? clock(session.endedAt) : <span className="text-success-text">Active now</span>}
+                        {session.endedAt ? (
+                          clock(session.endedAt)
+                        ) : (
+                          <span className="text-success-text">Active now</span>
+                        )}
                       </p>
                       <p className="text-[13px] text-ink-muted">
-                        {formatHm(session.endedAt ? (session.durationMinutes ?? 0) : minutesSince(session.startedAt))} worked
+                        {formatHm(session.endedAt ? (session.durationMinutes ?? 0) : minutesSince(session.startedAt))}{' '}
+                        worked
                       </p>
                     </div>
                     {isActive && (
@@ -177,7 +186,11 @@ const TodaySessionsCard = () => {
                       <button
                         type="button"
                         onClick={() =>
-                          setEditing({ id: session.id, start: toTimeInput(session.startedAt), end: session.endedAt ? toTimeInput(session.endedAt) : '' })
+                          setEditing({
+                            id: session.id,
+                            start: toTimeInput(session.startedAt),
+                            end: session.endedAt ? toTimeInput(session.endedAt) : '',
+                          })
                         }
                         className="flex h-8 w-8 items-center justify-center rounded-full text-ink-muted transition-colors hover:bg-page hover:text-on-surface"
                         aria-label="Edit session times"
@@ -197,12 +210,24 @@ const TodaySessionsCard = () => {
                     >
                       <label className="text-xs font-semibold text-ink-muted">
                         Start
-                        <input type="time" required value={editing.start} onChange={(event) => setEditing({ ...editing, start: event.target.value })} className={timeField} />
+                        <input
+                          type="time"
+                          required
+                          value={editing.start}
+                          onChange={(event) => setEditing({ ...editing, start: event.target.value })}
+                          className={timeField}
+                        />
                       </label>
                       {session.endedAt && (
                         <label className="text-xs font-semibold text-ink-muted">
                           End
-                          <input type="time" required value={editing.end} onChange={(event) => setEditing({ ...editing, end: event.target.value })} className={timeField} />
+                          <input
+                            type="time"
+                            required
+                            value={editing.end}
+                            onChange={(event) => setEditing({ ...editing, end: event.target.value })}
+                            className={timeField}
+                          />
                         </label>
                       )}
                       <button
@@ -212,7 +237,11 @@ const TodaySessionsCard = () => {
                       >
                         {updateMutation.isPending ? 'Saving…' : 'Save'}
                       </button>
-                      <button type="button" onClick={() => setEditing(null)} className="h-10 rounded-full px-4 text-sm font-semibold text-on-surface-variant hover:bg-surface-container">
+                      <button
+                        type="button"
+                        onClick={() => setEditing(null)}
+                        className="h-10 rounded-full px-4 text-sm font-semibold text-on-surface-variant hover:bg-surface-container"
+                      >
                         Cancel
                       </button>
                     </form>

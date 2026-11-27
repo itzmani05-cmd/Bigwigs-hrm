@@ -66,7 +66,10 @@ const ResetPasswordPage = () => {
 
   if (!token) {
     return (
-      <AuthLayout title="Reset link is incomplete" subtitle="Open the link from your email again, or request a new one.">
+      <AuthLayout
+        title="Reset link is incomplete"
+        subtitle="Open the link from your email again, or request a new one."
+      >
         <Link
           to="/forgot-password"
           className="flex w-full items-center justify-center rounded-control bg-primary px-4 py-2 text-sm font-semibold text-on-primary hover:bg-primary-container"
@@ -85,21 +88,21 @@ const ResetPasswordPage = () => {
       <form className="w-full space-y-5" onSubmit={handleSubmit(onSubmit)} noValidate>
         <FormAlert message={formError} />
         <div>
-        <FormField
-          id="password"
-          label="New Password"
-          required
-          type={showPassword ? 'text' : 'password'}
-          placeholder="••••••••"
-          autoComplete="new-password"
-          autoFocus
-          hint="At least 8 characters, with a letter and a number."
-          icon={<Lock size={20} strokeWidth={1.75} />}
-          error={errors.password?.message}
-          rightElement={visibilityToggle}
-          {...register('password')}
-        />
-        <PasswordStrengthMeter password={password} />
+          <FormField
+            id="password"
+            label="New Password"
+            required
+            type={showPassword ? 'text' : 'password'}
+            placeholder="••••••••"
+            autoComplete="new-password"
+            autoFocus
+            hint="At least 8 characters, with a letter and a number."
+            icon={<Lock size={20} strokeWidth={1.75} />}
+            error={errors.password?.message}
+            rightElement={visibilityToggle}
+            {...register('password')}
+          />
+          <PasswordStrengthMeter password={password} />
         </div>
         <FormField
           id="confirmPassword"

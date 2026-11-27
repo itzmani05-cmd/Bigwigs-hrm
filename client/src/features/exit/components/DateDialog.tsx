@@ -36,14 +36,24 @@ export const DateDialog = ({
           <label htmlFor="exit-date" className="mb-1.5 block text-sm font-semibold text-on-surface">
             {label}
           </label>
-          <input id="exit-date" type="date" value={value} onChange={(event) => setValue(event.target.value)} className={inputClass} />
+          <input
+            id="exit-date"
+            type="date"
+            value={value}
+            onChange={(event) => setValue(event.target.value)}
+            className={inputClass}
+          />
           <p className="mt-1.5 text-caption text-on-surface-variant">{hint}</p>
         </div>
         <div className="flex justify-end gap-2">
           <button type="button" onClick={onClose} className={`${pillButton} text-on-surface-variant hover:bg-page`}>
             Cancel
           </button>
-          <button type="submit" disabled={!value || pending} className={`${pillButton} bg-accent text-on-accent hover:bg-accent-hover`}>
+          <button
+            type="submit"
+            disabled={!value || pending}
+            className={`${pillButton} bg-accent text-on-accent hover:bg-accent-hover`}
+          >
             {pending ? 'Saving…' : confirmLabel}
           </button>
         </div>

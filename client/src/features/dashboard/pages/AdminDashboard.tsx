@@ -40,12 +40,48 @@ const AdminDashboard = () => {
   const plural = (n: number | null | undefined, one: string, many: string) => `${n ?? 0} ${n === 1 ? one : many}`
   const items: SetupItem[] = counts
     ? [
-        { key: 'dept', title: 'Departments', detail: plural(counts.departments, 'department added', 'departments added'), done: (counts.departments ?? 0) > 0, to: '/company-setup?section=departments' },
-        { key: 'desig', title: 'Designations', detail: plural(counts.designations, 'job title added', 'job titles added'), done: (counts.designations ?? 0) > 0, to: '/company-setup?section=designations' },
-        { key: 'shift', title: 'Shifts', detail: plural(counts.shifts, 'shift configured', 'shifts configured'), done: (counts.shifts ?? 0) > 0, to: '/company-setup?section=shifts' },
-        { key: 'leave', title: 'Leave policy', detail: plural(counts.leaveTypes, 'leave type', 'leave types'), done: (counts.leaveTypes ?? 0) > 0, to: '/company-setup?section=leave' },
-        { key: 'holiday', title: 'Holiday calendar', detail: plural(counts.holidays, 'holiday published', 'holidays published'), done: (counts.holidays ?? 0) > 0, to: '/calendar' },
-        { key: 'policies', title: 'Company policies', detail: plural(counts.policies, 'policy uploaded', 'policies uploaded'), done: (counts.policies ?? 0) > 0, to: '/policies' },
+        {
+          key: 'dept',
+          title: 'Departments',
+          detail: plural(counts.departments, 'department added', 'departments added'),
+          done: (counts.departments ?? 0) > 0,
+          to: '/company-setup?section=departments',
+        },
+        {
+          key: 'desig',
+          title: 'Designations',
+          detail: plural(counts.designations, 'job title added', 'job titles added'),
+          done: (counts.designations ?? 0) > 0,
+          to: '/company-setup?section=designations',
+        },
+        {
+          key: 'shift',
+          title: 'Shifts',
+          detail: plural(counts.shifts, 'shift configured', 'shifts configured'),
+          done: (counts.shifts ?? 0) > 0,
+          to: '/company-setup?section=shifts',
+        },
+        {
+          key: 'leave',
+          title: 'Leave policy',
+          detail: plural(counts.leaveTypes, 'leave type', 'leave types'),
+          done: (counts.leaveTypes ?? 0) > 0,
+          to: '/company-setup?section=leave',
+        },
+        {
+          key: 'holiday',
+          title: 'Holiday calendar',
+          detail: plural(counts.holidays, 'holiday published', 'holidays published'),
+          done: (counts.holidays ?? 0) > 0,
+          to: '/calendar',
+        },
+        {
+          key: 'policies',
+          title: 'Company policies',
+          detail: plural(counts.policies, 'policy uploaded', 'policies uploaded'),
+          done: (counts.policies ?? 0) > 0,
+          to: '/policies',
+        },
       ]
     : []
   const doneCount = items.filter((item) => item.done).length
@@ -57,7 +93,13 @@ const AdminDashboard = () => {
   const roleTotal = roleList.reduce((sum, role) => sum + (role._count?.userRoles ?? 0), 0)
 
   const stats: StatItem[] = [
-    { label: 'Users', value: employees.data?.length ?? 0, note: `${roleList.length} roles`, href: '/employees', loading: employees.isLoading },
+    {
+      label: 'Users',
+      value: employees.data?.length ?? 0,
+      note: `${roleList.length} roles`,
+      href: '/employees',
+      loading: employees.isLoading,
+    },
     {
       label: 'Access requests',
       value: requestCount,
@@ -77,7 +119,9 @@ const AdminDashboard = () => {
     {
       label: 'Data to fix',
       value: openFlags,
-      chip: flagSummary.data?.highPriorityOpenCount ? { text: `${flagSummary.data.highPriorityOpenCount} high`, tone: 'bad' } : undefined,
+      chip: flagSummary.data?.highPriorityOpenCount
+        ? { text: `${flagSummary.data.highPriorityOpenCount} high`, tone: 'bad' }
+        : undefined,
       note: openFlags ? 'open audit flags' : 'nothing open',
       href: '/audit-flags',
       loading: flagSummary.isLoading,
@@ -120,10 +164,17 @@ const AdminDashboard = () => {
         </div>
 
         <div className="min-w-0 lg:col-span-4">
-          <Panel title="Setup & policies" meta={items.length ? `${doneCount} of ${items.length} done` : undefined} className="h-full">
+          <Panel
+            title="Setup & policies"
+            meta={items.length ? `${doneCount} of ${items.length} done` : undefined}
+            className="h-full"
+          >
             {items.length > 0 && (
               <div className="mb-4 h-1.5 w-full overflow-hidden rounded-full bg-surface-container-high">
-                <div className="h-full rounded-full bg-primary" style={{ width: `${(doneCount / items.length) * 100}%` }} />
+                <div
+                  className="h-full rounded-full bg-primary"
+                  style={{ width: `${(doneCount / items.length) * 100}%` }}
+                />
               </div>
             )}
             {setup.isLoading ? (
@@ -141,7 +192,9 @@ const AdminDashboard = () => {
                     </span>
                     <div className="min-w-0 flex-1">
                       <p className="text-sm font-semibold text-on-surface">{item.title}</p>
-                      <p className="truncate text-xs text-on-surface-variant">{item.done ? item.detail : 'Not set up yet'}</p>
+                      <p className="truncate text-xs text-on-surface-variant">
+                        {item.done ? item.detail : 'Not set up yet'}
+                      </p>
                     </div>
                     {!item.done && (
                       <Link to={item.to} className="shrink-0 text-xs font-semibold text-primary hover:underline">
@@ -176,7 +229,9 @@ const AdminDashboard = () => {
                         {flag.priority[0] + flag.priority.slice(1).toLowerCase()}
                       </Pill>
                       <div className="min-w-0 flex-1">
-                        <p className="truncate text-sm font-semibold text-on-surface">{FLAG_TYPE_LABELS[flag.flagType] ?? flag.flagType}</p>
+                        <p className="truncate text-sm font-semibold text-on-surface">
+                          {FLAG_TYPE_LABELS[flag.flagType] ?? flag.flagType}
+                        </p>
                         <p className="truncate text-xs text-on-surface-variant">
                           {flag.employeeName} · {formatDate(flag.attendanceDate)}
                         </p>
@@ -190,7 +245,11 @@ const AdminDashboard = () => {
         </div>
 
         <div className="min-w-0 lg:col-span-5">
-          <Panel title="Users by role" meta={<PanelLink to="/company-setup?section=roles">Manage</PanelLink>} className="h-full">
+          <Panel
+            title="Users by role"
+            meta={<PanelLink to="/company-setup?section=roles">Manage</PanelLink>}
+            className="h-full"
+          >
             {roleList.length === 0 ? (
               <ListEmpty>No roles to show.</ListEmpty>
             ) : (

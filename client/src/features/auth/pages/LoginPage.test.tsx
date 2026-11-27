@@ -96,7 +96,9 @@ describe('LoginPage', () => {
   })
 
   it('shows the lockout message from the server, including how long to wait', async () => {
-    login.mockImplementation(() => Promise.reject(httpError(429, 'Too many failed sign-in attempts. Try again in 15 minutes.')))
+    login.mockImplementation(() =>
+      Promise.reject(httpError(429, 'Too many failed sign-in attempts. Try again in 15 minutes.')),
+    )
     renderLogin()
     await fillAndSubmit()
 

@@ -51,14 +51,22 @@ const ProjectTasksTab = ({
   const [assigneeId, setAssigneeId] = useState('')
 
   const boardKey = ['project-task-board', projectId]
-  const { data: board, isLoading: boardLoading, error: boardError } = useQuery({
+  const {
+    data: board,
+    isLoading: boardLoading,
+    error: boardError,
+  } = useQuery({
     queryKey: boardKey,
     queryFn: async () => (await api.get<Board>(`/projects/${projectId}/task-board`)).data,
   })
   const boardId = board?.id
 
   const tasksKey = ['board-tasks', boardId]
-  const { data: tasks, isLoading: tasksLoading, error: tasksError } = useQuery({
+  const {
+    data: tasks,
+    isLoading: tasksLoading,
+    error: tasksError,
+  } = useQuery({
     queryKey: tasksKey,
     queryFn: async () => (await api.get<Task[]>(`/boards/${boardId}/tasks`)).data,
     enabled: Boolean(boardId),
@@ -170,7 +178,10 @@ const ProjectTasksTab = ({
   for (const task of allTasks) {
     for (const assignee of task.assignees) {
       const { employee } = assignee
-      assigneeOptions.set(assignee.employeeId, employee.displayName || [employee.firstName, employee.lastName].filter(Boolean).join(' '))
+      assigneeOptions.set(
+        assignee.employeeId,
+        employee.displayName || [employee.firstName, employee.lastName].filter(Boolean).join(' '),
+      )
     }
   }
   const visibleByGroup = new Map<string, Task[]>()
@@ -184,9 +195,10 @@ const ProjectTasksTab = ({
   const canManageGroup = hasPermission('board-groups:manage')
 
   const toggleDone = (task: Task) => {
-    const target = task.group?.isDone ?? groups.find((group) => group.id === task.groupId)?.isDone
-      ? groups.find((group) => !group.isDone)
-      : groups.find((group) => group.isDone)
+    const target =
+      (task.group?.isDone ?? groups.find((group) => group.id === task.groupId)?.isDone)
+        ? groups.find((group) => !group.isDone)
+        : groups.find((group) => group.isDone)
     if (!target) {
       toast.info('Add a done column to mark tasks as finished.')
       return
@@ -195,14 +207,28 @@ const ProjectTasksTab = ({
   }
 
   const deleteTask = async (task: Task) => {
-    if (await confirm({ title: `Delete "${task.title}"?`, message: 'The task, its comments and attachments are removed permanently.', confirmLabel: 'Delete' })) {
+    if (
+      await confirm({
+        title: `Delete "${task.title}"?`,
+        message: 'The task, its comments and attachments are removed permanently.',
+        confirmLabel: 'Delete',
+      })
+    ) {
       deleteTaskMutation.mutate(task.id)
     }
   }
 
   const filterChips: FilterChip[] = []
-  if (assigneeId) filterChips.push({ label: `Assignee: ${assigneeOptions.get(assigneeId) ?? 'Selected'}`, onRemove: () => setAssigneeId('') })
-  if (priority) filterChips.push({ label: `Priority: ${priority.charAt(0) + priority.slice(1).toLowerCase()}`, onRemove: () => setPriority('') })
+  if (assigneeId)
+    filterChips.push({
+      label: `Assignee: ${assigneeOptions.get(assigneeId) ?? 'Selected'}`,
+      onRemove: () => setAssigneeId(''),
+    })
+  if (priority)
+    filterChips.push({
+      label: `Priority: ${priority.charAt(0) + priority.slice(1).toLowerCase()}`,
+      onRemove: () => setPriority(''),
+    })
   if (mineOnly) filterChips.push({ label: 'My tasks', onRemove: () => setMineOnly(false) })
   if (query) filterChips.push({ label: `Search: ${search.trim()}`, onRemove: () => setSearch('') })
 
@@ -269,7 +295,12 @@ const ProjectTasksTab = ({
         chips={filterChips.length > 1 ? filterChips : undefined}
         compact
       >
-        <select value={priority} onChange={(event) => setPriority(event.target.value)} aria-label="Priority" className={filterFieldClass}>
+        <select
+          value={priority}
+          onChange={(event) => setPriority(event.target.value)}
+          aria-label="Priority"
+          className={filterFieldClass}
+        >
           <option value="">Priority</option>
           {PRIORITY_OPTIONS.map((option) => (
             <option key={option} value={option}>
@@ -277,7 +308,12 @@ const ProjectTasksTab = ({
             </option>
           ))}
         </select>
-        <select value={assigneeId} onChange={(event) => setAssigneeId(event.target.value)} aria-label="Assignee" className={filterFieldClass}>
+        <select
+          value={assigneeId}
+          onChange={(event) => setAssigneeId(event.target.value)}
+          aria-label="Assignee"
+          className={filterFieldClass}
+        >
           <option value="">Assignee</option>
           {[...assigneeOptions].map(([id, name]) => (
             <option key={id} value={id}>
@@ -307,29 +343,33 @@ const ProjectTasksTab = ({
           <EmptyState
             icon={Table2}
             message="No columns on this board yet"
-            hint={canManageGroup ? 'Add a column such as To do, In progress or Done, then start adding tasks.' : 'A column must be added before tasks can be created.'}
+            hint={
+              canManageGroup
+                ? 'Add a column such as To do, In progress or Done, then start adding tasks.'
+                : 'A column must be added before tasks can be created.'
+            }
             action={canManageGroup ? <div className="w-56">{addGroupControl}</div> : undefined}
           />
         </div>
       ) : (
         <>
-        <BoardTableView
-          groups={groups}
-          tasksByGroup={visibleByGroup}
-          onTaskClick={(task) => setActiveTaskId(task.id)}
-          onAddTask={(groupId, title) => createTaskMutation.mutate({ groupId, title })}
-          canCreateTask={canCreateTask}
-          canUpdateTask={canUpdateTask}
-          canDeleteTask={canDeleteTask}
-          canManageGroup={canManageGroup}
-          onToggleDone={toggleDone}
-          onSetDueDate={(task, dueDate) => dueDateMutation.mutate({ taskId: task.id, dueDate })}
-          onDeleteTask={deleteTask}
-          onRenameGroup={(groupId, name) => renameGroupMutation.mutate({ groupId, name })}
-          onDeleteGroup={deleteGroup}
-          onMoveGroup={moveGroup}
-        />
-        {canManageGroup && <div className="w-full sm:w-56">{addGroupControl}</div>}
+          <BoardTableView
+            groups={groups}
+            tasksByGroup={visibleByGroup}
+            onTaskClick={(task) => setActiveTaskId(task.id)}
+            onAddTask={(groupId, title) => createTaskMutation.mutate({ groupId, title })}
+            canCreateTask={canCreateTask}
+            canUpdateTask={canUpdateTask}
+            canDeleteTask={canDeleteTask}
+            canManageGroup={canManageGroup}
+            onToggleDone={toggleDone}
+            onSetDueDate={(task, dueDate) => dueDateMutation.mutate({ taskId: task.id, dueDate })}
+            onDeleteTask={deleteTask}
+            onRenameGroup={(groupId, name) => renameGroupMutation.mutate({ groupId, name })}
+            onDeleteGroup={deleteGroup}
+            onMoveGroup={moveGroup}
+          />
+          {canManageGroup && <div className="w-full sm:w-56">{addGroupControl}</div>}
         </>
       )}
 

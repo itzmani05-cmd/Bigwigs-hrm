@@ -16,7 +16,8 @@ export const useTeamAttendanceLookups = () => {
 
   const { data: employees } = useQuery({
     queryKey: ['employees', 'for-attendance-filter'],
-    queryFn: async () => (await api.get<PaginatedResult<Employee>>('/employees', { params: { limit: 500 } })).data.items,
+    queryFn: async () =>
+      (await api.get<PaginatedResult<Employee>>('/employees', { params: { limit: 500 } })).data.items,
   })
 
   return { departments, shifts, employees }

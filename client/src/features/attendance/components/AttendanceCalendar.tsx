@@ -36,7 +36,11 @@ interface AttendanceCalendarProps {
   month?: Date
 }
 
-const AttendanceCalendar = ({ employeeId: employeeIdProp, title = 'My calendar', month: monthProp }: AttendanceCalendarProps) => {
+const AttendanceCalendar = ({
+  employeeId: employeeIdProp,
+  title = 'My calendar',
+  month: monthProp,
+}: AttendanceCalendarProps) => {
   const { profile } = useAuth()
   const employeeId = employeeIdProp ?? profile?.employeeId
   const [ownMonth, setMonth] = useState(() => new Date())
@@ -57,7 +61,9 @@ const AttendanceCalendar = ({ employeeId: employeeIdProp, title = 'My calendar',
   const holidayByDay = useMemo(
     () =>
       new Map(
-        (calendar?.holidays ?? []).filter((h) => h.isActive).map((holiday) => [holiday.holidayDate.slice(0, 10), holiday.name]),
+        (calendar?.holidays ?? [])
+          .filter((h) => h.isActive)
+          .map((holiday) => [holiday.holidayDate.slice(0, 10), holiday.name]),
       ),
     [calendar],
   )
@@ -73,27 +79,31 @@ const AttendanceCalendar = ({ employeeId: employeeIdProp, title = 'My calendar',
       <div className="mb-2 flex items-center justify-between gap-2">
         <h4 className="text-xs font-semibold text-on-surface">{title}</h4>
         {!monthProp && (
-        <div className="flex items-center rounded-control border border-border-base bg-surface-container-lowest">
-          <button
-            type="button"
-            aria-label="Previous month"
-            onClick={() => setMonth((m) => subMonths(m, 1))}
-            className="flex h-7 w-7 items-center justify-center text-on-surface-variant transition-colors hover:bg-surface-container-low"
-          >
-            <ChevronLeft size={14} />
-          </button>
-          <span className="min-w-24 px-1 text-center text-xs font-semibold text-on-surface">{format(month, 'MMMM yyyy')}</span>
-          <button
-            type="button"
-            aria-label="Next month"
-            onClick={() => setMonth((m) => addMonths(m, 1))}
-            className="flex h-7 w-7 items-center justify-center text-on-surface-variant transition-colors hover:bg-surface-container-low"
-          >
-            <ChevronRight size={14} />
-          </button>
-        </div>
+          <div className="flex items-center rounded-control border border-border-base bg-surface-container-lowest">
+            <button
+              type="button"
+              aria-label="Previous month"
+              onClick={() => setMonth((m) => subMonths(m, 1))}
+              className="flex h-7 w-7 items-center justify-center text-on-surface-variant transition-colors hover:bg-surface-container-low"
+            >
+              <ChevronLeft size={14} />
+            </button>
+            <span className="min-w-24 px-1 text-center text-xs font-semibold text-on-surface">
+              {format(month, 'MMMM yyyy')}
+            </span>
+            <button
+              type="button"
+              aria-label="Next month"
+              onClick={() => setMonth((m) => addMonths(m, 1))}
+              className="flex h-7 w-7 items-center justify-center text-on-surface-variant transition-colors hover:bg-surface-container-low"
+            >
+              <ChevronRight size={14} />
+            </button>
+          </div>
         )}
-        {monthProp && <span className="text-xs font-semibold text-on-surface-variant">{format(month, 'MMMM yyyy')}</span>}
+        {monthProp && (
+          <span className="text-xs font-semibold text-on-surface-variant">{format(month, 'MMMM yyyy')}</span>
+        )}
       </div>
 
       <div className="grid grid-cols-7 gap-0.5 text-center text-[10px] font-semibold uppercase tracking-wide text-on-surface-variant">
@@ -128,8 +138,15 @@ const AttendanceCalendar = ({ employeeId: employeeIdProp, title = 'My calendar',
         })}
       </div>
 
-      <ul className="mt-3 grid grid-cols-3 gap-x-2 gap-y-1.5 border-t border-border-base pt-3 text-[11px] text-on-surface-variant" aria-label="Legend">
-        {[...Object.values(STATUS_STYLE).filter((s, i, a) => a.findIndex((x) => x.label === s.label) === i), LEAVE_STYLE, HOLIDAY_STYLE].map((s) => (
+      <ul
+        className="mt-3 grid grid-cols-3 gap-x-2 gap-y-1.5 border-t border-border-base pt-3 text-[11px] text-on-surface-variant"
+        aria-label="Legend"
+      >
+        {[
+          ...Object.values(STATUS_STYLE).filter((s, i, a) => a.findIndex((x) => x.label === s.label) === i),
+          LEAVE_STYLE,
+          HOLIDAY_STYLE,
+        ].map((s) => (
           <li key={s.label} className="flex items-center gap-1.5 whitespace-nowrap">
             <span className={`h-2.5 w-2.5 shrink-0 rounded-sm ${s.dot}`} aria-hidden="true" />
             {s.label}

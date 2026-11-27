@@ -28,7 +28,14 @@ const policy = (over: Record<string, unknown> = {}) => ({
 
 const POLICIES = [
   policy(),
-  policy({ id: 'p2', title: 'Overtime rules', category: 'Overtime', description: null, fileName: 'ot.docx', fileSize: 1048576 }),
+  policy({
+    id: 'p2',
+    title: 'Overtime rules',
+    category: 'Overtime',
+    description: null,
+    fileName: 'ot.docx',
+    fileSize: 1048576,
+  }),
   policy({ id: 'p3', title: 'Casual leave', category: 'Leave', description: null, fileName: 'cl.pdf' }),
 ]
 
@@ -192,7 +199,10 @@ describe('PoliciesPage', () => {
   })
 
   describe('uploading', () => {
-    const fillAndSubmit = async (file: File | null, fields: { title?: string; category?: string; description?: string } = {}) => {
+    const fillAndSubmit = async (
+      file: File | null,
+      fields: { title?: string; category?: string; description?: string } = {},
+    ) => {
       const user = userEvent.setup({ applyAccept: false })
       await user.click(await screen.findByRole('button', { name: /Upload policy/ }))
       const dialog = await screen.findByRole('dialog')
@@ -277,7 +287,9 @@ describe('PoliciesPage', () => {
 
       const { dialog } = await fillAndSubmit(pdf('big.pdf', 6 * 1024 * 1024), { title: 'Big', category: 'Leave' })
 
-      expect(await within(dialog).findByText(/"big\.pdf" is 6\.0 MB\. Files must be 5 MB or smaller\./)).toBeInTheDocument()
+      expect(
+        await within(dialog).findByText(/"big\.pdf" is 6\.0 MB\. Files must be 5 MB or smaller\./),
+      ).toBeInTheDocument()
       expect(post).not.toHaveBeenCalled()
     })
 

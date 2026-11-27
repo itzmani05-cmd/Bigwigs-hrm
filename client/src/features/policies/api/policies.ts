@@ -62,16 +62,14 @@ const toFormData = ({ title, category, description, file }: PolicyInput) => {
   return form
 }
 
-export const createPolicy = (input: PolicyInput) =>
-  api.post<Policy>('/policies', toFormData(input)).then((r) => r.data)
+export const createPolicy = (input: PolicyInput) => api.post<Policy>('/policies', toFormData(input)).then((r) => r.data)
 
 export const updatePolicy = (id: string, input: PolicyInput) =>
   api.patch<Policy>(`/policies/${id}`, toFormData(input)).then((r) => r.data)
 
 export const deletePolicy = (id: string) => api.delete(`/policies/${id}`).then((r) => r.data)
 
-export const fetchPolicyUrl = (id: string) =>
-  api.get<{ url: string }>(`/policies/${id}/url`).then((r) => r.data.url)
+export const fetchPolicyUrl = (id: string) => api.get<{ url: string }>(`/policies/${id}/url`).then((r) => r.data.url)
 
 interface PolicyAcknowledgement {
   policyId: string

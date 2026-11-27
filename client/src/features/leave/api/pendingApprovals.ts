@@ -29,7 +29,9 @@ export const useDecideLeave = () => {
     onMutate: async ({ id }) => {
       await queryClient.cancelQueries({ queryKey: PENDING_APPROVALS_KEY })
       const previous = queryClient.getQueryData<LeaveRequest[]>(PENDING_APPROVALS_KEY)
-      queryClient.setQueryData<LeaveRequest[]>(PENDING_APPROVALS_KEY, (list) => list?.filter((request) => request.id !== id))
+      queryClient.setQueryData<LeaveRequest[]>(PENDING_APPROVALS_KEY, (list) =>
+        list?.filter((request) => request.id !== id),
+      )
       return { previous }
     },
     onSuccess: (_data, { action }) => {

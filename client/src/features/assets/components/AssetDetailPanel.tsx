@@ -73,7 +73,11 @@ const AssetDetailPanel = ({
   const fileInput = useRef<HTMLInputElement>(null)
   const [documentType, setDocumentType] = useState(DOCUMENT_TYPES[0])
 
-  const { data: asset, isLoading, error } = useQuery({
+  const {
+    data: asset,
+    isLoading,
+    error,
+  } = useQuery({
     queryKey: ['assets', 'detail', assetId],
     queryFn: () => fetchAsset(assetId),
   })
@@ -99,7 +103,11 @@ const AssetDetailPanel = ({
   if (isLoading || error || !asset) {
     return (
       <Drawer title="Asset details" onClose={onClose}>
-        {isLoading ? <DetailRowsSkeleton label="Loading asset" /> : <ErrorState message={getApiErrorMessage(error, 'Could not load this asset.')} />}
+        {isLoading ? (
+          <DetailRowsSkeleton label="Loading asset" />
+        ) : (
+          <ErrorState message={getApiErrorMessage(error, 'Could not load this asset.')} />
+        )}
       </Drawer>
     )
   }
@@ -113,7 +121,9 @@ const AssetDetailPanel = ({
       subtitle={
         <>
           <span className="block">{assetSpecLine(asset)}</span>
-          <span className={`mt-1 inline-flex items-center rounded-full px-2 py-0.5 text-xs font-semibold ${STATUS_STYLES[asset.status]}`}>
+          <span
+            className={`mt-1 inline-flex items-center rounded-full px-2 py-0.5 text-xs font-semibold ${STATUS_STYLES[asset.status]}`}
+          >
             {ASSET_STATUS_LABEL[asset.status]}
           </span>
         </>
@@ -153,7 +163,9 @@ const AssetDetailPanel = ({
               type="button"
               onClick={() => onDetailTabChange(t)}
               className={`shrink-0 border-b-2 px-2.5 py-2.5 text-sm font-semibold transition ${
-                detailTab === t ? 'border-primary text-primary' : 'border-transparent text-on-surface-variant hover:text-on-surface'
+                detailTab === t
+                  ? 'border-primary text-primary'
+                  : 'border-transparent text-on-surface-variant hover:text-on-surface'
               }`}
             >
               {t}
@@ -218,7 +230,11 @@ const AssetDetailPanel = ({
             <div>
               <h3 className="text-sm font-bold text-on-surface">Current Assignment</h3>
               <div className="mt-3 flex items-center gap-3">
-                <Avatar name={holder.employee.name} src={employeePhotoSrc(holder.employee.id, holder.employee.profilePhotoUrl)} size="md" />
+                <Avatar
+                  name={holder.employee.name}
+                  src={employeePhotoSrc(holder.employee.id, holder.employee.profilePhotoUrl)}
+                  size="md"
+                />
                 <div className="min-w-0">
                   <p className="font-semibold text-on-surface">{holder.employee.name}</p>
                   <p className="text-xs text-on-surface-variant">
@@ -238,7 +254,9 @@ const AssetDetailPanel = ({
                   </div>
                 ))}
               </dl>
-              {holder.notes && <p className="mt-3 whitespace-pre-line text-sm text-on-surface-variant">{holder.notes}</p>}
+              {holder.notes && (
+                <p className="mt-3 whitespace-pre-line text-sm text-on-surface-variant">{holder.notes}</p>
+              )}
             </div>
           ) : (
             <EmptyState
@@ -262,7 +280,9 @@ const AssetDetailPanel = ({
                   <p className="text-sm font-medium text-on-surface">{event.label}</p>
                   {event.detail && <p className="text-xs text-on-surface-variant">{event.detail}</p>}
                   <p className="text-xs text-on-surface-variant">
-                    {event.type === 'ASSIGNED' || event.type === 'RETURNED' ? formatDate(event.timestamp) : formatDateTime(event.timestamp)}
+                    {event.type === 'ASSIGNED' || event.type === 'RETURNED'
+                      ? formatDate(event.timestamp)
+                      : formatDateTime(event.timestamp)}
                   </p>
                 </div>
               </li>
@@ -310,20 +330,29 @@ const AssetDetailPanel = ({
             ) : (
               <ul className="space-y-2">
                 {asset.documents.map((document) => (
-                  <li key={document.id} className="flex items-center justify-between gap-2 rounded-control border border-border-base px-3 py-2">
+                  <li
+                    key={document.id}
+                    className="flex items-center justify-between gap-2 rounded-control border border-border-base px-3 py-2"
+                  >
                     <div className="flex min-w-0 items-center gap-2">
                       <FileText size={16} className="shrink-0 text-on-surface-variant" />
                       <div className="min-w-0">
                         <p className="truncate text-sm text-on-surface">{document.documentName}</p>
                         <p className="text-xs text-on-surface-variant">
-                          {[document.documentType, formatSize(document.fileSize), formatDate(document.uploadedAt)].filter(Boolean).join(' · ')}
+                          {[document.documentType, formatSize(document.fileSize), formatDate(document.uploadedAt)]
+                            .filter(Boolean)
+                            .join(' · ')}
                         </p>
                       </div>
                     </div>
                     <div className="flex shrink-0 items-center gap-1">
                       <button
                         type="button"
-                        onClick={() => downloadAssetDocument(document).catch((err) => toastApiError(err, 'Could not download the file.'))}
+                        onClick={() =>
+                          downloadAssetDocument(document).catch((err) =>
+                            toastApiError(err, 'Could not download the file.'),
+                          )
+                        }
                         className="rounded-control p-1.5 text-on-surface-variant transition hover:bg-surface-container-low hover:text-on-surface"
                         aria-label={`Download ${document.documentName}`}
                       >

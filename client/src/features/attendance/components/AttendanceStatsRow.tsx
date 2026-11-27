@@ -30,7 +30,8 @@ const AttendanceStatsRow = () => {
   const recorded = records.length
   const percent = recorded ? Math.round((present.length / recorded) * 100) : 0
   // Newest first, so "last" means the most recent one this month.
-  const latest = <T extends { attendanceDate: string }>(rows: T[]) => [...rows].sort((a, b) => b.attendanceDate.localeCompare(a.attendanceDate))[0]
+  const latest = <T extends { attendanceDate: string }>(rows: T[]) =>
+    [...rows].sort((a, b) => b.attendanceDate.localeCompare(a.attendanceDate))[0]
   const lastAbsent = latest(absent)
   const lastLate = latest(late)
   const averageMinutes = averageWorkedMinutes(records)
@@ -54,7 +55,9 @@ const AttendanceStatsRow = () => {
         {
           label: 'Late',
           value: late.length,
-          note: lastLate ? `${shortDay(lastLate.attendanceDate)} · +${lastLate.lateMinutes} min` : 'Always on time this month',
+          note: lastLate
+            ? `${shortDay(lastLate.attendanceDate)} · +${lastLate.lateMinutes} min`
+            : 'Always on time this month',
         },
         {
           label: 'Worked',

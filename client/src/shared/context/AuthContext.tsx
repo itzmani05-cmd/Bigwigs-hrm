@@ -65,8 +65,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
       profile,
       isLoading,
       isAuthenticated: Boolean(profile),
-      hasPermission: (permission: string) =>
-        profile?.permissions.includes(permission) ?? false,
+      hasPermission: (permission: string) => profile?.permissions.includes(permission) ?? false,
       login: async ({ email, password }) => {
         await api.post('/auth/login', { email, password })
         const { data: me } = await api.get<CurrentUserProfile>('/auth/me')

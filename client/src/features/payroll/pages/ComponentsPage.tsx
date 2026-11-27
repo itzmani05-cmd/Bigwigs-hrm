@@ -63,7 +63,12 @@ const ComponentModal = ({ component, onClose }: { component: SalaryComponent | n
 
   const mutation = useMutation({
     mutationFn: () => {
-      const input: SalaryComponentInput = { name: name.trim(), description: description.trim() || undefined, isActive, ...flags }
+      const input: SalaryComponentInput = {
+        name: name.trim(),
+        description: description.trim() || undefined,
+        isActive,
+        ...flags,
+      }
       if (!locked) Object.assign(input, { code: code.trim(), type })
       return component ? updateComponent(component.id, input) : createComponent(input)
     },
@@ -84,7 +89,12 @@ const ComponentModal = ({ component, onClose }: { component: SalaryComponent | n
       <div className="space-y-4">
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
           <Field label="Name">
-            <input value={name} onChange={(e) => setName(e.target.value)} className={inputClass} placeholder="House Rent Allowance" />
+            <input
+              value={name}
+              onChange={(e) => setName(e.target.value)}
+              className={inputClass}
+              placeholder="House Rent Allowance"
+            />
           </Field>
           <Field label="Code" hint={locked ? 'Used by statutory calculations' : undefined}>
             <input
@@ -97,7 +107,12 @@ const ComponentModal = ({ component, onClose }: { component: SalaryComponent | n
           </Field>
         </div>
         <Field label="Type">
-          <select value={type} disabled={locked} onChange={(e) => setType(e.target.value as ComponentType)} className={`${payrollSelectClass} w-full`}>
+          <select
+            value={type}
+            disabled={locked}
+            onChange={(e) => setType(e.target.value as ComponentType)}
+            className={`${payrollSelectClass} w-full`}
+          >
             {COMPONENT_TYPES.map((t) => (
               <option key={t} value={t}>
                 {humanize(t)}
@@ -133,10 +148,20 @@ const ComponentModal = ({ component, onClose }: { component: SalaryComponent | n
             Active
             <span className="block text-xs text-on-surface-variant">Available when building salary structures</span>
           </span>
-          <input type="checkbox" className="h-4 w-4 accent-primary" checked={isActive} onChange={(e) => setIsActive(e.target.checked)} />
+          <input
+            type="checkbox"
+            className="h-4 w-4 accent-primary"
+            checked={isActive}
+            onChange={(e) => setIsActive(e.target.checked)}
+          />
         </label>
         <Field label="Description">
-          <textarea value={description} onChange={(e) => setDescription(e.target.value)} rows={2} className={inputClass} />
+          <textarea
+            value={description}
+            onChange={(e) => setDescription(e.target.value)}
+            rows={2}
+            className={inputClass}
+          />
         </Field>
       </div>
       <ModalActions
@@ -264,11 +289,21 @@ const ComponentsPageContent = () => {
                             ? component.calculations.map(humanize).join(', ')
                             : 'Not in a structure'}
                       </td>
-                      <td className="px-5 py-3 text-center"><BoolIcon value={component.taxable} /></td>
-                      <td className="px-5 py-3 text-center"><BoolIcon value={component.pfApplicable} /></td>
-                      <td className="px-5 py-3 text-center"><BoolIcon value={component.esiApplicable} /></td>
-                      <td className="px-5 py-3 text-center"><BoolIcon value={component.professionalTaxable} /></td>
-                      <td className="px-5 py-3 text-center"><BoolIcon value={component.tdsApplicable} /></td>
+                      <td className="px-5 py-3 text-center">
+                        <BoolIcon value={component.taxable} />
+                      </td>
+                      <td className="px-5 py-3 text-center">
+                        <BoolIcon value={component.pfApplicable} />
+                      </td>
+                      <td className="px-5 py-3 text-center">
+                        <BoolIcon value={component.esiApplicable} />
+                      </td>
+                      <td className="px-5 py-3 text-center">
+                        <BoolIcon value={component.professionalTaxable} />
+                      </td>
+                      <td className="px-5 py-3 text-center">
+                        <BoolIcon value={component.tdsApplicable} />
+                      </td>
                       <td className="px-5 py-3">
                         <Badge status={component.isActive ? 'YES' : 'NO'} label={component.isActive ? 'Yes' : 'No'} />
                       </td>
@@ -278,10 +313,23 @@ const ComponentsPageContent = () => {
                             <RowMenu
                               label={`Actions for ${component.name}`}
                               items={[
-                                { label: 'Edit', icon: Pencil, onSelect: () => setEditing(component), ariaLabel: `Edit ${component.name}` },
+                                {
+                                  label: 'Edit',
+                                  icon: Pencil,
+                                  onSelect: () => setEditing(component),
+                                  ariaLabel: `Edit ${component.name}`,
+                                },
                                 ...(component.isStatutory
                                   ? []
-                                  : [{ label: 'Delete', icon: Trash2, danger: true, onSelect: () => remove(component), ariaLabel: `Delete ${component.name}` }]),
+                                  : [
+                                      {
+                                        label: 'Delete',
+                                        icon: Trash2,
+                                        danger: true,
+                                        onSelect: () => remove(component),
+                                        ariaLabel: `Delete ${component.name}`,
+                                      },
+                                    ]),
                               ]}
                             />
                           </div>

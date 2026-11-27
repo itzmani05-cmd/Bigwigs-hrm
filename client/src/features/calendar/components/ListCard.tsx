@@ -14,7 +14,17 @@ interface ListCardProps {
   viewAllHref: string
 }
 
-const ListCard = ({ icon: Icon, iconClass, title, subtitle, action, children, footerCount, footerNoun, viewAllHref }: ListCardProps) => (
+const ListCard = ({
+  icon: Icon,
+  iconClass,
+  title,
+  subtitle,
+  action,
+  children,
+  footerCount,
+  footerNoun,
+  viewAllHref,
+}: ListCardProps) => (
   <div className="flex flex-col gap-4 rounded-surface border border-border-base bg-surface-container-lowest p-5 shadow-sm">
     <div className="flex items-start justify-between gap-3">
       <div className="flex items-start gap-3">

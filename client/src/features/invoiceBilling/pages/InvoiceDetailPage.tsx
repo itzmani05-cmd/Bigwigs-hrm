@@ -14,7 +14,17 @@ import InvoiceAuditTrail from '@/features/invoiceBilling/components/InvoiceAudit
 import RecordPaymentModal from '@/features/invoiceBilling/components/RecordPaymentModal'
 import { useConfirm } from '@/shared/context/confirmContext'
 import { getApiErrorMessage, toastApiError } from '@/shared/api/client'
-import { PAYMENT_METHOD_LABEL, cancelInvoice, deleteInvoice, fetchInvoice, formatInr, invalidateBilling, invoiceQueryKey, openInvoicePdf, sendInvoice } from '@/features/invoiceBilling/api/billing'
+import {
+  PAYMENT_METHOD_LABEL,
+  cancelInvoice,
+  deleteInvoice,
+  fetchInvoice,
+  formatInr,
+  invalidateBilling,
+  invoiceQueryKey,
+  openInvoicePdf,
+  sendInvoice,
+} from '@/features/invoiceBilling/api/billing'
 import { formatDate, formatDateTime } from '@/shared/utils/format'
 import PageHeader from '@/shared/components/ui/PageHeader'
 import { GrowBar } from '@/shared/components/anim/GrowBar'
@@ -32,7 +42,11 @@ const InvoiceDetailPage = () => {
   const confirm = useConfirm()
   const can = useBillingAccess()
 
-  const { data: invoice, isLoading, error } = useQuery({
+  const {
+    data: invoice,
+    isLoading,
+    error,
+  } = useQuery({
     queryKey: invoiceQueryKey(invoiceNo),
     queryFn: () => fetchInvoice(invoiceNo),
     enabled: Boolean(invoiceNo),
@@ -107,7 +121,8 @@ const InvoiceDetailPage = () => {
   const isDraft = invoice.status === 'DRAFT'
   const isCancelled = invoice.status === 'CANCELLED'
   const canTakePayment = can.createPayment && ['SENT', 'PARTIALLY_PAID', 'OVERDUE'].includes(invoice.status)
-  const paidPct = invoice.grandTotal > 0 ? Math.min(100, Math.round((invoice.amountPaid / invoice.grandTotal) * 100)) : 0
+  const paidPct =
+    invoice.grandTotal > 0 ? Math.min(100, Math.round((invoice.amountPaid / invoice.grandTotal) * 100)) : 0
   const due = dueLabel(invoice)
   const hasLineDiscount = invoice.items.some((item) => item.discount > 0)
   const livePayments = invoice.payments.filter((p) => p.status === 'COMPLETED' || p.status === 'PENDING')
@@ -122,9 +137,26 @@ const InvoiceDetailPage = () => {
   }
 
   const moreItems: MenuItem[] = [
-    { label: pdfBusy === 'download' ? 'Downloading...' : 'Download PDF', icon: Download, onClick: () => handlePdf(true), disabled: pdfBusy !== null },
-    ...(!isDraft && !isCancelled && can.cancelInvoice ? [{ label: 'Cancel Invoice', icon: Ban, onClick: () => setDialog('cancel'), danger: true }] : []),
-    ...(isDraft && can.deleteInvoice ? [{ label: 'Delete Draft', icon: Trash2, onClick: deleteDraft, danger: true, disabled: deleteMutation.isPending }] : []),
+    {
+      label: pdfBusy === 'download' ? 'Downloading...' : 'Download PDF',
+      icon: Download,
+      onClick: () => handlePdf(true),
+      disabled: pdfBusy !== null,
+    },
+    ...(!isDraft && !isCancelled && can.cancelInvoice
+      ? [{ label: 'Cancel Invoice', icon: Ban, onClick: () => setDialog('cancel'), danger: true }]
+      : []),
+    ...(isDraft && can.deleteInvoice
+      ? [
+          {
+            label: 'Delete Draft',
+            icon: Trash2,
+            onClick: deleteDraft,
+            danger: true,
+            disabled: deleteMutation.isPending,
+          },
+        ]
+      : []),
   ]
 
   return (
@@ -138,9 +170,8 @@ const InvoiceDetailPage = () => {
         }
         subtitle={
           <>
-            Billed to{' '}
-            <span className="font-semibold text-on-surface">{client.name}</span>{' '}
-            · Issued {formatDate(invoice.invoiceDate)}
+            Billed to <span className="font-semibold text-on-surface">{client.name}</span> · Issued{' '}
+            {formatDate(invoice.invoiceDate)}
           </>
         }
         actions={
@@ -151,13 +182,23 @@ const InvoiceDetailPage = () => {
                 Edit
               </button>
             )}
-            <button type="button" onClick={() => handlePdf(false)} disabled={pdfBusy !== null} className={outlineButton}>
+            <button
+              type="button"
+              onClick={() => handlePdf(false)}
+              disabled={pdfBusy !== null}
+              className={outlineButton}
+            >
               <FileText size={15} />
               {pdfBusy === 'view' ? 'Opening...' : 'View PDF'}
             </button>
             <MoreMenu items={moreItems} />
             {isDraft && can.sendInvoice && (
-              <button type="button" onClick={() => sendMutation.mutate()} disabled={sendMutation.isPending} className={primaryButton}>
+              <button
+                type="button"
+                onClick={() => sendMutation.mutate()}
+                disabled={sendMutation.isPending}
+                className={primaryButton}
+              >
                 <Send size={15} />
                 {sendMutation.isPending ? 'Sending...' : 'Send Invoice'}
               </button>
@@ -265,7 +306,9 @@ const InvoiceDetailPage = () => {
               </div>
               {invoice.projects.length > 0 && (
                 <div className="col-span-2">
-                  <dt className="text-xs text-on-surface-variant">{invoice.projects.length === 1 ? 'Project' : 'Projects'}</dt>
+                  <dt className="text-xs text-on-surface-variant">
+                    {invoice.projects.length === 1 ? 'Project' : 'Projects'}
+                  </dt>
                   <dd className="font-medium text-on-surface">{invoice.projects.map((p) => p.name).join(', ')}</dd>
                 </div>
               )}
@@ -294,8 +337,12 @@ const InvoiceDetailPage = () => {
                       <p className="font-medium text-on-surface">{item.description}</p>
                       {item.project && <p className="text-xs text-on-surface-variant">{item.project.name}</p>}
                     </td>
-                    <td className="whitespace-nowrap px-3 py-3 text-right tabular-nums text-on-surface">{item.quantity}</td>
-                    <td className="whitespace-nowrap px-3 py-3 text-right tabular-nums text-on-surface">{formatInr(item.unitRate)}</td>
+                    <td className="whitespace-nowrap px-3 py-3 text-right tabular-nums text-on-surface">
+                      {item.quantity}
+                    </td>
+                    <td className="whitespace-nowrap px-3 py-3 text-right tabular-nums text-on-surface">
+                      {formatInr(item.unitRate)}
+                    </td>
                     {hasLineDiscount && (
                       <td className="whitespace-nowrap px-3 py-3 text-right tabular-nums text-on-surface-variant">
                         {item.discount > 0 ? `− ${formatInr(item.discount)}` : '—'}
@@ -393,7 +440,9 @@ const InvoiceDetailPage = () => {
                       <p className="text-caption text-on-surface-variant">
                         {formatDate(payment.paymentDate)} · {PAYMENT_METHOD_LABEL[payment.method] ?? payment.method}
                       </p>
-                      {payment.referenceNo && <p className="truncate text-caption text-on-surface-variant">Ref {payment.referenceNo}</p>}
+                      {payment.referenceNo && (
+                        <p className="truncate text-caption text-on-surface-variant">Ref {payment.referenceNo}</p>
+                      )}
                     </div>
                     <div className="flex shrink-0 flex-col items-end gap-1">
                       <span
@@ -432,7 +481,9 @@ const InvoiceDetailPage = () => {
                   {index < invoice.timeline.length - 1 && (
                     <span className="absolute left-[5px] top-4 h-full w-px bg-border-base" aria-hidden="true" />
                   )}
-                  <span className={`relative z-10 mt-1 h-2.5 w-2.5 shrink-0 rounded-full ${TIMELINE_DOT[event.tone]}`} />
+                  <span
+                    className={`relative z-10 mt-1 h-2.5 w-2.5 shrink-0 rounded-full ${TIMELINE_DOT[event.tone]}`}
+                  />
                   <div className="flex min-w-0 flex-1 items-start justify-between gap-2">
                     <div className="min-w-0">
                       <p className="text-sm font-semibold text-on-surface">{event.label}</p>
@@ -456,7 +507,11 @@ const InvoiceDetailPage = () => {
 
       {dialog === 'edit' && <InvoiceFormModal invoice={invoice} onClose={() => setDialog(null)} />}
       {dialog === 'payment' && (
-        <RecordPaymentModal initialClientId={invoice.client.id} initialInvoiceId={invoice.id} onClose={() => setDialog(null)} />
+        <RecordPaymentModal
+          initialClientId={invoice.client.id}
+          initialInvoiceId={invoice.id}
+          onClose={() => setDialog(null)}
+        />
       )}
       {dialog === 'cancel' && (
         <CancelInvoiceModal

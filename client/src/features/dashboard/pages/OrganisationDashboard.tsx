@@ -46,7 +46,10 @@ const ModuleTile = ({
   note: string
   tone: Tone
 }) => (
-  <Link to={to} className="block rounded-control border border-border-soft p-4 transition hover:bg-surface-container-low">
+  <Link
+    to={to}
+    className="block rounded-control border border-border-soft p-4 transition hover:bg-surface-container-low"
+  >
     <div className="flex items-center justify-between">
       <span className="flex items-center gap-2 text-sm font-semibold text-on-surface">
         <span className="flex h-7 w-7 items-center justify-center rounded-md bg-primary/10 text-primary">
@@ -95,11 +98,18 @@ const OrganisationDashboard = () => {
   const assigned = assetCounts.data?.ASSIGNED ?? 0
 
   const subtitleParts: string[] = []
-  if (requestCount) subtitleParts.push(`${requestCount} role ${requestCount === 1 ? 'request' : 'requests'} waiting for you`)
+  if (requestCount)
+    subtitleParts.push(`${requestCount} role ${requestCount === 1 ? 'request' : 'requests'} waiting for you`)
   if (highFlags) subtitleParts.push(`${highFlags} high-priority audit ${highFlags === 1 ? 'flag' : 'flags'} open`)
 
   const items: StatItem[] = [
-    { label: 'Employees', value: total, note: `${departments} ${departments === 1 ? 'department' : 'departments'}`, href: '/employees', loading: employees.isLoading },
+    {
+      label: 'Employees',
+      value: total,
+      note: `${departments} ${departments === 1 ? 'department' : 'departments'}`,
+      href: '/employees',
+      loading: employees.isLoading,
+    },
     {
       label: 'Present today',
       value: present,
@@ -108,7 +118,13 @@ const OrganisationDashboard = () => {
       href: '/attendance/team',
       loading: attendance.isLoading,
     },
-    { label: 'Admins', value: admins, note: `${roleList.length} roles defined`, href: '/company-setup?section=roles', loading: roles.isLoading },
+    {
+      label: 'Admins',
+      value: admins,
+      note: `${roleList.length} roles defined`,
+      href: '/company-setup?section=roles',
+      loading: roles.isLoading,
+    },
     {
       label: 'Role requests',
       value: requestCount,
@@ -120,7 +136,11 @@ const OrganisationDashboard = () => {
     {
       label: 'Audit flags',
       value: openFlags,
-      chip: highFlags ? { text: `${highFlags} high`, tone: 'bad' } : openFlags ? { text: 'Review', tone: 'warn' } : undefined,
+      chip: highFlags
+        ? { text: `${highFlags} high`, tone: 'bad' }
+        : openFlags
+          ? { text: 'Review', tone: 'warn' }
+          : undefined,
       note: openFlags ? 'open attendance flags' : 'nothing open',
       href: '/audit-flags',
       loading: flags.isLoading,
@@ -157,7 +177,11 @@ const OrganisationDashboard = () => {
 
       <div className="grid grid-cols-1 gap-gutter lg:grid-cols-12">
         <div className="min-w-0 lg:col-span-8">
-          <Panel title="Across the company today" meta={<PanelLink to="/dashboard">All modules</PanelLink>} className="h-full">
+          <Panel
+            title="Across the company today"
+            meta={<PanelLink to="/dashboard">All modules</PanelLink>}
+            className="h-full"
+          >
             <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-3">
               <ModuleTile
                 to="/attendance/team"

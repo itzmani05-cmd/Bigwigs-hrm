@@ -99,7 +99,8 @@ export const fetchBillingSummary = (q: ReportQuery) => reportGet<BillingSummary>
 export const fetchRevenueTrend = (q: ReportQuery) =>
   reportGet<{ range: DateRange; groupBy: GroupBy; items: TrendPoint[] }>('revenue-trend', q)
 
-export const fetchStatusBreakdown = (q: ReportQuery) => reportGet<StatusBreakdown & { range: DateRange }>('status-breakdown', q)
+export const fetchStatusBreakdown = (q: ReportQuery) =>
+  reportGet<StatusBreakdown & { range: DateRange }>('status-breakdown', q)
 
 export const fetchRevenueByClient = (q: ReportQuery) => reportGet<{ items: RevenueRow[] }>('revenue-by-client', q)
 

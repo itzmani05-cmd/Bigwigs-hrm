@@ -33,7 +33,9 @@ import { parseAmount } from '@/features/payroll/utils/payrollHelpers'
 const Section = ({ title, children }: { title: string; children: ReactNode }) => (
   <section>
     <h3 className="mb-2 text-body-semibold text-on-surface">{title}</h3>
-    <div className="space-y-1.5 rounded-surface border border-border-base bg-surface-container-lowest shadow-sm p-4">{children}</div>
+    <div className="space-y-1.5 rounded-surface border border-border-base bg-surface-container-lowest shadow-sm p-4">
+      {children}
+    </div>
   </section>
 )
 
@@ -85,11 +87,21 @@ const AdjustmentForm = ({ onSubmit, pending }: { onSubmit: (input: AdjustmentInp
           </select>
         </Field>
         <Field label="Amount">
-          <input value={amount} onChange={(e) => setAmount(e.target.value)} className={inputClass} inputMode="decimal" />
+          <input
+            value={amount}
+            onChange={(e) => setAmount(e.target.value)}
+            className={inputClass}
+            inputMode="decimal"
+          />
         </Field>
       </div>
       <Field label="Description">
-        <input value={name} onChange={(e) => setName(e.target.value)} className={inputClass} placeholder="Festival bonus" />
+        <input
+          value={name}
+          onChange={(e) => setName(e.target.value)}
+          className={inputClass}
+          placeholder="Festival bonus"
+        />
       </Field>
       <div className="flex flex-wrap items-center gap-4 text-sm text-on-surface">
         <label className="flex items-center gap-2">
@@ -215,12 +227,16 @@ const PayrollItemDrawer = ({
   const canAdjust = canProcess && runStatus === 'CALCULATED'
   const canHold =
     canProcess &&
-    (runStatus === 'CALCULATED' || runStatus === 'APPROVED' || (runStatus === 'FINALIZED' && data?.status === 'HOLD' && data.payments.length === 0))
+    (runStatus === 'CALCULATED' ||
+      runStatus === 'APPROVED' ||
+      (runStatus === 'FINALIZED' && data?.status === 'HOLD' && data.payments.length === 0))
 
   return (
     <Drawer
       title={data?.employee.name ?? 'Employee'}
-      subtitle={data ? `${data.employee.employeeCode} · ${data.employee.department?.name ?? 'No department'}` : undefined}
+      subtitle={
+        data ? `${data.employee.employeeCode} · ${data.employee.department?.name ?? 'No department'}` : undefined
+      }
       headerActions={data && <Badge status={data.status} />}
       onClose={onClose}
       widthClassName="max-w-lg"
@@ -228,8 +244,17 @@ const PayrollItemDrawer = ({
         canHold &&
         data && (
           <div className="flex justify-end">
-            <button type="button" onClick={() => holdMutation.mutate()} disabled={holdMutation.isPending} className={secondaryButtonClass}>
-              {data.status === 'HOLD' ? (runStatus === 'FINALIZED' ? 'Release & queue payment' : 'Release salary') : 'Put salary on hold'}
+            <button
+              type="button"
+              onClick={() => holdMutation.mutate()}
+              disabled={holdMutation.isPending}
+              className={secondaryButtonClass}
+            >
+              {data.status === 'HOLD'
+                ? runStatus === 'FINALIZED'
+                  ? 'Release & queue payment'
+                  : 'Release salary'
+                : 'Put salary on hold'}
             </button>
           </div>
         )
@@ -250,8 +275,14 @@ const PayrollItemDrawer = ({
             <Section title="Attendance">
               <AmountRow label="Paid days" value={`${data.attendance.paidDays} of ${data.attendance.calendarDays}`} />
               <AmountRow label="Working days" value={data.attendance.workingDays} />
-              <AmountRow label="Present / Absent" value={`${data.attendance.presentDays} / ${data.attendance.absentDays}`} />
-              <AmountRow label="Paid / Unpaid leave" value={`${data.attendance.paidLeaveDays} / ${data.attendance.unpaidLeaveDays}`} />
+              <AmountRow
+                label="Present / Absent"
+                value={`${data.attendance.presentDays} / ${data.attendance.absentDays}`}
+              />
+              <AmountRow
+                label="Paid / Unpaid leave"
+                value={`${data.attendance.paidLeaveDays} / ${data.attendance.unpaidLeaveDays}`}
+              />
               {data.lop.days > 0 && (
                 <details className="group mt-3 overflow-hidden rounded-surface border border-danger/30 bg-danger/5">
                   <summary className="flex cursor-pointer list-none items-center justify-between gap-3 px-4 py-3">
@@ -267,7 +298,10 @@ const PayrollItemDrawer = ({
                   </summary>
                   <ul className="max-h-56 divide-y divide-danger/15 overflow-y-auto border-t border-danger/20 bg-surface-container-lowest">
                     {data.lop.entries.map((entry) => (
-                      <li key={`${entry.date}-${entry.source}`} className="flex items-center justify-between gap-3 px-4 py-2 text-xs">
+                      <li
+                        key={`${entry.date}-${entry.source}`}
+                        className="flex items-center justify-between gap-3 px-4 py-2 text-xs"
+                      >
                         <span className="font-medium text-on-surface">{formatDate(entry.date)}</span>
                         <span className="flex items-center gap-2 text-on-surface-variant">
                           <span className="rounded-full bg-surface-container-high px-2 py-0.5">
@@ -293,14 +327,22 @@ const PayrollItemDrawer = ({
               <div className="mb-2 flex items-center justify-between">
                 <h3 className="text-body-semibold text-on-surface">Adjustments</h3>
                 {canAdjust && !adding && (
-                  <button type="button" onClick={() => setAdding(true)} className="text-sm font-semibold text-primary hover:underline">
+                  <button
+                    type="button"
+                    onClick={() => setAdding(true)}
+                    className="text-sm font-semibold text-primary hover:underline"
+                  >
                     + Add
                   </button>
                 )}
               </div>
-              {adding && <AdjustmentForm onSubmit={(input) => addMutation.mutate(input)} pending={addMutation.isPending} />}
+              {adding && (
+                <AdjustmentForm onSubmit={(input) => addMutation.mutate(input)} pending={addMutation.isPending} />
+              )}
               {data.adjustments.length === 0 ? (
-                !adding && <p className="text-sm text-on-surface-variant">No bonuses, arrears or recoveries this month.</p>
+                !adding && (
+                  <p className="text-sm text-on-surface-variant">No bonuses, arrears or recoveries this month.</p>
+                )
               ) : (
                 <ul className="mt-2 divide-y divide-border-base rounded-surface border border-border-base">
                   {data.adjustments.map((a) => (
@@ -338,7 +380,11 @@ const PayrollItemDrawer = ({
             </section>
 
             <Section title="Employer contributions">
-              <Lines lines={data.employerContributions} total={data.totals.totalEmployerContributions} totalLabel="Total" />
+              <Lines
+                lines={data.employerContributions}
+                total={data.totals.totalEmployerContributions}
+                totalLabel="Total"
+              />
             </Section>
 
             {data.tds?.computation && (
@@ -363,15 +409,17 @@ const PayrollItemDrawer = ({
                     {p.transactionRef && <p className="text-xs text-on-surface-variant">Ref {p.transactionRef}</p>}
                     {p.failureReason && <p className="text-xs text-danger-text">{p.failureReason}</p>}
                     {/* Only a payment still waiting can fail; paid and reversed ones are settled. */}
-                    {canApprove && (p.status === 'PENDING' || p.status === 'PROCESSING') && failing?.paymentId !== p.id && (
-                      <button
-                        type="button"
-                        onClick={() => setFailing({ paymentId: p.id, reason: '' })}
-                        className="mt-1 text-xs font-semibold text-danger-text hover:underline"
-                      >
-                        Mark as failed
-                      </button>
-                    )}
+                    {canApprove &&
+                      (p.status === 'PENDING' || p.status === 'PROCESSING') &&
+                      failing?.paymentId !== p.id && (
+                        <button
+                          type="button"
+                          onClick={() => setFailing({ paymentId: p.id, reason: '' })}
+                          className="mt-1 text-xs font-semibold text-danger-text hover:underline"
+                        >
+                          Mark as failed
+                        </button>
+                      )}
                     {failing?.paymentId === p.id && (
                       <form
                         className="mt-2 space-y-2"
@@ -407,7 +455,12 @@ const PayrollItemDrawer = ({
                     )}
                   </div>
                 ))}
-                {data.payslip && <AmountRow label={`Payslip ${data.payslip.payslipNumber}`} value={<Badge status={data.payslip.status} />} />}
+                {data.payslip && (
+                  <AmountRow
+                    label={`Payslip ${data.payslip.payslipNumber}`}
+                    value={<Badge status={data.payslip.status} />}
+                  />
+                )}
                 {data.payslip && canViewPayslips && (
                   <button
                     type="button"

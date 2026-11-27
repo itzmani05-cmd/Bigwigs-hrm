@@ -21,7 +21,11 @@ const TaskDetailModal = ({ taskId, onClose }: { taskId: string; onClose: () => v
   const queryClient = useQueryClient()
   const [renamingTitle, setRenamingTitle] = useState(false)
 
-  const { data: task, isLoading, error } = useQuery({
+  const {
+    data: task,
+    isLoading,
+    error,
+  } = useQuery({
     queryKey: ['task', taskId],
     queryFn: async () => (await api.get<Task>(`/tasks/${taskId}`)).data,
   })
@@ -61,14 +65,20 @@ const TaskDetailModal = ({ taskId, onClose }: { taskId: string; onClose: () => v
       headerActions={
         task &&
         hasPermission('tasks:delete') && (
-          <DeleteTaskButton title={task.title} disabled={deleteTaskMutation.isPending} onDelete={() => deleteTaskMutation.mutate()} />
+          <DeleteTaskButton
+            title={task.title}
+            disabled={deleteTaskMutation.isPending}
+            onDelete={() => deleteTaskMutation.mutate()}
+          />
         )
       }
       onClose={onClose}
       widthClassName="max-w-3xl"
     >
       {isLoading ? (
-        <div className="p-5"><DetailRowsSkeleton label="Loading task" /></div>
+        <div className="p-5">
+          <DetailRowsSkeleton label="Loading task" />
+        </div>
       ) : error || !task ? (
         <ErrorState message={getApiErrorMessage(error, 'Could not load this task.')} />
       ) : (

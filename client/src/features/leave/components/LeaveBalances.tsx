@@ -10,7 +10,13 @@ import { StatStripSkeleton } from '@/shared/components/ui/StatStrip'
 import CountUp from '@/shared/components/anim/CountUp'
 import { GrowRing } from '@/shared/components/anim/GrowBar'
 
-const RING_COLORS = ['var(--accent)', 'var(--success-dot)', 'var(--warning-dot)', 'var(--danger-dot)', 'var(--info-dot)']
+const RING_COLORS = [
+  'var(--accent)',
+  'var(--success-dot)',
+  'var(--warning-dot)',
+  'var(--danger-dot)',
+  'var(--info-dot)',
+]
 const RING_SIZE = 76
 const RING_STROKE = 6
 
@@ -68,7 +74,10 @@ const LeaveBalances = ({ employeeId }: { employeeId: string }) => {
 
   return (
     <section aria-label="Leave balances" className="stat-strip">
-      <div className="stat-strip-grid" style={{'--cols': columns, '--cols-md': Math.min(columns, 3) } as React.CSSProperties}>
+      <div
+        className="stat-strip-grid"
+        style={{ '--cols': columns, '--cols-md': Math.min(columns, 3) } as React.CSSProperties}
+      >
         {balances.slice(0, next ? 5 : 6).map((balance, index) => {
           const total = num(balance.allocatedDays) + num(balance.carriedForwardDays)
           const remaining = num(balance.remainingDays)
@@ -90,15 +99,22 @@ const LeaveBalances = ({ employeeId }: { employeeId: string }) => {
         {next && (
           <div className="stat-tile !flex-row !items-center !gap-4">
             <span className="flex h-14 w-14 shrink-0 flex-col items-center justify-center rounded-[14px] bg-sidebar-active text-sidebar-accent">
-              <span className="text-[10px] font-semibold uppercase leading-none tracking-wide">{format(new Date(next.holidayDate), 'MMM')}</span>
-              <span className="mt-0.5 text-xl font-semibold leading-none">{format(new Date(next.holidayDate), 'd')}</span>
+              <span className="text-[10px] font-semibold uppercase leading-none tracking-wide">
+                {format(new Date(next.holidayDate), 'MMM')}
+              </span>
+              <span className="mt-0.5 text-xl font-semibold leading-none">
+                {format(new Date(next.holidayDate), 'd')}
+              </span>
             </span>
             <div className="min-w-0">
               <p className="stat-label">Next holiday</p>
               <p className="mt-1 truncate text-lg font-semibold leading-tight text-on-surface">
                 {next.name} · {format(new Date(next.holidayDate), 'EEEE')}
               </p>
-              <Link to="/calendar" className="mt-1 inline-block text-[13px] font-semibold text-sidebar-accent hover:underline">
+              <Link
+                to="/calendar"
+                className="mt-1 inline-block text-[13px] font-semibold text-sidebar-accent hover:underline"
+              >
                 All holidays →
               </Link>
             </div>

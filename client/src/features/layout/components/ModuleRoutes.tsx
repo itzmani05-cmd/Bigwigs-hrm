@@ -13,7 +13,14 @@ import {
   Users,
   type LucideIcon,
 } from 'lucide-react'
-import { BILLING_PAGE_PERMISSIONS, billingTabs, canManageAssets, canUseMyAssets, canUseProfileSettings, PAYROLL_TABS } from '@/shared/utils/access'
+import {
+  BILLING_PAGE_PERMISSIONS,
+  billingTabs,
+  canManageAssets,
+  canUseMyAssets,
+  canUseProfileSettings,
+  PAYROLL_TABS,
+} from '@/shared/utils/access'
 import RequireAccess from './RequireAccess'
 
 const BILLING_TAB_ICONS: Record<string, LucideIcon> = {
@@ -137,7 +144,9 @@ export const SettingsRoute = ({ children }: { children: ReactNode }) => {
 
 export const ExitRoute = ({ children }: { children: ReactNode }) => {
   const { hasPermission, profile } = useAuth()
-  return <RequireAccess allowed={Boolean(profile?.employeeId) && hasPermission('exit:submit')}>{children}</RequireAccess>
+  return (
+    <RequireAccess allowed={Boolean(profile?.employeeId) && hasPermission('exit:submit')}>{children}</RequireAccess>
+  )
 }
 
 export const ExitTasksRoute = ({ children }: { children: ReactNode }) => {

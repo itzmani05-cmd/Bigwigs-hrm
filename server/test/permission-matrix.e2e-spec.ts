@@ -4,7 +4,14 @@ import * as path from 'path';
 import { METHOD_METADATA, PATH_METADATA } from '@nestjs/common/constants';
 import { RequestMethod } from '@nestjs/common';
 import { ModulesContainer } from '@nestjs/core';
-import { Agent, Harness, NIL, bootstrap, stamp, suite } from './helpers/payroll-harness';
+import {
+  Agent,
+  Harness,
+  NIL,
+  bootstrap,
+  stamp,
+  suite,
+} from './helpers/payroll-harness';
 
 /**
  * Full role x endpoint permission matrix, executed over HTTP.
@@ -29,7 +36,14 @@ interface Endpoint {
   auth: string;
 }
 
-const ROLES = ['Super Admin', 'Admin', 'HR', 'Project Manager', 'Team Leader', 'Employee'] as const;
+const ROLES = [
+  'Super Admin',
+  'Admin',
+  'HR',
+  'Project Manager',
+  'Team Leader',
+  'Employee',
+] as const;
 
 const PERMISSIONS_KEY = 'permissions'; // see src/rbac/require-permissions.decorator.ts
 
@@ -39,13 +53,20 @@ const PERMISSIONS_KEY = 'permissions'; // see src/rbac/require-permissions.decor
  * @RequirePermissions are honoured exactly as PermissionsGuard honours them.
  */
 /** Long-lived SSE streams: a request never completes, and the static extractor does not list them. */
-const STREAMS = new Set(['GET /api/v1/notifications/stream', 'GET /api/v1/chat/channels/:channelId/events']);
+const STREAMS = new Set([
+  'GET /api/v1/notifications/stream',
+  'GET /api/v1/chat/channels/:channelId/events',
+]);
 /** Routes that check their permission inline in the service instead of with @RequirePermissions. */
 const INLINE_PERMISSION: Record<string, string[]> = {
-  'DELETE /api/v1/employees/:employeeId/documents/:documentId': ['employee-documents:delete'],
+  'DELETE /api/v1/employees/:employeeId/documents/:documentId': [
+    'employee-documents:delete',
+  ],
 };
 
-const INLINE_PERMISSION_KEYS: Record<string, true> = Object.fromEntries(Object.keys(INLINE_PERMISSION).map((k) => [k.replace('/api/v1', ''), true]));
+const INLINE_PERMISSION_KEYS: Record<string, true> = Object.fromEntries(
+  Object.keys(INLINE_PERMISSION).map((k) => [k.replace('/api/v1', ''), true]),
+);
 
 const discoverRoutes = (app: any) => {
   const found = new Map<string, string[]>();
@@ -68,8 +89,13 @@ const discoverRoutes = (app: any) => {
         if (method === undefined) continue;
         const sub = Reflect.getMetadata(PATH_METADATA, handler);
         const required: string[] =
-          Reflect.getMetadata(PERMISSIONS_KEY, handler) ?? Reflect.getMetadata(PERMISSIONS_KEY, cls) ?? [];
-        found.set(`${RequestMethod[method]} ${join('api/v1', base, sub)}`, required);
+          Reflect.getMetadata(PERMISSIONS_KEY, handler) ??
+          Reflect.getMetadata(PERMISSIONS_KEY, cls) ??
+          [];
+        found.set(
+          `${RequestMethod[method]} ${join('api/v1', base, sub)}`,
+          required,
+        );
       }
     }
   }
@@ -84,13 +110,19 @@ suite('Permission matrix: every role x every route (e2e)', () => {
   const agents = new Map<string, Agent>();
   const keysByRole = new Map<string, Set<string>>();
   const listed: Endpoint[] = JSON.parse(
-    fs.readFileSync(path.resolve(__dirname, '../../testing/tools/endpoints.json'), 'utf8'),
+    fs.readFileSync(
+      path.resolve(__dirname, '../../testing/tools/endpoints.json'),
+      'utf8',
+    ),
   );
   let endpoints: Endpoint[] = [];
   let routeRequires = new Map<string, string[]>();
 
   // Not part of the permission model: public auth endpoints, and logout (it would end the session under test).
-  const SKIP = (e: Endpoint) => e.route.startsWith('/api/v1/auth/') || e.route === '/api/v1' || e.route === '/api/v1/';
+  const SKIP = (e: Endpoint) =>
+    e.route.startsWith('/api/v1/auth/') ||
+    e.route === '/api/v1' ||
+    e.route === '/api/v1/';
 
   beforeAll(async () => {
     h = await bootstrap({ resetThrottleOnSignIn: true });
@@ -112,14 +144,22 @@ suite('Permission matrix: every role x every route (e2e)', () => {
         where: { role: { name: role }, permission: {} },
         include: { permission: true },
       });
-      keysByRole.set(role, new Set(rows.map((r: any) => `${r.permission.module}:${r.permission.action}`)));
+      keysByRole.set(
+        role,
+        new Set(
+          rows.map((r: any) => `${r.permission.module}:${r.permission.action}`),
+        ),
+      );
     }
     // A signed-in user who holds no role at all. Signing in without a role is
     // refused (the account is waiting for approval), so the role is revoked
     // after the session starts.
     const bare = await h.makeUser(`norole-${stamp}@e2e.test`, 'Employee');
     agents.set('(no role)', await h.signIn(`norole-${stamp}@e2e.test`));
-    await prisma.userRole.updateMany({ where: { userId: bare.user.id }, data: { revokedAt: new Date() } });
+    await prisma.userRole.updateMany({
+      where: { userId: bare.user.id },
+      data: { revokedAt: new Date() },
+    });
     keysByRole.set('(no role)', new Set());
   }, 180_000);
 
@@ -128,16 +168,21 @@ suite('Permission matrix: every role x every route (e2e)', () => {
   }, 60_000);
 
   it('the running app and the static endpoint inventory describe the same routes', () => {
-    const norm = (m: string, r: string) => `${m.toUpperCase()} ${r.replace(/\/$/, '') || '/'}`;
+    const norm = (m: string, r: string) =>
+      `${m.toUpperCase()} ${r.replace(/\/$/, '') || '/'}`;
     const staticSet = new Set(listed.map((e) => norm(e.method, e.route)));
     const runtimeSet = new Set(endpoints.map((e) => norm(e.method, e.route)));
     const onlyStatic = [...staticSet].filter((x) => !runtimeSet.has(x));
     const onlyRuntime = [...runtimeSet].filter((x) => !staticSet.has(x));
-    expect({ onlyStatic, onlyRuntime }).toEqual({ onlyStatic: [], onlyRuntime: [] });
+    expect({ onlyStatic, onlyRuntime }).toEqual({
+      onlyStatic: [],
+      onlyRuntime: [],
+    });
   });
 
   it('the seeded roles are what the matrix assumes (no empty roles)', () => {
-    for (const role of ROLES) expect(keysByRole.get(role)!.size).toBeGreaterThan(10);
+    for (const role of ROLES)
+      expect(keysByRole.get(role)!.size).toBeGreaterThan(10);
   });
 
   it(`${endpoints.length} routes x ${ROLES.length + 1} principals behave exactly as their permissions say`, async () => {
@@ -159,27 +204,44 @@ suite('Permission matrix: every role x every route (e2e)', () => {
           [e.method.toLowerCase()](url)
           .timeout({ response: 8000, deadline: 12000 })
           .send({})
-          .catch((err: any) => ({ status: 0, body: { message: `no answer: ${err.message}` } }));
+          .catch((err: any) => ({
+            status: 0,
+            body: { message: `no answer: ${err.message}` },
+          }));
         const message = JSON.stringify(res.body?.message ?? '');
-        const refusedForPermission = res.status === 403 && /Missing permission/.test(message);
-        matrix[key][principal] = `${res.status}${refusedForPermission ? '*' : ''}`;
+        const refusedForPermission =
+          res.status === 403 && /Missing permission/.test(message);
+        matrix[key][principal] =
+          `${res.status}${refusedForPermission ? '*' : ''}`;
 
         if (required.length > 0 && missing.length > 0) {
           tally.deniedChecks++;
-          if (!refusedForPermission && !(res.status === 403 && key in INLINE_PERMISSION_KEYS)) failures.push(`DENY  ${principal} ${key} needs [${missing}] -> got ${res.status} ${message.slice(0, 60)}`);
+          if (
+            !refusedForPermission &&
+            !(res.status === 403 && key in INLINE_PERMISSION_KEYS)
+          )
+            failures.push(
+              `DENY  ${principal} ${key} needs [${missing}] -> got ${res.status} ${message.slice(0, 60)}`,
+            );
         } else if (required.length > 0) {
           tally.allowedChecks++;
           if (res.status === 401 || refusedForPermission)
-            failures.push(`ALLOW ${principal} holds [${required}] ${key} -> got ${res.status} ${message.slice(0, 60)}`);
+            failures.push(
+              `ALLOW ${principal} holds [${required}] ${key} -> got ${res.status} ${message.slice(0, 60)}`,
+            );
         } else {
           tally.openChecks++;
-          if (res.status === 401 || refusedForPermission) failures.push(`OPEN  ${principal} ${key} -> got ${res.status}`);
+          if (res.status === 401 || refusedForPermission)
+            failures.push(`OPEN  ${principal} ${key} -> got ${res.status}`);
         }
-        if (res.status >= 500) failures.push(`5XX   ${principal} ${key} -> ${res.status}`);
+        if (res.status >= 500)
+          failures.push(`5XX   ${principal} ${key} -> ${res.status}`);
       }
     }
 
-    fs.mkdirSync(path.resolve(__dirname, '../../testing/results'), { recursive: true });
+    fs.mkdirSync(path.resolve(__dirname, '../../testing/results'), {
+      recursive: true,
+    });
     fs.writeFileSync(
       path.resolve(__dirname, '../../testing/results/permission-matrix.json'),
       JSON.stringify(
@@ -189,7 +251,8 @@ suite('Permission matrix: every role x every route (e2e)', () => {
           principals: [...ROLES, '(no role)'],
           checks: tally,
           failures,
-          legend: 'status code per principal; "*" = refused with "Missing permission(s)"',
+          legend:
+            'status code per principal; "*" = refused with "Missing permission(s)"',
           matrix,
         },
         null,

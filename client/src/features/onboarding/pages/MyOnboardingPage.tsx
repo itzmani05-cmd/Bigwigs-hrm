@@ -20,7 +20,10 @@ const MyOnboardingPage = () => {
 
   return (
     <div className="space-y-6">
-      <PageHeader title="Onboarding" subtitle="Your first steps at the company. Steps for HR and IT are tracked here too." />
+      <PageHeader
+        title="Onboarding"
+        subtitle="Your first steps at the company. Steps for HR and IT are tracked here too."
+      />
 
       {isLoading ? (
         <TableSkeleton />

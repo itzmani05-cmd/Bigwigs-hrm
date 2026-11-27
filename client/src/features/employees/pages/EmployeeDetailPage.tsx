@@ -63,7 +63,17 @@ const Fact = ({ label, value, sub }: { label: string; value: string; sub?: strin
 
 const pill = 'whitespace-nowrap rounded-full px-2.5 py-1 text-xs font-semibold'
 
-const TABS = ['Overview', 'Attendance', 'Leave', 'Shifts', 'Documents', 'Profile', 'Team', 'Projects', 'Onboarding'] as const
+const TABS = [
+  'Overview',
+  'Attendance',
+  'Leave',
+  'Shifts',
+  'Documents',
+  'Profile',
+  'Team',
+  'Projects',
+  'Onboarding',
+] as const
 type Tab = (typeof TABS)[number]
 /** How many tabs sit in the bar; the rest go under"More". */
 const INLINE_TABS = 5
@@ -92,7 +102,8 @@ const usePopover = () => {
 
 const popoverClass =
   'absolute z-20 mt-2 min-w-[180px] rounded-[14px] border border-border-soft bg-surface-container-lowest p-1.5 shadow-[0_8px_24px_rgba(20,22,26,0.10)]'
-const popoverRow = 'flex h-10 w-full items-center gap-2.5 rounded-[10px] px-2.5 text-left text-sm font-medium hover:bg-page'
+const popoverRow =
+  'flex h-10 w-full items-center gap-2.5 rounded-[10px] px-2.5 text-left text-sm font-medium hover:bg-page'
 
 const EmployeeDetailContent = ({ employeeId }: { employeeId: string }) => {
   const queryClient = useQueryClient()
@@ -147,7 +158,9 @@ const EmployeeDetailContent = ({ employeeId }: { employeeId: string }) => {
   const name = employeeName(employee)
   const roleNames = employee.user.userRoles?.map((grant) => grant.role.name) ?? []
   const shift = employee.shift
-  const todayRecord = (monthRecords ?? []).find((record) => record.attendanceDate.slice(0, 10) === todayKeyInCompanyZone())
+  const todayRecord = (monthRecords ?? []).find(
+    (record) => record.attendanceDate.slice(0, 10) === todayKeyInCompanyZone(),
+  )
   const checkedInAt = todayRecord?.checkInAt ? format(new Date(todayRecord.checkInAt), 'HH:mm') : null
   const isNewJoiner = differenceInMonths(new Date(), new Date(employee.joiningDate)) < 1
   const visibleTabs = TABS.filter(
@@ -184,7 +197,9 @@ const EmployeeDetailContent = ({ employeeId }: { employeeId: string }) => {
 
   const tabButton = (active: boolean) =>
     `flex h-9 items-center gap-2 whitespace-nowrap rounded-[10px] px-4 text-sm font-semibold transition-colors duration-150 ${
-      active ? 'bg-surface-container-lowest text-on-surface shadow-[0_1px_2px_rgba(20,22,26,0.06)]' : 'text-on-surface-variant hover:text-on-surface'
+      active
+        ? 'bg-surface-container-lowest text-on-surface shadow-[0_1px_2px_rgba(20,22,26,0.06)]'
+        : 'text-on-surface-variant hover:text-on-surface'
     }`
 
   return (
@@ -206,12 +221,17 @@ const EmployeeDetailContent = ({ employeeId }: { employeeId: string }) => {
                 {employee.employeeCode}
                 {checkedInAt ? ` · Checked in today ${checkedInAt}` : ''}
               </p>
-              <h1 className="mt-1 text-[28px] font-medium leading-[1.1] tracking-[-0.025em] text-on-surface sm:text-[36px]">{name}</h1>
+              <h1 className="mt-1 text-[28px] font-medium leading-[1.1] tracking-[-0.025em] text-on-surface sm:text-[36px]">
+                {name}
+              </h1>
               <div className="mt-2 flex flex-wrap items-center justify-center gap-2 md:justify-start">
                 <span className="text-sm text-ink-3">
-                  {[employee.designation?.name, employee.department?.name].filter(Boolean).join(' · ') || 'No designation'}
+                  {[employee.designation?.name, employee.department?.name].filter(Boolean).join(' · ') ||
+                    'No designation'}
                 </span>
-                <span className={`${pill} ${isActive ? 'bg-success/10 text-success-text' : 'bg-surface-container text-on-surface-variant'}`}>
+                <span
+                  className={`${pill} ${isActive ? 'bg-success/10 text-success-text' : 'bg-surface-container text-on-surface-variant'}`}
+                >
                   {isActive ? 'Active' : formatEnum(employee.employmentStatus)}
                 </span>
                 {roleNames.map((role) => (
@@ -219,7 +239,11 @@ const EmployeeDetailContent = ({ employeeId }: { employeeId: string }) => {
                     {role}
                   </span>
                 ))}
-                {employee.employmentType && <span className={`${pill} bg-surface-container text-on-surface-variant`}>{formatEnum(employee.employmentType)}</span>}
+                {employee.employmentType && (
+                  <span className={`${pill} bg-surface-container text-on-surface-variant`}>
+                    {formatEnum(employee.employmentType)}
+                  </span>
+                )}
                 {isNewJoiner && <span className={`${pill} bg-warning/10 text-warning-text`}>New joiner</span>}
               </div>
             </div>
@@ -276,20 +300,32 @@ const EmployeeDetailContent = ({ employeeId }: { employeeId: string }) => {
 
         {/* Facts */}
         <div className="stat-strip mt-6">
-          <div className="stat-strip-grid" style={{'--cols': 5, '--cols-md': 3 } as React.CSSProperties}>
+          <div className="stat-strip-grid" style={{ '--cols': 5, '--cols-md': 3 } as React.CSSProperties}>
             <Fact label="Department" value={employee.department?.name ?? '—'} sub={employee.designation?.name} />
             <Fact
               label="Shift"
               value={shift?.name ?? 'No shift'}
-              sub={shift ? `${timeOf(shift.startTime)} – ${timeOf(shift.endTime)}${shift.isOvernight ? ' · overnight' : ''}` : undefined}
+              sub={
+                shift
+                  ? `${timeOf(shift.startTime)} – ${timeOf(shift.endTime)}${shift.isOvernight ? ' · overnight' : ''}`
+                  : undefined
+              }
             />
             <Fact
               label="Joined"
               value={formatDate(employee.joiningDate)}
               sub={`${formatDistanceToNowStrict(new Date(employee.joiningDate), { addSuffix: true })}`}
             />
-            <Fact label="Employment" value={employee.employmentType ? formatEnum(employee.employmentType) : '—'} sub={`Tenure ${tenure(employee.joiningDate)}`} />
-            <Fact label="Role" value={roleNames.join(', ') || '—'} sub={isActive ? 'Account active' : 'Account inactive'} />
+            <Fact
+              label="Employment"
+              value={employee.employmentType ? formatEnum(employee.employmentType) : '—'}
+              sub={`Tenure ${tenure(employee.joiningDate)}`}
+            />
+            <Fact
+              label="Role"
+              value={roleNames.join(', ') || '—'}
+              sub={isActive ? 'Account active' : 'Account inactive'}
+            />
           </div>
         </div>
       </section>
@@ -297,7 +333,14 @@ const EmployeeDetailContent = ({ employeeId }: { employeeId: string }) => {
       {/* Tabs */}
       <div role="tablist" className="inline-flex max-w-full flex-wrap gap-1 rounded-[14px] bg-page p-1">
         {inlineTabs.map((item) => (
-          <button key={item} type="button" role="tab" aria-selected={tab === item} onClick={() => setTab(item)} className={tabButton(tab === item)}>
+          <button
+            key={item}
+            type="button"
+            role="tab"
+            aria-selected={tab === item}
+            onClick={() => setTab(item)}
+            className={tabButton(tab === item)}
+          >
             {item}
           </button>
         ))}
@@ -374,7 +417,10 @@ const EmployeeDetailContent = ({ employeeId }: { employeeId: string }) => {
               onAssignManager={canEdit ? () => setEditing(true) : undefined}
             />
             {tab !== 'Onboarding' && (
-              <OnboardingCard employeeId={employeeId} onOpen={visibleTabs.includes('Onboarding') ? () => setTab('Onboarding') : undefined} />
+              <OnboardingCard
+                employeeId={employeeId}
+                onOpen={visibleTabs.includes('Onboarding') ? () => setTab('Onboarding') : undefined}
+              />
             )}
             {tab !== 'Leave' && <LeaveBalanceCard employeeId={employeeId} />}
           </aside>

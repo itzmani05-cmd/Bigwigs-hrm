@@ -20,10 +20,15 @@ async function main() {
     if (await prisma.employee.findUnique({ where: { employeeCode: CODE } })) {
       console.log(`${CODE} already exists.`);
     } else {
-      const role = await prisma.role.findUnique({ where: { name: 'Employee' } });
+      const role = await prisma.role.findUnique({
+        where: { name: 'Employee' },
+      });
       if (!role) throw new Error('"Employee" role missing; run the base seed.');
       const admin = await prisma.userRole.findFirst({
-        where: { revokedAt: null, role: { name: { in: ['Super Admin', 'HR'] } } },
+        where: {
+          revokedAt: null,
+          role: { name: { in: ['Super Admin', 'HR'] } },
+        },
         select: { userId: true },
       });
       const user = await prisma.user.create({
@@ -62,14 +67,24 @@ async function main() {
       const today = new Date();
       today.setUTCHours(0, 0, 0, 0);
       let n = 0;
-      for (let d = new Date(start); d < today; d.setUTCDate(d.getUTCDate() + 1)) {
+      for (
+        let d = new Date(start);
+        d < today;
+        d.setUTCDate(d.getUTCDate() + 1)
+      ) {
         const dow = d.getUTCDay();
         if (dow === 0 || dow === 6) continue;
         n++;
         const date = new Date(d);
         // Deterministic variety: every 11th day absent, every 7th late, every 13th early checkout.
         const status =
-          n % 11 === 0 ? 'ABSENT' : n % 7 === 0 ? 'LATE' : n % 13 === 0 ? 'EARLY_CHECKOUT' : 'PRESENT';
+          n % 11 === 0
+            ? 'ABSENT'
+            : n % 7 === 0
+              ? 'LATE'
+              : n % 13 === 0
+                ? 'EARLY_CHECKOUT'
+                : 'PRESENT';
         if (status === 'ABSENT') {
           await prisma.attendance.create({
             data: { employeeId: emp.id, attendanceDate: date, status },
@@ -79,9 +94,12 @@ async function main() {
         const late = status === 'LATE' ? 25 : 0;
         // 09:30 IST = 04:00 UTC; shift ends 18:30 IST (12:30 UTC), or 15:30 IST if early.
         const inAt = new Date(date.getTime() + (4 * 60 + late) * 60000);
-        const outAt = new Date(date.getTime() + (status === 'EARLY_CHECKOUT' ? 10 : 12.5) * 3600000);
+        const outAt = new Date(
+          date.getTime() + (status === 'EARLY_CHECKOUT' ? 10 : 12.5) * 3600000,
+        );
         const breakMin = 45;
-        const work = Math.round((outAt.getTime() - inAt.getTime()) / 60000) - breakMin;
+        const work =
+          Math.round((outAt.getTime() - inAt.getTime()) / 60000) - breakMin;
         const att = await prisma.attendance.create({
           data: {
             employeeId: emp.id,

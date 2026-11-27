@@ -51,5 +51,12 @@ export const useTaskActions = ({ taskId, invalidateTask, onDeleted }: Options) =
     onError: (error) => toastApiError(error, 'Could not remove assignee.'),
   })
 
-  return { newAssigneeId, setNewAssigneeId, updateMutation, deleteTaskMutation, addAssigneeMutation, removeAssigneeMutation }
+  return {
+    newAssigneeId,
+    setNewAssigneeId,
+    updateMutation,
+    deleteTaskMutation,
+    addAssigneeMutation,
+    removeAssigneeMutation,
+  }
 }

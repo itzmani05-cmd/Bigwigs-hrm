@@ -2,12 +2,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useState } from 'react'
 import { toast } from 'sonner'
 import { api, getApiErrorMessage, toastApiError } from '@/shared/api/client'
-import {
-  fetchHandover,
-  handoverExit,
-  type HandoverKind,
-  type HandoverPreview,
-} from '@/features/exit/api/exit'
+import { fetchHandover, handoverExit, type HandoverKind, type HandoverPreview } from '@/features/exit/api/exit'
 import type { Employee, PaginatedResult } from '@/shared/types/api'
 import { Card, CardHeader } from '@/shared/components/ui/Card'
 import { inputClass } from '@/shared/components/ui/formStyles'
@@ -18,8 +13,16 @@ const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? '' : 's'}`
 
 const rows = (p: HandoverPreview): Array<{ kind: HandoverKind; label: string; count: number }> => [
   { kind: 'reports', label: 'Team members who report to them', count: p.reports.length },
-  { kind: 'teams', label: `Teams they lead${p.teams.length ? ` (${p.teams.map((t) => t.name).join(', ')})` : ''}`, count: p.teams.length },
-  { kind: 'projects', label: `Projects they own${p.projects.length ? ` (${p.projects.map((x) => x.name).join(', ')})` : ''}`, count: p.projects.length },
+  {
+    kind: 'teams',
+    label: `Teams they lead${p.teams.length ? ` (${p.teams.map((t) => t.name).join(', ')})` : ''}`,
+    count: p.teams.length,
+  },
+  {
+    kind: 'projects',
+    label: `Projects they own${p.projects.length ? ` (${p.projects.map((x) => x.name).join(', ')})` : ''}`,
+    count: p.projects.length,
+  },
   { kind: 'tasks', label: 'Open tasks assigned to them', count: p.openTasks },
   { kind: 'approvals', label: 'Leave requests waiting for their approval', count: p.pendingApprovals },
 ]
@@ -35,7 +38,8 @@ const HandoverCard = ({ exitId, employeeId }: { exitId: string; employeeId: stri
   const { data: employees = [] } = useQuery({
     queryKey: ['employees', 'active-list'],
     queryFn: async () =>
-      (await api.get<PaginatedResult<Employee>>('/employees', { params: { limit: 500, employmentStatus: 'ACTIVE' } })).data.items,
+      (await api.get<PaginatedResult<Employee>>('/employees', { params: { limit: 500, employmentStatus: 'ACTIVE' } }))
+        .data.items,
     staleTime: 5 * 60_000,
   })
 
@@ -61,7 +65,9 @@ const HandoverCard = ({ exitId, employeeId }: { exitId: string; employeeId: stri
       ].filter(Boolean)
       toast.success(`Handed over to ${result.newManager}${parts.length ? `: ${parts.join(', ')}` : ''}.`)
       if (result.skippedApprovals > 0) {
-        toast.info(`${plural(result.skippedApprovals, 'approval')} for the new manager's own leave stayed with the leaver.`)
+        toast.info(
+          `${plural(result.skippedApprovals, 'approval')} for the new manager's own leave stayed with the leaver.`,
+        )
       }
       void queryClient.invalidateQueries({ queryKey })
       void queryClient.invalidateQueries({ queryKey: ['exit', exitId] })

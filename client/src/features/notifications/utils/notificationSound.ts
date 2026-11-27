@@ -63,7 +63,9 @@ const getContext = () => {
 if (typeof window !== 'undefined') {
   const unlock = () => {
     try {
-      void getContext()?.resume().catch(() => undefined)
+      void getContext()
+        ?.resume()
+        .catch(() => undefined)
     } catch {
       // audio is a nicety
     }
@@ -101,7 +103,11 @@ export const playNotificationSound = () => {
     if (!ctx) return
     // Schedule only once the clock is running, otherwise currentTime is frozen and the notes are lost.
     if (ctx.state === 'running') chime(ctx)
-    else void ctx.resume().then(() => chime(ctx)).catch(() => undefined)
+    else
+      void ctx
+        .resume()
+        .then(() => chime(ctx))
+        .catch(() => undefined)
   } catch {
     // audio is a nicety; never break notifications over it
   }

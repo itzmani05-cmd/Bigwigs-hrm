@@ -47,7 +47,8 @@ const AssetRequestsReview = () => {
   })
 
   const mutation = useMutation({
-    mutationFn: ({ request, decision }: Decision) => reviewAssetRequest(request.id, decision, comments.trim() || undefined),
+    mutationFn: ({ request, decision }: Decision) =>
+      reviewAssetRequest(request.id, decision, comments.trim() || undefined),
     onSuccess: (request) => {
       invalidateAssets(queryClient)
       toast.success(`Request ${REQUEST_STATUS_LABEL[request.status].toLowerCase()}`)
@@ -119,13 +120,17 @@ const AssetRequestsReview = () => {
                       </p>
                       <p className="text-xs text-on-surface-variant">{request.reason}</p>
                       {request.reviewComments && (
-                        <p className="mt-1 text-xs italic text-on-surface-variant">Reviewer: {request.reviewComments}</p>
+                        <p className="mt-1 text-xs italic text-on-surface-variant">
+                          Reviewer: {request.reviewComments}
+                        </p>
                       )}
                     </td>
                     <td className="px-5 py-3 text-on-surface-variant">{URGENCY_LABEL[request.urgency]}</td>
                     <td className="px-5 py-3 text-on-surface-variant">{formatDate(request.requestedAt)}</td>
                     <td className="px-5 py-3">
-                      <span className={`inline-flex items-center rounded-full px-2.5 py-1 text-xs font-semibold ${REQUEST_STATUS_STYLES[request.status]}`}>
+                      <span
+                        className={`inline-flex items-center rounded-full px-2.5 py-1 text-xs font-semibold ${REQUEST_STATUS_STYLES[request.status]}`}
+                      >
                         {REQUEST_STATUS_LABEL[request.status]}
                       </span>
                     </td>
@@ -191,7 +196,9 @@ const AssetRequestsReview = () => {
               onClick={() => mutation.mutate(pending)}
               disabled={mutation.isPending}
               className={`rounded-control px-4 py-2 text-sm font-semibold text-on-primary transition disabled:opacity-50 ${
-                pending.decision === 'approve' ? 'bg-primary hover:bg-primary-container' : 'bg-danger-text hover:opacity-90'
+                pending.decision === 'approve'
+                  ? 'bg-primary hover:bg-primary-container'
+                  : 'bg-danger-text hover:opacity-90'
               }`}
             >
               {mutation.isPending ? 'Saving...' : pending.decision === 'approve' ? 'Approve' : 'Reject'}

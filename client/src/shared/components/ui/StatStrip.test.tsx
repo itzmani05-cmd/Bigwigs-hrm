@@ -32,20 +32,41 @@ describe('changeChip', () => {
 
 describe('StatStrip', () => {
   it('always shows a zero value and draws no chip when none is given', () => {
-    renderStrip(<StatStrip items={[{ label: 'On leave', value: 0, note: 'No one on leave' }, { label: 'Active', value: 5 }]} />)
+    renderStrip(
+      <StatStrip
+        items={[
+          { label: 'On leave', value: 0, note: 'No one on leave' },
+          { label: 'Active', value: 5 },
+        ]}
+      />,
+    )
     expect(screen.getByText('0')).toBeInTheDocument()
     expect(screen.getByText('No one on leave')).toBeInTheDocument()
   })
 
   it('makes a tile a link and builds its aria-label from label, value and chip', () => {
-    renderStrip(<StatStrip items={[{ label: 'Pending', value: 7, chip: { text: 'Review', tone: 'highlight' }, href: '/leave/approvals' }, { label: 'Other', value: 1 }]} />)
+    renderStrip(
+      <StatStrip
+        items={[
+          { label: 'Pending', value: 7, chip: { text: 'Review', tone: 'highlight' }, href: '/leave/approvals' },
+          { label: 'Other', value: 1 },
+        ]}
+      />,
+    )
     const link = screen.getByRole('link', { name: 'Pending: 7, Review' })
     expect(link).toHaveAttribute('href', '/leave/approvals')
   })
 
   it('shows a dash, an error note and a working retry on error', () => {
     const retry = vi.fn()
-    renderStrip(<StatStrip items={[{ label: 'Late', value: 3, error: true, onRetry: retry }, { label: 'Other', value: 1 }]} />)
+    renderStrip(
+      <StatStrip
+        items={[
+          { label: 'Late', value: 3, error: true, onRetry: retry },
+          { label: 'Other', value: 1 },
+        ]}
+      />,
+    )
     expect(screen.getByText('—')).toBeInTheDocument()
     expect(screen.getByText(/Couldn.t load/)).toBeInTheDocument()
     screen.getByRole('button', { name: 'Retry' }).click()
@@ -53,7 +74,15 @@ describe('StatStrip', () => {
   })
 
   it('shows skeletons instead of figures while loading', () => {
-    renderStrip(<StatStrip loading items={[{ label: 'Late', value: 3 }, { label: 'Other', value: 1 }]} />)
+    renderStrip(
+      <StatStrip
+        loading
+        items={[
+          { label: 'Late', value: 3 },
+          { label: 'Other', value: 1 },
+        ]}
+      />,
+    )
     expect(screen.queryByText('3')).not.toBeInTheDocument()
     expect(screen.getByText('Loading Late')).toBeInTheDocument()
   })

@@ -5,7 +5,18 @@ import ProtectedRoute from './features/layout/components/ProtectedRoute'
 import SplashScreen from './features/layout/components/SplashScreen'
 import { useDocumentTitle } from './shared/hooks/useDocumentTitle'
 import { lazyPage } from './shared/utils/lazyPage'
-import { BillingRoute, AssetsRoute, ChatRoute, ExitRoute, ExitTasksRoute, MyAssetsRoute, OffboardingRoute, PoliciesRoute, PayrollLayout, SettingsRoute } from './features/layout/components/ModuleRoutes'
+import {
+  BillingRoute,
+  AssetsRoute,
+  ChatRoute,
+  ExitRoute,
+  ExitTasksRoute,
+  MyAssetsRoute,
+  OffboardingRoute,
+  PoliciesRoute,
+  PayrollLayout,
+  SettingsRoute,
+} from './features/layout/components/ModuleRoutes'
 
 // Each page is its own chunk, downloaded the first time it's opened. AppShell
 // shows a skeleton while a page chunk loads (see its Suspense boundary).
@@ -43,7 +54,7 @@ const NotFoundPage = lazyPage(() => import('./shared/pages/NotFoundPage'))
 const CompanySetupPage = lazyPage(() => import('./features/companySetup/pages/CompanySetupPage'))
 const LoginPage = lazyPage(() => import('./features/auth/pages/LoginPage'))
 const SignupPage = lazyPage(() => import('./features/auth/pages/SignupPage'))
-const NewProjectPage =lazyPage(() => import('./features/projects/pages/NewProjectPage'))
+const NewProjectPage = lazyPage(() => import('./features/projects/pages/NewProjectPage'))
 const ProjectDetailPage = lazyPage(() => import('./features/projects/pages/ProjectDetailPage'))
 const ProjectsPage = lazyPage(() => import('./features/projects/pages/ProjectsPage'))
 const ComponentsPage = lazyPage(() => import('./features/payroll/pages/ComponentsPage'))
@@ -67,11 +78,18 @@ const App = () => {
         <Route path="/" element={<Navigate to="/dashboard" replace />} />
         <Route path="/login" element={<LoginPage />} />
         <Route path="/signup" element={<SignupPage />} />
-        <Route path="/terms"element={<LegalPage />} />
+        <Route path="/terms" element={<LegalPage />} />
         <Route path="/privacy" element={<LegalPage />} />
         <Route path="/forgot-password" element={<ForgotPasswordPage />} />
         <Route path="/reset-password" element={<ResetPasswordPage />} />
-        <Route path="/setup" element={<ProtectedRoute><AccountSetupPage /></ProtectedRoute>} />
+        <Route
+          path="/setup"
+          element={
+            <ProtectedRoute>
+              <AccountSetupPage />
+            </ProtectedRoute>
+          }
+        />
         <Route
           element={
             <ProtectedRoute>
@@ -94,22 +112,120 @@ const App = () => {
           <Route path="/notifications" element={<NotificationsPage />} />
           <Route path="/signup-requests" element={<SignupRequestsPage />} />
           <Route path="/company-setup" element={<CompanySetupPage />} />
-          <Route path="/invoice-billing" element={<BillingRoute page="overview"><InvoiceOverviewPage /></BillingRoute>} />
-          <Route path="/invoice-billing/clients" element={<BillingRoute page="clients"><ClientsPage /></BillingRoute>} />
-          <Route path="/invoice-billing/clients/:clientId" element={<BillingRoute page="clients"><ClientDetailPage /></BillingRoute>} />
-          <Route path="/invoice-billing/invoices" element={<BillingRoute page="invoices"><InvoicesPage /></BillingRoute>} />
-          <Route path="/invoice-billing/invoices/:invoiceNo" element={<BillingRoute page="invoices"><InvoiceDetailPage /></BillingRoute>} />
-          <Route path="/invoice-billing/payments" element={<BillingRoute page="payments"><PaymentsPage /></BillingRoute>} />
-          <Route path="/invoice-billing/reports" element={<BillingRoute page="reports"><InvoiceReportsPage /></BillingRoute>} />
+          <Route
+            path="/invoice-billing"
+            element={
+              <BillingRoute page="overview">
+                <InvoiceOverviewPage />
+              </BillingRoute>
+            }
+          />
+          <Route
+            path="/invoice-billing/clients"
+            element={
+              <BillingRoute page="clients">
+                <ClientsPage />
+              </BillingRoute>
+            }
+          />
+          <Route
+            path="/invoice-billing/clients/:clientId"
+            element={
+              <BillingRoute page="clients">
+                <ClientDetailPage />
+              </BillingRoute>
+            }
+          />
+          <Route
+            path="/invoice-billing/invoices"
+            element={
+              <BillingRoute page="invoices">
+                <InvoicesPage />
+              </BillingRoute>
+            }
+          />
+          <Route
+            path="/invoice-billing/invoices/:invoiceNo"
+            element={
+              <BillingRoute page="invoices">
+                <InvoiceDetailPage />
+              </BillingRoute>
+            }
+          />
+          <Route
+            path="/invoice-billing/payments"
+            element={
+              <BillingRoute page="payments">
+                <PaymentsPage />
+              </BillingRoute>
+            }
+          />
+          <Route
+            path="/invoice-billing/reports"
+            element={
+              <BillingRoute page="reports">
+                <InvoiceReportsPage />
+              </BillingRoute>
+            }
+          />
           <Route path="/calendar" element={<HolidaysEventsPage />} />
           <Route path="/onboarding" element={<MyOnboardingPage />} />
-          <Route path="/exit" element={<ExitRoute><Navigate to="/settings?tab=resignation" replace /></ExitRoute>} />
-          <Route path="/exit-tasks" element={<ExitTasksRoute><ExitTasksPage /></ExitTasksRoute>} />
-          <Route path="/offboarding" element={<OffboardingRoute><OffboardingPage /></OffboardingRoute>} />
-          <Route path="/policies" element={<PoliciesRoute><PoliciesPage /></PoliciesRoute>} />
-          <Route path="/chat" element={<ChatRoute><CompanyChatPage /></ChatRoute>} />
-          <Route path="/assets" element={<AssetsRoute><AssetManagementPage /></AssetsRoute>} />
-          <Route path="/my-assets" element={<MyAssetsRoute><MyAssetsPage /></MyAssetsRoute>} />
+          <Route
+            path="/exit"
+            element={
+              <ExitRoute>
+                <Navigate to="/settings?tab=resignation" replace />
+              </ExitRoute>
+            }
+          />
+          <Route
+            path="/exit-tasks"
+            element={
+              <ExitTasksRoute>
+                <ExitTasksPage />
+              </ExitTasksRoute>
+            }
+          />
+          <Route
+            path="/offboarding"
+            element={
+              <OffboardingRoute>
+                <OffboardingPage />
+              </OffboardingRoute>
+            }
+          />
+          <Route
+            path="/policies"
+            element={
+              <PoliciesRoute>
+                <PoliciesPage />
+              </PoliciesRoute>
+            }
+          />
+          <Route
+            path="/chat"
+            element={
+              <ChatRoute>
+                <CompanyChatPage />
+              </ChatRoute>
+            }
+          />
+          <Route
+            path="/assets"
+            element={
+              <AssetsRoute>
+                <AssetManagementPage />
+              </AssetsRoute>
+            }
+          />
+          <Route
+            path="/my-assets"
+            element={
+              <MyAssetsRoute>
+                <MyAssetsPage />
+              </MyAssetsRoute>
+            }
+          />
           <Route path="/projects" element={<ProjectsPage />} />
           <Route path="/projects/new" element={<NewProjectPage />} />
           <Route path="/projects/:projectId" element={<ProjectDetailPage />} />
@@ -124,12 +240,18 @@ const App = () => {
             <Route path="reports" element={<PayrollReportsPage />} />
           </Route>
           <Route path="/spreadsheet" element={<SpreadsheetPage />} />
-          <Route path="/settings" element={<SettingsRoute><UserProfileSettingsPage /></SettingsRoute>} />
+          <Route
+            path="/settings"
+            element={
+              <SettingsRoute>
+                <UserProfileSettingsPage />
+              </SettingsRoute>
+            }
+          />
           <Route path="/roles" element={<Navigate to="/company-setup?section=roles" replace />} />
           <Route path="/audit-flags" element={<AuditFlagsPage />} />
           <Route path="*" element={<NotFoundPage />} />
         </Route>
-
       </Routes>
     </Suspense>
   )

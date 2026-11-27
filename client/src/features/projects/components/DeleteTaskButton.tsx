@@ -1,14 +1,28 @@
 import { useConfirm } from '@/shared/context/confirmContext'
 import { Trash2 } from 'lucide-react'
 
-const DeleteTaskButton = ({ title, disabled, onDelete }: { title: string; disabled: boolean; onDelete: () => void }) => {
+const DeleteTaskButton = ({
+  title,
+  disabled,
+  onDelete,
+}: {
+  title: string
+  disabled: boolean
+  onDelete: () => void
+}) => {
   const confirm = useConfirm()
 
   return (
     <button
       type="button"
       onClick={async () => {
-        if (await confirm({ title: `Delete "${title}"?`, message: 'This removes its comments and attachments too.', confirmLabel: 'Delete' })) {
+        if (
+          await confirm({
+            title: `Delete "${title}"?`,
+            message: 'This removes its comments and attachments too.',
+            confirmLabel: 'Delete',
+          })
+        ) {
           onDelete()
         }
       }}

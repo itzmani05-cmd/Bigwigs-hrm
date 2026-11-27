@@ -17,7 +17,9 @@ const AttendanceTrendCard = ({ trend }: { trend: AttendanceTrendWeek[] }) => {
         subtitle="Days attended vs expected working days, last 6 weeks."
         action={
           <div className="text-right">
-            <p className="text-xl font-bold leading-tight text-on-surface">{latest?.rate != null ? `${latest.rate}%` : '—'}</p>
+            <p className="text-xl font-bold leading-tight text-on-surface">
+              {latest?.rate != null ? `${latest.rate}%` : '—'}
+            </p>
             <p className="text-xs text-on-surface-variant">this week</p>
           </div>
         }

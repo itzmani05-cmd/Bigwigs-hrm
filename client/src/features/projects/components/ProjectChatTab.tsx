@@ -5,7 +5,11 @@ import { projectLogoColor } from '@/features/projects/utils/projectColor'
 import type { Project } from '@/shared/types/api'
 
 const ProjectChatTab = ({ project }: { project: Project }) => {
-  const { data: channel, isLoading, error } = useQuery({
+  const {
+    data: channel,
+    isLoading,
+    error,
+  } = useQuery({
     queryKey: ['chat', 'channel', 'project', project.id],
     queryFn: () => fetchProjectChannel(project.id),
   })

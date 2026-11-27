@@ -2,14 +2,16 @@ import { AxiosError, type AxiosAdapter, type AxiosRequestConfig } from 'axios'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { api, getApiErrorMessage, setUnauthorizedHandler } from './client'
 
-const failWith = (status: number): AxiosAdapter => (config) =>
-  Promise.reject(
-    Object.assign(new Error(`HTTP ${status}`), {
-      isAxiosError: true,
-      config,
-      response: { status, data: {}, headers: {}, config, statusText: '' },
-    }),
-  )
+const failWith =
+  (status: number): AxiosAdapter =>
+  (config) =>
+    Promise.reject(
+      Object.assign(new Error(`HTTP ${status}`), {
+        isAxiosError: true,
+        config,
+        response: { status, data: {}, headers: {}, config, statusText: '' },
+      }),
+    )
 
 const request = (url: string, status: number) =>
   api.get(url, { adapter: failWith(status) } as AxiosRequestConfig).catch(() => undefined)
@@ -41,9 +43,7 @@ describe('api 401 handling', () => {
   })
 
   it('still rejects so callers can handle the error', async () => {
-    await expect(
-      api.get('/employees', { adapter: failWith(401) } as AxiosRequestConfig),
-    ).rejects.toBeTruthy()
+    await expect(api.get('/employees', { adapter: failWith(401) } as AxiosRequestConfig)).rejects.toBeTruthy()
   })
 })
 
@@ -72,7 +72,9 @@ describe('getApiErrorMessage for rate limiting', () => {
   })
 
   it('joins validation messages and falls back for non-HTTP errors', () => {
-    expect(getApiErrorMessage(httpError(400, { message: ['a is required', 'b is invalid'] }))).toBe('a is required, b is invalid')
+    expect(getApiErrorMessage(httpError(400, { message: ['a is required', 'b is invalid'] }))).toBe(
+      'a is required, b is invalid',
+    )
     expect(getApiErrorMessage(new Error('boom'), 'Fallback')).toBe('Fallback')
   })
 })

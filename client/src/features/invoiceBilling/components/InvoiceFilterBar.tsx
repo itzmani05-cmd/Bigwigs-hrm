@@ -15,7 +15,16 @@ interface InvoiceFilterBarProps {
   compact?: boolean
 }
 
-const InvoiceFilterBar = ({ searchValue, onSearchChange, searchPlaceholder, children, onReset, hasFilters, chips, compact }: InvoiceFilterBarProps) => (
+const InvoiceFilterBar = ({
+  searchValue,
+  onSearchChange,
+  searchPlaceholder,
+  children,
+  onReset,
+  hasFilters,
+  chips,
+  compact,
+}: InvoiceFilterBarProps) => (
   <FilterBar
     search={{ value: searchValue, onChange: onSearchChange, placeholder: searchPlaceholder }}
     onReset={onReset}

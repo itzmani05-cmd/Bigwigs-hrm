@@ -11,9 +11,14 @@ import { useAuth } from '@/shared/context/AuthContext'
 import { useConfirm } from '@/shared/context/confirmContext'
 import { getApiErrorMessage, toastApiError } from '@/shared/api/client'
 import { formatDate } from '@/shared/utils/format'
-import { deletePolicy, fetchPolicies, fetchPolicyUrl, formatFileSize, type Policy } from '@/features/policies/api/policies'
+import {
+  deletePolicy,
+  fetchPolicies,
+  fetchPolicyUrl,
+  formatFileSize,
+  type Policy,
+} from '@/features/policies/api/policies'
 import FilterBar, { filterFieldClass } from '@/shared/components/ui/FilterBar'
-
 
 /** Sends a tab opened with window.open to `url`, cutting it off from this page first. */
 const pointTabAt = (tab: Window, url: string) => {
@@ -41,7 +46,10 @@ const PoliciesPage = () => {
 
   const { data, isLoading, error } = useQuery({ queryKey: ['policies'], queryFn: fetchPolicies })
 
-  const categories = useMemo(() => [...new Set((data ?? []).map((p) => p.category))].sort((a, b) => a.localeCompare(b)), [data])
+  const categories = useMemo(
+    () => [...new Set((data ?? []).map((p) => p.category))].sort((a, b) => a.localeCompare(b)),
+    [data],
+  )
 
   const groups = useMemo(() => {
     const visible = (data ?? []).filter((p) => (!category || p.category === category) && matches(p, search))
@@ -111,7 +119,12 @@ const PoliciesPage = () => {
           }}
           hasFilters={Boolean(search || category)}
         >
-          <select aria-label="Filter by category" value={category} onChange={(e) => setCategory(e.target.value)} className={filterFieldClass}>
+          <select
+            aria-label="Filter by category"
+            value={category}
+            onChange={(e) => setCategory(e.target.value)}
+            className={filterFieldClass}
+          >
             <option value="">All categories</option>
             {categories.map((name) => (
               <option key={name} value={name}>
@@ -159,12 +172,17 @@ const PoliciesPage = () => {
             <Card className="p-0">
               <ul className="divide-y divide-border-base">
                 {policies.map((policy) => (
-                  <li key={policy.id} className="flex flex-col gap-3 px-5 py-4 sm:flex-row sm:items-center sm:justify-between">
+                  <li
+                    key={policy.id}
+                    className="flex flex-col gap-3 px-5 py-4 sm:flex-row sm:items-center sm:justify-between"
+                  >
                     <div className="flex min-w-0 items-start gap-3">
                       <FileText size={20} className="mt-0.5 shrink-0 text-on-surface-variant" />
                       <div className="min-w-0">
                         <p className="text-body-semibold text-on-surface">{policy.title}</p>
-                        {policy.description && <p className="mt-0.5 text-sm text-on-surface-variant">{policy.description}</p>}
+                        {policy.description && (
+                          <p className="mt-0.5 text-sm text-on-surface-variant">{policy.description}</p>
+                        )}
                         <p className="mt-1 text-caption text-on-surface-variant">
                           {[
                             policy.fileName,

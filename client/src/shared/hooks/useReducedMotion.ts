@@ -9,7 +9,10 @@ import { useSyncExternalStore } from 'react'
  */
 const STORAGE_KEY = 'hrm-reduce-motion'
 
-const query = typeof window !== 'undefined' && typeof window.matchMedia === 'function' ? window.matchMedia('(prefers-reduced-motion: reduce)') : null
+const query =
+  typeof window !== 'undefined' && typeof window.matchMedia === 'function'
+    ? window.matchMedia('(prefers-reduced-motion: reduce)')
+    : null
 
 const readPreference = () => {
   try {
@@ -55,11 +58,22 @@ export const useReducedMotion = () => useSyncExternalStore(subscribe, getReduced
 
 /** The in-app switch itself, for the settings control. */
 export const useReduceAnimationsSetting = () => {
-  const enabled = useSyncExternalStore(subscribe, () => userPreference, () => false)
-  const systemReduced = useSyncExternalStore(subscribe, () => Boolean(query?.matches), () => false)
+  const enabled = useSyncExternalStore(
+    subscribe,
+    () => userPreference,
+    () => false,
+  )
+  const systemReduced = useSyncExternalStore(
+    subscribe,
+    () => Boolean(query?.matches),
+    () => false,
+  )
   return { enabled, systemReduced, setEnabled: setReduceAnimations }
 }
 
 /** Everything a real browser needs to animate: matchMedia and IntersectionObserver (jsdom has neither). */
 export const canAnimate = () =>
-  typeof window !== 'undefined' && typeof window.matchMedia === 'function' && typeof IntersectionObserver !== 'undefined' && !getReducedMotion()
+  typeof window !== 'undefined' &&
+  typeof window.matchMedia === 'function' &&
+  typeof IntersectionObserver !== 'undefined' &&
+  !getReducedMotion()

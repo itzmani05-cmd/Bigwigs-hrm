@@ -8,7 +8,8 @@ export const PAGE = 6
 export const nameOf = (employee: Pick<Employee, 'displayName' | 'firstName' | 'lastName'>) =>
   employee.displayName || [employee.firstName, employee.lastName].filter(Boolean).join(' ')
 
-export const firstNameOf = (employee: Pick<Employee, 'displayName' | 'firstName'>) => (employee.displayName || employee.firstName).split(' ')[0]
+export const firstNameOf = (employee: Pick<Employee, 'displayName' | 'firstName'>) =>
+  (employee.displayName || employee.firstName).split(' ')[0]
 
 export const dayKey = (value: string) => value.slice(0, 10)
 
@@ -16,7 +17,8 @@ export const startOf = (request: LeaveRequest) => parseISO(dayKey(request.startD
 
 export const endOf = (request: LeaveRequest) => parseISO(dayKey(request.endDate))
 
-export const overlaps = (a: LeaveRequest, b: LeaveRequest) => dayKey(a.startDate) <= dayKey(b.endDate) && dayKey(b.startDate) <= dayKey(a.endDate)
+export const overlaps = (a: LeaveRequest, b: LeaveRequest) =>
+  dayKey(a.startDate) <= dayKey(b.endDate) && dayKey(b.startDate) <= dayKey(a.endDate)
 
 /**"30 Nov","2 – 3 Dec","28 Nov – 2 Dec". */
 export const rangeLabel = (request: LeaveRequest) => {
@@ -45,7 +47,12 @@ export const soonLabel = (request: LeaveRequest, today: Date) => {
   return { text: `In ${Math.round(days / 7)} weeks`, tone: 'later' as const }
 }
 
-const TYPE_TONES = ['bg-primary/10 text-primary', 'bg-success/10 text-success-text', 'bg-warning/15 text-warning-text', 'bg-info/10 text-info-text']
+const TYPE_TONES = [
+  'bg-primary/10 text-primary',
+  'bg-success/10 text-success-text',
+  'bg-warning/15 text-warning-text',
+  'bg-info/10 text-info-text',
+]
 
 export const typeTone = (name: string) => {
   const lower = name.toLowerCase()
@@ -65,7 +72,9 @@ export function rangeLabelOverlap(a: LeaveRequest, b: LeaveRequest) {
   const from = parseISO(start)
   const to = parseISO(end)
   if (start === end) return format(from, 'd MMM')
-  return format(from, 'MMM') === format(to, 'MMM') ? `${format(from, 'd')}–${format(to, 'd MMM')}` : `${format(from, 'd MMM')}–${format(to, 'd MMM')}`
+  return format(from, 'MMM') === format(to, 'MMM')
+    ? `${format(from, 'd')}–${format(to, 'd MMM')}`
+    : `${format(from, 'd MMM')}–${format(to, 'd MMM')}`
 }
 
 /** Number of days of`request` on which at least one of`others` is also away. */

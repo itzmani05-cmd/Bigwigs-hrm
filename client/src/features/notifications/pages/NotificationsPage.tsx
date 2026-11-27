@@ -85,7 +85,9 @@ const NotificationsPage = () => {
           >
             {label}
             {id === 'unread' && unreadCount > 0 && (
-              <span className="ml-1.5 rounded-full bg-primary/10 px-1.5 py-0.5 text-xs text-primary">{unreadCount}</span>
+              <span className="ml-1.5 rounded-full bg-primary/10 px-1.5 py-0.5 text-xs text-primary">
+                {unreadCount}
+              </span>
             )}
           </button>
         ))}

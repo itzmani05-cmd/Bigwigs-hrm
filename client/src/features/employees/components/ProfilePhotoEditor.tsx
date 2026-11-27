@@ -87,7 +87,9 @@ const ProfilePhotoEditor = ({ employee, initials, children, size = 'lg' }: Profi
   return (
     <div className="flex flex-col items-center gap-2">
       <div className="relative">
-        <div className={`relative flex items-center justify-center overflow-hidden rounded-full bg-primary-container font-bold text-on-primary ${size === 'md' ? 'h-24 w-24 bg-accent text-3xl font-semibold text-on-accent' : 'h-32 w-32 border-4 border-surface text-3xl shadow-sm'}`}>
+        <div
+          className={`relative flex items-center justify-center overflow-hidden rounded-full bg-primary-container font-bold text-on-primary ${size === 'md' ? 'h-24 w-24 bg-accent text-3xl font-semibold text-on-accent' : 'h-32 w-32 border-4 border-surface text-3xl shadow-sm'}`}
+        >
           {initials}
           <AvatarPhoto src={employeePhotoSrc(employee.id, employee.profilePhotoUrl)} alt="" />
           {isBusy && (
@@ -125,7 +127,14 @@ const ProfilePhotoEditor = ({ employee, initials, children, size = 'lg' }: Profi
           type="button"
           disabled={isBusy}
           onClick={async () => {
-            if (await confirm({ title: 'Remove profile photo?', message: 'Their initials will be shown instead.', confirmLabel: 'Remove', tone: 'danger' }))
+            if (
+              await confirm({
+                title: 'Remove profile photo?',
+                message: 'Their initials will be shown instead.',
+                confirmLabel: 'Remove',
+                tone: 'danger',
+              })
+            )
               removeMutation.mutate()
           }}
           className="flex items-center gap-1 text-xs font-semibold text-on-surface-variant hover:text-danger-text disabled:opacity-60"

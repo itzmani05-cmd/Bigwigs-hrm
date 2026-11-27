@@ -151,9 +151,7 @@ suite('Attendance (e2e)', () => {
       await alice
         .get(`/api/v1/attendance?employeeId=${emp.bob.id}`)
         .expect(403);
-      await alice
-        .get(`/api/v1/employees/${emp.bob.id}/attendance`)
-        .expect(403);
+      await alice.get(`/api/v1/employees/${emp.bob.id}/attendance`).expect(403);
       await alice.get(`/api/v1/attendance/${bobRow.id}`).expect(403);
       // The unfiltered list contains only the caller's own rows.
       await clearAttendance(emp.alice.id);
@@ -164,9 +162,9 @@ suite('Attendance (e2e)', () => {
       ]);
       // HR sees everybody.
       const all = await hr.get('/api/v1/attendance?limit=100').expect(200);
-      expect(
-        new Set(all.body.items.map((r: any) => r.employeeId)),
-      ).toEqual(new Set([emp.alice.id, emp.bob.id]));
+      expect(new Set(all.body.items.map((r: any) => r.employeeId))).toEqual(
+        new Set([emp.alice.id, emp.bob.id]),
+      );
       await clearAttendance(emp.bob.id);
       await clearAttendance(emp.alice.id);
     });
@@ -188,9 +186,7 @@ suite('Attendance (e2e)', () => {
       expect(first.body.checkInAt).toBeTruthy();
       expect(first.body.checkOutAt).toBeNull();
       await alice.post('/api/v1/attendance/check-in').expect(409);
-      const out = await alice
-        .post('/api/v1/attendance/check-out')
-        .expect(200);
+      const out = await alice.post('/api/v1/attendance/check-out').expect(200);
       expect(out.body.checkOutAt).toBeTruthy();
       await alice.post('/api/v1/attendance/check-out').expect(409);
       expect(await rows(emp.alice.id)).toHaveLength(1);
@@ -269,9 +265,7 @@ suite('Attendance (e2e)', () => {
         where: { id: started.body.id },
         data: { startedAt: new Date(Date.now() - 90 * 60_000) },
       });
-      const out = await alice
-        .post('/api/v1/attendance/check-out')
-        .expect(200);
+      const out = await alice.post('/api/v1/attendance/check-out').expect(200);
       const ws = await prisma.workSession.findUniqueOrThrow({
         where: { id: started.body.id },
       });
@@ -466,10 +460,19 @@ suite('Attendance (e2e)', () => {
     });
 
     it('404 unknown id, 400 malformed id, 400 missing reason, 403 for an employee', async () => {
-      await hr.patch(`/api/v1/attendance/${NIL}`).send({ reason: 'abc' }).expect(404);
-      await hr.patch('/api/v1/attendance/not-a-uuid').send({ reason: 'abc' }).expect(400);
+      await hr
+        .patch(`/api/v1/attendance/${NIL}`)
+        .send({ reason: 'abc' })
+        .expect(404);
+      await hr
+        .patch('/api/v1/attendance/not-a-uuid')
+        .send({ reason: 'abc' })
+        .expect(400);
       await hr.patch(`/api/v1/attendance/${rec.id}`).send({}).expect(400);
-      await bob.patch(`/api/v1/attendance/${rec.id}`).send({ reason: 'abc' }).expect(403);
+      await bob
+        .patch(`/api/v1/attendance/${rec.id}`)
+        .send({ reason: 'abc' })
+        .expect(403);
     });
 
     it('PATCH and POST /correct are equivalent; minutes are recomputed and an audit row holds before/after', async () => {
@@ -606,9 +609,9 @@ suite('Attendance (e2e)', () => {
 
     it('search by name finds the employee, and an inverted range is simply empty', async () => {
       const s = await hr.get('/api/v1/attendance?search=alice').expect(200);
-      expect(s.body.items.every((r: any) => r.employeeId === emp.alice.id)).toBe(
-        true,
-      );
+      expect(
+        s.body.items.every((r: any) => r.employeeId === emp.alice.id),
+      ).toBe(true);
       expect(s.body.total).toBe(2);
       const inv = await hr
         .get(`/api/v1/attendance?fromDate=${day(10)}&toDate=${day(30)}`)

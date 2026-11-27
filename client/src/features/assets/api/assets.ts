@@ -245,8 +245,10 @@ export const updateAsset = (id: string, input: AssetUpdate) =>
 
 export const deleteAsset = (id: string) => api.delete(`/assets/${id}`)
 
-export const assignAsset = (id: string, input: { employeeId: string; assignedDate?: string; locationId?: string; notes?: string }) =>
-  api.post<AssetDetail>(`/assets/${id}/assign`, input).then((res) => res.data)
+export const assignAsset = (
+  id: string,
+  input: { employeeId: string; assignedDate?: string; locationId?: string; notes?: string },
+) => api.post<AssetDetail>(`/assets/${id}/assign`, input).then((res) => res.data)
 
 export const returnAsset = (id: string, input: { condition?: AssetCondition; notes?: string } = {}) =>
   api.post<AssetDetail>(`/assets/${id}/return`, input).then((res) => res.data)

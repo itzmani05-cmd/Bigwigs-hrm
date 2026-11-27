@@ -9,7 +9,12 @@ export const ProgressSegments = ({ exit }: { exit: EmployeeExit }) => {
         <span
           key={step.label}
           className="h-1 flex-1 rounded-full"
-          style={{ backgroundColor: step.state === 'current' && exit.status !== 'NOTICE_PERIOD' ? 'var(--warning-dot)' : SEGMENT_COLOR[step.state] }}
+          style={{
+            backgroundColor:
+              step.state === 'current' && exit.status !== 'NOTICE_PERIOD'
+                ? 'var(--warning-dot)'
+                : SEGMENT_COLOR[step.state],
+          }}
         />
       ))}
     </div>

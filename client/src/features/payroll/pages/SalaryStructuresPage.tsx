@@ -5,7 +5,14 @@ import { toast } from 'sonner'
 import RequirePermission from '@/features/layout/components/RequirePermission'
 import PayrollFilterBar, { payrollSelectClass } from '@/features/payroll/components/PayrollFilterBar'
 import PayrollPageHeader from '@/features/payroll/components/PayrollPageHeader'
-import { AmountRow, Field, inputClass, ModalActions, primaryButtonClass, secondaryButtonClass } from '@/features/payroll/components/ui'
+import {
+  AmountRow,
+  Field,
+  inputClass,
+  ModalActions,
+  primaryButtonClass,
+  secondaryButtonClass,
+} from '@/features/payroll/components/ui'
 import { PAGE_SIZE, pageRange, parseAmount, useDebounced } from '@/features/payroll/utils/payrollHelpers'
 import Badge from '@/shared/components/ui/Badge'
 import { Card } from '@/shared/components/ui/Card'
@@ -61,7 +68,9 @@ const PreviewPanel = ({ structureId }: { structureId: string }) => {
         {isFetching && <span className="pb-2 text-xs text-on-surface-variant">Calculating…</span>}
       </div>
       {error ? (
-        <p className="mt-3 text-sm text-danger-text">{getApiErrorMessage(error, 'This gross does not fit the structure.')}</p>
+        <p className="mt-3 text-sm text-danger-text">
+          {getApiErrorMessage(error, 'This gross does not fit the structure.')}
+        </p>
       ) : (
         data && (
           <div className="mt-3 space-y-1.5">
@@ -71,7 +80,9 @@ const PreviewPanel = ({ structureId }: { structureId: string }) => {
             <div className="border-t border-dashed border-border-base pt-1.5">
               <AmountRow label="Earnings" value={formatInr(data.totals.earnings)} strong />
             </div>
-            <p className="text-xs text-on-surface-variant">PF, ESI, PT and TDS are added during payroll from statutory rules.</p>
+            <p className="text-xs text-on-surface-variant">
+              PF, ESI, PT and TDS are added during payroll from statutory rules.
+            </p>
           </div>
         )
       )}
@@ -109,7 +120,10 @@ const StructureModal = ({ structure, onClose }: { structure: StructureDetail | n
   const rowErrors = rows.map((row) => {
     if (!row.componentId) return 'Pick a component'
     const value = parseAmount(row.value)
-    if ((usesPercentage(row.calculation) || row.calculation === 'FIXED') && (value === undefined || Number.isNaN(value)))
+    if (
+      (usesPercentage(row.calculation) || row.calculation === 'FIXED') &&
+      (value === undefined || Number.isNaN(value))
+    )
       return 'Enter a value'
     if (usesPercentage(row.calculation) && value !== undefined && value > 100) return 'Max 100%'
     if (row.calculation === 'PERCENTAGE_OF_COMPONENT' && !row.baseComponentId) return 'Pick a base'
@@ -165,16 +179,36 @@ const StructureModal = ({ structure, onClose }: { structure: StructureDetail | n
       <div className="space-y-4">
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
           <Field label="Name">
-            <input value={name} onChange={(e) => setName(e.target.value)} className={inputClass} placeholder="Software Engineer" />
+            <input
+              value={name}
+              onChange={(e) => setName(e.target.value)}
+              className={inputClass}
+              placeholder="Software Engineer"
+            />
           </Field>
           <Field label="Code">
-            <input value={code} onChange={(e) => setCode(e.target.value.toUpperCase())} className={inputClass} placeholder="SDE-2026" />
+            <input
+              value={code}
+              onChange={(e) => setCode(e.target.value.toUpperCase())}
+              className={inputClass}
+              placeholder="SDE-2026"
+            />
           </Field>
           <Field label="Effective from">
-            <input type="date" value={effectiveFrom} onChange={(e) => setEffectiveFrom(e.target.value)} className={inputClass} />
+            <input
+              type="date"
+              value={effectiveFrom}
+              onChange={(e) => setEffectiveFrom(e.target.value)}
+              className={inputClass}
+            />
           </Field>
           <Field label="Effective to (optional)">
-            <input type="date" value={effectiveTo} onChange={(e) => setEffectiveTo(e.target.value)} className={inputClass} />
+            <input
+              type="date"
+              value={effectiveTo}
+              onChange={(e) => setEffectiveTo(e.target.value)}
+              className={inputClass}
+            />
           </Field>
         </div>
         <Field label="Description">
@@ -186,7 +220,9 @@ const StructureModal = ({ structure, onClose }: { structure: StructureDetail | n
             <p className="text-sm font-semibold text-on-surface">Components</p>
             <button
               type="button"
-              onClick={() => setRows((r) => [...r, { componentId: '', calculation: 'FIXED', baseComponentId: '', value: '' }])}
+              onClick={() =>
+                setRows((r) => [...r, { componentId: '', calculation: 'FIXED', baseComponentId: '', value: '' }])
+              }
               className={secondaryButtonClass}
             >
               <Plus size={14} />
@@ -226,7 +262,11 @@ const StructureModal = ({ structure, onClose }: { structure: StructureDetail | n
                       >
                         <option value="">Select component…</option>
                         {available.map((c) => (
-                          <option key={c.id} value={c.id} disabled={rows.some((r, i) => i !== index && r.componentId === c.id)}>
+                          <option
+                            key={c.id}
+                            value={c.id}
+                            disabled={rows.some((r, i) => i !== index && r.componentId === c.id)}
+                          >
                             {c.name} ({humanize(c.type)})
                           </option>
                         ))}
@@ -270,7 +310,15 @@ const StructureModal = ({ structure, onClose }: { structure: StructureDetail | n
                         </p>
                       </Field>
                     ) : (
-                      <Field label={usesPercentage(row.calculation) ? 'Percentage' : row.calculation === 'MANUAL' ? 'Default amount' : 'Amount'}>
+                      <Field
+                        label={
+                          usesPercentage(row.calculation)
+                            ? 'Percentage'
+                            : row.calculation === 'MANUAL'
+                              ? 'Default amount'
+                              : 'Amount'
+                        }
+                      >
                         <div className="relative">
                           <input
                             value={row.value}
@@ -299,7 +347,12 @@ const StructureModal = ({ structure, onClose }: { structure: StructureDetail | n
         </div>
 
         <label className="flex cursor-pointer items-center gap-2 rounded-control border border-border-base px-3 py-2.5 text-sm text-on-surface">
-          <input type="checkbox" checked={isActive} onChange={(e) => setIsActive(e.target.checked)} className="h-4 w-4 accent-primary" />
+          <input
+            type="checkbox"
+            checked={isActive}
+            onChange={(e) => setIsActive(e.target.checked)}
+            className="h-4 w-4 accent-primary"
+          />
           Active (available for new assignments)
         </label>
 
@@ -339,7 +392,8 @@ const SalaryStructuresPageContent = () => {
 
   const { data, isLoading, error } = useQuery({
     queryKey: ['payroll', 'structures', { search: debouncedSearch, status, page }],
-    queryFn: () => fetchStructures({ search: debouncedSearch || undefined, status: status || undefined, page, limit: PAGE_SIZE }),
+    queryFn: () =>
+      fetchStructures({ search: debouncedSearch || undefined, status: status || undefined, page, limit: PAGE_SIZE }),
     placeholderData: keepPreviousData,
   })
 
@@ -428,15 +482,20 @@ const SalaryStructuresPageContent = () => {
                     <tr key={structure.id} className="hover:bg-primary/5">
                       <td className="px-5 py-3">
                         <p className="font-semibold text-on-surface">{structure.name}</p>
-                        {structure.description && <p className="text-xs text-on-surface-variant">{structure.description}</p>}
+                        {structure.description && (
+                          <p className="text-xs text-on-surface-variant">{structure.description}</p>
+                        )}
                       </td>
                       <td className="px-5 py-3 text-on-surface-variant">{structure.code}</td>
                       <td className="px-5 py-3 text-on-surface-variant">{structure.departments.join(', ') || '—'}</td>
                       <td className="px-5 py-3 text-on-surface-variant">{structure.totalComponents}</td>
                       <td className="px-5 py-3 text-on-surface-variant">
-                        {formatDate(structure.effectiveFrom)} – {structure.effectiveTo ? formatDate(structure.effectiveTo) : 'Present'}
+                        {formatDate(structure.effectiveFrom)} –{' '}
+                        {structure.effectiveTo ? formatDate(structure.effectiveTo) : 'Present'}
                       </td>
-                      <td className="px-5 py-3"><Badge status={structure.status} /></td>
+                      <td className="px-5 py-3">
+                        <Badge status={structure.status} />
+                      </td>
                       <td className="px-5 py-3 text-on-surface-variant">{structure.employees}</td>
                       {canManage && (
                         <td className="px-5 py-3">
@@ -444,7 +503,12 @@ const SalaryStructuresPageContent = () => {
                             <RowMenu
                               label={`Actions for ${structure.name}`}
                               items={[
-                                { label: 'Edit', icon: Pencil, onSelect: () => setEditing(structure.id), ariaLabel: `Edit ${structure.name}` },
+                                {
+                                  label: 'Edit',
+                                  icon: Pencil,
+                                  onSelect: () => setEditing(structure.id),
+                                  ariaLabel: `Edit ${structure.name}`,
+                                },
                                 {
                                   label: 'Delete',
                                   icon: Trash2,
@@ -453,7 +517,8 @@ const SalaryStructuresPageContent = () => {
                                   onSelect: async () => {
                                     const ok = await confirm({
                                       title: `Delete ${structure.name}?`,
-                                      message: 'A structure that employees have been assigned to cannot be deleted — mark it inactive instead.',
+                                      message:
+                                        'A structure that employees have been assigned to cannot be deleted — mark it inactive instead.',
                                       confirmLabel: 'Delete',
                                       tone: 'danger',
                                     })

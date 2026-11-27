@@ -125,14 +125,24 @@ const MyAssetsPage = () => {
           <MyAssetsTabsBar
             tab={tab}
             onChange={setTab}
-            counts={{ 'My Assets': assets.length, Requests: (data?.requests ?? []).filter((request) => request.status === 'PENDING').length }}
+            counts={{
+              'My Assets': assets.length,
+              Requests: (data?.requests ?? []).filter((request) => request.status === 'PENDING').length,
+            }}
           />
 
           {tab === 'My Assets' && (
             <div className="grid grid-cols-1 items-start gap-6 xl:grid-cols-[minmax(0,1fr)_340px]">
-              <MyAssetCards assets={assets} onAction={(mode, assetId) => openActionModal(mode, assetId)} onDetails={setSelectedAssetId} />
+              <MyAssetCards
+                assets={assets}
+                onAction={(mode, assetId) => openActionModal(mode, assetId)}
+                onDetails={setSelectedAssetId}
+              />
               <aside className="flex flex-col gap-5">
-                <NeedSomethingNew categories={data?.categories ?? []} onPick={(categoryId) => openActionModal('new', undefined, categoryId)} />
+                <NeedSomethingNew
+                  categories={data?.categories ?? []}
+                  onPick={(categoryId) => openActionModal('new', undefined, categoryId)}
+                />
                 <RecentActivity events={data?.history ?? []} onViewAll={() => setTab('History')} />
               </aside>
             </div>
@@ -141,7 +151,6 @@ const MyAssetsPage = () => {
           {tab === 'Requests' && <RequestsTable requests={data?.requests ?? []} onCancel={cancelRequest} />}
 
           {tab === 'History' && <HistoryTimeline events={data?.history ?? []} />}
-
         </>
       )}
 

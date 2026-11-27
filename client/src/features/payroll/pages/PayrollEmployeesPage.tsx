@@ -56,15 +56,28 @@ const PayrollEmployeesPageContent = () => {
   const stats = data?.stats
   const total = data?.total ?? 0
   const { rangeStart, rangeEnd, totalPages } = pageRange(page, PAGE_SIZE, total)
-  const resetPage = <T,>(setter: (v: T) => void) => (v: T) => {
-    setter(v)
-    setPage(1)
-  }
+  const resetPage =
+    <T,>(setter: (v: T) => void) =>
+    (v: T) => {
+      setter(v)
+      setPage(1)
+    }
 
   const exportCsv = () =>
     downloadCsv(
       'payroll-employees.csv',
-      ['Employee Code', 'Name', 'Email', 'Department', 'Shift', 'Designation', 'Status', 'Structure', 'Monthly Gross', 'Effective From'],
+      [
+        'Employee Code',
+        'Name',
+        'Email',
+        'Department',
+        'Shift',
+        'Designation',
+        'Status',
+        'Structure',
+        'Monthly Gross',
+        'Effective From',
+      ],
       items.map((e) => [
         e.employeeCode,
         e.name,
@@ -103,7 +116,9 @@ const PayrollEmployeesPageContent = () => {
 
       <PageSummary
         className="-mt-3"
-        items={[{ label: 'without a salary, so left out of payroll runs', value: stats?.notInPayroll ?? 0, alert: true }]}
+        items={[
+          { label: 'without a salary, so left out of payroll runs', value: stats?.notInPayroll ?? 0, alert: true },
+        ]}
       />
 
       <PayrollFilterBar
@@ -119,7 +134,11 @@ const PayrollEmployeesPageContent = () => {
         }}
         hasFilters={hasFilters}
       >
-        <select value={inPayroll} onChange={(e) => resetPage(setInPayroll)(e.target.value)} className={payrollSelectClass}>
+        <select
+          value={inPayroll}
+          onChange={(e) => resetPage(setInPayroll)(e.target.value)}
+          className={payrollSelectClass}
+        >
           <option value="">Everyone</option>
           <option value="true">In payroll</option>
           <option value="false">Not in payroll</option>
@@ -132,7 +151,11 @@ const PayrollEmployeesPageContent = () => {
             </option>
           ))}
         </select>
-        <select value={departmentId} onChange={(e) => resetPage(setDepartmentId)(e.target.value)} className={payrollSelectClass}>
+        <select
+          value={departmentId}
+          onChange={(e) => resetPage(setDepartmentId)(e.target.value)}
+          className={payrollSelectClass}
+        >
           <option value="">All Departments</option>
           {(departments ?? []).map((d) => (
             <option key={d.id} value={d.id}>
@@ -177,10 +200,18 @@ const PayrollEmployeesPageContent = () => {
                       <td className="px-5 py-3 text-on-surface-variant font-mono">{employee.employeeCode}</td>
                       <td className="px-5 py-3 text-on-surface-variant">{employee.department?.name ?? '—'}</td>
                       <td className="px-5 py-3">
-                        {employee.employmentType ? <Badge status={employee.employmentType} /> : <span className="text-on-surface-variant">—</span>}
+                        {employee.employmentType ? (
+                          <Badge status={employee.employmentType} />
+                        ) : (
+                          <span className="text-on-surface-variant">—</span>
+                        )}
                       </td>
-                      <td className="px-5 py-3"><Badge status={employee.employmentStatus} /></td>
-                      <td className="px-5 py-3 text-on-surface-variant">{employee.salary?.salaryStructure.name ?? '—'}</td>
+                      <td className="px-5 py-3">
+                        <Badge status={employee.employmentStatus} />
+                      </td>
+                      <td className="px-5 py-3 text-on-surface-variant">
+                        {employee.salary?.salaryStructure.name ?? '—'}
+                      </td>
                       <td className="px-5 py-3">
                         {employee.grossSalary !== null ? (
                           <span className="font-semibold text-on-surface">{formatInr(employee.grossSalary)}</span>

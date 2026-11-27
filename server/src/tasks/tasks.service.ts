@@ -281,7 +281,9 @@ export class TasksService {
 
   private assertDates(start?: string | null, due?: string | null) {
     if (start && due && new Date(due).getTime() < new Date(start).getTime()) {
-      throw new BadRequestException('The due date cannot be before the start date');
+      throw new BadRequestException(
+        'The due date cannot be before the start date',
+      );
     }
   }
 }

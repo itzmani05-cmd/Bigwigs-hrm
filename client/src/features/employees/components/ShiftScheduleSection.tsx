@@ -127,7 +127,10 @@ const ShiftScheduleSection = ({ employeeId }: { employeeId: string }) => {
       />
 
       {showForm && (
-        <form onSubmit={submit} className="mb-5 grid gap-3 rounded-surface border border-border-base bg-surface-container-low p-4 sm:grid-cols-2">
+        <form
+          onSubmit={submit}
+          className="mb-5 grid gap-3 rounded-surface border border-border-base bg-surface-container-low p-4 sm:grid-cols-2"
+        >
           <Field label="Shift">
             <select value={shiftId} onChange={(e) => setShiftId(e.target.value)} className={inputClass} required>
               <option value="">Select a shift</option>
@@ -141,10 +144,23 @@ const ShiftScheduleSection = ({ employeeId }: { employeeId: string }) => {
             </select>
           </Field>
           <Field label="Reason (optional)">
-            <input value={reason} onChange={(e) => setReason(e.target.value)} maxLength={500} className={inputClass} placeholder="e.g. Covering the night team" />
+            <input
+              value={reason}
+              onChange={(e) => setReason(e.target.value)}
+              maxLength={500}
+              className={inputClass}
+              placeholder="e.g. Covering the night team"
+            />
           </Field>
           <Field label="From">
-            <input type="date" value={from} min={today} onChange={(e) => setFrom(e.target.value)} className={inputClass} required />
+            <input
+              type="date"
+              value={from}
+              min={today}
+              onChange={(e) => setFrom(e.target.value)}
+              className={inputClass}
+              required
+            />
           </Field>
           <Field label="Until (leave empty to keep it)">
             <input type="date" value={to} min={from} onChange={(e) => setTo(e.target.value)} className={inputClass} />
@@ -170,7 +186,11 @@ const ShiftScheduleSection = ({ employeeId }: { employeeId: string }) => {
       ) : error ? (
         <ErrorState message={getApiErrorMessage(error, 'Could not load the shift history.')} />
       ) : !data?.length ? (
-        <EmptyState icon={CalendarClock} message="No shift assigned yet" hint="Schedule a shift above to start the history." />
+        <EmptyState
+          icon={CalendarClock}
+          message="No shift assigned yet"
+          hint="Schedule a shift above to start the history."
+        />
       ) : (
         <div className="overflow-x-auto">
           <table className="w-full text-left text-sm">
@@ -189,7 +209,9 @@ const ShiftScheduleSection = ({ employeeId }: { employeeId: string }) => {
                 <tr key={item.id} className="border-b border-border-base/60 last:border-0">
                   <td className="py-2.5 pr-4 font-medium text-on-surface">{shiftLabel(item.shift)}</td>
                   <td className="py-2.5 pr-4 tabular-nums">{formatDate(item.effectiveFrom)}</td>
-                  <td className="py-2.5 pr-4 tabular-nums">{item.effectiveTo ? formatDate(item.effectiveTo) : 'Until changed'}</td>
+                  <td className="py-2.5 pr-4 tabular-nums">
+                    {item.effectiveTo ? formatDate(item.effectiveTo) : 'Until changed'}
+                  </td>
                   <td className="py-2.5 pr-4">
                     <Badge status={item.status} />
                   </td>

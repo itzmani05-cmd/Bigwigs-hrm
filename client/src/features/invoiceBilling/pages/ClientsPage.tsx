@@ -4,7 +4,16 @@ import { useEffect, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { buttonClass } from '@/shared/components/ui/Button'
 import type { FilterChip } from '@/shared/components/ui/FilterBar'
-import { tableBusyClass, tableClass, tableFrameClass, tbodyClass, tdClass, thClass, theadClass, trClass } from '@/shared/components/ui/tableStyles'
+import {
+  tableBusyClass,
+  tableClass,
+  tableFrameClass,
+  tbodyClass,
+  tdClass,
+  thClass,
+  theadClass,
+  trClass,
+} from '@/shared/components/ui/tableStyles'
 import Badge from '@/shared/components/ui/Badge'
 import TableFooter from '@/shared/components/ui/TableFooter'
 import InvoiceFilterBar, { selectClass as baseSelectClass } from '@/features/invoiceBilling/components/InvoiceFilterBar'
@@ -58,9 +67,31 @@ const ClientsPage = () => {
   const rangeEnd = Math.min(currentPage * PAGE_SIZE, total)
 
   const filterChips: FilterChip[] = []
-  if (search) filterChips.push({ label: `Search: ${search}`, onRemove: () => { setSearch(''); setDebouncedSearch(''); setPage(1) } })
-  if (status) filterChips.push({ label: `Status: ${status === 'ACTIVE' ? 'Active' : 'Inactive'}`, onRemove: () => { setStatus(''); setPage(1) } })
-  if (location) filterChips.push({ label: `Location: ${location}`, onRemove: () => { setLocation(''); setPage(1) } })
+  if (search)
+    filterChips.push({
+      label: `Search: ${search}`,
+      onRemove: () => {
+        setSearch('')
+        setDebouncedSearch('')
+        setPage(1)
+      },
+    })
+  if (status)
+    filterChips.push({
+      label: `Status: ${status === 'ACTIVE' ? 'Active' : 'Inactive'}`,
+      onRemove: () => {
+        setStatus('')
+        setPage(1)
+      },
+    })
+  if (location)
+    filterChips.push({
+      label: `Location: ${location}`,
+      onRemove: () => {
+        setLocation('')
+        setPage(1)
+      },
+    })
 
   const resetFilters = () => {
     setSearch('')
@@ -166,7 +197,10 @@ const ClientsPage = () => {
               {items.map((client) => (
                 <li key={client.id} className="px-4 py-3">
                   <div className="flex items-start justify-between gap-3">
-                    <Link to={`/invoice-billing/clients/${client.id}`} className="font-semibold text-on-surface hover:text-primary hover:underline">
+                    <Link
+                      to={`/invoice-billing/clients/${client.id}`}
+                      className="font-semibold text-on-surface hover:text-primary hover:underline"
+                    >
                       {client.name}
                     </Link>
                     <Badge status={client.status} />
@@ -174,7 +208,9 @@ const ClientsPage = () => {
                   <p className="text-xs text-on-surface-variant">{client.location ?? '—'}</p>
                   <p className="mt-1 text-sm text-on-surface">
                     {client.contactPerson ?? '—'}
-                    {client.contactRole && <span className="text-xs text-on-surface-variant"> · {client.contactRole}</span>}
+                    {client.contactRole && (
+                      <span className="text-xs text-on-surface-variant"> · {client.contactRole}</span>
+                    )}
                   </p>
                   <p className="truncate text-xs text-on-surface-variant">{client.email ?? '—'}</p>
                   <dl className="mt-2 grid grid-cols-3 gap-x-3 text-xs tabular-nums">
@@ -188,7 +224,9 @@ const ClientsPage = () => {
                     </div>
                     <div>
                       <dt className="text-on-surface-variant">Outstanding</dt>
-                      <dd className={client.outstanding > 0 ? 'text-danger-text' : 'text-on-surface'}>{formatInr(client.outstanding)}</dd>
+                      <dd className={client.outstanding > 0 ? 'text-danger-text' : 'text-on-surface'}>
+                        {formatInr(client.outstanding)}
+                      </dd>
                     </div>
                   </dl>
                 </li>
@@ -210,7 +248,9 @@ const ClientsPage = () => {
                 <tbody className={tbodyClass}>
                   {items.map((client, index) => (
                     <tr key={client.id} className={trClass}>
-                      <td className={`${tdClass} tabular-nums text-on-surface-variant`}>{(currentPage - 1) * PAGE_SIZE + index + 1}</td>
+                      <td className={`${tdClass} tabular-nums text-on-surface-variant`}>
+                        {(currentPage - 1) * PAGE_SIZE + index + 1}
+                      </td>
                       <td className={tdClass}>
                         <Link
                           to={`/invoice-billing/clients/${client.id}`}
@@ -223,13 +263,23 @@ const ClientsPage = () => {
                       <td className={tdClass}>
                         <p className="text-on-surface">
                           {client.contactPerson ?? '—'}
-                          {client.contactRole && <span className="text-xs text-on-surface-variant"> · {client.contactRole}</span>}
+                          {client.contactRole && (
+                            <span className="text-xs text-on-surface-variant"> · {client.contactRole}</span>
+                          )}
                         </p>
                         <p className="text-xs text-on-surface-variant">{client.email ?? '—'}</p>
                       </td>
-                      <td className={`${tdClass} text-right tabular-nums text-on-surface-variant`}>{client.projects}</td>
-                      <td className={`${tdClass} whitespace-nowrap text-right font-semibold tabular-nums text-on-surface`}>{formatInr(client.totalBilled)}</td>
-                      <td className={`${tdClass} whitespace-nowrap text-right tabular-nums ${client.outstanding > 0 ? 'text-danger-text' : 'text-on-surface-variant'}`}>
+                      <td className={`${tdClass} text-right tabular-nums text-on-surface-variant`}>
+                        {client.projects}
+                      </td>
+                      <td
+                        className={`${tdClass} whitespace-nowrap text-right font-semibold tabular-nums text-on-surface`}
+                      >
+                        {formatInr(client.totalBilled)}
+                      </td>
+                      <td
+                        className={`${tdClass} whitespace-nowrap text-right tabular-nums ${client.outstanding > 0 ? 'text-danger-text' : 'text-on-surface-variant'}`}
+                      >
                         {formatInr(client.outstanding)}
                       </td>
                       <td className={tdClass}>
@@ -256,7 +306,10 @@ const ClientsPage = () => {
       </div>
 
       {showAdd && can.createClient && (
-        <ClientFormModal onClose={() => setShowAdd(false)} onSaved={(client) => navigate(`/invoice-billing/clients/${client.id}`)} />
+        <ClientFormModal
+          onClose={() => setShowAdd(false)}
+          onSaved={(client) => navigate(`/invoice-billing/clients/${client.id}`)}
+        />
       )}
     </div>
   )

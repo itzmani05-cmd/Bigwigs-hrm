@@ -32,7 +32,11 @@ const ProjectMembersTab = ({ projectId }: { projectId: string }) => {
   // Attendance is sensitive: only people who may see everyone's attendance get these columns.
   const showAttendance = hasPermission('attendance:read-all')
 
-  const { data: members, isLoading, error } = useQuery({
+  const {
+    data: members,
+    isLoading,
+    error,
+  } = useQuery({
     queryKey: ['project-members', projectId],
     queryFn: async () => (await api.get<ProjectMember[]>(`/projects/${projectId}/members`)).data,
   })
@@ -78,7 +82,9 @@ const ProjectMembersTab = ({ projectId }: { projectId: string }) => {
   const todayRecords = (todayQuery.data?.items ?? []).filter((record) => memberIds.has(record.employeeId))
   const inToday = todayRecords.filter((record) => record.checkInAt).length
   const lateToday = todayRecords.filter((record) => record.status === 'LATE').length
-  const notIn = all.filter((member) => !todayRecords.some((record) => record.employeeId === member.employeeId && record.checkInAt))
+  const notIn = all.filter(
+    (member) => !todayRecords.some((record) => record.employeeId === member.employeeId && record.checkInAt),
+  )
   const monthRows = all.map((member) => monthByEmployee.get(member.employeeId)).filter((row) => row !== undefined)
   const absences = monthRows.reduce((sum, row) => sum + row.absent, 0)
   const absentPeople = monthRows.filter((row) => row.absent > 0).length
@@ -100,7 +106,12 @@ const ProjectMembersTab = ({ projectId }: { projectId: string }) => {
         value: inToday,
         loading: todayQuery.isLoading,
         chip: lateToday ? { text: `${lateToday} late`, tone: 'bad' } : undefined,
-        note: notIn.length === 0 ? 'Everyone is in' : notIn.length === 1 ? `${personName(notIn[0].employee)} not checked in` : `${notIn.length} not checked in`,
+        note:
+          notIn.length === 0
+            ? 'Everyone is in'
+            : notIn.length === 1
+              ? `${personName(notIn[0].employee)} not checked in`
+              : `${notIn.length} not checked in`,
       },
       {
         label: `Absences · ${monthName}`,
@@ -112,7 +123,9 @@ const ProjectMembersTab = ({ projectId }: { projectId: string }) => {
         label: `Hours · ${monthName}`,
         value: Math.round(monthMinutes / 60),
         loading: monthQuery.isLoading,
-        note: monthRows.length ? `avg ${formatMinutes(Math.round(monthMinutes / monthRows.length))} per person` : undefined,
+        note: monthRows.length
+          ? `avg ${formatMinutes(Math.round(monthMinutes / monthRows.length))} per person`
+          : undefined,
       },
     )
   }
@@ -120,7 +133,12 @@ const ProjectMembersTab = ({ projectId }: { projectId: string }) => {
   const maxMinutes = Math.max(0, ...monthRows.map((row) => row.workMinutes))
   const todayState = (employeeId: string): TodayState => {
     const record = todayByEmployee.get(employeeId)
-    if (!record?.checkInAt) return record?.status === 'ABSENT' ? TODAY_STATES.ABSENT : record?.status === 'ON_LEAVE' ? TODAY_STATES.ON_LEAVE : TODAY_STATES.NOT_IN
+    if (!record?.checkInAt)
+      return record?.status === 'ABSENT'
+        ? TODAY_STATES.ABSENT
+        : record?.status === 'ON_LEAVE'
+          ? TODAY_STATES.ON_LEAVE
+          : TODAY_STATES.NOT_IN
     return record.status === 'LATE' ? TODAY_STATES.LATE : TODAY_STATES.ON_TIME
   }
 
@@ -131,7 +149,9 @@ const ProjectMembersTab = ({ projectId }: { projectId: string }) => {
       onClick={() => setRoleFilter(value)}
       aria-pressed={roleFilter === value}
       className={`flex items-center gap-1.5 whitespace-nowrap rounded-full px-3.5 py-1.5 text-[13px] font-semibold transition ${
-        roleFilter === value ? 'bg-surface-container-lowest text-on-surface shadow-sm' : 'text-on-surface-variant hover:text-on-surface'
+        roleFilter === value
+          ? 'bg-surface-container-lowest text-on-surface shadow-sm'
+          : 'text-on-surface-variant hover:text-on-surface'
       }`}
     >
       {label}
@@ -147,16 +167,25 @@ const ProjectMembersTab = ({ projectId }: { projectId: string }) => {
           <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
             <h2 className="text-base font-bold text-on-surface">Project team</h2>
             {all.length > 0 && (
-              <div className="flex max-w-full gap-1 overflow-x-auto rounded-full bg-page p-1" role="group" aria-label="Filter by role">
+              <div
+                className="flex max-w-full gap-1 overflow-x-auto rounded-full bg-page p-1"
+                role="group"
+                aria-label="Filter by role"
+              >
                 {filterChip('', 'All', all.length)}
-                {roleCounts.filter((entry) => entry.count > 0).map((entry) => filterChip(entry.role, ROLE_META[entry.role].label, entry.count))}
+                {roleCounts
+                  .filter((entry) => entry.count > 0)
+                  .map((entry) => filterChip(entry.role, ROLE_META[entry.role].label, entry.count))}
               </div>
             )}
           </div>
           <div className="flex flex-wrap items-center gap-2">
             {all.length > 0 && (
               <label className="relative block w-full sm:w-64">
-                <Search size={15} className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-on-surface-variant" />
+                <Search
+                  size={15}
+                  className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-on-surface-variant"
+                />
                 <input
                   value={search}
                   onChange={(event) => setSearch(event.target.value)}
@@ -202,7 +231,9 @@ const ProjectMembersTab = ({ projectId }: { projectId: string }) => {
             </span>
             <div>
               <p className="text-body-semibold text-on-surface">No one on this project yet</p>
-              <p className="mt-1 text-sm text-on-surface-variant">Add people so they can see the project and join its chat.</p>
+              <p className="mt-1 text-sm text-on-surface-variant">
+                Add people so they can see the project and join its chat.
+              </p>
             </div>
             {canManage && (
               <button
@@ -232,7 +263,9 @@ const ProjectMembersTab = ({ projectId }: { projectId: string }) => {
           </div>
         ) : (
           <div>
-            <div className={`hidden border-b border-border-base bg-page/70 px-5 py-2.5 text-[11px] font-semibold uppercase tracking-wide text-on-surface-variant ${grid}`}>
+            <div
+              className={`hidden border-b border-border-base bg-page/70 px-5 py-2.5 text-[11px] font-semibold uppercase tracking-wide text-on-surface-variant ${grid}`}
+            >
               <span>Member</span>
               <span>Designation</span>
               {showAttendance ? (
@@ -252,10 +285,17 @@ const ProjectMembersTab = ({ projectId }: { projectId: string }) => {
                 const meta = roleMeta(member.role)
                 const isMe = Boolean(profile?.employeeId) && member.employeeId === profile?.employeeId
                 return (
-                  <li key={member.id} className={`flex flex-col gap-3 px-5 py-3.5 transition-colors hover:bg-surface-container-low/60 ${grid}`}>
+                  <li
+                    key={member.id}
+                    className={`flex flex-col gap-3 px-5 py-3.5 transition-colors hover:bg-surface-container-low/60 ${grid}`}
+                  >
                     <div className="flex min-w-0 items-center gap-3">
                       <span className="relative shrink-0">
-                        <Avatar name={name} src={employeePhotoSrc(member.employeeId, member.employee.profilePhotoUrl)} seed={seedFor(member.employeeId)} />
+                        <Avatar
+                          name={name}
+                          src={employeePhotoSrc(member.employeeId, member.employee.profilePhotoUrl)}
+                          seed={seedFor(member.employeeId)}
+                        />
                         {showAttendance && !(todayQuery.isLoading || monthQuery.isLoading) && (
                           <span
                             title={todayState(member.employeeId).label}
@@ -266,7 +306,10 @@ const ProjectMembersTab = ({ projectId }: { projectId: string }) => {
                       <div className="min-w-0">
                         <p className="flex items-center gap-2 text-sm font-semibold text-on-surface">
                           {canOpenProfiles ? (
-                            <Link to={`/employees/${member.employeeId}`} className="truncate hover:text-primary hover:underline">
+                            <Link
+                              to={`/employees/${member.employeeId}`}
+                              className="truncate hover:text-primary hover:underline"
+                            >
                               {name}
                             </Link>
                           ) : (
@@ -290,7 +333,9 @@ const ProjectMembersTab = ({ projectId }: { projectId: string }) => {
 
                     <div className="min-w-0 text-sm">
                       <p className="truncate text-on-surface">{member.employee.designation?.name ?? '—'}</p>
-                      <p className="truncate text-xs text-on-surface-variant">{member.employee.department?.name ?? ''}</p>
+                      <p className="truncate text-xs text-on-surface-variant">
+                        {member.employee.department?.name ?? ''}
+                      </p>
                     </div>
 
                     {showAttendance ? (
@@ -329,12 +374,30 @@ const ProjectMembersTab = ({ projectId }: { projectId: string }) => {
                                     <p className="tabular-nums">
                                       <span className="font-semibold text-on-surface">{days}</span>
                                       <span className="text-on-surface-variant"> present · </span>
-                                      <span className={absent > 0 ? 'font-semibold text-danger-text' : 'font-semibold text-on-surface'}>{absent}</span>
+                                      <span
+                                        className={
+                                          absent > 0
+                                            ? 'font-semibold text-danger-text'
+                                            : 'font-semibold text-on-surface'
+                                        }
+                                      >
+                                        {absent}
+                                      </span>
                                       <span className="text-on-surface-variant"> absent</span>
                                     </p>
-                                    <div className="mt-1.5 flex h-1.5 overflow-hidden rounded-full bg-page" role="img" aria-label={`${days} present, ${absent} absent`}>
-                                      <GrowBar className="h-full bg-success" style={{ width: `${(days / total) * 100}%` }} />
-                                      <GrowBar className="h-full bg-danger" style={{ width: `${(absent / total) * 100}%` }} />
+                                    <div
+                                      className="mt-1.5 flex h-1.5 overflow-hidden rounded-full bg-page"
+                                      role="img"
+                                      aria-label={`${days} present, ${absent} absent`}
+                                    >
+                                      <GrowBar
+                                        className="h-full bg-success"
+                                        style={{ width: `${(days / total) * 100}%` }}
+                                      />
+                                      <GrowBar
+                                        className="h-full bg-danger"
+                                        style={{ width: `${(absent / total) * 100}%` }}
+                                      />
                                     </div>
                                   </>
                                 )}
@@ -344,9 +407,14 @@ const ProjectMembersTab = ({ projectId }: { projectId: string }) => {
                                   dash
                                 ) : (
                                   <>
-                                    <p className="whitespace-nowrap tabular-nums text-on-surface">{minutes > 0 ? formatMinutes(minutes) : '—'}</p>
+                                    <p className="whitespace-nowrap tabular-nums text-on-surface">
+                                      {minutes > 0 ? formatMinutes(minutes) : '—'}
+                                    </p>
                                     <div className="mt-1.5 h-1.5 overflow-hidden rounded-full bg-page">
-                                      <GrowBar className="h-full rounded-full bg-chart-2" style={{ width: `${maxMinutes ? (minutes / maxMinutes) * 100 : 0}%` }} />
+                                      <GrowBar
+                                        className="h-full rounded-full bg-chart-2"
+                                        style={{ width: `${maxMinutes ? (minutes / maxMinutes) * 100 : 0}%` }}
+                                      />
                                     </div>
                                   </>
                                 )}
@@ -358,7 +426,9 @@ const ProjectMembersTab = ({ projectId }: { projectId: string }) => {
                     ) : (
                       <p className="text-xs text-on-surface-variant lg:text-sm">
                         <span className="lg:hidden">Joined </span>
-                        <span className="font-medium text-on-surface lg:font-normal">{formatDate(member.joinedAt)}</span>
+                        <span className="font-medium text-on-surface lg:font-normal">
+                          {formatDate(member.joinedAt)}
+                        </span>
                       </p>
                     )}
 
@@ -366,7 +436,9 @@ const ProjectMembersTab = ({ projectId }: { projectId: string }) => {
                       <span
                         title={meta.hint}
                         className={`inline-block rounded-full border px-3 py-1 text-xs font-semibold ${
-                          member.role === 'OWNER' ? 'border-primary/30 bg-primary/10 text-primary' : 'border-border-base text-on-surface-variant'
+                          member.role === 'OWNER'
+                            ? 'border-primary/30 bg-primary/10 text-primary'
+                            : 'border-border-base text-on-surface-variant'
                         }`}
                       >
                         {meta.label}
@@ -378,14 +450,21 @@ const ProjectMembersTab = ({ projectId }: { projectId: string }) => {
             </ul>
             <div className="flex flex-wrap items-center justify-between gap-3 border-t border-border-base px-5 py-3 text-xs text-on-surface-variant">
               <span>
-                {showAttendance && `Attendance and hours are for ${new Date(`${todayKey}T00:00:00`).toLocaleString('en-IN', { month: 'long', year: 'numeric' })} · `}
+                {showAttendance &&
+                  `Attendance and hours are for ${new Date(`${todayKey}T00:00:00`).toLocaleString('en-IN', { month: 'long', year: 'numeric' })} · `}
                 {visible.length} of {all.length} members
               </span>
               {showAttendance && (
                 <span className="flex items-center gap-4">
-                  <span className="flex items-center gap-1.5"><span className="h-2 w-2 rounded-full bg-success" /> On time</span>
-                  <span className="flex items-center gap-1.5"><span className="h-2 w-2 rounded-full bg-warning" /> Late</span>
-                  <span className="flex items-center gap-1.5"><span className="h-2 w-2 rounded-full bg-danger" /> Absent</span>
+                  <span className="flex items-center gap-1.5">
+                    <span className="h-2 w-2 rounded-full bg-success" /> On time
+                  </span>
+                  <span className="flex items-center gap-1.5">
+                    <span className="h-2 w-2 rounded-full bg-warning" /> Late
+                  </span>
+                  <span className="flex items-center gap-1.5">
+                    <span className="h-2 w-2 rounded-full bg-danger" /> Absent
+                  </span>
                 </span>
               )}
             </div>
@@ -393,7 +472,14 @@ const ProjectMembersTab = ({ projectId }: { projectId: string }) => {
         )}
       </Card>
 
-      {managing && <ManageMembersModal projectId={projectId} members={all} startOnAdd={managing === 'add'} onClose={() => setManaging(false)} />}
+      {managing && (
+        <ManageMembersModal
+          projectId={projectId}
+          members={all}
+          startOnAdd={managing === 'add'}
+          onClose={() => setManaging(false)}
+        />
+      )}
     </div>
   )
 }

@@ -20,13 +20,7 @@ const inputClass = billingInputClass.replace('border-border-base', 'border-outli
 const GSTIN_PATTERN = /^[0-9]{2}[A-Z]{5}[0-9]{4}[A-Z][1-9A-Z]Z[0-9A-Z]$/
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
 
-type FormField =
-  | 'name'
-  | 'contactPerson'
-  | 'contactRole'
-  | 'email'
-  | 'phone'
-  | 'billingCity'
+type FormField = 'name' | 'contactPerson' | 'contactRole' | 'email' | 'phone' | 'billingCity'
 
 type FormState = { [K in FormField]: string } & {
   gstin: string
@@ -96,7 +90,9 @@ const ClientFormModal = ({ client, onClose, onSaved }: ClientFormModalProps) => 
 
   const field = (key: keyof FormState, label: string, props: React.InputHTMLAttributes<HTMLInputElement> = {}) => (
     <div>
-      <label htmlFor={`client-${key}`} className={labelClass}>{label}</label>
+      <label htmlFor={`client-${key}`} className={labelClass}>
+        {label}
+      </label>
       <input
         id={`client-${key}`}
         value={form[key]}
@@ -116,9 +112,13 @@ const ClientFormModal = ({ client, onClose, onSaved }: ClientFormModalProps) => 
       dimBackdrop={false}
     >
       <div className="grid grid-cols-1 gap-x-4 gap-y-4 sm:grid-cols-2 lg:grid-cols-4">
-        <div className="sm:col-span-2">{field('name', 'Client / Company Name *', { placeholder: 'e.g. Acme Technologies Pvt Ltd' })}</div>
+        <div className="sm:col-span-2">
+          {field('name', 'Client / Company Name *', { placeholder: 'e.g. Acme Technologies Pvt Ltd' })}
+        </div>
         <div>
-          <label htmlFor="client-gstin" className={labelClass}>GSTIN</label>
+          <label htmlFor="client-gstin" className={labelClass}>
+            GSTIN
+          </label>
           <input
             id="client-gstin"
             value={form.gstin}
@@ -129,8 +129,15 @@ const ClientFormModal = ({ client, onClose, onSaved }: ClientFormModalProps) => 
           />
         </div>
         <div>
-          <label htmlFor="client-status" className={labelClass}>Status</label>
-          <select id="client-status" value={form.status} onChange={(e) => set('status', e.target.value as ClientStatus)} className={inputClass}>
+          <label htmlFor="client-status" className={labelClass}>
+            Status
+          </label>
+          <select
+            id="client-status"
+            value={form.status}
+            onChange={(e) => set('status', e.target.value as ClientStatus)}
+            className={inputClass}
+          >
             <option value="ACTIVE">Active</option>
             <option value="INACTIVE">Inactive</option>
           </select>

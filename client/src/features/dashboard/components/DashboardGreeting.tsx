@@ -33,7 +33,9 @@ const DashboardGreeting = ({ title, subtitle, stamp, actions }: DashboardGreetin
         <h1 className="mt-1.5 text-[28px] font-medium leading-[1.1] tracking-[-0.025em] text-on-surface sm:text-[40px]">
           {title ?? `${greetingForHour(now.getHours())}, ${firstName}`}
         </h1>
-        <p className="mt-1.5 text-sm text-ink-3">{subtitle ?? 'Here’s what needs your attention across today’s workforce.'}</p>
+        <p className="mt-1.5 text-sm text-ink-3">
+          {subtitle ?? 'Here’s what needs your attention across today’s workforce.'}
+        </p>
       </div>
       <div className="flex flex-wrap items-center gap-2">
         {actions}

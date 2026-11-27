@@ -140,9 +140,9 @@ describe('ShiftRequestsService', () => {
       assignWithin.mock.calls.map((c) => [c[1], c[2].shiftId]),
     );
     expect(byEmployee).toEqual({ ann: 'night', bob: 'morning' });
-    expect(
-      (requestUpdateMany.mock.calls[0] as any)[0].data.status,
-    ).toBe('APPROVED');
+    expect((requestUpdateMany.mock.calls[0] as any)[0].data.status).toBe(
+      'APPROVED',
+    );
   });
 
   it('does not let the people involved approve their own swap', async () => {
@@ -201,9 +201,9 @@ describe('ShiftRequestsService', () => {
 
     await service.respondAsPartner('bob-user', 'req-1', true);
 
-    expect(
-      (requestUpdateMany.mock.calls[0] as any)[0].data.status,
-    ).toBe('PENDING_APPROVAL');
+    expect((requestUpdateMany.mock.calls[0] as any)[0].data.status).toBe(
+      'PENDING_APPROVAL',
+    );
     const told = notify.mock.calls.flatMap((c) => c[0]);
     expect(told).toEqual(expect.arrayContaining(['ann-user', 'hr-user']));
   });

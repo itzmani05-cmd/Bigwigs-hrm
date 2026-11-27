@@ -2,8 +2,7 @@ type ButtonVariant = 'primary' | 'secondary' | 'danger' | 'ghost'
 type ButtonSize = 'sm' | 'md'
 
 const VARIANT: Record<ButtonVariant, string> = {
-  primary:
-    'bg-primary text-on-primary hover:bg-primary-container active:bg-primary',
+  primary: 'bg-primary text-on-primary hover:bg-primary-container active:bg-primary',
   secondary:
     'border border-border-base bg-surface-container-lowest text-on-surface shadow-sm hover:border-tertiary hover:bg-tertiary-fixed',
   danger: 'bg-danger-text text-on-primary hover:opacity-90',
@@ -18,4 +17,3 @@ const SIZE: Record<ButtonSize, string> = {
 /** The one button look, also usable on links: <Link className={buttonClass()}>. */
 export const buttonClass = (variant: ButtonVariant = 'primary', size: ButtonSize = 'md') =>
   `inline-flex items-center justify-center gap-1.5 rounded-control font-semibold transition duration-150 disabled:cursor-not-allowed disabled:opacity-50 ${SIZE[size]} ${VARIANT[variant]}`
-

@@ -34,7 +34,13 @@ interface AuditFlagDetailDrawerProps {
   onUpdate: (flag: AuditFlag) => void
 }
 
-const AuditFlagDetailDrawer = ({ flag: initial, canManage, assignees, onClose, onUpdate }: AuditFlagDetailDrawerProps) => {
+const AuditFlagDetailDrawer = ({
+  flag: initial,
+  canManage,
+  assignees,
+  onClose,
+  onUpdate,
+}: AuditFlagDetailDrawerProps) => {
   const [resolving, setResolving] = useState(false)
   const [dismissing, setDismissing] = useState(false)
 

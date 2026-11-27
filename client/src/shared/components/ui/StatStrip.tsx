@@ -73,11 +73,19 @@ const Tile = ({ item, loading }: { item: StatItem; loading: boolean }) => {
   const body = (
     <>
       <span className="stat-label">
-        {item.dot && <span aria-hidden="true" className="mr-1.5 inline-block h-2 w-2 rounded-[2px] align-baseline" style={{ backgroundColor: item.dot }} />}
+        {item.dot && (
+          <span
+            aria-hidden="true"
+            className="mr-1.5 inline-block h-2 w-2 rounded-[2px] align-baseline"
+            style={{ backgroundColor: item.dot }}
+          />
+        )}
         {item.label}
       </span>
       <span className="flex items-center gap-2.5">
-        <span className="stat-value">{typeof item.value === 'number' && !item.error ? <CountUp value={item.value} format={item.format} /> : shown}</span>
+        <span className="stat-value">
+          {typeof item.value === 'number' && !item.error ? <CountUp value={item.value} format={item.format} /> : shown}
+        </span>
         {chip && (
           <span className="stat-chip" style={CHIP_STYLE[chip.tone]}>
             {chip.text}
@@ -150,7 +158,10 @@ export const StatStripSkeleton = ({ count = 4, className = '' }: { count?: numbe
   <StatStrip
     loading
     className={className}
-    items={Array.from({ length: Math.min(Math.max(count, 2), MAX_ITEMS) }, (_, index) => ({ label: `Figure ${index + 1}`, value: 0 }))}
+    items={Array.from({ length: Math.min(Math.max(count, 2), MAX_ITEMS) }, (_, index) => ({
+      label: `Figure ${index + 1}`,
+      value: 0,
+    }))}
   />
 )
 

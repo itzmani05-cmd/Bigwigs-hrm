@@ -423,7 +423,9 @@ export class ProjectsService {
 
   private assertDates(start?: string | null, end?: string | null) {
     if (start && end && new Date(end).getTime() < new Date(start).getTime()) {
-      throw new BadRequestException('The end date cannot be before the start date');
+      throw new BadRequestException(
+        'The end date cannot be before the start date',
+      );
     }
   }
 }

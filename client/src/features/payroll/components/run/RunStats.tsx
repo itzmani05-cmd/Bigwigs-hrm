@@ -12,7 +12,12 @@ export const RunStats = ({ run }: { run: RunDetail }) => (
       },
       { label: 'Net salary', value: run.netSalary, format: 'currency', note: `Gross ${formatInr(run.totalEarnings)}` },
       { label: 'Deductions', value: run.totalDeductions, format: 'currency', note: 'PF, ESI, PT, TDS, recoveries' },
-      { label: 'Employer cost', value: run.employerCost, format: 'currency', note: `Contributions ${formatInr(run.totalEmployerContributions)}` },
+      {
+        label: 'Employer cost',
+        value: run.employerCost,
+        format: 'currency',
+        note: `Contributions ${formatInr(run.totalEmployerContributions)}`,
+      },
     ]}
   />
 )

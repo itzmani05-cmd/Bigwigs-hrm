@@ -56,13 +56,15 @@ const BulkAssignCard = () => {
 
   const mutation = useMutation({
     mutationFn: async () =>
-      (await api.post<{ results: BulkResult[] }>('/shift-assignments/bulk', {
-        employeeIds: ids,
-        shiftId,
-        effectiveFrom: from,
-        effectiveTo: to || undefined,
-        reason: reason.trim() || undefined,
-      })).data.results,
+      (
+        await api.post<{ results: BulkResult[] }>('/shift-assignments/bulk', {
+          employeeIds: ids,
+          shiftId,
+          effectiveFrom: from,
+          effectiveTo: to || undefined,
+          reason: reason.trim() || undefined,
+        })
+      ).data.results,
     onSuccess: (results) => {
       reportResults(results, new Map())
       setIds(results.filter((r) => !r.ok).map((r) => r.employeeId))
@@ -98,7 +100,14 @@ const BulkAssignCard = () => {
           </Field>
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
             <Field label="From">
-              <input type="date" value={from} min={today} onChange={(e) => setFrom(e.target.value)} className={inputClass} required />
+              <input
+                type="date"
+                value={from}
+                min={today}
+                onChange={(e) => setFrom(e.target.value)}
+                className={inputClass}
+                required
+              />
             </Field>
             <Field label="Until (optional)">
               <input type="date" value={to} min={from} onChange={(e) => setTo(e.target.value)} className={inputClass} />
@@ -113,7 +122,9 @@ const BulkAssignCard = () => {
           </p>
           <div className="flex justify-end">
             <button type="submit" disabled={mutation.isPending} className={buttonClass()}>
-              {mutation.isPending ? 'Scheduling…' : `Schedule for ${ids.length || ''} ${ids.length === 1 ? 'person' : 'people'}`}
+              {mutation.isPending
+                ? 'Scheduling…'
+                : `Schedule for ${ids.length || ''} ${ids.length === 1 ? 'person' : 'people'}`}
             </button>
           </div>
         </div>
@@ -143,9 +154,19 @@ const RotationEditor = ({ onDone }: { onDone: () => void }) => {
   }
 
   return (
-    <form onSubmit={submit} className="mb-5 space-y-3 rounded-surface border border-border-base bg-surface-container-low p-4">
+    <form
+      onSubmit={submit}
+      className="mb-5 space-y-3 rounded-surface border border-border-base bg-surface-container-low p-4"
+    >
       <Field label="Rotation name">
-        <input value={name} onChange={(e) => setName(e.target.value)} maxLength={100} className={inputClass} placeholder="e.g. 2 weeks morning, 1 week night" required />
+        <input
+          value={name}
+          onChange={(e) => setName(e.target.value)}
+          maxLength={100}
+          className={inputClass}
+          placeholder="e.g. 2 weeks morning, 1 week night"
+          required
+        />
       </Field>
       <div className="space-y-2">
         <span className="block text-xs font-semibold text-on-surface">Weeks, in order (the pattern repeats)</span>
@@ -166,14 +187,23 @@ const RotationEditor = ({ onDone }: { onDone: () => void }) => {
               ))}
             </select>
             {weeks.length > 1 && (
-              <button type="button" onClick={() => setWeeks(weeks.filter((_, i) => i !== index))} aria-label={`Remove week ${index + 1}`} className="rounded-control p-1.5 text-on-surface-variant hover:bg-surface-container">
+              <button
+                type="button"
+                onClick={() => setWeeks(weeks.filter((_, i) => i !== index))}
+                aria-label={`Remove week ${index + 1}`}
+                className="rounded-control p-1.5 text-on-surface-variant hover:bg-surface-container"
+              >
                 <Trash2 size={15} />
               </button>
             )}
           </div>
         ))}
         {weeks.length < 12 && (
-          <button type="button" onClick={() => setWeeks([...weeks, weeks[weeks.length - 1] ?? ''])} className="text-xs font-semibold text-primary hover:underline">
+          <button
+            type="button"
+            onClick={() => setWeeks([...weeks, weeks[weeks.length - 1] ?? ''])}
+            className="text-xs font-semibold text-primary hover:underline"
+          >
             + Add a week
           </button>
         )}
@@ -200,12 +230,14 @@ const ApplyRotation = ({ rotation, onClose }: { rotation: Rotation; onClose: () 
 
   const apply = useMutation({
     mutationFn: async () =>
-      (await api.post<{ results: BulkResult[] }>(`/shift-rotations/${rotation.id}/apply`, {
-        employeeIds: ids,
-        startDate: start,
-        weeks,
-        startWeek,
-      })).data.results,
+      (
+        await api.post<{ results: BulkResult[] }>(`/shift-rotations/${rotation.id}/apply`, {
+          employeeIds: ids,
+          startDate: start,
+          weeks,
+          startWeek,
+        })
+      ).data.results,
     onSuccess: (results) => {
       reportResults(results, new Map())
       void queryClient.invalidateQueries({ queryKey: ['shift-assignments'] })
@@ -223,15 +255,33 @@ const ApplyRotation = ({ rotation, onClose }: { rotation: Rotation; onClose: () 
   }
 
   return (
-    <form onSubmit={submit} className="mt-3 grid gap-4 rounded-surface border border-border-base bg-surface-container-low p-4 lg:grid-cols-2">
+    <form
+      onSubmit={submit}
+      className="mt-3 grid gap-4 rounded-surface border border-border-base bg-surface-container-low p-4 lg:grid-cols-2"
+    >
       <EmployeePicker value={ids} onChange={setIds} />
       <div className="grid content-start gap-3">
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
           <Field label="First day">
-            <input type="date" value={start} min={today} onChange={(e) => setStart(e.target.value)} className={inputClass} required />
+            <input
+              type="date"
+              value={start}
+              min={today}
+              onChange={(e) => setStart(e.target.value)}
+              className={inputClass}
+              required
+            />
           </Field>
           <Field label="Weeks to schedule">
-            <input type="number" min={1} max={52} value={weeks} onChange={(e) => setWeeks(Number(e.target.value))} className={inputClass} required />
+            <input
+              type="number"
+              min={1}
+              max={52}
+              value={weeks}
+              onChange={(e) => setWeeks(Number(e.target.value))}
+              className={inputClass}
+              required
+            />
           </Field>
         </div>
         <Field label="Start on week">
@@ -312,10 +362,16 @@ const RotationsCard = () => {
               <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
                 <div>
                   <p className="text-sm font-semibold text-on-surface">{rotation.name}</p>
-                  <p className="text-xs text-on-surface-variant">{rotation.weeks.map((w) => w.shift.name).join(' → ')} (repeats)</p>
+                  <p className="text-xs text-on-surface-variant">
+                    {rotation.weeks.map((w) => w.shift.name).join(' → ')} (repeats)
+                  </p>
                 </div>
                 <div className="flex gap-2">
-                  <button type="button" onClick={() => setApplying(applying === rotation.id ? null : rotation.id)} className={buttonClass('primary', 'sm')}>
+                  <button
+                    type="button"
+                    onClick={() => setApplying(applying === rotation.id ? null : rotation.id)}
+                    className={buttonClass('primary', 'sm')}
+                  >
                     Apply to people
                   </button>
                   <button

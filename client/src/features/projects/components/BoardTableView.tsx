@@ -26,10 +26,15 @@ const PRIORITY_STYLES: Record<string, { label: string; pill: string; dot: string
   URGENT: { label: 'Urgent', pill: 'bg-danger/10 text-danger-text', dot: 'bg-danger' },
 }
 const priorityStyle = (priority: string) =>
-  PRIORITY_STYLES[priority] ?? { label: priority, pill: 'bg-on-surface-variant/10 text-on-surface-variant', dot: 'bg-outline' }
+  PRIORITY_STYLES[priority] ?? {
+    label: priority,
+    pill: 'bg-on-surface-variant/10 text-on-surface-variant',
+    dot: 'bg-outline',
+  }
 
 const FALLBACK_DOT = ['var(--chart-2)', 'var(--accent)', 'var(--warning-dot)', 'var(--success-dot)']
-const groupDot = (group: BoardGroup, index: number) => group.color ?? (group.isDone ? 'var(--success-dot)' : FALLBACK_DOT[index % FALLBACK_DOT.length])
+const groupDot = (group: BoardGroup, index: number) =>
+  group.color ?? (group.isDone ? 'var(--success-dot)' : FALLBACK_DOT[index % FALLBACK_DOT.length])
 
 const shortDate = (value: string) => new Date(value).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' })
 const dateInputValue = (value: string | null) => (value ? value.slice(0, 10) : '')
@@ -59,7 +64,17 @@ const AssigneeStack = ({ assignees }: { assignees: Task['assignees'] }) =>
     </div>
   )
 
-const DueDate = ({ task, done, canEdit, onChange }: { task: Task; done: boolean; canEdit: boolean; onChange: (date: string | null) => void }) => {
+const DueDate = ({
+  task,
+  done,
+  canEdit,
+  onChange,
+}: {
+  task: Task
+  done: boolean
+  canEdit: boolean
+  onChange: (date: string | null) => void
+}) => {
   const inputRef = useRef<HTMLInputElement>(null)
   const open = () => {
     try {
@@ -68,7 +83,8 @@ const DueDate = ({ task, done, canEdit, onChange }: { task: Task; done: boolean;
       inputRef.current?.focus()
     }
   }
-  const overdue = Boolean(task.dueDate) && !done && new Date(task.dueDate as string).getTime() < new Date().setHours(0, 0, 0, 0)
+  const overdue =
+    Boolean(task.dueDate) && !done && new Date(task.dueDate as string).getTime() < new Date().setHours(0, 0, 0, 0)
 
   const chip = task.dueDate ? (
     <span className={`text-sm ${overdue ? 'font-medium text-danger-text' : 'text-on-surface'}`}>
@@ -83,7 +99,12 @@ const DueDate = ({ task, done, canEdit, onChange }: { task: Task; done: boolean;
   if (!canEdit) return task.dueDate ? chip : <span className="text-sm text-outline">—</span>
   return (
     <span className="relative inline-block">
-      <button type="button" onClick={open} className="rounded-control transition hover:opacity-80" aria-label={task.dueDate ? 'Change due date' : 'Set due date'}>
+      <button
+        type="button"
+        onClick={open}
+        className="rounded-control transition hover:opacity-80"
+        aria-label={task.dueDate ? 'Change due date' : 'Set due date'}
+      >
         {chip}
       </button>
       <input
@@ -206,7 +227,11 @@ const GroupCard = ({
           className="w-full rounded-control border border-border-base bg-surface px-2.5 py-1.5 text-sm focus:border-primary focus:outline-none"
         />
       ) : (
-        <button type="button" onClick={startAdding} className="flex items-center gap-2 py-1 text-sm text-on-surface-variant transition-colors hover:text-primary">
+        <button
+          type="button"
+          onClick={startAdding}
+          className="flex items-center gap-2 py-1 text-sm text-on-surface-variant transition-colors hover:text-primary"
+        >
           <Plus size={15} /> Add task
         </button>
       )}
@@ -225,7 +250,11 @@ const GroupCard = ({
         >
           <ChevronRight size={16} className={`transition-transform duration-150 ${expanded ? 'rotate-90' : ''}`} />
         </button>
-        <span className="h-2.5 w-2.5 shrink-0 rounded-full" style={{ backgroundColor: groupDot(group, index) }} aria-hidden="true" />
+        <span
+          className="h-2.5 w-2.5 shrink-0 rounded-full"
+          style={{ backgroundColor: groupDot(group, index) }}
+          aria-hidden="true"
+        />
         {renaming ? (
           <input
             autoFocus
@@ -248,7 +277,9 @@ const GroupCard = ({
         ) : (
           <h3 className="text-sm font-semibold text-on-surface">{group.name}</h3>
         )}
-        <span className="rounded-full bg-page px-2 py-0.5 text-xs font-semibold text-on-surface-variant">{tasks.length}</span>
+        <span className="rounded-full bg-page px-2 py-0.5 text-xs font-semibold text-on-surface-variant">
+          {tasks.length}
+        </span>
         <div className="ml-auto flex items-center gap-1">
           {canCreateTask && (
             <button
@@ -275,81 +306,96 @@ const GroupCard = ({
             transition={{ duration: duration.base, ease: ease.out }}
             className="overflow-hidden"
           >
-        {tasks.length === 0 ? (
-          <div className="flex items-center justify-between border-t border-border-base px-4 py-3 text-sm text-on-surface-variant">
-            {adding ? (
-              <div className="w-full">{addRow}</div>
-            ) : (
-              <>
-                <span>No tasks here yet</span>
-                {canCreateTask && (
-                  <button type="button" onClick={startAdding} className="font-semibold text-primary hover:underline">
-                    + Add task
-                  </button>
+            {tasks.length === 0 ? (
+              <div className="flex items-center justify-between border-t border-border-base px-4 py-3 text-sm text-on-surface-variant">
+                {adding ? (
+                  <div className="w-full">{addRow}</div>
+                ) : (
+                  <>
+                    <span>No tasks here yet</span>
+                    {canCreateTask && (
+                      <button
+                        type="button"
+                        onClick={startAdding}
+                        className="font-semibold text-primary hover:underline"
+                      >
+                        + Add task
+                      </button>
+                    )}
+                  </>
                 )}
-              </>
-            )}
-          </div>
-        ) : (
-          <div className="overflow-x-auto">
-            <div className="min-w-[820px]">
-              <div className={`${COLUMNS} border-y border-border-base bg-page/70 px-4 py-2 text-[11px] font-semibold uppercase tracking-wide text-on-surface-variant`}>
-                <span className="pl-8">Task</span>
-                <span>Assignees</span>
-                <span>Priority</span>
-                <span>Due</span>
-                <span>Timeline</span>
-                <span className="sr-only">Actions</span>
               </div>
-              <ul className="divide-y divide-border-base">
-                {tasks.map((task) => {
-                  const priority = priorityStyle(task.priority)
-                  const rowMenu = [
-                    { label: 'Open task', onSelect: () => onTaskClick(task) },
-                    ...(canDeleteTask ? [{ label: 'Delete task', onSelect: () => onDeleteTask(task), danger: true }] : []),
-                  ]
-                  return (
-                    <li key={task.id} className={`${COLUMNS} px-4 py-3 transition-colors hover:bg-page/50`}>
-                      <div className="flex min-w-0 items-start gap-3">
-                        <input
-                          type="checkbox"
-                          checked={group.isDone}
-                          disabled={!canUpdateTask}
-                          onChange={() => onToggleDone(task)}
-                          aria-label={group.isDone ? `Reopen ${task.title}` : `Mark ${task.title} done`}
-                          className="mt-1 h-4 w-4 shrink-0 cursor-pointer rounded border-border-base accent-accent disabled:cursor-not-allowed"
-                        />
-                        <div className="min-w-0">
-                          <button
-                            type="button"
-                            onClick={() => onTaskClick(task)}
-                            className={`block max-w-full truncate text-left text-sm font-medium hover:text-primary ${group.isDone ? 'text-outline line-through' : 'text-on-surface'}`}
+            ) : (
+              <div className="overflow-x-auto">
+                <div className="min-w-[820px]">
+                  <div
+                    className={`${COLUMNS} border-y border-border-base bg-page/70 px-4 py-2 text-[11px] font-semibold uppercase tracking-wide text-on-surface-variant`}
+                  >
+                    <span className="pl-8">Task</span>
+                    <span>Assignees</span>
+                    <span>Priority</span>
+                    <span>Due</span>
+                    <span>Timeline</span>
+                    <span className="sr-only">Actions</span>
+                  </div>
+                  <ul className="divide-y divide-border-base">
+                    {tasks.map((task) => {
+                      const priority = priorityStyle(task.priority)
+                      const rowMenu = [
+                        { label: 'Open task', onSelect: () => onTaskClick(task) },
+                        ...(canDeleteTask
+                          ? [{ label: 'Delete task', onSelect: () => onDeleteTask(task), danger: true }]
+                          : []),
+                      ]
+                      return (
+                        <li key={task.id} className={`${COLUMNS} px-4 py-3 transition-colors hover:bg-page/50`}>
+                          <div className="flex min-w-0 items-start gap-3">
+                            <input
+                              type="checkbox"
+                              checked={group.isDone}
+                              disabled={!canUpdateTask}
+                              onChange={() => onToggleDone(task)}
+                              aria-label={group.isDone ? `Reopen ${task.title}` : `Mark ${task.title} done`}
+                              className="mt-1 h-4 w-4 shrink-0 cursor-pointer rounded border-border-base accent-accent disabled:cursor-not-allowed"
+                            />
+                            <div className="min-w-0">
+                              <button
+                                type="button"
+                                onClick={() => onTaskClick(task)}
+                                className={`block max-w-full truncate text-left text-sm font-medium hover:text-primary ${group.isDone ? 'text-outline line-through' : 'text-on-surface'}`}
+                              >
+                                {task.title}
+                              </button>
+                              <span className="mt-0.5 inline-flex items-center gap-1 text-xs text-on-surface-variant">
+                                <MessageSquare size={12} /> {task._count?.comments ?? 0}
+                              </span>
+                            </div>
+                          </div>
+                          <AssigneeStack assignees={task.assignees} />
+                          <span
+                            className={`inline-flex w-fit items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-semibold ${priority.pill}`}
                           >
-                            {task.title}
-                          </button>
-                          <span className="mt-0.5 inline-flex items-center gap-1 text-xs text-on-surface-variant">
-                            <MessageSquare size={12} /> {task._count?.comments ?? 0}
+                            <span className={`h-1.5 w-1.5 rounded-full ${priority.dot}`} aria-hidden="true" />
+                            {priority.label}
                           </span>
-                        </div>
-                      </div>
-                      <AssigneeStack assignees={task.assignees} />
-                      <span className={`inline-flex w-fit items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-semibold ${priority.pill}`}>
-                        <span className={`h-1.5 w-1.5 rounded-full ${priority.dot}`} aria-hidden="true" />
-                        {priority.label}
-                      </span>
-                      <DueDate task={task} done={group.isDone} canEdit={canUpdateTask} onChange={(date) => onSetDueDate(task, date)} />
-                      <Timeline task={task} done={group.isDone} />
-                      <div className="flex justify-end">
-                        <RowMenu items={rowMenu} label={`Actions for ${task.title}`} />
-                      </div>
-                    </li>
-                  )
-                })}
-              </ul>
-              {addRow}
-            </div>
-          </div>
-        )}
+                          <DueDate
+                            task={task}
+                            done={group.isDone}
+                            canEdit={canUpdateTask}
+                            onChange={(date) => onSetDueDate(task, date)}
+                          />
+                          <Timeline task={task} done={group.isDone} />
+                          <div className="flex justify-end">
+                            <RowMenu items={rowMenu} label={`Actions for ${task.title}`} />
+                          </div>
+                        </li>
+                      )
+                    })}
+                  </ul>
+                  {addRow}
+                </div>
+              </div>
+            )}
           </m.div>
         )}
       </AnimatePresence>

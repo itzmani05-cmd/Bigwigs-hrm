@@ -43,7 +43,10 @@ const PayslipDetailDrawer = ({
     subtitle={
       <span className="flex items-center gap-2">
         {row.payslip?.payslipNumber ?? '—'}
-        <Badge status={row.payslip?.status === 'PUBLISHED' ? 'PAID' : 'PENDING'} label={row.payslip?.status === 'PUBLISHED' ? 'Paid' : 'Pending'} />
+        <Badge
+          status={row.payslip?.status === 'PUBLISHED' ? 'PAID' : 'PENDING'}
+          label={row.payslip?.status === 'PUBLISHED' ? 'Paid' : 'Pending'}
+        />
       </span>
     }
     onClose={onClose}
@@ -103,7 +106,9 @@ const PayslipDetailDrawer = ({
         <LineList lines={row.deductions} />
         {row.lop.days > 0 && (
           <div className="mt-1.5 flex items-center justify-between text-sm">
-            <span className="text-on-surface-variant">Loss of Pay ({row.lop.days} day{row.lop.days === 1 ? '' : 's'})</span>
+            <span className="text-on-surface-variant">
+              Loss of Pay ({row.lop.days} day{row.lop.days === 1 ? '' : 's'})
+            </span>
             <span className="font-semibold text-danger-text">{formatInr(row.lop.amount)}</span>
           </div>
         )}

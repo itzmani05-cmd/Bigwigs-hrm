@@ -15,13 +15,44 @@ import {
   type SalaryComponentType,
 } from '../../generated/prisma/client';
 
-const PERMISSIONS: Array<{ module: string; action: string; description: string }> = [
-  { module: 'payroll', action: 'read', description: 'View payroll runs, employee salaries, salary setup and tax declarations' },
-  { module: 'payroll', action: 'manage', description: 'Manage salary components, structures, statutory rules and employee salaries' },
-  { module: 'payroll', action: 'process', description: 'Create, calculate, adjust and cancel payroll runs' },
-  { module: 'payroll', action: 'approve', description: 'Approve, finalize and pay payroll runs, and publish payslips' },
-  { module: 'tax-declarations', action: 'verify', description: "Verify or reject employees' tax declarations, or file one for them" },
-  { module: 'tax-declarations', action: 'submit', description: 'File your own tax declaration' },
+const PERMISSIONS: Array<{
+  module: string;
+  action: string;
+  description: string;
+}> = [
+  {
+    module: 'payroll',
+    action: 'read',
+    description:
+      'View payroll runs, employee salaries, salary setup and tax declarations',
+  },
+  {
+    module: 'payroll',
+    action: 'manage',
+    description:
+      'Manage salary components, structures, statutory rules and employee salaries',
+  },
+  {
+    module: 'payroll',
+    action: 'process',
+    description: 'Create, calculate, adjust and cancel payroll runs',
+  },
+  {
+    module: 'payroll',
+    action: 'approve',
+    description: 'Approve, finalize and pay payroll runs, and publish payslips',
+  },
+  {
+    module: 'tax-declarations',
+    action: 'verify',
+    description:
+      "Verify or reject employees' tax declarations, or file one for them",
+  },
+  {
+    module: 'tax-declarations',
+    action: 'submit',
+    description: 'File your own tax declaration',
+  },
 ];
 
 const MANAGER = PERMISSIONS.map((p) => `${p.module}:${p.action}`);
@@ -48,23 +79,94 @@ interface ComponentSeed {
   isRecurring?: boolean;
 }
 
-const EARNING = { taxable: true, tdsApplicable: true, esiApplicable: true, professionalTaxable: true };
+const EARNING = {
+  taxable: true,
+  tdsApplicable: true,
+  esiApplicable: true,
+  professionalTaxable: true,
+};
 
 const COMPONENTS: ComponentSeed[] = [
-  { code: 'BASIC', name: 'Basic Salary', type: 'EARNING', ...EARNING, pfApplicable: true },
+  {
+    code: 'BASIC',
+    name: 'Basic Salary',
+    type: 'EARNING',
+    ...EARNING,
+    pfApplicable: true,
+  },
   { code: 'HRA', name: 'House Rent Allowance', type: 'EARNING', ...EARNING },
   { code: 'CONV', name: 'Conveyance Allowance', type: 'EARNING', ...EARNING },
   { code: 'SPA', name: 'Special Allowance', type: 'EARNING', ...EARNING },
-  { code: 'LTA', name: 'Leave Travel Allowance', type: 'EARNING', taxable: true, tdsApplicable: true, lopApplicable: false, isRecurring: false },
-  { code: 'BONUS', name: 'Bonus', type: 'EARNING', taxable: true, tdsApplicable: true, lopApplicable: false, isRecurring: false },
+  {
+    code: 'LTA',
+    name: 'Leave Travel Allowance',
+    type: 'EARNING',
+    taxable: true,
+    tdsApplicable: true,
+    lopApplicable: false,
+    isRecurring: false,
+  },
+  {
+    code: 'BONUS',
+    name: 'Bonus',
+    type: 'EARNING',
+    taxable: true,
+    tdsApplicable: true,
+    lopApplicable: false,
+    isRecurring: false,
+  },
   // Computed by the payroll engine from statutory rules; never part of a structure.
-  { code: 'PF_EMP', name: 'Provident Fund (Employee)', type: 'DEDUCTION', pfApplicable: true, lopApplicable: false },
-  { code: 'ESI_EMP', name: 'ESI (Employee)', type: 'DEDUCTION', esiApplicable: true, lopApplicable: false },
-  { code: 'PT', name: 'Professional Tax', type: 'DEDUCTION', professionalTaxable: true, lopApplicable: false },
-  { code: 'TDS', name: 'TDS (Income Tax)', type: 'DEDUCTION', tdsApplicable: true, lopApplicable: false },
-  { code: 'PF_ER', name: 'Provident Fund (Employer)', type: 'EMPLOYER_CONTRIBUTION', pfApplicable: true, lopApplicable: false },
-  { code: 'ESI_ER', name: 'ESI (Employer)', type: 'EMPLOYER_CONTRIBUTION', esiApplicable: true, lopApplicable: false },
-  { code: 'OT', name: 'Overtime', type: 'EARNING', taxable: true, tdsApplicable: true, lopApplicable: false, isRecurring: false },
+  {
+    code: 'PF_EMP',
+    name: 'Provident Fund (Employee)',
+    type: 'DEDUCTION',
+    pfApplicable: true,
+    lopApplicable: false,
+  },
+  {
+    code: 'ESI_EMP',
+    name: 'ESI (Employee)',
+    type: 'DEDUCTION',
+    esiApplicable: true,
+    lopApplicable: false,
+  },
+  {
+    code: 'PT',
+    name: 'Professional Tax',
+    type: 'DEDUCTION',
+    professionalTaxable: true,
+    lopApplicable: false,
+  },
+  {
+    code: 'TDS',
+    name: 'TDS (Income Tax)',
+    type: 'DEDUCTION',
+    tdsApplicable: true,
+    lopApplicable: false,
+  },
+  {
+    code: 'PF_ER',
+    name: 'Provident Fund (Employer)',
+    type: 'EMPLOYER_CONTRIBUTION',
+    pfApplicable: true,
+    lopApplicable: false,
+  },
+  {
+    code: 'ESI_ER',
+    name: 'ESI (Employer)',
+    type: 'EMPLOYER_CONTRIBUTION',
+    esiApplicable: true,
+    lopApplicable: false,
+  },
+  {
+    code: 'OT',
+    name: 'Overtime',
+    type: 'EARNING',
+    taxable: true,
+    tdsApplicable: true,
+    lopApplicable: false,
+    isRecurring: false,
+  },
 ];
 
 const RULES = [
@@ -75,7 +177,8 @@ const RULES = [
     employeeRate: 12,
     employerRate: 12,
     wageCeiling: 15000,
-    notes: 'Employer share is split into EPS (8.33% up to ₹15,000) and EPF; EDLI 0.5% is added on top.',
+    notes:
+      'Employer share is split into EPS (8.33% up to ₹15,000) and EPF; EDLI 0.5% is added on top.',
   },
   {
     type: 'ESI' as const,
@@ -93,7 +196,8 @@ const RULES = [
     employeeRate: null,
     employerRate: null,
     wageCeiling: null,
-    notes: 'Finance Act 2025 slabs. New regime by default; old regime when the employee declares it.',
+    notes:
+      'Finance Act 2025 slabs. New regime by default; old regime when the employee declares it.',
   },
 ];
 
@@ -110,7 +214,8 @@ const STRUCTURE: {
 } = {
   code: 'STANDARD',
   name: 'Standard',
-  description: 'Basic 50% of gross, HRA 40% of basic, ₹1,600 conveyance, balance as special allowance',
+  description:
+    'Basic 50% of gross, HRA 40% of basic, ₹1,600 conveyance, balance as special allowance',
   components: [
     { code: 'BASIC', calculation: 'PERCENTAGE_OF_GROSS', percentage: 50 },
     { code: 'HRA', calculation: 'PERCENTAGE_OF_BASIC', percentage: 40 },
@@ -146,7 +251,10 @@ async function main() {
         continue;
       }
       const { count } = await prisma.rolePermission.createMany({
-        data: names.map((name) => ({ roleId: role.id, permissionId: byName.get(name)! })),
+        data: names.map((name) => ({
+          roleId: role.id,
+          permissionId: byName.get(name)!,
+        })),
         skipDuplicates: true,
       });
       console.log(`Granted ${count} new permission(s) to ${roleName}`);

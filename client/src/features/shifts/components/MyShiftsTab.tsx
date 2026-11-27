@@ -108,7 +108,10 @@ const MyShiftsTab = () => {
         />
 
         {kind && (
-          <form onSubmit={submit} className="mb-5 grid gap-3 rounded-surface border border-border-base bg-surface-container-low p-4 sm:grid-cols-2">
+          <form
+            onSubmit={submit}
+            className="mb-5 grid gap-3 rounded-surface border border-border-base bg-surface-container-low p-4 sm:grid-cols-2"
+          >
             <p className="text-sm font-semibold text-on-surface sm:col-span-2">
               {kind === 'CHANGE' ? 'Ask for a different shift' : 'Trade shifts with a colleague'}
             </p>
@@ -125,7 +128,12 @@ const MyShiftsTab = () => {
               </Field>
             ) : (
               <Field label="Colleague (same department or manager)">
-                <select value={partnerId} onChange={(e) => setPartnerId(e.target.value)} className={inputClass} required>
+                <select
+                  value={partnerId}
+                  onChange={(e) => setPartnerId(e.target.value)}
+                  className={inputClass}
+                  required
+                >
                   <option value="">Select a colleague</option>
                   {colleagues.data?.map((c) => (
                     <option key={c.id} value={c.id}>
@@ -136,13 +144,32 @@ const MyShiftsTab = () => {
               </Field>
             )}
             <Field label="Reason (optional)">
-              <input value={reason} onChange={(e) => setReason(e.target.value)} maxLength={500} className={inputClass} />
+              <input
+                value={reason}
+                onChange={(e) => setReason(e.target.value)}
+                maxLength={500}
+                className={inputClass}
+              />
             </Field>
             <Field label="From">
-              <input type="date" value={from} min={today} onChange={(e) => setFrom(e.target.value)} className={inputClass} required />
+              <input
+                type="date"
+                value={from}
+                min={today}
+                onChange={(e) => setFrom(e.target.value)}
+                className={inputClass}
+                required
+              />
             </Field>
             <Field label={kind === 'SWAP' ? 'Until' : 'Until (leave empty to keep it)'}>
-              <input type="date" value={to} min={from} onChange={(e) => setTo(e.target.value)} className={inputClass} required={kind === 'SWAP'} />
+              <input
+                type="date"
+                value={to}
+                min={from}
+                onChange={(e) => setTo(e.target.value)}
+                className={inputClass}
+                required={kind === 'SWAP'}
+              />
             </Field>
             <p className="text-xs text-on-surface-variant sm:col-span-2">
               {kind === 'SWAP'
@@ -165,11 +192,18 @@ const MyShiftsTab = () => {
         ) : schedule.error ? (
           <ErrorState message={getApiErrorMessage(schedule.error, 'Could not load your shifts.')} />
         ) : !schedule.data?.length ? (
-          <EmptyState icon={CalendarClock} message="No shift assigned" hint="HR has not scheduled a shift for you yet." />
+          <EmptyState
+            icon={CalendarClock}
+            message="No shift assigned"
+            hint="HR has not scheduled a shift for you yet."
+          />
         ) : (
           <ul>
             {schedule.data.map((item) => (
-              <li key={item.id} className="flex items-center justify-between border-b border-border-base/60 py-2.5 text-sm last:border-0">
+              <li
+                key={item.id}
+                className="flex items-center justify-between border-b border-border-base/60 py-2.5 text-sm last:border-0"
+              >
                 <span className="font-medium text-on-surface">{shiftLabel(item.shift)}</span>
                 <span className="text-on-surface-variant tabular-nums">
                   {formatDate(item.effectiveFrom)} – {item.effectiveTo ? formatDate(item.effectiveTo) : 'until changed'}
@@ -197,14 +231,18 @@ const MyShiftsTab = () => {
                     <button
                       type="button"
                       className={buttonClass('primary', 'sm')}
-                      onClick={() => act.mutate(() => api.post(`/shift-requests/${request.id}/partner`, { accept: true }))}
+                      onClick={() =>
+                        act.mutate(() => api.post(`/shift-requests/${request.id}/partner`, { accept: true }))
+                      }
                     >
                       Accept swap
                     </button>
                     <button
                       type="button"
                       className={buttonClass('secondary', 'sm')}
-                      onClick={() => act.mutate(() => api.post(`/shift-requests/${request.id}/partner`, { accept: false }))}
+                      onClick={() =>
+                        act.mutate(() => api.post(`/shift-requests/${request.id}/partner`, { accept: false }))
+                      }
                     >
                       Decline
                     </button>

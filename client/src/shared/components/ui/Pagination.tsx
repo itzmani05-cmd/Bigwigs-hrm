@@ -49,10 +49,14 @@ const Pagination = ({ page, totalPages, onPageChange: change, compact = false }:
   const pageClass = (current: boolean) =>
     compact
       ? `h-8 min-w-8 rounded-control border px-2 text-xs font-semibold tabular-nums transition ${
-          current ? 'border-primary bg-primary text-on-primary' : 'border-border-base text-on-surface-variant hover:bg-surface-container-low'
+          current
+            ? 'border-primary bg-primary text-on-primary'
+            : 'border-border-base text-on-surface-variant hover:bg-surface-container-low'
         }`
       : `min-w-[2rem] rounded-control border px-2.5 py-1.5 font-semibold transition ${
-          current ? 'border-primary bg-primary/10 text-primary' : 'border-border-base text-on-surface-variant hover:bg-surface-container-low'
+          current
+            ? 'border-primary bg-primary/10 text-primary'
+            : 'border-border-base text-on-surface-variant hover:bg-surface-container-low'
         }`
   return (
     <div ref={rootRef} className="flex items-center gap-1">
@@ -71,12 +75,7 @@ const Pagination = ({ page, totalPages, onPageChange: change, compact = false }:
             …
           </span>
         ) : (
-          <button
-            key={entry}
-            type="button"
-            onClick={() => onPageChange(entry)}
-            className={pageClass(entry === page)}
-          >
+          <button key={entry} type="button" onClick={() => onPageChange(entry)} className={pageClass(entry === page)}>
             {entry}
           </button>
         ),

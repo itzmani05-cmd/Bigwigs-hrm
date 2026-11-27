@@ -13,7 +13,16 @@ import type { Department, Designation, Employee, Shift } from '@/shared/types/ap
 import { shiftLabel, shiftLengthMinutes, minutesOf, timeOf } from '@/features/companySetup/utils/shiftTime'
 import { initialsOf } from '@/shared/utils/profileName'
 import { Field, Section, fieldClass } from '@/features/employees/components/newEmployeeLayout'
-import { DEFAULT_ROLE_NAME, EMPLOYMENT_TYPES, STRENGTH, generatePassword, passwordStrength, schema, type AssignableRole, type FormValues } from '@/features/employees/utils/newEmployeeForm'
+import {
+  DEFAULT_ROLE_NAME,
+  EMPLOYMENT_TYPES,
+  STRENGTH,
+  generatePassword,
+  passwordStrength,
+  schema,
+  type AssignableRole,
+  type FormValues,
+} from '@/features/employees/utils/newEmployeeForm'
 
 const NewEmployeePageContent = () => {
   const navigate = useNavigate()
@@ -99,7 +108,9 @@ const NewEmployeePageContent = () => {
 
   const strength = passwordStrength(values.password ?? '')
   const previewName =
-    values.displayName?.trim() || [values.firstName, values.lastName].filter((part) => part?.trim()).join(' ') || 'New employee'
+    values.displayName?.trim() ||
+    [values.firstName, values.lastName].filter((part) => part?.trim()).join(' ') ||
+    'New employee'
   const employmentLabel = EMPLOYMENT_TYPES.find((type) => type.value === values.employmentType)?.label
 
   const copyPassword = async () => {
@@ -132,7 +143,9 @@ const NewEmployeePageContent = () => {
               <li
                 key={step.label}
                 className={`flex h-10 items-center gap-2 rounded-full border py-1 pl-1.5 pr-4 text-sm font-semibold ${
-                  step.done ? 'border-transparent bg-sidebar-active text-sidebar-accent' : 'border-border-base text-on-surface-variant'
+                  step.done
+                    ? 'border-transparent bg-sidebar-active text-sidebar-accent'
+                    : 'border-border-base text-on-surface-variant'
                 }`}
               >
                 <span
@@ -154,7 +167,13 @@ const NewEmployeePageContent = () => {
           <Section icon={Lock} title="Login & access" subtitle="How they sign in and what they can see">
             <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
               <Field label="Work email" required error={errors.email?.message} hint="Used as their username">
-                <input type="email" autoComplete="off" placeholder="name@company.com" className={fieldClass} {...register('email')} />
+                <input
+                  type="email"
+                  autoComplete="off"
+                  placeholder="name@company.com"
+                  className={fieldClass}
+                  {...register('email')}
+                />
               </Field>
 
               <Field label="Password" required error={errors.password?.message}>
@@ -208,7 +227,9 @@ const NewEmployeePageContent = () => {
                           />
                         ))}
                       </span>
-                      <span className={`font-semibold ${STRENGTH[strength].color.split(' ')[1]}`}>{STRENGTH[strength].label}</span>
+                      <span className={`font-semibold ${STRENGTH[strength].color.split(' ')[1]}`}>
+                        {STRENGTH[strength].label}
+                      </span>
                     </span>
                     <span>Shown once. Share it before saving.</span>
                   </span>
@@ -227,12 +248,16 @@ const NewEmployeePageContent = () => {
                     <label
                       key={role.id}
                       className={`relative flex cursor-pointer flex-col gap-1 rounded-[14px] border p-4 transition-colors focus-within:ring-[3px] focus-within:ring-sidebar-active ${
-                        checked ? 'border-sidebar-accent bg-sidebar-active/60' : 'border-border-base hover:border-outline'
+                        checked
+                          ? 'border-sidebar-accent bg-sidebar-active/60'
+                          : 'border-border-base hover:border-outline'
                       }`}
                     >
                       <input type="radio" value={role.id} className="peer sr-only" {...register('roleId')} />
                       <span className="pr-6 text-sm font-semibold text-on-surface">{role.name}</span>
-                      <span className="text-xs leading-snug text-ink-muted">{role.description ?? 'Decides what this person can see and do.'}</span>
+                      <span className="text-xs leading-snug text-ink-muted">
+                        {role.description ?? 'Decides what this person can see and do.'}
+                      </span>
                       <span
                         aria-hidden="true"
                         className={`absolute right-3.5 top-4 flex h-5 w-5 items-center justify-center rounded-full border ${
@@ -258,7 +283,11 @@ const NewEmployeePageContent = () => {
                 <input className={fieldClass} {...register('lastName')} />
               </Field>
               <Field label="Display name" hint="Leave blank to use their full name.">
-                <input className={fieldClass} placeholder={values.firstName || undefined} {...register('displayName')} />
+                <input
+                  className={fieldClass}
+                  placeholder={values.firstName || undefined}
+                  {...register('displayName')}
+                />
               </Field>
               <Field label="Employee code" required error={errors.employeeCode?.message} className="sm:max-w-xs">
                 <input className={fieldClass} placeholder="EMP-101" {...register('employeeCode')} />
@@ -333,7 +362,9 @@ const NewEmployeePageContent = () => {
                         }}
                       />
                     </span>
-                    <span className="whitespace-nowrap text-xs text-ink-muted">{Math.round(shiftLengthMinutes(selectedShift) / 60)}h</span>
+                    <span className="whitespace-nowrap text-xs text-ink-muted">
+                      {Math.round(shiftLengthMinutes(selectedShift) / 60)}h
+                    </span>
                   </span>
                 )}
               </Field>
@@ -342,10 +373,15 @@ const NewEmployeePageContent = () => {
 
           <div className="flex flex-wrap items-center justify-between gap-3 rounded-[20px] bg-page px-5 py-3.5">
             <span className="text-sm text-ink-muted" role="status">
-              {remaining === 0 ? 'All required fields done' : `${remaining} ${remaining === 1 ? 'section needs' : 'sections need'} attention`}
+              {remaining === 0
+                ? 'All required fields done'
+                : `${remaining} ${remaining === 1 ? 'section needs' : 'sections need'} attention`}
             </span>
             <div className="flex flex-wrap items-center gap-2.5">
-              <Link to="/employees" className="flex h-11 items-center rounded-full px-4 text-sm font-semibold text-on-surface hover:bg-surface-container">
+              <Link
+                to="/employees"
+                className="flex h-11 items-center rounded-full px-4 text-sm font-semibold text-on-surface hover:bg-surface-container"
+              >
                 Cancel
               </Link>
               <button
@@ -370,7 +406,9 @@ const NewEmployeePageContent = () => {
 
         <aside className="space-y-4 xl:sticky xl:top-24" aria-label="Employee preview">
           <div className="rounded-[20px] bg-sidebar-active p-5">
-            <p className="text-[11px] font-semibold uppercase tracking-[0.08em] text-ink-muted">Preview · Employee card</p>
+            <p className="text-[11px] font-semibold uppercase tracking-[0.08em] text-ink-muted">
+              Preview · Employee card
+            </p>
             <div className="mt-4 flex items-center gap-4">
               <span className="flex h-16 w-16 shrink-0 items-center justify-center rounded-full bg-accent text-xl font-semibold text-on-accent">
                 {initialsOf(previewName)}
@@ -378,14 +416,27 @@ const NewEmployeePageContent = () => {
               <div className="min-w-0">
                 <p className="text-lg font-semibold leading-tight text-on-surface">{previewName}</p>
                 <p className="mt-1 text-sm text-ink-muted">
-                  {[selectedDesignation?.name, selectedDepartment?.name].filter(Boolean).join(' · ') || 'Designation · Department'}
+                  {[selectedDesignation?.name, selectedDepartment?.name].filter(Boolean).join(' · ') ||
+                    'Designation · Department'}
                 </p>
               </div>
             </div>
             <div className="mt-4 flex flex-wrap gap-1.5">
-              {values.employeeCode && <span className="rounded-full bg-surface-container-lowest px-2.5 py-1 text-xs font-semibold text-on-surface">{values.employeeCode}</span>}
-              {employmentLabel && <span className="rounded-full bg-surface-container-lowest px-2.5 py-1 text-xs font-semibold text-on-surface">{employmentLabel}</span>}
-              {selectedRole && <span className="rounded-full bg-accent px-2.5 py-1 text-xs font-semibold text-on-accent">{selectedRole.name}</span>}
+              {values.employeeCode && (
+                <span className="rounded-full bg-surface-container-lowest px-2.5 py-1 text-xs font-semibold text-on-surface">
+                  {values.employeeCode}
+                </span>
+              )}
+              {employmentLabel && (
+                <span className="rounded-full bg-surface-container-lowest px-2.5 py-1 text-xs font-semibold text-on-surface">
+                  {employmentLabel}
+                </span>
+              )}
+              {selectedRole && (
+                <span className="rounded-full bg-accent px-2.5 py-1 text-xs font-semibold text-on-accent">
+                  {selectedRole.name}
+                </span>
+              )}
             </div>
             <dl className="mt-4 divide-y divide-border-soft rounded-[14px] bg-surface-container-lowest px-4 text-sm">
               <div className="flex items-center justify-between gap-3 py-3">
@@ -394,12 +445,16 @@ const NewEmployeePageContent = () => {
               </div>
               <div className="flex items-center justify-between gap-3 py-3">
                 <dt className="text-ink-muted">Joins</dt>
-                <dd className="font-medium text-on-surface">{values.joiningDate ? format(new Date(values.joiningDate), 'EEE, dd MMM yyyy') : '—'}</dd>
+                <dd className="font-medium text-on-surface">
+                  {values.joiningDate ? format(new Date(values.joiningDate), 'EEE, dd MMM yyyy') : '—'}
+                </dd>
               </div>
               <div className="flex items-center justify-between gap-3 py-3">
                 <dt className="text-ink-muted">Shift</dt>
                 <dd className="min-w-0 truncate font-medium text-on-surface">
-                  {selectedShift ? `${selectedShift.name} · ${timeOf(selectedShift.startTime)}–${timeOf(selectedShift.endTime)}` : '—'}
+                  {selectedShift
+                    ? `${selectedShift.name} · ${timeOf(selectedShift.startTime)}–${timeOf(selectedShift.endTime)}`
+                    : '—'}
                 </dd>
               </div>
             </dl>

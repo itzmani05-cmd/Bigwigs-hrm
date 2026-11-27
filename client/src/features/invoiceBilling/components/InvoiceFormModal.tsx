@@ -17,7 +17,10 @@ import {
   type InvoicePayload,
 } from '@/features/invoiceBilling/api/billing'
 import type { PaginatedResult, Project } from '@/shared/types/api'
-import { billingInputClass as inputClass, billingLabelClass as labelClass } from '@/features/invoiceBilling/utils/formStyles'
+import {
+  billingInputClass as inputClass,
+  billingLabelClass as labelClass,
+} from '@/features/invoiceBilling/utils/formStyles'
 
 const DEFAULT_TAX_RATE = '18'
 const DEFAULT_DUE_DAYS = 15
@@ -107,7 +110,9 @@ const InvoiceFormModal = ({ invoice, initialClientId, onClose }: InvoiceFormModa
   }
 
   // A project tied to another client can't go on this client's invoice.
-  const projectOptions = (projectsQuery.data ?? []).filter((project) => !project.client || project.client.id === clientId)
+  const projectOptions = (projectsQuery.data ?? []).filter(
+    (project) => !project.client || project.client.id === clientId,
+  )
 
   const mutation = useMutation({
     mutationFn: ({ payload, send }: { payload: Partial<InvoicePayload>; send: boolean }) =>
@@ -120,7 +125,8 @@ const InvoiceFormModal = ({ invoice, initialClientId, onClose }: InvoiceFormModa
       onClose()
       if (!isEdit) navigate(`/invoice-billing/invoices/${saved.invoiceNo}`)
     },
-    onError: (error) => toastApiError(error, isEdit ? 'Could not update the invoice.' : 'Could not create the invoice.'),
+    onError: (error) =>
+      toastApiError(error, isEdit ? 'Could not update the invoice.' : 'Could not create the invoice.'),
   })
 
   const updateLine = (key: number, patch: Partial<LineDraft>) =>
@@ -129,9 +135,7 @@ const InvoiceFormModal = ({ invoice, initialClientId, onClose }: InvoiceFormModa
   const changeClient = (id: string) => {
     setClientId(id)
     // Drop projects that belong to a different client.
-    const allowed = new Set(
-      (projectsQuery.data ?? []).filter((p) => !p.client || p.client.id === id).map((p) => p.id),
-    )
+    const allowed = new Set((projectsQuery.data ?? []).filter((p) => !p.client || p.client.id === id).map((p) => p.id))
     setLines((current) => current.map((line) => (allowed.has(line.projectId) ? line : { ...line, projectId: '' })))
   }
 

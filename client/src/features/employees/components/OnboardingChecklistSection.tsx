@@ -48,7 +48,8 @@ const OnboardingChecklistSection = ({ employeeId }: { employeeId: string }) => {
           </span>
           <h3 className="mt-2 text-body-semibold text-on-surface">No onboarding checklist yet</h3>
           <p className="max-w-sm text-caption text-on-surface-variant">
-            An onboarding checklist tracks the steps a new joiner needs to complete, such as documents, equipment and access.
+            An onboarding checklist tracks the steps a new joiner needs to complete, such as documents, equipment and
+            access.
           </p>
         </div>
         {canManage && (

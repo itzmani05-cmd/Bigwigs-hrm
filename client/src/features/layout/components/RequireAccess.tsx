@@ -6,7 +6,9 @@ const RequireAccess = ({ allowed, children }: { allowed: boolean; children: Reac
   allowed ? (
     <>{children}</>
   ) : (
-    <Card className="text-center text-sm text-on-surface-variant">You don&apos;t have permission to view this page.</Card>
+    <Card className="text-center text-sm text-on-surface-variant">
+      You don&apos;t have permission to view this page.
+    </Card>
   )
 
 export default RequireAccess

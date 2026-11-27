@@ -103,8 +103,8 @@ export const RevenueList = ({ title, icon: Icon, rows, loading, linkTo, emptyTit
                   </div>
                   <div className="mt-1.5 flex flex-wrap items-center justify-between gap-x-3 gap-y-0.5 text-caption">
                     <span className="text-on-surface-variant">
-                      <span className="font-semibold text-success-text">{formatInr(row.totalPaid)}</span> paid · {collectedPct}%
-                      collected
+                      <span className="font-semibold text-success-text">{formatInr(row.totalPaid)}</span> paid ·{' '}
+                      {collectedPct}% collected
                     </span>
                     {row.outstanding > 0 ? (
                       <span className="font-semibold text-danger-text">{formatInr(row.outstanding)} due</span>

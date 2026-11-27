@@ -1,6 +1,11 @@
 import { Field, ghostButton, primaryButton } from './setupParts'
 import { fetchEmployeeBankDetails, requestBankDetailsChange } from '@/features/employees/api/bankDetails'
-import { bankSchema, type BankFormInput, type BankFormValues, type PersonalInfo } from '@/features/onboarding/utils/setupSchemas'
+import {
+  bankSchema,
+  type BankFormInput,
+  type BankFormValues,
+  type PersonalInfo,
+} from '@/features/onboarding/utils/setupSchemas'
 import { api, toastApiError } from '@/shared/api/client'
 import { inputClass } from '@/shared/components/ui/formStyles'
 import { useAuth } from '@/shared/context/AuthContext'
@@ -9,7 +14,15 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { ArrowLeft, ArrowRight, Landmark } from 'lucide-react'
 import { useForm } from 'react-hook-form'
 
-export const BankStep = ({ employeeId, onBack, onDone }: { employeeId: string; onBack: () => void; onDone: () => void }) => {
+export const BankStep = ({
+  employeeId,
+  onBack,
+  onDone,
+}: {
+  employeeId: string
+  onBack: () => void
+  onDone: () => void
+}) => {
   const queryClient = useQueryClient()
   const { profile } = useAuth()
 
@@ -25,7 +38,11 @@ export const BankStep = ({ employeeId, onBack, onDone }: { employeeId: string; o
     formState: { errors },
   } = useForm<BankFormInput, unknown, BankFormValues>({
     resolver: zodResolver(bankSchema),
-    defaultValues: { accountHolderName: profile?.displayName ?? '', accountType: 'SAVINGS', panNumber: info.data?.panNumber ?? '' },
+    defaultValues: {
+      accountHolderName: profile?.displayName ?? '',
+      accountType: 'SAVINGS',
+      panNumber: info.data?.panNumber ?? '',
+    },
   })
 
   const submit = useMutation({
@@ -110,10 +127,17 @@ export const BankStep = ({ employeeId, onBack, onDone }: { employeeId: string; o
           <input className={`${inputClass} uppercase`} placeholder="HDFC0001234" {...register('ifsc')} />
         </Field>
         <Field label="PAN" required error={errors.panNumber?.message}>
-          <input className={`${inputClass} uppercase`} maxLength={10} placeholder="ABCDE1234F" {...register('panNumber')} />
+          <input
+            className={`${inputClass} uppercase`}
+            maxLength={10}
+            placeholder="ABCDE1234F"
+            {...register('panNumber')}
+          />
         </Field>
       </div>
-      <p className="mt-3 text-xs text-on-surface-variant">HR reviews bank details before payroll uses them. You don&apos;t have to wait for that to continue.</p>
+      <p className="mt-3 text-xs text-on-surface-variant">
+        HR reviews bank details before payroll uses them. You don&apos;t have to wait for that to continue.
+      </p>
       <div className="mt-6 flex items-center justify-between gap-3 border-t border-border-base pt-5">
         <button type="button" onClick={onBack} className={ghostButton}>
           <ArrowLeft size={16} /> Back

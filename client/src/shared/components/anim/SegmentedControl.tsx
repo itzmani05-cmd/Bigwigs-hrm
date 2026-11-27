@@ -43,7 +43,11 @@ const SegmentedControl = <T extends string>({
   const radius = shape === 'pill' ? 'rounded-full' : 'rounded-[10px]'
   const padding = size === 'sm' ? 'px-3 py-1 text-xs' : 'px-4 py-2 text-sm'
   return (
-    <div role={role} aria-label={ariaLabel} className={`flex max-w-full gap-1 overflow-x-auto bg-page p-1 ${shape === 'pill' ? 'rounded-full' : 'rounded-[14px]'} ${className}`}>
+    <div
+      role={role}
+      aria-label={ariaLabel}
+      className={`flex max-w-full gap-1 overflow-x-auto bg-page p-1 ${shape === 'pill' ? 'rounded-full' : 'rounded-[14px]'} ${className}`}
+    >
       {options.map((option) => {
         const active = option.id === value
         return (
@@ -58,13 +62,21 @@ const SegmentedControl = <T extends string>({
               active ? 'text-on-surface' : 'text-on-surface-variant hover:text-on-surface'
             }`}
           >
-            {active && <m.span layoutId={layoutId} transition={spring} className={`absolute inset-0 ${radius} bg-surface-container-lowest shadow-sm`} />}
+            {active && (
+              <m.span
+                layoutId={layoutId}
+                transition={spring}
+                className={`absolute inset-0 ${radius} bg-surface-container-lowest shadow-sm`}
+              />
+            )}
             <span className="relative flex items-center gap-1.5">
               {option.label}
               {option.count !== undefined && (
                 <span
                   className={`rounded-full px-1.5 text-[11px] font-semibold tabular-nums ${
-                    option.accentCount && option.count > 0 ? 'bg-accent text-on-accent' : 'bg-surface-container-high text-on-surface-variant'
+                    option.accentCount && option.count > 0
+                      ? 'bg-accent text-on-accent'
+                      : 'bg-surface-container-high text-on-surface-variant'
                   }`}
                 >
                   {option.count}

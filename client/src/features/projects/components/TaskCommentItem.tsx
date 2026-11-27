@@ -14,7 +14,14 @@ type Props = {
 }
 
 const TaskCommentItem = ({ comment, isOwnComment, thread }: Props) => {
-  const { editingCommentId, setEditingCommentId, editingCommentText, setEditingCommentText, editCommentMutation, deleteCommentMutation } = thread
+  const {
+    editingCommentId,
+    setEditingCommentId,
+    editingCommentText,
+    setEditingCommentText,
+    editCommentMutation,
+    deleteCommentMutation,
+  } = thread
   const isEditing = editingCommentId === comment.id
 
   return (

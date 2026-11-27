@@ -78,6 +78,4 @@ export const toIsoFromLocalInput = (value: string) => new Date(value).toISOStrin
 export const toLocalInput = (iso: string) => format(new Date(iso), "yyyy-MM-dd'T'HH:mm")
 
 export const invalidateCalendar = (queryClient: QueryClient) =>
-  Promise.all(
-    [['calendar'], ['holidays'], ['events']].map((queryKey) => queryClient.invalidateQueries({ queryKey })),
-  )
+  Promise.all([['calendar'], ['holidays'], ['events']].map((queryKey) => queryClient.invalidateQueries({ queryKey })))

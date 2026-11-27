@@ -15,7 +15,11 @@ export const CancelInvoiceModal = ({
 }) => {
   const [reason, setReason] = useState('')
   return (
-    <Modal title={`Cancel ${invoiceNo}?`} subtitle="The invoice stays on record but no longer counts as billed." onClose={onClose}>
+    <Modal
+      title={`Cancel ${invoiceNo}?`}
+      subtitle="The invoice stays on record but no longer counts as billed."
+      onClose={onClose}
+    >
       <label className="mb-1 block text-xs font-semibold text-on-surface-variant">Reason (optional)</label>
       <textarea rows={3} value={reason} onChange={(e) => setReason(e.target.value)} className={billingInputClass} />
       <div className="mt-5 flex justify-end gap-2">

@@ -25,9 +25,14 @@ export const AddMemberForm = ({
   const [employeeId, setEmployeeId] = useState('')
   const [role, setRole] = useState<Role>('MEMBER')
 
-  const { data: employees, isLoading, isError } = useQuery({
+  const {
+    data: employees,
+    isLoading,
+    isError,
+  } = useQuery({
     queryKey: ['employees', 'directory'],
-    queryFn: async () => (await api.get<PaginatedResult<Employee>>('/employees', { params: { limit: 200 } })).data.items,
+    queryFn: async () =>
+      (await api.get<PaginatedResult<Employee>>('/employees', { params: { limit: 200 } })).data.items,
   })
 
   const query = search.trim().toLowerCase()
@@ -57,7 +62,10 @@ export const AddMemberForm = ({
     <>
       <div className="flex flex-col gap-4">
         <label className="relative block">
-          <Search size={15} className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-on-surface-variant" />
+          <Search
+            size={15}
+            className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-on-surface-variant"
+          />
           <input
             autoFocus
             value={search}
@@ -68,9 +76,15 @@ export const AddMemberForm = ({
           />
         </label>
 
-        <div className="max-h-64 overflow-y-auto rounded-control border border-border-base" role="listbox" aria-label="Employees">
+        <div
+          className="max-h-64 overflow-y-auto rounded-control border border-border-base"
+          role="listbox"
+          aria-label="Employees"
+        >
           {isLoading ? (
-            <div className="px-4 py-3"><ListSkeleton rows={4} label="Loading people" /></div>
+            <div className="px-4 py-3">
+              <ListSkeleton rows={4} label="Loading people" />
+            </div>
           ) : candidates.length === 0 ? (
             <p className="px-4 py-6 text-center text-sm text-on-surface-variant">
               {isError
@@ -96,9 +110,16 @@ export const AddMemberForm = ({
                         selected ? 'bg-primary/10' : 'hover:bg-surface-container-low'
                       }`}
                     >
-                      <Avatar name={personName(employee)} src={employeePhotoSrc(employee.id, employee.profilePhotoUrl)} seed={seedFor(employee.id)} size="sm" />
+                      <Avatar
+                        name={personName(employee)}
+                        src={employeePhotoSrc(employee.id, employee.profilePhotoUrl)}
+                        seed={seedFor(employee.id)}
+                        size="sm"
+                      />
                       <span className="min-w-0 flex-1">
-                        <span className="block truncate text-sm font-semibold text-on-surface">{personName(employee)}</span>
+                        <span className="block truncate text-sm font-semibold text-on-surface">
+                          {personName(employee)}
+                        </span>
                         <span className="block truncate text-xs text-on-surface-variant">
                           {employee.designation?.name ?? 'No designation'} · {employee.employeeCode}
                         </span>

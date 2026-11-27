@@ -1,10 +1,6 @@
 import { keepPreviousData, useQueries, useQuery } from '@tanstack/react-query'
 import { addMonths, format, startOfMonth, subMonths } from 'date-fns'
-import {
-  CalendarCheck,
-  ChevronLeft,
-  ChevronRight,
-  } from 'lucide-react'
+import { CalendarCheck, ChevronLeft, ChevronRight } from 'lucide-react'
 import { useMemo, useState } from 'react'
 import { getApiErrorMessage } from '@/shared/api/client'
 import { fetchAttendanceReport, type AttendanceReport } from '@/features/attendance/api/attendanceReport'
@@ -15,7 +11,15 @@ import { Card, CardHeader } from '@/shared/components/ui/Card'
 import { TableSkeleton } from '@/shared/components/ui/Skeleton'
 import StatStrip from '@/shared/components/ui/StatStrip'
 import { ErrorState } from '@/shared/components/ui/States'
-import { tableClass, tableFrameClass, tbodyClass, tdClass, thClass, theadClass, trClass } from '@/shared/components/ui/tableStyles'
+import {
+  tableClass,
+  tableFrameClass,
+  tbodyClass,
+  tdClass,
+  thClass,
+  theadClass,
+  trClass,
+} from '@/shared/components/ui/tableStyles'
 
 const MONTHS_BACK = 6
 

@@ -2,8 +2,7 @@
 // values arrive as plain numbers already rounded to paise; dates without a
 // time are YYYY-MM-DD strings.
 
-export const formatInr = (value: number) =>
-  `₹${value.toLocaleString('en-IN', { maximumFractionDigits: 2 })}`
+export const formatInr = (value: number) => `₹${value.toLocaleString('en-IN', { maximumFractionDigits: 2 })}`
 
 export type InvoiceStatus = 'DRAFT' | 'SENT' | 'PARTIALLY_PAID' | 'PAID' | 'OVERDUE' | 'CANCELLED'
 

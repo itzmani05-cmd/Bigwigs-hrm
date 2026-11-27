@@ -34,15 +34,39 @@ const DELETE_MS = 45 // per letter erased
 const HOLD_MS = 2000 // phrase stays on screen once underlined
 
 const stack: Variants = { hidden: {}, show: { transition: { staggerChildren: 0.09, delayChildren: 0.35 } } }
-const rise: Variants = { hidden: { opacity: 0, y: 20 }, show: { opacity: 1, y: 0, transition: { duration: 0.65, ease: EASE } } }
+const rise: Variants = {
+  hidden: { opacity: 0, y: 20 },
+  show: { opacity: 1, y: 0, transition: { duration: 0.65, ease: EASE } },
+}
 const cardIn: Variants = {
   hidden: { opacity: 0, y: 24 },
-  show: (index: number) => ({ opacity: 1, y: 0, transition: { duration: 0.75, ease: EASE, delay: 0.6 + index * 0.08 } }),
+  show: (index: number) => ({
+    opacity: 1,
+    y: 0,
+    transition: { duration: 0.75, ease: EASE, delay: 0.6 + index * 0.08 },
+  }),
 }
 
 /** The hand-drawn orange accent. Same colour wherever it is used; it draws itself in. `stretch` is the long, shallow underline. */
-const Swoosh = ({ className, delay, reduce, show = true, stretch = false }: { className: string; delay: number; reduce: boolean | null; show?: boolean; stretch?: boolean }) => (
-  <svg aria-hidden="true" viewBox={stretch ? '0 0 200 12' : '0 0 43 10'} fill="none" className={`pointer-events-none absolute overflow-visible ${className}`}>
+const Swoosh = ({
+  className,
+  delay,
+  reduce,
+  show = true,
+  stretch = false,
+}: {
+  className: string
+  delay: number
+  reduce: boolean | null
+  show?: boolean
+  stretch?: boolean
+}) => (
+  <svg
+    aria-hidden="true"
+    viewBox={stretch ? '0 0 200 12' : '0 0 43 10'}
+    fill="none"
+    className={`pointer-events-none absolute overflow-visible ${className}`}
+  >
     <motion.path
       d={stretch ? 'M2 9 C 45 12.5, 125 11.5, 198 3' : 'M1.2 7.4 C 10 9.6, 27 8.6, 41.8 2.4'}
       stroke="var(--warning-dot)"
@@ -74,7 +98,10 @@ const TypedPhrase = ({ reduce }: { reduce: boolean | null }) => {
     }
     let cancelled = false
     let timer: ReturnType<typeof setTimeout> | undefined
-    const wait = (ms: number) => new Promise<void>((resolve) => { timer = setTimeout(resolve, ms) })
+    const wait = (ms: number) =>
+      new Promise<void>((resolve) => {
+        timer = setTimeout(resolve, ms)
+      })
     void (async () => {
       await wait(TYPE_START_MS)
       while (!cancelled) {
@@ -154,9 +181,13 @@ const AuthLayout = ({ title, subtitle, children, footer, titleAccessory, compact
   return (
     <div
       className="relative flex h-full flex-col overflow-y-auto overflow-x-hidden"
-      style={{ background: 'linear-gradient(160deg, var(--color-surface-container), var(--color-surface-container-high))' }}
+      style={{
+        background: 'linear-gradient(160deg, var(--color-surface-container), var(--color-surface-container-high))',
+      }}
     >
-      <div className={`relative mx-auto grid w-full max-w-[1430px] flex-1 px-4 py-4 sm:px-8 sm:py-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,455px)] lg:content-center lg:gap-x-10 lg:px-12 xl:px-16 ${compact ? 'lg:py-2' : 'lg:py-10'}`}>
+      <div
+        className={`relative mx-auto grid w-full max-w-[1430px] flex-1 px-4 py-4 sm:px-8 sm:py-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,455px)] lg:content-center lg:gap-x-10 lg:px-12 xl:px-16 ${compact ? 'lg:py-2' : 'lg:py-10'}`}
+      >
         {/* Sign-in panel */}
         <motion.section
           initial={reduce ? false : { opacity: 0, x: 70 }}
@@ -164,7 +195,12 @@ const AuthLayout = ({ title, subtitle, children, footer, titleAccessory, compact
           transition={{ duration: 0.9, ease: EASE }}
           className={`mx-auto flex w-full max-w-md flex-col rounded-2xl border border-border-base bg-surface-container-lowest px-7 pb-5 pt-8 shadow-xl shadow-primary/10 sm:px-10 lg:order-2 lg:max-w-none lg:rounded-l-none ${compact ? 'lg:pb-2 lg:pt-3' : ''}`}
         >
-          <motion.div variants={stack} initial={reduce ? false : 'hidden'} animate="show" className="flex flex-1 flex-col justify-center">
+          <motion.div
+            variants={stack}
+            initial={reduce ? false : 'hidden'}
+            animate="show"
+            className="flex flex-1 flex-col justify-center"
+          >
             {/* Logo + a hand-drawn orange swoosh under "OS". The swoosh is placed in % of the logo box (OS spans 54-69% across, baseline ~81% down), so it holds its position at every size. */}
             <motion.div variants={rise} className={`relative mx-auto w-fit ${compact ? 'mb-4 lg:mb-2' : 'mb-4'}`}>
               <img
@@ -184,15 +220,27 @@ const AuthLayout = ({ title, subtitle, children, footer, titleAccessory, compact
               {title}
               {titleAccessory && <span aria-hidden="true"> {titleAccessory}</span>}
             </motion.h1>
-            <motion.p variants={rise} className="mx-auto mt-2 max-w-xs text-center text-base text-on-surface-variant">{subtitle}</motion.p>
-            <motion.div variants={rise} className={`mx-auto mt-6 w-full max-w-[18.5rem] ${compact ? 'lg:mt-3' : ''}`}>{children}</motion.div>
-            {footer && <motion.div variants={rise} className="mt-6 text-center text-base text-on-surface-variant">{footer}</motion.div>}
+            <motion.p variants={rise} className="mx-auto mt-2 max-w-xs text-center text-base text-on-surface-variant">
+              {subtitle}
+            </motion.p>
+            <motion.div variants={rise} className={`mx-auto mt-6 w-full max-w-[18.5rem] ${compact ? 'lg:mt-3' : ''}`}>
+              {children}
+            </motion.div>
+            {footer && (
+              <motion.div variants={rise} className="mt-6 text-center text-base text-on-surface-variant">
+                {footer}
+              </motion.div>
+            )}
           </motion.div>
           <div className={`mt-6 text-center ${compact ? 'lg:mt-2' : ''}`}>
             <nav aria-label="Legal" className="flex items-center justify-center gap-3 text-xs text-on-surface-variant">
-              <Link to="/privacy" className="rounded px-1 transition-colors hover:text-primary hover:underline">Privacy Policy</Link>
+              <Link to="/privacy" className="rounded px-1 transition-colors hover:text-primary hover:underline">
+                Privacy Policy
+              </Link>
               <span aria-hidden="true" className="h-3 w-px bg-border-base" />
-              <Link to="/terms" className="rounded px-1 transition-colors hover:text-primary hover:underline">Terms of Service</Link>
+              <Link to="/terms" className="rounded px-1 transition-colors hover:text-primary hover:underline">
+                Terms of Service
+              </Link>
             </nav>
           </div>
         </motion.section>
@@ -207,7 +255,15 @@ const AuthLayout = ({ title, subtitle, children, footer, titleAccessory, compact
           >
             <span className="inline-flex items-center gap-2 rounded-full border border-warning-dot/30 bg-warning-dot/10 px-4 py-1.5 text-sm font-medium text-on-surface">
               <span aria-hidden="true" className="h-2 w-2 rounded-full bg-warning-dot" />
-              People <span aria-hidden="true" className="text-warning-dot">·</span> Process <span aria-hidden="true" className="text-warning-dot">·</span> Productivity
+              People{' '}
+              <span aria-hidden="true" className="text-warning-dot">
+                ·
+              </span>{' '}
+              Process{' '}
+              <span aria-hidden="true" className="text-warning-dot">
+                ·
+              </span>{' '}
+              Productivity
             </span>
           </motion.div>
           <motion.h2
@@ -218,8 +274,7 @@ const AuthLayout = ({ title, subtitle, children, footer, titleAccessory, compact
           >
             A Smarter Workplace for
             <span className="block">
-              the{' '}
-              <TypedPhrase reduce={reduce} />
+              the <TypedPhrase reduce={reduce} />
             </span>
           </motion.h2>
           <motion.p
@@ -230,7 +285,11 @@ const AuthLayout = ({ title, subtitle, children, footer, titleAccessory, compact
           >
             Manage your people, attendance, leaves, payroll, projects and productivity — all in one secure platform.
           </motion.p>
-          <motion.div initial={reduce ? false : 'hidden'} animate="show" className="grid w-full grid-cols-2 gap-3 sm:grid-cols-3">
+          <motion.div
+            initial={reduce ? false : 'hidden'}
+            animate="show"
+            className="grid w-full grid-cols-2 gap-3 sm:grid-cols-3"
+          >
             {FEATURES.map((feature, index) => (
               <FeatureCard key={feature.name} feature={feature} index={index} />
             ))}
@@ -243,7 +302,14 @@ const AuthLayout = ({ title, subtitle, children, footer, titleAccessory, compact
           >
             <span aria-hidden="true" className="h-px flex-1 bg-on-surface-variant/35" />
             <span>Trusted by Bigwigs Technologies</span>
-            <img src={logo} alt="" aria-hidden="true" width={274} height={128} className="app-logo h-7 w-auto object-contain" />
+            <img
+              src={logo}
+              alt=""
+              aria-hidden="true"
+              width={274}
+              height={128}
+              className="app-logo h-7 w-auto object-contain"
+            />
             <span aria-hidden="true" className="h-px flex-1 bg-on-surface-variant/35" />
           </motion.div>
         </aside>

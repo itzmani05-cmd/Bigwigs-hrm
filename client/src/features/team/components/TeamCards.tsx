@@ -41,91 +41,109 @@ const HEALTH_ORDER: Record<PortfolioProject['health'], number> = { DELAYED: 0, A
 export const ProjectPortfolioCard = ({ projects: unsorted }: { projects: PortfolioProject[] }) => {
   const projects = [...unsorted].sort((a, b) => HEALTH_ORDER[a.health] - HEALTH_ORDER[b.health])
   return (
-  <Card className="p-0">
-    <div className="px-5 pt-5">
-      <CardHeader title="Project Portfolio" subtitle="Health and progress of the projects you manage." action={<ViewAll to="/projects" />} />
-    </div>
-    {projects.length === 0 ? (
-      <div className="px-5 pb-5">
-        <Empty>You don’t own or manage any active projects.</Empty>
+    <Card className="p-0">
+      <div className="px-5 pt-5">
+        <CardHeader
+          title="Project Portfolio"
+          subtitle="Health and progress of the projects you manage."
+          action={<ViewAll to="/projects" />}
+        />
       </div>
-    ) : (
-      <div className="overflow-x-auto table-scroll">
-        <table className="w-full min-w-[640px] text-left text-sm">
-          <thead className="border-b border-border-base bg-surface-container-low text-xs font-semibold uppercase tracking-wide text-on-surface-variant">
-            <tr>
-              <th className="px-5 py-3">Project</th>
-              <th className="px-5 py-3">Health</th>
-              <th className="w-44 px-5 py-3">Task progress</th>
-              <th className="px-5 py-3">Deadline</th>
-              <th className="px-5 py-3">Team</th>
-            </tr>
-          </thead>
-          <tbody className="divide-y divide-border-base">
-            {projects.map((project) => (
-              <tr key={project.id} className="hover:bg-primary/5">
-                <td className="px-5 py-3">
-                  <Link to={`/projects/${project.id}`} className="font-semibold text-on-surface hover:text-primary">
-                    {project.name}
-                  </Link>
-                  <p className="text-xs text-on-surface-variant">
-                    {[project.client, `${project.tasks.open} open task${project.tasks.open === 1 ? '' : 's'}`]
-                      .filter(Boolean)
-                      .join(' · ')}
-                  </p>
-                </td>
-                <td className="px-5 py-3">
-                  <span title={project.healthReason}>
-                    <Badge status={project.health} />
-                  </span>
-                  {project.health !== 'ON_TRACK' && project.health !== 'COMPLETED' && (
-                    <p className="mt-0.5 text-xs text-on-surface-variant">{project.healthReason}</p>
-                  )}
-                </td>
-                <td className="px-5 py-3">
-                  {project.progress === null ? (
-                    <span className="text-xs text-on-surface-variant">No tasks yet</span>
-                  ) : (
-                    <div className="flex items-center gap-2">
-                      <div className="flex-1">
-                        <ProgressBar percent={project.progress} />
-                      </div>
-                      <span className="w-9 text-right text-xs font-semibold text-on-surface">{project.progress}%</span>
-                    </div>
-                  )}
-                </td>
-                <td
-                  className={`whitespace-nowrap px-5 py-3 text-xs font-medium ${
-                    !project.endDate || project.health === 'COMPLETED' ? 'text-on-surface-variant' : dueTone(project.endDate)
-                  }`}
-                >
-                  {project.health === 'COMPLETED'
-                    ? 'Completed'
-                    : project.endDate
-                      ? dueLabel(project.endDate)
-                      : 'No end date'}
-                </td>
-                <td className="px-5 py-3">
-                  <div className="flex -space-x-2">
-                    {project.members.slice(0, 5).map((member) => (
-                      <span key={member.id} title={member.name} className="rounded-full ring-2 ring-surface-container-lowest">
-                        <Avatar name={member.name} src={employeePhotoSrc(member.id, member.profilePhotoUrl)} seed={seedFor(member.id)} size="sm" className="h-7 w-7 text-[11px]" />
-                      </span>
-                    ))}
-                    {project.members.length > 5 && (
-                      <span className="flex h-7 w-7 items-center justify-center rounded-full bg-surface-container-high text-[11px] font-semibold text-on-surface-variant ring-2 ring-surface-container-lowest">
-                        +{project.members.length - 5}
-                      </span>
-                    )}
-                  </div>
-                </td>
+      {projects.length === 0 ? (
+        <div className="px-5 pb-5">
+          <Empty>You don’t own or manage any active projects.</Empty>
+        </div>
+      ) : (
+        <div className="overflow-x-auto table-scroll">
+          <table className="w-full min-w-[640px] text-left text-sm">
+            <thead className="border-b border-border-base bg-surface-container-low text-xs font-semibold uppercase tracking-wide text-on-surface-variant">
+              <tr>
+                <th className="px-5 py-3">Project</th>
+                <th className="px-5 py-3">Health</th>
+                <th className="w-44 px-5 py-3">Task progress</th>
+                <th className="px-5 py-3">Deadline</th>
+                <th className="px-5 py-3">Team</th>
               </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
-    )}
-  </Card>
+            </thead>
+            <tbody className="divide-y divide-border-base">
+              {projects.map((project) => (
+                <tr key={project.id} className="hover:bg-primary/5">
+                  <td className="px-5 py-3">
+                    <Link to={`/projects/${project.id}`} className="font-semibold text-on-surface hover:text-primary">
+                      {project.name}
+                    </Link>
+                    <p className="text-xs text-on-surface-variant">
+                      {[project.client, `${project.tasks.open} open task${project.tasks.open === 1 ? '' : 's'}`]
+                        .filter(Boolean)
+                        .join(' · ')}
+                    </p>
+                  </td>
+                  <td className="px-5 py-3">
+                    <span title={project.healthReason}>
+                      <Badge status={project.health} />
+                    </span>
+                    {project.health !== 'ON_TRACK' && project.health !== 'COMPLETED' && (
+                      <p className="mt-0.5 text-xs text-on-surface-variant">{project.healthReason}</p>
+                    )}
+                  </td>
+                  <td className="px-5 py-3">
+                    {project.progress === null ? (
+                      <span className="text-xs text-on-surface-variant">No tasks yet</span>
+                    ) : (
+                      <div className="flex items-center gap-2">
+                        <div className="flex-1">
+                          <ProgressBar percent={project.progress} />
+                        </div>
+                        <span className="w-9 text-right text-xs font-semibold text-on-surface">
+                          {project.progress}%
+                        </span>
+                      </div>
+                    )}
+                  </td>
+                  <td
+                    className={`whitespace-nowrap px-5 py-3 text-xs font-medium ${
+                      !project.endDate || project.health === 'COMPLETED'
+                        ? 'text-on-surface-variant'
+                        : dueTone(project.endDate)
+                    }`}
+                  >
+                    {project.health === 'COMPLETED'
+                      ? 'Completed'
+                      : project.endDate
+                        ? dueLabel(project.endDate)
+                        : 'No end date'}
+                  </td>
+                  <td className="px-5 py-3">
+                    <div className="flex -space-x-2">
+                      {project.members.slice(0, 5).map((member) => (
+                        <span
+                          key={member.id}
+                          title={member.name}
+                          className="rounded-full ring-2 ring-surface-container-lowest"
+                        >
+                          <Avatar
+                            name={member.name}
+                            src={employeePhotoSrc(member.id, member.profilePhotoUrl)}
+                            seed={seedFor(member.id)}
+                            size="sm"
+                            className="h-7 w-7 text-[11px]"
+                          />
+                        </span>
+                      ))}
+                      {project.members.length > 5 && (
+                        <span className="flex h-7 w-7 items-center justify-center rounded-full bg-surface-container-high text-[11px] font-semibold text-on-surface-variant ring-2 ring-surface-container-lowest">
+                          +{project.members.length - 5}
+                        </span>
+                      )}
+                    </div>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      )}
+    </Card>
   )
 }
 
@@ -149,7 +167,9 @@ export const UpcomingTasksCard = ({ tasks }: { tasks: UpcomingTask[] }) => (
                 <p className="truncate text-sm font-semibold text-on-surface">{task.title}</p>
                 <p className="truncate text-xs text-on-surface-variant">{task.project.name}</p>
               </div>
-              <span className={`shrink-0 text-xs font-semibold ${dueTone(task.dueDate)}`}>{dueLabel(task.dueDate)}</span>
+              <span className={`shrink-0 text-xs font-semibold ${dueTone(task.dueDate)}`}>
+                {dueLabel(task.dueDate)}
+              </span>
             </Link>
           </li>
         ))}
@@ -162,14 +182,23 @@ export const TeamAllocationCard = ({ members }: { members: TeamMember[] }) => {
   const sorted = [...members].sort((a, b) => b.hoursThisWeek - a.hoursThisWeek)
   return (
     <Card>
-      <CardHeader title="Team Allocation" subtitle="Hours logged this week and active projects." action={<ViewAll to="/my-team" />} />
+      <CardHeader
+        title="Team Allocation"
+        subtitle="Hours logged this week and active projects."
+        action={<ViewAll to="/my-team" />}
+      />
       {sorted.length === 0 ? (
         <Empty>No team members yet.</Empty>
       ) : (
         <ul className="space-y-3.5">
           {sorted.slice(0, 8).map((member) => (
             <li key={member.id} className="flex items-center gap-3">
-              <Avatar name={member.name} src={employeePhotoSrc(member.id, member.profilePhotoUrl)} seed={seedFor(member.id)} size="sm" />
+              <Avatar
+                name={member.name}
+                src={employeePhotoSrc(member.id, member.profilePhotoUrl)}
+                seed={seedFor(member.id)}
+                size="sm"
+              />
               <div className="min-w-0 flex-1">
                 <div className="mb-1 flex items-center justify-between gap-2 text-sm">
                   <span className="truncate font-semibold text-on-surface">{member.name}</span>
@@ -189,21 +218,32 @@ export const TeamAllocationCard = ({ members }: { members: TeamMember[] }) => {
 
 export const TeamStatusTodayCard = ({ members }: { members: TeamMember[] }) => (
   <Card>
-    <CardHeader title="Team Status Today" subtitle="Live check-in status of your team." action={<ViewAll to="/my-team" />} />
+    <CardHeader
+      title="Team Status Today"
+      subtitle="Live check-in status of your team."
+      action={<ViewAll to="/my-team" />}
+    />
     {members.length === 0 ? (
       <Empty>No team members yet.</Empty>
     ) : (
       <ul className="divide-y divide-border-base">
         {members.map((member) => (
           <li key={member.id} className="flex items-center gap-3 py-2.5 first:pt-0 last:pb-0">
-            <Avatar name={member.name} src={employeePhotoSrc(member.id, member.profilePhotoUrl)} seed={seedFor(member.id)} size="sm" />
+            <Avatar
+              name={member.name}
+              src={employeePhotoSrc(member.id, member.profilePhotoUrl)}
+              seed={seedFor(member.id)}
+              size="sm"
+            />
             <div className="min-w-0 flex-1">
               <p className="truncate text-sm font-semibold text-on-surface">{member.name}</p>
               <p className="truncate text-xs text-on-surface-variant">{member.designation ?? member.employeeCode}</p>
             </div>
             <div className="flex shrink-0 flex-col items-end gap-0.5">
               <Badge status={member.status} label={MEMBER_STATUS_LABEL[member.status]} />
-              {member.checkInAt && <span className="text-xs text-on-surface-variant">In at {formatTime(member.checkInAt)}</span>}
+              {member.checkInAt && (
+                <span className="text-xs text-on-surface-variant">In at {formatTime(member.checkInAt)}</span>
+              )}
             </div>
           </li>
         ))}
@@ -215,7 +255,11 @@ export const TeamStatusTodayCard = ({ members }: { members: TeamMember[] }) => (
 export const TeamWeekCard = ({ members, weekDays }: { members: TeamMember[]; weekDays: string[] }) => (
   <Card className="p-0">
     <div className="px-5 pt-5">
-      <CardHeader title="Team Attendance This Week" subtitle="Day-by-day attendance and hours logged." action={<ViewAll to="/my-team" />} />
+      <CardHeader
+        title="Team Attendance This Week"
+        subtitle="Day-by-day attendance and hours logged."
+        action={<ViewAll to="/my-team" />}
+      />
     </div>
     {members.length === 0 ? (
       <div className="px-5 pb-5">
@@ -265,7 +309,11 @@ export const TeamWeekCard = ({ members, weekDays }: { members: TeamMember[]; wee
 
 export const UpcomingLeaveCard = ({ leaves }: { leaves: TeamLeave[] }) => (
   <Card>
-    <CardHeader title="Upcoming Leave" subtitle="Who is away in the next two weeks." action={<ViewAll to="/leave/approvals" label="Approvals" />} />
+    <CardHeader
+      title="Upcoming Leave"
+      subtitle="Who is away in the next two weeks."
+      action={<ViewAll to="/leave/approvals" label="Approvals" />}
+    />
     {leaves.length === 0 ? (
       <Empty>Nobody on your team has leave coming up.</Empty>
     ) : (
@@ -301,12 +349,19 @@ export const AttendanceHealthCard = ({ members }: { members: TeamMember[] }) => 
         <ul className="grid grid-cols-1 gap-x-6 gap-y-3.5 sm:grid-cols-2">
           {sorted.map((member) => (
             <li key={member.id} className="flex items-center gap-3">
-              <Avatar name={member.name} src={employeePhotoSrc(member.id, member.profilePhotoUrl)} seed={seedFor(member.id)} size="sm" />
+              <Avatar
+                name={member.name}
+                src={employeePhotoSrc(member.id, member.profilePhotoUrl)}
+                seed={seedFor(member.id)}
+                size="sm"
+              />
               <div className="min-w-0 flex-1">
                 <div className="mb-1 flex items-center justify-between gap-2 text-sm">
                   <span className="truncate font-semibold text-on-surface">{member.name}</span>
                   <span className="shrink-0 text-xs">
-                    <span className={`font-semibold ${rateTone(member.attendanceRate)}`}>{rateLabel(member.attendanceRate)}</span>
+                    <span className={`font-semibold ${rateTone(member.attendanceRate)}`}>
+                      {rateLabel(member.attendanceRate)}
+                    </span>
                     <span className="text-on-surface-variant"> · on time {rateLabel(member.punctualityRate)}</span>
                   </span>
                 </div>
@@ -338,7 +393,13 @@ export const NotCheckedInCard = ({ members }: { members: TeamMember[] }) => {
               to="/my-team"
               className="flex items-center gap-2 rounded-full border border-border-base bg-surface-container-low py-1 pl-1 pr-3 text-sm font-semibold text-on-surface transition hover:border-primary/40"
             >
-              <Avatar name={member.name} src={employeePhotoSrc(member.id, member.profilePhotoUrl)} seed={seedFor(member.id)} size="sm" className="h-6 w-6 text-[11px]" />
+              <Avatar
+                name={member.name}
+                src={employeePhotoSrc(member.id, member.profilePhotoUrl)}
+                seed={seedFor(member.id)}
+                size="sm"
+                className="h-6 w-6 text-[11px]"
+              />
               {member.name}
             </Link>
           </li>

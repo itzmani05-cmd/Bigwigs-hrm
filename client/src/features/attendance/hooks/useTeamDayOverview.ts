@@ -10,7 +10,11 @@ import { useQuery } from '@tanstack/react-query'
 import { useState } from 'react'
 
 /** Day view figures: how many are in, late or absent, and who has not checked in. */
-export const useTeamDayOverview = (filters: TeamAttendanceFiltersState, period: TeamPeriod, employees: Employee[] | undefined) => {
+export const useTeamDayOverview = (
+  filters: TeamAttendanceFiltersState,
+  period: TeamPeriod,
+  employees: Employee[] | undefined,
+) => {
   const { view, status, departmentId, shiftId, employeeId, debouncedSearch } = filters
   const { dayKey, rangeKey, range } = period
 
@@ -18,7 +22,17 @@ export const useTeamDayOverview = (filters: TeamAttendanceFiltersState, period: 
     enabled: view === 'day',
     queryKey: ['attendance', 'team-stat', rangeKey, statStatus, debouncedSearch, departmentId, shiftId],
     queryFn: async () =>
-      (await fetchTeamAttendance({ range, page: 1, limit: 1, status: statStatus, search: debouncedSearch || undefined, departmentId: departmentId || undefined, shiftId: shiftId || undefined })).total,
+      (
+        await fetchTeamAttendance({
+          range,
+          page: 1,
+          limit: 1,
+          status: statStatus,
+          search: debouncedSearch || undefined,
+          departmentId: departmentId || undefined,
+          shiftId: shiftId || undefined,
+        })
+      ).total,
   })
   const presentQuery = useQuery(statQuery('PRESENT'))
   const lateQuery = useQuery(statQuery('LATE'))
@@ -82,7 +96,15 @@ export const useTeamDayOverview = (filters: TeamAttendanceFiltersState, period: 
     absent: absentQuery.isLoading,
     records: dayRecords.isLoading,
   }
-  return { counts, loading, dayItems: dayRecords.data?.items ?? [], notCheckedInAll, notCheckedIn, notCheckedInShown, setNotCheckedInShown }
+  return {
+    counts,
+    loading,
+    dayItems: dayRecords.data?.items ?? [],
+    notCheckedInAll,
+    notCheckedIn,
+    notCheckedInShown,
+    setNotCheckedInShown,
+  }
 }
 
 export type TeamDayOverview = ReturnType<typeof useTeamDayOverview>

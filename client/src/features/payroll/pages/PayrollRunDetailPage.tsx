@@ -52,10 +52,18 @@ const PayrollRunDetailContent = ({ runId }: { runId: string }) => {
           </div>
         </div>
         <dl className="grid grid-cols-1 gap-4 border-t border-border-base bg-surface-container-low/50 px-5 py-4 sm:grid-cols-2 lg:grid-cols-4">
-          <MetaItem icon={CalendarDays} label="Period" value={`${formatDate(run.periodStart)} – ${formatDate(run.periodEnd)}`} />
+          <MetaItem
+            icon={CalendarDays}
+            label="Period"
+            value={`${formatDate(run.periodStart)} – ${formatDate(run.periodEnd)}`}
+          />
           <MetaItem icon={Scale} label="LOP basis" value={LOP_METHOD_LABEL[run.lopCalculationMethod]} />
           <MetaItem icon={Wallet} label="Pay date" value={run.payDate ? formatDate(run.payDate) : '—'} />
-          <MetaItem icon={ShieldCheck} label="Statutory rules" value={run.statutoryRuleVersion ? run.statutoryRuleVersion.split(/\s+/).join(' · ') : '—'} />
+          <MetaItem
+            icon={ShieldCheck}
+            label="Statutory rules"
+            value={run.statutoryRuleVersion ? run.statutoryRuleVersion.split(/\s+/).join(' · ') : '—'}
+          />
         </dl>
         <div className="border-t border-border-base px-5 py-5">
           <Timeline run={run} />

@@ -1,4 +1,11 @@
-import { MONTHS, endSalary, fetchPayrollEmployee, formatInr, removeSalary, type PayrollEmployeeDetail } from '@/features/payroll/api/payroll'
+import {
+  MONTHS,
+  endSalary,
+  fetchPayrollEmployee,
+  formatInr,
+  removeSalary,
+  type PayrollEmployeeDetail,
+} from '@/features/payroll/api/payroll'
 import { AmountRow, dangerButtonClass, inputClass, primaryButtonClass } from '@/features/payroll/components/ui'
 import { getApiErrorMessage, toastApiError } from '@/shared/api/client'
 import Badge from '@/shared/components/ui/Badge'
@@ -89,7 +96,12 @@ export const EmployeeSalaryDrawer = ({
                   Last day on payroll. They won&apos;t be included in runs after this date.
                 </p>
                 <div className="flex gap-2">
-                  <input type="date" value={endDate} onChange={(e) => setEndDate(e.target.value)} className={inputClass} />
+                  <input
+                    type="date"
+                    value={endDate}
+                    onChange={(e) => setEndDate(e.target.value)}
+                    className={inputClass}
+                  />
                   <button
                     type="button"
                     disabled={!endDate || endMutation.isPending}
@@ -108,7 +120,10 @@ export const EmployeeSalaryDrawer = ({
                 <div className="mt-2 space-y-1.5 rounded-surface border border-border-base bg-surface-container-lowest shadow-sm p-4">
                   <AmountRow label="Structure" value={current.salaryStructure.name} />
                   <AmountRow label="Monthly gross" value={formatInr(current.monthlyGross)} />
-                  <AmountRow label="Monthly CTC" value={current.monthlyCtc !== null ? formatInr(current.monthlyCtc) : '—'} />
+                  <AmountRow
+                    label="Monthly CTC"
+                    value={current.monthlyCtc !== null ? formatInr(current.monthlyCtc) : '—'}
+                  />
                   <AmountRow label="Since" value={formatDate(current.effectiveFrom)} />
                   {current.breakdown && (
                     <div className="mt-2 space-y-1.5 border-t border-dashed border-border-base pt-2">
@@ -138,7 +153,8 @@ export const EmployeeSalaryDrawer = ({
                           {formatInr(salary.monthlyGross)} · {salary.salaryStructure.name}
                         </p>
                         <p className="text-xs text-on-surface-variant">
-                          {formatDate(salary.effectiveFrom)} – {salary.effectiveTo ? formatDate(salary.effectiveTo) : 'Present'}
+                          {formatDate(salary.effectiveFrom)} –{' '}
+                          {salary.effectiveTo ? formatDate(salary.effectiveTo) : 'Present'}
                           {salary.reason ? ` · ${salary.reason}` : ''}
                         </p>
                       </div>
@@ -149,7 +165,8 @@ export const EmployeeSalaryDrawer = ({
                           onClick={async () => {
                             const ok = await confirm({
                               title: 'Remove this salary revision?',
-                              message: 'Only revisions that payroll has not been run on can be removed. The previous salary continues.',
+                              message:
+                                'Only revisions that payroll has not been run on can be removed. The previous salary continues.',
                               confirmLabel: 'Remove',
                               tone: 'danger',
                             })

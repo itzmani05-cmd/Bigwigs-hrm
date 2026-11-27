@@ -34,7 +34,11 @@ describe('celebrationsForDay', () => {
   })
 
   it('wishes everyone with a birthday today in one line', () => {
-    const result = celebrationsForDay('2026-03-14', [], [birthday('Anisha', 3, 14), birthday('Ravi', 3, 14), birthday('Meera', 3, 15)])
+    const result = celebrationsForDay(
+      '2026-03-14',
+      [],
+      [birthday('Anisha', 3, 14), birthday('Ravi', 3, 14), birthday('Meera', 3, 15)],
+    )
     expect(result.map((item) => item.text)).toEqual(['Happy Birthday, Anisha and Ravi!'])
   })
 

@@ -11,7 +11,11 @@ export const createTestQueryClient = () =>
 /** Renders inside the providers most screens need: React Query and a router. */
 export const renderWithProviders = (
   ui: ReactElement,
-  { route = '/', queryClient = createTestQueryClient(), ...options }: RenderOptions & { route?: string; queryClient?: QueryClient } = {},
+  {
+    route = '/',
+    queryClient = createTestQueryClient(),
+    ...options
+  }: RenderOptions & { route?: string; queryClient?: QueryClient } = {},
 ) => {
   const Wrapper = ({ children }: { children: ReactNode }) => (
     <QueryClientProvider client={queryClient}>

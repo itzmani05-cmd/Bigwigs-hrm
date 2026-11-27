@@ -1,4 +1,12 @@
-import { calculateRun, deleteRun, exportRun, markPaymentsPaid, publishPayslips, runAction, type RunDetail } from '@/features/payroll/api/payroll'
+import {
+  calculateRun,
+  deleteRun,
+  exportRun,
+  markPaymentsPaid,
+  publishPayslips,
+  runAction,
+  type RunDetail,
+} from '@/features/payroll/api/payroll'
 import { toastApiError } from '@/shared/api/client'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { useNavigate } from 'react-router-dom'
@@ -23,7 +31,9 @@ export const usePayrollRunActions = (runId: string, run: RunDetail | undefined) 
     onSuccess: ({ run, calculated, skipped }) => {
       refresh(run)
       if (skipped.length) {
-        toast.warning(`Calculated ${calculated} employee(s). Skipped ${skipped.length}: ${skipped.map((s) => `${s.name} (${s.reason})`).join('; ')}`)
+        toast.warning(
+          `Calculated ${calculated} employee(s). Skipped ${skipped.length}: ${skipped.map((s) => `${s.name} (${s.reason})`).join('; ')}`,
+        )
       } else {
         toast.success(`Calculated payroll for ${calculated} employee(s)`)
       }
@@ -34,7 +44,14 @@ export const usePayrollRunActions = (runId: string, run: RunDetail | undefined) 
     mutationFn: (action: 'approve' | 'reopen' | 'finalize' | 'cancel') => runAction(runId, action),
     onSuccess: (run, action) => {
       refresh(run)
-      toast.success({ approve: 'Payroll approved', reopen: 'Payroll reopened', finalize: 'Payroll finalized', cancel: 'Payroll cancelled' }[action])
+      toast.success(
+        {
+          approve: 'Payroll approved',
+          reopen: 'Payroll reopened',
+          finalize: 'Payroll finalized',
+          cancel: 'Payroll cancelled',
+        }[action],
+      )
     },
     onError: (err) => toastApiError(err, 'Could not update the payroll run.'),
   })
@@ -71,7 +88,11 @@ export const usePayrollRunActions = (runId: string, run: RunDetail | undefined) 
   })
 
   const busy =
-    calculateMutation.isPending || actionMutation.isPending || payMutation.isPending || publishMutation.isPending || deleteMutation.isPending
+    calculateMutation.isPending ||
+    actionMutation.isPending ||
+    payMutation.isPending ||
+    publishMutation.isPending ||
+    deleteMutation.isPending
 
   return { calculateMutation, actionMutation, payMutation, publishMutation, deleteMutation, exportMutation, busy }
 }

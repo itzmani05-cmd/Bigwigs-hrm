@@ -42,7 +42,16 @@ interface ChartCardProps {
 }
 
 /** A titled card around one chart, with loading and empty states built in. */
-const ChartCard = ({ title, insight, actions, loading, empty, heightClass = 'h-72', className = '', children }: ChartCardProps) => (
+const ChartCard = ({
+  title,
+  insight,
+  actions,
+  loading,
+  empty,
+  heightClass = 'h-72',
+  className = '',
+  children,
+}: ChartCardProps) => (
   <Card className={className}>
     <div className="flex flex-wrap items-start justify-between gap-2">
       <div className="min-w-0">
@@ -52,7 +61,13 @@ const ChartCard = ({ title, insight, actions, loading, empty, heightClass = 'h-7
       {actions}
     </div>
     <div className={`mt-4 ${heightClass}`}>
-      {loading ? <ChartSkeleton className={heightClass} /> : empty ? <ChartEmpty {...empty} heightClass={heightClass} /> : children}
+      {loading ? (
+        <ChartSkeleton className={heightClass} />
+      ) : empty ? (
+        <ChartEmpty {...empty} heightClass={heightClass} />
+      ) : (
+        children
+      )}
     </div>
   </Card>
 )

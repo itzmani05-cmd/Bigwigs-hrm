@@ -18,7 +18,7 @@ export const MetaItem = ({ icon: Icon, label, value }: { icon: LucideIcon; label
   </div>
 )
 
-export const Progress =({ value, total, tone }: { value: number; total: number; tone: string }) => (
+export const Progress = ({ value, total, tone }: { value: number; total: number; tone: string }) => (
   <div className="mt-3 h-2 overflow-hidden rounded-full bg-surface-container-high">
     <GrowBar className={`h-full rounded-full ${tone}`} style={{ width: `${total ? (value / total) * 100 : 0}%` }} />
   </div>
@@ -28,7 +28,8 @@ export const Timeline = ({ run }: { run: RunDetail }) => {
   const steps = run.timeline.steps
   const currentIndex = steps.indexOf(run.timeline.current)
   const done = run.timeline.current === 'COMPLETED'
-  const stateOf = (index: number) => (done || index < currentIndex ? 'done' : index === currentIndex ? 'current' : 'upcoming')
+  const stateOf = (index: number) =>
+    done || index < currentIndex ? 'done' : index === currentIndex ? 'current' : 'upcoming'
   const lineTone = (state: string) => (state === 'upcoming' ? 'bg-border-base' : 'bg-success')
   const listRef = useRef<HTMLOListElement>(null)
   useStepperFill(listRef)
@@ -37,17 +38,29 @@ export const Timeline = ({ run }: { run: RunDetail }) => {
       {steps.map((step, index) => {
         const state = stateOf(index)
         return (
-          <li key={step} className="flex items-start gap-3 lg:flex-1 lg:flex-col lg:items-center lg:gap-3 lg:text-center" aria-current={state === 'current' ? 'step' : undefined}>
+          <li
+            key={step}
+            className="flex items-start gap-3 lg:flex-1 lg:flex-col lg:items-center lg:gap-3 lg:text-center"
+            aria-current={state === 'current' ? 'step' : undefined}
+          >
             <div className="hidden w-full items-center lg:flex">
-              <span data-fill={index > 0 && state !== 'upcoming' ? 'line' : undefined} className={`h-0.5 flex-1 ${index === 0 ? 'bg-transparent' : lineTone(state)}`} />
+              <span
+                data-fill={index > 0 && state !== 'upcoming' ? 'line' : undefined}
+                className={`h-0.5 flex-1 ${index === 0 ? 'bg-transparent' : lineTone(state)}`}
+              />
               <StepDot state={state} index={index} />
-              <span data-fill={index < steps.length - 1 && state === 'done' ? 'line' : undefined} className={`h-0.5 flex-1 ${index === steps.length - 1 ? 'bg-transparent' : lineTone(state === 'done' ? 'done' : 'upcoming')}`} />
+              <span
+                data-fill={index < steps.length - 1 && state === 'done' ? 'line' : undefined}
+                className={`h-0.5 flex-1 ${index === steps.length - 1 ? 'bg-transparent' : lineTone(state === 'done' ? 'done' : 'upcoming')}`}
+              />
             </div>
             <div className="lg:hidden">
               <StepDot state={state} index={index} />
             </div>
             <div className="min-w-0 lg:px-2">
-              <p className={`text-sm font-semibold ${state === 'upcoming' ? 'text-on-surface-variant' : 'text-on-surface'}`}>
+              <p
+                className={`text-sm font-semibold ${state === 'upcoming' ? 'text-on-surface-variant' : 'text-on-surface'}`}
+              >
                 {TIMELINE_LABEL[step]?.label ?? step}
               </p>
               <p className="text-xs leading-snug text-on-surface-variant">{TIMELINE_LABEL[step]?.description}</p>

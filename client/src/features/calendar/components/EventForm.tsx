@@ -64,7 +64,8 @@ const EventForm = ({ event, onSaved, onCancel }: EventFormProps) => {
   })
 
   const mutation = useMutation({
-    mutationFn: (values: EventFormValues) => (event ? updateEvent(event.id, toInput(values)) : createEvent(toInput(values))),
+    mutationFn: (values: EventFormValues) =>
+      event ? updateEvent(event.id, toInput(values)) : createEvent(toInput(values)),
     onSuccess: (saved) => {
       invalidateCalendar(queryClient)
       toast.success(event ? 'Event updated' : 'Event added')
@@ -73,7 +74,8 @@ const EventForm = ({ event, onSaved, onCancel }: EventFormProps) => {
     onError: (error) => toastApiError(error, event ? 'Could not update the event.' : 'Could not add the event.'),
   })
 
-  const firstError = errors.title?.message || errors.startAt?.message || errors.endAt?.message || errors.location?.message
+  const firstError =
+    errors.title?.message || errors.startAt?.message || errors.endAt?.message || errors.location?.message
 
   return (
     <form
@@ -91,7 +93,11 @@ const EventForm = ({ event, onSaved, onCancel }: EventFormProps) => {
           <input type="datetime-local" className={inputClass} {...register('endAt')} />
         </label>
       </div>
-      <input className={inputClass} placeholder="Location (optional) — e.g. Cafeteria, Zoom link" {...register('location')} />
+      <input
+        className={inputClass}
+        placeholder="Location (optional) — e.g. Cafeteria, Zoom link"
+        {...register('location')}
+      />
       <textarea
         className={`${inputClass} resize-none`}
         rows={2}

@@ -45,10 +45,14 @@ const NotificationItem = ({ notification, onOpen, onMarkRead, compact = false }:
         </span>
         <span className="min-w-0 flex-1 pr-8">
           <span className="flex items-center gap-2">
-            <span className={`line-clamp-2 text-sm text-on-surface ${unread ? 'font-semibold' : 'font-medium'}`}>{notification.title}</span>
+            <span className={`line-clamp-2 text-sm text-on-surface ${unread ? 'font-semibold' : 'font-medium'}`}>
+              {notification.title}
+            </span>
           </span>
           {notification.body && (
-            <span className={`mt-0.5 block text-[13px] leading-snug text-on-surface-variant ${compact ? 'line-clamp-2' : 'line-clamp-3'}`}>
+            <span
+              className={`mt-0.5 block text-[13px] leading-snug text-on-surface-variant ${compact ? 'line-clamp-2' : 'line-clamp-3'}`}
+            >
               {notification.body}
             </span>
           )}
@@ -65,7 +69,10 @@ const NotificationItem = ({ notification, onOpen, onMarkRead, compact = false }:
 
       {unread && (
         <span className="pointer-events-none absolute right-4 top-4 flex items-center">
-          <span className="h-2 w-2 rounded-full bg-primary transition-opacity group-hover:opacity-0 group-focus-within:opacity-0" aria-hidden="true" />
+          <span
+            className="h-2 w-2 rounded-full bg-primary transition-opacity group-hover:opacity-0 group-focus-within:opacity-0"
+            aria-hidden="true"
+          />
         </span>
       )}
       {unread && onMarkRead && (

@@ -20,7 +20,10 @@ import type { Holiday } from '@/shared/types/api'
 const EmployeeDashboard = () => {
   const { hasPermission } = useAuth()
   // Same request the holidays card makes, so this costs nothing extra.
-  const holidays = useQuery({ queryKey: ['holidays'], queryFn: async () => (await api.get<Holiday[]>('/holidays')).data })
+  const holidays = useQuery({
+    queryKey: ['holidays'],
+    queryFn: async () => (await api.get<Holiday[]>('/holidays')).data,
+  })
   const todayKey = dayKey(new Date())
   const nextHoliday = (holidays.data ?? [])
     .filter((holiday) => holiday.isActive && holiday.holidayDate.slice(0, 10) >= todayKey)
@@ -35,7 +38,13 @@ const EmployeeDashboard = () => {
     <div className="space-y-6">
       <DashboardGreeting
         subtitle={subtitle}
-        actions={hasPermission('leave-requests:apply') ? <ActionLink to="/leave" primary>Request leave</ActionLink> : undefined}
+        actions={
+          hasPermission('leave-requests:apply') ? (
+            <ActionLink to="/leave" primary>
+              Request leave
+            </ActionLink>
+          ) : undefined
+        }
       />
 
       <EmployeeAttentionBar />

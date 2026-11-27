@@ -119,10 +119,18 @@ const PhotoCropModal = ({ file, onCancel, onConfirm }: PhotoCropModalProps) => {
   }
 
   return (
-    <Modal title="Adjust your photo" subtitle="Drag the photo to move it, use the slider to zoom." onClose={onCancel} widthClassName="max-w-sm" dimBackdrop={false}>
+    <Modal
+      title="Adjust your photo"
+      subtitle="Drag the photo to move it, use the slider to zoom."
+      onClose={onCancel}
+      widthClassName="max-w-sm"
+      dimBackdrop={false}
+    >
       <div className="flex flex-col items-center gap-4">
         {failed ? (
-          <p className="py-8 text-center text-sm text-danger-text">This image could not be opened. Try a different file.</p>
+          <p className="py-8 text-center text-sm text-danger-text">
+            This image could not be opened. Try a different file.
+          </p>
         ) : (
           <div
             role="group"
@@ -140,7 +148,9 @@ const PhotoCropModal = ({ file, onCancel, onConfirm }: PhotoCropModalProps) => {
               ref={imageRef}
               alt=""
               draggable={false}
-              onLoad={(event) => setNatural({ w: event.currentTarget.naturalWidth, h: event.currentTarget.naturalHeight })}
+              onLoad={(event) =>
+                setNatural({ w: event.currentTarget.naturalWidth, h: event.currentTarget.naturalHeight })
+              }
               onError={() => setFailed(true)}
               style={{
                 width,

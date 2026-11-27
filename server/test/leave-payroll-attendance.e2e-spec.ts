@@ -243,7 +243,11 @@ suite('Leave, attendance and payroll together (e2e)', () => {
       absentDays: 0,
       unpaidLeaveDays: 3,
     });
-    expect(fay.sources).toEqual(['UNPAID_LEAVE', 'UNPAID_LEAVE', 'UNPAID_LEAVE']);
+    expect(fay.sources).toEqual([
+      'UNPAID_LEAVE',
+      'UNPAID_LEAVE',
+      'UNPAID_LEAVE',
+    ]);
     expect(fay.lopAmount).toBe(gus.lopAmount); // 3 days either way, never 6
   });
 

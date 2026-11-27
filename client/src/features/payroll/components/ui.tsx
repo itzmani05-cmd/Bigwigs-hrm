@@ -54,4 +54,3 @@ export const AmountRow = ({ label, value, strong }: { label: ReactNode; value: R
     <span className={strong ? '' : 'font-semibold text-on-surface'}>{value}</span>
   </div>
 )
-

@@ -1,4 +1,4 @@
-@import "tailwindcss";
+@import 'tailwindcss';
 
 @theme {
   /* Typography families: Inter (UI), Manrope (headings), Roboto Mono (IDs, amounts, codes). */
@@ -408,30 +408,60 @@ body {
 
 /* Tighter, bolder headings; aligned digits in tables so figures line up. */
 @layer base {
-  h1, h2, h3, h4 {
+  h1,
+  h2,
+  h3,
+  h4 {
     font-family: var(--font-heading);
     letter-spacing: -0.015em;
   }
 
-  h1 { font-size: 24px; font-weight: 700; line-height: 32px; }
-  h2 { font-size: 18px; font-weight: 600; line-height: 26px; }
-  h3, h4 { font-size: 15px; font-weight: 600; line-height: 22px; }
+  h1 {
+    font-size: 24px;
+    font-weight: 700;
+    line-height: 32px;
+  }
+  h2 {
+    font-size: 18px;
+    font-weight: 600;
+    line-height: 26px;
+  }
+  h3,
+  h4 {
+    font-size: 15px;
+    font-weight: 600;
+    line-height: 22px;
+  }
 
   /* Form controls inherit the UI font instead of browser defaults. */
-  button, input, select, textarea, optgroup {
+  button,
+  input,
+  select,
+  textarea,
+  optgroup {
     font-family: inherit;
   }
 
-  button { font-weight: 600; }
-  label { font-weight: 500; }
+  button {
+    font-weight: 600;
+  }
+  label {
+    font-weight: 500;
+  }
 
-  table { font-size: 13px; }
+  table {
+    font-size: 13px;
+  }
 
-  td, th {
+  td,
+  th {
     font-variant-numeric: tabular-nums;
   }
 
-  code, kbd, samp, pre {
+  code,
+  kbd,
+  samp,
+  pre {
     font-family: var(--font-mono);
     font-variant-numeric: tabular-nums;
     letter-spacing: 0;
@@ -509,10 +539,18 @@ select:focus-visible {
  */
 .table-scroll {
   background:
-    linear-gradient(to right, var(--color-surface-container-lowest) 30%, transparent) left center / 40px 100% no-repeat local,
-    linear-gradient(to left, var(--color-surface-container-lowest) 30%, transparent) right center / 40px 100% no-repeat local,
-    radial-gradient(farthest-side at 0 50%, color-mix(in oklab, var(--color-on-surface) 16%, transparent), transparent) left center / 14px 100% no-repeat scroll,
-    radial-gradient(farthest-side at 100% 50%, color-mix(in oklab, var(--color-on-surface) 16%, transparent), transparent) right center / 14px 100% no-repeat scroll;
+    linear-gradient(to right, var(--color-surface-container-lowest) 30%, transparent) left center / 40px 100% no-repeat
+      local,
+    linear-gradient(to left, var(--color-surface-container-lowest) 30%, transparent) right center / 40px 100% no-repeat
+      local,
+    radial-gradient(farthest-side at 0 50%, color-mix(in oklab, var(--color-on-surface) 16%, transparent), transparent)
+      left center / 14px 100% no-repeat scroll,
+    radial-gradient(
+        farthest-side at 100% 50%,
+        color-mix(in oklab, var(--color-on-surface) 16%, transparent),
+        transparent
+      )
+      right center / 14px 100% no-repeat scroll;
 }
 
 /* The logo artwork has dark navy lettering; in dark mode sit it on a light chip so it stays legible. */
@@ -524,8 +562,12 @@ select:focus-visible {
 
 /* Branded loading screen: logo + a progress line sweeping left to right. */
 @keyframes splash-slide {
-  0% { transform: translateX(-100%); }
-  100% { transform: translateX(350%); }
+  0% {
+    transform: translateX(-100%);
+  }
+  100% {
+    transform: translateX(350%);
+  }
 }
 
 .splash-screen {
@@ -666,66 +708,228 @@ tbody tr:hover {
   --motion-slow: 400ms;
   --motion-ease: cubic-bezier(0.22, 1, 0.36, 1);
 }
-@keyframes anim-fade { from { opacity: 0; } to { opacity: 1; } }
+@keyframes anim-fade {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
 /* Dialog panel: fade + rise 12px. */
-@keyframes anim-pop { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
-@keyframes anim-slide-left { from { transform: translateX(24px); opacity: 0; } to { transform: none; opacity: 1; } }
+@keyframes anim-pop {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes anim-slide-left {
+  from {
+    transform: translateX(24px);
+    opacity: 0;
+  }
+  to {
+    transform: none;
+    opacity: 1;
+  }
+}
 /* Menus, popovers, the notification panel: 0.98 -> 1 from the trigger's corner. */
-@keyframes menu-pop { from { opacity: 0; transform: scale(0.98); } to { opacity: 1; transform: none; } }
+@keyframes menu-pop {
+  from {
+    opacity: 0;
+    transform: scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
 /* A number that just changed on live data. */
-@keyframes count-flash-up { 0% { color: var(--success-fg); } 100% { color: inherit; } }
-@keyframes count-flash-down { 0% { color: var(--danger-fg); } 100% { color: inherit; } }
+@keyframes count-flash-up {
+  0% {
+    color: var(--success-fg);
+  }
+  100% {
+    color: inherit;
+  }
+}
+@keyframes count-flash-down {
+  0% {
+    color: var(--danger-fg);
+  }
+  100% {
+    color: inherit;
+  }
+}
 /* "Now" marker / live session dot. */
-@keyframes live-pulse { 0%, 100% { transform: scale(1); opacity: 1; } 50% { transform: scale(1.15); opacity: 0.65; } }
+@keyframes live-pulse {
+  0%,
+  100% {
+    transform: scale(1);
+    opacity: 1;
+  }
+  50% {
+    transform: scale(1.15);
+    opacity: 0.65;
+  }
+}
 /* Empty-state icon. */
-@keyframes icon-in { from { opacity: 0; transform: scale(0.8); } to { opacity: 1; transform: none; } }
+@keyframes icon-in {
+  from {
+    opacity: 0;
+    transform: scale(0.8);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
 
-.anim-fade { animation: anim-fade 200ms ease-out both; }
-.anim-pop { animation: anim-pop 200ms var(--motion-ease) both; }
-.anim-slide-left { animation: anim-slide-left 220ms var(--motion-ease) both; }
-.menu-pop { transform-origin: var(--origin, top right); animation: menu-pop var(--motion-fast) var(--motion-ease) both; }
-.count-flash-up { animation: count-flash-up 900ms ease-out both; }
-.count-flash-down { animation: count-flash-down 900ms ease-out both; }
-.live-pulse { animation: live-pulse 2s ease-in-out infinite; }
-.icon-in { animation: icon-in 400ms var(--motion-ease) both; }
-:root[data-tab='hidden'] .live-pulse { animation-play-state: paused; }
+.anim-fade {
+  animation: anim-fade 200ms ease-out both;
+}
+.anim-pop {
+  animation: anim-pop 200ms var(--motion-ease) both;
+}
+.anim-slide-left {
+  animation: anim-slide-left 220ms var(--motion-ease) both;
+}
+.menu-pop {
+  transform-origin: var(--origin, top right);
+  animation: menu-pop var(--motion-fast) var(--motion-ease) both;
+}
+.count-flash-up {
+  animation: count-flash-up 900ms ease-out both;
+}
+.count-flash-down {
+  animation: count-flash-down 900ms ease-out both;
+}
+.live-pulse {
+  animation: live-pulse 2s ease-in-out infinite;
+}
+.icon-in {
+  animation: icon-in 400ms var(--motion-ease) both;
+}
+:root[data-tab='hidden'] .live-pulse {
+  animation-play-state: paused;
+}
 
 /* Route change in AppShell: content fades and rises 6px; the sidebar and top bar stay still. */
-@keyframes route-enter { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
-.route-enter { animation: route-enter var(--motion-base) var(--motion-ease) both; }
+@keyframes route-enter {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+.route-enter {
+  animation: route-enter var(--motion-base) var(--motion-ease) both;
+}
 
 /* Press feedback on buttons (no bounce); lift on cards that are clickable. */
-:root:not([data-motion='reduce']) button:not(:disabled):active { transform: scale(0.97); }
-.card-lift { transition: transform var(--motion-fast) var(--motion-ease), box-shadow var(--motion-fast) var(--motion-ease); }
-:root:not([data-motion='reduce']) .card-lift:hover { transform: translateY(-2px); box-shadow: var(--shadow-md); }
+:root:not([data-motion='reduce']) button:not(:disabled):active {
+  transform: scale(0.97);
+}
+.card-lift {
+  transition:
+    transform var(--motion-fast) var(--motion-ease),
+    box-shadow var(--motion-fast) var(--motion-ease);
+}
+:root:not([data-motion='reduce']) .card-lift:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-md);
+}
 
 /* Staggered entrance: children rise in 60ms apart (set --i per child for custom order). */
-@keyframes stagger-in { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
-.stagger > * { animation: stagger-in 420ms cubic-bezier(0.16, 1, 0.3, 1) both; animation-delay: calc(var(--i, 0) * 60ms); }
+@keyframes stagger-in {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+.stagger > * {
+  animation: stagger-in 420ms cubic-bezier(0.16, 1, 0.3, 1) both;
+  animation-delay: calc(var(--i, 0) * 60ms);
+}
 
 /* Pulsing dot at the end of a sparkline. */
-@keyframes spark-ping { 0% { transform: scale(1); opacity: 0.6; } 100% { transform: scale(2.6); opacity: 0; } }
-.spark-ping { transform-box: fill-box; transform-origin: center; animation: spark-ping 1800ms ease-out infinite; animation-delay: 1400ms; }
+@keyframes spark-ping {
+  0% {
+    transform: scale(1);
+    opacity: 0.6;
+  }
+  100% {
+    transform: scale(2.6);
+    opacity: 0;
+  }
+}
+.spark-ping {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: spark-ping 1800ms ease-out infinite;
+  animation-delay: 1400ms;
+}
 
 /* Reduced motion (the system setting or the in-app switch, mirrored on <html data-motion>): entrances become a quick fade, everything else stops. */
-@keyframes reduced-fade { from { opacity: 0; } to { opacity: 1; } }
+@keyframes reduced-fade {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
 @media (prefers-reduced-motion: reduce) {
-  .anim-pop, .anim-slide-left, .route-enter, .menu-pop, .icon-in { animation: reduced-fade 120ms linear both; }
-  .stagger > *, .spark-ping, .live-pulse, .count-flash-up, .count-flash-down { animation: none; }
-  .anim-fade { animation-duration: 120ms; }
+  .anim-pop,
+  .anim-slide-left,
+  .route-enter,
+  .menu-pop,
+  .icon-in {
+    animation: reduced-fade 120ms linear both;
+  }
+  .stagger > *,
+  .spark-ping,
+  .live-pulse,
+  .count-flash-up,
+  .count-flash-down {
+    animation: none;
+  }
+  .anim-fade {
+    animation-duration: 120ms;
+  }
 }
 :root[data-motion='reduce'] .anim-pop,
 :root[data-motion='reduce'] .anim-slide-left,
 :root[data-motion='reduce'] .route-enter,
 :root[data-motion='reduce'] .menu-pop,
-:root[data-motion='reduce'] .icon-in { animation: reduced-fade 120ms linear both; }
+:root[data-motion='reduce'] .icon-in {
+  animation: reduced-fade 120ms linear both;
+}
 :root[data-motion='reduce'] .stagger > *,
 :root[data-motion='reduce'] .spark-ping,
 :root[data-motion='reduce'] .live-pulse,
 :root[data-motion='reduce'] .count-flash-up,
-:root[data-motion='reduce'] .count-flash-down { animation: none; }
-:root[data-motion='reduce'] .anim-fade { animation-duration: 120ms; }
-:root[data-motion='reduce'] .skeleton::after { animation: none; display: none; }
+:root[data-motion='reduce'] .count-flash-down {
+  animation: none;
+}
+:root[data-motion='reduce'] .anim-fade {
+  animation-duration: 120ms;
+}
+:root[data-motion='reduce'] .skeleton::after {
+  animation: none;
+  display: none;
+}
 
 /* Wide-table wrappers scroll sideways only; without this a sub-pixel of vertical overflow (from the page zoom) shows a stray vertical scrollbar. */
 .table-scroll:not([class*='overflow-y']) {
@@ -787,11 +991,17 @@ tbody tr:hover {
   grid-template-columns: repeat(var(--cols), minmax(0, 1fr));
 }
 @media (max-width: 1199px) {
-  .stat-strip-grid { grid-template-columns: repeat(var(--cols-md), minmax(0, 1fr)); }
+  .stat-strip-grid {
+    grid-template-columns: repeat(var(--cols-md), minmax(0, 1fr));
+  }
 }
 @media (max-width: 639px) {
-  .stat-strip-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .stat-value { font-size: 28px; }
+  .stat-strip-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .stat-value {
+    font-size: 28px;
+  }
 }
 .stat-tile {
   display: flex;
@@ -803,24 +1013,65 @@ tbody tr:hover {
   border-top: 1px solid var(--stat-divider);
   color: var(--stat-text);
 }
-a.stat-tile:hover { background: var(--stat-hover); }
-a.stat-tile:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+a.stat-tile:hover {
+  background: var(--stat-hover);
+}
+a.stat-tile:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
+}
 .stat-label {
-  font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.07em; color: var(--stat-label);
-  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  font-size: 11px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.07em;
+  color: var(--stat-label);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 .stat-value {
-  font-size: 36px; font-weight: 500; line-height: 1; letter-spacing: -0.03em; color: var(--stat-text);
-  font-variant-numeric: tabular-nums; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  font-size: 36px;
+  font-weight: 500;
+  line-height: 1;
+  letter-spacing: -0.03em;
+  color: var(--stat-text);
+  font-variant-numeric: tabular-nums;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
-.stat-chip { font-size: 12px; font-weight: 600; padding: 3px 8px; border-radius: 999px; white-space: nowrap; }
-.stat-note { font-size: 12px; color: var(--stat-label); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.stat-chip {
+  font-size: 12px;
+  font-weight: 600;
+  padding: 3px 8px;
+  border-radius: 999px;
+  white-space: nowrap;
+}
+.stat-note {
+  font-size: 12px;
+  color: var(--stat-label);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
 
 /* ---- Sidebar rail items: a violet ring for keyboard focus only ---- */
-.rail-item:focus { outline: none; }
-.rail-item:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
-.menu-row:focus { outline: none; }
-.menu-row:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+.rail-item:focus {
+  outline: none;
+}
+.rail-item:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+.menu-row:focus {
+  outline: none;
+}
+.menu-row:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
+}
 
 /*
  * Employee profile tabs: the same soft look as the redesigned Overview (20px cards, hairline borders,
@@ -833,7 +1084,10 @@ a.stat-tile:focus-visible { outline: 2px solid var(--accent); outline-offset: -2
   --shadow-sm: none;
   --shadow-md: none;
 }
-.profile-soft table thead th { font-size: 11px; letter-spacing: 0.07em; }
+.profile-soft table thead th {
+  font-size: 11px;
+  letter-spacing: 0.07em;
+}
 
 /* A form shown read-only reads as label / value pairs: the disabled controls lose their box. */
 .kv-readonly input:disabled,
@@ -852,6 +1106,17 @@ a.stat-tile:focus-visible { outline: 2px solid var(--accent); outline-offset: -2
   color: var(--color-on-surface);
   -webkit-text-fill-color: currentColor;
 }
-.kv-readonly input:disabled::placeholder { color: var(--text-muted); font-weight: 400; opacity: 1; -webkit-text-fill-color: var(--text-muted); }
-.kv-readonly input[type='date']:disabled::-webkit-calendar-picker-indicator { display: none; }
-.kv-readonly select:disabled:has(option[value='']:checked) { color: var(--text-muted); font-weight: 400; -webkit-text-fill-color: var(--text-muted); }
+.kv-readonly input:disabled::placeholder {
+  color: var(--text-muted);
+  font-weight: 400;
+  opacity: 1;
+  -webkit-text-fill-color: var(--text-muted);
+}
+.kv-readonly input[type='date']:disabled::-webkit-calendar-picker-indicator {
+  display: none;
+}
+.kv-readonly select:disabled:has(option[value='']:checked) {
+  color: var(--text-muted);
+  font-weight: 400;
+  -webkit-text-fill-color: var(--text-muted);
+}

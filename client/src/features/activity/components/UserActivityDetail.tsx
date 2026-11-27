@@ -2,7 +2,12 @@ import { keepPreviousData, useQuery } from '@tanstack/react-query'
 import { formatDistanceToNow } from 'date-fns'
 import { useState } from 'react'
 import { getApiErrorMessage } from '@/shared/api/client'
-import { fetchUserActivity, fetchUserSessions, formatDuration, type PresenceStatus } from '@/features/activity/api/activity'
+import {
+  fetchUserActivity,
+  fetchUserSessions,
+  formatDuration,
+  type PresenceStatus,
+} from '@/features/activity/api/activity'
 import { formatDateTime } from '@/shared/utils/format'
 import { Card, CardHeader } from '@/shared/components/ui/Card'
 import { ListSkeleton } from '@/shared/components/ui/Skeleton'

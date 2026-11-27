@@ -29,7 +29,11 @@ export const STATUS_VIEW: Record<string, { label: string; className: string; dot
   PRESENT: { label: 'On time', className: 'bg-success/10 text-success-text', dot: 'var(--success-dot)' },
   LATE: { label: 'Late', className: 'bg-warning/15 text-warning-text', dot: 'var(--warning-dot)' },
   ABSENT: { label: 'Absent', className: 'bg-danger/10 text-danger-text', dot: 'var(--danger-dot)' },
-  EARLY_CHECKOUT: { label: 'Early checkout', className: 'bg-on-surface-variant/10 text-on-surface-variant', dot: 'var(--neutral-dot)' },
+  EARLY_CHECKOUT: {
+    label: 'Early checkout',
+    className: 'bg-on-surface-variant/10 text-on-surface-variant',
+    dot: 'var(--neutral-dot)',
+  },
 }
 
 export const ATTENTION_RANK: Record<string, number> = { ABSENT: 0, LATE: 1, EARLY_CHECKOUT: 2 }

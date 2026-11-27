@@ -2,8 +2,13 @@ import { useReduceAnimationsSetting } from '@/shared/hooks/useReducedMotion'
 
 /** The switch itself: a small toggle that carries its own state label for assistive tech. */
 const Toggle = ({ on }: { on: boolean }) => (
-  <span aria-hidden="true" className={`relative inline-flex h-5 w-9 shrink-0 items-center rounded-full transition-colors duration-150 ${on ? 'bg-accent' : 'bg-border-base'}`}>
-    <span className={`inline-block h-4 w-4 rounded-full bg-on-accent shadow-sm transition-transform duration-150 ${on ? 'translate-x-[18px]' : 'translate-x-0.5'}`} />
+  <span
+    aria-hidden="true"
+    className={`relative inline-flex h-5 w-9 shrink-0 items-center rounded-full transition-colors duration-150 ${on ? 'bg-accent' : 'bg-border-base'}`}
+  >
+    <span
+      className={`inline-block h-4 w-4 rounded-full bg-on-accent shadow-sm transition-transform duration-150 ${on ? 'translate-x-[18px]' : 'translate-x-0.5'}`}
+    />
   </span>
 )
 
@@ -38,7 +43,9 @@ const ReduceAnimationsSwitch = ({ variant = 'card' }: { variant?: 'card' | 'menu
             Reduce animations
           </p>
           <p className="mt-0.5 text-xs text-ink-muted">
-            {systemReduced ? 'Your device already asks for reduced motion, so animations stay off.' : 'Counting numbers, growing bars and sliding panels become simple fades.'}
+            {systemReduced
+              ? 'Your device already asks for reduced motion, so animations stay off.'
+              : 'Counting numbers, growing bars and sliding panels become simple fades.'}
           </p>
         </div>
         <button

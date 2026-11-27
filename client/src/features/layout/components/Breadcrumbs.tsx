@@ -64,7 +64,10 @@ const Breadcrumbs = () => {
                     {crumb.label}
                   </span>
                 ) : (
-                  <Link to={crumb.to} className="block truncate text-on-surface-variant transition-colors hover:text-on-surface">
+                  <Link
+                    to={crumb.to}
+                    className="block truncate text-on-surface-variant transition-colors hover:text-on-surface"
+                  >
                     {crumb.label}
                   </Link>
                 )}

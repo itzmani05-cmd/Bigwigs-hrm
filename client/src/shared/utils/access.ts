@@ -7,8 +7,10 @@ import type { CurrentUserProfile } from '@/shared/types/api'
 export const canManageAssets = (hasPermission: (key: string) => boolean) => hasPermission('assets:read')
 
 /** My Assets — anyone with an employee profile and the self-service permission. */
-export const canUseMyAssets = (hasPermission: (key: string) => boolean, profile: CurrentUserProfile | null | undefined) =>
-  Boolean(profile?.employeeId) && hasPermission('my-assets:read')
+export const canUseMyAssets = (
+  hasPermission: (key: string) => boolean,
+  profile: CurrentUserProfile | null | undefined,
+) => Boolean(profile?.employeeId) && hasPermission('my-assets:read')
 
 /**
  * Invoice & Billing pages and the permission each needs (granted per role on

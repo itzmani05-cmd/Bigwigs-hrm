@@ -1,5 +1,15 @@
 import { Field, SectionTitle, primaryButton } from './setupParts'
-import { BLOOD_GROUPS, GENDERS, RELATIONSHIPS, STATES, digits, mobileDigits, personalSchema, type PersonalForm, type PersonalInfo } from '@/features/onboarding/utils/setupSchemas'
+import {
+  BLOOD_GROUPS,
+  GENDERS,
+  RELATIONSHIPS,
+  STATES,
+  digits,
+  mobileDigits,
+  personalSchema,
+  type PersonalForm,
+  type PersonalInfo,
+} from '@/features/onboarding/utils/setupSchemas'
 import { api, toastApiError } from '@/shared/api/client'
 import { inputClass } from '@/shared/components/ui/formStyles'
 import { useAuth } from '@/shared/context/AuthContext'
@@ -76,7 +86,12 @@ export const PersonalStep = ({ employeeId, onDone }: { employeeId: string; onDon
         permanentAddress: values.sameAddress ? '' : values.permanentAddress,
       })
       const existing = contacts.data?.find((item) => item.isPrimary) ?? contacts.data?.[0]
-      const contact = { name: values.ecName, relationship: values.ecRelationship, phone: values.ecPhone, isPrimary: true }
+      const contact = {
+        name: values.ecName,
+        relationship: values.ecRelationship,
+        phone: values.ecPhone,
+        isPrimary: true,
+      }
       if (existing) await api.patch(`/employees/${employeeId}/emergency-contacts/${existing.id}`, contact)
       else await api.post(`/employees/${employeeId}/emergency-contacts`, contact)
     },
@@ -109,7 +124,9 @@ export const PersonalStep = ({ employeeId, onDone }: { employeeId: string; onDon
               <label
                 key={option}
                 className={`flex-1 cursor-pointer rounded-[8px] py-2 text-center text-sm font-medium transition ${
-                  gender === option ? 'bg-surface-container-lowest text-on-surface shadow-sm' : 'text-on-surface-variant hover:text-on-surface'
+                  gender === option
+                    ? 'bg-surface-container-lowest text-on-surface shadow-sm'
+                    : 'text-on-surface-variant hover:text-on-surface'
                 }`}
               >
                 <input type="radio" value={option} className="sr-only" {...register('gender')} />
@@ -128,8 +145,17 @@ export const PersonalStep = ({ employeeId, onDone }: { employeeId: string; onDon
         </Field>
         <Field label="Mobile number" required error={errors.phone?.message}>
           <div className="flex">
-            <span className="flex items-center rounded-l-control border border-r-0 border-border-base bg-page px-3 text-sm text-on-surface-variant">+91</span>
-            <input type="tel" inputMode="numeric" autoComplete="tel-national" className={`${inputClass} rounded-l-none`} placeholder="98765 43210" {...register('phone')} />
+            <span className="flex items-center rounded-l-control border border-r-0 border-border-base bg-page px-3 text-sm text-on-surface-variant">
+              +91
+            </span>
+            <input
+              type="tel"
+              inputMode="numeric"
+              autoComplete="tel-national"
+              className={`${inputClass} rounded-l-none`}
+              placeholder="98765 43210"
+              {...register('phone')}
+            />
           </div>
         </Field>
         <Field label="Personal email" error={errors.personalEmail?.message}>
@@ -155,11 +181,23 @@ export const PersonalStep = ({ employeeId, onDone }: { employeeId: string; onDon
           </select>
         </Field>
         <Field label="PIN code" required error={errors.postalCode?.message} className="sm:col-span-1">
-          <input inputMode="numeric" maxLength={6} autoComplete="postal-code" className={inputClass} {...register('postalCode')} />
+          <input
+            inputMode="numeric"
+            maxLength={6}
+            autoComplete="postal-code"
+            className={inputClass}
+            {...register('postalCode')}
+          />
         </Field>
       </div>
       <label className="mt-4 flex cursor-pointer items-center gap-2 text-sm text-on-surface-variant">
-        <input type="checkbox" className="h-4 w-4 accent-accent" {...register('sameAddress', { onChange: (event) => event.target.checked && setValue('permanentAddress', '') })} />
+        <input
+          type="checkbox"
+          className="h-4 w-4 accent-accent"
+          {...register('sameAddress', {
+            onChange: (event) => event.target.checked && setValue('permanentAddress', ''),
+          })}
+        />
         Permanent address is the same
       </label>
       {!sameAddress && (
