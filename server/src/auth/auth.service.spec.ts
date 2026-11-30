@@ -25,7 +25,6 @@ const makeService = () => {
     // Active role count: signed-up users with none are still awaiting approval.
     userRole: { count: jest.fn().mockResolvedValue(1), findMany: jest.fn() },
     employee: { findUnique: jest.fn(), update: jest.fn() },
-    bankDetailChangeRequest: { count: jest.fn() },
     policyDocument: { count: jest.fn().mockResolvedValue(0) },
     $transaction: jest.fn().mockResolvedValue([{ email: 'a@x.com' }]),
   };
@@ -372,7 +371,7 @@ describe('AuthService', () => {
       setupCompletedAt: null,
       personalInfo: completeInfo,
       emergencyContacts: [{ id: 'c1' }],
-      bankDetail: null,
+      bankDetail: { id: 'b1' },
       ...over,
     });
 
@@ -421,18 +420,16 @@ describe('AuthService', () => {
         BadRequestException,
       );
 
-      prisma.employee.findUnique.mockResolvedValue(employee());
-      prisma.bankDetailChangeRequest.count.mockResolvedValue(0);
-      await expect(service.completeSetup(user)).rejects.toBeInstanceOf(
-        BadRequestException,
+      prisma.employee.findUnique.mockResolvedValue(
+        employee({ bankDetail: null }),
       );
+      await expect(service.completeSetup(user)).rejects.toThrow(/bank details/);
       expect(prisma.employee.update).not.toHaveBeenCalled();
     });
 
     it('refuses to complete while a company policy is unacknowledged', async () => {
       const { service, prisma } = makeService();
       prisma.employee.findUnique.mockResolvedValue(employee());
-      prisma.bankDetailChangeRequest.count.mockResolvedValue(1);
       prisma.policyDocument.count.mockResolvedValueOnce(2);
       await expect(service.completeSetup(user)).rejects.toBeInstanceOf(
         BadRequestException,
@@ -440,10 +437,9 @@ describe('AuthService', () => {
       expect(prisma.employee.update).not.toHaveBeenCalled();
     });
 
-    it('completes once details are in and bank details are only pending approval', async () => {
+    it('completes once personal and bank details are in', async () => {
       const { service, prisma } = makeService();
       prisma.employee.findUnique.mockResolvedValue(employee());
-      prisma.bankDetailChangeRequest.count.mockResolvedValue(1);
       await service.completeSetup(user);
       expect(prisma.employee.update).toHaveBeenCalledWith({
         where: { id: 'e1' },
@@ -458,7 +454,6 @@ describe('AuthService', () => {
         prisma.employee.findUnique.mockResolvedValue(
           employee({ personalInfo: { ...completeInfo, [field]: null } }),
         );
-        prisma.bankDetailChangeRequest.count.mockResolvedValue(1);
 
         await expect(service.completeSetup(user)).rejects.toThrow(
           /personal details/,
@@ -467,18 +462,6 @@ describe('AuthService', () => {
       },
     );
 
-    it('accepts bank details that HR has already approved', async () => {
-      const { service, prisma } = makeService();
-      prisma.employee.findUnique.mockResolvedValue(
-        employee({ bankDetail: { id: 'b1' } }),
-      );
-      prisma.bankDetailChangeRequest.count.mockResolvedValue(0);
-
-      await service.completeSetup(user);
-
-      expect(prisma.employee.update).toHaveBeenCalledTimes(1);
-    });
-
     // `prisma` has no document tables here, so reading one would throw: the
     // setup completes without any identity or employment document on file.
     it('does not require any uploaded document', async () => {
@@ -486,7 +469,6 @@ describe('AuthService', () => {
       prisma.employee.findUnique.mockResolvedValue(
         employee({ bankDetail: { id: 'b1' } }),
       );
-      prisma.bankDetailChangeRequest.count.mockResolvedValue(0);
 
       await expect(service.completeSetup(user)).resolves.toBeUndefined();
     });

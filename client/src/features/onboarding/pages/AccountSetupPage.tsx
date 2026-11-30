@@ -1,5 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { ArrowLeft, ArrowRight, Check, Headphones, Lock, ShieldCheck } from 'lucide-react'
+import { ArrowLeft, ArrowRight, Check, Headphones, Lock, LogOut, ShieldCheck } from 'lucide-react'
 import { lazy, Suspense, useEffect, useState } from 'react'
 import { Navigate, useNavigate } from 'react-router-dom'
 import { toast } from 'sonner'
@@ -95,7 +95,7 @@ const AccountSetupPage = () => {
     saved.postalCode &&
     (contacts.data?.length ?? 0) > 0,
   )
-  const bankDone = Boolean(bank.data?.current || bank.data?.pending)
+  const bankDone = Boolean(bank.data?.current)
   const documentsDone = (documents.data?.length ?? 0) > 0
   const policiesDone = policyProgress.done
   const loading = info.isLoading || contacts.isLoading || bank.isLoading || policyProgress.isLoading
@@ -171,7 +171,7 @@ const AccountSetupPage = () => {
     <div className="min-h-screen bg-page p-3 sm:p-5">
       <header className="mb-3 flex items-center justify-between gap-3 rounded-[20px] border border-border-base bg-surface-container-lowest px-4 py-3 sm:px-5">
         <div className="flex items-center gap-4">
-          <img src={logo} alt="Bigwigs" width={274} height={128} className="h-9 w-auto object-contain" />
+          <img src={logo} alt="Bigwigs" width={274} height={128} className="h-12 w-auto object-contain sm:h-16" />
           <span className="hidden border-l border-border-base pl-4 text-sm font-medium text-on-surface-variant sm:block">
             Account setup
           </span>
@@ -198,9 +198,11 @@ const AccountSetupPage = () => {
                 await logout()
                 navigate('/login', { replace: true })
               }}
-              className="ml-1 text-xs font-semibold text-on-surface-variant underline-offset-2 hover:underline"
+              aria-label="Sign out"
+              title="Sign out"
+              className="ml-1 inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-border-base text-on-surface transition hover:bg-page"
             >
-              Sign out
+              <LogOut size={17} aria-hidden="true" />
             </button>
           </div>
         </div>
@@ -294,7 +296,7 @@ const AccountSetupPage = () => {
 
         <main className="rounded-[20px] border border-border-base bg-surface-container-lowest p-5 sm:p-7">
           <p className="text-[11px] font-semibold uppercase tracking-[0.08em] text-on-surface-variant">
-            Step {current} of 4 · {steps[current - 1].kind === 'required' ? 'Required' : 'Optional'}
+            Step {current} of 4 {steps[current - 1].kind === 'required' ? <StepBadge kind="required" /> : '· Optional'}
           </p>
           <h2 className="mt-1 text-2xl font-semibold tracking-tight text-on-surface">{heading.title}</h2>
           <p className="mb-6 mt-1 text-sm text-on-surface-variant">{heading.text}</p>

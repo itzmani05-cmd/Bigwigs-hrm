@@ -13,7 +13,6 @@ import ProfilePhotoEditor from '@/features/employees/components/ProfilePhotoEdit
 import { useAuth } from '@/shared/context/AuthContext'
 import { api } from '@/shared/api/client'
 import { formatDate } from '@/shared/utils/format'
-import ReduceAnimationsSwitch from '@/shared/components/anim/ReduceAnimationsSwitch'
 import ExitPage from '@/features/exit/pages/ExitPage'
 import { initialsOf, profileName } from '@/shared/utils/profileName'
 import type { EmergencyContact, Employee, PersonalInfo } from '@/shared/types/api'
@@ -229,11 +228,10 @@ const UserProfileSettingsPage = () => {
                 ))}
               </dl>
             </section>
-            <ReduceAnimationsSwitch />
           </aside>
         </div>
       )}
-      {tab === 'bank-details' && <BankDetailsSection employeeId={profile.employeeId} canRequest />}
+      {tab === 'bank-details' && <BankDetailsSection employeeId={profile.employeeId} canEdit />}
       {tab === 'team' && <TeamSection employeeId={profile.employeeId} />}
       {tab === 'documents' && <DocumentsSection employeeId={profile.employeeId} />}
       {tab === 'activity' && <UserActivityDetail selfUserId={profile.user.id} />}

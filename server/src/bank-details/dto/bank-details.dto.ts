@@ -25,7 +25,7 @@ const upper = () =>
     typeof value === 'string' ? value.replace(/\s/g, '').toUpperCase() : value,
   );
 
-export class RequestBankDetailsChangeDto {
+export class SaveBankDetailsDto {
   @trim()
   @IsString()
   @IsNotEmpty()
@@ -60,12 +60,4 @@ export class RequestBankDetailsChangeDto {
 
   @IsEnum(BankAccountType)
   accountType: BankAccountType;
-}
-
-export class DecideBankChangeDto {
-  @trim()
-  @IsOptional()
-  @IsString()
-  @MaxLength(500)
-  note?: string;
 }

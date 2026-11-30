@@ -20,23 +20,27 @@ const ghostButton =
 
 /** Policies and their acknowledgement state, shared by the step and the setup page's progress. */
 export const usePolicyProgress = (enabled: boolean) => {
-  const policies = useQuery({ queryKey: ['policies', 'setup'], queryFn: fetchPolicies, enabled })
+  // The page and the step both call this. Without retryOnMount: false, a failed load is refetched each
+  // time the step mounts, which flips the page back to "Loading" and unmounts the step again, forever.
+  const policies = useQuery({ queryKey: ['policies', 'setup'], queryFn: fetchPolicies, enabled, retryOnMount: false })
   const acknowledged = useQuery({
     queryKey: POLICY_ACKNOWLEDGEMENTS_KEY,
     queryFn: fetchMyPolicyAcknowledgements,
     enabled,
+    retryOnMount: false,
   })
   const ackById = new Map((acknowledged.data ?? []).map((row) => [row.policyId, row.acknowledgedAt]))
   const list = policies.data ?? []
   const remaining = list.filter((policy) => !ackById.has(policy.id)).length
+  const error = policies.error ?? acknowledged.error
   return {
     isLoading: policies.isLoading || acknowledged.isLoading,
-    error: policies.error ?? acknowledged.error,
+    error,
     policies: list,
     ackById,
     remaining,
     // With no policies on file there is nothing to read, so the step counts as done.
-    done: !policies.isLoading && !acknowledged.isLoading && remaining === 0,
+    done: !policies.isLoading && !acknowledged.isLoading && !error && remaining === 0,
   }
 }
 

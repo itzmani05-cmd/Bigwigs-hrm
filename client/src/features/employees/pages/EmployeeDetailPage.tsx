@@ -7,6 +7,7 @@ import { toast } from 'sonner'
 import BankDetailsSection from '@/features/employees/components/BankDetailsSection'
 import EmergencyContactsSection from '@/features/employees/components/EmergencyContactsSection'
 import PersonalInfoSection from '@/features/employees/components/PersonalInfoSection'
+import SetupStepsCard from '@/features/employees/components/SetupStepsCard'
 import RequirePermission from '@/features/layout/components/RequirePermission'
 import EmployeeOverview from '@/features/employees/components/EmployeeOverview'
 import { ContactCard, LeaveBalanceCard, OnboardingCard } from '@/features/employees/components/EmployeeSideCards'
@@ -105,6 +106,16 @@ const popoverClass =
 const popoverRow =
   'flex h-10 w-full items-center gap-2.5 rounded-[10px] px-2.5 text-left text-sm font-medium hover:bg-page'
 
+/** Ways to start a message to someone. */
+const emailLinks = (address: string) => {
+  const to = encodeURIComponent(address)
+  return [
+    { label: 'Open in Gmail', href: `https://mail.google.com/mail/?view=cm&fs=1&to=${to}`, newTab: true },
+    { label: 'Open in Outlook', href: `https://outlook.office.com/mail/deeplink/compose?to=${to}`, newTab: true },
+    { label: 'Open mail app', href: `mailto:${address}`, newTab: false },
+  ]
+}
+
 const EmployeeDetailContent = ({ employeeId }: { employeeId: string }) => {
   const queryClient = useQueryClient()
   const confirm = useConfirm()
@@ -113,6 +124,7 @@ const EmployeeDetailContent = ({ employeeId }: { employeeId: string }) => {
   const [editing, setEditing] = useState(false)
   const more = usePopover()
   const actions = usePopover()
+  const email = usePopover()
 
   const {
     data: employee,
@@ -179,6 +191,16 @@ const EmployeeDetailContent = ({ employeeId }: { employeeId: string }) => {
   const moreTabs = visibleTabs.slice(INLINE_TABS)
   const canEdit = hasPermission('employees:update')
   const canToggle = hasPermission(isActive ? 'employees:deactivate' : 'employees:activate')
+
+  const copyEmail = async () => {
+    email.setOpen(false)
+    try {
+      await navigator.clipboard.writeText(employee.user.email)
+      toast.success('Email address copied')
+    } catch {
+      toast.error(`Could not copy. The address is ${employee.user.email}`)
+    }
+  }
 
   const toggleStatus = async () => {
     actions.setOpen(false)
@@ -249,13 +271,40 @@ const EmployeeDetailContent = ({ employeeId }: { employeeId: string }) => {
           </div>
 
           <div className="flex shrink-0 flex-wrap items-center justify-center gap-2 md:justify-end">
-            <a
-              href={`mailto:${employee.user.email}`}
-              className="flex h-10 items-center gap-2 rounded-full border border-border-base bg-header px-4 text-sm font-semibold text-on-surface transition-colors hover:bg-page"
-            >
-              <Mail size={16} strokeWidth={1.8} />
-              Email
-            </a>
+            {/* A bare mailto link does nothing on a computer with no mail app, so web mail and copy are offered too. */}
+            <div ref={email.ref} className="relative">
+              <button
+                type="button"
+                onClick={() => email.setOpen((value) => !value)}
+                aria-haspopup="menu"
+                aria-expanded={email.open}
+                className="flex h-10 items-center gap-2 rounded-full border border-border-base bg-header px-4 text-sm font-semibold text-on-surface transition-colors hover:bg-page"
+              >
+                <Mail size={16} strokeWidth={1.8} />
+                Email
+                <ChevronDown size={14} />
+              </button>
+              {email.open && (
+                <div role="menu" className={`${popoverClass} left-0 w-max md:left-auto md:right-0`}>
+                  {emailLinks(employee.user.email).map((link) => (
+                    <a
+                      key={link.label}
+                      role="menuitem"
+                      href={link.href}
+                      target={link.newTab ? '_blank' : undefined}
+                      rel={link.newTab ? 'noopener noreferrer' : undefined}
+                      onClick={() => email.setOpen(false)}
+                      className={`${popoverRow} text-on-surface`}
+                    >
+                      {link.label}
+                    </a>
+                  ))}
+                  <button type="button" role="menuitem" onClick={copyEmail} className={`${popoverRow} text-on-surface`}>
+                    Copy address
+                  </button>
+                </div>
+              )}
+            </div>
             {canEdit && (
               <button
                 type="button"
@@ -378,17 +427,23 @@ const EmployeeDetailContent = ({ employeeId }: { employeeId: string }) => {
       <div className="profile-soft flex flex-col gap-6 xl:flex-row xl:items-start">
         <div className="flex min-w-0 flex-1 flex-col">
           {tab === 'Overview' && (
-            <EmployeeOverview
-              employee={employee}
-              onOpenAttendance={visibleTabs.includes('Attendance') ? () => setTab('Attendance') : undefined}
-            />
+            <div className="flex flex-col gap-6">
+              {/* The same access the API asks for: HR and admins, or your own record. */}
+              {(canEdit || employeeId === profile?.employeeId) && (
+                <SetupStepsCard employeeId={employeeId} onOpen={setTab} />
+              )}
+              <EmployeeOverview
+                employee={employee}
+                onOpenAttendance={visibleTabs.includes('Attendance') ? () => setTab('Attendance') : undefined}
+              />
+            </div>
           )}
           {tab === 'Profile' && (
             <div className="flex flex-col gap-6">
               <PersonalInfoSection employeeId={employeeId} canEdit={hasPermission('employee-personal-info:update')} />
               <EmergencyContactsSection employeeId={employeeId} />
               {hasPermission('employee-bank-details:read') && (
-                <BankDetailsSection employeeId={employeeId} canRequest={employeeId === profile?.employeeId} />
+                <BankDetailsSection employeeId={employeeId} canEdit={employeeId === profile?.employeeId} />
               )}
             </div>
           )}

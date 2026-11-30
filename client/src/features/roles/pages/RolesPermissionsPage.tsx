@@ -184,7 +184,7 @@ const RolesPermissionsContent = () => {
 
       {tab === 'assign' && roles && (
         <div className="flex flex-col gap-6">
-          <RoleRequestsCard roles={roles} />
+          <RoleRequestsCard />
           <AssignRoleCard roles={roles} />
         </div>
       )}

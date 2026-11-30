@@ -3164,8 +3164,7 @@ enum BankChangeStatus {
   CANCELLED
 }
 
-/// The bank account an employee is paid into. Only ever written when HR
-/// approves a BankDetailChangeRequest. The account number is stored encrypted
+/// The bank account an employee is paid into, saved by the employee. The account number is stored encrypted
 /// (see bank-details/bank-crypto.ts); `accountLast4` is kept in the clear for
 /// masked display.
 model EmployeeBankDetail {
@@ -3193,8 +3192,7 @@ model EmployeeBankDetail {
   @@map("employee_bank_details")
 }
 
-/// A proposed change to an employee's bank account. Nothing reaches payroll
-/// until someone other than the requester approves it.
+/// No longer written: bank changes used to wait for approval. Kept for history.
 model BankDetailChangeRequest {
   id String @id @default(uuid()) @db.Uuid
 

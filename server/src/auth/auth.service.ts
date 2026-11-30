@@ -188,11 +188,11 @@ export class AuthService {
     return { user: this.toSafeUser(user) };
   }
 
-  /** Tells everyone who can approve roles (HR, Admin, Super Admin) that a request is waiting. */
+  /** Tells everyone who can approve sign-ups (HR, Admin, Super Admin) that a request is waiting. */
   private async notifyRoleRequest(user: User, roleId: string): Promise<void> {
     try {
       const [approvers, role] = await Promise.all([
-        this.notifications.usersWithPermission('user-roles:assign'),
+        this.notifications.usersWithPermission('employees:create'),
         this.prisma.role.findUnique({
           where: { id: roleId },
           select: { name: true },
@@ -202,7 +202,7 @@ export class AuthService {
         type: 'ROLE_REQUESTED',
         title: 'New role request',
         body: `${user.fullName ?? user.email} (${user.email}) signed up and asked for the ${role?.name ?? 'selected'} role.`,
-        link: '/company-setup?section=roles&tab=assign',
+        link: '/signup-requests',
         entityType: 'User',
         entityId: user.id,
         email: true,
@@ -276,8 +276,7 @@ export class AuthService {
 
   /**
    * Ends the first-login setup once the required steps are done: personal
-   * details with an address, an emergency contact, and bank details (a pending
-   * change request counts, since HR approval can take a while).
+   * details with an address, an emergency contact, and bank details.
    */
   async completeSetup(user: User): Promise<void> {
     const employee = await this.prisma.employee.findUnique({
@@ -308,10 +307,7 @@ export class AuthService {
         'Finish your personal details and emergency contact first.',
       );
     }
-    const pendingBank = await this.prisma.bankDetailChangeRequest.count({
-      where: { employeeId: employee.id, status: 'PENDING' },
-    });
-    if (!employee.bankDetail && pendingBank === 0) {
+    if (!employee.bankDetail) {
       throw new BadRequestException('Add your bank details first.');
     }
     // Every company policy on file must be confirmed before the app opens.

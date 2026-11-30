@@ -10,6 +10,8 @@ import { EmployeeTimelineController } from './employee-timeline.controller';
 import { EmployeeTimelineService } from './employee-timeline.service';
 import { EmployeeProjectsController } from './employee-projects.controller';
 import { EmployeeProjectsService } from './employee-projects.service';
+import { EmployeeSetupController } from './employee-setup.controller';
+import { EmployeeSetupService } from './employee-setup.service';
 import { EmployeeTeamController } from './employee-team.controller';
 import { EmployeeTeamService } from './employee-team.service';
 import { EmployeePhotoController } from './employee-photo.controller';
@@ -30,6 +32,7 @@ import { PersonalInfoService } from './personal-info.service';
     EmployeeTeamController,
     EmployeeProjectsController,
     EmployeeTimelineController,
+    EmployeeSetupController,
   ],
   providers: [
     EmployeesService,
@@ -41,6 +44,7 @@ import { PersonalInfoService } from './personal-info.service';
     EmployeeTeamService,
     EmployeeProjectsService,
     EmployeeTimelineService,
+    EmployeeSetupService,
   ],
   exports: [EmployeesService, EmployeeAccessService],
 })

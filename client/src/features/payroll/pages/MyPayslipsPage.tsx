@@ -338,15 +338,10 @@ const MyPayslipsPageContent = () => {
                 <dd className="text-on-surface-variant">
                   {bank.current.ifsc} · {bank.current.accountType === 'SAVINGS' ? 'Savings' : 'Current'}
                 </dd>
-                {bank.pending && (
-                  <dd className="pt-1 text-xs text-warning-text">A change is waiting for HR approval.</dd>
-                )}
               </dl>
             ) : (
               <p className="mt-3 text-sm text-on-surface-variant">
-                {bank?.pending
-                  ? 'Your bank details are waiting for HR approval.'
-                  : 'No bank details on file yet. Add them under Settings → Bank Details.'}
+                No bank details on file yet. Add them under Settings → Bank Details.
               </p>
             )}
           </Card>

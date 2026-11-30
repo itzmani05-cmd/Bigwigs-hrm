@@ -5,7 +5,13 @@ import {
   Injectable,
   NotFoundException,
 } from '@nestjs/common';
+import type { Prisma } from '../../generated/prisma/client';
+import {
+  canGrantRole,
+  grantDefaultLeave,
+} from '../employees/employee-provisioning';
 import { PrismaService } from '../prisma/prisma.service';
+import type { ApproveRoleRequestDto } from './dto/approve-role-request.dto';
 import type { CreateRoleDto } from './dto/create-role.dto';
 import type { UpdateRoleDto } from './dto/update-role.dto';
 
@@ -182,7 +188,13 @@ export class RbacService {
     });
   }
 
-  async assignRole(userId: string, roleId: string, assignedBy: string) {
+  /** `alongside` runs in the same transaction as the grant, so both happen or neither does. */
+  async assignRole(
+    userId: string,
+    roleId: string,
+    assignedBy: string,
+    alongside?: (tx: Prisma.TransactionClient) => Promise<unknown>,
+  ) {
     const [user, role] = await Promise.all([
       this.prisma.user.findUnique({ where: { id: userId } }),
       this.prisma.role.findUnique({ where: { id: roleId } }),
@@ -204,23 +216,31 @@ export class RbacService {
 
     await this.assertNoEscalation(userId, role, assignedBy);
 
-    try {
+    const grant = async (db: Prisma.TransactionClient) => {
       // A pending signup request is settled once that role is granted.
       if (user.requestedRoleId === roleId) {
-        await this.prisma.user.update({
+        await db.user.update({
           where: { id: userId },
           data: { requestedRoleId: null },
         });
       }
       if (existing) {
-        return await this.prisma.userRole.update({
+        return db.userRole.update({
           where: { id: existing.id },
           data: { revokedAt: null, assignedBy, assignedAt: new Date() },
         });
       }
 
-      return await this.prisma.userRole.create({
+      return db.userRole.create({
         data: { userId, roleId, assignedBy, assignedAt: new Date() },
+      });
+    };
+
+    try {
+      if (!alongside) return await grant(this.prisma);
+      return await this.prisma.$transaction(async (tx) => {
+        await alongside(tx);
+        return grant(tx);
       });
     } finally {
       this.invalidatePermissionCache(userId);
@@ -232,8 +252,8 @@ export class RbacService {
    * cannot sign in until one is granted. `requestedRole` is what they asked
    * for at sign up, if anything.
    */
-  listRoleRequests() {
-    return this.prisma.user.findMany({
+  async listRoleRequests() {
+    const users = await this.prisma.user.findMany({
       where: {
         isActive: true,
         userRoles: { none: { revokedAt: null, role: { isActive: true } } },
@@ -244,22 +264,38 @@ export class RbacService {
         fullName: true,
         createdAt: true,
         requestedRole: { select: { id: true, name: true } },
+        employee: { select: { id: true } },
       },
       orderBy: { createdAt: 'asc' },
     });
+    return users.map(({ employee, ...user }) => ({
+      ...user,
+      hasProfile: Boolean(employee),
+    }));
   }
 
-  /** Grants the requested role, or `chosenRoleId` when the user asked for none (or the admin overrides). */
+  /**
+   * Grants the requested role (or `dto.roleId` when the user asked for none)
+   * and creates the employee profile, so the first sign in opens account setup.
+   */
   async approveRoleRequest(
     userId: string,
-    assignedBy: string,
-    chosenRoleId?: string,
+    approverId: string,
+    dto: ApproveRoleRequestDto,
   ) {
-    const user = await this.prisma.user.findUnique({ where: { id: userId } });
+    const user = await this.prisma.user.findUnique({
+      where: { id: userId },
+      select: {
+        email: true,
+        fullName: true,
+        requestedRoleId: true,
+        employee: { select: { id: true } },
+      },
+    });
     if (!user) {
       throw new NotFoundException('User not found');
     }
-    const roleId = chosenRoleId ?? user.requestedRoleId;
+    const roleId = dto.roleId ?? user.requestedRoleId;
     if (!roleId) {
       throw new BadRequestException('Choose a role to approve this user with');
     }
@@ -267,8 +303,58 @@ export class RbacService {
       where: { id: roleId },
       select: { name: true },
     });
+    if (!role) {
+      throw new NotFoundException('Role not found');
+    }
+    const approverKeys = await this.getUserPermissionKeys(approverId);
+    if (!canGrantRole(role.name, approverKeys)) {
+      throw new ForbiddenException(
+        `You are not allowed to grant the "${role.name}" role`,
+      );
+    }
+
+    let createProfile:
+      ((tx: Prisma.TransactionClient) => Promise<void>) | undefined;
+    if (!user.employee) {
+      const { employeeCode, joiningDate } = dto;
+      if (!employeeCode || !joiningDate) {
+        throw new BadRequestException(
+          'Enter the employee code and joining date',
+        );
+      }
+      const codeTaken = await this.prisma.employee.findUnique({
+        where: { employeeCode },
+        select: { id: true },
+      });
+      if (codeTaken) {
+        throw new ConflictException(
+          'An employee with this code already exists',
+        );
+      }
+      const fullName = user.fullName?.trim();
+      const [firstName, ...rest] = (fullName || user.email.split('@')[0]).split(
+        /\s+/,
+      );
+      createProfile = async (tx) => {
+        const employee = await tx.employee.create({
+          data: {
+            userId,
+            employeeCode,
+            firstName: firstName.slice(0, 100),
+            lastName: rest.join(' ').slice(0, 100) || undefined,
+            displayName: fullName || undefined,
+            employmentType: 'FULL_TIME',
+            joiningDate: new Date(joiningDate),
+            createdBy: approverId,
+            updatedBy: approverId,
+          },
+        });
+        await grantDefaultLeave(tx, employee.id);
+      };
+    }
+
     try {
-      await this.assignRole(userId, roleId, assignedBy);
+      await this.assignRole(userId, roleId, approverId, createProfile);
     } catch (error) {
       // Already holds the role: the request is moot, so just close it.
       if (!(error instanceof ConflictException)) throw error;
@@ -277,7 +363,7 @@ export class RbacService {
         data: { requestedRoleId: null },
       });
     }
-    return { roleId, roleName: role?.name ?? 'requested' };
+    return { roleId, roleName: role.name };
   }
 
   async rejectRoleRequest(userId: string) {
@@ -288,6 +374,39 @@ export class RbacService {
     if (result.count === 0) {
       throw new NotFoundException('No pending role request for this user');
     }
+  }
+
+  /**
+   * Permanently removes a rejected sign-up, which frees the email to sign up
+   * again. Accounts that were ever given a role or an employee profile are kept.
+   */
+  async deleteRejectedSignup(userId: string) {
+    const user = await this.prisma.user.findUnique({
+      where: { id: userId },
+      select: {
+        email: true,
+        requestedRoleId: true,
+        employee: { select: { id: true } },
+        _count: { select: { userRoles: true } },
+      },
+    });
+    if (!user) {
+      throw new NotFoundException('User not found');
+    }
+    if (user.requestedRoleId) {
+      throw new ConflictException('Reject this request before deleting it');
+    }
+    if (user.employee || user._count.userRoles > 0) {
+      throw new ConflictException(
+        'This account has been used before, so it cannot be deleted',
+      );
+    }
+    await this.prisma.$transaction([
+      this.prisma.passwordResetToken.deleteMany({ where: { userId } }),
+      this.prisma.authSession.deleteMany({ where: { userId } }),
+      this.prisma.user.delete({ where: { id: userId } }),
+    ]);
+    return { email: user.email };
   }
 
   async removeRole(userId: string, roleId: string, actorId: string) {

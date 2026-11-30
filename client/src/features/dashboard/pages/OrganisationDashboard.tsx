@@ -260,9 +260,7 @@ const OrganisationDashboard = () => {
       </div>
 
       <div className="grid grid-cols-1 gap-gutter lg:grid-cols-12">
-        <div className="min-w-0 lg:col-span-6">
-          {hasPermission('user-roles:assign') && <RoleRequestsCard roles={roleList} />}
-        </div>
+        <div className="min-w-0 lg:col-span-6">{hasPermission('employees:create') && <RoleRequestsCard />}</div>
         <div className="min-w-0 lg:col-span-6 [&>*]:h-full">
           <RecentActivityCard />
         </div>

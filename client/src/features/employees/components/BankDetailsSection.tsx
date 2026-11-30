@@ -1,6 +1,6 @@
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { Clock, Eye, EyeOff, Landmark, Pencil } from 'lucide-react'
+import { Landmark, Pencil } from 'lucide-react'
 import { useState } from 'react'
 import { useForm } from 'react-hook-form'
 import { toast } from 'sonner'
@@ -8,12 +8,9 @@ import { z } from 'zod'
 import { useAuth } from '@/shared/context/AuthContext'
 import { getApiErrorMessage, toastApiError } from '@/shared/api/client'
 import {
-  cancelBankDetailsChange,
-  decideBankRequest,
   fetchEmployeeBankDetails,
   IFSC_PATTERN,
-  requestBankDetailsChange,
-  revealBankRequest,
+  saveBankDetails,
   type MaskedBankDetails,
 } from '@/features/employees/api/bankDetails'
 import { formatDate } from '@/shared/utils/format'
@@ -97,21 +94,17 @@ const DetailRows = ({ details }: { details: MaskedBankDetails }) => (
 )
 
 /**
- * Where an employee is paid. Read-only until Edit is clicked; changes go to HR
- * for approval and only then reach payroll. The account number is never shown
- * in full and is never pre-filled when editing.
+ * Where an employee is paid. Read-only until Edit is clicked; saved changes take
+ * effect straight away. The account number is never shown in full and is never
+ * pre-filled when editing.
  */
-const BankDetailsSection = ({ employeeId, canRequest }: { employeeId: string; canRequest: boolean }) => {
+const BankDetailsSection = ({ employeeId, canEdit }: { employeeId: string; canEdit: boolean }) => {
   const queryClient = useQueryClient()
   const { hasPermission } = useAuth()
   const [isEditing, setIsEditing] = useState(false)
-  const [revealed, setRevealed] = useState<string | null>(null)
-  const [note, setNote] = useState('')
 
   const canView = hasPermission('employee-bank-details:read')
-  const canEditHere = canRequest && hasPermission('employee-bank-details:update')
-  // Approvers review other people's requests right here; the requester can't approve their own.
-  const canDecide = hasPermission('employee-bank-details:approve') && !canRequest
+  const canEditHere = canEdit && hasPermission('employee-bank-details:update')
   const queryKey = ['bank-details', employeeId]
 
   const { data, isLoading, error } = useQuery({
@@ -128,7 +121,7 @@ const BankDetailsSection = ({ employeeId, canRequest }: { employeeId: string; ca
   } = useForm<FormInput, unknown, FormValues>({ resolver: zodResolver(schema) })
 
   const startEditing = () => {
-    const base = data?.pending ?? data?.current
+    const base = data?.current
     reset({
       accountHolderName: base?.accountHolderName ?? '',
       bankName: base?.bankName ?? '',
@@ -141,9 +134,9 @@ const BankDetailsSection = ({ employeeId, canRequest }: { employeeId: string; ca
     setIsEditing(true)
   }
 
-  const requestMutation = useMutation({
+  const saveMutation = useMutation({
     mutationFn: (values: FormValues) =>
-      requestBankDetailsChange(employeeId, {
+      saveBankDetails(employeeId, {
         accountHolderName: values.accountHolderName,
         bankName: values.bankName,
         branchName: values.branchName || undefined,
@@ -154,50 +147,20 @@ const BankDetailsSection = ({ employeeId, canRequest }: { employeeId: string; ca
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey })
       setIsEditing(false)
-      toast.success('Sent to HR for approval. Your current details stay in use until then.')
+      toast.success('Bank details saved')
     },
-    onError: (error) => toastApiError(error, 'Could not submit your bank details.'),
-  })
-
-  const cancelMutation = useMutation({
-    mutationFn: (requestId: string) => cancelBankDetailsChange(employeeId, requestId),
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey })
-      toast.success('Request cancelled')
-    },
-    onError: (error) => toastApiError(error, 'Could not cancel the request.'),
-  })
-
-  const revealMutation = useMutation({
-    mutationFn: (requestId: string) => revealBankRequest(requestId),
-    onSuccess: (result) => setRevealed(result.accountNumber),
-    onError: (error) => toastApiError(error, 'Could not show the full account number.'),
-  })
-
-  const decideMutation = useMutation({
-    mutationFn: ({ requestId, action }: { requestId: string; action: 'approve' | 'reject' }) =>
-      decideBankRequest(requestId, action, note.trim()),
-    onSuccess: (_result, { action }) => {
-      queryClient.invalidateQueries({ queryKey })
-      setRevealed(null)
-      setNote('')
-      toast.success(action === 'approve' ? 'Bank details approved' : 'Bank details rejected')
-    },
-    onError: (error) => toastApiError(error, 'Could not save your decision.'),
+    onError: (error) => toastApiError(error, 'Could not save your bank details.'),
   })
 
   if (!canView) return null
   if (isLoading) return <CardSkeleton label="Loading bank details" />
   if (error) return <ErrorState message={getApiErrorMessage(error, 'Could not load bank details.')} />
 
-  const lastRejected = data?.history.find((item) => item.status === 'REJECTED')
-  const showRejected = lastRejected && !data?.pending && lastRejected.id === data?.history[0]?.id
-
   return (
     <Card>
       <CardHeader
         title="Bank Details"
-        subtitle="The account your salary is paid into. Changes are reviewed by HR before they take effect."
+        subtitle="The account your salary is paid into."
         action={
           canEditHere &&
           !isEditing && (
@@ -212,91 +175,10 @@ const BankDetailsSection = ({ employeeId, canRequest }: { employeeId: string; ca
         }
       />
 
-      {data?.pending && (
-        <div
-          role="status"
-          className="mb-4 flex flex-wrap items-start justify-between gap-3 rounded-control border border-warning/40 bg-warning/10 p-3 text-sm"
-        >
-          <div className="flex items-start gap-2 text-on-surface">
-            <Clock size={16} className="mt-0.5 shrink-0 text-warning-text" />
-            <span>
-              <strong>Waiting for HR approval</strong> since {formatDate(data.pending.requestedAt)} — new account{' '}
-              <span className="font-mono">{revealed ?? data.pending.accountNumberMasked}</span> at{' '}
-              {data.pending.bankName} ({data.pending.ifsc}).{' '}
-              {data.current ? 'The current details stay in use until it is approved.' : ''}
-            </span>
-          </div>
-          {canDecide && (
-            <div className="w-full space-y-3">
-              <div className="flex flex-wrap items-center gap-3">
-                <button
-                  type="button"
-                  onClick={() => (revealed ? setRevealed(null) : revealMutation.mutate(data.pending!.id))}
-                  disabled={revealMutation.isPending}
-                  className="flex items-center gap-1.5 text-xs font-semibold text-primary hover:underline disabled:opacity-60"
-                >
-                  {revealed ? <EyeOff size={14} /> : <Eye size={14} />}
-                  {revealed ? 'Hide full account number' : 'Show full account number'}
-                </button>
-                <span className="text-xs text-on-surface-variant">
-                  Viewing the full number is recorded in the audit log.
-                </span>
-              </div>
-              <input
-                className={inputClass}
-                placeholder="Note (required to reject)"
-                aria-label="Decision note"
-                value={note}
-                onChange={(event) => setNote(event.target.value)}
-              />
-              <div className="flex gap-2">
-                <button
-                  type="button"
-                  disabled={decideMutation.isPending}
-                  onClick={() => decideMutation.mutate({ requestId: data.pending!.id, action: 'approve' })}
-                  className="rounded-control bg-success-text px-3 py-1.5 text-xs font-bold text-on-primary hover:opacity-90 disabled:opacity-60"
-                >
-                  Approve
-                </button>
-                <button
-                  type="button"
-                  disabled={decideMutation.isPending || !note.trim()}
-                  title={note.trim() ? undefined : 'Add a note explaining why'}
-                  onClick={() => decideMutation.mutate({ requestId: data.pending!.id, action: 'reject' })}
-                  className="rounded-control bg-danger-text px-3 py-1.5 text-xs font-bold text-on-primary hover:opacity-90 disabled:opacity-60"
-                >
-                  Reject
-                </button>
-              </div>
-            </div>
-          )}
-          {canEditHere && (
-            <button
-              type="button"
-              disabled={cancelMutation.isPending}
-              onClick={() => cancelMutation.mutate(data.pending!.id)}
-              className="text-xs font-semibold text-primary hover:underline disabled:opacity-60"
-            >
-              Cancel request
-            </button>
-          )}
-        </div>
-      )}
-
-      {showRejected && (
-        <div
-          role="status"
-          className="mb-4 rounded-control border border-danger/40 bg-danger/10 p-3 text-sm text-on-surface"
-        >
-          <strong>Your last change was not approved.</strong>
-          {lastRejected.decisionNote ? ` Reason: ${lastRejected.decisionNote}` : ''}
-        </div>
-      )}
-
       {isEditing ? (
         <form
           className="grid grid-cols-1 gap-4 sm:grid-cols-2"
-          onSubmit={handleSubmit((values) => requestMutation.mutate(values))}
+          onSubmit={handleSubmit((values) => saveMutation.mutate(values))}
           noValidate
         >
           <Field
@@ -380,14 +262,14 @@ const BankDetailsSection = ({ employeeId, canRequest }: { employeeId: string; ca
           <div className="flex gap-2 sm:col-span-2">
             <button
               type="submit"
-              disabled={requestMutation.isPending}
+              disabled={saveMutation.isPending}
               className="rounded-control bg-primary px-4 py-2 text-sm font-semibold text-on-primary hover:bg-primary-container disabled:opacity-50"
             >
-              {requestMutation.isPending ? 'Submitting...' : 'Submit for approval'}
+              {saveMutation.isPending ? 'Saving...' : 'Save'}
             </button>
             <button
               type="button"
-              disabled={requestMutation.isPending}
+              disabled={saveMutation.isPending}
               onClick={() => setIsEditing(false)}
               className="rounded-control px-4 py-2 text-sm font-semibold text-on-surface-variant hover:bg-surface-container-low disabled:opacity-60"
             >
@@ -399,7 +281,7 @@ const BankDetailsSection = ({ employeeId, canRequest }: { employeeId: string; ca
         <div>
           <div className="mb-3 flex items-center gap-2 text-xs text-on-surface-variant">
             <Landmark size={14} />
-            {data.current.approvedAt ? `Approved ${formatDate(data.current.approvedAt)}` : 'Approved'}
+            {data.current.savedAt ? `Saved ${formatDate(data.current.savedAt)}` : 'Saved'}
           </div>
           <DetailRows details={data.current} />
         </div>

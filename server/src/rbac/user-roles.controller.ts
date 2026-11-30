@@ -87,13 +87,13 @@ export class RoleRequestsController {
   ) {}
 
   @Get()
-  @RequirePermissions('user-roles:assign')
+  @RequirePermissions('employees:create')
   list() {
     return this.rbacService.listRoleRequests();
   }
 
   @Post(':userId/approve')
-  @RequirePermissions('user-roles:assign')
+  @RequirePermissions('employees:create')
   async approve(
     @Param('userId', ParseUUIDPipe) userId: string,
     @Body() dto: ApproveRoleRequestDto,
@@ -102,14 +102,14 @@ export class RoleRequestsController {
     const { roleId, roleName } = await this.rbacService.approveRoleRequest(
       userId,
       currentUser.id,
-      dto.roleId,
+      dto,
     );
     await this.auditService.log({
       actorId: currentUser.id,
       action: 'ROLE_REQUEST_APPROVED',
       entityType: 'User',
       entityId: userId,
-      metadata: { roleId },
+      metadata: { roleId, employeeCode: dto.employeeCode },
     });
     // Confirmation email to the person who signed up (never throws).
     await this.notifications.notify([userId], {
@@ -125,7 +125,7 @@ export class RoleRequestsController {
   }
 
   @Delete(':userId')
-  @RequirePermissions('user-roles:assign')
+  @RequirePermissions('employees:create')
   async reject(
     @Param('userId', ParseUUIDPipe) userId: string,
     @CurrentUser() currentUser: User,
@@ -138,5 +138,22 @@ export class RoleRequestsController {
       entityId: userId,
     });
     return { message: 'Role request rejected' };
+  }
+
+  @Delete(':userId/account')
+  @RequirePermissions('employees:create')
+  async deleteRejected(
+    @Param('userId', ParseUUIDPipe) userId: string,
+    @CurrentUser() currentUser: User,
+  ) {
+    const { email } = await this.rbacService.deleteRejectedSignup(userId);
+    await this.auditService.log({
+      actorId: currentUser.id,
+      action: 'SIGNUP_DELETED',
+      entityType: 'User',
+      entityId: userId,
+      metadata: { email },
+    });
+    return { message: 'Sign-up deleted' };
   }
 }

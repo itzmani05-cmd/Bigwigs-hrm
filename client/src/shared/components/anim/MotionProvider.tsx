@@ -7,7 +7,7 @@ const loadFeatures = () => import('./motionFeatures').then((mod) => mod.default)
 /**
  * Wraps the app once. Motion components (`m.*`) render immediately and get their animation
  * features in a separate chunk, so the library stays out of the main bundle. reducedMotion
- * follows the system setting ("user") and is forced on by the in-app "Reduce animations" switch.
+ * follows the system setting.
  */
 const MotionProvider = ({ children }: { children: ReactNode }) => {
   const reduced = useReducedMotion()

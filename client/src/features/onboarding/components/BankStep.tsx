@@ -1,5 +1,5 @@
 import { Field, ghostButton, primaryButton } from './setupParts'
-import { fetchEmployeeBankDetails, requestBankDetailsChange } from '@/features/employees/api/bankDetails'
+import { fetchEmployeeBankDetails, saveBankDetails } from '@/features/employees/api/bankDetails'
 import {
   bankSchema,
   type BankFormInput,
@@ -47,7 +47,7 @@ export const BankStep = ({
 
   const submit = useMutation({
     mutationFn: async (values: BankFormValues) => {
-      await requestBankDetailsChange(employeeId, {
+      await saveBankDetails(employeeId, {
         accountHolderName: values.accountHolderName,
         bankName: values.bankName,
         branchName: values.branchName || undefined,
@@ -67,7 +67,7 @@ export const BankStep = ({
     onError: (error) => toastApiError(error, 'Could not save your bank details.'),
   })
 
-  const saved = bank.data?.pending ?? bank.data?.current
+  const saved = bank.data?.current
   if (bank.isLoading) return <p className="py-10 text-center text-sm text-on-surface-variant">Loading…</p>
 
   if (saved) {
@@ -81,9 +81,6 @@ export const BankStep = ({
             <p className="font-semibold text-on-surface">{saved.bankName}</p>
             <p className="text-on-surface-variant">
               {saved.accountHolderName} · {saved.accountNumberMasked} · {saved.ifsc}
-            </p>
-            <p className="mt-1 text-xs text-on-surface-variant">
-              {bank.data?.pending ? 'Sent to HR for approval. You can carry on in the meantime.' : 'Approved by HR.'}
             </p>
           </div>
         </div>
@@ -135,9 +132,6 @@ export const BankStep = ({
           />
         </Field>
       </div>
-      <p className="mt-3 text-xs text-on-surface-variant">
-        HR reviews bank details before payroll uses them. You don&apos;t have to wait for that to continue.
-      </p>
       <div className="mt-6 flex items-center justify-between gap-3 border-t border-border-base pt-5">
         <button type="button" onClick={onBack} className={ghostButton}>
           <ArrowLeft size={16} /> Back

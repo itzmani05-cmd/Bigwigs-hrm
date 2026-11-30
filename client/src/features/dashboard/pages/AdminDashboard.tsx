@@ -154,8 +154,8 @@ const AdminDashboard = () => {
 
       <div className="grid grid-cols-1 gap-gutter lg:grid-cols-12">
         <div className="min-w-0 lg:col-span-8">
-          {hasPermission('user-roles:assign') ? (
-            <RoleRequestsCard roles={roles.data ?? []} />
+          {hasPermission('employees:create') ? (
+            <RoleRequestsCard />
           ) : (
             <Panel title="Access requests">
               <ListEmpty>You can’t approve access requests with this role.</ListEmpty>

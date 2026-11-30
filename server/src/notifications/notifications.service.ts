@@ -268,12 +268,6 @@ const EMAIL_OPTIONS: Record<string, NotificationEmailOptions> = {
     intro: 'One of the documents on your record needs your attention.',
     cta: 'Update document',
   },
-  BANK_DETAILS_DECIDED: {
-    category: 'Bank details update',
-    intro: 'Your request to change your bank details has been reviewed.',
-    cta: 'View bank details',
-    note: 'If you did not request this change, please contact HR immediately.',
-  },
   EXIT_DECIDED: {
     category: 'Resignation update',
     intro: 'There is an update on your resignation.',

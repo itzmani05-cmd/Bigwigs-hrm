@@ -13,23 +13,13 @@ import { ShiftAssignmentsService } from '../shift-assignments/shift-assignments.
 import type { CreateEmployeeDto } from './dto/create-employee.dto';
 import type { QueryEmployeesDto } from './dto/query-employees.dto';
 import type { UpdateEmployeeDto } from './dto/update-employee.dto';
+import {
+  canGrantRole,
+  DEFAULT_EMPLOYEE_ROLE,
+  grantDefaultLeave,
+} from './employee-provisioning';
 
 const PASSWORD_SALT_ROUNDS = 10;
-
-const DEFAULT_EMPLOYEE_ROLE = 'Employee';
-
-/**
- * Roles anyone who can create employees (HR, Admin) may grant while
- * onboarding. Anything else (Admin, HR, custom roles) is an elevated grant
- * and needs `user-roles:assign`; Super Admin additionally needs
- * `roles:create`, which only Super Admin holds.
- */
-const ONBOARDING_ROLES = [
-  DEFAULT_EMPLOYEE_ROLE,
-  'Team Leader',
-  'Project Manager',
-];
-const SUPER_ADMIN_ROLE = 'Super Admin';
 
 const EMPLOYEE_INCLUDE = {
   department: true,
@@ -68,13 +58,7 @@ export class EmployeesService {
       }),
       this.rbacService.getUserPermissionKeys(actorUserId),
     ]);
-    return roles.filter((role) => this.canGrantRole(role.name, keys));
-  }
-
-  private canGrantRole(roleName: string, actorKeys: Set<string>) {
-    if (ONBOARDING_ROLES.includes(roleName)) return true;
-    if (roleName === SUPER_ADMIN_ROLE) return actorKeys.has('roles:create');
-    return actorKeys.has('user-roles:assign');
+    return roles.filter((role) => canGrantRole(role.name, keys));
   }
 
   private async resolveRoleForNewEmployee(
@@ -94,7 +78,7 @@ export class EmployeesService {
           );
     }
     const keys = await this.rbacService.getUserPermissionKeys(actorUserId);
-    if (!this.canGrantRole(role.name, keys)) {
+    if (!canGrantRole(role.name, keys)) {
       throw new ForbiddenException(
         `You are not allowed to grant the "${role.name}" role`,
       );
@@ -228,22 +212,7 @@ export class EmployeesService {
         });
       }
 
-      // Give the new joiner this year's default leave for every active leave type.
-      const leaveTypes = await tx.leaveType.findMany({
-        where: { isActive: true, defaultDaysPerYear: { gt: 0 } },
-      });
-      if (leaveTypes.length > 0) {
-        await tx.leaveBalance.createMany({
-          data: leaveTypes.map((leaveType) => ({
-            employeeId: employee.id,
-            leaveTypeId: leaveType.id,
-            year: new Date().getFullYear(),
-            allocatedDays: leaveType.defaultDaysPerYear,
-            remainingDays: leaveType.defaultDaysPerYear,
-          })),
-          skipDuplicates: true,
-        });
-      }
+      await grantDefaultLeave(tx, employee.id);
 
       return employee;
     });

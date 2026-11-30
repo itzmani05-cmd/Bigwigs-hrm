@@ -4,10 +4,10 @@ import { api } from '@/shared/api/client'
 
 const SIGNUP_REQUESTS_KEY = ['role-requests'] as const
 
-/** People who signed up and wait for access. Only for users who can approve them (user-roles:assign). */
+/** People who signed up and wait for access. Only for users who can approve them (employees:create: HR and admins). */
 export const useSignupRequests = () => {
   const { hasPermission } = useAuth()
-  const enabled = hasPermission('user-roles:assign')
+  const enabled = hasPermission('employees:create')
   return {
     enabled,
     ...useQuery({

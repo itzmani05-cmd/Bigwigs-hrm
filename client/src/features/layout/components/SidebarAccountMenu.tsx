@@ -1,4 +1,3 @@
-import ReduceAnimationsSwitch from '@/shared/components/anim/ReduceAnimationsSwitch'
 import AvatarPhoto from '@/shared/components/ui/AvatarPhoto'
 import { useAuth } from '@/shared/context/AuthContext'
 import { canUseProfileSettings } from '@/shared/utils/access'
@@ -47,9 +46,7 @@ export const AccountMenu = ({
   }, [open])
 
   const onMenuKeyDown = (event: ReactKeyboardEvent) => {
-    const rows = Array.from(
-      wrapRef.current?.querySelectorAll<HTMLElement>('[role="menuitem"], [role="menuitemcheckbox"]') ?? [],
-    )
+    const rows = Array.from(wrapRef.current?.querySelectorAll<HTMLElement>('[role="menuitem"]') ?? [])
     const current = rows.indexOf(document.activeElement as HTMLElement)
     if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
       event.preventDefault()
@@ -100,7 +97,6 @@ export const AccountMenu = ({
               Profile
             </Link>
           )}
-          <ReduceAnimationsSwitch variant="menu" />
           <button
             type="button"
             role="menuitem"

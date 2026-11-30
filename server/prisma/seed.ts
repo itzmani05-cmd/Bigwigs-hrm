@@ -629,6 +629,20 @@ const selfServiceAssetPermissions = ['my-assets:read', 'my-assets:request'];
 
 const chatPermissions = ['chat:read', 'chat:post'];
 
+// What anyone needs to fill in their own details; the API limits it to their own record.
+const selfServiceProfilePermissions = [
+  'employee-personal-info:read',
+  'employee-personal-info:update',
+  'employee-emergency-contacts:read',
+  'employee-emergency-contacts:create',
+  'employee-emergency-contacts:update',
+  'employee-emergency-contacts:delete',
+  'employee-bank-details:read',
+  'employee-bank-details:update',
+  'employee-documents:read',
+  'employee-documents:create',
+];
+
 const checklistPermissions = [
   'checklists:read',
   'checklists:update',
@@ -825,6 +839,7 @@ const rolePermissionMap: Record<
   'Project Manager': {
     description: 'Projects, project teams, targets and project progress',
     permissions: [
+      ...selfServiceProfilePermissions,
       'exit:submit',
       'employees:read',
       'teams:read',
@@ -870,6 +885,7 @@ const rolePermissionMap: Record<
   'Team Leader': {
     description: 'Team members, task allocation, targets and daily performance',
     permissions: [
+      ...selfServiceProfilePermissions,
       'exit:submit',
       'employees:read',
       'teams:read',

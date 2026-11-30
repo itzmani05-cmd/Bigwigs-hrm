@@ -3,7 +3,6 @@ import { ChevronDown, Pencil, Search, UserPlus } from 'lucide-react'
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { toast } from 'sonner'
-import PendingBankChanges from '@/features/employees/components/PendingBankChanges'
 import RequirePermission from '@/features/layout/components/RequirePermission'
 import Badge from '@/shared/components/ui/Badge'
 import Pagination from '@/shared/components/ui/Pagination'
@@ -189,8 +188,6 @@ const EmployeesPageContent = () => {
           )
         }
       />
-
-      <PendingBankChanges />
 
       <StatStrip items={statItems} />
 
