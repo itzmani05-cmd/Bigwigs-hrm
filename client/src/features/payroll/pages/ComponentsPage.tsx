@@ -215,7 +215,6 @@ const ComponentsPageContent = () => {
   return (
     <div className="space-y-6">
       <PayrollPageHeader
-        trail={['Components']}
         title="Salary Components"
         subtitle="Manage salary components used in salary structures. Define tax and statutory applicability."
         actions={

@@ -102,7 +102,6 @@ const PayrollReportsPageContent = () => {
   return (
     <div className="space-y-6">
       <PayrollPageHeader
-        trail={['Reports']}
         title="Payroll Reports"
         subtitle="Generate and download payroll reports for payroll processing, compliance and analysis."
       />

@@ -50,7 +50,7 @@ export const ActionLink = ({
 }) => (
   <Link
     to={to}
-    className={`${BTN} ${small ? '!px-3 !py-1.5 text-[13px]' : ''} ${
+    className={`${BTN} ui-btn ${primary ? '' : 'ui-btn-secondary'} ${small ? '!px-3 !py-1.5 text-[13px]' : ''} ${
       primary
         ? 'bg-primary text-on-primary hover:bg-primary-container'
         : 'border border-outline-variant bg-surface-container-lowest text-on-surface hover:bg-surface-container-low'

@@ -59,7 +59,17 @@ const LoginPage = () => {
   const passwordField = register('password')
 
   return (
-    <AuthLayout title="Welcome back!" subtitle="Sign in with your work email to pick up where you left off.">
+    <AuthLayout
+      title={
+        <>
+          Sign in to{' '}
+          <span className="block">
+            BIGWIGS <span className="auth-keyword">WorkOS</span>
+          </span>
+        </>
+      }
+      subtitle="Use your work email to pick up where you left off."
+    >
       <form className="w-full space-y-3" onSubmit={handleSubmit(onSubmit)} noValidate>
         <FormAlert message={formError} />
         <FormField
@@ -92,7 +102,7 @@ const LoginPage = () => {
         <div className="-mt-1 flex justify-end">
           <Link
             to="/forgot-password"
-            className="text-sm font-medium text-on-surface transition-colors hover:text-primary hover:underline"
+            className="auth-link text-sm font-medium text-on-surface transition-colors hover:text-primary hover:underline"
           >
             Forgot Password?
           </Link>

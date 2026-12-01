@@ -18,7 +18,7 @@ export const Card = ({ children, className = '', interactive = false, ...props }
   return (
     <div
       ref={ref}
-      className={`rounded-surface border border-border-base bg-surface-container-lowest shadow-sm ${HAS_PADDING.test(className) ? '' : 'p-5'} ${interactive ? 'card-lift' : ''} ${className}`}
+      className={`ui-card rounded-surface border border-border-base bg-surface-container-lowest shadow-sm ${HAS_PADDING.test(className) ? '' : 'p-5'} ${interactive ? 'card-lift' : ''} ${className}`}
       {...props}
     >
       {children}

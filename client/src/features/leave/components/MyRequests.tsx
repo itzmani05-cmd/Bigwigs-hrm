@@ -66,7 +66,7 @@ const MyRequests = () => {
           <h2 className="text-lg font-semibold text-on-surface">My requests</h2>
           <span className="text-sm text-ink-muted">{new Date().getFullYear()}</span>
         </div>
-        <div role="tablist" className="mt-4 grid grid-cols-4 gap-1 rounded-[14px] bg-page p-1">
+        <div role="tablist" className="ui-tabs mt-4 grid grid-cols-4 gap-1 rounded-[14px] bg-page p-1">
           {FILTERS.map((item) => {
             const active = filter === item.value
             return (
@@ -76,7 +76,7 @@ const MyRequests = () => {
                 role="tab"
                 aria-selected={active}
                 onClick={() => setFilter(item.value)}
-                className={`flex flex-col items-center rounded-[10px] px-1 py-1.5 text-xs font-semibold leading-tight transition-colors ${
+                className={`ui-segment flex flex-col items-center rounded-[10px] px-1 py-1.5 text-xs font-semibold leading-tight transition-colors ${
                   active
                     ? 'bg-surface-container-lowest text-on-surface shadow-[0_1px_2px_rgba(20,22,26,0.06)]'
                     : 'text-on-surface-variant hover:text-on-surface'

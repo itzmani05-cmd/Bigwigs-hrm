@@ -4,7 +4,6 @@ import { useState } from 'react'
 import { useParams } from 'react-router-dom'
 import RequirePermission from '@/features/layout/components/RequirePermission'
 import PayrollItemDrawer from '@/features/payroll/components/PayrollItemDrawer'
-import PayrollBreadcrumb from '@/features/payroll/components/PayrollBreadcrumb'
 import Badge from '@/shared/components/ui/Badge'
 import { Card } from '@/shared/components/ui/Card'
 import { DetailPageSkeleton } from '@/shared/components/ui/Skeleton'
@@ -41,7 +40,6 @@ const PayrollRunDetailContent = ({ runId }: { runId: string }) => {
       <Card className="p-0">
         <div className="flex flex-col gap-4 p-5 sm:flex-row sm:items-start sm:justify-between">
           <div className="min-w-0">
-            <PayrollBreadcrumb trail={['Payroll Runs', run.label]} />
             <div className="flex flex-wrap items-center gap-3">
               <h1 className="text-page-title text-on-surface">{`${run.label} Payroll`}</h1>
               <Badge status={run.status} />

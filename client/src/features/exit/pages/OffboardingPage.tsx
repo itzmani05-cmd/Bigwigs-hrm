@@ -116,7 +116,6 @@ const OffboardingPage = () => {
     <div className="space-y-6">
       <PageHeader
         display
-        eyebrow="People · Joiners & leavers"
         title="Onboarding & offboarding"
         subtitle="New joiner checklists, resignations, notice periods and exit checklists."
         actions={

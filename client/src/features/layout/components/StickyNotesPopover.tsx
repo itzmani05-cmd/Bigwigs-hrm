@@ -139,7 +139,7 @@ const StickyNotesPopover = () => {
       <button
         type="button"
         onClick={() => setOpen((value) => !value)}
-        className="hidden h-10 w-10 items-center justify-center rounded-full border border-border-base bg-header text-on-surface transition-colors hover:bg-page active:scale-95 focus-visible:border-sidebar-accent focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-sidebar-active sm:flex"
+        className="app-icon-btn hidden h-10 w-10 items-center justify-center rounded-full border border-border-base bg-header text-on-surface transition-colors hover:bg-page active:scale-95 focus-visible:border-sidebar-accent focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-sidebar-active sm:flex"
         aria-label="Sticky notes"
         title="Sticky notes"
         aria-expanded={open}

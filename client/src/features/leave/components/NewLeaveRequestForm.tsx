@@ -215,13 +215,13 @@ const NewLeaveRequestForm = ({ employeeId }: { employeeId: string }) => {
         ) : (
           <fieldset>
             <legend className={label}>Day</legend>
-            <div className="inline-flex flex-wrap gap-1 rounded-[14px] bg-page p-1">
+            <div className="ui-tabs inline-flex flex-wrap gap-1 rounded-[14px] bg-page p-1">
               {DAY_PARTS.map((part) => {
                 const checked = dayPart === part.value
                 return (
                   <label
                     key={part.value}
-                    className={`flex h-10 cursor-pointer items-center rounded-[10px] px-4 text-sm font-semibold transition-colors focus-within:ring-[3px] focus-within:ring-sidebar-active ${
+                    className={`ui-segment ${checked ? 'is-active' : ''} flex h-10 cursor-pointer items-center rounded-[10px] px-4 text-sm font-semibold transition-colors focus-within:ring-[3px] focus-within:ring-sidebar-active ${
                       checked
                         ? 'bg-surface-container-lowest text-on-surface shadow-[0_1px_2px_rgba(20,22,26,0.06)]'
                         : 'text-on-surface-variant hover:text-on-surface'

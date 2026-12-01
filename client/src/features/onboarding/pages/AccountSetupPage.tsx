@@ -3,7 +3,8 @@ import { ArrowLeft, ArrowRight, Check, Headphones, Lock, LogOut, ShieldCheck } f
 import { lazy, Suspense, useEffect, useState } from 'react'
 import { Navigate, useNavigate } from 'react-router-dom'
 import { toast } from 'sonner'
-import logo from '@/assets/logo.webp'
+import AppFooter from '@/shared/components/ui/AppFooter'
+import Brand from '@/shared/components/ui/Brand'
 import { ME_QUERY_KEY, useAuth } from '@/shared/context/AuthContext'
 import { api, toastApiError } from '@/shared/api/client'
 import { fetchEmployeeBankDetails } from '@/features/employees/api/bankDetails'
@@ -76,8 +77,10 @@ const AccountSetupPage = () => {
 
   if (finished) {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-page p-6">
-        <SuccessCheck title="You're all set" subtitle="Opening your workspace…" />
+      <div className="auth-page flex min-h-screen items-center justify-center p-6">
+        <div className="ui-card ui-success-card">
+          <SuccessCheck title="You're all set" subtitle="Opening your workspace…" />
+        </div>
       </div>
     )
   }
@@ -168,10 +171,10 @@ const AccountSetupPage = () => {
   }[current]
 
   return (
-    <div className="min-h-screen bg-page p-3 sm:p-5">
-      <header className="mb-3 flex items-center justify-between gap-3 rounded-[20px] border border-border-base bg-surface-container-lowest px-4 py-3 sm:px-5">
+    <div className="setup-page flex min-h-screen flex-col bg-page">
+      <header className="app-header flex items-center justify-between gap-3 border-b border-border-base bg-surface-container-lowest px-4 py-2 sm:px-6">
         <div className="flex items-center gap-4">
-          <img src={logo} alt="Bigwigs" width={274} height={128} className="h-12 w-auto object-contain sm:h-16" />
+          <Brand />
           <span className="hidden border-l border-border-base pl-4 text-sm font-medium text-on-surface-variant sm:block">
             Account setup
           </span>
@@ -180,7 +183,7 @@ const AccountSetupPage = () => {
           <button
             type="button"
             onClick={() => toast.info('Reach out to your HR team and they will help you with the setup.')}
-            className="hidden h-10 items-center gap-2 rounded-full border border-border-base px-4 text-sm font-semibold text-on-surface transition hover:bg-page sm:inline-flex"
+            className="ui-btn ui-btn-secondary hidden h-10 items-center gap-2 rounded-full border border-border-base px-4 text-sm font-semibold text-on-surface transition hover:bg-page sm:inline-flex"
           >
             <Headphones size={15} /> Contact HR
           </button>
@@ -208,11 +211,18 @@ const AccountSetupPage = () => {
         </div>
       </header>
 
-      <div className="grid grid-cols-1 gap-3 lg:grid-cols-[260px_1fr]">
-        <aside className="self-start rounded-[20px] border border-border-base bg-surface-container-lowest p-5">
-          <p className="text-[11px] font-semibold uppercase tracking-[0.08em] text-on-surface-variant">
-            Welcome to Bigwigs
-          </p>
+      <div className="grid grid-cols-1 gap-6 p-4 sm:p-6 lg:grid-cols-[280px_minmax(0,1fr)]">
+        <aside className="ui-card setup-aside self-start rounded-[20px] border border-border-base bg-surface-container-lowest p-5">
+          <div className="mb-4 flex items-center gap-3">
+            <span className="setup-avatar flex h-14 w-14 shrink-0 items-center justify-center rounded-full bg-accent text-base font-semibold text-on-accent">
+              {initials}
+            </span>
+            <div className="min-w-0 leading-tight">
+              <p className="truncate text-sm font-semibold text-on-surface">Welcome to Bigwigs</p>
+              {profile.employeeCode && <p className="mt-0.5 text-xs text-on-surface-variant">{profile.employeeCode}</p>}
+            </div>
+          </div>
+          <p className="setup-pill">Onboarding Progress</p>
           <h1 className="mt-1 text-xl font-semibold tracking-tight text-on-surface">Set up your account</h1>
           <p className="mt-1.5 text-sm text-on-surface-variant">
             Three required steps and you&apos;re in. Takes about 5 minutes.
@@ -234,18 +244,18 @@ const AccountSetupPage = () => {
             />
           </div>
 
-          <ol className="mt-5 space-y-1">
+          <ol className="ui-stepper mt-5 space-y-1">
             {steps.map((step) => (
-              <li key={step.id}>
+              <li key={step.id} className={`ui-step ${step.done ? 'is-done' : ''}`}>
                 <button
                   type="button"
                   disabled={!step.reachable}
                   onClick={() => setChosen(step.id)}
                   aria-current={current === step.id ? 'step' : undefined}
-                  className={`flex w-full items-start gap-3 rounded-[12px] p-2 text-left transition ${current === step.id ? 'bg-page' : 'hover:bg-page/60'} disabled:cursor-not-allowed disabled:hover:bg-transparent`}
+                  className={`ui-step-button flex w-full items-start gap-3 rounded-[12px] p-2 text-left transition ${current === step.id ? 'bg-page' : 'hover:bg-page/60'} disabled:cursor-not-allowed disabled:hover:bg-transparent`}
                 >
                   <span
-                    className={`mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-xs font-semibold ${
+                    className={`ui-step-dot mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-xs font-semibold ${
                       step.done
                         ? 'bg-success text-on-accent'
                         : current === step.id
@@ -266,14 +276,14 @@ const AccountSetupPage = () => {
                 </button>
               </li>
             ))}
-            <li>
+            <li className="ui-step">
               <button
                 type="button"
                 disabled={!canOpen || complete.isPending}
                 onClick={() => complete.mutate()}
-                className="flex w-full items-start gap-3 rounded-[12px] p-2 text-left transition hover:bg-page/60 disabled:cursor-not-allowed disabled:hover:bg-transparent"
+                className="ui-step-button flex w-full items-start gap-3 rounded-[12px] p-2 text-left transition hover:bg-page/60 disabled:cursor-not-allowed disabled:hover:bg-transparent"
               >
-                <span className="mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full border border-border-base text-on-surface-variant">
+                <span className="ui-step-dot mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full border border-border-base text-on-surface-variant">
                   <Lock size={12} />
                 </span>
                 <span>
@@ -294,11 +304,8 @@ const AccountSetupPage = () => {
           </div>
         </aside>
 
-        <main className="rounded-[20px] border border-border-base bg-surface-container-lowest p-5 sm:p-7">
-          <p className="text-[11px] font-semibold uppercase tracking-[0.08em] text-on-surface-variant">
-            Step {current} of 4 {steps[current - 1].kind === 'required' ? <StepBadge kind="required" /> : '· Optional'}
-          </p>
-          <h2 className="mt-1 text-2xl font-semibold tracking-tight text-on-surface">{heading.title}</h2>
+        <main className="ui-card rounded-[20px] border border-border-base bg-surface-container-lowest p-5 sm:p-7">
+          <h2 className="page-title text-2xl font-semibold tracking-tight text-on-surface">{heading.title}</h2>
           <p className="mb-6 mt-1 text-sm text-on-surface-variant">{heading.text}</p>
 
           {loading ? (
@@ -343,6 +350,7 @@ const AccountSetupPage = () => {
           )}
         </main>
       </div>
+      <AppFooter className="mt-auto" />
     </div>
   )
 }

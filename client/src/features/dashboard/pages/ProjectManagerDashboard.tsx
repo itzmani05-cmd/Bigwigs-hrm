@@ -34,7 +34,6 @@ const ProjectManagerDashboard = () => {
   return (
     <div className="space-y-6">
       <DashboardGreeting
-        stamp="Your portfolio"
         subtitle={
           summary?.needAttention
             ? `${summary.needAttention} ${summary.needAttention === 1 ? 'project needs' : 'projects need'} attention${summary.overdueTasks ? `, ${summary.overdueTasks} overdue ${summary.overdueTasks === 1 ? 'task' : 'tasks'}` : ''}.`

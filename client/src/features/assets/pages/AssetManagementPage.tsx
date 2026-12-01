@@ -201,7 +201,6 @@ const AssetManagementPage = () => {
     <div className="space-y-6">
       <PageHeader
         display
-        eyebrow="Company assets · all offices"
         title="Assets"
         subtitle="Laptops, accessories and office equipment: who has what, and what's free."
         actions={

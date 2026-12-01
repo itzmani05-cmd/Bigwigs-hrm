@@ -16,4 +16,4 @@ const SIZE: Record<ButtonSize, string> = {
 
 /** The one button look, also usable on links: <Link className={buttonClass()}>. */
 export const buttonClass = (variant: ButtonVariant = 'primary', size: ButtonSize = 'md') =>
-  `inline-flex items-center justify-center gap-1.5 rounded-control font-semibold transition duration-150 disabled:cursor-not-allowed disabled:opacity-50 ${SIZE[size]} ${VARIANT[variant]}`
+  `ui-btn ui-btn-${variant} ui-btn-${size} inline-flex items-center justify-center gap-1.5 rounded-control font-semibold transition duration-150 disabled:cursor-not-allowed disabled:opacity-50 ${SIZE[size]} ${VARIANT[variant]}`

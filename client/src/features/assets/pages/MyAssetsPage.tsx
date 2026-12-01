@@ -91,7 +91,6 @@ const MyAssetsPage = () => {
     <div className="profile-soft space-y-6">
       <PageHeader
         display
-        eyebrow="Issued by IT"
         title="My assets"
         subtitle="Equipment issued to you. Report a problem, ask for something new or start a return."
         actions={

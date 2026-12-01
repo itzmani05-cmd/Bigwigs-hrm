@@ -87,7 +87,7 @@ const GlobalSearch = () => {
       },
       {
         to: '/offboarding',
-        label: 'Offboarding',
+        label: 'Onboarding & Offboarding',
         group: 'People',
         keywords: 'exit',
         show: hasPermission('exit:manage'),
@@ -222,7 +222,7 @@ const GlobalSearch = () => {
             role="combobox"
             aria-expanded={open}
             aria-controls="global-search-results"
-            className="h-10 w-full rounded-full border border-border-base bg-header pl-9 pr-3 min-[900px]:pr-16 text-[13px] text-on-surface placeholder:text-ink-muted transition-colors hover:border-outline focus:border-sidebar-accent focus:outline-none focus:ring-[3px] focus:ring-sidebar-active"
+            className="app-search-input h-10 w-full rounded-full border border-border-base bg-header pl-9 pr-3 min-[900px]:pr-16 text-[13px] text-on-surface placeholder:text-ink-muted transition-colors hover:border-outline focus:border-sidebar-accent focus:outline-none focus:ring-[3px] focus:ring-sidebar-active"
           />
           <kbd className="pointer-events-none absolute right-3 top-1/2 hidden -translate-y-1/2 rounded-[6px] border border-border-base bg-header px-1.5 py-0.5 font-sans text-[11px] font-semibold leading-none text-ink-muted min-[900px]:block">
             Ctrl K

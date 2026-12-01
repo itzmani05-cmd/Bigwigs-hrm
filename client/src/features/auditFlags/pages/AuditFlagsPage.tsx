@@ -10,7 +10,6 @@ import { Card } from '@/shared/components/ui/Card'
 import { ErrorState } from '@/shared/components/ui/States'
 import { TableSkeleton } from '@/shared/components/ui/Skeleton'
 import PageHeader from '@/shared/components/ui/PageHeader'
-import PageSummary from '@/shared/components/ui/PageSummary'
 import { useAuth } from '@/shared/context/AuthContext'
 import { toastApiError } from '@/shared/api/client'
 import {
@@ -233,14 +232,6 @@ const AuditFlagsPageContent = () => {
             </button>
           </>
         }
-      />
-
-      <PageSummary
-        className="-mt-3"
-        items={[
-          { label: 'open flags', value: summary?.openCount ?? 0 },
-          { label: 'high priority', value: summary?.highPriorityOpenCount ?? 0, alert: true },
-        ]}
       />
 
       <div className={`${mobileFiltersOpen ? 'block' : 'hidden'} md:block`}>

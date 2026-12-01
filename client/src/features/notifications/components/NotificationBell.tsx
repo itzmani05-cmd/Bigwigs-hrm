@@ -13,7 +13,7 @@ import { useNotificationStream } from '@/features/notifications/hooks/useNotific
 const RECENT_COUNT = 10
 
 const iconButton =
-  'relative flex h-10 w-10 items-center justify-center rounded-full border border-border-base bg-header text-on-surface transition-colors hover:bg-page active:scale-95 focus-visible:border-sidebar-accent focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-sidebar-active'
+  'app-icon-btn relative flex h-10 w-10 items-center justify-center rounded-full border border-border-base bg-header text-on-surface transition-colors hover:bg-page active:scale-95 focus-visible:border-sidebar-accent focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-sidebar-active'
 
 const FILTERS = [
   { label: 'All', unreadOnly: false },
@@ -81,7 +81,7 @@ const NotificationBell = () => {
         <div
           role="dialog"
           aria-label="Notifications"
-          className="menu-pop absolute right-0 top-full z-20 mt-2 w-[min(25rem,calc(100vw-2rem))] overflow-hidden rounded-surface border border-border-base bg-surface-container-lowest shadow-lg"
+          className="ui-dropdown menu-pop absolute right-0 top-full z-20 mt-2 w-[min(25rem,calc(100vw-2rem))] overflow-hidden rounded-surface border border-border-base bg-surface-container-lowest shadow-lg"
         >
           <div className="flex items-center gap-2 px-4 pb-2 pt-3">
             <h2 className="text-[15px] font-semibold tracking-tight text-on-surface">Notifications</h2>

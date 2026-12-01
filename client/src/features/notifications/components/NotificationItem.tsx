@@ -29,7 +29,7 @@ const NotificationItem = ({ notification, onOpen, onMarkRead, compact = false }:
   const created = new Date(notification.createdAt)
 
   return (
-    <div className={`group relative ${unread ? 'bg-primary/[0.04]' : ''}`}>
+    <div className={`group relative ${unread ? 'ui-unread bg-primary/[0.04]' : ''}`}>
       {unread && <span aria-hidden="true" className="absolute inset-y-0 left-0 w-[3px] bg-primary" />}
       <button
         type="button"
@@ -70,7 +70,7 @@ const NotificationItem = ({ notification, onOpen, onMarkRead, compact = false }:
       {unread && (
         <span className="pointer-events-none absolute right-4 top-4 flex items-center">
           <span
-            className="h-2 w-2 rounded-full bg-primary transition-opacity group-hover:opacity-0 group-focus-within:opacity-0"
+            className="ui-unread-dot h-2 w-2 rounded-full bg-primary transition-opacity group-hover:opacity-0 group-focus-within:opacity-0"
             aria-hidden="true"
           />
         </span>

@@ -18,7 +18,7 @@ const FormField = forwardRef<HTMLInputElement, FormFieldProps>(
     return (
       <div>
         <div className="flex items-center justify-between gap-3">
-          <label htmlFor={id} className="flex items-center gap-1 text-base font-semibold text-on-surface">
+          <label htmlFor={id} className="ui-label flex items-center gap-1 text-base font-semibold text-on-surface">
             {label}
 
             {required && (
@@ -34,7 +34,7 @@ const FormField = forwardRef<HTMLInputElement, FormFieldProps>(
         <div className="relative mt-1.5">
           {icon && (
             <span
-              className={`pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 ${error ? 'text-danger-text' : 'text-outline'}`}
+              className={`ui-field-icon pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 ${error ? 'text-danger-text' : 'text-outline'}`}
             >
               {icon}
             </span>
@@ -46,7 +46,7 @@ const FormField = forwardRef<HTMLInputElement, FormFieldProps>(
             aria-invalid={error ? true : undefined}
             aria-describedby={error || hint ? messageId : undefined}
             {...props}
-            className={`w-full rounded-lg border bg-surface-container-lowest py-3 shadow-sm hover:bg-surface-container-lowest focus:bg-surface-container-lowest ${error ? 'border-danger-text/60 focus:border-danger-text focus:ring-danger-text/15' : 'border-border-base hover:border-outline focus:border-primary focus:ring-primary/15'} ${icon ? 'pl-10' : 'pl-3.5'} ${
+            className={`ui-field w-full rounded-lg border bg-surface-container-lowest py-3 shadow-sm hover:bg-surface-container-lowest focus:bg-surface-container-lowest ${error ? 'border-danger-text/60 focus:border-danger-text focus:ring-danger-text/15' : 'border-border-base hover:border-outline focus:border-primary focus:ring-primary/15'} ${icon ? 'pl-10' : 'pl-3.5'} ${
               rightElement ? 'pr-11' : 'pr-3.5'
             } text-base text-on-surface placeholder:text-on-surface-variant/50 transition-colors focus:outline-none focus:ring-4 focus:shadow-md ${
               className ?? ''

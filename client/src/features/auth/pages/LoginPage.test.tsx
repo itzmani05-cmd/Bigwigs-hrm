@@ -144,6 +144,12 @@ describe('LoginPage', () => {
     expect(password).toHaveAttribute('type', 'password')
   })
 
+  it('has a tab to the sign-up page and marks Login as the open one', () => {
+    renderLogin()
+    expect(screen.getByRole('link', { name: 'Employee Login' })).toHaveAttribute('aria-current', 'page')
+    expect(screen.getByRole('link', { name: 'Employee Sign Up' })).toHaveAttribute('href', '/signup')
+  })
+
   it('links to forgot-password', async () => {
     renderLogin()
     await userEvent.click(screen.getByRole('link', { name: 'Forgot Password?' }))

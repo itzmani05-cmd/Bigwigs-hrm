@@ -21,7 +21,7 @@ export const periodOf = (view: ViewMode, anchor: Date) => {
 
 export type TeamPeriod = ReturnType<typeof periodOf>
 
-/** The page heading's small and long descriptions of the chosen period. */
+/** The page heading's description of the chosen period. */
 export const periodHeading = (view: ViewMode, anchor: Date, { range, isToday }: TeamPeriod) => {
   const subtitle =
     view === 'month'
@@ -31,11 +31,5 @@ export const periodHeading = (view: ViewMode, anchor: Date, { range, isToday }: 
         : isToday
           ? "Who's in, who's late and who hasn't checked in today."
           : `Attendance for ${format(anchor, 'd MMMM yyyy')}.`
-  const eyebrow =
-    view === 'day'
-      ? `${format(anchor, 'EEEE, d MMM yyyy')}${isToday ? ' · Live' : ''}`
-      : view === 'week'
-        ? 'Weekly view'
-        : 'Monthly view'
-  return { subtitle, eyebrow }
+  return { subtitle }
 }

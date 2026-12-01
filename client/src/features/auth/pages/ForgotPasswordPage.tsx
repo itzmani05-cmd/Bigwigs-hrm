@@ -63,11 +63,6 @@ const ForgotPasswordPage = () => {
     <AuthLayout
       title="Reset your password"
       subtitle="Enter your email address and we'll send you a link to reset your password."
-      footer={
-        <p className="text-xs text-on-surface-variant">
-          © {new Date().getFullYear()} BIGWIGS WORKOS. All rights reserved.
-        </p>
-      }
     >
       {sentTo ? (
         <div role="status" className="rounded-control bg-surface-container-low p-4 text-center text-sm text-on-surface">

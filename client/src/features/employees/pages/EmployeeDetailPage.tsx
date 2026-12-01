@@ -218,7 +218,7 @@ const EmployeeDetailContent = ({ employeeId }: { employeeId: string }) => {
   }
 
   const tabButton = (active: boolean) =>
-    `flex h-9 items-center gap-2 whitespace-nowrap rounded-[10px] px-4 text-sm font-semibold transition-colors duration-150 ${
+    `ui-segment ${active ? 'is-active' : ''} flex h-9 items-center gap-2 whitespace-nowrap rounded-[10px] px-4 text-sm font-semibold transition-colors duration-150 ${
       active
         ? 'bg-surface-container-lowest text-on-surface shadow-[0_1px_2px_rgba(20,22,26,0.06)]'
         : 'text-on-surface-variant hover:text-on-surface'
@@ -238,17 +238,19 @@ const EmployeeDetailContent = ({ employeeId }: { employeeId: string }) => {
               )}
             </ProfilePhotoEditor>
             <div className="min-w-0">
-              <p className="text-[11px] font-semibold uppercase tracking-[0.08em] text-ink-muted">
-                {employee.employeeCode}
-                {checkedInAt ? ` · Checked in today ${checkedInAt}` : ''}
-              </p>
-              <h1 className="mt-1 text-[28px] font-medium leading-[1.1] tracking-[-0.025em] text-on-surface sm:text-[36px]">
+              <h1 className="text-[28px] font-medium leading-[1.1] tracking-[-0.025em] text-on-surface sm:text-[36px]">
                 {name}
               </h1>
               <div className="mt-2 flex flex-wrap items-center justify-center gap-2 md:justify-start">
                 <span className="text-sm text-ink-3">
-                  {[employee.designation?.name, employee.department?.name].filter(Boolean).join(' · ') ||
-                    'No designation'}
+                  {[
+                    employee.employeeCode,
+                    [employee.designation?.name, employee.department?.name].filter(Boolean).join(' · ') ||
+                      'No designation',
+                    checkedInAt && `Checked in today ${checkedInAt}`,
+                  ]
+                    .filter(Boolean)
+                    .join(' · ')}
                 </span>
                 <span
                   className={`${pill} ${isActive ? 'bg-success/10 text-success-text' : 'bg-surface-container text-on-surface-variant'}`}
@@ -377,7 +379,7 @@ const EmployeeDetailContent = ({ employeeId }: { employeeId: string }) => {
         </div>
       </section>
 
-      <div role="tablist" className="inline-flex max-w-full flex-wrap gap-1 rounded-[14px] bg-page p-1">
+      <div role="tablist" className="ui-tabs inline-flex max-w-full flex-wrap gap-1 rounded-[14px] bg-page p-1">
         {inlineTabs.map((item) => (
           <button
             key={item}

@@ -1,5 +1,5 @@
 import { useQuery } from '@tanstack/react-query'
-import { Activity, Menu, Moon, Plus, Sun } from 'lucide-react'
+import { Activity, CircleHelp, Menu, Moon, Plus, Sun } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import { useAuth } from '@/shared/context/AuthContext'
 import { api } from '@/shared/api/client'
@@ -7,16 +7,17 @@ import { usePendingApprovals } from '@/features/leave/api/pendingApprovals'
 import { useTheme } from '@/shared/utils/theme'
 import type { Employee, PaginatedResult } from '@/shared/types/api'
 import NotificationBell from '@/features/notifications/components/NotificationBell'
-import Breadcrumbs from './Breadcrumbs'
+import Brand from '@/shared/components/ui/Brand'
+import AccountMenu from './AccountMenu'
 import GlobalSearch from './GlobalSearch'
 import StickyNotesPopover from './StickyNotesPopover'
 
 const iconButton =
-  'relative flex h-10 w-10 items-center justify-center rounded-full border border-border-base bg-header text-on-surface transition-colors hover:bg-page active:scale-95 focus-visible:border-sidebar-accent focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-sidebar-active'
+  'app-icon-btn relative flex h-10 w-10 items-center justify-center rounded-full border border-border-base bg-header text-on-surface transition-colors hover:bg-page active:scale-95 focus-visible:border-sidebar-accent focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-sidebar-active'
 
 /**
- * One fixed set of actions on every page. Roles and Audit Flags live in the
- * sidebar now, so the bar no longer changes between the dashboard and other pages.
+ * The full-width header: brand, page search, one fixed set of actions on every page,
+ * then notifications, help and the account menu.
  */
 const TopBar = ({ onMenuClick, scrolled = false }: { onMenuClick?: () => void; scrolled?: boolean }) => {
   const { hasPermission } = useAuth()
@@ -37,7 +38,7 @@ const TopBar = ({ onMenuClick, scrolled = false }: { onMenuClick?: () => void; s
 
   return (
     <header
-      className={`sticky top-0 z-10 flex min-h-[72px] shrink-0 items-center justify-between gap-2.5 border-b bg-header px-4 py-2 transition-colors sm:px-6 md:px-8 ${scrolled ? 'border-sidebar-border' : 'border-transparent'}`}
+      className={`app-header sticky top-0 z-10 flex min-h-[72px] shrink-0 items-center justify-between gap-2.5 border-b bg-header px-4 py-2 transition-colors sm:px-6 md:px-6 ${scrolled ? 'border-sidebar-border' : 'border-transparent'}`}
     >
       <div className="flex min-w-0 items-center gap-2 sm:gap-3">
         <button
@@ -48,11 +49,15 @@ const TopBar = ({ onMenuClick, scrolled = false }: { onMenuClick?: () => void; s
         >
           <Menu size={20} strokeWidth={1.8} />
         </button>
-        <Breadcrumbs />
+        <Link to="/dashboard" aria-label="Bigwigs WorkOS home" className="app-brand-link min-w-0 rounded-control">
+          <Brand />
+        </Link>
       </div>
 
-      <div className="flex min-w-0 items-center gap-2.5">
-        <GlobalSearch />
+      <div className="flex min-w-0 flex-1 items-center justify-end gap-2.5">
+        <div className="app-header-search flex min-w-0 flex-1 justify-center">
+          <GlobalSearch />
+        </div>
         {canApprove && (
           <Link
             to="/leave/approvals"
@@ -63,7 +68,7 @@ const TopBar = ({ onMenuClick, scrolled = false }: { onMenuClick?: () => void; s
             <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-sidebar-active text-accent">
               <Activity size={16} strokeWidth={1.8} aria-hidden="true" />
             </span>
-            <span className="hidden items-baseline gap-1.5 min-[1100px]:flex">
+            <span className="app-tracking-text hidden items-baseline gap-1.5 min-[1100px]:flex">
               {canCount && activeCount !== undefined && (
                 <span className="font-medium text-on-surface">Tracking {activeCount}</span>
               )}
@@ -88,7 +93,6 @@ const TopBar = ({ onMenuClick, scrolled = false }: { onMenuClick?: () => void; s
           </Link>
         )}
         <StickyNotesPopover />
-        <NotificationBell />
         <button
           type="button"
           onClick={toggle}
@@ -98,6 +102,19 @@ const TopBar = ({ onMenuClick, scrolled = false }: { onMenuClick?: () => void; s
         >
           {theme === 'dark' ? <Sun size={18} strokeWidth={1.8} /> : <Moon size={18} strokeWidth={1.8} />}
         </button>
+        <span aria-hidden="true" className="app-header-rule hidden sm:block" />
+        <NotificationBell />
+        {hasPermission('policies:read') && (
+          <Link
+            to="/policies"
+            aria-label="Help and company policies"
+            title="Help and company policies"
+            className={`${iconButton} hidden sm:flex`}
+          >
+            <CircleHelp size={18} strokeWidth={1.8} />
+          </Link>
+        )}
+        <AccountMenu />
       </div>
     </header>
   )

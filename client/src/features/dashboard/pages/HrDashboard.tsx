@@ -302,7 +302,6 @@ const HrDashboard = () => {
   return (
     <div className="space-y-6">
       <DashboardGreeting
-        stamp="HR"
         subtitle={needsSentence(attention.length)}
         actions={
           <>

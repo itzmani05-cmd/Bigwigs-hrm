@@ -173,7 +173,6 @@ const EmployeesPageContent = () => {
     <div className="space-y-6">
       <PageHeader
         display
-        eyebrow="People directory"
         title="Employees"
         subtitle="Everyone in your organisation, their role, team and shift."
         actions={

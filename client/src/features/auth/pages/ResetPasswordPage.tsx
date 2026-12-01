@@ -72,7 +72,7 @@ const ResetPasswordPage = () => {
       >
         <Link
           to="/forgot-password"
-          className="flex w-full items-center justify-center rounded-control bg-primary px-4 py-2 text-sm font-semibold text-on-primary hover:bg-primary-container"
+          className="ui-btn-cta ui-btn-arrow flex w-full items-center justify-center gap-2 rounded-control bg-primary px-4 py-2 text-sm font-semibold text-on-primary hover:bg-primary-container"
         >
           Request a new link
         </Link>

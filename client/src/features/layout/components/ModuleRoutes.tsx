@@ -46,7 +46,7 @@ export const BillingRoute = ({
       {tabs.length > 1 && (
         <nav
           aria-label="Invoice & Billing"
-          className="slim-scrollbar -mx-4 mb-6 flex gap-1 overflow-x-auto border-b border-border-base px-4 md:mx-0 md:px-0"
+          className="ui-tabbar slim-scrollbar -mx-4 mb-6 flex gap-1 overflow-x-auto border-b border-border-base px-4 md:mx-0 md:px-0"
         >
           {tabs.map((tab) => {
             const Icon = BILLING_TAB_ICONS[tab.page]
@@ -56,7 +56,7 @@ export const BillingRoute = ({
                 to={tab.to}
                 end={tab.end}
                 className={({ isActive }) =>
-                  `-mb-px flex shrink-0 items-center gap-2 whitespace-nowrap border-b-2 px-3.5 py-2.5 text-sm transition-colors duration-150 ${
+                  `ui-tabbar-tab -mb-px flex shrink-0 items-center gap-2 whitespace-nowrap border-b-2 px-3.5 py-2.5 text-sm transition-colors duration-150 ${
                     isActive
                       ? 'border-primary font-semibold text-primary'
                       : 'border-transparent font-medium text-on-surface-variant hover:border-border-base hover:text-on-surface'
@@ -93,7 +93,7 @@ export const PayrollLayout = () => {
       {hasPermission('payroll-reports:read-all') && (
         <nav
           aria-label="Payroll"
-          className="slim-scrollbar -mx-4 mb-6 flex gap-1 overflow-x-auto border-b border-border-base px-4 md:mx-0 md:px-0"
+          className="ui-tabbar slim-scrollbar -mx-4 mb-6 flex gap-1 overflow-x-auto border-b border-border-base px-4 md:mx-0 md:px-0"
         >
           {PAYROLL_TABS.map((tab) => {
             const Icon = PAYROLL_TAB_ICONS[tab.to]
@@ -103,7 +103,7 @@ export const PayrollLayout = () => {
                 to={tab.to}
                 end={tab.end}
                 className={({ isActive }) =>
-                  `-mb-px flex shrink-0 items-center gap-2 whitespace-nowrap border-b-2 px-3.5 py-2.5 text-sm transition-colors duration-150 ${
+                  `ui-tabbar-tab -mb-px flex shrink-0 items-center gap-2 whitespace-nowrap border-b-2 px-3.5 py-2.5 text-sm transition-colors duration-150 ${
                     isActive
                       ? 'border-primary font-semibold text-primary'
                       : 'border-transparent font-medium text-on-surface-variant hover:border-border-base hover:text-on-surface'

@@ -14,7 +14,7 @@ export const Field = ({
   children: ReactNode
 }) => (
   <label className={`block ${className}`}>
-    <span className="mb-1.5 block text-[13px] font-semibold text-on-surface">
+    <span className="ui-label mb-1.5 block text-[13px] font-semibold text-on-surface">
       {label} {required && <span className="text-danger-text">*</span>}
     </span>
     {children}
@@ -27,11 +27,11 @@ export const Field = ({
 )
 
 export const SectionTitle = ({ children }: { children: ReactNode }) => (
-  <h3 className="mb-3 text-[13px] font-semibold text-on-surface-variant">{children}</h3>
+  <h3 className="ui-section-title mb-3 text-[13px] font-semibold text-on-surface-variant">{children}</h3>
 )
 
 export const primaryButton =
-  'inline-flex h-11 items-center justify-center gap-2 rounded-full bg-accent px-6 text-sm font-semibold text-on-accent transition hover:bg-accent-hover disabled:opacity-60'
+  'ui-btn-cta inline-flex h-11 items-center justify-center gap-2 rounded-full bg-accent px-6 text-sm font-semibold text-on-accent transition hover:bg-accent-hover disabled:opacity-60'
 
 export const ghostButton =
-  'inline-flex h-11 items-center justify-center gap-2 rounded-full px-5 text-sm font-semibold text-on-surface-variant transition hover:bg-page disabled:opacity-60'
+  'ui-btn ui-btn-secondary inline-flex h-11 items-center justify-center gap-2 rounded-full px-5 text-sm font-semibold text-on-surface-variant transition hover:bg-page disabled:opacity-60'

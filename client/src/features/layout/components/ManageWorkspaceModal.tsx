@@ -93,13 +93,13 @@ const ManageWorkspaceModal = ({ canEdit, canDelete, onEdit, onClose }: ManageWor
           </div>
         </div>
 
-        <div role="tablist" className="mt-3 flex gap-1 border-b border-border-base px-5">
+        <div role="tablist" className="ui-tabbar mt-3 flex gap-1 border-b border-border-base px-5">
           <button
             type="button"
             role="tab"
             aria-selected={view === 'active'}
             onClick={() => setView('active')}
-            className={tabClass(view === 'active')}
+            className={`ui-tabbar-tab ${tabClass(view === 'active')}`}
           >
             Active ({activeCount})
           </button>
@@ -108,7 +108,7 @@ const ManageWorkspaceModal = ({ canEdit, canDelete, onEdit, onClose }: ManageWor
             role="tab"
             aria-selected={view === 'archived'}
             onClick={() => setView('archived')}
-            className={tabClass(view === 'archived')}
+            className={`ui-tabbar-tab ${tabClass(view === 'archived')}`}
           >
             Archived ({archivedCount})
           </button>

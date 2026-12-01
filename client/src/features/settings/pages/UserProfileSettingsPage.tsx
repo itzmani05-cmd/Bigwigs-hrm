@@ -141,13 +141,12 @@ const UserProfileSettingsPage = () => {
             size="md"
           />
           <div className="min-w-0">
-            <p className="text-[11px] font-semibold uppercase tracking-[0.08em] text-ink-muted">
-              Profile &amp; settings{employee ? ` · ${employee.employeeCode}` : ''}
-            </p>
-            <h1 className="mt-1 break-words text-[28px] font-medium leading-[1.1] tracking-[-0.025em] text-on-surface sm:text-[36px]">
+            <h1 className="break-words text-[28px] font-medium leading-[1.1] tracking-[-0.025em] text-on-surface sm:text-[36px]">
               {name}
             </h1>
-            <p className="mt-1.5 break-words text-sm text-ink-3">{subline}</p>
+            <p className="mt-1.5 break-words text-sm text-ink-3">
+              {[employee?.employeeCode, subline].filter(Boolean).join(' · ')}
+            </p>
           </div>
         </div>
 

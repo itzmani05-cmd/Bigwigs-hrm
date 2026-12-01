@@ -35,7 +35,7 @@ const TITLES: Array<[string, string]> = [
   ['/onboarding', 'Onboarding'],
   ['/exit-tasks', 'Exit tasks'],
   ['/exit', 'Exit'],
-  ['/offboarding', 'Offboarding'],
+  ['/offboarding', 'Onboarding & offboarding'],
   ['/policies', 'Policies'],
   ['/chat', 'Chat'],
   ['/assets', 'Assets'],

@@ -10,6 +10,7 @@ import ErrorBoundary from './shared/components/ui/ErrorBoundary'
 import { ConfirmProvider } from './shared/components/ui/ConfirmProvider'
 import { AuthProvider } from './shared/context/AuthContext'
 import './index.css'
+import './theme.css'
 import { applyTheme } from './shared/utils/theme'
 
 // Before the first render, so a saved dark theme never flashes light.

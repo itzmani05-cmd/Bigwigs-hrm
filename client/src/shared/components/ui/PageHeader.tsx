@@ -5,10 +5,6 @@ interface PageHeaderProps {
   subtitle?: ReactNode
   /** Buttons/controls on the right. */
   actions?: ReactNode
-  /** Optional trail above the title (module sub-pages and detail pages). */
-  breadcrumb?: ReactNode
-  /** Small uppercase line above the title ("PEOPLE DIRECTORY"). */
-  eyebrow?: ReactNode
   /** Large, light title with no rule underneath: the redesigned list and form pages. */
   display?: boolean
 }
@@ -17,7 +13,7 @@ interface PageHeaderProps {
 const PageTabsContext = createContext<ReactNode>(null)
 
 /** The one page-title layout: h1 + subtitle on the left, actions on the right (tabs underneath when hosted). */
-const PageHeader = ({ title, subtitle, actions, breadcrumb, eyebrow, display = false }: PageHeaderProps) => {
+const PageHeader = ({ title, subtitle, actions, display = false }: PageHeaderProps) => {
   const tabs = useContext(PageTabsContext)
   return (
     <div>
@@ -27,17 +23,11 @@ const PageHeader = ({ title, subtitle, actions, breadcrumb, eyebrow, display = f
         }`}
       >
         <div className="min-w-0">
-          {breadcrumb && <div className="mb-1">{breadcrumb}</div>}
-          {eyebrow && (
-            <p className="mb-1.5 text-[11px] font-semibold uppercase leading-none tracking-[0.08em] text-ink-muted">
-              {eyebrow}
-            </p>
-          )}
           <h1
             className={
               display
-                ? 'text-[32px] font-medium leading-[1.1] tracking-[-0.025em] text-on-surface sm:text-[40px]'
-                : 'text-page-title text-on-surface'
+                ? 'page-title text-[32px] font-medium leading-[1.1] tracking-[-0.025em] text-on-surface sm:text-[40px]'
+                : 'page-title text-page-title text-on-surface'
             }
           >
             {title}

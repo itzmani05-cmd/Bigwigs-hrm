@@ -48,7 +48,7 @@ export interface NavItem {
   badge?: number
 }
 
-/** A resolved sidebar entry: one icon in the rail, one row in the More menu or the drawer. */
+/** A resolved sidebar entry: one row in the sidebar. */
 export interface Entry {
   key: string
   to: string

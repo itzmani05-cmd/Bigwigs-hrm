@@ -21,7 +21,6 @@ import {
 import { PAGE_SIZE, pageRange, useDebounced } from '@/features/payroll/utils/payrollHelpers'
 import Badge from '@/shared/components/ui/Badge'
 import { TableSkeleton } from '@/shared/components/ui/Skeleton'
-import PageSummary from '@/shared/components/ui/PageSummary'
 import { EmptyState, ErrorState, emptyActionClass } from '@/shared/components/ui/States'
 import TableFooter from '@/shared/components/ui/TableFooter'
 import { useAuth } from '@/shared/context/AuthContext'
@@ -48,7 +47,6 @@ const PayrollRunsPageContent = () => {
   })
 
   const items = data?.items ?? []
-  const stats = data?.stats
   const total = data?.total ?? 0
   const { rangeStart, rangeEnd, totalPages } = pageRange(page, PAGE_SIZE, total)
 
@@ -73,7 +71,6 @@ const PayrollRunsPageContent = () => {
   return (
     <div className="space-y-4">
       <PayrollPageHeader
-        trail={['Payroll Runs']}
         title="Payroll Runs"
         subtitle="Create, calculate, approve and pay monthly payroll."
         actions={
@@ -84,11 +81,6 @@ const PayrollRunsPageContent = () => {
             </button>
           )
         }
-      />
-
-      <PageSummary
-        className="-mt-3"
-        items={[{ label: 'awaiting finalization', value: (stats?.calculated ?? 0) + (stats?.approved ?? 0) }]}
       />
 
       <PayrollFilterBar

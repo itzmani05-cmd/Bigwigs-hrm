@@ -136,7 +136,6 @@ const AdminDashboard = () => {
   return (
     <div className="space-y-6">
       <DashboardGreeting
-        stamp="Admin workspace"
         subtitle={subtitleParts.length ? `${subtitleParts.join(', ')} need you.` : 'Nothing needs you right now.'}
         actions={
           <>

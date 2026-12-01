@@ -27,7 +27,6 @@ const TeamApprovalsPage = () => {
       <div className="flex flex-col gap-6">
         <PageHeader
           display
-          eyebrow="Leave · Approvals"
           title="Leave approvals"
           subtitle="Requests waiting for your decision, soonest first."
           actions={

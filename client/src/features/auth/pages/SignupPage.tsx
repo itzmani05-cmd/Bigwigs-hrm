@@ -1,5 +1,4 @@
 import { zodResolver } from '@hookform/resolvers/zod'
-import { useQuery } from '@tanstack/react-query'
 import { useState } from 'react'
 import { useForm, useWatch } from 'react-hook-form'
 import { Link } from 'react-router-dom'
@@ -11,16 +10,14 @@ import FormField from '@/features/auth/components/FormField'
 import PasswordStrengthMeter from '@/features/auth/components/PasswordStrengthMeter'
 import PasswordToggle from '@/features/auth/components/PasswordToggle'
 import { useAuth } from '@/shared/context/AuthContext'
-import { api, getApiErrorMessage } from '@/shared/api/client'
+import { getApiErrorMessage } from '@/shared/api/client'
 import { newPasswordSchema } from '@/features/auth/utils/passwordRules'
-import { inputClass } from '@/shared/components/ui/formStyles'
 import { Lock, Mail, User } from 'lucide-react'
 import SuccessCheck from '@/shared/components/anim/SuccessCheck'
 
 const signupSchema = z
   .object({
     fullName: z.string().trim().min(1, 'Full name is required').max(120, 'Name is too long'),
-    requestedRoleId: z.string().optional(),
     email: z.string().min(1, 'Email is required').email('Enter a valid email address'),
     password: newPasswordSchema,
     confirmPassword: z.string().min(1, 'Please confirm your password'),
@@ -32,11 +29,6 @@ const signupSchema = z
 
 type SignupFormValues = z.infer<typeof signupSchema>
 
-interface SignupRole {
-  id: string
-  name: string
-}
-
 const SignupPage = () => {
   const { register: registerUser } = useAuth()
   const [formError, setFormError] = useState<string | null>(null)
@@ -47,27 +39,16 @@ const SignupPage = () => {
     register,
     handleSubmit,
     control,
-    setError,
     formState: { errors, isSubmitting },
   } = useForm<SignupFormValues>({ resolver: zodResolver(signupSchema) })
 
-  const { data: roles } = useQuery({
-    queryKey: ['auth', 'signup-roles'],
-    queryFn: async () => (await api.get<SignupRole[]>('/auth/signup-roles')).data,
-    staleTime: 5 * 60 * 1000,
-  })
-
   const password = useWatch({ control, name: 'password' }) ?? ''
 
-  const onSubmit = async ({ fullName, email, password, requestedRoleId }: SignupFormValues) => {
+  const onSubmit = async ({ fullName, email, password }: SignupFormValues) => {
     setFormError(null)
-    // Admins can only approve a role someone asked for, so a role is needed whenever any are offered.
-    if (roles && roles.length > 0 && !requestedRoleId) {
-      setError('requestedRoleId', { message: 'Select a role' })
-      return
-    }
     try {
-      await registerUser({ fullName: fullName.trim(), email, password, requestedRoleId: requestedRoleId || undefined })
+      // No role is sent: HR or an admin picks it while approving the request.
+      await registerUser({ fullName: fullName.trim(), email, password })
       setSubmittedEmail(email)
     } catch (error) {
       setFormError(getApiErrorMessage(error, 'Could not create your account.'))
@@ -79,13 +60,13 @@ const SignupPage = () => {
       <AuthLayout compact title="Awaiting approval" subtitle="Your account has been created.">
         <div className="flex flex-col items-center gap-3 text-center">
           <SuccessCheck compact title="Account created" />
-          <p className="text-sm text-on-surface">
+          <p className="ui-note w-full text-sm">
             An administrator needs to approve your access before you can sign in. We&apos;ll email{' '}
             <span className="font-semibold">{submittedEmail}</span> as soon as it&apos;s approved.
           </p>
           <Link
             to="/login"
-            className="mt-2 flex w-full items-center justify-center rounded-control bg-primary px-4 py-2.5 text-sm font-semibold text-on-primary transition-colors hover:bg-primary-container"
+            className="ui-btn-cta ui-btn-arrow mt-2 flex w-full items-center justify-center gap-2 rounded-control bg-primary px-4 py-2.5 text-sm font-semibold text-on-primary transition-colors hover:bg-primary-container"
           >
             Back to Login
           </Link>
@@ -95,7 +76,7 @@ const SignupPage = () => {
   }
 
   return (
-    <AuthLayout compact title="Create your account" subtitle="Sign up with your work email.">
+    <AuthLayout compact title="Create Your Employee Account" subtitle="Register with your work email to access WorkOS.">
       <form className="w-full space-y-2" onSubmit={handleSubmit(onSubmit)} noValidate>
         <FormAlert message={formError} />
         <FormField
@@ -119,28 +100,6 @@ const SignupPage = () => {
           error={errors.email?.message}
           {...register('email')}
         />
-        {roles && roles.length > 0 && (
-          <div>
-            <label htmlFor="requestedRoleId" className="mb-1 block text-sm font-medium text-on-surface">
-              Role
-            </label>
-            <select id="requestedRoleId" className={inputClass} defaultValue="" {...register('requestedRoleId')}>
-              <option value="">Select a role...</option>
-              {roles.map((role) => (
-                <option key={role.id} value={role.id}>
-                  {role.name}
-                </option>
-              ))}
-            </select>
-            {errors.requestedRoleId ? (
-              <p role="alert" className="mt-0.5 text-xs text-danger-text">
-                {errors.requestedRoleId.message}
-              </p>
-            ) : (
-              <p className="mt-0.5 text-xs text-on-surface-variant">Needs administrator approval.</p>
-            )}
-          </div>
-        )}
         <div>
           <FormField
             id="password"

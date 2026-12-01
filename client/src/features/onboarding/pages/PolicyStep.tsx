@@ -14,9 +14,9 @@ import {
 } from '@/features/policies/api/policies'
 
 const primaryButton =
-  'inline-flex h-11 items-center justify-center gap-2 rounded-full bg-accent px-6 text-sm font-semibold text-on-accent transition hover:bg-accent-hover disabled:opacity-60'
+  'ui-btn-cta inline-flex h-11 items-center justify-center gap-2 rounded-full bg-accent px-6 text-sm font-semibold text-on-accent transition hover:bg-accent-hover disabled:opacity-60'
 const ghostButton =
-  'inline-flex h-11 items-center justify-center gap-2 rounded-full px-5 text-sm font-semibold text-on-surface-variant transition hover:bg-page disabled:opacity-60'
+  'ui-btn ui-btn-secondary inline-flex h-11 items-center justify-center gap-2 rounded-full px-5 text-sm font-semibold text-on-surface-variant transition hover:bg-page disabled:opacity-60'
 
 /** Policies and their acknowledgement state, shared by the step and the setup page's progress. */
 export const usePolicyProgress = (enabled: boolean) => {
@@ -90,7 +90,7 @@ const PolicyRow = ({
 
   return (
     <li
-      className={`rounded-[14px] border p-4 transition ${done ? 'border-success/30 bg-success/5' : 'border-border-base'}`}
+      className={`ui-policy rounded-[14px] border p-4 transition ${done ? 'border-success/30 bg-success/5' : 'border-border-base'}`}
     >
       <div className="flex items-start gap-3">
         <span
@@ -108,6 +108,11 @@ const PolicyRow = ({
             <p className="mt-1 line-clamp-2 text-xs text-on-surface-variant">{policy.description}</p>
           )}
         </div>
+        {!done && (
+          <span className={`ui-badge hidden shrink-0 items-center gap-1.5 self-center rounded-full px-2.5 py-1 sm:inline-flex ${opened ? 'bg-warning/10 text-warning-text' : 'bg-on-surface-variant/10 text-on-surface-variant'}`}>
+            {opened ? 'Pending' : 'Not read'}
+          </span>
+        )}
         <button
           type="button"
           onClick={view}

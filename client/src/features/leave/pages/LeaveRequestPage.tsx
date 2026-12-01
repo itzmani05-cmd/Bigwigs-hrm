@@ -13,7 +13,6 @@ const LeaveRequestPage = () => {
     <div className="profile-soft flex flex-col gap-6">
       <PageHeader
         display
-        eyebrow={`Leave year ${new Date().getFullYear()} · Resets 1 Jan`}
         title="Leave"
         subtitle="Check your balance, request time off and track your requests."
         actions={

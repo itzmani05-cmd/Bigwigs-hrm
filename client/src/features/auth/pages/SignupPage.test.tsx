@@ -7,10 +7,6 @@ import SignupPage from './SignupPage'
 
 const register = vi.fn()
 vi.mock('@/shared/context/AuthContext', () => ({ useAuth: () => ({ register }) }))
-vi.mock('@/shared/api/client', async (importOriginal) => ({
-  ...(await importOriginal<typeof import('@/shared/api/client')>()),
-  api: { get: vi.fn().mockResolvedValue({ data: [] }) },
-}))
 
 const renderSignup = () =>
   renderWithProviders(
@@ -40,7 +36,17 @@ describe('SignupPage', () => {
     expect(await screen.findByRole('heading', { name: 'Awaiting approval' })).toBeInTheDocument()
     expect(screen.getByText('new@company.com')).toBeInTheDocument()
     expect(screen.queryByText('Dashboard')).not.toBeInTheDocument()
-    expect(register).toHaveBeenCalledWith(expect.objectContaining({ email: 'new@company.com', fullName: 'New Person' }))
+    expect(register).toHaveBeenCalledWith({
+      email: 'new@company.com',
+      fullName: 'New Person',
+      password: 'Password123!',
+    })
+  })
+
+  it('does not ask for a role: HR or an admin assigns it on approval', () => {
+    renderSignup()
+    expect(screen.queryByRole('combobox')).not.toBeInTheDocument()
+    expect(screen.queryByLabelText(/^Role/)).not.toBeInTheDocument()
   })
 
   it('stays on the form and shows the error when sign up fails', async () => {

@@ -1,14 +1,14 @@
 @import 'tailwindcss';
 
 @theme {
-  /* Typography families: Inter (UI), Manrope (headings), Roboto Mono (IDs, amounts, codes). */
-  --font-sans: 'Inter', system-ui, 'Segoe UI', sans-serif;
-  --font-heading: 'Manrope', 'Inter', system-ui, sans-serif;
+  /* Typography families: Plus Jakarta Sans (UI and headings), Roboto Mono (IDs, amounts, codes). */
+  --font-sans: 'Plus Jakarta Sans', 'Inter', system-ui, 'Segoe UI', sans-serif;
+  --font-heading: 'Plus Jakarta Sans', 'Inter', system-ui, sans-serif;
   --font-mono: 'Roboto Mono', ui-monospace, 'SFMono-Regular', Consolas, monospace;
   /*
    * Colours. Every value below points at the palette variables (--bg-*, --text-*, --accent*,
-   * --success-* ...) defined in :root / :root[data-theme='dark'] further down, so the light and
-   * dark themes only ever differ in those variables. Nothing else in the app hard-codes a colour.
+   * --success-* ...) defined for the light and dark themes in theme.css. Nothing else in the app
+   * hard-codes a colour.
    */
   --color-surface: var(--bg-surface);
   --color-surface-dim: var(--bg-muted);
@@ -117,7 +117,7 @@
   --color-chart-6: var(--chart-6);
   --color-chart-track: var(--chart-track);
 
-  /* App chrome: a light icon rail and a white header. */
+  /* App chrome: the navy sidebar (see .app-sidebar in theme.css) and the white header. */
   --color-sidebar: var(--bg-surface);
   --color-sidebar-border: var(--border-soft);
   --color-sidebar-text: var(--text-3);
@@ -192,16 +192,15 @@
 
   /* Elevation. Cards (shadow-sm) are mostly a hairline border with a whisper of
      shadow; menus, modals and drawers (shadow-lg / shadow-xl) float above. */
-  --shadow-sm: 0 1px 2px rgba(20, 22, 26, 0.06);
-  --shadow-md: 0 12px 32px rgba(20, 22, 26, 0.12);
-  --shadow-lg: 0 12px 32px rgba(20, 22, 26, 0.12);
-  --shadow-xl: 0 16px 40px rgba(20, 22, 26, 0.18);
+  --shadow-sm: 0 1px 2px rgba(15, 26, 60, 0.05);
+  --shadow-md: 0 12px 32px rgba(11, 27, 74, 0.12);
+  --shadow-lg: 0 12px 32px rgba(11, 27, 74, 0.12);
+  --shadow-xl: 0 16px 40px rgba(11, 27, 74, 0.18);
 
   /* Layout */
   --spacing-base: 4px;
-  --spacing-gutter: 20px;
+  --spacing-gutter: 24px;
   --spacing-margin-page: 36px;
-  --spacing-sidebar-collapsed: 64px;
   --spacing-sidebar-expanded: 240px;
   --spacing-workspace-panel: 260px;
   --spacing-container-max: 1440px;
@@ -218,137 +217,6 @@
    */
   --app-vh: calc(1vh / 0.85);
   --app-vw: calc(1vw / 0.85);
-
-  /* ============ THE PALETTE: LIGHT (default) ============ */
-  /* Surfaces */
-  --bg-page: #f4f5f8; /* app background behind cards */
-  --bg-surface: #ffffff; /* sidebar, main panel, cards */
-  --bg-subtle: #f7f7fa; /* table headers, footers, inner boxes */
-  --bg-muted: #f4f5f8; /* segmented-control track, search */
-  --bg-hover: #fafafc; /* row hover */
-  --bg-panel: #f1effe; /* lavender: AI brief, preview, onboarding */
-
-  /* Borders */
-  --border: #e6e7ec; /* inputs, buttons */
-  --border-soft: #ecedf2; /* cards, dividers, stat strip */
-  --border-row: #f0f1f4; /* table rows */
-
-  /* Text */
-  --text: #15161a; /* headings, values */
-  --text-2: #3e4150; /* body */
-  --text-3: #5d6170; /* secondary, icons */
-  --text-muted: var(--text-muted); /* labels, notes (4.5:1 on white) */
-  --text-disabled: #8a8e9c;
-
-  /* Brand / accent */
-  --accent: #5b4cf0; /* primary buttons, active states */
-  --accent-hover: #4b3fd9;
-  --accent-text: #4b3fd9; /* links */
-  --accent-tint: #eeebff; /* active nav, chips, icon tiles */
-  --accent-tint-2: #f7f5ff; /* selected cards / active filters */
-  --accent-on-tint: #3a30b0; /* text on tint */
-  --accent-border: #cfc9fa;
-  --on-accent: #ffffff;
-  --focus-ring: 0 0 0 3px #eeebff;
-
-  /* Status (bg / text / dot) */
-  --success-bg: #e2f5e9;
-  --success-fg: #1f7a45;
-  --success-dot: #1f9d55;
-  --warning-bg: #fff1dc;
-  --warning-fg: #a35a00;
-  --warning-dot: #f2a33a;
-  --danger-bg: #fde7e7;
-  --danger-fg: #b42828;
-  --danger-dot: #d63b3b;
-  --info-bg: #e0f0ff;
-  --info-fg: #1d5fa8;
-  --info-dot: #3b82f6;
-  --neutral-bg: #eeeff3;
-  --neutral-fg: #3e4150;
-  --neutral-dot: #9a9dab;
-  --badge: #d63b3b; /* notification count */
-
-  /* Charts */
-  --chart-1: #5b4cf0;
-  --chart-2: #a9a1f5;
-  --chart-3: #e3e1fb;
-  --chart-4: #1f9d55;
-  --chart-5: #f2a33a;
-  --chart-6: #d63b3b;
-  --chart-track: #f0f1f4;
-
-  /* Overlays (black and white are not palette colours, just light and shade) */
-  --scrim: #15161a;
-  --skeleton-glint: rgb(255 255 255 / 0.85);
-}
-
-/*
- * Dark theme: only the palette variables change. Every colour token above points at them,
- * so no component needs dark: variants. Toggled by data-theme on <html> (see lib/theme.ts).
- */
-:root[data-theme='dark'] {
-  color-scheme: dark;
-
-  --bg-page: #0e0f13;
-  --bg-surface: #16171c;
-  --bg-subtle: #1c1d23;
-  --bg-muted: #1f2027;
-  --bg-hover: #1e1f25;
-  --bg-panel: #1e1b33;
-
-  --border: #2e2f38;
-  --border-soft: #26272e;
-  --border-row: #222329;
-
-  --text: #f2f3f5;
-  --text-2: #d2d4dc;
-  --text-3: #b4b7c3;
-  --text-muted: #8f92a1; /* 5:1 on #16171c */
-  --text-disabled: #5e616e;
-
-  --accent: #6a5cf5; /* white text still passes 4.5:1 */
-  --accent-hover: #7b6ef7;
-  --accent-text: #a99fff; /* links on dark */
-  --accent-tint: rgba(106, 92, 245, 0.16);
-  --accent-tint-2: rgba(106, 92, 245, 0.1);
-  --accent-on-tint: #c4bdff;
-  --accent-border: rgba(169, 159, 255, 0.35);
-  --on-accent: #ffffff;
-  --focus-ring: 0 0 0 3px rgba(106, 92, 245, 0.35);
-
-  --success-bg: rgba(31, 157, 85, 0.16);
-  --success-fg: #6fd39a;
-  --success-dot: #34c474;
-  --warning-bg: rgba(242, 163, 58, 0.16);
-  --warning-fg: #f5b85c;
-  --warning-dot: #f2a33a;
-  --danger-bg: rgba(214, 59, 59, 0.18);
-  --danger-fg: #ff8f8f;
-  --danger-dot: #f05252;
-  --info-bg: rgba(59, 130, 246, 0.16);
-  --info-fg: #8dbbff;
-  --info-dot: #60a5fa;
-  --neutral-bg: #26272e;
-  --neutral-fg: #c9cbd4;
-  --neutral-dot: #6b6f7e;
-  --badge: #f05252;
-
-  --chart-1: #7b6ef7;
-  --chart-2: #5a50b8;
-  --chart-3: #2e2a55;
-  --chart-4: #34c474;
-  --chart-5: #f2a33a;
-  --chart-6: #f05252;
-  --chart-track: #24252c;
-
-  --scrim: #000000;
-  --skeleton-glint: rgb(255 255 255 / 0.07);
-
-  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.4);
-  --shadow-md: 0 12px 32px rgba(0, 0, 0, 0.5);
-  --shadow-lg: 0 12px 32px rgba(0, 0, 0, 0.5);
-  --shadow-xl: 0 16px 40px rgba(0, 0, 0, 0.6);
 }
 
 * {
@@ -551,13 +419,6 @@ select:focus-visible {
         transparent
       )
       right center / 14px 100% no-repeat scroll;
-}
-
-/* The logo artwork has dark navy lettering; in dark mode sit it on a light chip so it stays legible. */
-:root[data-theme='dark'] .app-logo {
-  background: var(--color-inverse-surface);
-  border-radius: 0.5rem;
-  padding: 2px 8px;
 }
 
 /* Branded loading screen: logo + a progress line sweeping left to right. */
@@ -1057,7 +918,7 @@ a.stat-tile:focus-visible {
   white-space: nowrap;
 }
 
-/* ---- Sidebar rail items: a violet ring for keyboard focus only ---- */
+/* ---- Sidebar items and menu rows: a ring for keyboard focus only ---- */
 .rail-item:focus {
   outline: none;
 }

@@ -161,7 +161,6 @@ const OrganisationDashboard = () => {
     <div className="space-y-6">
       <DashboardGreeting
         title="Organisation overview"
-        stamp="Owner view"
         subtitle={subtitleParts.length ? `${subtitleParts.join(' · ')}.` : 'Everything is running normally.'}
         actions={
           <>

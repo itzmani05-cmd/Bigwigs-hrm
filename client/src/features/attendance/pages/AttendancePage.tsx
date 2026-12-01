@@ -6,7 +6,6 @@ import TodayAttendanceCard from '@/features/attendance/components/TodayAttendanc
 import TodaySessionsCard from '@/features/attendance/components/TodaySessionsCard'
 import { useAuth } from '@/shared/context/AuthContext'
 import { Link } from 'react-router-dom'
-import { format } from 'date-fns'
 import { CalendarDays } from 'lucide-react'
 import PageHeader from '@/shared/components/ui/PageHeader'
 import { TableSkeleton } from '@/shared/components/ui/Skeleton'
@@ -30,7 +29,6 @@ const AttendancePage = () => {
     <div className="profile-soft flex flex-col gap-6">
       <PageHeader
         display
-        eyebrow={format(new Date(), 'EEEE, d MMM yyyy')}
         title="Attendance"
         subtitle="Check in and out, log work sessions and see your month."
         actions={

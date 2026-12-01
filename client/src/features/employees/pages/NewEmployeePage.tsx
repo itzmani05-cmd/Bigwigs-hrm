@@ -134,7 +134,6 @@ const NewEmployeePageContent = () => {
     <div className="space-y-6">
       <PageHeader
         display
-        eyebrow="People · New employee"
         title="Add employee"
         subtitle="Create their login, role and profile. They can sign in as soon as you save."
         actions={
@@ -298,13 +297,13 @@ const NewEmployeePageContent = () => {
           <Section icon={Briefcase} title="Job & schedule" subtitle="Where they work and when">
             <fieldset>
               <legend className="mb-1.5 text-sm font-semibold text-on-surface">Employment type</legend>
-              <div className="inline-flex flex-wrap gap-1 rounded-[14px] bg-page p-1">
+              <div className="ui-tabs inline-flex flex-wrap gap-1 rounded-[14px] bg-page p-1">
                 {EMPLOYMENT_TYPES.map((type) => {
                   const checked = values.employmentType === type.value
                   return (
                     <label
                       key={type.value}
-                      className={`flex h-10 cursor-pointer items-center rounded-[10px] px-4 text-sm font-semibold transition-colors focus-within:ring-[3px] focus-within:ring-sidebar-active ${
+                      className={`ui-segment ${checked ? 'is-active' : ''} flex h-10 cursor-pointer items-center rounded-[10px] px-4 text-sm font-semibold transition-colors focus-within:ring-[3px] focus-within:ring-sidebar-active ${
                         checked
                           ? 'bg-surface-container-lowest text-on-surface shadow-[0_1px_2px_rgba(20,22,26,0.06)]'
                           : 'text-on-surface-variant hover:text-on-surface'

@@ -118,13 +118,13 @@ const ProjectDetailContent = ({ projectId }: { projectId: string }) => {
               .toUpperCase()}
           </span>
           <div className="min-w-0">
-            <p className="text-[11px] font-semibold uppercase tracking-[0.08em] text-ink-muted">
-              {[project.projectCode, project.client?.name].filter(Boolean).join(' · ')}
-            </p>
-            <h1 className="mt-1 truncate text-[28px] font-medium leading-[1.1] tracking-[-0.025em] text-on-surface sm:text-[36px]">
+            <h1 className="truncate text-[28px] font-medium leading-[1.1] tracking-[-0.025em] text-on-surface sm:text-[36px]">
               {project.name}
             </h1>
             <div className="mt-2 flex flex-wrap items-center gap-2">
+              <span className="text-sm text-ink-3">
+                {[project.projectCode, project.client?.name].filter(Boolean).join(' · ')}
+              </span>
               <span className={`${pill} flex items-center gap-1.5 ${status.className}`}>
                 <span className={`h-2 w-2 rounded-full ${status.dot}`} aria-hidden="true" />
                 {formatEnum(project.status)}
@@ -223,7 +223,7 @@ const ProjectDetailContent = ({ projectId }: { projectId: string }) => {
         </Suspense>
       )}
 
-      <div role="tablist" className="inline-flex max-w-full flex-wrap gap-1 rounded-[14px] bg-page p-1">
+      <div role="tablist" className="ui-tabs inline-flex max-w-full flex-wrap gap-1 rounded-[14px] bg-page p-1">
         {visibleTabs.map((item) => {
           const active = tab === item
           const count = item === 'Chat' ? unreadChat : counts[item]
@@ -234,7 +234,7 @@ const ProjectDetailContent = ({ projectId }: { projectId: string }) => {
               role="tab"
               aria-selected={active}
               onClick={() => setTab(item)}
-              className={`flex h-9 items-center gap-2 whitespace-nowrap rounded-[10px] px-4 text-sm font-semibold transition-colors duration-150 ${
+              className={`ui-segment flex h-9 items-center gap-2 whitespace-nowrap rounded-[10px] px-4 text-sm font-semibold transition-colors duration-150 ${
                 active
                   ? 'bg-surface-container-lowest text-on-surface shadow-[0_1px_2px_rgba(20,22,26,0.06)]'
                   : 'text-on-surface-variant hover:text-on-surface'

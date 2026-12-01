@@ -1,4 +1,5 @@
 import { Link, useLocation } from 'react-router-dom'
+import AppFooter from '@/shared/components/ui/AppFooter'
 
 type LegalKind = 'terms' | 'privacy'
 
@@ -44,8 +45,8 @@ const LegalPage = () => {
   const { title, sections } = CONTENT[kind]
 
   return (
-    <div className="min-h-full bg-bg-subtle p-4 md:p-margin-page">
-      <main className="mx-auto w-full max-w-2xl rounded-surface border border-border-base bg-surface p-8 shadow-sm md:p-10">
+    <div className="auth-page flex min-h-full flex-col bg-bg-subtle">
+      <main className="ui-card m-auto w-[calc(100%-2rem)] max-w-2xl shrink-0 rounded-surface border border-border-base bg-surface p-8 shadow-sm md:p-10">
         <h1 className="text-page-title text-on-surface">{title}</h1>
         {sections.map((section) => (
           <section key={section.heading} className="mt-6">
@@ -60,6 +61,7 @@ const LegalPage = () => {
           Back to login
         </Link>
       </main>
+      <AppFooter className="mt-4" />
     </div>
   )
 }

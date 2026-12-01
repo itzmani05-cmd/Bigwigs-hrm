@@ -10,7 +10,6 @@ import { PAGE_SIZE, pageRange, useDebounced } from '@/features/payroll/utils/pay
 import Badge from '@/shared/components/ui/Badge'
 import { Card } from '@/shared/components/ui/Card'
 import { TableSkeleton } from '@/shared/components/ui/Skeleton'
-import PageSummary from '@/shared/components/ui/PageSummary'
 import { EmptyState, ErrorState } from '@/shared/components/ui/States'
 import TableFooter from '@/shared/components/ui/TableFooter'
 import { useAuth } from '@/shared/context/AuthContext'
@@ -53,7 +52,6 @@ const PayrollEmployeesPageContent = () => {
   })
 
   const items = data?.items ?? []
-  const stats = data?.stats
   const total = data?.total ?? 0
   const { rangeStart, rangeEnd, totalPages } = pageRange(page, PAGE_SIZE, total)
   const resetPage =
@@ -95,7 +93,6 @@ const PayrollEmployeesPageContent = () => {
   return (
     <div className="space-y-6">
       <PayrollPageHeader
-        trail={['Employees']}
         title="Employees"
         subtitle="Manage employee salaries and who is included in payroll."
         actions={
@@ -112,13 +109,6 @@ const PayrollEmployeesPageContent = () => {
             )}
           </>
         }
-      />
-
-      <PageSummary
-        className="-mt-3"
-        items={[
-          { label: 'without a salary, so left out of payroll runs', value: stats?.notInPayroll ?? 0, alert: true },
-        ]}
       />
 
       <PayrollFilterBar

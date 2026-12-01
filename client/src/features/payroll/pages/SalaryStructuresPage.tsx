@@ -413,7 +413,6 @@ const SalaryStructuresPageContent = () => {
   return (
     <div className="space-y-6">
       <PayrollPageHeader
-        trail={['Salary Structures']}
         title="Salary Structures"
         subtitle="Create and manage salary structures with components, rules and effective dates."
         actions={

@@ -12,7 +12,6 @@ import Badge from '@/shared/components/ui/Badge'
 import { Card } from '@/shared/components/ui/Card'
 import { Modal } from '@/shared/components/ui/Modal'
 import { TableSkeleton } from '@/shared/components/ui/Skeleton'
-import PageSummary from '@/shared/components/ui/PageSummary'
 import { EmptyState, ErrorState } from '@/shared/components/ui/States'
 import { useAuth } from '@/shared/context/AuthContext'
 import { useConfirm } from '@/shared/context/confirmContext'
@@ -337,12 +336,10 @@ const StatutoryRulesPageContent = () => {
   }
 
   const items = data?.items ?? []
-  const stats = data?.stats
 
   return (
     <div className="space-y-6">
       <PayrollPageHeader
-        trail={['Statutory Rules']}
         title="Statutory Rules"
         subtitle="Configure PF, ESI, Professional Tax and TDS rules used in payroll calculations."
         actions={
@@ -353,11 +350,6 @@ const StatutoryRulesPageContent = () => {
             </button>
           )
         }
-      />
-
-      <PageSummary
-        className="-mt-3"
-        items={[{ label: 'expiring within 30 days', value: stats?.expiringSoon ?? 0, alert: true }]}
       />
 
       <PayrollFilterBar

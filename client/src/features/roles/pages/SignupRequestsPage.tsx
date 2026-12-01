@@ -10,7 +10,7 @@ const SignupRequestsPage = () => {
       <div className="flex flex-col gap-6">
         <PageHeader
           title="Sign-up requests"
-          subtitle="Approve to give access, or reject. Cancel deletes a rejected sign-up."
+          subtitle="Choose a role and approve to give access. Cancel deletes the sign-up."
         />
         <RoleRequestsCard />
       </div>

@@ -1,6 +1,7 @@
 import { Suspense, useEffect, useRef, useState } from 'react'
 import { Outlet, useLocation } from 'react-router-dom'
 import { useActivityTracking } from '@/features/activity/hooks/useActivityTracking'
+import AppFooter from '@/shared/components/ui/AppFooter'
 import ErrorBoundary from '@/shared/components/ui/ErrorBoundary'
 import { PageSkeleton } from '@/shared/components/ui/Skeleton'
 import Sidebar from './Sidebar'
@@ -25,11 +26,11 @@ const AppShell = () => {
 
   return (
     <>
-      <div className="flex h-full gap-3 overflow-hidden bg-page p-2 text-on-surface antialiased md:p-3">
-        <Sidebar mobileOpen={mobileNavOpen} onClose={() => setMobileNavOpen(false)} />
-        <div className="flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden rounded-[20px] bg-header">
-          <TopBar onMenuClick={() => setMobileNavOpen(true)} scrolled={scrolled} />
-          <div className="flex min-h-0 flex-1 overflow-hidden">
+      <div className="app-shell flex h-full flex-col overflow-hidden bg-page text-on-surface antialiased">
+        <TopBar onMenuClick={() => setMobileNavOpen(true)} scrolled={scrolled} />
+        <div className="flex min-h-0 flex-1">
+          <Sidebar mobileOpen={mobileNavOpen} onClose={() => setMobileNavOpen(false)} />
+          <div className="app-panel flex min-h-0 min-w-0 flex-1 overflow-hidden">
             <WorkspacePanel />
             <main
               ref={mainRef}
@@ -37,8 +38,8 @@ const AppShell = () => {
               className="flex min-w-0 flex-1 flex-col overflow-y-auto overflow-x-hidden"
             >
               <div className="flex min-h-full flex-1 flex-col">
-                <div className="flex-1 p-4 pt-2 md:px-8 md:pb-8 md:pt-2">
-                  <div key={pathname} className="route-enter mx-auto flex h-full w-full max-w-7xl flex-col">
+                <div className="flex flex-1 flex-col p-4 md:p-6">
+                  <div key={pathname} className="route-enter mx-auto flex w-full max-w-7xl flex-1 flex-col">
                     <ErrorBoundary resetKey={pathname}>
                       <Suspense fallback={<PageSkeleton />}>
                         <Outlet />
@@ -46,6 +47,7 @@ const AppShell = () => {
                     </ErrorBoundary>
                   </div>
                 </div>
+                <AppFooter />
               </div>
             </main>
           </div>

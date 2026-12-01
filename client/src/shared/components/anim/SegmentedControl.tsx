@@ -46,7 +46,7 @@ const SegmentedControl = <T extends string>({
     <div
       role={role}
       aria-label={ariaLabel}
-      className={`flex max-w-full gap-1 overflow-x-auto bg-page p-1 ${shape === 'pill' ? 'rounded-full' : 'rounded-[14px]'} ${className}`}
+      className={`ui-tabs flex max-w-full gap-1 overflow-x-auto bg-page p-1 ${shape === 'pill' ? 'rounded-full' : 'rounded-[14px]'} ${className}`}
     >
       {options.map((option) => {
         const active = option.id === value
@@ -58,7 +58,7 @@ const SegmentedControl = <T extends string>({
             aria-selected={role === 'tablist' ? active : undefined}
             aria-pressed={role === 'group' ? active : undefined}
             onClick={() => onChange(option.id)}
-            className={`relative flex shrink-0 items-center gap-1.5 whitespace-nowrap ${radius} ${padding} font-semibold transition-colors duration-150 ${
+            className={`ui-tab relative flex shrink-0 items-center gap-1.5 whitespace-nowrap ${radius} ${padding} font-semibold transition-colors duration-150 ${
               active ? 'text-on-surface' : 'text-on-surface-variant hover:text-on-surface'
             }`}
           >
@@ -66,14 +66,14 @@ const SegmentedControl = <T extends string>({
               <m.span
                 layoutId={layoutId}
                 transition={spring}
-                className={`absolute inset-0 ${radius} bg-surface-container-lowest shadow-sm`}
+                className={`ui-tab-pill absolute inset-0 ${radius} bg-surface-container-lowest shadow-sm`}
               />
             )}
             <span className="relative flex items-center gap-1.5">
               {option.label}
               {option.count !== undefined && (
                 <span
-                  className={`rounded-full px-1.5 text-[11px] font-semibold tabular-nums ${
+                  className={`ui-tab-count rounded-full px-1.5 text-[11px] font-semibold tabular-nums ${
                     option.accentCount && option.count > 0
                       ? 'bg-accent text-on-accent'
                       : 'bg-surface-container-high text-on-surface-variant'

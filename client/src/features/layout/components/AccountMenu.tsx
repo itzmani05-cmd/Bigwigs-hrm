@@ -2,24 +2,14 @@ import AvatarPhoto from '@/shared/components/ui/AvatarPhoto'
 import { useAuth } from '@/shared/context/AuthContext'
 import { canUseProfileSettings } from '@/shared/utils/access'
 import { employeePhotoSrc } from '@/shared/utils/employeePhoto'
-import { initialsOf } from '@/shared/utils/profileName'
-import { LogOut, UserCircle2 } from 'lucide-react'
+import { initialsOf, profileName } from '@/shared/utils/profileName'
+import { ChevronDown, LogOut, UserCircle2 } from 'lucide-react'
 import { Link, useNavigate } from 'react-router-dom'
 import { type KeyboardEvent as ReactKeyboardEvent, useEffect, useRef, useState } from 'react'
 
-/** The avatar at the foot of the rail: click it for Profile and Logout. */
-export const AccountMenu = ({
-  name,
-  profile,
-  size,
-  onNavigate,
-}: {
-  name: string
-  profile: NonNullable<ReturnType<typeof useAuth>['profile']>
-  size: number
-  onNavigate?: () => void
-}) => {
-  const { logout } = useAuth()
+/** Avatar, name and role at the right of the header: click for Profile and Logout. */
+const AccountMenu = () => {
+  const { profile, logout } = useAuth()
   const navigate = useNavigate()
   const [open, setOpen] = useState(false)
   const wrapRef = useRef<HTMLDivElement>(null)
@@ -45,6 +35,10 @@ export const AccountMenu = ({
     }
   }, [open])
 
+  if (!profile) return null
+  const name = profileName(profile)
+  const role = profile.roles?.[0]
+
   const onMenuKeyDown = (event: ReactKeyboardEvent) => {
     const rows = Array.from(wrapRef.current?.querySelectorAll<HTMLElement>('[role="menuitem"]') ?? [])
     const current = rows.indexOf(document.activeElement as HTMLElement)
@@ -57,13 +51,12 @@ export const AccountMenu = ({
 
   const handleLogout = async () => {
     setOpen(false)
-    onNavigate?.()
     await logout()
     navigate('/login', { replace: true })
   }
 
   return (
-    <div ref={wrapRef} className="relative flex items-center justify-center md:pt-1">
+    <div ref={wrapRef} className="relative">
       <button
         ref={buttonRef}
         type="button"
@@ -71,26 +64,33 @@ export const AccountMenu = ({
         aria-label={`${name} — account menu`}
         aria-haspopup="menu"
         aria-expanded={open}
-        className="rail-item group flex w-full items-center gap-3 rounded-full px-3 text-left md:w-auto md:p-0"
+        className="app-account flex items-center gap-2.5 rounded-control p-1 text-left"
       >
-        <Avatar name={name} profile={profile} size={size} />
-        <span className="truncate text-sm font-medium text-sidebar-text-strong md:hidden">{name}</span>
+        <span
+          title={name}
+          className="relative flex h-9 w-9 shrink-0 items-center justify-center overflow-hidden rounded-full bg-accent text-xs font-semibold text-on-accent"
+        >
+          {initialsOf(name)}
+          <AvatarPhoto src={employeePhotoSrc(profile.employeeId, profile.profilePhotoUrl)} />
+        </span>
+        <span className="app-account-text hidden min-w-0 leading-tight">
+          <span className="block max-w-40 truncate text-[13px] font-semibold text-on-surface">{name}</span>
+          {role && <span className="block max-w-40 truncate text-xs text-ink-muted">{role}</span>}
+        </span>
+        <ChevronDown size={15} className="app-account-text hidden shrink-0 text-ink-muted" aria-hidden="true" />
       </button>
       {open && (
         <div
           role="menu"
           aria-label="Account"
           onKeyDown={onMenuKeyDown}
-          className="menu-pop absolute bottom-full left-3 z-50 mb-2 min-w-[180px] [--origin:bottom_left] rounded-[14px] border border-border-soft bg-surface-container-lowest p-1.5 shadow-[0_8px_24px_rgba(20,22,26,0.10)] md:bottom-0 md:left-full md:mb-0 md:ml-2"
+          className="ui-dropdown menu-pop absolute right-0 top-full z-30 mt-2 min-w-[190px] border border-border-soft bg-surface-container-lowest p-1.5 shadow-lg"
         >
           {profile.employeeId && canUseProfileSettings(profile) && (
             <Link
               to="/settings"
               role="menuitem"
-              onClick={() => {
-                setOpen(false)
-                onNavigate?.()
-              }}
+              onClick={() => setOpen(false)}
               className="menu-row flex h-10 items-center gap-2.5 rounded-[10px] px-2.5 text-sm font-medium text-on-surface hover:bg-page"
             >
               <UserCircle2 size={18} strokeWidth={1.8} className="shrink-0 text-ink-3" />
@@ -112,21 +112,4 @@ export const AccountMenu = ({
   )
 }
 
-const Avatar = ({
-  name,
-  profile,
-  size,
-}: {
-  name: string
-  profile: ReturnType<typeof useAuth>['profile']
-  size: number
-}) => (
-  <span
-    title={name}
-    style={{ width: size, height: size }}
-    className="relative flex shrink-0 items-center justify-center overflow-hidden rounded-full bg-accent text-xs font-semibold text-on-accent"
-  >
-    {initialsOf(name)}
-    <AvatarPhoto src={employeePhotoSrc(profile?.employeeId, profile?.profilePhotoUrl)} />
-  </span>
-)
+export default AccountMenu

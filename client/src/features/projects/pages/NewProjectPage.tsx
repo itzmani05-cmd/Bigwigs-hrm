@@ -1,8 +1,7 @@
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useMutation } from '@tanstack/react-query'
 import { useForm } from 'react-hook-form'
-import { ArrowLeft } from 'lucide-react'
-import { Link, useNavigate } from 'react-router-dom'
+import { useNavigate } from 'react-router-dom'
 import { toast } from 'sonner'
 import { z } from 'zod'
 import RequirePermission from '@/features/layout/components/RequirePermission'
@@ -93,14 +92,6 @@ const NewProjectPageContent = () => {
   return (
     <div className="mx-auto max-w-3xl space-y-4">
       <PageHeader
-        breadcrumb={
-          <Link
-            to="/projects"
-            className="inline-flex items-center gap-1 text-sm text-on-surface-variant hover:text-on-surface"
-          >
-            <ArrowLeft size={14} /> Projects
-          </Link>
-        }
         title="New project"
         subtitle="Set up a project to organize its team, tasks and chat."
       />
