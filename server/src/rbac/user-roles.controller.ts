@@ -115,7 +115,7 @@ export class RoleRequestsController {
     await this.notifications.notify([userId], {
       type: 'ROLE_REQUEST_APPROVED',
       title: 'Your account is approved',
-      body: `Your request for the ${roleName} role was approved. You can now sign in and start using your account.`,
+      body: `Your account was approved with the ${roleName} role. Log in to set up your account.`,
       link: '/dashboard',
       entityType: 'User',
       entityId: userId,

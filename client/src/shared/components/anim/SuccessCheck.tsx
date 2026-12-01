@@ -5,6 +5,7 @@ import { ease } from '@/shared/utils/motion'
 
 const RING_LENGTH = 2 * Math.PI * 30
 const CHECK_LENGTH = 34
+const DISC_RADIUS = 26
 
 /**
  * "You're all set" / "Account created": a check circle scales in (back.out), its ring draws,
@@ -36,7 +37,7 @@ const SuccessCheck = ({
         ctx = gsap.context(() => {
           const timeline = gsap.timeline({ defaults: { ease: ease.gsapOut } })
           timeline
-            .to('[data-sc=disc]', { scale: 1, duration: 0.4, ease: ease.gsapBack })
+            .to('[data-sc=disc]', { attr: { r: DISC_RADIUS }, duration: 0.4, ease: ease.gsapBack })
             .to('[data-sc=ring]', { strokeDashoffset: 0, duration: 0.45 }, 0.1)
             .to('[data-sc=check]', { strokeDashoffset: 0, duration: 0.3 }, 0.35)
             .to('[data-sc=text]', { opacity: 1, y: 0, duration: 0.3 }, 0.6)
@@ -63,14 +64,7 @@ const SuccessCheck = ({
         aria-hidden="true"
         className="overflow-visible"
       >
-        <circle
-          data-sc="disc"
-          cx="36"
-          cy="36"
-          r="26"
-          fill="var(--success-bg)"
-          style={hidden({ transform: 'scale(0)', transformOrigin: '36px 36px' }) as React.CSSProperties}
-        />
+        <circle data-sc="disc" cx="36" cy="36" r={armed ? 0 : DISC_RADIUS} fill="var(--success-bg)" />
         <circle
           data-sc="ring"
           cx="36"

@@ -174,7 +174,7 @@ const AccountSetupPage = () => {
     <div className="setup-page flex min-h-screen flex-col bg-page">
       <header className="app-header flex items-center justify-between gap-3 border-b border-border-base bg-surface-container-lowest px-4 py-2 sm:px-6">
         <div className="flex items-center gap-4">
-          <Brand />
+          <Brand fullLogo />
           <span className="hidden border-l border-border-base pl-4 text-sm font-medium text-on-surface-variant sm:block">
             Account setup
           </span>

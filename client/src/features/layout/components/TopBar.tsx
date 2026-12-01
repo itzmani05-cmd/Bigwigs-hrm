@@ -50,7 +50,7 @@ const TopBar = ({ onMenuClick, scrolled = false }: { onMenuClick?: () => void; s
           <Menu size={20} strokeWidth={1.8} />
         </button>
         <Link to="/dashboard" aria-label="Bigwigs WorkOS home" className="app-brand-link min-w-0 rounded-control">
-          <Brand />
+          <Brand fullLogo />
         </Link>
       </div>
 

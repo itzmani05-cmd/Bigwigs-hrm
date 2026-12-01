@@ -28,7 +28,7 @@ describe('SignupPage', () => {
     renderSignup()
 
     await userEvent.type(screen.getByLabelText(/^Full Name/), 'New Person')
-    await userEvent.type(screen.getByLabelText(/^Email/), 'new@company.com')
+    await userEvent.type(screen.getByLabelText(/^Company Email/), 'new@company.com')
     await userEvent.type(screen.getByLabelText(/^Password/), 'Password123!')
     await userEvent.type(screen.getByLabelText(/^Confirm Password/), 'Password123!')
     await userEvent.click(screen.getByRole('button', { name: /Sign Up/ }))
@@ -54,7 +54,7 @@ describe('SignupPage', () => {
     renderSignup()
 
     await userEvent.type(screen.getByLabelText(/^Full Name/), 'New Person')
-    await userEvent.type(screen.getByLabelText(/^Email/), 'new@company.com')
+    await userEvent.type(screen.getByLabelText(/^Company Email/), 'new@company.com')
     await userEvent.type(screen.getByLabelText(/^Password/), 'Password123!')
     await userEvent.type(screen.getByLabelText(/^Confirm Password/), 'Password123!')
     await userEvent.click(screen.getByRole('button', { name: /Sign Up/ }))

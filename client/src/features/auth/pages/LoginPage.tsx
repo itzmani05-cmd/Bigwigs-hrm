@@ -10,7 +10,7 @@ import FormField from '@/features/auth/components/FormField'
 import PasswordToggle from '@/features/auth/components/PasswordToggle'
 import { useAuth } from '@/shared/context/AuthContext'
 import { getApiErrorMessage } from '@/shared/api/client'
-import { Lock, Mail, TriangleAlert } from 'lucide-react'
+import { Lock, LogIn, Mail, TriangleAlert } from 'lucide-react'
 
 const loginSchema = z.object({
   email: z.string().min(1, 'Email is required').email('Enter a valid email address'),
@@ -62,15 +62,12 @@ const LoginPage = () => {
     <AuthLayout
       title={
         <>
-          Sign in to{' '}
-          <span className="block">
-            BIGWIGS <span className="auth-keyword">WorkOS</span>
-          </span>
+          Sign in to BIGWIGS <span className="auth-keyword">WorkOS</span>
         </>
       }
-      subtitle="Use your work email to pick up where you left off."
+      subtitle="Use your company account to continue"
     >
-      <form className="w-full space-y-3" onSubmit={handleSubmit(onSubmit)} noValidate>
+      <form className="auth-form flex w-full flex-col" onSubmit={handleSubmit(onSubmit)} noValidate>
         <FormAlert message={formError} />
         <FormField
           id="email"
@@ -79,7 +76,7 @@ const LoginPage = () => {
           autoComplete="email"
           autoFocus
           icon={<Mail size={18} aria-hidden="true" />}
-          placeholder="name@company.com"
+          placeholder="name@bigwigstech.com"
           error={errors.email?.message}
           {...register('email')}
         />
@@ -88,7 +85,7 @@ const LoginPage = () => {
           label="Password"
           type={showPassword ? 'text' : 'password'}
           autoComplete="current-password"
-          placeholder="••••••••"
+          placeholder="Enter your password"
           icon={<Lock size={18} aria-hidden="true" />}
           error={errors.password?.message}
           rightElement={<PasswordToggle visible={showPassword} onToggle={() => setShowPassword((value) => !value)} />}
@@ -99,37 +96,28 @@ const LoginPage = () => {
             void passwordField.onBlur(event)
           }}
         />
-        <div className="-mt-1 flex justify-end">
-          <Link
-            to="/forgot-password"
-            className="auth-link text-sm font-medium text-on-surface transition-colors hover:text-primary hover:underline"
-          >
+        <div className="flex items-center justify-between gap-3">
+          {capsLock ? (
+            <p role="status" className="auth-small flex items-center gap-1.5 text-warning-text">
+              <TriangleAlert size={14} aria-hidden="true" />
+              Caps Lock is on
+            </p>
+          ) : (
+            <span />
+          )}
+          <Link to="/forgot-password" className="auth-link auth-small">
             Forgot Password?
           </Link>
         </div>
-        {capsLock && (
-          <p role="status" className="flex items-center gap-1.5 text-base text-warning-text">
-            <TriangleAlert size={14} aria-hidden="true" />
-            Caps Lock is on
-          </p>
-        )}
         <AuthButton
           loading={isLoading}
           loadingText={redirecting ? 'Opening dashboard...' : 'Signing in...'}
-          className="mt-4"
+          arrow={false}
         >
+          <LogIn size={20} aria-hidden="true" />
           Login
         </AuthButton>
       </form>
-      <p className="mt-6 text-center text-sm text-on-surface">
-        Don&apos;t have an account?{' '}
-        <Link
-          to="/signup"
-          className="font-semibold text-primary transition-colors hover:text-surface-tint hover:underline"
-        >
-          Sign up
-        </Link>
-      </p>
     </AuthLayout>
   )
 }

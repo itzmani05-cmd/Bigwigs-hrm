@@ -246,6 +246,39 @@ body {
   width: auto;
 }
 
+/* The full company logo (login and sign up). */
+.app-brand-logo {
+  height: 58px;
+  width: auto;
+}
+
+/*
+ * The WorkOS logo. Its lettering is 84 of its 218 image px tall and the company logo's BIGWIGS is
+ * 61 of 220, so 0.72 of the company logo's height makes the two lettering sizes equal.
+ */
+.app-brand-workos {
+  height: 42px;
+  width: auto;
+}
+
+/* Narrow phones: both logos must fit side by side. */
+@media (max-width: 479px) {
+  .app-brand-logo {
+    height: 44px;
+  }
+
+  .app-brand-workos {
+    height: 32px;
+  }
+}
+
+/* The logos' navy lettering needs a light plate on a dark header. */
+:root[data-theme='dark'] :is(.app-brand-logo, .app-brand-workos) {
+  border-radius: 8px;
+  background: #ffffff;
+  padding: 3px 6px;
+}
+
 /* Company name in the logo's own lettering. The two sizes make both lines the same width. */
 .app-brand-company {
   display: flex;
@@ -308,6 +341,37 @@ body {
 @media (max-width: 767px) {
   .app-header .app-brand-product {
     display: none;
+  }
+}
+
+/* The two logos in the header (after login and on account setup), sized for the app header. */
+.app-header .app-brand-logo {
+  height: 46px;
+}
+
+.app-header .app-brand-workos {
+  height: 33px;
+}
+
+/* Tablets drop the company logo, as they drop the typeset name; the WorkOS logo carries the mark. */
+@media (max-width: 899px) {
+  .app-header .app-brand-logo {
+    display: none;
+  }
+}
+
+/* Phones show the mark alone, which leaves room for the header buttons. */
+.app-brand-mark-phone {
+  display: none;
+}
+
+@media (max-width: 767px) {
+  .app-header .app-brand-workos {
+    display: none;
+  }
+
+  .app-header .app-brand-mark-phone {
+    display: block;
   }
 }
 
@@ -441,15 +505,12 @@ body {
  * very low screen, such as a phone held sideways, without showing a bar.
  */
 .app-sidebar nav {
+  gap: 2px;
   scrollbar-width: none;
 }
 
 .app-sidebar nav::-webkit-scrollbar {
   display: none;
-}
-
-.app-sidebar nav {
-  gap: 2px;
 }
 
 /* Every row of every section sits directly in the list, so they all get the same height. */
@@ -603,11 +664,7 @@ body {
   color: var(--text-muted);
 }
 
-:is(
-  input:not([type='checkbox']):not([type='radio']):not([type='range']),
-  select,
-  textarea
-):focus {
+:is(input:not([type='checkbox']):not([type='radio']):not([type='range']), select, textarea):focus {
   border-color: var(--primary);
   box-shadow: var(--focus-ring);
 }
@@ -794,74 +851,160 @@ input:is([type='checkbox'], [type='radio']) {
   background:
     radial-gradient(48rem 34rem at 4% 12%, rgba(96, 165, 250, 0.3), transparent 70%),
     radial-gradient(40rem 30rem at 55% 8%, rgba(147, 197, 253, 0.22), transparent 70%),
-    radial-gradient(44rem 34rem at 100% 100%, rgba(124, 58, 237, 0.14), transparent 70%),
-    radial-gradient(30rem 24rem at 0% 100%, rgba(30, 79, 216, 0.12), transparent 70%), var(--bg-gradient);
+    radial-gradient(44rem 34rem at 100% 100%, rgba(124, 58, 237, 0.14), transparent 70%), var(--bg-gradient);
+}
+
+/*
+ * Everything below .auth-screen is the layout of the design (data/ PDF, steps 2 and 3).
+ * Phones and tablets stack: card first, then the welcome column. From 1024px the page is the
+ * design's 1600 x 900 composition, sized in design pixels (--u) so it scales with the window.
+ */
+.auth-screen {
+  overflow: hidden auto;
 }
 
 .auth-header {
   position: relative;
   z-index: 1;
-  min-height: 80px;
+  min-height: 78px;
+  padding: 0 16px;
   background: color-mix(in srgb, var(--card) 78%, transparent);
   backdrop-filter: blur(12px);
 }
 
-.auth-header-link {
-  font-size: 13px;
-  font-weight: 600;
-  color: var(--heading);
+.auth-help {
+  gap: 8px;
 }
 
-.auth-header-link:hover {
+.auth-help-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 40px;
+  border: 1px solid transparent;
+  border-radius: 999px;
+  padding: 0 14px;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--heading);
+  transition:
+    background-color 0.15s,
+    border-color 0.15s,
+    color 0.15s;
+}
+
+.auth-help-link svg {
+  width: 20px;
+  height: 20px;
+}
+
+.auth-help-link svg {
   color: var(--accent-text);
 }
 
-/* The office building from the design, feathered into the sky behind the page. */
-.auth-building {
+.auth-help-link:hover {
+  background: var(--primary-light);
+  color: var(--accent-text);
+}
+
+/* Contact HR, the one to reach for, is outlined and fills on hover. */
+.auth-help-link.is-primary {
+  margin-left: 8px;
+  border-color: var(--accent-border);
+  background: var(--card);
+}
+
+.auth-help-link.is-primary:hover {
+  border-color: #0b1b5e;
+  background: #0b1b5e;
+  color: #ffffff;
+}
+
+.auth-help-link.is-primary:hover svg {
+  color: #ffffff;
+}
+
+.auth-frame {
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 32px;
+  width: 100%;
+  margin: 0 auto;
+  padding: 24px 16px;
+}
+
+/*
+ * The office building, as in step 2 of the design: one picture that melts into the sky behind the
+ * page. It fades out at the left, top and bottom, and at the right where it goes under the card, so
+ * it has no edge to show.
+ */
+.auth-scene {
+  display: none;
   position: absolute;
-  top: 0;
-  right: calc(480px + 3rem - 56px);
-  width: 440px;
-  height: 100%;
-  object-fit: cover;
-  object-position: center 45%;
   pointer-events: none;
   user-select: none;
+}
+
+.auth-scene img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
   mask:
-    linear-gradient(90deg, transparent, #000 34%, #000 90%, transparent),
-    linear-gradient(180deg, transparent, #000 12%, #000 88%, transparent);
+    linear-gradient(90deg, transparent 0%, #000 22%, #000 58%, transparent 72%),
+    linear-gradient(180deg, transparent 0%, #000 7%, #000 93%, transparent 100%);
   mask-composite: intersect;
 }
 
-:root[data-theme='dark'] .auth-building {
+:root[data-theme='dark'] .auth-scene img {
   opacity: 0.6;
 }
 
 .auth-card {
+  max-width: 520px;
   border: 1px solid color-mix(in srgb, var(--card) 60%, var(--border));
-  border-radius: 20px;
-  background: color-mix(in srgb, var(--card) 92%, transparent);
-  box-shadow: 0 20px 50px rgba(30, 79, 216, 0.14);
+  border-radius: 24px;
+  background: color-mix(in srgb, var(--card) 94%, transparent);
+  padding: 20px;
+  box-shadow: 0 20px 50px rgba(30, 79, 216, 0.16);
   backdrop-filter: blur(16px);
 }
 
 .auth-tabs {
-  border-radius: 12px;
+  gap: 4px;
+  margin-bottom: 22px;
+  border-radius: 14px;
   background: var(--primary-light);
-  padding: 4px;
+  padding: 5px;
 }
 
 .auth-tab {
+  position: relative;
+  gap: 10px;
   min-height: 44px;
   border-radius: 10px;
   padding: 0 8px;
-  font-size: 13px;
+  font-size: 14px;
   font-weight: 700;
   text-align: center;
   color: var(--heading);
 }
 
+.auth-tab svg {
+  width: 20px;
+  height: 20px;
+}
+
 @media (max-width: 479px) {
+  /* Each label stays on one line. */
+  .auth-tab {
+    padding: 0 2px;
+    font-size: 13px;
+    white-space: nowrap;
+  }
+
   .auth-tab svg {
     display: none;
   }
@@ -872,8 +1015,9 @@ input:is([type='checkbox'], [type='radio']) {
 }
 
 .auth-tab[aria-current='page'] {
-  background: #0b1b4a;
+  background: #0b1b5e;
   color: #ffffff;
+  box-shadow: 0 6px 16px rgba(11, 27, 94, 0.28);
 }
 
 :root[data-theme='dark'] .auth-tab[aria-current='page'] {
@@ -885,24 +1029,74 @@ input:is([type='checkbox'], [type='radio']) {
   font-weight: 800;
   line-height: 1.25;
   letter-spacing: -0.02em;
+  color: var(--heading);
 }
 
 .auth-subtitle {
+  margin-top: 4px;
   font-size: 14px;
   color: var(--text-muted);
 }
 
-.auth-chip {
-  border-radius: 999px;
-  background: var(--primary-light);
-  padding: 6px 14px;
-  font-size: 13px;
+.auth-body {
+  margin-top: 20px;
+}
+
+.auth-form {
+  gap: 14px;
+}
+
+.auth-form input.ui-field {
+  height: 48px;
+}
+
+.auth-form .ui-label {
+  font-size: 14px;
   font-weight: 700;
+  color: var(--heading);
+}
+
+.auth-small {
+  font-size: 14px;
+  font-weight: 500;
+}
+
+.auth-card :is(a, button).ui-btn-cta {
+  min-height: 50px;
+  border-radius: 999px;
+  background: #0a3cc2;
+  font-size: 17px;
+  font-weight: 700;
+}
+
+.auth-link {
+  border-radius: 4px;
+  font-weight: 600;
   color: var(--accent-text);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.is-login .auth-link {
+  text-decoration: none;
+}
+
+.is-login .auth-link:hover {
+  text-decoration: underline;
+}
+
+.auth-screen.is-tabbed .auth-header {
+  min-height: 92px;
+}
+
+/* ---- Welcome column ---- */
+.auth-welcome {
+  align-items: center;
+  text-align: center;
 }
 
 .auth-hero {
-  font-size: 36px;
+  font-size: 40px;
   font-weight: 800;
   line-height: 1.12;
   letter-spacing: -0.025em;
@@ -911,7 +1105,7 @@ input:is([type='checkbox'], [type='radio']) {
 
 @media (min-width: 640px) {
   .auth-hero {
-    font-size: 44px;
+    font-size: 54px;
   }
 }
 
@@ -919,43 +1113,57 @@ input:is([type='checkbox'], [type='radio']) {
   color: var(--accent-text);
 }
 
+.auth-header .app-brand-product em::after {
+  display: none;
+}
+
 .auth-tagline {
-  font-size: 18px;
+  margin-top: 14px;
+  font-size: 21px;
   font-weight: 700;
   color: var(--heading);
 }
 
 .auth-intro {
-  font-size: 15px;
+  max-width: 540px;
+  margin-top: 8px;
+  font-size: 17px;
+  line-height: 1.55;
   color: var(--text-3);
 }
 
-.auth-link {
-  color: var(--accent-text);
+/* Product tiles: coloured icon, name, muted two-line description, arrow. */
+.auth-features {
+  gap: 14px;
+  max-width: 560px;
+  margin-top: 24px;
 }
 
-/* Product tiles: coloured icon, name, muted two-line description, arrow. */
 .auth-feature {
   position: relative;
+  gap: 16px;
   border: 1px solid color-mix(in srgb, var(--card) 40%, var(--border));
   border-radius: var(--radius-surface);
-  background: color-mix(in srgb, var(--card) 86%, transparent);
-  box-shadow: var(--shadow-card);
+  background: color-mix(in srgb, var(--card) 88%, transparent);
+  padding: 18px;
+  box-shadow: 0 8px 24px rgba(30, 79, 216, 0.1);
 }
 
 .auth-feature::after {
   content: '';
   position: absolute;
-  top: 18px;
-  right: 16px;
-  width: 16px;
-  height: 16px;
+  top: 20px;
+  right: 18px;
+  width: 17px;
+  height: 17px;
   background: var(--heading);
   mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12h14M12 5l7 7-7 7'/%3E%3C/svg%3E")
     center / contain no-repeat;
 }
 
 .auth-feature svg {
+  width: 34px;
+  height: 34px;
   color: var(--primary);
 }
 
@@ -971,36 +1179,269 @@ input:is([type='checkbox'], [type='radio']) {
   color: #ea580c;
 }
 
+/* Only the name sits beside the arrow, so the description can use the full width. */
 .auth-feature-name {
-  font-size: 15px;
+  padding-right: 24px;
+  font-size: 16px;
   font-weight: 700;
   color: var(--heading);
 }
 
+/* The description keeps to its two lines. */
 .auth-feature-text {
+  white-space: nowrap;
+  margin-top: 3px;
   font-size: 13px;
   line-height: 1.45;
-  color: var(--text-muted);
+  color: var(--text-3);
 }
 
+/* ---- Highlight strip ---- */
 .auth-strip {
+  gap: 16px 0;
   border-top: 1px solid var(--border);
-  background: color-mix(in srgb, var(--card) 78%, transparent);
+  background: color-mix(in srgb, var(--card) 82%, transparent);
+  padding: 18px 16px;
+}
+
+.auth-highlight {
+  gap: 16px;
 }
 
 .auth-highlight svg {
+  width: 32px;
+  height: 32px;
   color: var(--accent-text);
 }
 
 .auth-highlight-name {
-  font-size: 13px;
+  font-size: 17px;
   font-weight: 700;
   color: var(--heading);
 }
 
 .auth-highlight-text {
-  font-size: 12px;
-  color: var(--text-muted);
+  font-size: 14px;
+  color: var(--text-3);
+}
+
+@media (min-width: 1024px) {
+  .auth-screen {
+    /* One design pixel: the 1600 x 940 composition (with the footer) fitted to the window. */
+    --u: clamp(0.82px, min(calc(var(--app-vw) / 16), calc(var(--app-vh) / 9.4)), 1.7px);
+    --auth-card: 546;
+    /* Space between the card and the right edge of the page. */
+    --auth-gutter: 110;
+  }
+
+  .auth-header {
+    min-height: calc(var(--u) * 78);
+    padding: 0 calc(var(--u) * 56);
+  }
+
+  .auth-header .app-brand {
+    zoom: 1.25;
+  }
+
+  .auth-screen.is-tabbed .auth-header {
+    min-height: max(88px, calc(var(--u) * 104));
+  }
+
+  .auth-screen.is-tabbed .auth-header .app-brand {
+    zoom: 1.45;
+  }
+
+  .auth-help {
+    gap: calc(var(--u) * 10);
+  }
+
+  .auth-help-link {
+    gap: calc(var(--u) * 10);
+    min-height: max(38px, calc(var(--u) * 48));
+    padding: 0 calc(var(--u) * 20);
+    font-size: max(13px, calc(var(--u) * 17));
+  }
+
+  .auth-help-link svg {
+    width: calc(var(--u) * 22);
+    height: calc(var(--u) * 22);
+  }
+
+  .auth-frame {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) calc(var(--u) * var(--auth-card));
+    align-items: center;
+    gap: calc(var(--u) * 24);
+    max-width: calc(var(--u) * 2600);
+    padding: calc(var(--u) * 20) calc(var(--u) * var(--auth-gutter)) calc(var(--u) * 20) calc(var(--u) * 90);
+  }
+
+  /* The taller header leaves less room: the four-field sign-up card must still fit. */
+  .auth-screen.is-tabbed .auth-frame {
+    padding-block: calc(var(--u) * 10);
+  }
+
+  .auth-welcome {
+    grid-area: 1 / 1;
+    align-items: flex-start;
+    text-align: left;
+  }
+
+  .auth-card {
+    grid-area: 1 / 2;
+    max-width: none;
+    border-radius: calc(var(--u) * 28);
+    padding: calc(var(--u) * 24) calc(var(--u) * 28) calc(var(--u) * 28);
+  }
+
+  /*
+   * Fills the height between the header and the strip. The building ends at the card's left edge and
+   * the rest of the picture runs under the card. The first term is the margin beside the centred frame.
+   */
+  .auth-scene {
+    display: block;
+    top: 0;
+    right: calc((100% - min(100%, var(--u) * 2600)) / 2 + var(--u) * (var(--auth-card) + var(--auth-gutter) - 168));
+    width: calc(var(--u) * 476);
+    height: 100%;
+  }
+
+  .auth-tabs {
+    margin-bottom: calc(var(--u) * 24);
+  }
+
+  .auth-tab {
+    gap: calc(var(--u) * 14);
+    min-height: max(40px, calc(var(--u) * 48));
+    font-size: max(13px, calc(var(--u) * 17));
+  }
+
+  .auth-tab svg {
+    width: calc(var(--u) * 28);
+    height: calc(var(--u) * 28);
+  }
+
+  .auth-title {
+    font-size: max(22px, calc(var(--u) * 28));
+  }
+
+  .auth-subtitle {
+    font-size: max(13px, calc(var(--u) * 16));
+  }
+
+  .auth-form .ui-label {
+    font-size: max(14px, calc(var(--u) * 16));
+  }
+
+  .auth-body {
+    margin-top: calc(var(--u) * 20);
+    padding: 0 calc(var(--u) * 8);
+  }
+
+  .auth-form {
+    gap: calc(var(--u) * 15);
+  }
+
+  .auth-form input.ui-field {
+    height: max(42px, calc(var(--u) * 50));
+    font-size: max(14px, calc(var(--u) * 16));
+  }
+
+  .auth-form .ui-field-icon {
+    left: calc(var(--u) * 18);
+  }
+
+  .auth-form .ui-field-icon svg {
+    width: calc(var(--u) * 24);
+    height: calc(var(--u) * 24);
+  }
+
+  .auth-form .ui-field-icon + input.ui-field {
+    padding-left: calc(var(--u) * 56);
+  }
+
+  .auth-small {
+    font-size: max(13px, calc(var(--u) * 16));
+  }
+
+  .auth-card :is(a, button).ui-btn-cta {
+    min-height: max(44px, calc(var(--u) * 52));
+    padding-block: 0;
+    font-size: max(15px, calc(var(--u) * 19));
+  }
+
+  .auth-hero {
+    font-size: calc(var(--u) * 68);
+  }
+
+  .auth-tagline {
+    margin-top: calc(var(--u) * 20);
+    font-size: calc(var(--u) * 29);
+  }
+
+  .auth-intro {
+    max-width: calc(var(--u) * 560);
+    margin-top: calc(var(--u) * 12);
+    font-size: max(15px, calc(var(--u) * 22));
+  }
+
+  .auth-features {
+    gap: calc(var(--u) * 16);
+    max-width: calc(var(--u) * 630);
+    margin-top: calc(var(--u) * 34);
+    margin-left: calc(var(--u) * -12);
+  }
+
+  .auth-feature {
+    gap: calc(var(--u) * 18);
+    min-height: calc(var(--u) * 112);
+    padding: calc(var(--u) * 20) calc(var(--u) * 22);
+  }
+
+  .auth-feature::after {
+    top: calc(var(--u) * 22);
+    right: calc(var(--u) * 20);
+    width: calc(var(--u) * 23);
+    height: calc(var(--u) * 23);
+  }
+
+  .auth-feature svg {
+    width: calc(var(--u) * 46);
+    height: calc(var(--u) * 46);
+  }
+
+  .auth-feature-name {
+    font-size: max(14px, calc(var(--u) * 20));
+  }
+
+  .auth-feature-text {
+    font-size: max(12px, calc(var(--u) * 16));
+  }
+
+  .auth-strip {
+    padding: calc(var(--u) * 20) calc(var(--u) * 52);
+  }
+
+  .auth-highlight {
+    gap: calc(var(--u) * 20);
+  }
+
+  .auth-highlight + .auth-highlight {
+    border-left: 1px solid var(--border);
+  }
+
+  .auth-highlight svg {
+    width: calc(var(--u) * 46);
+    height: calc(var(--u) * 46);
+  }
+
+  .auth-highlight-name {
+    font-size: max(17px, calc(var(--u) * 21));
+  }
+
+  .auth-highlight-text {
+    font-size: max(14px, calc(var(--u) * 17));
+  }
 }
 
 /* ============ Success and information blocks ============ */

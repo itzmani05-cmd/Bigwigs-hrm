@@ -33,7 +33,7 @@ const SignupPage = () => {
   const { register: registerUser } = useAuth()
   const [formError, setFormError] = useState<string | null>(null)
   const [showPassword, setShowPassword] = useState(false)
-  // Set once the account is created: the user now waits for an administrator to approve it.
+  // Set once the request is submitted: the user now waits for HR or an administrator to approve it.
   const [submittedEmail, setSubmittedEmail] = useState<string | null>(null)
   const {
     register,
@@ -57,17 +57,15 @@ const SignupPage = () => {
 
   if (submittedEmail) {
     return (
-      <AuthLayout compact title="Awaiting approval" subtitle="Your account has been created.">
+      <AuthLayout title="Awaiting approval" subtitle="Your sign-up request has been submitted.">
         <div className="flex flex-col items-center gap-3 text-center">
-          <SuccessCheck compact title="Account created" />
+          <SuccessCheck compact title="Request submitted" />
           <p className="ui-note w-full text-sm">
-            An administrator needs to approve your access before you can sign in. We&apos;ll email{' '}
-            <span className="font-semibold">{submittedEmail}</span> as soon as it&apos;s approved.
+            Your account is created once HR or an administrator approves your request. We&apos;ll email{' '}
+            <span className="font-semibold">{submittedEmail}</span> as soon as it&apos;s approved. Then log in and set
+            up your account.
           </p>
-          <Link
-            to="/login"
-            className="ui-btn-cta ui-btn-arrow mt-2 flex w-full items-center justify-center gap-2 rounded-control bg-primary px-4 py-2.5 text-sm font-semibold text-on-primary transition-colors hover:bg-primary-container"
-          >
+          <Link to="/login" className="ui-btn-cta ui-btn-arrow mt-2 flex w-full items-center justify-center gap-2">
             Back to Login
           </Link>
         </div>
@@ -76,27 +74,36 @@ const SignupPage = () => {
   }
 
   return (
-    <AuthLayout compact title="Create Your Employee Account" subtitle="Register with your work email to access WorkOS.">
-      <form className="w-full space-y-2" onSubmit={handleSubmit(onSubmit)} noValidate>
+    <AuthLayout
+      title={
+        <>
+          Create your Employee <span className="auth-keyword">Account</span>
+        </>
+      }
+      subtitle="Register to access Bigwigs WorkOS"
+    >
+      <form className="auth-form flex w-full flex-col" onSubmit={handleSubmit(onSubmit)} noValidate>
         <FormAlert message={formError} />
         <FormField
           id="fullName"
           label="Full Name"
+          required
           type="text"
           autoComplete="name"
           autoFocus
           icon={<User size={18} aria-hidden="true" />}
-          placeholder="Your full name"
+          placeholder="Enter your full name"
           error={errors.fullName?.message}
           {...register('fullName')}
         />
         <FormField
           id="email"
-          label="Email"
+          label="Company Email"
+          required
           type="email"
           autoComplete="email"
           icon={<Mail size={18} aria-hidden="true" />}
-          placeholder="name@company.com"
+          placeholder="name@bigwigstech.com"
           error={errors.email?.message}
           {...register('email')}
         />
@@ -104,9 +111,10 @@ const SignupPage = () => {
           <FormField
             id="password"
             label="Password"
+            required
             type={showPassword ? 'text' : 'password'}
             autoComplete="new-password"
-            placeholder="••••••••"
+            placeholder="Create a password"
             icon={<Lock size={18} aria-hidden="true" />}
             error={errors.password?.message}
             rightElement={<PasswordToggle visible={showPassword} onToggle={() => setShowPassword((value) => !value)} />}
@@ -117,26 +125,18 @@ const SignupPage = () => {
         <FormField
           id="confirmPassword"
           label="Confirm Password"
+          required
           type={showPassword ? 'text' : 'password'}
           autoComplete="new-password"
-          placeholder="••••••••"
+          placeholder="Repeat the password"
           icon={<Lock size={18} aria-hidden="true" />}
           error={errors.confirmPassword?.message}
           {...register('confirmPassword')}
         />
-        <AuthButton loading={isSubmitting} loadingText="Creating account..." className="mt-3">
+        <AuthButton loading={isSubmitting} loadingText="Sending request...">
           Sign Up
         </AuthButton>
       </form>
-      <p className="mt-3 text-center text-sm text-on-surface">
-        Already have an account?{' '}
-        <Link
-          to="/login"
-          className="font-semibold text-primary transition-colors hover:text-surface-tint hover:underline"
-        >
-          Log in
-        </Link>
-      </p>
     </AuthLayout>
   )
 }

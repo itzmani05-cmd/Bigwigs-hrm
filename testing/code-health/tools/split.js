@@ -6,6 +6,9 @@
 //   @@NEW features/x/components/Part.tsx                new file, hand-written frame
 //   ...text; a line "@@LINES 10-40" inserts those source lines (re-indented to the placeholder column)...
 //   @@END
+//   @@METHODS payroll/x.export.ts exportCsv=exportRunCsv,find=findRun
+//       move class methods into functions that take the dependencies they use as
+//       first parameters. Public methods stay as one-line delegates; private ones go.
 //   @@REPLACE 10-40                                     replace source lines with the text below
 //   ...text...
 //   @@END
@@ -19,12 +22,13 @@ const ALIAS = fs.existsSync(src + '/features');
 
 const spec = fs.readFileSync(process.argv[3], 'utf8').replace(/\r\n/g, '\n').split('\n');
 let sourceRel;
-const moves = [], news = [], replaces = [];
+const moves = [], news = [], replaces = [], methodMoves = [];
 for (let i = 0; i < spec.length; i++) {
   const line = spec[i];
   const block = () => { const body = []; for (i++; spec[i] !== '@@END'; i++) { if (spec[i] === undefined) throw new Error('missing @@END'); body.push(spec[i]); } return body; };
   if (line.startsWith('@@SOURCE ')) sourceRel = line.slice(9).trim();
   else if (line.startsWith('@@MOVE ')) { const [, file, names] = line.split(/\s+/); moves.push({ file, names: names.split(',') }); }
+  else if (line.startsWith('@@METHODS ')) { const [, file, names] = line.split(/\s+/); for (const pair of names.split(',')) { const [method, fn] = pair.split('='); methodMoves.push({ file, method, fn: fn || method }); } }
   else if (line.startsWith('@@NEW ')) { const file = line.slice(6).trim(); news.push({ file, body: block() }); }
   else if (line.startsWith('@@REPLACE ')) { const [a, b] = line.slice(10).trim().split('-').map(Number); replaces.push({ a, b: b || a, body: block() }); }
 }
@@ -103,6 +107,114 @@ for (const move of moves) {
   if (wanted.size) throw new Error('declarations not found: ' + [...wanted]);
 }
 
+// Class methods -> standalone functions taking their dependencies.
+const methodEdits = [];
+if (methodMoves.length) {
+  const cls = sf.statements.find(ts.isClassDeclaration);
+  const fields = new Map(); // name -> type text, in declaration order
+  const methods = new Map();
+  for (const member of cls.members) {
+    if (ts.isConstructorDeclaration(member)) for (const p of member.parameters) { if (ts.getModifiers(p)?.length) fields.set(p.name.getText(sf), p.type.getText(sf)); }
+    else if (ts.isPropertyDeclaration(member)) {
+      const type = member.type?.getText(sf) ?? (member.initializer && ts.isNewExpression(member.initializer) ? member.initializer.expression.getText(sf) : null);
+      fields.set(member.name.getText(sf), type);
+    } else if (ts.isMethodDeclaration(member)) methods.set(member.name.getText(sf), member);
+  }
+  const target = new Map(methodMoves.map((m) => [m.method, m]));
+  for (const m of methodMoves) if (!methods.has(m.method)) throw new Error('no method ' + m.method);
+  const thisUses = (node) => {
+    const found = [];
+    (function walk(n) {
+      if (n.kind === ts.SyntaxKind.ThisKeyword) {
+        const p = n.parent;
+        if (!(ts.isPropertyAccessExpression(p) && p.expression === n)) throw new Error('bare `this` at offset ' + n.getStart(sf));
+        found.push(p);
+      }
+      ts.forEachChild(n, walk);
+    })(node);
+    return found;
+  };
+  const depsOf = (name, seen = new Set()) => {
+    const out = new Set();
+    if (seen.has(name)) return out;
+    seen.add(name);
+    for (const access of thisUses(methods.get(name).body)) {
+      const used = access.name.text;
+      if (fields.has(used)) out.add(used);
+      else if (target.has(used)) depsOf(used, seen).forEach((d) => out.add(d));
+      else throw new Error(`${name} calls this.${used}, which stays in the class`);
+    }
+    return new Set([...fields.keys()].filter((f) => out.has(f)));
+  };
+  const rewriteCall = (access, prefix) => {
+    const { fn, method } = target.get(access.name.text);
+    const call = access.parent;
+    if (!(ts.isCallExpression(call) && call.expression === access)) throw new Error('method used without calling it: ' + method);
+    const args = [...depsOf(method)].map((d) => prefix + d).join(', ');
+    return [
+      [access.getStart(sf), access.end, fn],
+      [call.arguments.pos, call.arguments.pos, args + (args && call.arguments.length ? ', ' : '')],
+    ];
+  };
+  const apply = (from, to, edits) => {
+    let out = text.slice(from, to);
+    for (const [a, b, value] of edits.sort((x, y) => y[0] - x[0] || y[1] - x[1])) out = out.slice(0, a - from) + value + out.slice(b - from);
+    return out;
+  };
+  const outdent = (value) => value.split('\n  ').join('\n');
+  for (const { file, method, fn } of methodMoves) {
+    const node = methods.get(method);
+    const deps = [...depsOf(method)];
+    const edits = [];
+    const called = new Set();
+    for (const access of thisUses(node.body)) {
+      if (fields.has(access.name.text)) edits.push([access.getStart(sf), access.end, access.name.text]);
+      else { edits.push(...rewriteCall(access, '')); called.add(target.get(access.name.text).fn); }
+    }
+    (function walk(n) {
+      if ((ts.isVariableDeclaration(n) || ts.isParameter(n) || ts.isBindingElement(n)) && ts.isIdentifier(n.name) && (deps.includes(n.name.text) || called.has(n.name.text) || n.name.text === fn)) throw new Error(`${method}: local "${n.name.text}" would shadow a dependency or function`);
+      ts.forEachChild(n, walk);
+    })(node);
+    const modifiers = ts.getModifiers(node) ?? [];
+    const isAsync = modifiers.some((m) => m.kind === ts.SyntaxKind.AsyncKeyword);
+    const isPrivate = modifiers.some((m) => m.kind === ts.SyntaxKind.PrivateKeyword);
+    const comments = text.slice(node.getFullStart(), node.getStart(sf)).trim();
+    const typeParams = node.typeParameters ? `<${node.typeParameters.map((p) => p.getText(sf)).join(', ')}>` : '';
+    const params = [...deps.map((d) => `${d}: ${fields.get(d)}`), ...node.parameters.map((p) => p.getText(sf))];
+    const returns = node.type ? `: ${node.type.getText(sf)}` : '';
+    // Class members are indented two spaces; functions are not. Public methods keep
+    // their doc comment on the delegate, so only private ones bring it along.
+    const body = outdent(apply(node.body.getStart(sf), node.body.end, edits));
+    const doc = isPrivate && comments ? outdent(comments) + '\n' : '';
+    const chunk = `${doc}export ${isAsync ? 'async ' : ''}function ${fn}${typeParams}(${params.join(', ')})${returns} ${body}`;
+    if (!movedChunks.has(file)) movedChunks.set(file, []);
+    movedChunks.get(file).push(chunk);
+    if (isPrivate) methodEdits.push([node.getFullStart(), node.end, '']);
+    else {
+      const asyncModifier = modifiers.find((m) => m.kind === ts.SyntaxKind.AsyncKeyword);
+      if (asyncModifier) methodEdits.push([asyncModifier.getStart(sf), node.name.getStart(sf), '']);
+      const passed = node.parameters.map((p) => {
+        if (!ts.isIdentifier(p.name)) throw new Error(method + ': destructured parameter');
+        return (p.dotDotDotToken ? '...' : '') + p.name.text;
+      });
+      methodEdits.push([node.body.getStart(sf), node.body.end, `{
+    return ${fn}(${[...deps.map((d) => 'this.' + d), ...passed].join(', ')})
+  }`]);
+    }
+  }
+  // Calls from the methods that stay to private methods that moved.
+  for (const member of cls.members) {
+    if (!ts.isMethodDeclaration(member) || target.has(member.name.getText(sf))) continue;
+    (function walk(n) {
+      if (ts.isPropertyAccessExpression(n) && n.expression.kind === ts.SyntaxKind.ThisKeyword && target.has(n.name.text)) {
+        const moved = methods.get(n.name.text);
+        if (ts.getModifiers(moved)?.some((m) => m.kind === ts.SyntaxKind.PrivateKeyword)) methodEdits.push(...rewriteCall(n, 'this.'));
+      }
+      ts.forEachChild(n, walk);
+    })(member);
+  }
+}
+
 const expand = (body) => body.flatMap((line) => {
   const m = line.match(/^(\s*)@@LINES (\d+)-(\d+)\s*$/);
   if (!m) return [line];
@@ -136,7 +248,8 @@ for (const [file, content] of outputs) {
   const lineStart = (n) => sourceLines.slice(0, n - 1).reduce((s, l) => s + l.length + 1, 0);
   const edits = movedRanges.map(([a, b]) => [a, b, '']);
   for (const r of replaces) edits.push([lineStart(r.a), lineStart(r.b) + sourceLines[r.b - 1].length, r.body.join('\n')]);
-  edits.sort((x, y) => y[0] - x[0]);
+  edits.push(...methodEdits);
+  edits.sort((x, y) => y[0] - x[0] || y[1] - x[1]);
   for (let i = 1; i < edits.length; i++) if (edits[i][1] > edits[i - 1][0]) throw new Error('overlapping edits');
   let out = text;
   for (const [a, b, value] of edits) out = out.slice(0, a) + value + out.slice(b);

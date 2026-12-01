@@ -35,18 +35,19 @@ const makeService = () => {
   const config = {
     get: jest.fn().mockReturnValue('https://a.com, https://b.com'),
   };
+  const notifications = {
+    notify: jest.fn(),
+    usersWithPermission: jest.fn().mockResolvedValue(['hr-1']),
+  };
   const service = new AuthService(
     prisma as never,
     { sign: jest.fn().mockReturnValue('jwt') } as never,
     config as never,
     mail as never,
     { getUserPermissionKeys: jest.fn().mockResolvedValue(new Set()) } as never,
-    {
-      notify: jest.fn(),
-      usersWithPermission: jest.fn().mockResolvedValue([]),
-    } as never,
+    notifications as never,
   );
-  return { service, prisma, mail };
+  return { service, prisma, mail, notifications };
 };
 
 describe('AuthService', () => {
@@ -65,6 +66,32 @@ describe('AuthService', () => {
         password: 'Password1',
       }),
     ).rejects.toBeInstanceOf(ForbiddenException);
+  });
+
+  it('tells approvers about a sign up that asks for no role', async () => {
+    const { service, prisma, notifications } = makeService();
+    prisma.user.create.mockResolvedValue({
+      id: 'u1',
+      email: 'a@x.com',
+      fullName: 'A',
+    });
+
+    await service.register({
+      fullName: 'A',
+      email: 'a@x.com',
+      password: 'Password1',
+    });
+    // The notice is sent in the background.
+    await new Promise(setImmediate);
+
+    expect(notifications.notify).toHaveBeenCalledWith(
+      ['hr-1'],
+      expect.objectContaining({
+        body: 'A (a@x.com) signed up and is waiting for approval.',
+        link: '/signup-requests',
+        email: true,
+      }),
+    );
   });
 
   it('revokes all sessions and outstanding tokens when a password is reset', async () => {

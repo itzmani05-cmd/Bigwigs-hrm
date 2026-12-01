@@ -239,13 +239,13 @@ export class NotificationsService implements OnModuleDestroy {
 const EMAIL_OPTIONS: Record<string, NotificationEmailOptions> = {
   ROLE_REQUESTED: {
     category: 'Action required',
-    intro: 'A new user signed up and is waiting for a role.',
-    cta: 'Review role requests',
+    intro: 'A new user signed up and is waiting for approval.',
+    cta: 'Review sign-ups',
   },
   ROLE_REQUEST_APPROVED: {
     category: 'Account update',
     intro: 'Your account has been approved.',
-    cta: 'Open my dashboard',
+    cta: 'Log in to my account',
   },
   LEAVE_REQUESTED: {
     category: 'Action required',

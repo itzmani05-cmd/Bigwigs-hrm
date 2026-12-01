@@ -182,26 +182,28 @@ export class AuthService {
       },
     });
 
-    if (dto.requestedRoleId)
-      await this.notifyRoleRequest(user, dto.requestedRoleId);
+    // Not awaited: sign up must not wait on the approvers' emails.
+    void this.notifyApprovers(user, dto.requestedRoleId);
 
     return { user: this.toSafeUser(user) };
   }
 
   /** Tells everyone who can approve sign-ups (HR, Admin, Super Admin) that a request is waiting. */
-  private async notifyRoleRequest(user: User, roleId: string): Promise<void> {
+  private async notifyApprovers(user: User, roleId?: string): Promise<void> {
     try {
       const [approvers, role] = await Promise.all([
         this.notifications.usersWithPermission('employees:create'),
-        this.prisma.role.findUnique({
-          where: { id: roleId },
-          select: { name: true },
-        }),
+        roleId
+          ? this.prisma.role.findUnique({
+              where: { id: roleId },
+              select: { name: true },
+            })
+          : null,
       ]);
       await this.notifications.notify(approvers, {
         type: 'ROLE_REQUESTED',
-        title: 'New role request',
-        body: `${user.fullName ?? user.email} (${user.email}) signed up and asked for the ${role?.name ?? 'selected'} role.`,
+        title: 'New sign-up waiting for approval',
+        body: `${user.fullName ?? user.email} (${user.email}) signed up and ${role ? `asked for the ${role.name} role` : 'is waiting for approval'}.`,
         link: '/signup-requests',
         entityType: 'User',
         entityId: user.id,
