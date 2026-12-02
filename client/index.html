@@ -13,14 +13,19 @@
     <div id="root">
       <!-- Shown until the app bundle loads; React replaces it on mount. -->
       <style>
-        .boot{display:flex;min-height:100vh;align-items:center;justify-content:center;flex-direction:column;gap:28px;background:#fff}
-        .boot img{height:64px;width:auto}
+        .boot{display:flex;min-height:100vh;align-items:center;justify-content:center;flex-direction:column;gap:28px;background:radial-gradient(closest-side circle at 50% 46%,rgba(30,79,216,.1),transparent) #fff}
+        .boot b{display:flex;align-items:center;gap:18px}
+        .boot img{display:block;width:auto}
+        .boot .l{height:72px}.boot .w{height:52px}
+        .boot u{display:block;width:1px;height:46px;margin:0 6px;background:#e1e4ec}
+        @media (max-width:479px){.boot b{gap:12px}.boot .l{height:48px}.boot .w{height:35px}.boot u{height:32px}}
         .boot i{display:block;position:relative;height:3px;width:176px;overflow:hidden;border-radius:9px;background:rgba(30,79,216,.14)}
         .boot i::after{content:"";position:absolute;inset:0 auto 0 0;width:34%;border-radius:9px;background:linear-gradient(90deg,transparent,#1e4fd8 45%,#1e4fd8);box-shadow:0 0 10px rgba(30,79,216,.6);animation:boot 1.4s cubic-bezier(.45,0,.25,1) var(--d,0s) infinite}
         @keyframes boot{from{transform:translateX(-100%)}to{transform:translateX(350%)}}
         @media (prefers-color-scheme:dark){:root[data-theme="dark"] .boot{background:#111936}}
+        :root[data-theme="dark"] .boot img{background:#fff;border-radius:8px;padding:3px 6px}
       </style>
-      <div class="boot"><img src="/logo.png" alt="Bigwigs" /><i></i></div>
+      <div class="boot" role="status" aria-label="Loading"><b><img class="l" src="/brand-bigwigs.webp" alt="Bigwigs" /><u></u><img class="w" src="/brand-workos.webp" alt="WorkOS" /></b><i></i></div>
       <script>document.querySelector(".boot i").style.setProperty("--d","-"+Math.round(performance.now()%1400)+"ms")</script>
     </div>
     <script type="module" src="/src/main.tsx"></script>

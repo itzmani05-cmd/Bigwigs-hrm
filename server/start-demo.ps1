@@ -7,6 +7,7 @@
 $env:DATABASE_URL = 'postgresql://postgres@127.0.0.1:5432/bigwigs_demo'
 $env:DIRECT_URL = 'postgresql://postgres@127.0.0.1:5432/bigwigs_demo'
 $env:SMTP_HOST = ''
+$env:RESEND_API_KEY = ''
 $env:MAIL_REDIRECT_TO = ''
 $env:SUPABASE_URL = ''
 $env:SUPABASE_SERVICE_ROLE_KEY = ''

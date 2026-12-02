@@ -36,15 +36,68 @@ export interface NotificationEmailOptions {
   note?: string;
 }
 
+interface OutgoingMail {
+  to: string;
+  subject: string;
+  text: string;
+  html: string;
+  headers?: Record<string, string>;
+}
+
 /**
- * Sends transactional email over SMTP. When SMTP_HOST isn't set (local dev),
- * nothing is sent and the message's link is logged instead so the flow stays
- * usable.
+ * Sends transactional email through Resend when RESEND_API_KEY is set, otherwise over SMTP
+ * when SMTP_HOST is set. With neither (local dev), nothing is sent and the message's link is
+ * logged instead so the flow stays usable.
  */
 @Injectable()
 export class MailService {
   private readonly logger = new Logger(MailService.name);
   private transporter: Transporter | null | undefined;
+
+  private get useResend(): boolean {
+    return !!process.env.RESEND_API_KEY?.trim();
+  }
+
+  /** True when some provider is configured. */
+  private get configured(): boolean {
+    return this.useResend || this.getTransporter() !== null;
+  }
+
+  /** Sends one message through the configured provider. Throws on failure. */
+  private async deliver(mail: OutgoingMail): Promise<void> {
+    const from = process.env.MAIL_FROM || process.env.SMTP_USER;
+    if (this.useResend) {
+      const res = await fetch('https://api.resend.com/emails', {
+        method: 'POST',
+        headers: {
+          Authorization: `Bearer ${process.env.RESEND_API_KEY!.trim()}`,
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          from: process.env.MAIL_FROM || 'BigWigs HR <onboarding@resend.dev>',
+          to: [mail.to],
+          subject: mail.subject,
+          text: mail.text,
+          html: mail.html,
+          headers: mail.headers,
+          attachments: LOGO_ATTACHMENTS.map((a) => ({
+            filename: a.filename,
+            content: a.content.toString('base64'),
+            content_id: a.cid,
+          })),
+        }),
+      });
+      if (!res.ok) {
+        throw new Error(`Resend ${res.status}: ${await res.text()}`);
+      }
+      return;
+    }
+    await this.getTransporter()!.sendMail({
+      from,
+      ...mail,
+      attachments: LOGO_ATTACHMENTS,
+    });
+  }
 
   private getTransporter(): Transporter | null {
     if (this.transporter !== undefined) return this.transporter;
@@ -83,14 +136,13 @@ export class MailService {
   }
 
   async sendPasswordResetEmail(to: string, resetUrl: string): Promise<void> {
-    const transporter = this.getTransporter();
-    if (!transporter) {
+    if (!this.configured) {
       // The link signs its holder in, so it is only printed on a developer's
       // machine and never into production logs.
       const link =
         process.env.NODE_ENV === 'production' ? '(hidden)' : resetUrl;
       this.logger.log(
-        `SMTP not configured; password reset link for ${to}: ${link}`,
+        `Email not configured; password reset link for ${to}: ${link}`,
       );
       return;
     }
@@ -106,13 +158,11 @@ export class MailService {
       note: "If you didn't request a password reset, you can safely ignore this email. Your password will not change.",
     });
     try {
-      await transporter.sendMail({
-        from: process.env.MAIL_FROM || process.env.SMTP_USER,
+      await this.deliver({
         ...this.recipient(to),
         subject: `Reset your ${appName} password`,
         text,
         html,
-        attachments: LOGO_ATTACHMENTS,
       });
     } catch (error) {
       // Don't reveal delivery problems to the requester (it would leak which
@@ -125,9 +175,8 @@ export class MailService {
 
   /** Tells the account owner their password was just changed. Never throws. */
   async sendPasswordChangedEmail(to: string): Promise<void> {
-    const transporter = this.getTransporter();
-    if (!transporter) {
-      this.logger.log(`SMTP not configured; password changed notice for ${to}`);
+    if (!this.configured) {
+      this.logger.log(`Email not configured; password changed notice for ${to}`);
       return;
     }
 
@@ -141,13 +190,11 @@ export class MailService {
       note: "If this wasn't you, reset your password immediately and contact your administrator so they can secure your account.",
     });
     try {
-      await transporter.sendMail({
-        from: process.env.MAIL_FROM || process.env.SMTP_USER,
+      await this.deliver({
         ...this.recipient(to),
         subject: `Security alert: your ${appName} password was changed`,
         text,
         html,
-        attachments: LOGO_ATTACHMENTS,
       });
     } catch (error) {
       this.logger.error(
@@ -164,9 +211,8 @@ export class MailService {
     url: string,
     options: NotificationEmailOptions = {},
   ): Promise<void> {
-    const transporter = this.getTransporter();
-    if (!transporter) {
-      this.logger.debug(`SMTP not configured; skipped "${subject}" to ${to}`);
+    if (!this.configured) {
+      this.logger.debug(`Email not configured; skipped "${subject}" to ${to}`);
       return;
     }
 
@@ -179,15 +225,13 @@ export class MailService {
       eyebrow: options.category,
     });
     try {
-      await transporter.sendMail({
-        from: process.env.MAIL_FROM || process.env.SMTP_USER,
+      await this.deliver({
         ...this.recipient(to),
         subject: options.category
           ? `${options.category}: ${subject} · ${appName}`
           : `${subject} · ${appName}`,
         text,
         html,
-        attachments: LOGO_ATTACHMENTS,
       });
     } catch (error) {
       this.logger.error(

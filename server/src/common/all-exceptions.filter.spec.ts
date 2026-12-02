@@ -5,6 +5,7 @@ import {
   NotFoundException,
 } from '@nestjs/common';
 import { Prisma } from '../../generated/prisma/client';
+import * as Sentry from '@sentry/nestjs';
 import { AllExceptionsFilter, ErrorBody } from './all-exceptions.filter';
 
 jest.mock('@sentry/nestjs', () => ({ captureException: jest.fn() }));
@@ -16,7 +17,7 @@ const prismaError = (code: string, meta?: Record<string, unknown>) =>
     meta,
   });
 
-const run = (exception: unknown) => {
+const run = (exception: unknown, user?: { id: string }) => {
   let status = 0;
   let body: ErrorBody | undefined;
   const response = {
@@ -33,6 +34,7 @@ const run = (exception: unknown) => {
     method: 'GET',
     originalUrl: '/api/v1/teams/abc?x=1',
     headers: { 'x-request-id': 'req-12345678' },
+    user,
   };
   const host = {
     switchToHttp: () => ({
@@ -110,5 +112,42 @@ describe('AllExceptionsFilter', () => {
 
   it('treats an unmapped Prisma code as a 500', () => {
     expect(run(prismaError('P9999')).status).toBe(500);
+  });
+
+  describe('Sentry reporting', () => {
+    const capture = Sentry.captureException as jest.Mock;
+    beforeEach(() => capture.mockClear());
+
+    it.each([
+      new BadRequestException('bad'),
+      new NotFoundException('nope'),
+      new ConflictException('dup'),
+      prismaError('P2002'),
+    ])('does not report expected client errors (%#)', (ex) => {
+      run(ex);
+      expect(capture).not.toHaveBeenCalled();
+    });
+
+    it('reports unexpected errors once, with only the user id', () => {
+      const err = new Error('db exploded');
+      const { status, body } = run(err, { id: 'u1' });
+      expect(status).toBe(500);
+      expect(JSON.stringify(body)).not.toContain('db exploded');
+      expect(capture).toHaveBeenCalledTimes(1);
+      expect(capture).toHaveBeenCalledWith(
+        err,
+        expect.objectContaining({
+          user: { id: 'u1' },
+          tags: expect.objectContaining({ requestId: 'req-12345678' }),
+        }),
+      );
+    });
+
+    it('still responds when Sentry throws', () => {
+      capture.mockImplementationOnce(() => {
+        throw new Error('sentry down');
+      });
+      expect(run(new Error('x')).status).toBe(500);
+    });
   });
 });

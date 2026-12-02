@@ -463,10 +463,38 @@ select:focus-visible {
   gap: 1.75rem;
 }
 
+/* The same logo lockup as the app header, just larger. */
 .splash-logo {
-  height: 4rem;
-  width: auto;
-  object-fit: contain;
+  gap: 18px;
+}
+
+.splash-logo .app-brand-logo {
+  height: 72px;
+}
+
+.splash-logo .app-brand-workos {
+  height: 52px;
+}
+
+.splash-logo .app-brand-divider {
+  height: 46px;
+  margin: 0 6px;
+}
+
+.splash-logo .app-brand-mark-phone {
+  display: none;
+}
+
+@media (max-width: 479px) {
+  .splash-logo .app-brand-logo {
+    height: 48px;
+  }
+  .splash-logo .app-brand-workos {
+    height: 35px;
+  }
+  .splash-logo .app-brand-divider {
+    height: 32px;
+  }
 }
 
 .splash-track {

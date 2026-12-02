@@ -114,7 +114,7 @@ export class AllExceptionsFilter implements ExceptionFilter {
         }`,
         stack,
       );
-      Sentry.captureException(exception, { tags: { requestId } });
+      this.report(exception, request, requestId);
     }
 
     if (response.headersSent) return;
@@ -128,6 +128,23 @@ export class AllExceptionsFilter implements ExceptionFilter {
       requestId,
     };
     response.status(resolved.status).json(body);
+  }
+
+  /** Fire-and-forget: reporting never delays the response or throws. */
+  private report(
+    exception: unknown,
+    request: Request,
+    requestId: string | undefined,
+  ): void {
+    try {
+      const user = (request as Request & { user?: { id?: string } }).user;
+      Sentry.captureException(exception, {
+        tags: { requestId, route: request.route?.path as string | undefined },
+        user: user?.id ? { id: user.id } : undefined,
+      });
+    } catch {
+      // Ignore: Sentry problems must not affect the API.
+    }
   }
 
   private resolve(exception: unknown): Resolved {

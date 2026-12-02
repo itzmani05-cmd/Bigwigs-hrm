@@ -1,4 +1,5 @@
 import { useQuery, useQueryClient } from '@tanstack/react-query'
+import * as Sentry from '@sentry/react'
 import { createContext, useContext, useEffect, useMemo, type ReactNode } from 'react'
 import { toast } from 'sonner'
 import { api, setUnauthorizedHandler } from '@/shared/api/client'
@@ -59,6 +60,14 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
     })
     return () => setUnauthorizedHandler(null)
   }, [queryClient])
+
+  // Tell Sentry who is affected, by internal id and role only (no name/email).
+  const userId = profile?.user.id
+  const role = profile?.roles?.[0]
+  useEffect(() => {
+    Sentry.setUser(userId ? { id: userId } : null)
+    Sentry.setTag('role', role ?? 'none')
+  }, [userId, role])
 
   const value = useMemo<AuthContextValue>(
     () => ({

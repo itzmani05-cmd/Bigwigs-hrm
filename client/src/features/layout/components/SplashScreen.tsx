@@ -1,7 +1,7 @@
-import logo from '@/assets/logo.webp'
+import Brand from '@/shared/components/ui/Brand'
 
 /**
- * Full-screen branded loading page: logo centred with a slim progress line
+ * Full-screen branded loading page: Bigwigs WorkOS lockup centred with a slim progress line
  * sweeping left to right beneath it. Used while the session is re-checked and
  * while the first route chunk downloads.
  */
@@ -14,7 +14,7 @@ const SplashScreen = () => (
   <div role="status" aria-live="polite" className="splash-screen">
     <div className="splash-glow" aria-hidden="true" />
     <div className="splash-content">
-      <img src={logo} alt="Bigwigs" width={274} height={128} decoding="async" className="splash-logo" />
+      <Brand fullLogo className="splash-logo" />
       <div className="splash-track" aria-hidden="true">
         <div className="splash-bar" style={barPhase()} />
       </div>

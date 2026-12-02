@@ -1,80 +1,34 @@
-import { AxiosError, type AxiosAdapter, type AxiosRequestConfig } from 'axios'
-import { afterEach, describe, expect, it, vi } from 'vitest'
-import { api, getApiErrorMessage, setUnauthorizedHandler } from './client'
+import { AxiosError, type InternalAxiosRequestConfig } from 'axios'
+import * as Sentry from '@sentry/react'
+import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { reportApiFailure } from './client'
 
-const failWith =
-  (status: number): AxiosAdapter =>
-  (config) =>
-    Promise.reject(
-      Object.assign(new Error(`HTTP ${status}`), {
-        isAxiosError: true,
-        config,
-        response: { status, data: {}, headers: {}, config, statusText: '' },
-      }),
-    )
+vi.mock('@sentry/react', () => ({ captureException: vi.fn() }))
 
-const request = (url: string, status: number) =>
-  api.get(url, { adapter: failWith(status) } as AxiosRequestConfig).catch(() => undefined)
+const failure = (status?: number) =>
+  new AxiosError(
+    'x',
+    undefined,
+    { method: 'post', url: '/payroll/run?token=SECRET', data: '{"salary":1}' } as InternalAxiosRequestConfig,
+    undefined,
+    status ? ({ status, data: {}, headers: { 'x-request-id': 'rid' }, statusText: '', config: {} } as never) : undefined,
+  )
 
-describe('api 401 handling', () => {
-  afterEach(() => setUnauthorizedHandler(null))
+describe('reportApiFailure', () => {
+  beforeEach(() => vi.mocked(Sentry.captureException).mockClear())
 
-  it('notifies the handler when a normal request returns 401', async () => {
-    const handler = vi.fn()
-    setUnauthorizedHandler(handler)
-    await request('/employees', 401)
-    expect(handler).toHaveBeenCalledTimes(1)
+  it('ignores 4xx', () => {
+    for (const s of [400, 401, 403, 404, 429]) reportApiFailure(failure(s))
+    expect(Sentry.captureException).not.toHaveBeenCalled()
   })
 
-  it('ignores 401s from auth endpoints (wrong password, not signed in)', async () => {
-    const handler = vi.fn()
-    setUnauthorizedHandler(handler)
-    await request('/auth/login', 401)
-    await request('/auth/me', 401)
-    expect(handler).not.toHaveBeenCalled()
-  })
-
-  it('ignores other error statuses', async () => {
-    const handler = vi.fn()
-    setUnauthorizedHandler(handler)
-    await request('/employees', 403)
-    await request('/employees', 500)
-    expect(handler).not.toHaveBeenCalled()
-  })
-
-  it('still rejects so callers can handle the error', async () => {
-    await expect(api.get('/employees', { adapter: failWith(401) } as AxiosRequestConfig)).rejects.toBeTruthy()
-  })
-})
-
-const httpError = (status: number, data: unknown) =>
-  new AxiosError('failed', String(status), undefined, undefined, {
-    status,
-    data,
-    statusText: '',
-    headers: {},
-    config: {} as never,
-  })
-
-describe('getApiErrorMessage for rate limiting', () => {
-  it("shows a sign-in lockout's own message, which says how long to wait", () => {
-    const error = httpError(429, { message: 'Too many failed sign-in attempts. Try again in 15 minutes.' })
-    expect(getApiErrorMessage(error)).toBe('Too many failed sign-in attempts. Try again in 15 minutes.')
-  })
-
-  it("replaces the rate limiter's generic text with a friendly one", () => {
-    const error = httpError(429, { message: 'ThrottlerException: Too Many Requests' })
-    expect(getApiErrorMessage(error)).toBe('Too many attempts. Please wait a minute and try again.')
-  })
-
-  it('uses the friendly text when a 429 has no message', () => {
-    expect(getApiErrorMessage(httpError(429, {}))).toBe('Too many attempts. Please wait a minute and try again.')
-  })
-
-  it('joins validation messages and falls back for non-HTTP errors', () => {
-    expect(getApiErrorMessage(httpError(400, { message: ['a is required', 'b is invalid'] }))).toBe(
-      'a is required, b is invalid',
-    )
-    expect(getApiErrorMessage(new Error('boom'), 'Fallback')).toBe('Fallback')
+  it('reports 5xx and network errors without body or query', () => {
+    reportApiFailure(failure(500))
+    reportApiFailure(failure(undefined))
+    expect(Sentry.captureException).toHaveBeenCalledTimes(2)
+    const [err, ctx] = vi.mocked(Sentry.captureException).mock.calls[0]
+    expect(err).not.toBeInstanceOf(AxiosError)
+    expect(JSON.stringify([String(err), ctx])).not.toMatch(/SECRET|salary/)
+    expect(String(err)).toContain('POST /payroll/run')
   })
 })

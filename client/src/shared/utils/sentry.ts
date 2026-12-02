@@ -1,13 +1,20 @@
 import * as Sentry from '@sentry/react'
+import { buildSentryOptions } from './sentryConfig'
 
-const dsn = import.meta.env.VITE_SENTRY_DSN as string | undefined
+// Injected at build time by vite.config.ts (only the four SENTRY_* settings).
+declare const __SENTRY_ENV__: Record<string, string> | undefined
 
-// Without VITE_SENTRY_DSN (local dev, tests) Sentry stays off and nothing is sent.
-Sentry.init({
-  dsn,
-  enabled: Boolean(dsn) && import.meta.env.PROD,
-  environment: import.meta.env.MODE,
-  tracesSampleRate: 0.1,
-})
+// Imported first in main.tsx. Without SENTRY_DSN (or outside production
+// builds) Sentry stays off and nothing is sent. No session replay.
+try {
+  const options = buildSentryOptions({ ...import.meta.env, ...(typeof __SENTRY_ENV__ === 'undefined' ? {} : __SENTRY_ENV__) })
+  Sentry.init({
+    ...options,
+    integrations: options.enabled ? [Sentry.browserTracingIntegration()] : [],
+  })
+} catch (error) {
+  // Monitoring must never stop the app from loading.
+  console.warn('Sentry failed to initialise', error)
+}
 
 export { Sentry }

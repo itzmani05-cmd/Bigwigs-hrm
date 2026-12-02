@@ -1,4 +1,4 @@
-import './shared/utils/sentry'
+import { Sentry } from './shared/utils/sentry'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
@@ -28,7 +28,12 @@ const queryClient = new QueryClient({
   },
 })
 
-createRoot(document.getElementById('root')!).render(
+// Uncaught and auto-recovered render errors go to Sentry. onCaughtError is left
+// out on purpose: our ErrorBoundary already reports those, so it would double up.
+createRoot(document.getElementById('root')!, {
+  onUncaughtError: Sentry.reactErrorHandler(),
+  onRecoverableError: Sentry.reactErrorHandler(),
+}).render(
   <StrictMode>
     <QueryClientProvider client={queryClient}>
       <BrowserRouter>

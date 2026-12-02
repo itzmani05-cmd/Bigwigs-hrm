@@ -2,7 +2,7 @@
 import tailwindcss from '@tailwindcss/vite'
 import react from '@vitejs/plugin-react'
 import { fileURLToPath, URL } from 'node:url'
-import { defineConfig, type Plugin } from 'vite'
+import { defineConfig, loadEnv, type Plugin } from 'vite'
 
 /**
  * @univerjs/engine-render ships ~75 text-hyphenation dictionaries (hu, nb, de-1901, ...)
@@ -28,7 +28,18 @@ const dropUniverHyphenationLocales = (): Plugin => ({
 })
 
 // https://vite.dev/config/
-export default defineConfig({
+export default defineConfig(({ mode }) => {
+  // Sentry settings use plain names (no VITE_ prefix, which Vercel flags). Only these
+  // exact keys are copied into the bundle, so nothing else in the environment leaks.
+  const env = loadEnv(mode, process.cwd(), '')
+  const sentryEnv = {
+    SENTRY_DSN: env.SENTRY_DSN ?? '',
+    SENTRY_ENVIRONMENT: env.SENTRY_ENVIRONMENT ?? '',
+    SENTRY_RELEASE: env.SENTRY_RELEASE || env.VERCEL_GIT_COMMIT_SHA || '',
+    SENTRY_TRACES_SAMPLE_RATE: env.SENTRY_TRACES_SAMPLE_RATE ?? '',
+  }
+  return {
+  define: { __SENTRY_ENV__: JSON.stringify(sentryEnv) },
   plugins: [react(), tailwindcss(), dropUniverHyphenationLocales()],
   // `@/shared/…` and `@/features/…` instead of long relative paths.
   resolve: {
@@ -66,4 +77,5 @@ export default defineConfig({
     // Typing with user-event is slow when every file runs in parallel.
     testTimeout: 15_000,
   },
+}
 })

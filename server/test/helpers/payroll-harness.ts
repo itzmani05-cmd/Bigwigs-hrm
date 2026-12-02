@@ -104,6 +104,7 @@ export const bootstrap = async (
   // .env carries live SMTP credentials and specs load it via dotenv. A test run
   // must never send real mail, so force the mailer into its "not configured" mode.
   process.env.SMTP_HOST = '';
+  process.env.RESEND_API_KEY = '';
   process.env.SMTP_USER = '';
   const { AppModule } = await import('../../src/app.module.js');
   const { PrismaService } = await import('../../src/prisma/prisma.service.js');
