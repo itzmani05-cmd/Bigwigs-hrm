@@ -14,6 +14,7 @@ const loadLogo = (file: string, cid: string) => {
       filename: file,
       content: readFileSync(join(__dirname, 'assets', file)),
       cid,
+      contentType: 'image/png',
       contentDisposition: 'inline' as const,
     };
   } catch {
@@ -22,7 +23,9 @@ const loadLogo = (file: string, cid: string) => {
 };
 const LOGO_LIGHT = loadLogo('email-logo.png', 'bw-logo');
 const LOGO_DARK = loadLogo('email-logo-dark.png', 'bw-logo-dark');
-const LOGO_ATTACHMENTS = [LOGO_LIGHT, LOGO_DARK].filter(
+/** Publicly hosted logo (client/public/logo.png). Set EMAIL_LOGO_URL to override, or to "" to use the inline cid logos. */
+const LOGO_URL = process.env.EMAIL_LOGO_URL ?? 'https://hrm.bigwigstech.com/logo.png';
+const LOGO_ATTACHMENTS = LOGO_URL ? [] : [LOGO_LIGHT, LOGO_DARK].filter(
   (a): a is NonNullable<typeof a> => a !== null,
 );
 
@@ -84,6 +87,7 @@ export class MailService {
             filename: a.filename,
             content: a.content.toString('base64'),
             content_id: a.cid,
+            content_type: 'image/png',
           })),
         }),
       });
@@ -297,8 +301,9 @@ function renderEmail(
   const initial = escapeHtml((appName.trim()[0] ?? 'B').toUpperCase());
   const preheader = escapeHtml(paragraphs[0] ?? heading);
 
-  const headerHtml =
-    LOGO_LIGHT && LOGO_DARK
+  const headerHtml = LOGO_URL
+    ? `<img src="${escapeHtml(LOGO_URL)}" alt="${escapeHtml(appName)}" width="150" style="display:block;height:auto;width:150px;border:0;">`
+    : LOGO_LIGHT && LOGO_DARK
       ? `<img src="cid:bw-logo" alt="${escapeHtml(appName)}" height="40" class="bw-logo-light" style="display:block;height:40px;width:auto;border:0;"><img src="cid:bw-logo-dark" alt="${escapeHtml(appName)}" height="40" class="bw-logo-dark" style="display:none;height:40px;width:auto;border:0;max-height:0;overflow:hidden;">`
       : `<table role="presentation" cellpadding="0" cellspacing="0"><tr>
 <td width="32" height="32" align="center" valign="middle" bgcolor="${c.accent}" style="background:${c.accent};border-radius:9px;color:${c.onAccent};font-size:16px;font-weight:700;${font}">${initial}</td>
