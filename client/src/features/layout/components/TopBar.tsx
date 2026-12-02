@@ -38,7 +38,7 @@ const TopBar = ({ onMenuClick, scrolled = false }: { onMenuClick?: () => void; s
 
   return (
     <header
-      className={`app-header sticky top-0 z-10 flex min-h-[72px] shrink-0 items-center justify-between gap-2.5 border-b bg-header px-4 py-2 transition-colors sm:px-6 md:px-6 ${scrolled ? 'border-sidebar-border' : 'border-transparent'}`}
+      className={`app-header sticky top-0 z-10 flex min-h-[84px] shrink-0 items-center justify-between gap-2.5 border-b bg-header px-4 py-2 transition-colors sm:px-6 md:px-6 ${scrolled ? 'border-sidebar-border' : 'border-transparent'}`}
     >
       <div className="flex min-w-0 items-center gap-2 sm:gap-3">
         <button

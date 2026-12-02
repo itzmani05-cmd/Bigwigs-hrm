@@ -346,11 +346,11 @@ body {
 
 /* The two logos in the header (after login and on account setup), sized for the app header. */
 .app-header .app-brand-logo {
-  height: 46px;
+  height: 68px;
 }
 
 .app-header .app-brand-workos {
-  height: 33px;
+  height: 49px;
 }
 
 /* Tablets drop the company logo, as they drop the typeset name; the WorkOS logo carries the mark. */
@@ -1111,6 +1111,28 @@ input:is([type='checkbox'], [type='radio']) {
 
 .auth-keyword {
   color: var(--accent-text);
+}
+
+/*
+ * The orbit curve around "WorkOS" in the logo: it starts thin above the "k", sweeps over the right of
+ * the word, thickens there, then runs back thin underneath to the "W". Traced from the logo and
+ * drawn as an SVG so it scales with the heading.
+ */
+.auth-hero .auth-keyword {
+  position: relative;
+  display: inline-block;
+  isolation: isolate;
+  margin: 0 0.32em 0 0.04em;
+}
+
+.auth-hero .auth-keyword::after {
+  content: '';
+  position: absolute;
+  inset: -0.2em -17% -0.3em -3%;
+  z-index: -1;
+  pointer-events: none;
+  background: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 546 177' preserveAspectRatio='none'><defs><linearGradient id='g' x1='0' x2='1'><stop offset='0' stop-color='%236f9be0'/><stop offset='1' stop-color='%231a3ca6'/></linearGradient></defs><path fill='url(%23g)' d='M333 1C468 12 550 52 544 94C536 147 348 180 178 172C78 168 18 152 0 130C63 159 228 169 358 157C483 142 532 110 524 82C516 48 440 20 333 1Z'/></svg>")
+    center / 100% 100% no-repeat;
 }
 
 .auth-header .app-brand-product em::after {

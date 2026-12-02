@@ -111,8 +111,9 @@ export class RoleRequestsController {
       entityId: userId,
       metadata: { roleId, employeeCode: dto.employeeCode },
     });
-    // Confirmation email to the person who signed up (never throws).
-    await this.notifications.notify([userId], {
+    // Confirmation email to the person who signed up. Not awaited: a slow mail server must not
+    // keep HR waiting on "Approving…". It never throws.
+    void this.notifications.notify([userId], {
       type: 'ROLE_REQUEST_APPROVED',
       title: 'Your account is approved',
       body: `Your account was approved with the ${roleName} role. Log in to set up your account.`,
