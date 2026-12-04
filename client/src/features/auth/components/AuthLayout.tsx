@@ -28,6 +28,7 @@ interface AuthLayoutProps {
 
 const COMPANY_SITE = 'https://www.bigwigstech.com'
 const CONTACT_PAGE = `${COMPANY_SITE}/contact`
+const CAREERS_PAGE = `${COMPANY_SITE}/careers`
 
 const MODULES = [
   { icon: UsersRound, name: 'HRM', lines: ['Attendance, Leave,', 'Payroll & Profile'] },
@@ -80,7 +81,7 @@ const AuthLayout = ({ title, subtitle, children }: AuthLayoutProps) => {
           <a href={CONTACT_PAGE} target="_blank" rel="noreferrer" className="auth-help-link">
             <BookOpen aria-hidden="true" /> Help &amp; Support
           </a>
-          <a href={CONTACT_PAGE} target="_blank" rel="noreferrer" className="auth-help-link is-primary">
+          <a href={CAREERS_PAGE} target="_blank" rel="noreferrer" className="auth-help-link is-primary">
             <Headphones aria-hidden="true" /> Contact HR
           </a>
         </nav>
