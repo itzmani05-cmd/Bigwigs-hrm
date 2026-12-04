@@ -847,6 +847,13 @@ input:is([type='checkbox'], [type='radio']) {
 }
 
 /* ============ Sign-in pages ============ */
+/* Login and Sign Up: darker and larger than the app footer. */
+.app-footer.auth-footer {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--heading);
+}
+
 .auth-page {
   background:
     radial-gradient(48rem 34rem at 4% 12%, rgba(96, 165, 250, 0.3), transparent 70%),
@@ -1273,6 +1280,14 @@ input:is([type='checkbox'], [type='radio']) {
     zoom: 1.45;
   }
 
+  .auth-screen.is-tabbed .auth-header .app-brand-logo {
+    height: 50px;
+  }
+
+  .auth-screen.is-tabbed .auth-header .app-brand-workos {
+    height: 52px;
+  }
+
   .auth-help {
     gap: calc(var(--u) * 10);
   }
@@ -1317,15 +1332,29 @@ input:is([type='checkbox'], [type='radio']) {
   }
 
   /*
-   * Fills the height between the header and the strip. The building ends at the card's left edge and
-   * the rest of the picture runs under the card. The first term is the margin beside the centred frame.
+   * Fills the height between the header and the strip, from just past the welcome column (its 90
+   * padding plus the 630 tiles, pulled 12 left, plus 40) to 208 under the card. The first term of each side is
+   * the margin beside the centred frame.
    */
   .auth-scene {
     display: block;
     top: 0;
-    right: calc((100% - min(100%, var(--u) * 2600)) / 2 + var(--u) * (var(--auth-card) + var(--auth-gutter) - 168));
-    width: calc(var(--u) * 476);
+    left: calc((100% - min(100%, var(--u) * 2600)) / 2 + var(--u) * 748);
+    right: calc((100% - min(100%, var(--u) * 2600)) / 2 + var(--u) * (var(--auth-card) + var(--auth-gutter) - 208));
     height: 100%;
+  }
+
+  /* The right fade is measured from the box's end, so it stays at the card's edge at any width. */
+  .auth-scene img {
+    mask-image:
+      linear-gradient(
+        90deg,
+        transparent 0%,
+        #000 14%,
+        #000 calc(100% - var(--u) * 240),
+        transparent calc(100% - var(--u) * 174)
+      ),
+      linear-gradient(180deg, transparent 0%, #000 7%, #000 93%, transparent 100%);
   }
 
   .auth-tabs {

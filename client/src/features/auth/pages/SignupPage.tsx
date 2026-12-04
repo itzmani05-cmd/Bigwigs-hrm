@@ -1,13 +1,12 @@
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useState } from 'react'
-import { useForm, useWatch } from 'react-hook-form'
+import { useForm } from 'react-hook-form'
 import { Link } from 'react-router-dom'
 import { z } from 'zod'
 import AuthButton from '@/features/auth/components/AuthButton'
 import AuthLayout from '@/features/auth/components/AuthLayout'
 import FormAlert from '@/features/auth/components/FormAlert'
 import FormField from '@/features/auth/components/FormField'
-import PasswordStrengthMeter from '@/features/auth/components/PasswordStrengthMeter'
 import PasswordToggle from '@/features/auth/components/PasswordToggle'
 import { useAuth } from '@/shared/context/AuthContext'
 import { getApiErrorMessage } from '@/shared/api/client'
@@ -38,11 +37,8 @@ const SignupPage = () => {
   const {
     register,
     handleSubmit,
-    control,
     formState: { errors, isSubmitting },
   } = useForm<SignupFormValues>({ resolver: zodResolver(signupSchema) })
-
-  const password = useWatch({ control, name: 'password' }) ?? ''
 
   const onSubmit = async ({ fullName, email, password }: SignupFormValues) => {
     setFormError(null)
@@ -107,21 +103,18 @@ const SignupPage = () => {
           error={errors.email?.message}
           {...register('email')}
         />
-        <div>
-          <FormField
-            id="password"
-            label="Password"
-            required
-            type={showPassword ? 'text' : 'password'}
-            autoComplete="new-password"
-            placeholder="Create a password"
-            icon={<Lock size={18} aria-hidden="true" />}
-            error={errors.password?.message}
-            rightElement={<PasswordToggle visible={showPassword} onToggle={() => setShowPassword((value) => !value)} />}
-            {...register('password')}
-          />
-          <PasswordStrengthMeter password={password} />
-        </div>
+        <FormField
+          id="password"
+          label="Password"
+          required
+          type={showPassword ? 'text' : 'password'}
+          autoComplete="new-password"
+          placeholder="Create a password"
+          icon={<Lock size={18} aria-hidden="true" />}
+          error={errors.password?.message}
+          rightElement={<PasswordToggle visible={showPassword} onToggle={() => setShowPassword((value) => !value)} />}
+          {...register('password')}
+        />
         <FormField
           id="confirmPassword"
           label="Confirm Password"

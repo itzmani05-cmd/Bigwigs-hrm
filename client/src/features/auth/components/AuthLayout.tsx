@@ -16,7 +16,6 @@ import {
 import { motion, useReducedMotion } from 'motion/react'
 import type { ReactNode } from 'react'
 import { Link, useLocation } from 'react-router-dom'
-import { toast } from 'sonner'
 import building from '@/assets/loginBuilding.webp'
 import AppFooter from '@/shared/components/ui/AppFooter'
 import Brand from '@/shared/components/ui/Brand'
@@ -28,6 +27,7 @@ interface AuthLayoutProps {
 }
 
 const COMPANY_SITE = 'https://www.bigwigstech.com'
+const CONTACT_PAGE = `${COMPANY_SITE}/contact`
 
 const MODULES = [
   { icon: UsersRound, name: 'HRM', lines: ['Attendance, Leave,', 'Payroll & Profile'] },
@@ -59,7 +59,7 @@ const AuthLayout = ({ title, subtitle, children }: AuthLayoutProps) => {
   const reduce = useReducedMotion()
   const { pathname } = useLocation()
   const tabbed = TABS.some((tab) => tab.to === pathname)
-  // Login and Sign Up (the tabbed pages) have a taller header and no footer.
+  // Login has its own link style; the tabbed pages have a taller header and a shorter footer.
   const isLogin = pathname === '/login'
   const enter = (delay: number) => ({
     initial: reduce ? false : { opacity: 0, y: 16 },
@@ -77,20 +77,12 @@ const AuthLayout = ({ title, subtitle, children }: AuthLayoutProps) => {
           <a href={COMPANY_SITE} target="_blank" rel="noreferrer" className="auth-help-link">
             <Info aria-hidden="true" /> About Bigwigs
           </a>
-          <button
-            type="button"
-            onClick={() => toast.info('Use Forgot Password to reset your password, or ask your HR team for help.')}
-            className="auth-help-link"
-          >
+          <a href={CONTACT_PAGE} target="_blank" rel="noreferrer" className="auth-help-link">
             <BookOpen aria-hidden="true" /> Help &amp; Support
-          </button>
-          <button
-            type="button"
-            onClick={() => toast.info('Reach out to your HR team and they will help you.')}
-            className="auth-help-link is-primary"
-          >
+          </a>
+          <a href={CONTACT_PAGE} target="_blank" rel="noreferrer" className="auth-help-link is-primary">
             <Headphones aria-hidden="true" /> Contact HR
-          </button>
+          </a>
         </nav>
       </header>
 
@@ -161,13 +153,23 @@ const AuthLayout = ({ title, subtitle, children }: AuthLayoutProps) => {
         ))}
       </ul>
 
-      {!tabbed && (
+      {tabbed ? (
+        <footer className="app-footer auth-footer flex flex-wrap items-center justify-center gap-x-6 gap-y-1 text-center">
+          <span>© {new Date().getFullYear()} Bigwigs Technologies Private Limited</span>
+          <Link to="/privacy" className="app-footer-link">
+            Privacy Policy
+          </Link>
+          <Link to="/terms" className="app-footer-link">
+            Terms &amp; Conditions
+          </Link>
+        </footer>
+      ) : (
         <AppFooter>
           <Link to="/privacy" className="app-footer-link">
             Privacy Policy
           </Link>
           <Link to="/terms" className="app-footer-link">
-            Terms of Service
+            Terms &amp; Conditions
           </Link>
         </AppFooter>
       )}

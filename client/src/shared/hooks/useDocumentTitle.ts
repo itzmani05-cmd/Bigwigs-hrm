@@ -10,7 +10,7 @@ const APP = 'Bigwigs WorkOS'
 const TITLES: Array<[string, string]> = [
   ['/login', 'Sign in'],
   ['/signup', 'Sign up'],
-  ['/terms', 'Terms of Service'],
+  ['/terms', 'Terms & Conditions'],
   ['/privacy', 'Privacy Policy'],
   ['/forgot-password', 'Forgot password'],
   ['/reset-password', 'Reset password'],
