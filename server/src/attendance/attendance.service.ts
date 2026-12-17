@@ -623,7 +623,24 @@ export class AttendanceService {
       const openSessions = await tx.workSession.findMany({
         where: { attendanceId: existing.id, endedAt: null },
       });
+      // Validate every session before writing any of them. A session that
+      // starts after the check-out instant has no valid end time (the DB
+      // requires ended_at >= started_at), and inventing one would record
+      // work that never happened — so refuse and let the employee correct the
+      // start time. Nothing has been written yet, so nothing is left partial.
+      const invalid = openSessions.filter(
+        (session) =>
+          !(session.startedAt instanceof Date) ||
+          Number.isNaN(session.startedAt.getTime()) ||
+          session.startedAt.getTime() > now.getTime(),
+      );
+      if (invalid.length > 0) {
+        throw new BadRequestException(
+          'A work session has a start time in the future. Correct its start time before checking out.',
+        );
+      }
       for (const session of openSessions) {
+        // An equal start and end is a valid zero-minute session.
         const durationMinutes = Math.max(
           0,
           Math.round((now.getTime() - session.startedAt.getTime()) / 60_000),

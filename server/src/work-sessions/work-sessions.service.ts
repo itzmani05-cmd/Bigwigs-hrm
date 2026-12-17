@@ -102,6 +102,12 @@ export class WorkSessionsService {
     }
 
     const endedAt = new Date();
+    if (session.startedAt.getTime() > endedAt.getTime()) {
+      // Ending now would violate work_sessions_ended_after_started_check.
+      throw new BadRequestException(
+        'This work session has a start time in the future. Correct its start time before ending it.',
+      );
+    }
     const durationMinutes = Math.max(
       0,
       Math.round((endedAt.getTime() - session.startedAt.getTime()) / 60_000),
@@ -130,6 +136,18 @@ export class WorkSessionsService {
     const endedAt = dto.endedAt
       ? new Date(dto.endedAt)
       : (session.endedAt ?? null);
+    if (
+      Number.isNaN(startedAt.getTime()) ||
+      (endedAt && Number.isNaN(endedAt.getTime()))
+    ) {
+      throw new BadRequestException('Invalid session time');
+    }
+    // Source of the production bug: a future start on an open session made
+    // every later end/check-out fail the DB check constraint.
+    const nowMs = Date.now();
+    if (startedAt.getTime() > nowMs || (endedAt && endedAt.getTime() > nowMs)) {
+      throw new BadRequestException('Session times cannot be in the future');
+    }
     if (endedAt && endedAt <= startedAt) {
       throw new BadRequestException('End time must be after start time');
     }

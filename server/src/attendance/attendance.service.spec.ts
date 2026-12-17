@@ -263,6 +263,128 @@ describe('AttendanceService', () => {
       expect(data.status).toBe('PRESENT');
       expect(data.checkOutAt).toBeInstanceOf(Date);
     });
+
+    describe('work session closing', () => {
+      const NOW = new Date('2026-03-05T18:00:00.000Z');
+
+      beforeEach(() => {
+        jest.useFakeTimers({ now: NOW });
+        employeeFindUnique.mockResolvedValue({ id: 'emp-1', shift: null });
+        attendanceFindUnique.mockResolvedValue({
+          id: 'att-1',
+          checkInAt: new Date('2026-03-05T09:00:00.000Z'),
+          checkOutAt: null,
+          status: 'PRESENT',
+        });
+        attendanceUpdate.mockResolvedValue({ id: 'att-1' });
+      });
+
+      it('closes a normal session with endedAt after startedAt', async () => {
+        workSessionFindMany
+          .mockResolvedValueOnce([
+            { id: 'ws-1', startedAt: new Date('2026-03-05T17:00:00.000Z') },
+          ])
+          .mockResolvedValueOnce([{ durationMinutes: 60 }]);
+
+        await service.checkOut('user-1');
+
+        const data = workSessionUpdate.mock.calls[0][0].data;
+        expect(data.endedAt).toEqual(NOW);
+        expect(data.durationMinutes).toBe(60);
+      });
+
+      it('closes a session whose start equals the check-out instant as zero minutes', async () => {
+        workSessionFindMany
+          .mockResolvedValueOnce([{ id: 'ws-1', startedAt: NOW }])
+          .mockResolvedValueOnce([{ durationMinutes: 0 }]);
+
+        await service.checkOut('user-1');
+
+        const data = workSessionUpdate.mock.calls[0][0].data;
+        expect(data.endedAt).toEqual(NOW);
+        expect(data.durationMinutes).toBe(0);
+        expect(attendanceUpdate).toHaveBeenCalled();
+      });
+
+      it('rejects a future-start session without writing anything', async () => {
+        workSessionFindMany.mockResolvedValueOnce([
+          { id: 'ws-1', startedAt: new Date('2026-03-05T18:00:01.000Z') },
+        ]);
+
+        await expect(service.checkOut('user-1')).rejects.toBeInstanceOf(
+          BadRequestException,
+        );
+        expect(workSessionUpdate).not.toHaveBeenCalled();
+        expect(attendanceUpdate).not.toHaveBeenCalled();
+      });
+
+      it('closes every open session', async () => {
+        workSessionFindMany
+          .mockResolvedValueOnce([
+            { id: 'ws-1', startedAt: new Date('2026-03-05T16:00:00.000Z') },
+            { id: 'ws-2', startedAt: new Date('2026-03-05T17:00:00.000Z') },
+          ])
+          .mockResolvedValueOnce([{ durationMinutes: 180 }]);
+
+        await service.checkOut('user-1');
+
+        expect(workSessionUpdate).toHaveBeenCalledTimes(2);
+        expect(attendanceUpdate.mock.calls[0][0].data.totalWorkMinutes).toBe(
+          180,
+        );
+      });
+
+      it('does not partially close sessions when one of several is invalid', async () => {
+        workSessionFindMany.mockResolvedValueOnce([
+          { id: 'ws-ok', startedAt: new Date('2026-03-05T16:00:00.000Z') },
+          { id: 'ws-bad', startedAt: new Date('2026-03-06T09:00:00.000Z') },
+        ]);
+
+        await expect(service.checkOut('user-1')).rejects.toBeInstanceOf(
+          BadRequestException,
+        );
+        expect(workSessionUpdate).not.toHaveBeenCalled();
+        expect(attendanceUpdate).not.toHaveBeenCalled();
+      });
+
+      it('leaves already-ended sessions alone (only open ones are queried)', async () => {
+        workSessionFindMany
+          .mockResolvedValueOnce([])
+          .mockResolvedValueOnce([{ durationMinutes: 120 }]);
+
+        await service.checkOut('user-1');
+
+        expect(workSessionFindMany.mock.calls[0][0].where).toEqual({
+          attendanceId: 'att-1',
+          endedAt: null,
+        });
+        expect(workSessionUpdate).not.toHaveBeenCalled();
+        expect(attendanceUpdate.mock.calls[0][0].data.totalWorkMinutes).toBe(
+          120,
+        );
+      });
+
+      it('rejects a session with an invalid start date', async () => {
+        workSessionFindMany.mockResolvedValueOnce([
+          { id: 'ws-1', startedAt: new Date('not-a-date') },
+        ]);
+
+        await expect(service.checkOut('user-1')).rejects.toBeInstanceOf(
+          BadRequestException,
+        );
+        expect(workSessionUpdate).not.toHaveBeenCalled();
+      });
+
+      it('propagates a database failure and never updates attendance', async () => {
+        workSessionFindMany.mockResolvedValueOnce([
+          { id: 'ws-1', startedAt: new Date('2026-03-05T16:00:00.000Z') },
+        ]);
+        workSessionUpdate.mockRejectedValueOnce(new Error('db down'));
+
+        await expect(service.checkOut('user-1')).rejects.toThrow('db down');
+        expect(attendanceUpdate).not.toHaveBeenCalled();
+      });
+    });
   });
 
   describe('markForEmployee', () => {

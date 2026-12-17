@@ -156,6 +156,21 @@ describe('WorkSessionsService', () => {
       });
     });
 
+    it('rejects ending a session whose start is in the future', async () => {
+      workSessionFindUnique.mockResolvedValue({
+        id: 'ws-1',
+        employeeId: 'emp-1',
+        attendanceId: 'att-1',
+        startedAt: new Date(Date.now() + 60 * 60_000),
+        endedAt: null,
+      });
+
+      await expect(service.end('ws-1', 'user-1')).rejects.toBeInstanceOf(
+        BadRequestException,
+      );
+      expect(workSessionUpdate).not.toHaveBeenCalled();
+    });
+
     it('rejects ending an already-ended session', async () => {
       workSessionFindUnique.mockResolvedValue({
         id: 'ws-1',
@@ -172,6 +187,25 @@ describe('WorkSessionsService', () => {
   });
 
   describe('update', () => {
+    it('rejects moving an open session’s start into the future', async () => {
+      workSessionFindUnique.mockResolvedValue({
+        id: 'ws-1',
+        employeeId: 'emp-1',
+        attendanceId: 'att-1',
+        startedAt: new Date('2026-03-05T09:00:00.000Z'),
+        endedAt: null,
+      });
+
+      await expect(
+        service.update(
+          'ws-1',
+          { startedAt: new Date(Date.now() + 3_600_000).toISOString() },
+          'user-1',
+        ),
+      ).rejects.toBeInstanceOf(BadRequestException);
+      expect(workSessionUpdate).not.toHaveBeenCalled();
+    });
+
     it('rejects an end time that is not after the start time', async () => {
       workSessionFindUnique.mockResolvedValue({
         id: 'ws-1',
