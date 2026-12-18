@@ -37,21 +37,25 @@ const AccountSetupPage = () => {
     queryKey: ['personal-info', employeeId],
     queryFn: async () => (await api.get<PersonalInfo | null>(`/employees/${employeeId}/personal-info`)).data,
     enabled: Boolean(employeeId),
+    retryOnMount: false,
   })
   const contacts = useQuery({
     queryKey: ['emergency-contacts', employeeId],
     queryFn: async () => (await api.get<EmergencyContact[]>(`/employees/${employeeId}/emergency-contacts`)).data,
     enabled: Boolean(employeeId),
+    retryOnMount: false,
   })
   const bank = useQuery({
     queryKey: ['bank-details', employeeId],
     queryFn: () => fetchEmployeeBankDetails(employeeId),
     enabled: Boolean(employeeId),
+    retryOnMount: false,
   })
   const documents = useQuery({
     queryKey: ['documents', employeeId],
     queryFn: async () => (await api.get<EmployeeDocument[]>(`/employees/${employeeId}/documents`)).data,
     enabled: Boolean(employeeId),
+    retryOnMount: false,
   })
 
   const policyProgress = usePolicyProgress(Boolean(employeeId))
