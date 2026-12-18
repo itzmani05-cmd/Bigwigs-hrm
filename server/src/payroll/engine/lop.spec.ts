@@ -17,7 +17,7 @@ describe('buildDayLedger', () => {
   it('pays the full month when there is no loss of pay', () => {
     const ledger = buildDayLedger(base());
     expect(ledger.calendarDays).toBe(30);
-    expect(ledger.workingDays).toBe(22);
+    expect(ledger.workingDays).toBe(26);
     expect(ledger.basisDays).toBe(30);
     expect(ledger.lopDays).toBe(0);
     expect(ledger.paidDays).toBe(30);
@@ -86,13 +86,13 @@ describe('buildDayLedger', () => {
     expect(calendar.lopDays).toBe(15);
     expect(calendar.paidDays).toBe(15);
 
-    // Sep 1–15 holds 11 weekdays.
+    // Sep 1–15 holds 13 working days (Sundays off).
     const working = buildDayLedger(
       base({ joiningDate: '2026-09-16', method: 'WORKING_DAYS' }),
     );
-    expect(working.basisDays).toBe(22);
-    expect(working.lopDays).toBe(11);
-    expect(working.paidDays).toBe(11);
+    expect(working.basisDays).toBe(26);
+    expect(working.lopDays).toBe(13);
+    expect(working.paidDays).toBe(13);
   });
 
   it('treats days after exit as unpaid', () => {

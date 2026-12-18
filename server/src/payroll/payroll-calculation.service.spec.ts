@@ -588,11 +588,11 @@ describe('PayrollCalculationService', () => {
         ],
       });
       await service.calculate('run-1');
-      // October 2026 has 22 working days: one absence is 1/22 of the month.
+      // October 2026 has 27 working days (Sundays off): one absence is 1/27 of the month.
       expect(item()).toMatchObject({
-        workingDays: 22,
+        workingDays: 27,
         lopDays: 1,
-        paidDays: 21,
+        paidDays: 26,
       });
     });
   });

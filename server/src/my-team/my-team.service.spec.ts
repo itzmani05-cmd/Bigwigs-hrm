@@ -41,7 +41,7 @@ describe('team calendar', () => {
       daysBetween('2026-09-30', '2026-10-07').filter((key) =>
         isExpectedDay(key, rules),
       ),
-    ).toEqual(['2026-10-01', '2026-10-05', '2026-10-07']);
+    ).toEqual(['2026-10-01', '2026-10-03', '2026-10-05', '2026-10-07']);
   });
 });
 

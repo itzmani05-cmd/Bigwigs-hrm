@@ -18,10 +18,10 @@ describe('LeaveRequestsService.workingDuration', () => {
 
   beforeEach(() => holidayFindMany.mockResolvedValue([]));
 
-  it('counts weekdays only', async () => {
+  it('counts Saturdays as working days and skips Sundays', async () => {
     await expect(
       service.workingDuration('2026-10-09', '2026-10-12', false),
-    ).resolves.toBe(2);
+    ).resolves.toBe(3);
   });
 
   it('skips holidays', async () => {
@@ -33,7 +33,7 @@ describe('LeaveRequestsService.workingDuration', () => {
 
   it('rejects a range with no working days', async () => {
     await expect(
-      service.workingDuration('2026-10-10', '2026-10-11', false),
+      service.workingDuration('2026-10-11', '2026-10-11', false),
     ).rejects.toBeInstanceOf(BadRequestException);
   });
 
@@ -64,12 +64,12 @@ describe('LeaveRequestsService.workingDuration', () => {
   });
 
   it('rejects a start/end half day that falls on a weekend or holiday', async () => {
-    // Sat 10 Oct is not worked, so it cannot be a half day.
+    // Sun 11 Oct is not worked, so it cannot be a half day.
     await expect(
-      service.workingDuration('2026-10-10', '2026-10-13', false, true, false),
+      service.workingDuration('2026-10-11', '2026-10-13', false, true, false),
     ).rejects.toBeInstanceOf(BadRequestException);
     await expect(
-      service.workingDuration('2026-10-12', '2026-10-17', false, false, true),
+      service.workingDuration('2026-10-12', '2026-10-18', false, false, true),
     ).rejects.toBeInstanceOf(BadRequestException);
   });
 

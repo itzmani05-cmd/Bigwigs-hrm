@@ -6,7 +6,7 @@ import {
   format,
   getDay,
   isAfter,
-  isWeekend,
+  isSunday,
   startOfDay,
   startOfMonth,
   subMonths,
@@ -78,7 +78,7 @@ const MonthCalendarCard = () => {
   const todayKey = format(today, 'yyyy-MM-dd')
   const days = eachDayOfInterval({ start: startOfMonth(month), end: endOfMonth(month) })
   const leading = (getDay(startOfMonth(month)) + 6) % 7
-  const workingDaysSoFar = days.filter((day) => !isWeekend(day) && !isAfter(day, today)).length
+  const workingDaysSoFar = days.filter((day) => !isSunday(day) && !isAfter(day, today)).length
 
   const describe = (day: Date): { kind: Kind; label?: string } => {
     const key = format(day, 'yyyy-MM-dd')
@@ -90,7 +90,7 @@ const MonthCalendarCard = () => {
       return { kind: 'present', label: record.totalWorkMinutes > 0 ? formatHm(record.totalWorkMinutes) : 'In' }
     if (leaveDays.all.has(key)) return { kind: 'leave', label: 'Leave' }
     if (holidays.has(key)) return { kind: 'holiday', label: holidays.get(key) }
-    if (isWeekend(day)) return { kind: 'weekend' }
+    if (isSunday(day)) return { kind: 'weekend' }
     if (isAfter(day, today)) return { kind: 'future' }
     return { kind: 'none' }
   }
@@ -106,7 +106,7 @@ const MonthCalendarCard = () => {
           <p className="mt-0.5 text-[13px] text-ink-muted">
             {isCurrent
               ? `${workingDaysSoFar} working days so far`
-              : `${days.filter((day) => !isWeekend(day)).length} working days`}{' '}
+              : `${days.filter((day) => !isSunday(day)).length} working days`}{' '}
             · Mon–Fri
           </p>
         </div>

@@ -173,11 +173,11 @@ const apply = (over: Partial<any> = {}) => ({
 });
 
 describe('LeaveRequestsService.workingDuration', () => {
-  it('counts only working days: Fri-Mon over a weekend is 2', async () => {
+  it('counts Saturday but not Sunday: Fri-Mon is 3', async () => {
     const { service } = build();
     expect(
       await service.workingDuration('2026-11-20', '2026-11-23', false),
-    ).toBe(2);
+    ).toBe(3);
   });
 
   it('excludes mandatory holidays but not optional ones', async () => {
@@ -218,14 +218,14 @@ describe('LeaveRequestsService.workingDuration', () => {
   it('rejects a request that falls entirely on a weekend', async () => {
     const { service } = build();
     await expect(
-      service.workingDuration('2026-11-21', '2026-11-22', false),
+      service.workingDuration('2026-11-22', '2026-11-22', false),
     ).rejects.toThrow(/weekends or holidays/);
   });
 
   it('rejects a half-day edge placed on a weekend', async () => {
     const { service } = build();
     await expect(
-      service.workingDuration('2026-11-21', '2026-11-24', false, true, false),
+      service.workingDuration('2026-11-22', '2026-11-24', false, true, false),
     ).rejects.toThrow(/can't be a half day/);
   });
 

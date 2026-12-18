@@ -9,7 +9,7 @@ export const addDays = (key: string, days: number) =>
 
 export const isWeekday = (key: string) => {
   const day = keyToDate(key).getUTCDay();
-  return day !== 0 && day !== 6;
+  return day !== 0; // Saturday is a working day; only Sunday is off
 };
 
 export const weekStart = (key: string) => {

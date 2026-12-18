@@ -1,6 +1,6 @@
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { eachDayOfInterval, format, isWeekend, parseISO } from 'date-fns'
+import { eachDayOfInterval, format, isSunday, parseISO } from 'date-fns'
 import { useForm, useWatch } from 'react-hook-form'
 import { toast } from 'sonner'
 import { z } from 'zod'
@@ -87,7 +87,7 @@ const NewLeaveRequestForm = ({ employeeId }: { employeeId: string }) => {
   const workingDays =
     startDate && endDate && endDate >= startDate
       ? eachDayOfInterval({ start: parseISO(startDate), end: parseISO(endDate) }).filter(
-          (day) => !isWeekend(day) && !holidayDays.has(format(day, 'yyyy-MM-dd')),
+          (day) => !isSunday(day) && !holidayDays.has(format(day, 'yyyy-MM-dd')),
         ).length
       : 0
   const halves = isMultiDay ? (startHalfDay ? 0.5 : 0) + (endHalfDay ? 0.5 : 0) : dayPart !== 'FULL' ? 0.5 : 0
